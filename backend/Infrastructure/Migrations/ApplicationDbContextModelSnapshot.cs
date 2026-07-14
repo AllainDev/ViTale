@@ -134,9 +134,15 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("region");
 
+                    b.Property<Guid?>("RegionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("region_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("RegionId");
 
                     b.ToTable("characters", (string)null);
                 });
@@ -338,6 +344,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("region");
 
+                    b.Property<Guid?>("RegionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("region_id");
+
                     b.Property<string>("StoryAssetUrl")
                         .HasColumnType("text")
                         .HasColumnName("story_asset_url");
@@ -349,6 +359,8 @@ namespace Infrastructure.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CharacterId");
+
+                    b.HasIndex("RegionId");
 
                     b.HasIndex("StoryChapterId");
 
@@ -695,6 +707,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(100)")
                         .HasColumnName("region");
 
+                    b.Property<Guid?>("RegionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("region_id");
+
                     b.Property<string>("Sku")
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)")
@@ -705,6 +721,8 @@ namespace Infrastructure.Migrations
                     b.HasIndex("IsDeleted")
                         .HasDatabaseName("idx_products_is_deleted");
 
+                    b.HasIndex("RegionId");
+
                     b.HasIndex("Sku")
                         .HasDatabaseName("idx_products_sku")
                         .HasFilter("sku IS NOT NULL");
@@ -713,6 +731,61 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_products_type_region");
 
                     b.ToTable("products", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.Region", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("slug");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("idx_regions_is_active");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("idx_regions_name");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("idx_regions_slug");
+
+                    b.ToTable("regions", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Stamp", b =>
@@ -1151,7 +1224,14 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("ProductId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("Domain.Entities.Region", "RegionEntity")
+                        .WithMany("Characters")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.Navigation("Product");
+
+                    b.Navigation("RegionEntity");
                 });
 
             modelBuilder.Entity("Domain.Entities.ChatMessage", b =>
@@ -1204,10 +1284,17 @@ namespace Infrastructure.Migrations
                         .WithMany("Checkpoints")
                         .HasForeignKey("CharacterId");
 
+                    b.HasOne("Domain.Entities.Region", "RegionEntity")
+                        .WithMany("Checkpoints")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Domain.Entities.StoryChapter", "StoryChapter")
                         .WithMany("Checkpoints")
                         .HasForeignKey("StoryChapterId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("RegionEntity");
 
                     b.Navigation("StoryChapter");
                 });
@@ -1221,6 +1308,16 @@ namespace Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Doll");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Product", b =>
+                {
+                    b.HasOne("Domain.Entities.Region", "RegionEntity")
+                        .WithMany("Products")
+                        .HasForeignKey("RegionId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("RegionEntity");
                 });
 
             modelBuilder.Entity("Domain.Entities.Stamp", b =>
@@ -1341,6 +1438,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("Characters");
 
                     b.Navigation("DollTokens");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Region", b =>
+                {
+                    b.Navigation("Characters");
+
+                    b.Navigation("Checkpoints");
+
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("Domain.Entities.StoryChapter", b =>
