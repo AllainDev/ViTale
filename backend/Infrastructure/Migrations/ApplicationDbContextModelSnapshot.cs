@@ -346,16 +346,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("story_chapter_id");
 
-                    b.Property<Guid?>("StoryChapterId1")
-                        .HasColumnType("uuid");
-
                     b.HasKey("Id");
 
                     b.HasIndex("CharacterId");
 
                     b.HasIndex("StoryChapterId");
-
-                    b.HasIndex("StoryChapterId1");
 
                     b.ToTable("checkpoints", (string)null);
                 });
@@ -1210,13 +1205,9 @@ namespace Infrastructure.Migrations
                         .HasForeignKey("CharacterId");
 
                     b.HasOne("Domain.Entities.StoryChapter", "StoryChapter")
-                        .WithMany()
+                        .WithMany("Checkpoints")
                         .HasForeignKey("StoryChapterId")
                         .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("Domain.Entities.StoryChapter", null)
-                        .WithMany("Checkpoints")
-                        .HasForeignKey("StoryChapterId1");
 
                     b.Navigation("StoryChapter");
                 });
