@@ -153,7 +153,20 @@ public class CheckinService : ICheckinService
             dollTokenId: null); // Doll ID tracking is now independent
 
         _db.CheckinRecords.Add(record);
-        await _db.SaveChangesAsync(ct);
+
+        // C-6: The unique index on user_stamps(user_id, checkpoint_id) is the last line
+        // of defence against double-XP from concurrent requests. We catch the constraint
+        // violation and return a clean failure instead of an unhandled 500.
+        try
+        {
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
+            when (ex.InnerException?.Message.Contains("duplicate", StringComparison.OrdinalIgnoreCase) == true
+               || ex.InnerException?.Message.Contains("unique", StringComparison.OrdinalIgnoreCase) == true)
+        {
+            return Error("Yêu cầu check-in đã được xử lý. Mỗi địa điểm chỉ được nhận thưởng một lần.", "ALREADY_COMPLETED");
+        }
 
         // ── 10. Build result ──────────────────────────────────────────────────
         return new GamificationCheckinResult

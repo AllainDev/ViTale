@@ -83,8 +83,10 @@ public class GamificationService : IGamificationService
         if (isNew)
         {
             var stamp = UserStamp.Create(userId, checkpointId, hasDollBonus);
-            profile.Stamps.Add(stamp); // EF tracks via navigation
-            _db.Set<UserStamp>().Add(stamp); // Force EF to treat it as a new entity
+            // H-4: Only one Add call needed — profile.Stamps is already tracked by EF.
+            // Adding again via _db.Set<UserStamp>().Add() causes a tracking conflict
+            // ("another instance with the same key is already being tracked") and a 500 crash.
+            profile.Stamps.Add(stamp);
             profile.IncrementStamps();
         }
         else if (hasDollBonus && !existing!.HasDollBonus)
