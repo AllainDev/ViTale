@@ -114,20 +114,39 @@ public class AdminController : ControllerBase
         return Ok(new { url });
     }
 
+    // H-3: Allowed file types for presigned uploads. Extension + MIME must both match.
+    private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg", ".jpeg", ".png", ".webp", // product images
+        ".glb", ".gltf"                   // 3D models
+    };
+
+    private static readonly HashSet<string> AllowedMimeTypes = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "image/jpeg", "image/png", "image/webp",
+        "model/gltf-binary", "model/gltf+json"
+    };
+
     /// <summary>GET /api/v1/admin/upload-presigned-url</summary>
     [HttpGet("upload-presigned-url")]
     public IActionResult GetUploadPresignedUrl([FromQuery] string fileName, [FromQuery] string contentType)
     {
-        if (string.IsNullOrEmpty(fileName) || string.IsNullOrEmpty(contentType))
-        {
+        if (string.IsNullOrWhiteSpace(fileName) || string.IsNullOrEmpty(contentType))
             return BadRequest(new { message = "fileName and contentType are required." });
-        }
 
+        // H-3: Validate extension
+        var ext = Path.GetExtension(fileName);
+        if (string.IsNullOrEmpty(ext) || !AllowedExtensions.Contains(ext))
+            return BadRequest(new { message = $"File extension '{ext}' is not allowed. Allowed: {string.Join(", ", AllowedExtensions)}" });
+
+        // H-3: Validate MIME type
+        if (!AllowedMimeTypes.Contains(contentType))
+            return BadRequest(new { message = $"Content-Type '{contentType}' is not allowed." });
+
+        // H-3: Sanitize filename — prevent directory traversal by ignoring the original name entirely.
         var hash = _random.GenerateFileHash(fileName + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        var ext = Path.GetExtension(fileName).ToLowerInvariant();
-        
         string folder = contentType.StartsWith("image/") ? "images" : "models";
-        var key = $"{folder}/{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{hash[..8]}{ext}";
+        var key = $"{folder}/{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{hash[..8]}{ext.ToLowerInvariant()}";
 
         var presignedUrl = _storage.GeneratePreSignedUrl(key, contentType, TimeSpan.FromMinutes(15));
         var publicUrl = _storage.GetPublicUrl(key);

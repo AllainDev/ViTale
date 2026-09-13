@@ -17,22 +17,22 @@ public abstract class BaseController : ControllerBase
             var travelerIdClaim = HttpContext.User.Claims.FirstOrDefault(c => c.Type == "tid" || c.Type == "http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
             if (Guid.TryParse(travelerIdClaim, out var travelerId))
             {
-                logger?.LogWarning("BaseController found valid tid claim: {Tid}", travelerId);
+                // H-1: Use Debug level — this fires on every authenticated request and would spam production logs at Warning.
+                logger?.LogDebug("BaseController: resolving JWT Traveler tid={Tid}", travelerId);
                 var repo = HttpContext.RequestServices.GetRequiredService<Application.Interfaces.Repositories.ITravelerRepository>();
                 var traveler = repo.GetByIdAsync(travelerId).GetAwaiter().GetResult();
                 if (traveler != null)
-                {
-                    logger?.LogWarning("BaseController returning JWT Traveler: {Id}, Linked: {Linked}", traveler.Id, traveler.LinkedAccountId);
                     return traveler;
-                }
-                logger?.LogWarning("BaseController could not find Traveler with tid {Tid} in database!", travelerId);
+
+                // This IS unusual — JWT is valid but traveler row is missing. Keep Warning.
+                logger?.LogWarning("BaseController: JWT tid={Tid} has no matching Traveler row!", travelerId);
             }
             else
             {
-                logger?.LogWarning("BaseController could not find tid claim. All claims: {Claims}", string.Join(", ", HttpContext.User.Claims.Select(c => $"{c.Type}={c.Value}")));
+                // H-1: Use Debug level — anonymous requests legitimately have no tid claim.
+                logger?.LogDebug("BaseController: no tid claim found, falling back to cookie session");
             }
 
-            logger?.LogWarning("BaseController falling back to Cookie Traveler.");
             return (HttpContext.Items["CurrentTraveler"] as Traveler)
                    ?? throw new WebApi.Middleware.UnauthorizedException("Unauthorized. Please log in.");
         }
