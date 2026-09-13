@@ -54,12 +54,15 @@ try
     });
 
     // ── Database ────────────────────────────────────────────────────────────
+    var rawDbConn = builder.Configuration["DB_CONNECTION_STRING"]
+        ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("DB_CONNECTION_STRING not configured");
+    var dbConnectionString = NormalizePostgresConnectionString(rawDbConn);
+
     builder.Services.AddDbContext<ApplicationDbContext>(options =>
     {
         options.UseNpgsql(
-            builder.Configuration["DB_CONNECTION_STRING"]
-                ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
-                ?? throw new InvalidOperationException("DB_CONNECTION_STRING not configured"),
+            dbConnectionString,
             npg =>
             {
                 npg.EnableRetryOnFailure(3);
@@ -301,6 +304,47 @@ static void RequireEnvVar(string name)
         Log.Fatal("Missing required environment variable: {VarName}", name);
         throw new InvalidOperationException($"Missing required environment variable: {name}");
     }
+}
+
+static string NormalizePostgresConnectionString(string connectionString)
+{
+    var trimmed = connectionString.Trim().Trim('"', '\'');
+    if (trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+        trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        try
+        {
+            var uri = new Uri(trimmed);
+            var userInfo = uri.UserInfo.Split(':');
+            var user = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : "";
+            var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+            var host = uri.Host;
+            var port = uri.Port > 0 ? uri.Port : 5432;
+            var database = uri.AbsolutePath.TrimStart('/');
+
+            var npgBuilder = new Npgsql.NpgsqlConnectionStringBuilder
+            {
+                Host = host,
+                Port = port,
+                Database = database,
+                Username = user,
+                Password = password,
+                SslMode = Npgsql.SslMode.Prefer
+            };
+
+            if (uri.Query.Contains("sslmode=disable", StringComparison.OrdinalIgnoreCase))
+                npgBuilder.SslMode = Npgsql.SslMode.Disable;
+            else if (uri.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase))
+                npgBuilder.SslMode = Npgsql.SslMode.Require;
+
+            return npgBuilder.ConnectionString;
+        }
+        catch (Exception ex)
+        {
+            Log.Warning(ex, "Failed to parse connection string as URI, falling back to raw string");
+        }
+    }
+    return trimmed;
 }
 
 // Required for WebApplicationFactory in integration tests
