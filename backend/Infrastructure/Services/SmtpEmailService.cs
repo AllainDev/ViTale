@@ -25,7 +25,9 @@ public class SmtpEmailService : IEmailService
         _logger = logger;
 
         _smtpHost = config["SMTP_HOST"] ?? Environment.GetEnvironmentVariable("SMTP_HOST") ?? "";
-        _smtpPort = int.Parse(config["SMTP_PORT"] ?? Environment.GetEnvironmentVariable("SMTP_PORT") ?? "587");
+        // M-6: Use TryParse to prevent FormatException crash if SMTP_PORT is misconfigured.
+        var portStr = config["SMTP_PORT"] ?? Environment.GetEnvironmentVariable("SMTP_PORT") ?? "587";
+        _smtpPort = int.TryParse(portStr, out var parsedPort) ? parsedPort : 587;
         _smtpUsername = config["SMTP_USERNAME"] ?? Environment.GetEnvironmentVariable("SMTP_USERNAME") ?? "";
         _smtpPassword = config["SMTP_PASSWORD"] ?? Environment.GetEnvironmentVariable("SMTP_PASSWORD") ?? "";
         _fromEmail = config["SMTP_FROM_EMAIL"] ?? Environment.GetEnvironmentVariable("SMTP_FROM_EMAIL") ?? "noreply@vitale.com";
