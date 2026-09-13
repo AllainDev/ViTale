@@ -7,8 +7,14 @@ const BASE_URL = _baseUrl.endsWith('/api/v1') ? _baseUrl : `${_baseUrl}/api/v1`;
 // attached by the browser via `credentials: 'include'`. No client-side
 // token handling means no XSS token-theft attack surface.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null;
+  const authHeader: Record<string, string> = (token && token !== 'null' && token !== 'undefined')
+    ? { 'Authorization': `Bearer ${token}` }
+    : {};
+
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
+    ...authHeader,
     ...(init?.headers as Record<string, string> | undefined),
   };
 

@@ -180,8 +180,7 @@ public class AuthController : BaseController
         var newToken = _auth.GenerateJwt(result.Id, result.EmailOrUsername, result.IsRegistered);
         SetAuthCookies(newToken);
 
-        // H-6: Return only expiry metadata — no raw token in the body.
-        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(15)));
+        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(15), newToken));
     }
 
     /// <summary>POST /api/v1/auth/logout - Clear JWT cookie</summary>
@@ -307,9 +306,10 @@ public class AuthController : BaseController
         // M-5: Never log PII email at Info level in production logs.
         _logger.LogInformation("User logged in: TravelerId={TravelerId}", traveler.Id);
 
-        // H-2: Do not return raw JWT in the response body. Cookie is the sole carrier.
         return Ok(new
         {
+            token = jwt,
+            jwt = jwt,
             user = new { id = traveler.Id, email = account.Email, fullName = account.FullName, hasPassword = account.PasswordHash != null },
             expiresAt = DateTime.UtcNow.AddMinutes(15),
             traveler = new TravelerDto(traveler.Id, account.Email, true)

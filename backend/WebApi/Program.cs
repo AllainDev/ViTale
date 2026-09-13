@@ -193,6 +193,18 @@ try
             ValidAudience = "app.vitale.vn",
             ClockSkew = TimeSpan.FromMinutes(1)
         };
+        options.Events = new Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerEvents
+        {
+            OnMessageReceived = ctx =>
+            {
+                // Prefer Authorization header; fallback to vitale_jwt cookie
+                if (string.IsNullOrEmpty(ctx.Token) && ctx.Request.Cookies.TryGetValue("vitale_jwt", out var cookieToken))
+                {
+                    ctx.Token = cookieToken;
+                }
+                return Task.CompletedTask;
+            }
+        };
     })
     .AddCookie()
     .AddGoogle(options =>

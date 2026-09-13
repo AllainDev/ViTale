@@ -39,12 +39,26 @@ public class AnonymousIdentityMiddleware
             return;
         }
 
-        // OWASP A01: If the request carries a valid JWT, defer to BaseController to resolve
-        // the traveler from the signed `tid` claim. We DO NOT trust `X-Traveler-Id`
-        // from the client — allowing that would let any caller impersonate any
-        // traveler by setting an arbitrary header.
-        var hasJwt = context.Request.Headers.ContainsKey("Authorization")
+        // Clean up invalid 'Bearer null' or 'Bearer undefined' headers if sent by client
+        if (context.Request.Headers.TryGetValue("Authorization", out var authVal))
+        {
+            var str = authVal.ToString().Trim();
+            if (str.Equals("Bearer null", StringComparison.OrdinalIgnoreCase) ||
+                str.Equals("Bearer undefined", StringComparison.OrdinalIgnoreCase) ||
+                str.Equals("Bearer", StringComparison.OrdinalIgnoreCase))
+            {
+                context.Request.Headers.Remove("Authorization");
+            }
+        }
+
+        var hasValidAuthHeader = context.Request.Headers.ContainsKey("Authorization")
             && context.Request.Headers["Authorization"].ToString().StartsWith("Bearer ", StringComparison.Ordinal);
+
+        var hasJwtCookie = context.Request.Cookies.TryGetValue("vitale_jwt", out var jwtCookie)
+            && !string.IsNullOrWhiteSpace(jwtCookie)
+            && !jwtCookie.Equals("null", StringComparison.OrdinalIgnoreCase);
+
+        var hasJwt = hasValidAuthHeader || hasJwtCookie;
 
         Traveler? traveler = null;
 

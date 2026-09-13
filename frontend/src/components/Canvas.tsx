@@ -109,7 +109,7 @@ export default function Canvas({
   const [authSuccess, setAuthSuccess] = useState("");
   
   // User Authentication State
-  const { user, logout, refreshProfile } = useAuth();
+  const { user, logout, refreshProfile, setJwt } = useAuth();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
@@ -131,9 +131,13 @@ export default function Canvas({
         try {
           const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
           const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+          const token = typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null;
+          const authHeaders: HeadersInit = (token && token !== 'null' && token !== 'undefined')
+            ? { 'Authorization': `Bearer ${token}` }
+            : {};
           const res = await fetch(`${baseUrl}/auth/profile`, {
             credentials: 'include',
-            headers: { 'Authorization': `Bearer ${localStorage.getItem('vitale_jwt')}` }
+            headers: authHeaders
           });
           const data = await res.json().catch(() => ({}));
           if (res.ok) {
@@ -161,12 +165,16 @@ export default function Canvas({
     try {
       const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
       const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+      const token = typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null;
+      const authHeaders: Record<string, string> = (token && token !== 'null' && token !== 'undefined')
+        ? { 'Authorization': `Bearer ${token}` }
+        : {};
       const res = await fetch(`${baseUrl}/auth/profile`, {
         method: 'POST',
         credentials: 'include',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('vitale_jwt')}`
+          ...authHeaders
         },
         body: JSON.stringify({ fullName: profileFullName })
       });
@@ -184,7 +192,8 @@ export default function Canvas({
       }
       setUpdateProfileMessage({ text: t.profile_alt?.infoUpdated || "Cập nhật thành công", type: "success" });
       if (data.token) {
-        // Profile was updated — refresh auth context from server (cookie carries the session).
+        setJwt(data.token);
+      } else {
         await refreshProfile();
       }
     } catch (err: any) {
@@ -288,8 +297,12 @@ export default function Canvas({
       }
 
       if (authMode === 'login') {
-        // Login: server sets HttpOnly cookie. Refresh profile to hydrate auth state.
-        await refreshProfile();
+        const receivedToken = data.token || data.jwt;
+        if (receivedToken) {
+          setJwt(receivedToken);
+        } else {
+          await refreshProfile();
+        }
         if (data.user) {
           setProfileFullName(data.user.fullName ?? '');
           setProfileHasPassword(data.user.hasPassword ?? true);
