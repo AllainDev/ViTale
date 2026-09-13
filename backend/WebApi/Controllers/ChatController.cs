@@ -170,6 +170,16 @@ public class ChatController : BaseController
     [HttpGet("chat/sessions/{sessionId:guid}/messages")]
     public async Task<IActionResult> GetSessionMessages(Guid sessionId, CancellationToken ct)
     {
+        // C-5: IDOR guard — verify the requesting traveler owns this session.
+        // Without this check, any authenticated user could read another user's chat history
+        // by brute-forcing or guessing GUIDs (OWASP A01: Broken Access Control).
+        var session = await _sessions.GetByIdAsync(sessionId, ct);
+        if (session == null)
+            return NotFound(new { error = "Session not found" });
+
+        if (session.TravelerId != CurrentTraveler.Id)
+            return StatusCode(403, new { error = "Forbidden: you do not own this session" });
+
         var messages = await _messages.GetBySessionIdAsync(sessionId, ct);
         return Ok(new
         {
