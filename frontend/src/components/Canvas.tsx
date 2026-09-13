@@ -109,7 +109,7 @@ export default function Canvas({
   const [authSuccess, setAuthSuccess] = useState("");
   
   // User Authentication State
-  const { user, logout, setJwt } = useAuth();
+  const { user, logout, refreshProfile } = useAuth();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
@@ -184,8 +184,8 @@ export default function Canvas({
       }
       setUpdateProfileMessage({ text: t.profile_alt?.infoUpdated || "Cập nhật thành công", type: "success" });
       if (data.token) {
-        setJwt(data.token);
-        localStorage.setItem('vitale_jwt', data.token);
+        // Profile was updated — refresh auth context from server (cookie carries the session).
+        await refreshProfile();
       }
     } catch (err: any) {
       setUpdateProfileMessage({ text: err.message || t.profile_alt?.authError || "Lỗi", type: "error" });
@@ -210,7 +210,6 @@ export default function Canvas({
         credentials: 'include',
         headers: { 
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('vitale_jwt')}`
         },
         body: JSON.stringify({ currentPassword: profileCurrentPassword, newPassword: profileNewPassword })
       });
@@ -288,12 +287,12 @@ export default function Canvas({
         return;
       }
 
-      if (authMode === 'login' && data.token) {
-        setJwt(data.token);
-        localStorage.setItem('vitale_jwt', data.token);
+      if (authMode === 'login') {
+        // Login: server sets HttpOnly cookie. Refresh profile to hydrate auth state.
+        await refreshProfile();
         if (data.user) {
-          setProfileFullName(data.user.fullName);
-          setProfileHasPassword(data.user.hasPassword);
+          setProfileFullName(data.user.fullName ?? '');
+          setProfileHasPassword(data.user.hasPassword ?? true);
         }
         setAuthSuccess("Đăng nhập thành công");
         setAuthEmail("");

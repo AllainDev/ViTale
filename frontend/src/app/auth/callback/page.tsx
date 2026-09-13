@@ -8,9 +8,10 @@ import { Loader2 } from 'lucide-react';
 function CallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setJwt } = useAuth();
+  const { refreshProfile } = useAuth();
 
   const error = searchParams.get('error');
+  const status = searchParams.get('status');
 
   useEffect(() => {
     if (error) {
@@ -18,16 +19,16 @@ function CallbackContent() {
       return;
     }
 
-    const token = searchParams.get('token');
-    if (token) {
-      setJwt(token);
-      localStorage.setItem('vitale_jwt', token);
-      router.push('/');
+    // C-2: The backend no longer sends ?token= in the URL.
+    // Instead it sets an HttpOnly cookie and redirects with ?status=success.
+    // We just need to refresh the profile to hydrate the auth context.
+    if (status === 'success') {
+      refreshProfile().then(() => router.push('/'));
     } else {
-      console.error('No token found in callback URL');
+      // Fallback for any unexpected state
       router.push('/');
     }
-  }, [error, searchParams, router, setJwt]);
+  }, [error, status, router, refreshProfile]);
 
   return (
     <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-stone-600 bg-stone-50">

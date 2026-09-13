@@ -6,7 +6,7 @@ import { useAuth } from '../../../../context/AuthContext';
 
 export default function FacebookCallbackPage() {
   const router = useRouter();
-  const { setJwt } = useAuth();
+  const { refreshProfile } = useAuth();
   const [status, setStatus] = useState<'loading' | 'error'>('loading');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -30,17 +30,16 @@ export default function FacebookCallbackPage() {
       return;
     }
 
-    // Send access_token to backend for validation + JWT exchange
+    // Send access_token to backend for validation.
+    // Server sets the HttpOnly cookie; we refresh profile to hydrate auth context.
     authApi.linkAccount('facebook', accessToken)
-      .then((res) => {
-        setJwt(res.token);
-        router.replace('/');
-      })
+      .then(() => refreshProfile())
+      .then(() => router.replace('/'))
       .catch((e: unknown) => {
         setErrorMsg(e instanceof Error ? e.message : 'Không thể xác thực. Vui lòng thử lại.');
         setStatus('error');
       });
-  }, [router, setJwt]);
+  }, [router, refreshProfile]);
 
   return (
     <main className="page-wrapper">

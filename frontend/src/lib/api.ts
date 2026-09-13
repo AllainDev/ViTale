@@ -2,30 +2,19 @@
 const _baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
 const BASE_URL = _baseUrl.endsWith('/api/v1') ? _baseUrl : `${_baseUrl}/api/v1`;
 
+// OWASP A02 + A07: NEVER read JWT from localStorage. Rely solely on the
+// HttpOnly `vitale_jwt` cookie issued by the server — it is automatically
+// attached by the browser via `credentials: 'include'`. No client-side
+// token handling means no XSS token-theft attack surface.
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null;
-  const authHeader: Record<string, string> = token ? { 'Authorization': `Bearer ${token}` } : {};
-
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    ...authHeader,
     ...(init?.headers as Record<string, string> | undefined),
   };
 
-  // OWASP A02 + A07: Rely on the HttpOnly `vitale_jwt` cookie issued by the server.
-  // We DO NOT keep a copy of the JWT in localStorage/sessionStorage (XSS-risky)
-  // and we DO NOT send a client-controlled `X-Traveler-Id` header (impersonation
-  // risk). The cookie is automatically attached via `credentials: 'include'`.
-  //
-  // Note: Due to cross-origin development issues with SameSite cookies, we also
-  // include the Authorization header as a fallback.
-  //
-  // The backend's AnonymousIdentityMiddleware + BaseController resolve the
-  // traveler from either the JWT (preferred) or the HttpOnly session cookie.
-
   const res = await fetch(`${BASE_URL}${path}`, {
     ...init,
-    credentials: 'include', // send vitale_session + vitale_jwt cookies
+    credentials: 'include', // sends vitale_jwt + vitale_session HttpOnly cookies
     headers,
   });
 
@@ -50,11 +39,9 @@ export const authApi = {
       method: 'POST',
       body: JSON.stringify({ provider, idToken }),
     }),
-  refresh: (token: string) =>
-    request<{ token: string }>('/auth/refresh', {
-      method: 'POST',
-      body: JSON.stringify({ token }),
-    }),
+  // Refresh reads the vitale_jwt cookie server-side — no body token needed
+  refresh: () =>
+    request<{ expiresAt: string }>('/auth/refresh', { method: 'POST' }),
 };
 
 

@@ -25,7 +25,7 @@ export default function CanvasWrapper() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>("home");
   const [nodes, setNodes] = useState<HeritageNode[]>(INITIAL_NODES);
   const [edges, setEdges] = useState<HeritageEdge[]>(INITIAL_EDGES);
-  const { setJwt } = useAuth();
+  const { refreshProfile } = useAuth();
 
   // Sync screen state with URL
   React.useEffect(() => {
@@ -58,12 +58,12 @@ export default function CanvasWrapper() {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('dev') !== '1') return;
-    if (window.localStorage.getItem('vitale_jwt')) return; // already authenticated
 
     (async () => {
       try {
         const res = await fetch(`${API_BASE}/auth/login`, {
           method: 'POST',
+          credentials: 'include', // Let the server set the HttpOnly cookie
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ email: 'dev@vitale.vn', password: 'DevPass123!' }),
         });
@@ -71,15 +71,13 @@ export default function CanvasWrapper() {
           console.error('[dev-bypass] login failed', res.status, await res.text());
           return;
         }
-        const data = await res.json();
-        if (data.token) {
-          setJwt(data.token);
-        }
+        // Cookie is set by server; refresh profile to hydrate auth context
+        await refreshProfile();
       } catch (err) {
         console.error('[dev-bypass] network error', err);
       }
     })();
-  }, [setJwt]);
+  }, [refreshProfile]);
 
   const handleSimulateQrScan = () => {
     console.log("Simulating QR scan...");
