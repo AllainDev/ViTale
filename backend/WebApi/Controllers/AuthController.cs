@@ -154,9 +154,12 @@ public class AuthController : BaseController
         }
 
         var jwt = _auth.GenerateJwt(traveler.Id, email, true);
-        _logger.LogInformation("Account linked for TravelerId={TravelerId} Provider={Provider}", traveler.Id, provider);
+        SetAuthCookies(jwt);
+        _logger.LogInformation("OAuth login successful for TravelerId={TravelerId} Provider={Provider}", traveler.Id, provider);
 
-        return Redirect($"{frontendUrl}/auth/callback?token={jwt}");
+        // C-2: Never expose JWT in URL query string (browser history, server logs, Referer headers).
+        // The HttpOnly cookie set above carries the token; frontend reads identity via /auth/profile.
+        return Redirect($"{frontendUrl}/auth/callback?status=success");
     }
 
     /// <summary>POST /api/v1/auth/refresh</summary>
@@ -175,29 +178,10 @@ public class AuthController : BaseController
             throw new UnauthorizedException("Token expired or invalid");
 
         var newToken = _auth.GenerateJwt(result.Id, result.EmailOrUsername, result.IsRegistered);
-        var expires = DateTime.UtcNow.AddDays(7);
+        SetAuthCookies(newToken);
 
-        // Set new JWT cookie
-        Response.Cookies.Append("vitale_jwt", newToken, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Lax,
-            Expires = expires,
-            Path = "/"
-        });
-
-        // Set refresh token cookie (using JWT generation method since we are using stateless refresh window for MVP)
-        Response.Cookies.Append("vitale_refresh_token", _auth.GenerateRefreshToken(), new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Lax,
-            Expires = DateTime.UtcNow.AddDays(30),
-            Path = "/"
-        });
-
-        return Ok(new RefreshTokenResponse(newToken, expires));
+        // H-6: Return only expiry metadata — no raw token in the body.
+        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(15)));
     }
 
     /// <summary>POST /api/v1/auth/logout - Clear JWT cookie</summary>
@@ -317,37 +301,17 @@ public class AuthController : BaseController
             }
         }
 
-        // 7. Generate JWT
         var jwt = _auth.GenerateJwt(traveler.Id, account.Email, true);
-        var expires = DateTime.UtcNow.AddDays(7);
+        SetAuthCookies(jwt);
 
-        // 8. Set JWT cookie
-        Response.Cookies.Append("vitale_jwt", jwt, new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Lax,
-            Expires = expires,
-            Path = "/"
-        });
+        // M-5: Never log PII email at Info level in production logs.
+        _logger.LogInformation("User logged in: TravelerId={TravelerId}", traveler.Id);
 
-        Response.Cookies.Append("vitale_refresh_token", _auth.GenerateRefreshToken(), new CookieOptions
-        {
-            HttpOnly = true,
-            Secure = true,
-            SameSite = SameSiteMode.Lax,
-            Expires = DateTime.UtcNow.AddDays(30),
-            Path = "/"
-        });
-
-        _logger.LogInformation("User logged in: {Email}", account.Email);
-
+        // H-2: Do not return raw JWT in the response body. Cookie is the sole carrier.
         return Ok(new
         {
-            token = jwt,
             user = new { id = traveler.Id, email = account.Email, fullName = account.FullName, hasPassword = account.PasswordHash != null },
-            jwt = jwt,
-            expiresAt = expires,
+            expiresAt = DateTime.UtcNow.AddMinutes(15),
             traveler = new TravelerDto(traveler.Id, account.Email, true)
         });
     }
@@ -572,8 +536,37 @@ public class AuthController : BaseController
     }
 
     // ════════════════════════════════════════════════════════════════════
-    // Data Migration Helper
+    // Private Helpers
     // ════════════════════════════════════════════════════════════════════
+
+    /// <summary>
+    /// H-6: Access token cookie TTL matches JWT expiry (15 min).
+    /// Refresh token gets its own longer-lived cookie (30 days).
+    /// C-2: This is the ONLY place tokens are set — never in URL params.
+    /// </summary>
+    private void SetAuthCookies(string jwt)
+    {
+        var isProduction = !string.Equals(
+            _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
+
+        Response.Cookies.Append("vitale_jwt", jwt, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = isProduction,
+            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            Expires = DateTime.UtcNow.AddMinutes(15), // Matches JWT lifetime exactly
+            Path = "/"
+        });
+
+        Response.Cookies.Append("vitale_refresh_token", _auth.GenerateRefreshToken(), new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = isProduction,
+            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            Expires = DateTime.UtcNow.AddDays(30), // Refresh token lives 30 days
+            Path = "/api/v1/auth/refresh" // Restrict cookie scope to refresh endpoint only
+        });
+    }
 
     /// <summary>
     /// Migrates DollTokens claimed by an anonymous traveler to the user's persistent traveler.

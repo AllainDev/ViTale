@@ -177,7 +177,8 @@ try
     })
     .AddJwtBearer(options =>
     {
-        options.RequireHttpsMetadata = false;
+        // C-3: Only disable HTTPS requirement in Development (never in Staging/Production).
+        options.RequireHttpsMetadata = !builder.Environment.IsDevelopment();
         options.SaveToken = true;
         options.TokenValidationParameters = new Microsoft.IdentityModel.Tokens.TokenValidationParameters
         {
@@ -199,7 +200,9 @@ try
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
         {
-            ctx.Response.Redirect("http://localhost:3000/auth/callback?error=remote_failure");
+            // C-4: Read frontend URL from config instead of hardcoding localhost.
+            var frontendUrl = builder.Configuration["FrontendUrl"]?.TrimEnd('/') ?? "http://localhost:3000";
+            ctx.Response.Redirect($"{frontendUrl}/auth/callback?error=remote_failure");
             ctx.HandleResponse();
             return Task.CompletedTask;
         };
@@ -213,7 +216,9 @@ try
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
         {
-            ctx.Response.Redirect("http://localhost:3000/auth/callback?error=remote_failure");
+            // C-4: Read frontend URL from config instead of hardcoding localhost.
+            var frontendUrl = builder.Configuration["FrontendUrl"]?.TrimEnd('/') ?? "http://localhost:3000";
+            ctx.Response.Redirect($"{frontendUrl}/auth/callback?error=remote_failure");
             ctx.HandleResponse();
             return Task.CompletedTask;
         };
