@@ -146,4 +146,4 @@
 - **Mô tả**: 5 test trong TASK chỉ kiểm token mới, chữ ký sửa, chuỗi rác, định dạng refresh token, hash. Không có ca nào khẳng định token **hết hạn** bị `ValidateJwt` từ chối — tức chính lỗ hổng CRITICAL-1. Ai đó đặt lại `ValidateLifetime = false` thì toàn bộ test vẫn xanh.
 - **Đã kiểm tay**: 8 ca bằng test tạm (xem PROGRESS TASK-04) — tất cả PASS.
 - **Đề xuất**: thêm vĩnh viễn các ca: hết hạn → null; `ValidateExpiredJwt` đọc được; hết hạn 1 ngày → null; HS512 → null; sai secret → null. Cần người dùng duyệt vì ngoài phạm vi chữ của TASK.
-- **Trạng thái**: 👀 đã báo người dùng
+- **Trạng thái**: ✅ người dùng duyệt — thêm 7 test vào JwtAuthServiceTests (mutation-test: gỡ ValidateLifetime ⇒ 2 test đỏ)
