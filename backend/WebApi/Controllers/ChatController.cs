@@ -8,6 +8,7 @@ using Application.Interfaces.Services;
 using Application.Services;
 using Domain.Entities;
 using Domain.Enums;
+using Domain.Exceptions;
 using Infrastructure.Services;
 using Infrastructure.Services.Providers;
 using WebApi.Middleware;

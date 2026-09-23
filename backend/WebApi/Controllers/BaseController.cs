@@ -34,7 +34,7 @@ public abstract class BaseController : ControllerBase
             }
 
             return (HttpContext.Items["CurrentTraveler"] as Traveler)
-                   ?? throw new WebApi.Middleware.UnauthorizedException("Unauthorized. Please log in.");
+                   ?? throw new Domain.Exceptions.UnauthorizedException("Unauthorized. Please log in.");
         }
     }
 

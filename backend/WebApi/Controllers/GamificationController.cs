@@ -1,6 +1,7 @@
 using Application.DTOs;
 using Application.Interfaces.Services;
 using Application.Interfaces.Persistence;
+using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
