@@ -1,0 +1,125 @@
+# FINDINGS — Phát hiện ngoài phạm vi
+
+> Theo luật `R1` trong `00-EXECUTION-RULES.md`: khi phát hiện vấn đề **không nằm trong TASK đang làm**, ghi vào đây và **đi tiếp** — tuyệt đối không tự ý sửa.
+
+---
+
+## Cách ghi
+
+```markdown
+### F-NNN — <tiêu đề ngắn>
+- **Phát hiện khi làm**: TASK-NN
+- **File / dòng**: path/to/file.cs:123
+- **Mức độ đề xuất**: 🔴 CRITICAL / 🟠 HIGH / 🟡 MEDIUM / 🟢 LOW
+- **Mô tả**: <chuyện gì đang sai>
+- **Vì sao không sửa ngay**: <ngoài phạm vi / cần quyết định của người dùng / rủi ro cao>
+- **Đề xuất**: <nên làm gì>
+- **Trạng thái**: 🆕 mới / 👀 đã báo người dùng / ✅ đã xử lý ở TASK-XX / 🗑️ bỏ qua
+```
+
+---
+
+## Mục đã biết trước (điền kết quả vào đây khi làm TASK tương ứng)
+
+### F-001 — Kết quả kiểm tra lạm dụng secret đã lộ
+- **Phát hiện khi làm**: TASK-01 Bước 2
+- **Mức độ**: 🔴 CRITICAL
+- **Cần điền**:
+  - Groq Console → Usage: có spike bất thường không? → ______
+  - Cloudflare R2 → Metrics: có request lạ không? → ______
+  - Gmail → Security activity: có đăng nhập lạ không? → ______
+  - Gmail → Sent: có thư spam gửi đi không? → ______
+- **Trạng thái**: 🆕
+
+### F-002 — `TokenService` vẫn inject `ApplicationDbContext` trực tiếp
+- **Phát hiện khi làm**: rà soát kiến trúc (TASK-14)
+- **File**: `backend/Infrastructure/Services/TokenService.cs:49`
+- **Mức độ**: 🟢 LOW
+- **Mô tả**: `TokenService` inject thẳng `ApplicationDbContext`.
+- **Vì sao không sửa**: `TokenService` là **adapter** triển khai port `ITokenService` nằm ở tầng Application. Adapter được phép biết về EF Core — khác hẳn `GamificationService`/`CheckinService` vốn là **use-case** nên không được. Về mặt kiến trúc, đây **không phải vi phạm**.
+- **Đề xuất**: giữ nguyên. Ghi lại để lần review sau không báo trùng.
+- **Trạng thái**: 🗑️ bỏ qua (có chủ đích)
+
+### F-003 — Rate limiter lưu bộ đếm trong bộ nhớ từng instance
+- **Phát hiện khi làm**: TASK-08
+- **File**: `backend/WebApi/Program.cs` (khối `AddRateLimiter`)
+- **Mức độ**: 🟡 MEDIUM (chỉ khi scale-out)
+- **Mô tả**: `GlobalLimiter` giữ bộ đếm trong RAM của từng process. Chạy N instance ⇒ giới hạn thực tế = `limit × N`.
+- **Vì sao không sửa**: hiện chỉ chạy 1 instance; giải pháp phân tán cần Redis, là thay đổi hạ tầng.
+- **Đề xuất**: khi scale ra nhiều instance, chuyển sang limiter lưu trạng thái ở Redis.
+- **Trạng thái**: 🆕
+
+### F-004 — Bộ nhớ rác của `refresh_tokens` chưa có cơ chế dọn
+- **Phát hiện khi làm**: TASK-05
+- **Mức độ**: 🟢 LOW
+- **Mô tả**: `IRefreshTokenRepository.DeleteExpiredBeforeAsync` đã có nhưng **chưa ai gọi**. Bảng sẽ phình dần theo số lần refresh.
+- **Đề xuất**: thêm một `BackgroundService` chạy mỗi ngày, xoá token hết hạn quá 7 ngày. Hoặc một cron job gọi endpoint admin.
+- **Trạng thái**: 🆕
+
+### F-005 — Đổi `DOLL_TOKEN_HMAC_SECRET` làm hỏng QR đã in
+- **Phát hiện khi làm**: TASK-01 / TASK-22
+- **Mức độ**: 🟠 HIGH (tuỳ tình huống)
+- **Cần điền**: số lượng `doll_tokens` thật đã in ra QR vật lý → ______
+- **Mô tả**: nếu đã có QR in trên búp bê thật, đổi secret sẽ làm toàn bộ QR đó không verify được.
+- **Đề xuất nếu có QR thật**: bổ sung cơ chế "legacy secret" — `TokenService` verify bằng danh sách secret (mới + cũ), nhưng **ký** chỉ bằng secret mới. Cần một TASK riêng.
+- **Trạng thái**: 🆕
+
+---
+
+## Phát hiện mới
+
+<!-- Thêm F-006 trở đi vào đây -->
+
+### F-006 — `verify.ps1` parse sai kết quả do bug encoding Tee-Object
+- **Phát hiện khi làm**: TASK-00 (Giai đoạn 4)
+- **File**: `scripts/verify.ps1` dòng 42 (`Tee-Object -FilePath $log`) + dòng 45 (`Get-Content $log -Raw`)
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: PowerShell 5.1 mặc định `Tee-Object` ghi file ở encoding **Unicode (UTF-16 LE)**. `Get-Content` mặc định đọc **UTF-8**. Hai bên không khớp → nội dung file bị đọc thành chuỗi rỗng/garbled (mỗi ký tự cách nhau 1 byte NULL). Regex `(\d+) Error\(s\)`, `Failed:\s+(\d+)`, `Passed:\s+(\d+)` đều không match → script báo "0 passed, 0 failed", "build FAIL (0 error)".
+- **Hậu quả thực tế**:
+  - Số liệu parse được (0 pass, 0 fail) khiến script nghĩ "đã cải thiện so với baseline 2 fail" và ngược lại tưởng "build FAIL" dù thực tế PASS.
+  - Không phải regression do code TASK-00 gây ra.
+- **Vì sao không sửa ngay**: ngoài phạm vi TASK-00. Sửa script ảnh hưởng mọi TASK sau, cần quyết định riêng.
+- **Đề xuất**: thêm `-Encoding utf8` vào `Tee-Object`, hoặc ép `Get-Content -Encoding Unicode`. Có thể tạo TASK riêng hoặc sửa lẹ ở đầu TASK-09 (vì `verify.ps1` được dùng xuyên suốt).
+- **Nguyên nhân gốc (xác minh qua log `_verify-*.txt`)**: không chỉ do encoding. Hàm `Run` cũ đặt tên tham số là `$Args` — trùng biến tự động `$args` của PowerShell — nên lệnh thực tế chạy thành `npx Exe`, `npm Exe`, và `dotnet` **không có đối số**. `tsc` và `jest` **chưa từng chạy**; số liệu trong `_baseline.json` cũ không phản ánh thực tế. File đó đã được đổi tên thành `_baseline.INVALID-do-verify-cu-hong.json`; phải ghi mốc lại.
+- **Trạng thái**: ✅ đã xử lý — `verify.ps1` viết lại (đổi `$Args` → `$ArgList`): giữ output trong bộ nhớ thay vì ghi file rồi đọc lại, log UTF-8 không BOM, ép `DOTNET_CLI_UI_LANGUAGE=en` + `-tl:off`. Thêm chốt an toàn: không đọc được dòng tổng kết test ⇒ coi là FAIL (trước đây đọc sai thành "0 failed" = báo PASS giả).
+
+### F-007 — Groq luôn là provider chính khi có cả hai key
+- **Phát hiện khi làm**: rà soát TASK-00
+- **File**: `backend/Infrastructure/Services/ChatProviderChainBuilder.cs` (comment đầu class + dòng gán `priority`)
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: Comment nói "provider đứng sau trong .env là provider chính", nhưng code gán `priority` tăng dần theo **thứ tự trong code** (Groq trước, MiniMax sau). `ChatProviderChain` sắp theo `Priority` tăng dần ⇒ **Groq luôn được thử trước**. Groq dùng `EnsureSuccessStatusCode` nên 401 (key đã bị revoke ở TASK-01) là lỗi non-retryable ⇒ chain dừng ngay, **MiniMax không bao giờ được gọi** ⇒ chat trả 503.
+- **Hệ quả thực tế**: `backend/WebApi/.env` hiện có cả `GROQ_API_KEYS` (chính là key đã lộ) lẫn `MINIMAX_API_KEY`. Test chat lúc này thực ra đang test **Groq**, không phải MiniMax.
+- **Xử lý tạm**: comment 3 dòng `GROQ_*` trong `backend/WebApi/.env`. `check-env.ps1` và `test-minimax.ps1` đã cảnh báo trường hợp này.
+- **Đề xuất sửa gốc**: thêm biến `AI_PRIMARY_PROVIDER=minimax|groq` để chọn tường minh; sửa comment cho đúng sự thật. Cần một TASK riêng.
+- **Trạng thái**: 🆕
+
+### F-008 — Working tree bị reset lúc ~12:18 (giờ VN) ngày 21/09, mất thay đổi của TASK-00
+- **Phát hiện khi làm**: kiểm tra kết quả TASK-00
+- **Mức độ**: 🟠 HIGH (quy trình)
+- **Mô tả**: Toàn bộ file được git theo dõi bị ghi lại cùng lúc (mtime giống nhau), chuyển sang CRLF; các file trước đó bị xoá cục bộ (`merge.sql`, `ApplyFix.cs`, `apply_fix.js`) xuất hiện trở lại; mọi thay đổi TASK-00 trong 4 file biến mất. Dấu hiệu của `git checkout -- .` / `git restore .` / `git reset --hard` / `git stash` chạy trên Windows. Không có stash để khôi phục.
+- **Đã xử lý**: áp dụng lại TASK-00 đúng theo tài liệu (giữ CRLF). Thêm `git restore`, `git stash`, `git checkout .`, `git switch` vào danh sách `ask` trong `.claude/settings.json` để agent phải hỏi trước.
+- **Lưu ý**: git trong môi trường Linux (không bật `core.autocrlf`) thấy ~340 file "modified" chỉ vì CRLF. Trên Windows (autocrlf=true) `git status` phải chỉ còn các file thay đổi thật — luôn kiểm tra bằng `git diff --ignore-cr-at-eol --stat`.
+- **Trạng thái**: ✅ đã áp dụng lại — cần người dùng xác nhận ai đã chạy lệnh reset để tránh lặp lại
+
+### F-009 — MiniMax trả HTTP 200 kèm lỗi trong body → thông báo lỗi khó hiểu
+- **Phát hiện khi làm**: viết `scripts/test-minimax.ps1`
+- **File**: `MiniMaxChatProvider.cs` — `result.choices.First()`
+- **Mức độ**: 🟢 LOW
+- **Mô tả**: Một số lỗi của MiniMax trả 200 với `base_resp.status_code != 0` và `choices` rỗng. `First()` ném `InvalidOperationException: Sequence contains no elements` — người đọc log không biết đó là lỗi tài khoản/key.
+- **Đề xuất**: đọc `base_resp` và ném `HttpRequestException` có thông điệp rõ ràng. `test-minimax.ps1` đã xử lý trường hợp này phía script.
+- **Trạng thái**: 🆕
+
+### F-010 — `verify.ps1` gọi `npx`/`npm` qua biến → chạy nhầm `npx Exe`
+- **Phát hiện khi làm**: ghi baseline (2026-09-24)
+- **File**: `scripts/verify.ps1` (khối tsc + jest)
+- **Mức độ**: 🟠 HIGH (quy trình)
+- **Mô tả**: Trên Windows, `npx`/`npm` được phân giải thành `npx.ps1`/`npm.ps1`. Hai script này đọc lại `$MyInvocation.Line` để lấy tham số, nên khi gọi `& $Exe @ArgList` chúng nhận được chữ `Exe`. Kết quả: `tsc` **không chạy** (npm 404 "Exe") mà vẫn bị đếm là "0 error" (báo PASS giả); jest báo `Unknown command: "Exe"`.
+- **Đã xử lý**: gọi thẳng `npx.cmd` / `npm.cmd`. Thêm chốt an toàn: tsc exit ≠ 0 mà không có dòng `error TS` ⇒ coi là KHÔNG đọc được kết quả (FAIL).
+- **Trạng thái**: ✅ đã xử lý
+
+### F-011 — Tài liệu fix-plan chứa nguyên văn secret cũ
+- **Phát hiện khi làm**: rà soát trước commit tooling (2026-09-24)
+- **File**: `TASK-01-rotate-secrets.md` (khối `secrets-to-scrub.txt`), `01-BASELINE.md`, `scripts/check-env.ps1`
+- **Mức độ**: 🔴 CRITICAL nếu commit (repo PUBLIC — sẽ lộ lại đúng những gì TASK-01 vừa scrub)
+- **Đã xử lý**: thay giá trị đầy đủ bằng placeholder `<...>` hoặc tiền tố ngắn (`qtroxjwm`, `gsk_2KQK...`) đủ để nhận diện. Lịch sử git đã sạch (`git log --all -S` rỗng).
+- **Trạng thái**: ✅ đã xử lý
