@@ -38,6 +38,10 @@ public class MiniMaxChatProvider : IChatProvider
         _model = model;
         Priority = priority;
         SupportsToolCalling = supportsToolCalling;
+
+        _logger.LogInformation(
+            "MiniMax provider '{Name}' ready: {BaseAddress} model={Model} tools={Tools}",
+            _name, _http.BaseAddress, _model, SupportsToolCalling);
     }
 
     public async Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest req, CancellationToken ct = default)
@@ -71,17 +75,30 @@ public class MiniMaxChatProvider : IChatProvider
             model = _model,
             messages,
             temperature = req.Temperature,
-            max_tokens = req.MaxTokens
+            max_tokens = req.MaxTokens,
+            // Model dòng M2.x luôn "suy nghĩ" và mặc định nhét phần suy nghĩ vào
+            // content dưới dạng <think>...</think>. reasoning_split=true tách phần đó
+            // sang reasoning_details để content chỉ còn câu trả lời cho người dùng.
+            reasoning_split = true
         };
 
         var json = JsonSerializer.Serialize(body);
-        var response = await _http.PostAsync("v1/chat/completions",
+
+        // BaseAddress đã kết thúc bằng ".../v1/" (xem constructor), nên đường dẫn
+        // tương đối KHÔNG được lặp lại "v1/" — giống hệt GroqChatProvider.
+        var response = await _http.PostAsync("chat/completions",
             new StringContent(json, Encoding.UTF8, "application/json"), ct);
 
         if (!response.IsSuccessStatusCode)
         {
             var err = await response.Content.ReadAsStringAsync(ct);
-            throw new HttpRequestException($"MiniMax API {response.StatusCode}: {err}");
+            _logger.LogError("MiniMax API {Status} at {Uri}: {Error}",
+                (int)response.StatusCode, response.RequestMessage?.RequestUri, err);
+
+            // Truyền StatusCode để ChatProviderChain.IsRetryable phân loại ĐÚNG:
+            // lỗi HTTP (401/404/429) là non-retryable, không phải sự cố mạng.
+            throw new HttpRequestException(
+                $"MiniMax API {response.StatusCode}: {err}", null, response.StatusCode);
         }
 
         var result = await response.Content.ReadFromJsonAsync<MiniMaxResponse>(ct)
@@ -89,12 +106,26 @@ public class MiniMaxChatProvider : IChatProvider
         var choice = result.choices.First();
 
         return new ChatCompletionResult(
-            Content: choice.message?.content ?? "",
+            Content: StripThinking(choice.message?.content),
             ToolCalls: Array.Empty<ToolCall>(),
             ProviderName: _name,
             PromptTokens: result.usage?.prompt_tokens ?? 0,
             CompletionTokens: result.usage?.completion_tokens ?? 0
         );
+    }
+
+    /// <summary>
+    /// Lưới an toàn: nếu API vẫn trả &lt;think&gt;...&lt;/think&gt; trong content
+    /// (ví dụ model/endpoint không tôn trọng reasoning_split), bỏ phần đó đi để
+    /// người dùng không thấy suy nghĩ nội bộ của model.
+    /// </summary>
+    private static string StripThinking(string? content)
+    {
+        if (string.IsNullOrEmpty(content)) return string.Empty;
+        return System.Text.RegularExpressions.Regex
+            .Replace(content, @"<think>[\s\S]*?</think>", string.Empty,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase)
+            .Trim();
     }
 
     private class MiniMaxResponse

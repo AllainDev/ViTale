@@ -60,10 +60,18 @@ public class ChatProviderChainBuilder
         var minimaxKey = Environment.GetEnvironmentVariable("MINIMAX_API_KEY");
         if (!string.IsNullOrWhiteSpace(minimaxKey))
         {
+            // Base URL OpenAI-compatible hiện hành của MiniMax.
+            // Tài khoản khu vực khác có thể dùng host khác — override bằng MINIMAX_BASE_URL.
             var minimaxBaseUrl = Environment.GetEnvironmentVariable("MINIMAX_BASE_URL")
-                                 ?? "https://api.minimax.chat/v1";
+                                 ?? "https://api.minimax.io/v1";
             var minimaxModel = Environment.GetEnvironmentVariable("MINIMAX_MODEL")
-                               ?? "MiniMax-Text-01";
+                               ?? "MiniMax-M2.5";
+
+            // Model dòng M2 trở lên CÓ hỗ trợ tool calling. Mặc định vẫn tắt cho an toàn;
+            // đặt MINIMAX_SUPPORTS_TOOLS=true để bật luồng tool trong ChatController.
+            var minimaxTools = string.Equals(
+                Environment.GetEnvironmentVariable("MINIMAX_SUPPORTS_TOOLS"),
+                "true", StringComparison.OrdinalIgnoreCase);
 
             providers.Add(new MiniMaxChatProvider(
                 _httpFactory,
@@ -72,8 +80,8 @@ public class ChatProviderChainBuilder
                 apiKey: minimaxKey,
                 baseUrl: minimaxBaseUrl,
                 model: minimaxModel,
-                priority: priority++,  // gets next priority number (last in .env = lowest number = primary)
-                supportsToolCalling: false  // assume no tool support for MVP
+                priority: priority++,  // last in .env = lowest number = primary
+                supportsToolCalling: minimaxTools
             ));
         }
 
