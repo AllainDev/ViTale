@@ -90,6 +90,7 @@ try
     builder.Services.AddScoped<IChatSessionRepository, ChatSessionRepository>();
     builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
     builder.Services.AddScoped<ITranslationRepository, TranslationRepository>();
+    builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
     builder.Services.AddScoped<Application.Interfaces.Persistence.IUnitOfWork, Infrastructure.Persistence.UnitOfWork>();
 
     // ── Chat Provider Chain (with multi-provider failover) ──

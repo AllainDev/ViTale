@@ -33,6 +33,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserStamp> UserStamps => Set<UserStamp>();
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
+    public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -562,6 +563,38 @@ public class ApplicationDbContext : DbContext
                 .HasFilter("is_active = true");
             e.HasIndex(x => x.Category).HasDatabaseName("idx_hanoi_knowledge_category")
                 .HasFilter("is_active = true");
+        });
+
+        // ── RefreshToken ────────────────────────────────────────
+        modelBuilder.Entity<RefreshToken>(e =>
+        {
+            e.ToTable("refresh_tokens");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
+            e.Property(x => x.TokenHash).HasColumnName("token_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at");
+            e.Property(x => x.ReplacedByTokenId).HasColumnName("replaced_by_token_id");
+            e.Property(x => x.CreatedByIp).HasColumnName("created_by_ip").HasMaxLength(45);
+
+            // Thuộc tính tính toán — không map xuống cột
+            e.Ignore(x => x.IsRevoked);
+            e.Ignore(x => x.IsExpired);
+            e.Ignore(x => x.IsActive);
+
+            e.HasIndex(x => x.TokenHash).IsUnique()
+             .HasDatabaseName("idx_refresh_tokens_token_hash");
+            e.HasIndex(x => x.TravelerId)
+             .HasDatabaseName("idx_refresh_tokens_traveler_id");
+            e.HasIndex(x => x.ExpiresAt)
+             .HasDatabaseName("idx_refresh_tokens_expires_at");
+
+            e.HasOne<Traveler>()
+             .WithMany()
+             .HasForeignKey(x => x.TravelerId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }
