@@ -2,40 +2,67 @@
 const _baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
 const BASE_URL = _baseUrl.endsWith('/api/v1') ? _baseUrl : `${_baseUrl}/api/v1`;
 
-// OWASP A02 + A07: NEVER read JWT from localStorage. Rely solely on the
-// HttpOnly `vitale_jwt` cookie issued by the server — it is automatically
-// attached by the browser via `credentials: 'include'`. No client-side
-// token handling means no XSS token-theft attack surface.
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const token = typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null;
-  const authHeader: Record<string, string> = (token && token !== 'null' && token !== 'undefined')
-    ? { 'Authorization': `Bearer ${token}` }
-    : {};
+export class ApiError extends Error {
+  constructor(public status: number, message: string, public code?: string) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
 
+// OWASP A02 + A07: token KHÔNG BAO GIỜ chạm vào JavaScript.
+// Access token nằm trong cookie HttpOnly `vitale_jwt`, refresh token nằm trong
+// cookie HttpOnly `vitale_refresh_token`. Trình duyệt tự gửi kèm nhờ
+// `credentials: 'include'`. Không có token phía client ⇒ XSS không trộm được gì.
+
+/** Đảm bảo nhiều request 401 cùng lúc chỉ kích hoạt MỘT lần gọi refresh. */
+let refreshInFlight: Promise<boolean> | null = null;
+
+export async function refreshSession(): Promise<boolean> {
+  if (!refreshInFlight) {
+    refreshInFlight = fetch(`${BASE_URL}/auth/refresh`, {
+      method: 'POST',
+      credentials: 'include',
+    })
+      .then((r) => r.ok)
+      .catch(() => false)
+      .finally(() => {
+        // Nhả khoá ở tick sau để các caller đang chờ đọc được kết quả
+        setTimeout(() => { refreshInFlight = null; }, 0);
+      });
+  }
+  return refreshInFlight;
+}
+
+async function rawRequest(path: string, init?: RequestInit): Promise<Response> {
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
-    ...authHeader,
     ...(init?.headers as Record<string, string> | undefined),
   };
-
-  const res = await fetch(`${BASE_URL}${path}`, {
+  return fetch(`${BASE_URL}${path}`, {
     ...init,
-    credentials: 'include', // sends vitale_jwt + vitale_session HttpOnly cookies
+    credentials: 'include', // gửi vitale_jwt + vitale_session
     headers,
   });
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  let res = await rawRequest(path, init);
+
+  // Access token hết hạn → thử refresh đúng MỘT lần rồi gọi lại.
+  // Không refresh cho chính endpoint refresh/logout để tránh vòng lặp vô hạn.
+  const isAuthEndpoint = path.startsWith('/auth/refresh') || path.startsWith('/auth/logout');
+  if (res.status === 401 && !isAuthEndpoint) {
+    const ok = await refreshSession();
+    if (ok) {
+      res = await rawRequest(path, init);
+    }
+  }
 
   if (!res.ok) {
     const err = await res.json().catch(() => ({ error: res.statusText }));
     throw new ApiError(res.status, err.error ?? err.errorMessage ?? 'Request failed', err.errorCode);
   }
   return res.json();
-}
-
-export class ApiError extends Error {
-  constructor(public status: number, message: string, public code?: string) {
-    super(message);
-    this.name = 'ApiError';
-  }
 }
 
 // ─── Auth ───────────────────────────────────────────────────────────────────

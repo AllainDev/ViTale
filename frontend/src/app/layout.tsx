@@ -47,6 +47,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="vi" className={`${inter.variable} ${notoSerif.variable}`}>
       <head>
+        {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}`,
+          }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />

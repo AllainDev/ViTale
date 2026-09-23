@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
+import { refreshSession } from '../lib/api';
 
 export interface User {
   id: string;
@@ -14,51 +15,50 @@ export interface User {
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
-  jwt: string | null;
-  setJwt: (token: string | null) => void;
-  logout: () => void;
-  refreshProfile: (overrideToken?: string | null) => Promise<void>;
+  logout: () => Promise<void>;
+  refreshProfile: () => Promise<void>;
   isLoading: boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   isAuthenticated: false,
-  jwt: null,
-  setJwt: () => {},
-  logout: () => {},
+  logout: async () => {},
   refreshProfile: async () => {},
   isLoading: true,
 });
 
 export const useAuth = () => useContext(AuthContext);
 
+function apiBase(): string {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+  return apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
-  const [jwt, setJwtState] = useState<string | null>(null);
 
-  // Dual auth: Send both HttpOnly cookie (credentials: 'include') and Authorization header
-  // when available, ensuring flawless cross-origin authentication (e.g. Vercel frontend -> Render backend).
-  const refreshProfile = React.useCallback(async (overrideToken?: string | null) => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-    const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  // Auth hoàn toàn dựa vào cookie HttpOnly. Không đọc/ghi token trong JS.
+  const refreshProfile = React.useCallback(async () => {
+    const baseUrl = apiBase();
+
+    const fetchProfile = () =>
+      fetch(`${baseUrl}/auth/profile`, { credentials: 'include', cache: 'no-store' });
 
     try {
-      const token = overrideToken !== undefined
-        ? overrideToken
-        : (typeof window !== 'undefined' ? localStorage.getItem('vitale_jwt') : null);
+      let res = await fetchProfile();
 
-      const headers: HeadersInit = (token && token !== 'null' && token !== 'undefined')
-        ? { 'Authorization': `Bearer ${token}` }
-        : {};
-
-      const res = await fetch(`${baseUrl}/auth/profile`, {
-        credentials: 'include',
-        cache: 'no-store',
-        headers,
-      });
+      // Access token hết hạn → thử refresh một lần rồi đọc lại profile.
+      // Dùng CHUNG khoá single-flight với lib/api.ts: nếu lúc tải trang vừa có
+      // request khác cũng 401, cả hai chờ MỘT lần refresh — không gửi 2 refresh
+      // song song (rotation sẽ coi request thứ hai là token reuse và thu hồi mọi phiên).
+      if (res.status === 401) {
+        if (await refreshSession()) {
+          res = await fetchProfile();
+        }
+      }
 
       if (!res.ok) {
         setUser(null);
@@ -83,53 +83,24 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setJwt = React.useCallback((token: string | null) => {
-    if (typeof window !== 'undefined') {
-      if (token && token !== 'null' && token !== 'undefined') {
-        localStorage.setItem('vitale_jwt', token);
-        setJwtState(token);
-      } else {
-        localStorage.removeItem('vitale_jwt');
-        setJwtState(null);
-      }
-    }
-    refreshProfile(token);
-  }, [refreshProfile]);
-
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem('vitale_jwt');
-      if (stored && stored !== 'null' && stored !== 'undefined') {
-        setJwtState(stored);
-      }
-    }
     refreshProfile().finally(() => setIsLoading(false));
   }, [refreshProfile]);
 
   const logout = React.useCallback(async () => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-    const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-
     try {
-      // Server will clear vitale_jwt + vitale_refresh_token + vitale_session cookies
-      await fetch(`${baseUrl}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-      });
+      // Server thu hồi refresh token trong DB rồi xoá vitale_jwt +
+      // vitale_refresh_token + vitale_session
+      await fetch(`${apiBase()}/auth/logout`, { method: 'POST', credentials: 'include' });
     } catch {
-      // Ignore network errors — we still clear local state
+      // Lỗi mạng vẫn xoá state phía client
     }
-
-    if (typeof window !== 'undefined') {
-      localStorage.removeItem('vitale_jwt');
-    }
-    setJwtState(null);
     setUser(null);
     setIsAuthenticated(false);
   }, []);
 
   return (
-    <AuthContext.Provider value={{ user, isAuthenticated, jwt, setJwt, logout, refreshProfile, isLoading }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, logout, refreshProfile, isLoading }}>
       {children}
     </AuthContext.Provider>
   );
