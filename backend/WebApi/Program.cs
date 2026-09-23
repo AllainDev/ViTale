@@ -12,6 +12,9 @@ using FluentValidation;
 using FluentValidation.AspNetCore;
 using System.Reflection;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
 
 // ─── Bootstrap Serilog early so startup errors are captured ────────────────
 Log.Logger = new LoggerConfiguration()
@@ -133,8 +136,174 @@ try
         c.Timeout = TimeSpan.FromSeconds(30);
     });
 
-    // ── Memory Cache (for rate limiting counters) ───────────────────────────
+    // ── Memory Cache ────────────────────────────────────────────────────────
     builder.Services.AddMemoryCache();
+
+    // ── Forwarded Headers (đứng sau nginx / Cloudflare) ─────────────────────
+    // X-Forwarded-For do CLIENT gửi được, nên chỉ tin khi request đến TỪ proxy
+    // đã khai báo. Không khai báo proxy ⇒ không tin header ⇒ dùng IP TCP thật.
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+
+        // Mặc định KnownIPNetworks/KnownProxies chứa loopback. Xoá sạch rồi chỉ
+        // thêm đúng những gì vận hành khai báo qua TRUSTED_PROXIES.
+        // (.NET 10: KnownNetworks + HttpOverrides.IPNetwork đã obsolete — ASPDEPR005)
+        options.KnownIPNetworks.Clear();
+        options.KnownProxies.Clear();
+
+        var trusted = Environment.GetEnvironmentVariable("TRUSTED_PROXIES");
+        if (!string.IsNullOrWhiteSpace(trusted))
+        {
+            foreach (var entry in trusted.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+            {
+                if (entry.Contains('/'))
+                {
+                    // Dạng CIDR: 172.18.0.0/16
+                    var parts = entry.Split('/');
+                    if (System.Net.IPAddress.TryParse(parts[0], out var netIp) && int.TryParse(parts[1], out var prefix))
+                        options.KnownIPNetworks.Add(new System.Net.IPNetwork(netIp, prefix));
+                    else
+                        Log.Warning("TRUSTED_PROXIES: ignoring invalid CIDR entry '{Entry}'", entry);
+                }
+                else if (System.Net.IPAddress.TryParse(entry, out var ip))
+                {
+                    options.KnownProxies.Add(ip);
+                }
+                else
+                {
+                    Log.Warning("TRUSTED_PROXIES: ignoring invalid IP entry '{Entry}'", entry);
+                }
+            }
+        }
+
+        var trustedCount = options.KnownProxies.Count + options.KnownIPNetworks.Count;
+        if (trustedCount > 0)
+        {
+            Log.Information("ForwardedHeaders: trusting {Count} proxy entries", trustedCount);
+        }
+        else
+        {
+            // ⚠️ KHÔNG được để KnownProxies + KnownIPNetworks cùng rỗng mà vẫn bật
+            // ForwardedHeaders: khi cả hai rỗng, ForwardedHeadersMiddleware BỎ QUA
+            // bước kiểm tra proxy và tin MỌI X-Forwarded-For (đã xác minh ở TASK-08
+            // bước 6.3). Không có proxy hợp lệ ⇒ tắt hẳn việc xử lý header.
+            options.ForwardedHeaders = ForwardedHeaders.None;
+            Log.Warning("TRUSTED_PROXIES is not set (or has no valid entry) — X-Forwarded-* headers are IGNORED and the raw TCP peer IP is used.");
+        }
+
+        options.ForwardLimit = 1; // chỉ bóc đúng 1 lớp proxy
+    });
+
+    // ── Rate Limiting (built-in, thread-safe) ───────────────────────────────
+    // Thay cho RateLimitingMiddleware tự viết: bộ đếm cũ dùng read-modify-write
+    // trên IMemoryCache nên mất count khi có request đồng thời.
+    builder.Services.AddRateLimiter(options =>
+    {
+        options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+        options.OnRejected = async (context, ct) =>
+        {
+            var window = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
+                ? (int)retryAfter.TotalSeconds
+                : 60;
+
+            context.HttpContext.Response.Headers["Retry-After"] = window.ToString();
+            context.HttpContext.Response.ContentType = "application/json";
+
+            context.HttpContext.RequestServices
+                .GetRequiredService<ILoggerFactory>()
+                .CreateLogger("RateLimiter")
+                .LogWarning("Rate limit exceeded for {Path} from {Ip}",
+                    context.HttpContext.Request.Path,
+                    context.HttpContext.Connection.RemoteIpAddress);
+
+            // Giữ nguyên shape JSON như middleware cũ để frontend không phải đổi
+            await context.HttpContext.Response.WriteAsJsonAsync(new
+            {
+                error = $"Rate limit exceeded, please try again in {window} seconds",
+                errorCode = "RATE_LIMIT_EXCEEDED",
+                retryAfterSeconds = window
+            }, ct);
+        };
+
+        options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
+        {
+            var path = ctx.Request.Path.Value?.ToLowerInvariant() ?? string.Empty;
+
+            // IP thật — sau UseForwardedHeaders, RemoteIpAddress đã là IP client
+            // nếu (và chỉ nếu) request đến từ proxy đã khai báo trong TRUSTED_PROXIES.
+            var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+
+            var traveler = ctx.Items["CurrentTraveler"] as Domain.Entities.Traveler;
+            var travelerKey = traveler?.Id.ToString();
+
+            // (prefix, theo IP?, limit, cửa sổ giây) — giữ nguyên bảng luật cũ
+            (string Prefix, bool ByIp, int Limit, int Window)[] rules =
+            [
+                ("/api/v1/products/activate",        true,  5,   60),
+                ("/api/v1/chat/message",             false, 20,  60),
+                ("/api/v1/checkins",                 false, 10,  60),
+                ("/api/v1/vouchers/claim",           false, 5,   60),
+                ("/api/v1/auth/link-account",        true,  10,  60),
+                ("/api/v1/auth/login",               true,  5,   60),
+                ("/api/v1/auth/refresh",             true,  30,  60),
+                ("/api/v1/auth/profile",             false, 300, 60),
+                ("/api/v1/auth/logout",              true,  30,  60),
+                ("/api/v1/gamification/status",      false, 200, 60),
+                ("/api/v1/gamification/checkpoints", false, 200, 60),
+                ("/api/v1/admin/login",              true,  5,   60),
+            ];
+
+            foreach (var rule in rules)
+            {
+                if (!path.StartsWith(rule.Prefix, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var limit = rule.Limit;
+
+                // Người dùng đã đăng ký được chat nhiều hơn
+                if (rule.Prefix == "/api/v1/chat/message" && traveler?.IsRegistered == true)
+                    limit = 30;
+
+                string partitionKey;
+                if (rule.ByIp)
+                {
+                    partitionKey = $"ip:{ip}:{rule.Prefix}";
+                }
+                else if (travelerKey is not null)
+                {
+                    partitionKey = $"traveler:{travelerKey}:{rule.Prefix}";
+                }
+                else
+                {
+                    // Chưa xác định được traveler → rơi về giới hạn theo IP thay vì
+                    // bỏ qua hoàn toàn như middleware cũ.
+                    partitionKey = $"ip:{ip}:{rule.Prefix}";
+                }
+
+                return RateLimitPartition.GetFixedWindowLimiter(partitionKey, _ =>
+                    new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = limit,
+                        Window = TimeSpan.FromSeconds(rule.Window),
+                        QueueLimit = 0,
+                        QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                        AutoReplenishment = true
+                    });
+            }
+
+            // Mặc định: 5000 request/phút theo IP
+            return RateLimitPartition.GetFixedWindowLimiter($"ip:{ip}:default", _ =>
+                new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = 5000,
+                    Window = TimeSpan.FromSeconds(60),
+                    QueueLimit = 0,
+                    AutoReplenishment = true
+                });
+        });
+    });
 
     // ── FluentValidation ────────────────────────────────────────────────────
     builder.Services.AddFluentValidationAutoValidation();
@@ -255,7 +424,10 @@ try
     }
 
     // ── Middleware Pipeline (order matters!) ─────────────────────────────────
-    // 1. Exception handling FIRST — catches everything below
+    // 0. Forwarded headers PHẢI đứng đầu — mọi thứ phía sau mới thấy IP client đúng
+    app.UseForwardedHeaders();
+
+    // 1. Exception handling — bắt mọi thứ bên dưới
     app.UseMiddleware<ExceptionHandlingMiddleware>();
 
     // 2. Serilog request logging
@@ -277,11 +449,12 @@ try
         await next();
     });
 
-    // 5. Anonymous identity middleware — creates vitale_session cookie if missing
+    // 5. Anonymous identity — tạo cookie vitale_session và gán CurrentTraveler.
+    //    PHẢI đứng TRƯỚC rate limiter vì limiter phân vùng theo traveler.
     app.UseMiddleware<AnonymousIdentityMiddleware>();
 
-    // 6. Rate limiting middleware
-    app.UseMiddleware<RateLimitingMiddleware>();
+    // 6. Rate limiting (built-in, thread-safe)
+    app.UseRateLimiter();
 
     // 7. Swagger in dev
     if (app.Environment.IsDevelopment())
