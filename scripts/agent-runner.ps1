@@ -26,6 +26,8 @@
       ef-list                      dotnet ef migrations list
       ef-pending                   dotnet ef migrations has-pending-model-changes
       ef-update                    dotnet ef database update (DB dev local)
+      ef-remove                    dotnet ef migrations remove (migration CHUA apply)
+      db-describe <table>          psql \\d <table> trong container vitale_db (chi doc)
       add-package <proj.csproj> <Package> <Version>
       tsc | npm-test | npm-build | npm-lint | playwright
       docker-ps
@@ -87,6 +89,11 @@ function Get-Plan([string[]]$t) {
         }
         'ef-list'    { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('ef', 'migrations', 'list', '--project', 'Infrastructure', '--startup-project', 'WebApi') } }
         'ef-pending' { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('ef', 'migrations', 'has-pending-model-changes', '--project', 'Infrastructure', '--startup-project', 'WebApi') } }
+        'ef-remove'  { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('ef', 'migrations', 'remove', '--project', 'Infrastructure', '--startup-project', 'WebApi') } }
+        'db-describe' {
+            if ($r.Count -ne 1 -or $r[0] -cnotmatch '^[a-z_][a-z0-9_]{0,62}$') { return $null }
+            return @{ Dir = $repo; Exe = 'docker'; Args = @('exec', 'vitale_db', 'psql', '-U', 'postgres', '-d', 'vitale_db', '-c', ('\d ' + $r[0])) }
+        }
         'ef-update'  { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('ef', 'database', 'update', '--project', 'Infrastructure', '--startup-project', 'WebApi') } }
         'add-package' {
             if ($r.Count -ne 3 -or $r[0] -notmatch $reProj -or $r[1] -notmatch $rePkg -or $r[2] -notmatch $reVer) { return $null }
