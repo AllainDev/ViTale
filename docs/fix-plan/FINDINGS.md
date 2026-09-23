@@ -138,3 +138,12 @@
 - **Mô tả**: `ChatPromptBuilder` nối `SafetyRails` sau cùng (đúng), nhưng khối này dài ~950/3000 ký tự nên câu đầu của nó ở vị trí 69,8% < 70% ⇒ assert fail dù code đúng.
 - **Đã xử lý**: người dùng duyệt thay bằng assert cấu trúc (header SAFETY RAILS là header cuối, đứng sau KB/GPS/checkpoint). Đã mutation-test.
 - **Trạng thái**: ✅ đã xử lý ở TASK-03
+
+### F-014 — Test chính thức của TASK-04 không kiểm chứng hạn sử dụng
+- **Phát hiện khi làm**: TASK-04 (2026-09-24)
+- **File**: `backend/Domain.Tests/Services/JwtAuthServiceTests.cs`
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: 5 test trong TASK chỉ kiểm token mới, chữ ký sửa, chuỗi rác, định dạng refresh token, hash. Không có ca nào khẳng định token **hết hạn** bị `ValidateJwt` từ chối — tức chính lỗ hổng CRITICAL-1. Ai đó đặt lại `ValidateLifetime = false` thì toàn bộ test vẫn xanh.
+- **Đã kiểm tay**: 8 ca bằng test tạm (xem PROGRESS TASK-04) — tất cả PASS.
+- **Đề xuất**: thêm vĩnh viễn các ca: hết hạn → null; `ValidateExpiredJwt` đọc được; hết hạn 1 ngày → null; HS512 → null; sai secret → null. Cần người dùng duyệt vì ngoài phạm vi chữ của TASK.
+- **Trạng thái**: 👀 đã báo người dùng

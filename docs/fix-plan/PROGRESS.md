@@ -63,6 +63,36 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-04 — JwtAuthService: ValidateJwt nghiêm ngặt + ValidateExpiredJwt — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: f5f3243466de12d1e7038e1e21eb1f5936f416ed
+
+### File đã sửa
+- backend/Domain/Common/Constants.cs (ghi đè — theo TASK)
+- backend/Application/Interfaces/Services/IAuthenticationService.cs (ghi đè — theo TASK)
+- backend/Infrastructure/Services/JwtAuthService.cs (3.3a–3.3d, exact replace)
+- backend/Domain.Tests/Services/JwtAuthServiceTests.cs (tạo mới — nguyên văn 6.2)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `verify.ps1` | PASS — build 0 error; test **40 passed / 0 failed** (+5 test mới); tsc 0; jest 113/0 |
+| 6.1 `RefreshWindowDays` trong JwtAuthService | PASS — rỗng |
+| 6.1 `ValidateExpiredJwt` trong AdminAuthFilter | PASS — rỗng (AdminAuthFilter vẫn dùng `ValidateJwt`) |
+| 6.2 `JwtAuthServiceTests` | PASS — 5/5 |
+| 6.3 (thay bằng test tạm, đã xoá) | PASS 8/8: access token `exp−nbf = 900s`; admin `= 86400s`; token hết hạn 5 phút → `ValidateJwt` null, `ValidateExpiredJwt` đọc đúng Id; token hết hạn 1 ngày (trước đây lọt qua cửa sổ 30 ngày) → null; hết hạn 30s (trong ClockSkew 1 phút) → vẫn hợp lệ; sai secret → null ở cả hai method; HS512 → null (ValidAlgorithms); thiếu `tid` → null, không ném lỗi |
+
+### Lệch so với TASK
+- 6.3: không dán token lên jwt.io (không đưa token ra dịch vụ ngoài) và không sửa tạm `Constants = -1`. Thay bằng test tạm sinh token hết hạn ký cùng secret — kiểm được nhiều trường hợp hơn, không đụng code sản phẩm.
+- Commit message thêm 1 dòng nhắc tới JwtAuthServiceTests.
+
+### Phát sinh ngoài dự kiến
+- Đúng như TASK cảnh báo: `/auth/refresh` hiện còn gọi `ValidateJwt` nên sẽ không gia hạn được token đã hết hạn cho tới TASK-06.
+- Đề xuất (F-014): đưa các ca "token hết hạn bị từ chối / ValidateExpiredJwt đọc được / sai alg" vào test chính thức — hiện 5 test của TASK không có ca nào kiểm chứng chính điều TASK-04 sửa (hạn sử dụng).
+
 ## TASK-03 — Sửa 2 unit test sai contract + 1 assert vô nghĩa — ✅
 
 - **Ngày**: 2026-09-24
