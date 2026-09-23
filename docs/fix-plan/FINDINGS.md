@@ -194,3 +194,11 @@
 - **Mô tả**: Đứng sau reverse proxy (Caddy/nginx trên VM, hoặc Google Cloud Load Balancer) mà để TRUSTED_PROXIES trống ⇒ mọi request có cùng IP của proxy ⇒ cả hệ thống chung quota 5 login/phút. Khai báo quá rộng (`0.0.0.0/0`) ⇒ lỗ hổng giả IP quay lại.
 - **Đề xuất**: proxy cùng máy ⇒ `TRUSTED_PROXIES=127.0.0.1,::1`; proxy là container cùng mạng docker ⇒ CIDR của mạng đó; Google Cloud HTTPS Load Balancer ⇒ dải `35.191.0.0/16,130.211.0.0/22` (kiểm tra lại tài liệu GCP lúc deploy) và `ForwardLimit` có thể cần = 2 nếu vừa LB vừa nginx.
 - **Trạng thái**: 👀 đã báo người dùng — cần chốt khi thiết kế hạ tầng
+
+### F-021 — Deploy production cần bước migrate riêng (sau TASK-09)
+- **Phát hiện khi làm**: TASK-09 (2026-09-24)
+- **File**: `docker-compose.prod.yml` (`ASPNETCORE_ENVIRONMENT: Production`, không có bước/job migrate)
+- **Mức độ**: 🟠 HIGH (khi deploy)
+- **Mô tả**: Từ TASK-09, ngoài Development API chỉ KIỂM TRA migration và từ chối khởi động nếu còn thiếu. Nếu deploy lên Google Cloud bằng docker-compose.prod.yml mà không chạy `scripts/migrate.sh` (hoặc một container/job migrate một lần) TRƯỚC khi start API, lần deploy đầu tiên sẽ không lên.
+- **Đề xuất**: khi thiết kế hạ tầng (cùng TASK-10/11): thêm service `migrate` chạy một lần trong compose prod (`depends_on` db, API `depends_on` migrate với `condition: service_completed_successfully`), hoặc bước migrate trong pipeline CI trước khi `docker compose up`.
+- **Trạng thái**: 👀 đã báo người dùng

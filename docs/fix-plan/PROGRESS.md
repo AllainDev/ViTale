@@ -63,6 +63,40 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-09 — Tách EF migration ra khỏi Startup — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 1f781534d06e1b3e8844031b90c741048498c630
+
+### File đã sửa
+- backend/WebApi/Program.cs (3.1 — cờ `RUN_MIGRATIONS_ON_STARTUP`, fail-fast khi thiếu migration)
+- scripts/migrate.ps1 (tạo mới — comment bỏ dấu, ASCII thuần như TASK yêu cầu)
+- scripts/migrate.sh (tạo mới — git mode 100755)
+- .env.example (3.4 — cuối khối DATABASE)
+
+### Verify
+Chạy `app-smoke -Set task09` trên **database tạm `vitale_t09`** trong container, xoá sau khi xong — **không** `docker compose down -v` và không hạ cấp DB dev như TASK viết.
+
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 build | PASS — 0 error |
+| 6.2 Development, không đặt cờ, DB trống | PASS — log "RUN_MIGRATIONS_ON_STARTUP is enabled — applying…" → "Seed complete."; API lên; DB tạm có 17 migration + tài khoản dev |
+| 6.3 Production + `false`, thiếu 1 migration | PASS — API **không** lên, process thoát; log FTL "Database schema is out of date. 1 migration(s) pending: 20260923185928_AddRefreshTokens…" |
+| 6.3 khôi phục bằng `scripts/migrate.ps1` | PASS — "Applying migration '20260923185928_AddRefreshTokens'" → "Migrations applied successfully." |
+| 6.3 Production + `false` sau khi migrate | PASS — "Database schema is up to date (17 migrations applied)." API lên |
+| 6.4 `migrate.ps1 -ListPending` (DB dev, chỉ đọc) | PASS — dòng cuối AddRefreshTokens, không có (Pending) |
+| 6.4 `migrate.ps1 -DryRun` | PASS — sinh `backend/migration-preview.sql` có refresh_tokens, "Nothing was changed"; file đã xoá |
+| Hồi quy | PASS — verify build 0 / test 53-0 / tsc 0 / jest 113-0; `task02` 2/2 (dev vẫn tự migrate + seed); `ef-list` DB dev không đổi |
+
+### Lệch so với TASK
+- Kiểm chứng trên DB tạm thay vì xoá volume / hạ cấp DB dev (tránh mất dữ liệu dev). Chuỗi kết nối DB tạm truyền bằng tham số dòng lệnh `--DB_CONNECTION_STRING=…` (ưu tiên cao nhất trong IConfiguration), `.env` vẫn nạp bình thường; hạ cấp bằng xoá bảng `refresh_tokens` + dòng history của migration cuối (chỉ trên DB tạm).
+- migrate.ps1: comment bỏ dấu tiếng Việt (đúng cảnh báo trong TASK).
+
+### Phát sinh ngoài dự kiến
+- F-021 (xem FINDINGS): docker-compose.prod.yml chạy `Production` ⇒ giờ API **sẽ không khởi động** nếu quy trình deploy chưa có bước migrate.
+
 ## TASK-08 — ForwardedHeaders + RateLimiter built-in — ✅
 
 - **Ngày**: 2026-09-24

@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -29,6 +29,98 @@ $errLog  = Join-Path $outDir 'app-smoke-err.log'
 $base    = "http://localhost:$Port"
 $api     = "$base/api/v1"
 $script:fail = $false
+$psExe9 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+# == TASK-09: kiem chung migration tren DATABASE TAM (khong dung vao vitale_db) ==
+if ($Set -eq 'task09') {
+    $script:fail = $false
+    function Check9([string]$Name, [bool]$Ok, [string]$Detail) {
+        if ($Ok) { Write-Host ("[PASS] {0}" -f $Name) -ForegroundColor Green } else { Write-Host ("[FAIL] {0}" -f $Name) -ForegroundColor Red; $script:fail = $true }
+        if ($Detail) { Write-Host ("       {0}" -f $Detail) }
+    }
+    function Psql([string]$Db, [string]$Sql) {
+        # SQL qua STDIN: PS 5.1 lam mat dau nhay kep khi truyen tham so cho lenh ngoai
+        return (($Sql | & docker exec -i vitale_db psql -U postgres -d $Db -tA -v ON_ERROR_STOP=1) 2>&1 | Out-String).Trim()
+    }
+    $tmpDb = 'vitale_t09'
+    # Mat khau mac dinh cua docker-compose dev (cung la fallback cua ApplicationDbContextFactory)
+    $tmpConn = "Host=localhost;Port=5432;Database=$tmpDb;Username=postgres;Password=vitale_dev_password"
+    $env:DOTNET_CLI_UI_LANGUAGE = 'en'
+
+    function Start-Api9([string]$EnvName, [string]$RunMig, [string]$Tag) {
+        $env:ASPNETCORE_ENVIRONMENT = $EnvName
+        $env:ASPNETCORE_URLS = $base
+        if ($RunMig) { $env:RUN_MIGRATIONS_ON_STARTUP = $RunMig } else { $env:RUN_MIGRATIONS_ON_STARTUP = $null }
+        $o = Join-Path $outDir "task09-$Tag-out.log"; $e = Join-Path $outDir "task09-$Tag-err.log"
+        # --DB_CONNECTION_STRING tren command line: uu tien cao nhat trong IConfiguration,
+        # .env van duoc DotNetEnv nap nhu binh thuong (JWT_SECRET, provider...).
+        $proc = Start-Process -FilePath 'dotnet' -ArgumentList @('run', '--no-launch-profile', '--', "--DB_CONNECTION_STRING=$tmpConn") `
+                -WorkingDirectory $webApi -RedirectStandardOutput $o -RedirectStandardError $e -NoNewWindow -PassThru
+        $up = $false; $sw = [Diagnostics.Stopwatch]::StartNew()
+        while ($sw.Elapsed.TotalSeconds -lt $StartupTimeoutSec) {
+            if ($proc.HasExited) { break }
+            try { $h = Invoke-WebRequest -Uri "$base/health" -UseBasicParsing -TimeoutSec 3; if ($h.StatusCode -eq 200) { $up = $true; break } } catch { }
+            Start-Sleep -Seconds 2
+        }
+        $text = ''
+        foreach ($f in @($o, $e)) { if (Test-Path $f) { $text += (Get-Content $f -Raw -ErrorAction SilentlyContinue) } }
+        if (-not $proc.HasExited) { & taskkill.exe /PID $proc.Id /T /F | Out-Null }
+        Start-Sleep -Seconds 2
+        return @{ Up = $up; Exited = $proc.HasExited; Log = $text }
+    }
+    function Grab([string]$Log, [string]$Pattern) {
+        $m = [regex]::Match($Log, "[^\r\n]*$Pattern[^\r\n]*"); if ($m.Success) { return $m.Value.Trim() } else { return '' }
+    }
+
+    try {
+        if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) { throw "cong $Port dang bi chiem" }
+        Psql 'postgres' "DROP DATABASE IF EXISTS $tmpDb;" | Out-Null
+        Psql 'postgres' "CREATE DATABASE $tmpDb;" | Out-Null
+        Check9 'chuan bi: tao DB tam vitale_t09' ((Psql 'postgres' "SELECT count(*) FROM pg_database WHERE datname='$tmpDb';") -eq '1') ''
+
+        # 6.2 - Development, khong dat co => tu migrate + seed tren DB trong
+        $r = Start-Api9 'Development' '' 'dev'
+        $l1 = Grab $r.Log 'RUN_MIGRATIONS_ON_STARTUP is enabled'
+        $l2 = Grab $r.Log 'Seed complete'
+        Check9 '6.2 dev mac dinh: migrate + seed roi len' ($r.Up -and $l1 -and $l2) ("up={0}; {1} | {2}" -f $r.Up, $l1, $l2)
+        $applied = Psql $tmpDb 'SELECT count(*) FROM "__EFMigrationsHistory";'
+        $seeded = Psql $tmpDb "SELECT count(*) FROM passport_accounts WHERE email='dev@vitale.vn';"
+        Check9 '6.2 DB tam co du migration + tai khoan dev seed' ([int]$applied -gt 0 -and $seeded -eq '1') ("migrations={0}; dev account={1}" -f $applied, $seeded)
+
+        # 6.3 - ha 1 bac tren DB TAM (bo migration cuoi) roi chay Production/false
+        $last = Psql $tmpDb 'SELECT "MigrationId" FROM "__EFMigrationsHistory" ORDER BY "MigrationId" DESC LIMIT 1;'
+        Psql $tmpDb ('DROP TABLE IF EXISTS refresh_tokens; DELETE FROM "__EFMigrationsHistory" WHERE "MigrationId"=''' + $last + ''';') | Out-Null
+        $r = Start-Api9 'Production' 'false' 'prod-pending'
+        $l = Grab $r.Log 'Database schema is out of date'
+        Check9 '6.3 prod + thieu migration -> TU CHOI khoi dong' ((-not $r.Up) -and $r.Exited -and $l -match '1 migration\(s\) pending' -and $l -match [regex]::Escape($last)) ("up={0}; exited={1}; {2}" -f $r.Up, $r.Exited, $l)
+
+        # khoi phuc bang scripts/migrate.ps1 (dotnet ef dung DB_CONNECTION_STRING qua design-time factory)
+        $env:DB_CONNECTION_STRING = $tmpConn
+        $mig = (& $psExe9 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'scripts\migrate.ps1') 2>&1 | Out-String)
+        $env:DB_CONNECTION_STRING = $null
+        Check9 '6.3 scripts/migrate.ps1 ap lai migration thieu' ($mig -match 'Migrations applied successfully' -and $mig -match [regex]::Escape($last)) (($mig -split "`n" | Where-Object { $_ -match 'Applying migration|successfully|error' }) -join ' | ')
+
+        $r = Start-Api9 'Production' 'false' 'prod-ok'
+        $l = Grab $r.Log 'Database schema is up to date'
+        Check9 '6.3 prod sau khi migrate -> len binh thuong' ($r.Up -and $l) ("up={0}; {1}" -f $r.Up, $l)
+
+        # 6.4 - script tren DB dev THAT nhung chi doc
+        $lp = (& $psExe9 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'scripts\migrate.ps1') -ListPending 2>&1 | Out-String)
+        Check9 '6.4 migrate.ps1 -ListPending' ($lp -match 'AddRefreshTokens' -and $lp -notmatch '\(Pending\)') (($lp -split "`n" | Select-Object -Last 3) -join ' | ')
+        $preview = Join-Path $repo 'backend\migration-preview.sql'
+        $dr = (& $psExe9 -NoProfile -ExecutionPolicy Bypass -File (Join-Path $repo 'scripts\migrate.ps1') -DryRun 2>&1 | Out-String)
+        $okDry = (Test-Path $preview) -and ((Get-Content $preview -Raw) -match 'refresh_tokens')
+        Check9 '6.4 migrate.ps1 -DryRun sinh SQL, khong doi DB' ($okDry -and $dr -match 'Nothing was changed') ("preview ton tai={0}" -f (Test-Path $preview))
+        if (Test-Path $preview) { Remove-Item $preview -Force }
+    }
+    catch { Write-Host ("LOI: {0}" -f $_) -ForegroundColor Red; $script:fail = $true }
+    finally {
+        $env:RUN_MIGRATIONS_ON_STARTUP = $null; $env:DB_CONNECTION_STRING = $null
+        Psql 'postgres' "DROP DATABASE IF EXISTS $tmpDb WITH (FORCE);" | Out-Null
+        Write-Host ("don dep: DB tam con ton tai = {0}" -f (Psql 'postgres' "SELECT count(*) FROM pg_database WHERE datname='$tmpDb';"))
+    }
+    if ($script:fail) { exit 1 } else { exit 0 }
+}
 
 if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
     Write-Host "DUNG: cong $Port dang co process khac nghe." -ForegroundColor Red
