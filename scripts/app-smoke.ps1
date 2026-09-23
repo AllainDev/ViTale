@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -38,6 +38,8 @@ if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyCon
 $env:DOTNET_CLI_UI_LANGUAGE = 'en'
 $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ASPNETCORE_URLS        = $base
+# TASK-08: TRUSTED_PROXIES chi bat cho task08trusted (loopback IPv4 + IPv6); con lai de TRONG
+if ($Set -eq 'task08trusted') { $env:TRUSTED_PROXIES = '127.0.0.1,::1' } else { $env:TRUSTED_PROXIES = $null }
 $p = Start-Process -FilePath 'dotnet' -ArgumentList @('run', '--no-launch-profile') `
         -WorkingDirectory $webApi -RedirectStandardOutput $outLog -RedirectStandardError $errLog `
         -NoNewWindow -PassThru
@@ -140,6 +142,22 @@ function Find-SetCookie($Resp, [string]$Name) {
     return @($Resp.SetCookies | Where-Object { $_ -like "$Name=*" }) | Select-Object -First 1
 }
 
+function New-LoginRequest([string]$Xff) {
+    # 127.0.0.1 co dinh: "localhost" co ca IPv4 lan IPv6, request song song co the di 2 dia chi = 2 partition
+    $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Post, "http://127.0.0.1:$Port/api/v1/auth/login")
+    $req.Content = New-Object System.Net.Http.StringContent('{"email":"nobody@example.com","password":"wrong-password-1"}', [Text.Encoding]::UTF8, 'application/json')
+    if ($Xff) { $req.Headers.TryAddWithoutValidation('X-Forwarded-For', $Xff) | Out-Null }
+    return $req
+}
+function Send-Login([string]$Xff) {
+    $resp = (Get-Http).SendAsync((New-LoginRequest $Xff)).GetAwaiter().GetResult()
+    return $resp
+}
+function Wait-Window([int]$Sec = 62) {
+    Write-Host ("  ... cho {0}s cho cua so rate limit reset" -f $Sec) -ForegroundColor DarkGray
+    Start-Sleep -Seconds $Sec
+}
+
 try {
     $up = $false
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -192,6 +210,43 @@ try {
             }
             if (-not $fe.HasExited) { & taskkill.exe /PID $fe.Id /T /F | Out-Null; Write-Host "Da tat frontend (PID $($fe.Id))" }
             if (Test-Path $stopFile) { Remove-Item $stopFile -Force }
+        }
+        'task08' {
+            # 6.2 - 8 lan login sai: 5 lan dau 401, tu lan 6 la 429
+            $codes = 1..8 | ForEach-Object { [int](Send-Login $null).StatusCode }
+            Check '6.2 login sai x8 -> 401 x5 roi 429' (($codes[0..4] | Where-Object { $_ -ne 401 }).Count -eq 0 -and ($codes[5..7] | Where-Object { $_ -ne 429 }).Count -eq 0) ("codes: {0}" -f ($codes -join ','))
+
+            # 6.4 - dinh dang 429
+            $resp = Send-Login $null
+            $body = $resp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+            $ra = $null; $vals = $null
+            if ($resp.Headers.TryGetValues('Retry-After', [ref]$vals)) { $ra = @($vals)[0] }
+            $shapeOk = $body -match '"error":"Rate limit exceeded, please try again in \d+ seconds"' -and $body -match '"errorCode":"RATE_LIMIT_EXCEEDED"' -and $body -match '"retryAfterSeconds":\d+'
+            Check '6.4 429 + Retry-After + JSON dung shape' ([int]$resp.StatusCode -eq 429 -and $ra -and $shapeOk) ("HTTP {0}; Retry-After={1}; body={2}" -f [int]$resp.StatusCode, $ra, $body)
+
+            Wait-Window
+            # 6.3 - doi X-Forwarded-For moi lan: van bi chan tu lan 6 (header KHONG duoc tin)
+            $codes = 1..8 | ForEach-Object { [int](Send-Login ("1.2.3.{0}" -f $_)).StatusCode }
+            Check '6.3 XFF gia moi lan -> van 429 tu lan 6' (($codes[5..7] | Where-Object { $_ -ne 429 }).Count -eq 0 -and ($codes[0..4] | Where-Object { $_ -ne 401 }).Count -eq 0) ("codes: {0}" -f ($codes -join ','))
+
+            Wait-Window
+            # 6.5 - 20 request SONG SONG: toi da 5 lot
+            $tasks = 1..20 | ForEach-Object { (Get-Http).SendAsync((New-LoginRequest $null)) }
+            [System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]$tasks)
+            $par = $tasks | ForEach-Object { [int]$_.Result.StatusCode }
+            $n429 = ($par | Where-Object { $_ -eq 429 }).Count
+            $n401 = ($par | Where-Object { $_ -eq 401 }).Count
+            Check '6.5 20 request song song -> >=15 bi 429, <=5 lot' ($n429 -ge 15 -and $n401 -le 5 -and ($n429 + $n401) -eq 20) ("429={0}, 401={1}, codes: {2}" -f $n429, $n401, ($par -join ','))
+        }
+        'task08trusted' {
+            # 6.6 - TRUSTED_PROXIES=127.0.0.1,::1 : moi IP gia co quota rieng
+            $codes = 1..8 | ForEach-Object { [int](Send-Login ("1.2.4.{0}" -f $_)).StatusCode }
+            Check '6.6a proxy tin cay + XFF khac nhau -> ca 8 deu 401' (($codes | Where-Object { $_ -ne 401 }).Count -eq 0) ("codes: {0}" -f ($codes -join ','))
+            # Chieu nguoc lai: cung MOT IP gia -> van bi chan tu lan 6 (limiter dung IP tu XFF)
+            $codes = 1..8 | ForEach-Object { [int](Send-Login '1.2.5.9').StatusCode }
+            Check '6.6b cung 1 XFF -> 401 x5 roi 429' (($codes[0..4] | Where-Object { $_ -ne 401 }).Count -eq 0 -and ($codes[5..7] | Where-Object { $_ -ne 429 }).Count -eq 0) ("codes: {0}" -f ($codes -join ','))
+            $trustLog = Select-String -Path $outLog -Pattern 'ForwardedHeaders: trusting' -ErrorAction SilentlyContinue | Select-Object -First 1
+            Check '6.6c log "ForwardedHeaders: trusting N proxy entries"' ($null -ne $trustLog) $(if ($trustLog) { $trustLog.Line.Trim() } else { '' })
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung

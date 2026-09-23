@@ -63,6 +63,40 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-08 — ForwardedHeaders + RateLimiter built-in — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: b8bea2fb52cefc5c7d0bd0acd3b6b065b423b3ee
+
+### File đã sửa
+- backend/WebApi/Program.cs (3.1–3.4)
+- backend/WebApi/Middleware/RateLimitingMiddleware.cs (xoá — 3.5)
+- .env.example (3.6 — `TRUSTED_PROXIES=` sau khối CORS)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 build + file cũ đã xoá | PASS — 0 error; không còn cảnh báo ASPDEPR005 |
+| 6.2 login sai ×8 | PASS — `401,401,401,401,401,429,429,429` |
+| 6.3 đổi `X-Forwarded-For` mỗi lần (TRUSTED_PROXIES trống) | PASS — vẫn 429 từ lần 6 (**lần chạy đầu FAIL**, xem Lệch) |
+| 6.4 định dạng 429 | PASS — `Retry-After: 60`; body `{"error":"Rate limit exceeded, please try again in 60 seconds","errorCode":"RATE_LIMIT_EXCEEDED","retryAfterSeconds":60}` |
+| 6.5 20 request song song | PASS — 429=15, 401=5 (chạy 2 lần) |
+| 6.6 TRUSTED_PROXIES=127.0.0.1,::1 | PASS — 8 IP giả khác nhau ⇒ cả 8 đều 401; cùng 1 IP giả ⇒ 429 từ lần 6; log "trusting 2 proxy entries". Sau test biến tự trả về trống (chỉ đặt trong process test) |
+| Hồi quy | PASS — `verify.ps1` build 0 / test 53-0 / tsc 0 / jest 113-0; `app-smoke task06` 19/19; `task02` 2/2 |
+
+Công cụ: `app-smoke -Set task08` và `-Set task08trusted` (HttpClient gửi thẳng `127.0.0.1`).
+
+### Lệch so với TASK
+1. **Lỗ hổng trong thiết kế của TASK (đã sửa)**: Bước 3.2 xoá `KnownProxies` + `KnownNetworks` rồi để trống khi không có TRUSTED_PROXIES. Khi **cả hai rỗng**, `ForwardedHeadersMiddleware` bỏ qua bước kiểm tra proxy và tin **mọi** `X-Forwarded-For` ⇒ lần chạy đầu 6.3 trả `401×8` (né được limit). Sửa: không có proxy hợp lệ ⇒ `options.ForwardedHeaders = ForwardedHeaders.None`. Thêm cảnh báo khi entry TRUSTED_PROXIES không parse được (tránh trường hợp khai báo sai ⇒ danh sách rỗng ⇒ tin tất cả).
+2. .NET 10 đánh dấu obsolete `KnownNetworks` + `HttpOverrides.IPNetwork` (ASPDEPR005) ⇒ dùng `KnownIPNetworks` + `System.Net.IPNetwork`.
+3. Bảng luật: giữ đúng theo TASK (TASK đã thêm `/api/v1/auth/refresh` 30/phút theo IP — mới so với middleware cũ).
+
+### Phát sinh ngoài dự kiến
+- Lần chạy 6.5 thứ hai lọt 6: script gọi `localhost` ⇒ kết nối song song đi cả IPv4 lẫn IPv6 ⇒ 2 partition. Sửa script dùng `127.0.0.1`; không phải lỗi limiter.
+- F-019, F-020 (xem FINDINGS). Nợ kỹ thuật F-003 (bộ đếm trong RAM từng instance) vẫn đúng với limiter mới.
+
 ## TASK-07 — Frontend: bỏ JWT khỏi localStorage + auto-refresh khi 401 — ✅
 
 - **Ngày**: 2026-09-24

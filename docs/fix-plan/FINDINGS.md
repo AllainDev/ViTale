@@ -179,3 +179,18 @@
 - **Mô tả**: `Test Suites: 2 failed` từ trước TASK-07 (có trong log jest trước khi sửa). verify.ps1 chỉ đếm test fail nên báo "0 failed" — một suite mới không chạy được cũng sẽ lọt qua.
 - **Đề xuất**: jest.config thêm `testPathIgnorePatterns: ['/e2e/']` và `testMatch` chỉ `*.test.ts(x)` (hoặc dời generators.ts ra khỏi `__tests__`) — hợp với TASK-20; verify.ps1 đọc thêm `Test Suites: N failed` vào baseline.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-019 — Rate limiter không nhận ra người dùng đã đăng nhập (JWT)
+- **Phát hiện khi làm**: TASK-08 (2026-09-24)
+- **File**: `backend/WebApi/Middleware/AnonymousIdentityMiddleware.cs` (chỉ gán `Items["CurrentTraveler"]` khi KHÔNG có JWT) + khối `AddRateLimiter` trong Program.cs
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: Limiter chạy trước `UseAuthentication`, và `CurrentTraveler` chỉ có cho khách ẩn danh. Với người đã đăng nhập: luật "theo traveler" (chat, checkins, vouchers, profile, gamification) rơi về **theo IP**, và mức chat 30/phút cho người đã đăng ký **không bao giờ áp dụng** (luôn 20). Middleware cũ còn tệ hơn: bỏ qua giới hạn hoàn toàn với người đăng nhập. Hệ quả mới: nhiều người dùng chung Wi-Fi/NAT (khách du lịch cùng khách sạn) chia chung quota.
+- **Đề xuất**: dùng `tid` từ `HttpContext.User` bằng cách đặt `UseAuthentication()` trước `UseRateLimiter()` (limiter vẫn chạy trước `UseAuthorization`), hoặc để AnonymousIdentityMiddleware gán traveler cho cả request có JWT hợp lệ.
+- **Trạng thái**: 👀 đã báo người dùng
+
+### F-020 — TRUSTED_PROXIES khi deploy lên Google Cloud
+- **Phát hiện khi làm**: TASK-08 (2026-09-24)
+- **Mức độ**: 🟠 HIGH (khi deploy)
+- **Mô tả**: Đứng sau reverse proxy (Caddy/nginx trên VM, hoặc Google Cloud Load Balancer) mà để TRUSTED_PROXIES trống ⇒ mọi request có cùng IP của proxy ⇒ cả hệ thống chung quota 5 login/phút. Khai báo quá rộng (`0.0.0.0/0`) ⇒ lỗ hổng giả IP quay lại.
+- **Đề xuất**: proxy cùng máy ⇒ `TRUSTED_PROXIES=127.0.0.1,::1`; proxy là container cùng mạng docker ⇒ CIDR của mạng đó; Google Cloud HTTPS Load Balancer ⇒ dải `35.191.0.0/16,130.211.0.0/22` (kiểm tra lại tài liệu GCP lúc deploy) và `ForwardLimit` có thể cần = 2 nếu vừa LB vừa nginx.
+- **Trạng thái**: 👀 đã báo người dùng — cần chốt khi thiết kế hạ tầng
