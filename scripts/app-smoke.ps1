@@ -5,6 +5,7 @@
 .DESCRIPTION
     .\scripts\app-smoke.ps1 -Set task02      # TASK-02 6.3: exception -> dung HTTP status
     .\scripts\app-smoke.ps1 -Set chat        # TASK-00 6.3/6.4: provider log + login + chat
+    .\scripts\app-smoke.ps1 -Set task06      # TASK-06 6.2 (B1-B6) + 6.3: refresh rotation / reuse / logout
 
     - Chay tu backend\WebApi (DotNetEnv doc backend\WebApi\.env), --no-launch-profile,
       cong rieng (mac dinh 5099) de KHONG dung cong 5000 cua container vitale_api.
@@ -12,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150
@@ -88,6 +89,56 @@ function Probe {
     return $r
 }
 
+# -- HTTP voi cookie quan ly THU CONG (TASK-06) --
+# Dung HttpClient UseCookies=false de doc tung dong Set-Cookie rieng biet
+# (Invoke-WebRequest tren PS 5.1 gop cac Set-Cookie lai, khong tach duoc).
+Add-Type -AssemblyName System.Net.Http
+$script:http = $null
+function Get-Http {
+    if (-not $script:http) {
+        $h = New-Object System.Net.Http.HttpClientHandler
+        $h.UseCookies = $false
+        $h.AllowAutoRedirect = $false
+        $script:http = New-Object System.Net.Http.HttpClient($h)
+        $script:http.Timeout = [TimeSpan]::FromSeconds(60)
+    }
+    return $script:http
+}
+
+# $Jar: hashtable ten-cookie -> gia tri. Cap nhat theo Set-Cookie cua response.
+function Send-Jar {
+    param([string]$Method, [string]$Path, [string]$Body, [hashtable]$Jar)
+    $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::new($Method), "$api/$Path")
+    if ($Jar -and $Jar.Count -gt 0) {
+        $req.Headers.TryAddWithoutValidation('Cookie', (($Jar.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '; ')) | Out-Null
+    }
+    if (-not [string]::IsNullOrEmpty($Body)) { $req.Content = New-Object System.Net.Http.StringContent($Body, [Text.Encoding]::UTF8, 'application/json') }
+    $resp = (Get-Http).SendAsync($req).GetAwaiter().GetResult()
+    $text = $resp.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+    $sets = @()
+    $vals = $null
+    if ($resp.Headers.TryGetValues('Set-Cookie', [ref]$vals)) { $sets = @($vals) }
+    if ($Jar) {
+        foreach ($sc in $sets) {
+            $first = ($sc -split ';')[0]
+            $i = $first.IndexOf('=')
+            $name = $first.Substring(0, $i).Trim(); $val = $first.Substring($i + 1)
+            if ($val -eq '' -or $sc -match 'expires=Thu, 01 Jan 1970') { $Jar.Remove($name) } else { $Jar[$name] = $val }
+        }
+    }
+    return @{ Status = [int]$resp.StatusCode; Body = $text; SetCookies = $sets }
+}
+
+function Check([string]$Name, [bool]$Ok, [string]$Detail) {
+    if ($Ok) { Write-Host ("[PASS] {0}" -f $Name) -ForegroundColor Green }
+    else { Write-Host ("[FAIL] {0}" -f $Name) -ForegroundColor Red; $script:fail = $true }
+    if ($Detail) { Write-Host ("       {0}" -f $Detail) }
+}
+
+function Find-SetCookie($Resp, [string]$Name) {
+    return @($Resp.SetCookies | Where-Object { $_ -like "$Name=*" }) | Select-Object -First 1
+}
+
 try {
     $up = $false
     $sw = [Diagnostics.Stopwatch]::StartNew()
@@ -111,6 +162,109 @@ try {
         'task02' {
             Probe '6.3 ValidationException -> 400' 'POST' 'chat/message' '{"message":""}' 400 '"errorCode":"VALIDATION_ERROR"' | Out-Null
             Probe '6.3 UnauthorizedException -> 401' 'POST' 'auth/refresh' $null 401 '"errorCode":"UNAUTHORIZED"' | Out-Null
+        }
+        'restorepw' {
+            # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung
+            $jR = @{}
+            $r = Send-Jar 'POST' 'auth/login' '{"email":"dev@vitale.vn","password":"DevPass123!Tmp7"}' $jR
+            Write-Host ("login bang mat khau tam: HTTP {0}; {1}; cookies: {2}" -f $r.Status, (($r.Body -replace '\s+',' ') -replace '"(token|jwt)":\s*"[^"]+"','"$1":"<an>"').Substring(0, [Math]::Min(200, $r.Body.Length)), ($jR.Keys -join ','))
+            if ($r.Status -eq 200) {
+                $r = Send-Jar 'POST' 'auth/change-password' '{"currentPassword":"DevPass123!Tmp7","newPassword":"DevPass123!"}' $jR
+                Check 'restore: doi ve DevPass123!' ($r.Status -eq 200) ("HTTP {0}; {1}" -f $r.Status, ($r.Body -replace '\s+',' '))
+            }
+            $jV = @{}
+            $r = Send-Jar 'POST' 'auth/login' '{"email":"dev@vitale.vn","password":"DevPass123!"}' $jV
+            Check 'restore: login bang DevPass123!' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+        }
+        'task06' {
+            $login = '{"email":"dev@vitale.vn","password":"DevPass123!"}'
+            $short = { param($t) $t = ($t -replace '\s+', ' '); if ($t.Length -gt 160) { $t.Substring(0, 160) + '...' } else { $t } }
+
+            # B1 - dang nhap
+            $j1 = @{}
+            $r = Send-Jar 'POST' 'auth/login' $login $j1
+            $cj = Find-SetCookie $r 'vitale_jwt'
+            $cr = Find-SetCookie $r 'vitale_refresh_token'
+            Check 'B1 login 200 + 2 cookie dung Path' ($r.Status -eq 200 -and $cj -match '(?i)path=/(;|$)' -and $cr -match '(?i)path=/api/v1/auth(;|$)') ("HTTP {0}; refresh cookie attrs: {1}" -f $r.Status, (($cr -split ';' | Select-Object -Skip 1) -join ';'))
+            $rt1 = $j1['vitale_refresh_token']
+            $r0 = Send-Jar 'GET' 'auth/profile' $null $j1
+            Write-Host ("       (doi chieu) /auth/profile ngay sau login: HTTP {0}; {1}" -f $r0.Status, (& $short $r0.Body))
+            $allRaw = @($rt1)
+
+            # B2 - refresh lan 1: 200 + refresh token MOI
+            $r = Send-Jar 'POST' 'auth/refresh' $null $j1
+            $rt2 = $j1['vitale_refresh_token']; $allRaw += $rt2
+            Check 'B2 refresh #1 -> 200, refresh token doi' ($r.Status -eq 200 -and $rt2 -and $rt2 -ne $rt1) ("HTTP {0}" -f $r.Status)
+
+            # access token moi dung duoc
+            $r = Send-Jar 'GET' 'auth/profile' $null $j1
+            Check 'B2b access token moi -> /auth/profile isRegistered=true' ($r.Status -eq 200 -and $r.Body -match '"isRegistered"\s*:\s*true') ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+
+            # B3 - refresh lan 2
+            $r = Send-Jar 'POST' 'auth/refresh' $null $j1
+            $allRaw += $j1['vitale_refresh_token']
+            Check 'B3 refresh #2 -> 200' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+
+            # B4 - token reuse
+            $j2 = @{}
+            Send-Jar 'POST' 'auth/login' $login $j2 | Out-Null
+            $old = @{} + $j2
+            $allRaw += $j2['vitale_refresh_token']
+            $r = Send-Jar 'POST' 'auth/refresh' $null $j2
+            $allRaw += $j2['vitale_refresh_token']
+            Check 'B4a xoay vong -> 200' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $r = Send-Jar 'POST' 'auth/refresh' $null $old
+            Check 'B4b gui lai token CU -> 401 + Session revoked' ($r.Status -eq 401 -and $r.Body -match 'Session revoked for security reasons') ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+            $r = Send-Jar 'POST' 'auth/refresh' $null $j2
+            Check 'B4c token MOI cung bi thu hoi -> 401' ($r.Status -eq 401) ("HTTP {0}" -f $r.Status)
+
+            # B5 - logout thu hoi o server
+            $j3 = @{}
+            Send-Jar 'POST' 'auth/login' $login $j3 | Out-Null
+            $before = @{} + $j3
+            $allRaw += $j3['vitale_refresh_token']
+            $r = Send-Jar 'POST' 'auth/logout' $null $j3
+            $del = Find-SetCookie $r 'vitale_refresh_token'
+            Check 'B5a logout 200 + xoa cookie refresh dung Path' ($r.Status -eq 200 -and $del -match 'expires=Thu, 01 Jan 1970' -and $del -match '(?i)path=/api/v1/auth(;|$)') ("HTTP {0}; {1}" -f $r.Status, $del)
+            $r = Send-Jar 'POST' 'auth/refresh' $null $before
+            Check 'B5b token truoc logout -> 401 (revoke trong DB)' ($r.Status -eq 401) ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+
+            # B6 - khong cookie
+            $r = Send-Jar 'POST' 'auth/refresh' $null @{}
+            Check 'B6 khong cookie -> 401 UNAUTHORIZED' ($r.Status -eq 401 -and $r.Body -match '"errorCode":"UNAUTHORIZED"') ("HTTP {0}" -f $r.Status)
+
+            # B7 - doi mat khau => thu hoi moi phien cu, thiet bi hien tai van dang nhap (Buoc 3.8)
+            # Tong so lan login trong task06 = 5 (B1, B4, B5, B7 x2) - dung bang gioi han 5/60s
+            $jA = @{}; $rA = Send-Jar 'POST' 'auth/login' $login $jA
+            $jB = @{}; $rB = Send-Jar 'POST' 'auth/login' $login $jB
+            Check 'B7 dieu kien: 2 lan login -> 200' ($rA.Status -eq 200 -and $rB.Status -eq 200) ("HTTP {0} / {1}" -f $rA.Status, $rB.Status)
+            $tmpPw = 'DevPass123!Tmp7'
+            $r = Send-Jar 'POST' 'auth/change-password' ('{"currentPassword":"DevPass123!","newPassword":"' + $tmpPw + '"}') $jB
+            Check 'B7a doi mat khau -> 200' ($r.Status -eq 200) ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+            if ($r.Status -eq 200) {
+                $r = Send-Jar 'POST' 'auth/refresh' $null $jB
+                Check 'B7b thiet bi vua doi mat khau van refresh duoc -> 200' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+                $r = Send-Jar 'POST' 'auth/refresh' $null $jA
+                Check 'B7c phien cu tren thiet bi khac -> 401' ($r.Status -eq 401) ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+                # tra mat khau ve cu bang CHINH phien B (khong login them: /auth/login gioi han 5 lan/60s)
+                $r = Send-Jar 'POST' 'auth/change-password' ('{"currentPassword":"' + $tmpPw + '","newPassword":"DevPass123!"}') $jB
+                Check 'B7d tra mat khau dev ve DevPass123!' ($r.Status -eq 200) ("HTTP {0}; {1}" -f $r.Status, (& $short $r.Body))
+                if ($r.Status -ne 200) { Write-Host "  !!! MAT KHAU dev@vitale.vn DANG LA $tmpPw - DOI LAI TAY !!!" -ForegroundColor Red }
+            }
+
+            # 6.3 - DB
+            Write-Host '--- 6.3 DB refresh_tokens (10 dong moi nhat) ---' -ForegroundColor Cyan
+            $sql = "SELECT left(token_hash,12) AS hash, length(token_hash) AS len, created_at, revoked_at IS NOT NULL AS revoked, replaced_by_token_id IS NOT NULL AS has_successor FROM refresh_tokens ORDER BY created_at DESC LIMIT 10;"
+            & docker exec vitale_db psql -U postgres -d vitale_db -c $sql | ForEach-Object { Write-Host "  $_" }
+            $dup = (& docker exec vitale_db psql -U postgres -d vitale_db -tAc "SELECT count(*) FROM (SELECT token_hash FROM refresh_tokens GROUP BY token_hash HAVING count(*) > 1) d;").Trim()
+            Check '6.3 khong co token_hash trung' ($dup -eq '0') "so nhom trung = $dup"
+            $bad = (& docker exec vitale_db psql -U postgres -d vitale_db -tAc "SELECT count(*) FROM refresh_tokens WHERE token_hash !~ '^[0-9A-F]{64}$';").Trim()
+            Check '6.3 moi token_hash la 64 hex in hoa' ($bad -eq '0') "so dong sai dinh dang = $bad"
+            $inList = ($allRaw | Where-Object { $_ } | ForEach-Object { "'" + ($_ -replace "'", "''") + "'" }) -join ','
+            $raw = (& docker exec vitale_db psql -U postgres -d vitale_db -tAc "SELECT count(*) FROM refresh_tokens WHERE token_hash IN ($inList);").Trim()
+            Check '6.3 DB KHONG chua gia tri cookie tho' ($raw -eq '0') "so dong trung gia tri cookie = $raw"
+            $chain = (& docker exec vitale_db psql -U postgres -d vitale_db -tAc "SELECT count(*) FROM refresh_tokens WHERE revoked_at IS NOT NULL AND replaced_by_token_id IS NOT NULL AND created_at > now() - interval '10 minutes';").Trim()
+            Check '6.3 co dong cu revoked + has_successor (rotation)' ([int]$chain -ge 3) "so dong = $chain (ky vong >= 3: B2, B3, B4a)"
         }
         'chat' {
             $ready = Select-String -Path $outLog -Pattern "MiniMax provider '.*' ready" -ErrorAction SilentlyContinue | Select-Object -Last 1

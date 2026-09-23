@@ -147,3 +147,19 @@
 - **Đã kiểm tay**: 8 ca bằng test tạm (xem PROGRESS TASK-04) — tất cả PASS.
 - **Đề xuất**: thêm vĩnh viễn các ca: hết hạn → null; `ValidateExpiredJwt` đọc được; hết hạn 1 ngày → null; HS512 → null; sai secret → null. Cần người dùng duyệt vì ngoài phạm vi chữ của TASK.
 - **Trạng thái**: ✅ người dùng duyệt — thêm 7 test vào JwtAuthServiceTests (mutation-test: gỡ ValidateLifetime ⇒ 2 test đỏ)
+
+### F-015 — Reset mật khẩu qua email KHÔNG thu hồi các phiên cũ
+- **Phát hiện khi làm**: TASK-06 (2026-09-24)
+- **File**: `backend/WebApi/Controllers/AuthController.cs` — action `ResetPassword` (POST /auth/reset-password)
+- **Mức độ**: 🟠 HIGH
+- **Mô tả**: TASK-06 Bước 3.8 chỉ thu hồi phiên ở `ChangePassword`. Luồng "quên mật khẩu" — chính là luồng người dùng dùng khi nghi bị chiếm tài khoản — đổi mật khẩu nhưng refresh token của kẻ tấn công vẫn sống 30 ngày.
+- **Đề xuất**: sau `await _accounts.UpdateAsync(account, ct);` trong `ResetPassword`, tìm traveler liên kết với `account.Id` và gọi `_refreshTokens.RevokeAllForTravelerAsync(travelerId, ct)`. Không cấp phiên mới (người dùng sẽ đăng nhập lại). Cần 1 TASK nhỏ riêng.
+- **Trạng thái**: 👀 đã báo người dùng
+
+### F-016 — Phát hiện token reuse có thể đăng xuất nhầm người dùng hợp lệ
+- **Phát hiện khi làm**: TASK-06 (2026-09-24)
+- **File**: `AuthController.Refresh`
+- **Mức độ**: 🟡 MEDIUM (UX) — hành vi đúng về bảo mật
+- **Mô tả**: Mọi token đã revoke gửi lên đều bị coi là reuse ⇒ thu hồi **toàn bộ** phiên. Các tình huống hợp lệ vẫn kích hoạt: (1) 2 tab cùng gọi `/auth/refresh` gần như đồng thời với cùng cookie — request thứ hai thấy token đã revoke; (2) token đã revoke do logout/đổi mật khẩu bị gửi lại (B5b, B7c đều trả "Session revoked…" và đăng xuất luôn các thiết bị khác).
+- **Đề xuất**: (a) TASK-07 phía frontend phải gộp refresh (single-flight: chỉ 1 request refresh tại một thời điểm, các request 401 khác chờ kết quả); (b) cân nhắc "grace window" ~10–30 giây: token vừa bị xoay vòng mà gửi lại trong khoảng đó thì trả 401 thường, không revoke-all; (c) chỉ coi là reuse khi token có `ReplacedByTokenId != null` (bị xoay vòng), còn token revoke do logout thì trả 401 thường.
+- **Trạng thái**: 👀 đã báo người dùng

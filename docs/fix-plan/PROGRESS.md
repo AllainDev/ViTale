@@ -63,6 +63,41 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-06 — AuthController: cấp / xoay vòng / thu hồi refresh token — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: c272d2983b67da0445d69c5a5a3cb6067c6ddbae
+
+### File đã sửa
+- backend/WebApi/Controllers/AuthController.cs (Bước 3.0–3.8, exact replace; action `RefreshToken()` → `Refresh()`, route giữ nguyên)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 build | PASS — 0 error |
+| 6.1 `SetAuthCookies` / `ValidateExpiredJwt` trong AuthController | PASS — rỗng cả hai |
+| 6.2 B1 login | PASS — 200; `vitale_jwt` Path=/ ; `vitale_refresh_token` Path=/api/v1/auth, httponly, samesite=lax |
+| 6.2 B2 refresh #1 | PASS — 200, refresh token mới ≠ cũ; access token mới dùng được (`/auth/profile` isRegistered=true) |
+| 6.2 B3 refresh #2 | PASS — 200 |
+| 6.2 B4 token reuse | PASS — xoay vòng 200; gửi lại token cũ → 401 "Session revoked for security reasons"; token mới cũng 401 |
+| 6.2 B5 logout | PASS — 200, Set-Cookie xoá refresh (expires 1970, Path=/api/v1/auth); token trước logout → 401 |
+| 6.2 B6 không cookie | PASS — 401 `UNAUTHORIZED`, không 500 |
+| B7 (thêm, cho Bước 3.8) đổi mật khẩu | PASS — thiết bị vừa đổi vẫn refresh được (200); phiên trên thiết bị khác → 401; mật khẩu dev đã trả về `DevPass123!` |
+| 6.3 DB | PASS — mỗi refresh 1 dòng mới; dòng cũ revoked + has_successor (4 dòng); token_hash 64 hex in hoa; không trùng; **không** dòng nào chứa giá trị cookie thô |
+| 6.4 `verify.ps1` | PASS — build 0; test 53/0; tsc 0; jest 113/0 |
+
+Công cụ: `.\scripts\app-smoke.ps1 -Set task06` (HttpClient quản lý cookie thủ công để đọc từng Set-Cookie).
+
+### Lệch so với TASK
+Không. Code thật khớp mọi đoạn BEFORE (chỉ lệch +1 dòng do `using Domain.Exceptions;` ở TASK-02). Thêm B7 để kiểm Bước 3.8 vì kịch bản 6.2 không có.
+
+### Phát sinh ngoài dự kiến
+- Lần chạy đầu B7 fail vì script đăng nhập 6 lần, vượt giới hạn `/auth/login` 5 lần/60s → 429 → bước trả mật khẩu thất bại, mật khẩu dev tạm thời là mật khẩu tạm. Đã khôi phục ngay bằng `app-smoke -Set restorepw` và sửa script (tổng 5 lần login). Không phải lỗi code.
+- F-015, F-016 (xem FINDINGS).
+- Ghi chú cho TASK-07: frontend có 2 chỗ gọi refresh — `src/lib/api/auth.ts:100` gọi `/api/auth/refresh` (thiếu `/v1`?) và `src/lib/api.ts:50` gọi `/auth/refresh`.
+
 ## TASK-05 — Entity RefreshToken + port + adapter + migration — ✅
 
 - **Ngày**: 2026-09-24
