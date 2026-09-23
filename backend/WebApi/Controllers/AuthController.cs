@@ -14,8 +14,19 @@ namespace WebApi.Controllers;
 
 public class AuthController : BaseController
 {
+    private const string JwtCookieName     = "vitale_jwt";
+    private const string RefreshCookieName = "vitale_refresh_token";
+
+    /// <summary>
+    /// Path của cookie refresh token. Phải bao phủ cả /auth/refresh lẫn /auth/logout
+    /// để logout đọc và thu hồi được token. Giá trị này phải GIỐNG HỆT khi set và khi xoá,
+    /// nếu không trình duyệt sẽ không xoá đúng cookie.
+    /// </summary>
+    private const string RefreshCookiePath = "/api/v1/auth";
+
     private readonly IPassportAccountRepository _accounts;
     private readonly ITravelerRepository _travelers;
+    private readonly IRefreshTokenRepository _refreshTokens;
     private readonly Application.Interfaces.Services.IAuthenticationService _auth;
     private readonly IEmailService _emailService;
     private readonly IEmailValidationService _emailValidation;
@@ -26,6 +37,7 @@ public class AuthController : BaseController
     public AuthController(
         IPassportAccountRepository accounts,
         ITravelerRepository travelers,
+        IRefreshTokenRepository refreshTokens,
         Application.Interfaces.Services.IAuthenticationService auth,
         IEmailService emailService,
         IEmailValidationService emailValidation,
@@ -35,6 +47,7 @@ public class AuthController : BaseController
     {
         _accounts = accounts;
         _travelers = travelers;
+        _refreshTokens = refreshTokens;
         _auth = auth;
         _emailService = emailService;
         _emailValidation = emailValidation;
@@ -155,7 +168,7 @@ public class AuthController : BaseController
         }
 
         var jwt = _auth.GenerateJwt(traveler.Id, email, true);
-        SetAuthCookies(jwt);
+        await IssueSessionAsync(traveler.Id, jwt, ct);
         _logger.LogInformation("OAuth login successful for TravelerId={TravelerId} Provider={Provider}", traveler.Id, provider);
 
         // C-2: Never expose JWT in URL query string (browser history, server logs, Referer headers).
@@ -163,34 +176,95 @@ public class AuthController : BaseController
         return Redirect($"{frontendUrl}/auth/callback?status=success");
     }
 
-    /// <summary>POST /api/v1/auth/refresh</summary>
+    /// <summary>
+    /// POST /api/v1/auth/refresh
+    /// Xoay vòng refresh token: token cũ bị thu hồi, token mới được cấp.
+    /// Nếu một token ĐÃ thu hồi được gửi lên (token reuse) → coi như bị trộm,
+    /// thu hồi TOÀN BỘ phiên của traveler đó.
+    /// </summary>
     [HttpPost("auth/refresh")]
-    public IActionResult RefreshToken()
+    public async Task<IActionResult> Refresh(CancellationToken ct)
     {
-        // Read JWT from Authorization header or vitale_jwt cookie
-        var token = Request.Cookies["vitale_jwt"]
-                    ?? Request.Headers["Authorization"].FirstOrDefault()?.Replace("Bearer ", "");
+        var rawRefresh = Request.Cookies[RefreshCookieName];
+        if (string.IsNullOrWhiteSpace(rawRefresh))
+        {
+            ClearAuthCookies();
+            throw new UnauthorizedException("No refresh token provided");
+        }
 
-        if (string.IsNullOrEmpty(token))
-            throw new UnauthorizedException("No token to refresh");
+        var stored = await _refreshTokens.GetByHashAsync(_auth.HashRefreshToken(rawRefresh), ct);
 
-        var result = _auth.ValidateJwt(token);
-        if (result == null)
-            throw new UnauthorizedException("Token expired or invalid");
+        if (stored is null)
+        {
+            ClearAuthCookies();
+            throw new UnauthorizedException("Invalid refresh token");
+        }
 
-        var newToken = _auth.GenerateJwt(result.Id, result.EmailOrUsername, result.IsRegistered);
-        SetAuthCookies(newToken);
+        // ── Phát hiện token reuse ────────────────────────────────────────────
+        if (stored.IsRevoked)
+        {
+            _logger.LogWarning(
+                "Refresh token reuse detected for TravelerId={TravelerId}. Revoking all sessions.",
+                stored.TravelerId);
+            await _refreshTokens.RevokeAllForTravelerAsync(stored.TravelerId, ct);
+            ClearAuthCookies();
+            throw new UnauthorizedException("Session revoked for security reasons. Please log in again.");
+        }
 
-        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(15), newToken));
+        if (stored.IsExpired)
+        {
+            ClearAuthCookies();
+            throw new UnauthorizedException("Refresh token expired. Please log in again.");
+        }
+
+        var traveler = await _travelers.GetByIdAsync(stored.TravelerId, ct);
+        if (traveler is null)
+        {
+            ClearAuthCookies();
+            throw new UnauthorizedException("Account no longer exists");
+        }
+
+        string? email = null;
+        if (traveler.LinkedAccountId is not null)
+            email = (await _accounts.GetByIdAsync(traveler.LinkedAccountId.Value, ct))?.Email;
+
+        // ── Xoay vòng: thu hồi token cũ + cấp token mới trong MỘT lần save ───
+        var newJwt        = _auth.GenerateJwt(traveler.Id, email, traveler.IsRegistered);
+        var newRawRefresh = _auth.GenerateRefreshToken();
+        var newEntity     = Domain.Entities.RefreshToken.Issue(
+            traveler.Id,
+            _auth.HashRefreshToken(newRawRefresh),
+            DateTime.UtcNow.AddDays(Domain.Common.Constants.RefreshTokenLifetimeDays),
+            GetClientIp());
+
+        stored.Revoke(newEntity.Id);
+        await _refreshTokens.AddAsync(newEntity, ct);
+        await _refreshTokens.SaveChangesAsync(ct);
+
+        WriteAuthCookies(newJwt, newRawRefresh);
+
+        return Ok(new RefreshTokenResponse(
+            DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
+            newJwt));
     }
 
-    /// <summary>POST /api/v1/auth/logout - Clear JWT cookie</summary>
+    /// <summary>POST /api/v1/auth/logout — thu hồi refresh token ở server rồi xoá cookie.</summary>
     [HttpPost("auth/logout")]
-    public IActionResult Logout()
+    public async Task<IActionResult> Logout(CancellationToken ct)
     {
-        Response.Cookies.Delete("vitale_jwt");
-        Response.Cookies.Delete("vitale_refresh_token");
-        Response.Cookies.Delete("vitale_session"); // Clear anonymous session
+        var rawRefresh = Request.Cookies[RefreshCookieName];
+        if (!string.IsNullOrWhiteSpace(rawRefresh))
+        {
+            var stored = await _refreshTokens.GetByHashAsync(_auth.HashRefreshToken(rawRefresh), ct);
+            if (stored is not null && !stored.IsRevoked)
+            {
+                stored.Revoke();
+                await _refreshTokens.SaveChangesAsync(ct);
+                _logger.LogInformation("Refresh token revoked on logout for TravelerId={TravelerId}", stored.TravelerId);
+            }
+        }
+
+        ClearAuthCookies();
         return Ok(new { success = true, message = "Logged out successfully" });
     }
 
@@ -302,7 +376,7 @@ public class AuthController : BaseController
         }
 
         var jwt = _auth.GenerateJwt(traveler.Id, account.Email, true);
-        SetAuthCookies(jwt);
+        await IssueSessionAsync(traveler.Id, jwt, ct);
 
         // M-5: Never log PII email at Info level in production logs.
         _logger.LogInformation("User logged in: TravelerId={TravelerId}", traveler.Id);
@@ -500,6 +574,15 @@ public class AuthController : BaseController
         account.ChangePassword(newPasswordHash);
         await _accounts.UpdateAsync(account, ct);
 
+        // Đổi mật khẩu ⇒ mọi phiên cũ (kể cả của kẻ tấn công) phải bị vô hiệu.
+        await _refreshTokens.RevokeAllForTravelerAsync(traveler.Id, ct);
+
+        // Cấp phiên mới cho chính thiết bị vừa đổi mật khẩu để không bị đăng xuất.
+        var freshJwt = _auth.GenerateJwt(traveler.Id, account.Email, true);
+        await IssueSessionAsync(traveler.Id, freshJwt, ct);
+
+        _logger.LogInformation("Password changed; all sessions revoked for TravelerId={TravelerId}", traveler.Id);
+
         return Ok(new { success = true, message = "Mật khẩu đã được cập nhật thành công." });
     }
 
@@ -540,33 +623,84 @@ public class AuthController : BaseController
     // Private Helpers
     // ════════════════════════════════════════════════════════════════════
 
-    /// <summary>
-    /// H-6: Access token cookie TTL matches JWT expiry (15 min).
-    /// Refresh token gets its own longer-lived cookie (30 days).
-    /// C-2: This is the ONLY place tokens are set — never in URL params.
-    /// </summary>
-    private void SetAuthCookies(string jwt)
-    {
-        var isProduction = !string.Equals(
-            _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
+    private bool IsProductionCookieMode => !string.Equals(
+        _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
 
-        Response.Cookies.Append("vitale_jwt", jwt, new CookieOptions
+    private string? GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    /// <summary>
+    /// Cấp một phiên đăng nhập mới: sinh refresh token, LƯU HASH vào DB, rồi ghi 2 cookie.
+    /// Đây là nơi DUY NHẤT phát hành refresh token cho luồng đăng nhập.
+    /// Caller phải gọi SaveChanges thông qua repository (đã bao gồm bên trong).
+    /// </summary>
+    private async Task IssueSessionAsync(Guid travelerId, string jwt, CancellationToken ct)
+    {
+        var rawRefresh = _auth.GenerateRefreshToken();
+
+        var entity = Domain.Entities.RefreshToken.Issue(
+            travelerId,
+            _auth.HashRefreshToken(rawRefresh),
+            DateTime.UtcNow.AddDays(Domain.Common.Constants.RefreshTokenLifetimeDays),
+            GetClientIp());
+
+        await _refreshTokens.AddAsync(entity, ct);
+        await _refreshTokens.SaveChangesAsync(ct);
+
+        WriteAuthCookies(jwt, rawRefresh);
+    }
+
+    /// <summary>
+    /// Ghi cookie access token + refresh token. C-2: đây là nơi DUY NHẤT token được gửi
+    /// ra client qua cookie — không bao giờ đặt token vào URL.
+    /// </summary>
+    private void WriteAuthCookies(string jwt, string rawRefreshToken)
+    {
+        var isProduction = IsProductionCookieMode;
+
+        Response.Cookies.Append(JwtCookieName, jwt, new CookieOptions
         {
             HttpOnly = true,
             Secure = isProduction,
             SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
-            Expires = DateTime.UtcNow.AddMinutes(15), // Matches JWT lifetime exactly
+            Expires = DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
             Path = "/"
         });
 
-        Response.Cookies.Append("vitale_refresh_token", _auth.GenerateRefreshToken(), new CookieOptions
+        Response.Cookies.Append(RefreshCookieName, rawRefreshToken, new CookieOptions
         {
             HttpOnly = true,
             Secure = isProduction,
             SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
-            Expires = DateTime.UtcNow.AddDays(30), // Refresh token lives 30 days
-            Path = "/api/v1/auth/refresh" // Restrict cookie scope to refresh endpoint only
+            Expires = DateTime.UtcNow.AddDays(Domain.Common.Constants.RefreshTokenLifetimeDays),
+            Path = RefreshCookiePath
         });
+    }
+
+    /// <summary>
+    /// Xoá cookie auth. Path/Secure/SameSite phải KHỚP CHÍNH XÁC lúc set,
+    /// nếu không trình duyệt sẽ bỏ qua lệnh xoá.
+    /// </summary>
+    private void ClearAuthCookies()
+    {
+        var isProduction = IsProductionCookieMode;
+
+        Response.Cookies.Delete(JwtCookieName, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = isProduction,
+            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            Path = "/"
+        });
+
+        Response.Cookies.Delete(RefreshCookieName, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = isProduction,
+            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            Path = RefreshCookiePath
+        });
+
+        Response.Cookies.Delete("vitale_session", new CookieOptions { Path = "/" });
     }
 
     /// <summary>
