@@ -130,3 +130,11 @@
 - **Mô tả**: key loại Coding/Token Plan (`sk-cp-`, 125 ký tự) trả `401 invalid api key (2049)` ở **cả** `api.minimax.io` lẫn `api.minimaxi.com` ⇒ key đã bị thu hồi / hết hạn / copy thiếu. Không phải lỗi code.
 - **Đề xuất**: tạo key mới trong console MiniMax, dán vào `backend\WebApi\.env`, comment 3 dòng `GROQ_*` (F-007), rồi chạy runner `test-minimax` → `app-smoke`.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-013 — Ngưỡng "30% cuối" trong TASK-03 Bước 3.4 sai trên code đúng
+- **Phát hiện khi làm**: TASK-03 (2026-09-24)
+- **File**: `docs/fix-plan/TASK-03-fix-broken-tests.md` Bước 3.4
+- **Mức độ**: 🟢 LOW (lỗi kế hoạch, không phải lỗi code)
+- **Mô tả**: `ChatPromptBuilder` nối `SafetyRails` sau cùng (đúng), nhưng khối này dài ~950/3000 ký tự nên câu đầu của nó ở vị trí 69,8% < 70% ⇒ assert fail dù code đúng.
+- **Đã xử lý**: người dùng duyệt thay bằng assert cấu trúc (header SAFETY RAILS là header cuối, đứng sau KB/GPS/checkpoint). Đã mutation-test.
+- **Trạng thái**: ✅ đã xử lý ở TASK-03

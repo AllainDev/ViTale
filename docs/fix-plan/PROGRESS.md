@@ -63,6 +63,32 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-03 — Sửa 2 unit test sai contract + 1 assert vô nghĩa — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: f4bca3caf6c22d55db2eca4f819f106794e7523d
+
+### File đã sửa
+- backend/Application.Tests/Services/ChatProviderChainTests.cs (Bước 3.1–3.3, đúng nguyên văn)
+- backend/Application.Tests/Services/ChatPromptBuilderTests.cs (Bước 3.4 — **đã đổi cách assert**, xem dưới)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `verify.ps1` | PASS — build 0 error; **test 35 passed / 0 failed**; tsc 0; jest 113/0 |
+| `dotnet test --filter ChatProviderChainTests\|ChatPromptBuilderTests` | PASS — 11 passed, 0 failed |
+| Mutation check: tạm đảo `SafetyRails + checkpointSection` trong ChatPromptBuilder | Test mới FAIL đúng như mong đợi → assert có giá trị; file đã khôi phục (SHA1 khớp) |
+
+### Lệch so với TASK
+- Bước 3.4: assert "safety rails trong 30% cuối" do TASK viết sẵn **FAIL trên code đúng** (2100/3009 = 69,8%) vì khối SafetyRails dài ~950 ký tự ≈ 32% prompt. Không nới ngưỡng. Người dùng chọn thay bằng assert cấu trúc: bật đủ KB + GPS + checkpoint, khẳng định `=== SAFETY RAILS` là header `=== ... ===` cuối cùng và mọi section khác có mặt + đứng trước. Ghi ở F-013.
+- Commit message sửa dòng mô tả assert cho đúng thực tế.
+
+### Phát sinh ngoài dự kiến
+- Trong lúc mutation check, khôi phục file bằng `cp -p` giữ mtime cũ ⇒ build incremental dùng lại DLL đột biến ⇒ 1 lần verify báo fail giả. Đã `touch` lại file và verify lại PASS. (Bài học: khôi phục file sau khi build phải cập nhật mtime.)
+- Mốc `_baseline.json` cập nhật: 35 passed / 0 failed.
+
 ## TASK-02 — Hợp nhất Exception types — ✅
 
 - **Ngày**: 2026-09-24
