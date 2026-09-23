@@ -63,6 +63,42 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-05 — Entity RefreshToken + port + adapter + migration — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 7a73c5fc7e9f0978de93311447a9dda36b647b24
+- **Commit liên quan trước đó**: f6ef709 — F-014: 7 test hạn sử dụng JWT (người dùng duyệt)
+
+### File đã sửa
+- backend/Domain/Entities/RefreshToken.cs (tạo mới — nguyên văn)
+- backend/Application/Interfaces/Repositories/IRefreshTokenRepository.cs (tạo mới — nguyên văn)
+- backend/Infrastructure/Repositories/RefreshTokenRepository.cs (tạo mới — nguyên văn)
+- backend/Infrastructure/Persistence/ApplicationDbContext.cs (3.4 DbSet + 3.5 cấu hình)
+- backend/WebApi/Program.cs (3.6 — 1 dòng DI)
+- backend/Infrastructure/Migrations/20260923185928_AddRefreshTokens(.Designer).cs + ModelSnapshot (sinh bằng `dotnet ef migrations add`, không sửa tay)
+- backend/Domain.Tests/Entities/RefreshTokenTests.cs (tạo mới — nguyên văn 6.4)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| Tiền kiểm: `has-pending-model-changes` trước khi sửa | PASS — snapshot khớp model; mọi migration cũ đã Applied |
+| 3.7 đọc migration | PASS — CreateTable 8 cột; 3 CreateIndex (`token_hash` unique); FK `travelers` Cascade (nằm trong CreateTable); không Drop/Alter bảng khác; snapshot diff chỉ +62 dòng, 0 dòng xoá |
+| 3.8 `ef database update` | PASS — Applying migration '20260923185928_AddRefreshTokens' |
+| 6.1 `ef migrations list` | PASS — dòng cuối AddRefreshTokens |
+| 6.2 `\d refresh_tokens` | PASS — đúng 8 cột, `token_hash varchar(64) not null`, 3 index (token_hash UNIQUE), FK ON DELETE CASCADE, không có is_active/is_revoked/is_expired |
+| 6.3 snapshot khớp DB | PASS — `has-pending-model-changes`: "No changes" (thay cho migration `__TempCheck`) |
+| 6.4 `RefreshTokenTests` | PASS — 6/6 |
+| 6.5 `verify.ps1` | PASS — build 0 error; test **53 passed / 0 failed**; tsc 0; jest 113/0 |
+| Khởi động app (DI mới) | PASS — `app-smoke task02` app lên sau 6s, 2 probe PASS |
+
+### Lệch so với TASK
+- 6.3 dùng `dotnet ef migrations has-pending-model-changes` thay vì sinh rồi xoá migration `__TempCheck` — cùng mục đích, không tạo file tạm.
+
+### Phát sinh ngoài dự kiến
+Không.
+
 ## TASK-04 — JwtAuthService: ValidateJwt nghiêm ngặt + ValidateExpiredJwt — ✅
 
 - **Ngày**: 2026-09-24

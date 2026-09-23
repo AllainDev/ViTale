@@ -27,7 +27,7 @@
 | 02 | Hợp nhất Exception types (xoá class trùng tên) | Nền tảng | 🔴 CRITICAL | — | ✅ |
 | 03 | Sửa 2 unit test sai contract + 1 assert vô nghĩa | Nền tảng | 🟠 HIGH | — | ✅ |
 | 04 | JwtAuthService: ValidateJwt nghiêm ngặt + ValidateExpiredJwt | Auth | 🔴 CRITICAL | 02 | ✅ |
-| 05 | Entity RefreshToken + port + adapter + migration | Auth | 🔴 CRITICAL | 04 | ⬜ |
+| 05 | Entity RefreshToken + port + adapter + migration | Auth | 🔴 CRITICAL | 04 | ✅ |
 | 06 | AuthController: cấp / xoay vòng / thu hồi refresh token | Auth | 🔴 CRITICAL | 05 | ⬜ |
 | 07 | Frontend: bỏ JWT khỏi localStorage + auto-refresh khi 401 | Auth | 🟠 HIGH | 06 | ⬜ |
 | 08 | ForwardedHeaders + chuyển sang RateLimiter built-in | Middleware | 🟠 HIGH | 02 | ⬜ |
