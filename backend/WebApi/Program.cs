@@ -412,15 +412,48 @@ try
     // ──────────────────────────────────────────────────────────────────────
     var app = builder.Build();
 
-    // ── Auto-migrate and seed on startup ────────────────────────────────────
+    // ── Database migration ──────────────────────────────────────────────────
+    // Migration KHÔNG chạy lúc khởi động ở Production: nhiều instance cùng
+    // khởi động sẽ đua nhau chạy DDL và khoá bảng. Ở prod, migration là một
+    // bước RIÊNG trong CI/CD (xem scripts/migrate.ps1 và scripts/migrate.sh).
+    //
+    // Bật bằng cờ:
+    //   RUN_MIGRATIONS_ON_STARTUP=true   → chạy migrate + seed rồi mới phục vụ
+    //   RUN_MIGRATIONS_ON_STARTUP=false  → chỉ KIỂM TRA, thiếu migration thì dừng
+    //   (không đặt)                      → true ở Development, false ở nơi khác
+    var runMigrationsRaw = Environment.GetEnvironmentVariable("RUN_MIGRATIONS_ON_STARTUP");
+    var runMigrations = string.IsNullOrWhiteSpace(runMigrationsRaw)
+        ? app.Environment.IsDevelopment()
+        : string.Equals(runMigrationsRaw, "true", StringComparison.OrdinalIgnoreCase);
+
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        Log.Information("Running EF Core migrations...");
-        await db.Database.MigrateAsync();
-        Log.Information("Migrations complete. Running seed data...");
-        await DatabaseSeeder.SeedAsync(db, app.Environment.IsDevelopment());
-        Log.Information("Seed complete.");
+
+        if (runMigrations)
+        {
+            Log.Information("RUN_MIGRATIONS_ON_STARTUP is enabled — applying EF Core migrations...");
+            await db.Database.MigrateAsync();
+            Log.Information("Migrations complete. Running seed data...");
+            await DatabaseSeeder.SeedAsync(db, app.Environment.IsDevelopment());
+            Log.Information("Seed complete.");
+        }
+        else
+        {
+            // Fail fast: thà không khởi động còn hơn chạy code mới trên schema cũ.
+            var pending = (await db.Database.GetPendingMigrationsAsync()).ToList();
+            if (pending.Count > 0)
+            {
+                Log.Fatal(
+                    "Database schema is out of date. {Count} migration(s) pending: {Pending}. " +
+                    "Run the migration job before starting the API.",
+                    pending.Count, string.Join(", ", pending));
+                throw new InvalidOperationException(
+                    $"Pending EF Core migrations: {string.Join(", ", pending)}");
+            }
+            Log.Information("Database schema is up to date ({Applied} migrations applied).",
+                (await db.Database.GetAppliedMigrationsAsync()).Count());
+        }
     }
 
     // ── Middleware Pipeline (order matters!) ─────────────────────────────────
