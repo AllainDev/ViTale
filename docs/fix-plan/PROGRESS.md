@@ -63,6 +63,46 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-07 — Frontend: bỏ JWT khỏi localStorage + auto-refresh khi 401 — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork) + người dùng kiểm tra trên Chrome
+- **Branch**: main
+- **Commit**: 67ba4d7dc40938286b4812f95933dad3aac8c2da
+
+### Quyết định trước khi làm
+Commit 663cf9d cố ý lưu JWT ở localStorage để chạy khác domain (Vercel ↔ Render). Người dùng cho biết sẽ deploy bằng **tên miền riêng** trên Google Cloud ⇒ chọn cookie-only đúng như TASK. Khuyến nghị deploy: `app.<domain>` + `api.<domain>` (cùng site) hoặc một reverse proxy chung origin ⇒ cookie là first-party, chạy cả Safari.
+
+### File đã sửa
+- frontend/src/lib/api.ts (3.1 — `refreshSession` được **export**)
+- frontend/src/context/AuthContext.tsx (3.2 — ghi đè; refresh lúc tải profile dùng chung `refreshSession`)
+- frontend/src/components/Canvas.tsx (3.3a–3.3e)
+- frontend/src/app/layout.tsx (script dọn `vitale_jwt` cũ — mục 4 của TASK)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 `tsc --noEmit` | PASS — 0 error |
+| 6.1 grep `localStorage.*vitale_jwt` | PASS — chỉ còn `removeItem` trong layout.tsx |
+| 6.1 `npm run build` | PASS — Compiled successfully |
+| 6.1 `npm test` | PASS — 113 passed / 0 failed (2 suite "failed to run" có từ trước — F-018) |
+| 6.2 bước 1–3 (Chrome thật, người dùng) | PASS — Local Storage không có `vitale_jwt`; cookie `vitale_jwt` HttpOnly ✓, Path `/`, SameSite Lax |
+| 6.2 bước 4 (không gửi Authorization) | PASS — jest mô phỏng: mọi request `credentials: 'include'`, không header Authorization, không đọc `vitale_jwt` dù localStorage còn token cũ |
+| 6.2 bước 5 auto-refresh | PASS — jest: 401 → `/auth/refresh` → gọi lại → 200; người dùng: vào Hộ chiếu AI + Profile bình thường |
+| 6.2 bước 6 chống refresh song song | PASS — jest: 5 request 401 đồng thời + `refreshSession()` của AuthContext ⇒ **đúng 1** `POST /auth/refresh` |
+| 6.2 bước 7 logout | PASS — kiểm ở TASK-06 B5 (Set-Cookie xoá đúng Path + revoke DB) |
+| Thêm | PASS — refresh thất bại ⇒ ném `ApiError`, không lặp; chính `/auth/refresh` 401 ⇒ không tự refresh |
+
+Test jest mô phỏng là file tạm (`src/lib/__tests__/tmpAuthRefresh.test.ts`), đã xoá sau khi chạy.
+
+### Lệch so với TASK
+- `refreshSession` được export và AuthContext dùng chung, thay cho `fetch('/auth/refresh')` riêng trong AuthContext — để lúc tải trang không có 2 refresh song song (bẫy nguy hiểm nhất TASK nêu; xem F-016).
+- 6.2 không làm trọn trong DevTools: khung Browser tích hợp chặn request chéo cổng (ERR_BLOCKED_BY_CLIENT), Chrome chưa nối extension. Người dùng kiểm bước 1–3 + đăng nhập/Hộ chiếu/Profile trên Chrome thật; bước 4–6 kiểm bằng jest mô phỏng; bước 7 dựa TASK-06.
+
+### Phát sinh ngoài dự kiến
+- F-017 (token admin vẫn ở localStorage), F-018 (2 jest suite lỗi sẵn + verify.ps1 bỏ qua dòng Test Suites).
+- `frontend/src/lib/api/auth.ts` không được import ở đâu, gọi sai đường dẫn `/api/auth/*` (thiếu `/v1`) và dùng header Bearer — code chết, để TASK-23 dọn.
+
 ## TASK-06 — AuthController: cấp / xoay vòng / thu hồi refresh token — ✅
 
 - **Ngày**: 2026-09-24

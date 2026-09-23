@@ -163,3 +163,19 @@
 - **Mô tả**: Mọi token đã revoke gửi lên đều bị coi là reuse ⇒ thu hồi **toàn bộ** phiên. Các tình huống hợp lệ vẫn kích hoạt: (1) 2 tab cùng gọi `/auth/refresh` gần như đồng thời với cùng cookie — request thứ hai thấy token đã revoke; (2) token đã revoke do logout/đổi mật khẩu bị gửi lại (B5b, B7c đều trả "Session revoked…" và đăng xuất luôn các thiết bị khác).
 - **Đề xuất**: (a) TASK-07 phía frontend phải gộp refresh (single-flight: chỉ 1 request refresh tại một thời điểm, các request 401 khác chờ kết quả); (b) cân nhắc "grace window" ~10–30 giây: token vừa bị xoay vòng mà gửi lại trong khoảng đó thì trả 401 thường, không revoke-all; (c) chỉ coi là reuse khi token có `ReplacedByTokenId != null` (bị xoay vòng), còn token revoke do logout thì trả 401 thường.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-017 — Token admin vẫn lưu ở localStorage
+- **Phát hiện khi làm**: TASK-07 (2026-09-24)
+- **File**: `frontend/src/app/admin/**`, `components/admin/AdminGuard.tsx`, `FileDropzone.tsx`, `hooks/useR2Upload.ts` (key `vitale_admin_token`); backend `AdminAuthFilter` chỉ đọc header `Authorization`
+- **Mức độ**: 🟠 HIGH — token admin sống 24h, XSS ở bất kỳ trang nào cùng origin đọc được ⇒ chiếm quyền admin
+- **Vì sao không sửa**: ngoài phạm vi TASK-07 (TASK chỉ nói `vitale_jwt`); cần đổi cả backend (cookie admin riêng, Path `/api/v1/admin`) lẫn ~10 file frontend.
+- **Đề xuất**: TASK riêng — admin login set cookie HttpOnly `vitale_admin_jwt`; `AdminAuthFilter` đọc cookie khi không có header; frontend admin bỏ localStorage, dùng `credentials: 'include'`.
+- **Trạng thái**: 👀 đã báo người dùng
+
+### F-018 — 2 jest suite "failed to run" có sẵn, và verify.ps1 không thấy
+- **Phát hiện khi làm**: TASK-07 (2026-09-24)
+- **File**: `frontend/src/lib/__tests__/generators.ts` (helper không có test, nằm trong `__tests__`); `frontend/e2e/showcase.spec.ts` (spec Playwright bị jest quét nhầm); `scripts/verify.ps1` (chỉ đọc dòng `Tests:`)
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: `Test Suites: 2 failed` từ trước TASK-07 (có trong log jest trước khi sửa). verify.ps1 chỉ đếm test fail nên báo "0 failed" — một suite mới không chạy được cũng sẽ lọt qua.
+- **Đề xuất**: jest.config thêm `testPathIgnorePatterns: ['/e2e/']` và `testMatch` chỉ `*.test.ts(x)` (hoặc dời generators.ts ra khỏi `__tests__`) — hợp với TASK-20; verify.ps1 đọc thêm `Test Suites: N failed` vào baseline.
+- **Trạng thái**: 👀 đã báo người dùng

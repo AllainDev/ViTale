@@ -13,10 +13,11 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
-    [int]$StartupTimeoutSec = 150
+    [int]$StartupTimeoutSec = 150,
+    [int]$KeepAliveMin = 20
 )
 
 $ErrorActionPreference = 'Continue'
@@ -162,6 +163,35 @@ try {
         'task02' {
             Probe '6.3 ValidationException -> 400' 'POST' 'chat/message' '{"message":""}' 400 '"errorCode":"VALIDATION_ERROR"' | Out-Null
             Probe '6.3 UnauthorizedException -> 401' 'POST' 'auth/refresh' $null 401 '"errorCode":"UNAUTHORIZED"' | Out-Null
+        }
+        'webstack' {
+            # Giu backend (cong $Port) + frontend dev (cong 3000, API -> $Port) de kiem tra tren trinh duyet.
+            # Dung: tao file docs\fix-plan\_runner\stop-webstack  (hoac het $KeepAliveMin phut).
+            $stopFile = Join-Path $outDir 'stop-webstack'
+            if (Test-Path $stopFile) { Remove-Item $stopFile -Force }
+            if (Get-NetTCPConnection -LocalPort 3000 -State Listen -ErrorAction SilentlyContinue) {
+                Write-Host 'DUNG: cong 3000 dang bi chiem (frontend dev dang chay?).' -ForegroundColor Red
+                $script:fail = $true
+                throw 'SMOKE_ABORT'
+            }
+            $env:NEXT_PUBLIC_API_URL = "$base/api/v1"
+            $feOut = Join-Path $outDir 'webstack-fe-out.log'; $feErr = Join-Path $outDir 'webstack-fe-err.log'
+            $fe = Start-Process -FilePath 'npm.cmd' -ArgumentList @('run', 'dev') -WorkingDirectory (Join-Path $repo 'frontend') `
+                    -RedirectStandardOutput $feOut -RedirectStandardError $feErr -NoNewWindow -PassThru
+            $ok = $false; $sw2 = [Diagnostics.Stopwatch]::StartNew()
+            while ($sw2.Elapsed.TotalSeconds -lt 180) {
+                try { $h = Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing -TimeoutSec 30; if ($h.StatusCode -eq 200) { $ok = $true; break } } catch { }
+                Start-Sleep -Seconds 3
+            }
+            Check 'webstack: frontend http://localhost:3000 len' $ok ("sau {0}s; NEXT_PUBLIC_API_URL={1}" -f [int]$sw2.Elapsed.TotalSeconds, $env:NEXT_PUBLIC_API_URL)
+            if ($ok) {
+                Write-Host ("WEBSTACK READY - giu toi da {0} phut, tao file {1} de dung" -f $KeepAliveMin, $stopFile) -ForegroundColor Cyan
+                $sw3 = [Diagnostics.Stopwatch]::StartNew()
+                while ($sw3.Elapsed.TotalMinutes -lt $KeepAliveMin -and -not (Test-Path $stopFile)) { Start-Sleep -Seconds 2 }
+                Write-Host ("webstack dung sau {0} phut" -f [Math]::Round($sw3.Elapsed.TotalMinutes, 1))
+            }
+            if (-not $fe.HasExited) { & taskkill.exe /PID $fe.Id /T /F | Out-Null; Write-Host "Da tat frontend (PID $($fe.Id))" }
+            if (Test-Path $stopFile) { Remove-Item $stopFile -Force }
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung
