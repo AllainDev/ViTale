@@ -63,6 +63,37 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-02 — Hợp nhất Exception types — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 6d0d5cf5c7e182e086ab0700e9524fe4b26672a9
+
+### File đã sửa
+- backend/WebApi/Middleware/ExceptionHandlingMiddleware.cs (xoá dòng 88–102)
+- backend/Domain/Exceptions/RateLimitExceededException.cs (thêm `$`)
+- backend/WebApi/Controllers/BaseController.cs (1 dòng)
+- backend/WebApi/Controllers/AuthController.cs, ChatController.cs, GamificationController.cs (+1 `using` mỗi file)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `verify.ps1` (so baseline) | PASS — build 0 error; test 33 passed / 2 failed (mốc 8); tsc 0; jest 113/0 |
+| 6.2 class trùng tên trong middleware | PASS — rỗng |
+| 6.2 `WebApi.Middleware.*Exception` trong WebApi | PASS — rỗng |
+| 6.3 `POST /chat/message {"message":""}` | PASS — 400 `VALIDATION_ERROR` (`app-smoke task02`, cổng 5099) |
+| 6.3 `POST /auth/refresh` không cookie | PASS — 401 `UNAUTHORIZED` |
+| 6.4 `new RateLimitExceededException(60).Message` | PASS — "Rate limit exceeded, retry in 60s" (test tạm trong Domain.Tests, đã xoá) |
+
+### Lệch so với TASK
+Không. Code thật khớp 100% các đoạn BEFORE. Đã grep toàn backend: chỉ 4 file WebApi dùng các exception này, đúng danh sách TASK.
+
+### Phát sinh ngoài dự kiến
+- Test backend fail giảm 8 → 2 **không phải nhờ TASK-02**: 6 test `HanoiKnowledgeServiceTests` pass vì người dùng đã bật Docker (Postgres localhost:5432). 2 test còn lại là `ChatProviderChainTests` (→ TASK-03).
+- Mốc `_baseline.json` được cập nhật thành 33 passed / 2 failed (Docker bật) để cổng hồi quy chặt hơn: từ giờ nếu Hanoi test hỏng lại, verify sẽ báo.
+- Container `vitale_api` (image 2 tháng trước) đang giữ cổng 5000 ⇒ `app-smoke` chạy app từ source ở cổng 5099.
+
 ## TASK-00 — Sửa MiniMax provider — ✅ (tĩnh) / ⏸️ runtime 6.2–6.4 chờ key mới
 
 - **Ngày**: 2026-09-24

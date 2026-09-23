@@ -18,7 +18,7 @@
       verify [-Baseline] [-Backend] [-Frontend]
       check-env
       test-minimax [-AllRegions] [-FakeKey]   goi thang MiniMax API, khong in key
-      app-smoke                    chay API, login dev, goi /chat/message, tat app
+      app-smoke [set]              chay API (cong 5099), goi bo probe <set> (chat|task02...), tat app
       build                        dotnet build backend.slnx
       restore                      dotnet restore backend.slnx
       test <proj.csproj|backend.slnx> [filter]
@@ -69,8 +69,9 @@ function Get-Plan([string[]]$t) {
             return @{ Dir = $repo; Exe = $psExe; Args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'scripts\test-minimax.ps1')) + $r }
         }
         'app-smoke' {
-            if ($r.Count) { return $null }
-            return @{ Dir = $repo; Exe = $psExe; Args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'scripts\app-smoke.ps1')) }
+            if ($r.Count -gt 1 -or ($r.Count -eq 1 -and $r[0] -notmatch '^[a-z0-9]{2,20}$')) { return $null }
+            $extra = @(); if ($r.Count -eq 1) { $extra = @('-Set', $r[0]) }
+            return @{ Dir = $repo; Exe = $psExe; Args = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', (Join-Path $repo 'scripts\app-smoke.ps1')) + $extra }
         }
         'build'   { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('build', 'backend.slnx', '-tl:off', '-clp:Summary') } }
         'restore' { if ($r.Count) { return $null }; return @{ Dir = $backend; Exe = 'dotnet'; Args = @('restore', 'backend.slnx') } }
