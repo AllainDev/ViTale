@@ -98,14 +98,31 @@ public class ChatPromptBuilderTests
     [Fact]
     public async Task BuildSystemPrompt_AlwaysEndsWithSafetyRails()
     {
-        var sut = MakeSut();
+        // Bật đủ mọi section tuỳ chọn (KB, GPS, checkpoint) để chắc chắn
+        // safety rails vẫn đứng SAU tất cả, không bị section nào chen vào sau.
+        var chunks = new List<HanoiKnowledgeChunk>
+        {
+            new("Hoan Kiem Lake", "What is it?", "A lake in center of Hanoi.", "ViTale KB", "history")
+        };
+        var sut = MakeSut(chunks);
         var prompt = await sut.BuildSystemPromptAsync(
-            new ChatPromptContext("x", "en", null, null, null),
+            new ChatPromptContext("x", "en", 21.0285, 105.8542, Guid.NewGuid()),
             CancellationToken.None);
 
-        // Safety rails should be near the end
-        Assert.EndsWith(prompt.Trim(), prompt.Trim());
         Assert.Contains("Safety", prompt, StringComparison.OrdinalIgnoreCase);
         Assert.Contains("CHỈ trả lời về Hà Nội", prompt);
+
+        // Assert cũ (EndsWith(x, x)) luôn đúng nên không kiểm chứng được gì.
+        // Kiểm tra theo cấu trúc: header "=== SAFETY RAILS" phải là header "=== ... ===" CUỐI CÙNG,
+        // và đứng sau các section KB / GPS / checkpoint. (Không dùng ngưỡng % độ dài:
+        // khối safety chiếm ~1/3 prompt nên ngưỡng "30% cuối" sai ngay cả khi code đúng.)
+        var safetyHeader = prompt.IndexOf("\n=== SAFETY RAILS", StringComparison.Ordinal);
+        Assert.True(safetyHeader >= 0, "Không tìm thấy header SAFETY RAILS");
+        Assert.Equal(safetyHeader, prompt.LastIndexOf("\n=== ", StringComparison.Ordinal));
+        foreach (var section in new[] { "=== KNOWLEDGE BASE ===", "=== VỊ TRÍ HIỆN TẠI ===", "=== CHECKPOINT HIỆN TẠI ===" })
+        {
+            // InRange(0..safetyHeader-1): section phải CÓ MẶT và đứng TRƯỚC safety rails
+            Assert.InRange(prompt.IndexOf(section, StringComparison.Ordinal), 0, safetyHeader - 1);
+        }
     }
 }

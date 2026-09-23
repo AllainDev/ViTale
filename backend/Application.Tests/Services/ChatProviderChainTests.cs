@@ -1,4 +1,5 @@
 using Application.Interfaces.Services;
+using Domain.Exceptions;
 using Infrastructure.Services;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
@@ -61,15 +62,20 @@ public class ChatProviderChainTests
     }
 
     [Fact]
-    public async Task CompleteAsync_ThrowsAggregate_WhenAllProvidersFail()
+    public async Task CompleteAsync_ThrowsAiServiceException_WhenAllProvidersFail()
     {
         var p1 = new FakeProvider("p1", 0, _ => throw new HttpRequestException("fail1"));
         var p2 = new FakeProvider("p2", 1, _ => throw new HttpRequestException("fail2"));
         var chain = new ChatProviderChain(new[] { p1, p2 }, NullLogger<ChatProviderChain>.Instance);
 
-        await Assert.ThrowsAsync<AggregateException>(() =>
+        var ex = await Assert.ThrowsAsync<AiServiceException>(() =>
             chain.CompleteAsync(new ChatCompletionRequest(
                 "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7)));
+
+        // Cả hai provider đều phải được thử trước khi bỏ cuộc
+        Assert.Equal(1, p1.CallCount);
+        Assert.Equal(1, p2.CallCount);
+        Assert.Contains("All AI providers are currently unavailable", ex.Message);
     }
 
     [Fact]
@@ -79,9 +85,14 @@ public class ChatProviderChainTests
         var fallback = new FakeProvider("fallback", 1);
         var chain = new ChatProviderChain(new[] { primary, fallback }, NullLogger<ChatProviderChain>.Instance);
 
-        await Assert.ThrowsAsync<ArgumentException>(() =>
+        // Lỗi non-retryable được bọc thành AiServiceException và DỪNG NGAY,
+        // provider fallback không được gọi.
+        var ex = await Assert.ThrowsAsync<AiServiceException>(() =>
             chain.CompleteAsync(new ChatCompletionRequest(
                 "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7)));
+
+        Assert.Equal(1, primary.CallCount);
         Assert.Equal(0, fallback.CallCount);
+        Assert.Contains("primary", ex.Message);
     }
 }
