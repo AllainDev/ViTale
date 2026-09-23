@@ -32,7 +32,7 @@
 | 07 | Frontend: bỏ JWT khỏi localStorage + auto-refresh khi 401 | Auth | 🟠 HIGH | 06 | ✅ |
 | 08 | ForwardedHeaders + chuyển sang RateLimiter built-in | Middleware | 🟠 HIGH | 02 | ✅ |
 | 09 | Tách EF migration ra khỏi Startup | Deploy | 🟠 HIGH | — | ✅ |
-| 10 | Dockerfile: non-root, bỏ stage mồ côi, thêm stage dev | Docker | 🟠 HIGH | 09 | ⬜ |
+| 10 | Dockerfile: non-root, bỏ stage mồ côi, thêm stage dev | Docker | 🟠 HIGH | 09 | ✅ |
 | 11 | Tạo frontend/Dockerfile.dev + sửa docker-compose | Docker | 🟠 HIGH | 10 | ⬜ |
 | 12 | CollectionsController bỏ DbContext | Kiến trúc | 🟠 HIGH | 02 | ⬜ |
 | 13 | GamificationService → tầng Application | Kiến trúc | 🟠 HIGH | 12 | ⬜ |

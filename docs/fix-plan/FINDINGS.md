@@ -202,3 +202,11 @@
 - **Mô tả**: Từ TASK-09, ngoài Development API chỉ KIỂM TRA migration và từ chối khởi động nếu còn thiếu. Nếu deploy lên Google Cloud bằng docker-compose.prod.yml mà không chạy `scripts/migrate.sh` (hoặc một container/job migrate một lần) TRƯỚC khi start API, lần deploy đầu tiên sẽ không lên.
 - **Đề xuất**: khi thiết kế hạ tầng (cùng TASK-10/11): thêm service `migrate` chạy một lần trong compose prod (`depends_on` db, API `depends_on` migrate với `condition: service_completed_successfully`), hoặc bước migrate trong pipeline CI trước khi `docker compose up`.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-022 — `.dockerignore` không loại `.env` và file DB
+- **Phát hiện khi làm**: TASK-10 (2026-09-24)
+- **File**: `backend/.dockerignore`
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: `COPY . .` ở stage build đưa `backend/WebApi/.env` (secret thật) và `vitale.db` vào build context + layer của stage build. Image runtime cuối **không** chứa (đã kiểm), nhưng layer build nằm trong cache máy build/CI và sẽ lộ nếu ai đó push/export stage build hoặc dùng remote builder.
+- **Đề xuất**: thêm vào `backend/.dockerignore`: `**/.env`, `**/.env.*`, `**/*.db`, `**/*Tests/`.
+- **Trạng thái**: 👀 đã báo người dùng

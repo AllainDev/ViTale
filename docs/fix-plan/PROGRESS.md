@@ -63,6 +63,36 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-10 — Dockerfile: non-root, bỏ stage mồ côi, thêm stage dev — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 573b72a64eec558aef62cc40a4c218d11c7e6807
+
+### File đã sửa
+- backend/Dockerfile (ghi đè theo TASK + sửa lệnh tạo user, xem Lệch)
+
+### Verify (`app-smoke -Set task10`)
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 `docker build --target runtime` | PASS (lần đầu FAIL — xem Lệch) |
+| 6.1 `docker build --target dev` | PASS |
+| 6.2 `id` trong container | PASS — `uid=1001(appuser) gid=1001(appgroup)` |
+| 6.3 ghi `/var/log/vitale` | PASS — WRITABLE |
+| Thêm: image runtime không chứa `.env` / `*.db` | PASS — `find /` rỗng |
+| 6.4 app trong container non-root (mạng `vitale_vitale_net`, cổng 5098) | PASS — log "ViTale API started", không `UnauthorizedAccessException`, `/health` 200; Serilog đã tạo `api-20260923.log` thuộc appuser |
+| 6.5 không còn `AS migrations` | PASS |
+| 6.6 dọn dẹp | PASS — container + 2 image đã xoá |
+| `docker-compose.prod.yml` | vẫn `target: runtime` (không sửa) |
+
+### Lệch so với TASK
+- `addgroup`/`adduser` của TASK **không tồn tại** trong `mcr.microsoft.com/dotnet/aspnet:10.0` (Ubuntu 24.04) ⇒ build fail exit 127. Đổi sang `groupadd --system --gid 1001 appgroup && useradd --system --uid 1001 --gid appgroup --no-create-home --shell /usr/sbin/nologin appuser` — cùng uid/gid 1001.
+- Stage `dev` chỉ build, chưa chạy `dotnet watch` — sẽ kiểm ở TASK-11 khi compose trỏ vào `target: dev`.
+
+### Phát sinh ngoài dự kiến
+- F-022 (xem FINDINGS).
+
 ## TASK-09 — Tách EF migration ra khỏi Startup — ✅
 
 - **Ngày**: 2026-09-24

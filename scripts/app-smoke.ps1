@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -30,6 +30,77 @@ $base    = "http://localhost:$Port"
 $api     = "$base/api/v1"
 $script:fail = $false
 $psExe9 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+# == TASK-10: build + chay image Docker (runtime non-root, dev) ==
+if ($Set -eq 'task10') {
+    $script:fail = $false
+    function Check10([string]$Name, [bool]$Ok, [string]$Detail) {
+        if ($Ok) { Write-Host ("[PASS] {0}" -f $Name) -ForegroundColor Green } else { Write-Host ("[FAIL] {0}" -f $Name) -ForegroundColor Red; $script:fail = $true }
+        if ($Detail) { Write-Host ("       {0}" -f $Detail) }
+    }
+    function D([string[]]$A) { return ((& docker @A) 2>&1 | Out-String).Trim() }
+    $backendDir = Join-Path $repo 'backend'
+    $cname = 'vitale_api_verify10'
+    try {
+        # 6.1 build 2 stage
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $b1 = (& docker build --target runtime -t vitale-api:verify $backendDir 2>&1 | Out-String); $e1 = $LASTEXITCODE
+        Check10 '6.1 build --target runtime' ($e1 -eq 0) ("exit={0}; {1}s" -f $e1, [int]$sw.Elapsed.TotalSeconds)
+        if ($e1 -ne 0) { Write-Host (($b1 -split "`n" | Select-Object -Last 25) -join "`n") }
+        $sw.Restart()
+        $b2 = (& docker build --target dev -t vitale-api:dev-verify $backendDir 2>&1 | Out-String); $e2 = $LASTEXITCODE
+        Check10 '6.1 build --target dev' ($e2 -eq 0) ("exit={0}; {1}s" -f $e2, [int]$sw.Elapsed.TotalSeconds)
+        if ($e2 -ne 0) { Write-Host (($b2 -split "`n" | Select-Object -Last 25) -join "`n") }
+        if ($e1 -ne 0) { throw 'runtime image build failed' }
+
+        # 6.2 non-root
+        $id = D @('run', '--rm', '--entrypoint', 'id', 'vitale-api:verify')
+        Check10 '6.2 container chay uid 1001 (appuser)' ($id -match 'uid=1001\(appuser\)' -and $id -match 'gid=1001\(appgroup\)') $id
+
+        # 6.3 thu muc log ghi duoc
+        $w = D @('run', '--rm', '--entrypoint', 'sh', 'vitale-api:verify', '-c', 'touch /var/log/vitale/probe.log && echo WRITABLE')
+        Check10 '6.3 /var/log/vitale ghi duoc' ($w -match 'WRITABLE') $w
+
+        # them: image runtime KHONG chua .env / *.db
+        $leak = D @('run', '--rm', '--entrypoint', 'sh', 'vitale-api:verify', '-c', 'find / -xdev \( -name ".env" -o -name "*.db" \) 2>/dev/null | head -5; echo END')
+        Check10 'them: image runtime khong chua .env / *.db' ($leak.Trim() -eq 'END') $leak
+
+        # 6.4 app khoi dong that trong container non-root (mang cua vitale_db)
+        $net = D @('inspect', 'vitale_db', '--format', '{{range $k, $v := .NetworkSettings.Networks}}{{$k}}{{end}}')
+        D @('rm', '-f', $cname) | Out-Null
+        $run = D @('run', '-d', '--name', $cname, '--network', $net,
+            '-e', 'DB_CONNECTION_STRING=Host=vitale_db;Port=5432;Database=vitale_db;Username=postgres;Password=vitale_dev_password',
+            '-e', 'JWT_SECRET=local-verify-secret-at-least-32-characters-long',
+            '-e', 'ASPNETCORE_ENVIRONMENT=Development',
+            '-e', 'GROQ_API_KEYS=dummy-key-for-startup',
+            '-p', '5098:5000', 'vitale-api:verify')
+        $up = $false; $sw.Restart()
+        while ($sw.Elapsed.TotalSeconds -lt 90) {
+            try { $h = Invoke-WebRequest -Uri 'http://localhost:5098/health' -UseBasicParsing -TimeoutSec 3; if ($h.StatusCode -eq 200) { $up = $true; break } } catch { }
+            $state = D @('inspect', $cname, '--format', '{{.State.Status}}'); if ($state -ne 'running') { break }
+            Start-Sleep -Seconds 2
+        }
+        $logs = D @('logs', $cname)
+        $started = $logs -match 'ViTale API started'
+        $uae = $logs -match 'UnauthorizedAccessException'
+        Check10 '6.4 app len trong container non-root, /health 200' ($up -and $started -and -not $uae) ("net={0}; health={1}; started={2}; UnauthorizedAccessException={3}" -f $net, $up, $started, $uae)
+        if (-not $up) { Write-Host (($logs -split "`n" | Select-Object -Last 30) -join "`n") }
+        $logw = D @('exec', $cname, 'sh', '-c', 'ls -la /var/log/vitale | tail -3; id -u')
+        Check10 '6.4 Serilog da ghi file log duoi user 1001' ($logw -match 'api-.*\.log' -and $logw -match '(?m)^1001$') (($logw -split "`n") -join ' | ')
+
+        # 6.5 stage mo coi
+        $orphan = Select-String -Path (Join-Path $backendDir 'Dockerfile') -Pattern 'AS migrations'
+        Check10 '6.5 khong con stage migrations' ($null -eq $orphan) ''
+    }
+    catch { Write-Host ("LOI: {0}" -f $_) -ForegroundColor Red; $script:fail = $true }
+    finally {
+        # 6.6 don dep
+        D @('rm', '-f', $cname) | Out-Null
+        D @('rmi', 'vitale-api:verify', 'vitale-api:dev-verify') | Out-Null
+        Write-Host ("don dep: container con = '{0}'; image con = '{1}'" -f (D @('ps', '-aq', '--filter', "name=$cname")), (D @('images', '-q', 'vitale-api:verify')))
+    }
+    if ($script:fail) { exit 1 } else { exit 0 }
+}
 
 # == TASK-09: kiem chung migration tren DATABASE TAM (khong dung vao vitale_db) ==
 if ($Set -eq 'task09') {
