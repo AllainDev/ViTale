@@ -17,8 +17,7 @@ public class JwtAuthService : IAuthenticationService
     private const string TravelerIdClaim = Domain.Common.Constants.TidClaimType;
     private const string IsRegisteredClaim = "reg";
     private const string RoleClaim = "role";
-    private const int TokenExpiryMinutes = 15;
-    private const int RefreshWindowDays = 30;
+    private const int TokenExpiryMinutes = Domain.Common.Constants.AccessTokenLifetimeMinutes;
 
     private readonly string _secret;
     private readonly ILogger<JwtAuthService> _logger;
@@ -77,10 +76,18 @@ public class JwtAuthService : IAuthenticationService
 
     public string GenerateRefreshToken()
     {
-        var randomNumber = new byte[32];
-        using var rng = System.Security.Cryptography.RandomNumberGenerator.Create();
-        rng.GetBytes(randomNumber);
-        return Convert.ToBase64String(randomNumber);
+        // 64 byte entropy, mã hoá base64url để an toàn khi đặt vào cookie/URL
+        var randomBytes = System.Security.Cryptography.RandomNumberGenerator.GetBytes(64);
+        return Convert.ToBase64String(randomBytes)
+            .Replace('+', '-')
+            .Replace('/', '_')
+            .TrimEnd('=');
+    }
+
+    public string HashRefreshToken(string rawToken)
+    {
+        var bytes = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(rawToken));
+        return Convert.ToHexString(bytes); // 64 ký tự hex, in hoa
     }
 
     public string GenerateAdminJwt(Guid adminId, string username)
@@ -101,14 +108,31 @@ public class JwtAuthService : IAuthenticationService
             audience: "app.vitale.vn",
             claims: claims,
             notBefore: DateTime.UtcNow,
-            expires: DateTime.UtcNow.AddDays(1), // Admins get 1 day token
+            expires: DateTime.UtcNow.AddHours(Domain.Common.Constants.AdminAccessTokenLifetimeHours),
             signingCredentials: creds);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
+    /// <summary>
+    /// Xác thực access token cho request thông thường — LUÔN kiểm tra hạn.
+    /// </summary>
     public JwtValidationResult? ValidateJwt(string token)
+        => ValidateInternal(token, validateLifetime: true);
+
+    /// <summary>
+    /// CHỈ dùng trong luồng POST /auth/refresh: đọc danh tính từ access token đã hết hạn.
+    /// Chữ ký / issuer / audience vẫn được kiểm tra đầy đủ; chỉ bỏ qua thời hạn.
+    /// Quyền cấp token mới KHÔNG dựa vào method này mà dựa vào refresh token hợp lệ trong DB.
+    /// </summary>
+    public JwtValidationResult? ValidateExpiredJwt(string token)
+        => ValidateInternal(token, validateLifetime: false);
+
+    private JwtValidationResult? ValidateInternal(string token, bool validateLifetime)
     {
+        if (string.IsNullOrWhiteSpace(token))
+            return null;
+
         try
         {
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
@@ -122,25 +146,35 @@ public class JwtAuthService : IAuthenticationService
                 ValidIssuer = "vitale.vn",
                 ValidateAudience = true,
                 ValidAudience = "app.vitale.vn",
+                ValidAlgorithms = new[] { SecurityAlgorithms.HmacSha256 },
                 ClockSkew = TimeSpan.FromMinutes(1),
-                ValidateLifetime = false, // check manually for refresh window
+                ValidateLifetime = validateLifetime,
             };
 
             var principal = handler.ValidateToken(token, parameters, out var validated);
             var jwt = (JwtSecurityToken)validated;
 
-            // Token beyond refresh window is truly expired
-            if (DateTime.UtcNow > jwt.IssuedAt.AddMinutes(TokenExpiryMinutes).AddDays(RefreshWindowDays))
+            var tidClaim = jwt.Claims.FirstOrDefault(c => c.Type == TravelerIdClaim)?.Value;
+            if (!Guid.TryParse(tidClaim, out var travelerId))
+            {
+                _logger.LogDebug("JWT missing or malformed '{Claim}' claim", TravelerIdClaim);
                 return null;
+            }
 
-            var travelerId = Guid.Parse(jwt.Claims.First(c => c.Type == TravelerIdClaim).Value);
-            var emailOrUsername = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value 
+            var emailOrUsername = jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Email)?.Value
                                   ?? jwt.Claims.FirstOrDefault(c => c.Type == JwtRegisteredClaimNames.Name)?.Value
                                   ?? principal.Claims.FirstOrDefault(c => c.Type == ClaimTypes.Name)?.Value;
-            var isRegistered = bool.Parse(jwt.Claims.FirstOrDefault(c => c.Type == IsRegisteredClaim)?.Value ?? "false");
+            var isRegistered = bool.TryParse(
+                jwt.Claims.FirstOrDefault(c => c.Type == IsRegisteredClaim)?.Value, out var reg) && reg;
             var role = jwt.Claims.FirstOrDefault(c => c.Type == RoleClaim)?.Value ?? "Traveler";
 
             return new JwtValidationResult(travelerId, emailOrUsername, isRegistered, role, jwt.IssuedAt);
+        }
+        catch (SecurityTokenExpiredException)
+        {
+            // Trường hợp bình thường khi access token hết hạn — không log Error
+            _logger.LogDebug("JWT expired");
+            return null;
         }
         catch (Exception ex)
         {
