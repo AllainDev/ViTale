@@ -123,3 +123,10 @@
 - **Mức độ**: 🔴 CRITICAL nếu commit (repo PUBLIC — sẽ lộ lại đúng những gì TASK-01 vừa scrub)
 - **Đã xử lý**: thay giá trị đầy đủ bằng placeholder `<...>` hoặc tiền tố ngắn (`qtroxjwm`, `gsk_2KQK...`) đủ để nhận diện. Lịch sử git đã sạch (`git log --all -S` rỗng).
 - **Trạng thái**: ✅ đã xử lý
+
+### F-012 — Key MiniMax trong `backend\WebApi\.env` không hợp lệ
+- **Phát hiện khi làm**: TASK-00 bước 6.2 (2026-09-24)
+- **Mức độ**: 🟠 HIGH (chặn chat runtime)
+- **Mô tả**: key loại Coding/Token Plan (`sk-cp-`, 125 ký tự) trả `401 invalid api key (2049)` ở **cả** `api.minimax.io` lẫn `api.minimaxi.com` ⇒ key đã bị thu hồi / hết hạn / copy thiếu. Không phải lỗi code.
+- **Đề xuất**: tạo key mới trong console MiniMax, dán vào `backend\WebApi\.env`, comment 3 dòng `GROQ_*` (F-007), rồi chạy runner `test-minimax` → `app-smoke`.
+- **Trạng thái**: 👀 đã báo người dùng

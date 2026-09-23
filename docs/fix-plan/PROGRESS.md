@@ -7,21 +7,23 @@
 ## Mốc hiện trạng (chạy MỘT LẦN trước TASK-01)
 
 ```
-Ngày chạy: ____________
+Ngày chạy: 2026-09-24 (qua scripts/agent-runner.ps1 → verify.ps1 -Baseline, code gốc HEAD 663cf9d)
 
-dotnet build backend.slnx   → ___ error, ___ warning
-dotnet test  backend.slnx   → ___ passed, ___ failed, ___ skipped
-npx tsc --noEmit            → ___ error
-npm test (frontend)         → ___ passed, ___ failed
-npm run build (frontend)    → PASS / FAIL
+dotnet build backend.slnx   → 0 error, 1 warning
+dotnet test  backend.slnx   → 27 passed, 8 failed, 0 skipped (3 project)
+npx tsc --noEmit            → 0 error
+npm test (frontend)         → 113 passed, 0 failed
+npm run build (frontend)    → PASS
 ```
 
 Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASELINE.md` mục B6):
 
 ```
-1. ChatProviderChainTests.CompleteAsync_ThrowsAggregate_WhenAllProvidersFail
-2. ChatProviderChainTests.CompleteAsync_DoesNotFallback_OnNonRetryableError
-3. (điền thêm nếu có)
+1. ChatProviderChainTests.CompleteAsync_ThrowsAggregate_WhenAllProvidersFail   (→ TASK-03)
+2. ChatProviderChainTests.CompleteAsync_DoesNotFallback_OnNonRetryableError     (→ TASK-03)
+3-8. HanoiKnowledgeServiceTests.SearchAsync_* (6 test, cần Postgres thật)      (→ TASK-17)
+     ReturnsEmpty_WhenNoMatch, FiltersByLanguage, CategoryFilter,
+     UnaccentInsensitive, OnlyReturnsActiveEntries, ReturnsTopK_OrderedByRank
 ```
 
 ---
@@ -60,3 +62,40 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 ## Nhật ký
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
+
+## TASK-00 — Sửa MiniMax provider — ✅ (tĩnh) / ⏸️ runtime 6.2–6.4 chờ key mới
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork) — code áp dụng lại sau F-008, verify qua agent-runner
+- **Branch**: main (người dùng chọn làm tất cả trên main, mỗi TASK 1 commit)
+- **Commit**: 6b3923461abef2299eaff985707af2ceaa9dbcac
+- **Commit tooling trước đó**: 5b892b7 (docs/fix-plan, scripts, AGENTS.md, .claude/commands + settings)
+
+### File đã sửa
+- backend/Infrastructure/Services/Providers/MiniMaxChatProvider.cs (sửa)
+- backend/Infrastructure/Services/ChatProviderChainBuilder.cs (sửa)
+- docker-compose.yml (sửa)
+- .env.example (sửa)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `verify.ps1` (so baseline) | PASS — build 0 error; test 27 passed / 8 failed (= mốc); tsc 0; jest 113/0 |
+| 6.1 `Select-String 'PostAsync\("v1/'` | PASS — rỗng |
+| 6.1 `Select-String "minimax.chat\|MiniMax-Text-01"` (builder) | PASS — rỗng |
+| 6.2 `test-minimax.ps1` / `-AllRegions` | ⏸️ HTTP 401 `invalid api key (2049)` ở CẢ Global lẫn China → lỗi key (F-012), không phải code |
+| 6.3 / 6.4 `app-smoke.ps1` | ⏸️ chưa chạy — theo 6.2 "fail thì đừng chạy app"; Docker Desktop cũng chưa bật |
+| 6.5 phân loại lỗi HTTP | PASS bằng đọc code — provider ném `HttpRequestException(..., response.StatusCode)`; `ChatProviderChain.IsRetryable` chỉ retry khi `StatusCode is null` ⇒ 401/404/429 là non-retryable. Không sửa `.env` để thử |
+| 6.6 docker-compose | PASS (tĩnh) — đủ 4 biến `MINIMAX_*` + `GROQ_API_KEYS` trong docker-compose.yml; `docker compose config` chưa chạy vì Docker tắt |
+
+### Lệch so với TASK
+Không. Diff khớp đúng Bước 3.1, 3.1b, 3.2, 3.3, 3.5, 3.6. Bước 3.4 (tools) không làm — đúng như TASK (chỉ khi bật tool calling).
+
+### Phát sinh ngoài dự kiến
+- F-010 (verify.ps1 gọi nhầm `npx Exe` → tsc chưa từng chạy) — đã sửa trong commit tooling.
+- F-011 (tài liệu chứa nguyên văn secret cũ) — đã che trước khi commit.
+- F-012 (key MiniMax trong backend\WebApi\.env không hợp lệ ở cả hai vùng) — cần người dùng tạo key mới.
+- `backend\WebApi\.env` vẫn còn `GROQ_API_KEYS` ⇒ Groq được thử trước (F-007) — người dùng cần comment 3 dòng `GROQ_*`.
+
+### Việc còn treo
+Khi có key mới: runner `test-minimax` → `app-smoke`. PASS thì đổi dòng tiêu đề mục này thành ✅.

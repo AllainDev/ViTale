@@ -22,8 +22,8 @@
 
 | # | Task | Nhóm | Mức | Phụ thuộc | Trạng thái |
 |---|------|------|-----|-----------|------------|
-| 01 | Thu hồi & xoay vòng toàn bộ secret đã lộ | Secrets | 🔴 CRITICAL | — | ⬜ |
-| **00** | **Sửa MiniMax provider (lặp `/v1` → 404)** | Môi trường | 🟠 HIGH | — | ⬜ |
+| 01 | Thu hồi & xoay vòng toàn bộ secret đã lộ | Secrets | 🔴 CRITICAL | — | ✅ (người dùng làm tay) |
+| **00** | **Sửa MiniMax provider (lặp `/v1` → 404)** | Môi trường | 🟠 HIGH | — | ✅ (runtime chờ key) |
 | 02 | Hợp nhất Exception types (xoá class trùng tên) | Nền tảng | 🔴 CRITICAL | — | ⬜ |
 | 03 | Sửa 2 unit test sai contract + 1 assert vô nghĩa | Nền tảng | 🟠 HIGH | — | ⬜ |
 | 04 | JwtAuthService: ValidateJwt nghiêm ngặt + ValidateExpiredJwt | Auth | 🔴 CRITICAL | 02 | ⬜ |
