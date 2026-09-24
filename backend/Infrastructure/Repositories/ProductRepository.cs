@@ -38,4 +38,12 @@ public class ProductRepository : IProductRepository
             .AsNoTracking()
             .FirstOrDefaultAsync(p => p.Sku == sku, ct);
     }
+
+    public async Task<IReadOnlyList<Product>> GetCatalogAsync(CancellationToken ct = default) =>
+        await _db.Products
+            .AsNoTracking()
+            .Where(p => !p.IsDeleted)
+            .OrderByDescending(p => p.IsHighlight)
+            .ThenByDescending(p => p.CreatedAt)
+            .ToListAsync(ct);
 }

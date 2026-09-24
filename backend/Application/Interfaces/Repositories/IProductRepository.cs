@@ -8,6 +8,12 @@ public interface IProductRepository
     Task UpdateAsync(Product product, CancellationToken ct = default);
 
     /// <summary>
+    /// Danh mục sản phẩm hiển thị cho khách: bỏ bản ghi đã xoá mềm,
+    /// sắp xếp sản phẩm nổi bật lên trước, rồi tới mới nhất.
+    /// </summary>
+    Task<IReadOnlyList<Product>> GetCatalogAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// Returns the Doll product (ProductType.Doll) whose region matches, ignoring
     /// casing and surrounding whitespace, or <c>null</c> when no such doll exists.
     /// Used by the admin "create doll model" flow to make the call idempotent:
