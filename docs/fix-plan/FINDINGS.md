@@ -217,4 +217,12 @@
 - **Mức độ**: 🟡 MEDIUM (trải nghiệm dev)
 - **Mô tả**: Sửa kiểu đổi field/constructor (ENC0020…) ⇒ log "Restart is needed to apply the changes" rồi app tiếp tục chạy **code cũ**; container không có TTY để trả lời prompt restart. Dev tưởng đã có code mới nhưng thực ra chưa.
 - **Đề xuất**: thêm `DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true` vào `ENV` của stage `dev` (1 dòng). Tạm thời: `docker compose restart api` (hoặc `app-smoke -Set restartapi`).
+- **Trạng thái**: ✅ đã sửa — commit 7a01903
+
+### F-024 — Người dùng MỚI không bao giờ check-in được lần đầu (409 ALREADY_COMPLETED)
+- **Phát hiện khi làm**: TASK-13 bước 6.3, trên code TRƯỚC refactor (2026-09-24)
+- **File**: `Infrastructure/Services/CheckinService.cs` (bước 6–8) + `GamificationService` (`GetOrCreateProfileAsync`, `UnlockDigitalStampAsync`)
+- **Mức độ**: 🔴 CRITICAL — tính năng chính (check-in) hỏng với mọi user chưa có `user_gamification_profiles`
+- **Mô tả**: `AwardXpAsync` → `GetOrCreateProfileAsync` truy vấn DB không thấy profile ⇒ tạo profile #1 (chỉ Add, chưa save). Ngay sau đó `UnlockDigitalStampAsync` lại truy vấn DB (EF query không thấy entity mới Add) ⇒ tạo profile #2 cùng `user_id`. `SaveChangesAsync` ⇒ `23505 duplicate key … idx_user_gamification_profiles_user_id` ⇒ khối catch "duplicate/unique" (vốn để chặn double-XP) biến nó thành 409 "Mỗi địa điểm chỉ được nhận thưởng một lần". Bước 8 (`IncrementCheckins`) cũng hỏng vì cùng lý do. Log: 2 lệnh `INSERT INTO user_gamification_profiles` trong cùng một save.
+- **Đề xuất sửa (nhỏ, trong adapter)**: `GamificationProfileRepository.GetByUserIdAsync` / `GetByUserIdWithStampsAsync` kiểm tra `_db.UserGamificationProfiles.Local` (entity đang theo dõi) trước khi truy vấn DB; `CheckinService` bước 8 cũng dùng repository thay vì query thẳng. Kèm test: traveler mới check-in lần đầu ⇒ 200, XP = BaseCheckinXp, checkinsCount = 1, stampsUnlocked = 1; lần hai ⇒ 409 NO_XP_AVAILABLE.
 - **Trạng thái**: 👀 đã báo người dùng

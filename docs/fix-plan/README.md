@@ -35,7 +35,7 @@
 | 10 | Dockerfile: non-root, bỏ stage mồ côi, thêm stage dev | Docker | 🟠 HIGH | 09 | ✅ |
 | 11 | Tạo frontend/Dockerfile.dev + sửa docker-compose | Docker | 🟠 HIGH | 10 | ✅ |
 | 12 | CollectionsController bỏ DbContext | Kiến trúc | 🟠 HIGH | 02 | ✅ |
-| 13 | GamificationService → tầng Application | Kiến trúc | 🟠 HIGH | 12 | ⬜ |
+| 13 | GamificationService → tầng Application | Kiến trúc | 🟠 HIGH | 12 | ✅ |
 | 14 | CheckinService → tầng Application | Kiến trúc | 🟠 HIGH | 13 | ⬜ |
 | 15 | UUIDv7 cho PK + bỏ HasMaxLength (varchar → text) | Database | 🟠 HIGH | 05 | ⬜ |
 | 16 | Squash migrations + dọn file SQL thủ công | Database | 🟡 MEDIUM | 15 | ⬜ |

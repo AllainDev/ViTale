@@ -63,6 +63,39 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-13 — GamificationService → tầng Application — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 2fca444e8ac622d20428da3055884ba5a0c7bbee
+- **Commit liên quan**: 7a01903 — F-023 `DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true` (người dùng duyệt)
+
+### File đã sửa
+- Application/Interfaces/Repositories/IGamificationProfileRepository.cs (tạo mới)
+- Application/Interfaces/Repositories/ICheckpointRepository.cs (+ `GetNamesByIdsAsync`)
+- Infrastructure/Repositories/CheckpointRepository.cs (triển khai; field `_db` đúng tên)
+- Infrastructure/Repositories/GamificationProfileRepository.cs (tạo mới)
+- Application/Services/GamificationService.cs (tạo mới — chuyển 1-1)
+- Infrastructure/Services/GamificationService.cs (xoá)
+- WebApi/Program.cs (+1 dòng DI)
+- Application.Tests/Services/GamificationServiceTests.cs (tạo mới — nguyên văn 6.2)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| Đối chiếu logic cũ ↔ mới (đọc từng method) | Khớp 1-1; chỉ khác tra tên checkpoint qua `GetNamesByIdsAsync` (cùng kết quả `Name`) |
+| 6.1 build + file cũ đã xoá + grep EF/DbContext/Infrastructure trong service mới + Application.csproj | PASS — 0 error; không còn file cũ; cả 2 grep rỗng |
+| 6.2 `GamificationServiceTests` (không cần DB) | PASS — 7/7 |
+| 6.3 hồi quy API (`app-smoke -Set task13`) | PASS — traveler ẩn danh mới: status → check-in ×2 → status, chuẩn hoá thời gian/GUID; file kết quả code cũ (165140) và code mới (165305) **giống hệt** |
+| 6.4 toàn bộ test | PASS — test **60/0** (+7); tsc 0; jest 113/0 |
+
+### Lệch so với TASK
+Không.
+
+### Phát sinh ngoài dự kiến
+- **F-024 (🔴)**: khi chụp mốc 6.3 trên **code cũ**, check-in đầu tiên của traveler mới trả 409 `ALREADY_COMPLETED` — lỗi có sẵn, refactor giữ nguyên (đúng yêu cầu 1-1). Xem FINDINGS.
+
 ## TASK-12 — CollectionsController bỏ DbContext — ✅
 
 - **Ngày**: 2026-09-24

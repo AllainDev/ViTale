@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -548,6 +548,41 @@ try {
             Check '6.2 dung 11 key' ($keys -eq 'id,title,vietnameseTitle,price,legacyPrice,region,material,image,desc,badge,productType') $keys
             $c = 0; try { $c = [int](Invoke-WebRequest -Uri "$base/collections" -UseBasicParsing -TimeoutSec 15).StatusCode } catch { if ($_.Exception.Response) { $c = [int]$_.Exception.Response.StatusCode } }
             Check '6.3 /collections (sai URL) -> 404' ($c -eq 404) ("HTTP {0}" -f $c)
+        }
+        'task13' {
+            # Hanh vi gamification end-to-end tren 1 traveler an danh MOI. Ghi ket qua da chuan hoa
+            # (bo thoi gian + GUID ngau nhien) ra task13-<HHmmss>.txt de so truoc/sau refactor.
+            $j = @{}
+            $lines = New-Object System.Collections.Generic.List[string]
+            $cpId = ''
+            $norm = {
+                param($t)
+                $t = $t -replace '\s+', ' '
+                $t = $t -replace '\d{4}-\d{2}-\d{2}T[0-9:.]+Z?', '<ts>'
+                if ($cpId) { $t = $t.Replace($cpId, '<cp>') }
+                $t = $t -replace '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}', '<guid>'
+                return $t
+            }
+            $r = Send-Jar 'GET' 'gamification/status' $null $j
+            $lines.Add("status0 " + $r.Status + " " + (& $norm $r.Body))
+            $r = Send-Jar 'GET' 'gamification/all-checkpoints' $null $j
+            $cps = ($r.Body | ConvertFrom-Json).checkpoints | Sort-Object Name
+            $cp = $cps | Select-Object -First 1
+            $cpId = "$($cp.id)"
+            Write-Host ("checkpoint: {0} ({1},{2}) - tong {3}" -f $cp.name, $cp.latitude, $cp.longitude, $cps.Count)
+            $body = '{"latitude":' + $cp.latitude + ',"longitude":' + $cp.longitude + ',"accuracyMeters":5,"checkpointId":"' + $cpId + '"}'
+            $r = Send-Jar 'POST' 'gamification/checkin' $body $j
+            $lines.Add("checkin1 " + $r.Status + " " + (& $norm $r.Body))
+            $r = Send-Jar 'GET' 'gamification/status' $null $j
+            $lines.Add("status1 " + $r.Status + " " + (& $norm $r.Body))
+            $r = Send-Jar 'POST' 'gamification/checkin' $body $j
+            $lines.Add("checkin2 " + $r.Status + " " + (& $norm $r.Body))
+            $r = Send-Jar 'GET' 'gamification/status' $null $j
+            $lines.Add("status2 " + $r.Status + " " + (& $norm $r.Body))
+            $out = Join-Path $outDir ('task13-' + (Get-Date -Format 'HHmmss') + '.txt')
+            [IO.File]::WriteAllLines($out, $lines)
+            $lines | ForEach-Object { Write-Host ("  " + $(if ($_.Length -gt 400) { $_.Substring(0, 400) + '...' } else { $_ })) }
+            Check 'task13 luong status -> checkin -> status chay het' ($lines.Count -eq 5 -and ($lines | Where-Object { $_ -match '^\w+ (5\d\d|0) ' }).Count -eq 0) $out
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung
