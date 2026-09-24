@@ -27,8 +27,11 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS dev
 WORKDIR /src
 
 RUN dotnet tool install --global dotnet-ef --version 9.0.6
+# DOTNET_WATCH_RESTART_ON_RUDE_EDIT: container không có TTY để trả lời prompt
+# "Restart is needed" ⇒ không có biến này, app tiếp tục chạy code CŨ (F-023).
 ENV PATH="$PATH:/root/.dotnet/tools" \
     DOTNET_USE_POLLING_FILE_WATCHER=1 \
+    DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true \
     ASPNETCORE_URLS=http://+:5000 \
     ASPNETCORE_ENVIRONMENT=Development
 
