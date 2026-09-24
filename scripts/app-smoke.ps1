@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -38,6 +38,27 @@ if ($Set -eq 'weblogs') {
     ((& docker exec vitale_web sh -c 'echo WATCHPACK_POLLING=$WATCHPACK_POLLING; grep -n pollInterval /app/next.config.ts; ls -la --time-style=+%T /app/src/app/page.tsx; date +%T') 2>&1 | Out-String) -split "`n" | ForEach-Object { Write-Host $_ }
     Pop-Location
     exit 0
+}
+
+# == TASK-12: chup response /api/v1/collections tu stack compose (cong 5000) ==
+if ($Set -eq 'snap12') {
+    $f = Join-Path $outDir ('collections-' + (Get-Date -Format 'HHmmss') + '.json')
+    try {
+        $r = Invoke-WebRequest -Uri 'http://localhost:5000/api/v1/collections' -UseBasicParsing -TimeoutSec 30
+        [IO.File]::WriteAllBytes($f, $r.RawContentStream.ToArray())
+        Write-Host ("HTTP {0} -> {1} ({2} bytes)" -f [int]$r.StatusCode, $f, $r.RawContentLength)
+    } catch { Write-Host ("LOI: {0}" -f $_) }
+    try { $x = Invoke-WebRequest -Uri 'http://localhost:5000/collections' -UseBasicParsing -TimeoutSec 15; Write-Host ("/collections -> {0}" -f [int]$x.StatusCode) }
+    catch { $c = 0; if ($_.Exception.Response) { $c = [int]$_.Exception.Response.StatusCode }; Write-Host ("/collections -> {0}" -f $c) }
+    exit 0
+}
+
+if ($Set -eq 'restartapi') {
+    Push-Location $repo; ((& docker compose restart api) 2>&1 | Out-String) | Write-Host; Pop-Location
+    $sw = [Diagnostics.Stopwatch]::StartNew(); $ok = $false
+    while ($sw.Elapsed.TotalSeconds -lt 150) { try { if ((Invoke-WebRequest -Uri 'http://localhost:5000/health' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $ok = $true; break } } catch { }; Start-Sleep -Seconds 3 }
+    Write-Host ("api /health 200 = {0} sau {1}s" -f $ok, [int]$sw.Elapsed.TotalSeconds)
+    if ($ok) { exit 0 } else { exit 1 }
 }
 
 # == chan doan: dong loi / khoi dong trong log container vitale_api (khong in SQL) ==
@@ -512,6 +533,21 @@ try {
             Check '6.6b cung 1 XFF -> 401 x5 roi 429' (($codes[0..4] | Where-Object { $_ -ne 401 }).Count -eq 0 -and ($codes[5..7] | Where-Object { $_ -ne 429 }).Count -eq 0) ("codes: {0}" -f ($codes -join ','))
             $trustLog = Select-String -Path $outLog -Pattern 'ForwardedHeaders: trusting' -ErrorAction SilentlyContinue | Select-Object -First 1
             Check '6.6c log "ForwardedHeaders: trusting N proxy entries"' ($null -ne $trustLog) $(if ($trustLog) { $trustLog.Line.Trim() } else { '' })
+        }
+        'task12' {
+            $before = Get-ChildItem (Join-Path $outDir 'collections-*.json') | Sort-Object Name | Select-Object -First 1
+            $r = Invoke-WebRequest -Uri "$api/collections" -UseBasicParsing -TimeoutSec 30
+            $afterBytes = $r.RawContentStream.ToArray()
+            [IO.File]::WriteAllBytes((Join-Path $outDir 'collections-after.json'), $afterBytes)
+            $beforeBytes = [IO.File]::ReadAllBytes($before.FullName)
+            # WriteIndented dung Environment.NewLine: container Linux = LF, process Windows = CRLF => chuan hoa truoc khi so
+            $norm = { param($x) [Text.Encoding]::UTF8.GetString($x).Replace("`r`n", "`n") }
+            $same = (& $norm $beforeBytes) -ceq (& $norm $afterBytes)
+            Check '6.2 response GIONG HET ban cu (sau khi chuan hoa CRLF/LF)' ([int]$r.StatusCode -eq 200 -and $same) ("HTTP {0}; before={1} ({2}B) after={3}B" -f [int]$r.StatusCode, $before.Name, $beforeBytes.Length, $afterBytes.Length)
+            $keys = (([Text.Encoding]::UTF8.GetString($afterBytes) | ConvertFrom-Json) | Select-Object -First 1).PSObject.Properties.Name -join ','
+            Check '6.2 dung 11 key' ($keys -eq 'id,title,vietnameseTitle,price,legacyPrice,region,material,image,desc,badge,productType') $keys
+            $c = 0; try { $c = [int](Invoke-WebRequest -Uri "$base/collections" -UseBasicParsing -TimeoutSec 15).StatusCode } catch { if ($_.Exception.Response) { $c = [int]$_.Exception.Response.StatusCode } }
+            Check '6.3 /collections (sai URL) -> 404' ($c -eq 404) ("HTTP {0}" -f $c)
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung

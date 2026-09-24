@@ -63,6 +63,35 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-12 — CollectionsController bỏ DbContext — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: aa88cf6a135e6b57a50d339ae6c1044fbf751ba6
+
+### File đã sửa
+- backend/Application/Interfaces/Repositories/IProductRepository.cs (3.1)
+- backend/Infrastructure/Repositories/ProductRepository.cs (3.2 — `GetCatalogAsync`, AsNoTracking)
+- backend/Application/DTOs/Products/CollectionItemDto.cs (tạo mới)
+- backend/WebApi/Controllers/CollectionsController.cs (ghi đè)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 build + grep `ApplicationDbContext\|Infrastructure\.` trong controller | PASS — 0 error; rỗng |
+| 6.2 so response trước/sau | PASS — chụp `/api/v1/collections` từ stack compose TRƯỚC khi sửa (5 sản phẩm, 3237 B), sau khi sửa + restart api: **giống hệt từng byte**. (Bản chạy trên Windows cổng 5099 chỉ khác CRLF/LF do `WriteIndented` dùng `Environment.NewLine`; sau chuẩn hoá cũng giống hệt) |
+| 6.2 đúng 11 key | PASS — `id,title,vietnameseTitle,price,legacyPrice,region,material,image,desc,badge,productType` |
+| 6.3 URL | PASS — `/api/v1/collections` 200; `/collections` 404 |
+| 6.4 frontend | PASS — `npm run build` Compiled successfully; tsc 0; jest 113/0 |
+| Hồi quy backend | PASS — test 53/0 |
+
+### Lệch so với TASK
+Không. Code thật khớp BEFORE của 3.1 (interface có thêm 2 method ở dưới, không ảnh hưởng).
+
+### Phát sinh ngoài dự kiến
+- F-023 (xem FINDINGS): `dotnet watch` trong container không tự restart khi gặp "rude edit".
+
 ## TASK-11 — frontend/Dockerfile.dev + sửa docker-compose — ✅
 
 - **Ngày**: 2026-09-24

@@ -210,3 +210,11 @@
 - **Mô tả**: `COPY . .` ở stage build đưa `backend/WebApi/.env` (secret thật) và `vitale.db` vào build context + layer của stage build. Image runtime cuối **không** chứa (đã kiểm), nhưng layer build nằm trong cache máy build/CI và sẽ lộ nếu ai đó push/export stage build hoặc dùng remote builder.
 - **Đề xuất**: thêm vào `backend/.dockerignore`: `**/.env`, `**/.env.*`, `**/*.db`, `**/*Tests/`.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-023 — `dotnet watch` trong container dev không tự restart khi "rude edit"
+- **Phát hiện khi làm**: TASK-12 (2026-09-24)
+- **File**: `backend/Dockerfile` stage `dev`
+- **Mức độ**: 🟡 MEDIUM (trải nghiệm dev)
+- **Mô tả**: Sửa kiểu đổi field/constructor (ENC0020…) ⇒ log "Restart is needed to apply the changes" rồi app tiếp tục chạy **code cũ**; container không có TTY để trả lời prompt restart. Dev tưởng đã có code mới nhưng thực ra chưa.
+- **Đề xuất**: thêm `DOTNET_WATCH_RESTART_ON_RUDE_EDIT=true` vào `ENV` của stage `dev` (1 dòng). Tạm thời: `docker compose restart api` (hoặc `app-smoke -Set restartapi`).
+- **Trạng thái**: 👀 đã báo người dùng
