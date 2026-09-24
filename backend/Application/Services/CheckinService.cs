@@ -1,38 +1,47 @@
+using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
-using Infrastructure.Persistence;
-using Microsoft.EntityFrameworkCore;
 
-namespace Infrastructure.Services;
+namespace Application.Services;
 
 /// <summary>
-/// Orchestrates the gamification GPS check-in flow:
-/// GPS validation → token validation → XP awarding → stamp unlocking → checkin persistence.
+/// Điều phối luồng check-in gamification bằng GPS:
+/// kiểm tra toạ độ → xác định checkpoint → cộng XP → mở tem → ghi lịch sử.
+/// Tầng use-case: chỉ phụ thuộc port, không biết EF Core.
 /// </summary>
 public class CheckinService : ICheckinService
 {
-    // Legacy constant kept to avoid breaking changes elsewhere; the active
-    // gating is `Checkpoint.Radius + accuracy buffer` per checkpoint below.
+    // Hằng số cũ giữ lại để không phá chỗ khác; gating thật sự dựa trên
+    // Checkpoint.Radius + đệm độ chính xác GPS, tính ở dưới.
     private const int MaxCheckinRadiusMeters = 100;
 
-    // XP economics (kept here so future reward tuning is a one-line change):
-    //   First visit to a checkpoint           → BaseCheckinXp  (50 XP)
-    //   Bonus visit with a region-matching Doll → +DollBonusXp  (+100 XP)
-    // → Full first-time-with-doll reward       = 150 XP total.
+    // Kinh tế XP (để tinh chỉnh phần thưởng chỉ cần sửa một chỗ):
+    //   Lần đầu tới checkpoint              → BaseCheckinXp  (50 XP)
+    //   Có doll cùng vùng                   → +DollBonusXp   (+100 XP)
+    // → Tổng phần thưởng lần đầu kèm doll   = 150 XP.
 
-    private readonly ApplicationDbContext _db;
+    private readonly IGamificationProfileRepository _profiles;
+    private readonly ICheckpointRepository _checkpoints;
+    private readonly ICheckinRecordRepository _checkinRecords;
+    private readonly IDollTokenRepository _dollTokens;
     private readonly IGamificationService _gamification;
     private readonly IGeolocationService _geo;
     private readonly ITokenService _tokenService;
 
     public CheckinService(
-        ApplicationDbContext db,
+        IGamificationProfileRepository profiles,
+        ICheckpointRepository checkpoints,
+        ICheckinRecordRepository checkinRecords,
+        IDollTokenRepository dollTokens,
         IGamificationService gamification,
         IGeolocationService geo,
         ITokenService tokenService)
     {
-        _db = db;
+        _profiles = profiles;
+        _checkpoints = checkpoints;
+        _checkinRecords = checkinRecords;
+        _dollTokens = dollTokens;
         _gamification = gamification;
         _geo = geo;
         _tokenService = tokenService;
@@ -46,34 +55,31 @@ public class CheckinService : ICheckinService
         Guid? checkpointId = null,
         CancellationToken ct = default)
     {
-        // ── 1. Validate GPS coordinates ──────────────────────────────────────
+        // ── 1. Kiểm tra toạ độ GPS ───────────────────────────────────────────
         if (latitude < -90 || latitude > 90)
             return Error("Invalid latitude — must be between -90 and 90.", "INVALID_COORDS");
         if (longitude < -180 || longitude > 180)
             return Error("Invalid longitude — must be between -180 and 180.", "INVALID_COORDS");
 
-        // ── 2. Find active checkpoint within its own effective radius ─────────
-        // Each checkpoint has its own configured Radius (range 80–500m). The effective
-        // radius used for matching the GPS fix is checkpoint.Radius plus an accuracy
-        // buffer: when the device reports a less accurate GPS fix, we forgive more
-        // distance. When the fix is accurate, we trust the configured Radius as-is.
-        // This replaces the previous logic that capped every check at MaxCheckinRadiusMeters
-        // and shrank the radius when accuracy was high — which caused valid nearby check-ins
-        // (e.g. "Nhà của bạn" at 100m) to fail.
-        var activeCheckpointsQuery = _db.Checkpoints.AsNoTracking().Where(c => c.IsActive);
+        // ── 2. Tìm checkpoint đang hoạt động trong bán kính hiệu dụng ────────
+        // Mỗi checkpoint có Radius riêng (80–500m). Bán kính hiệu dụng =
+        // Radius + đệm theo độ chính xác GPS mà thiết bị báo về.
+        IReadOnlyList<Checkpoint> activeCheckpoints;
         if (checkpointId.HasValue)
         {
-            activeCheckpointsQuery = activeCheckpointsQuery.Where(c => c.Id == checkpointId.Value);
+            var one = await _checkpoints.GetByIdAsync(checkpointId.Value, ct);
+            activeCheckpoints = one is { IsActive: true } ? new[] { one } : Array.Empty<Checkpoint>();
         }
-        
-        var activeCheckpoints = await activeCheckpointsQuery.ToListAsync(ct);
+        else
+        {
+            activeCheckpoints = await _checkpoints.GetActiveAsync(ct);
+        }
 
         var candidates = activeCheckpoints
             .Select(c => new
             {
                 Checkpoint = c,
                 DistanceMeters = _geo.CalculateDistanceMeters(latitude, longitude, c.Latitude, c.Longitude),
-                // Per-checkpoint effective radius: own Radius (+ accuracy buffer if reported).
                 EffectiveRadius = accuracyMeters.HasValue
                     ? c.Radius + (int)Math.Ceiling(accuracyMeters.Value)
                     : c.Radius
@@ -96,53 +102,42 @@ public class CheckinService : ICheckinService
 
         var checkpoint = nearest.Checkpoint;
 
-        // ── 3. Determine XP to award based on stamp history ──────────────────
-        var existingStamp = await _db.UserStamps
-            .FirstOrDefaultAsync(s => s.UserId == travelerId && s.CheckpointId == checkpoint.Id, ct);
+        // ── 3. Xác định XP dựa trên lịch sử tem ──────────────────────────────
+        var existingStamp = await _profiles.GetStampAsync(travelerId, checkpoint.Id, ct);
 
         bool isFirstCheckin = existingStamp == null;
         bool alreadyHasDollBonus = existingStamp?.HasDollBonus ?? false;
 
-        // Check if user owns an activated doll for this region.
-        // Only Doll products count — PassportCover or any other product type is ignored.
-        var ownsDollInRegion = await _db.DollTokens
-            .Where(t => t.UserId == travelerId)
-            .Join(
-                _db.Products.Where(p => p.ProductType == Domain.Enums.ProductType.Doll),
-                t => t.DollId,
-                p => p.Id,
-                (t, p) => p.Region)
-            .AnyAsync(r => r == checkpoint.Region, ct);
+        var ownsDollInRegion = await _dollTokens.OwnsDollInRegionAsync(travelerId, checkpoint.Region, ct);
 
         bool dollBonusEligible = ownsDollInRegion && !alreadyHasDollBonus;
 
-        // ── 4. Guard: already fully rewarded ──
+        // ── 4. Chặn: đã nhận đủ thưởng ───────────────────────────────────────
         if (!isFirstCheckin && alreadyHasDollBonus)
             return Error("You have already checked in at this location with full rewards.", "ALREADY_COMPLETED");
-            
+
         if (!isFirstCheckin && !dollBonusEligible)
             return Error("You have already checked in here and do not have a new doll bonus.", "NO_XP_AVAILABLE");
 
-        // ── 5. Calculate XP to award ─────────────────────────────────────────
+        // ── 5. Tính XP ───────────────────────────────────────────────────────
         int xpToAward = isFirstCheckin ? Domain.Constants.GamificationConstants.BaseCheckinXp : 0;
         if (dollBonusEligible) xpToAward += Domain.Constants.GamificationConstants.DollBonusXp;
 
-        // ── 6. Award XP ───────────────────────────────────────────────────────
+        // ── 6. Cộng XP ───────────────────────────────────────────────────────
         var xpSource = dollBonusEligible && !isFirstCheckin ? XpSource.Bonus : XpSource.Checkin;
         var xpResult = await _gamification.AwardXpAsync(travelerId, xpToAward, xpSource, ct);
 
-        // ── 7. Unlock stamp ───────────────────────────────────────────────────
+        // ── 7. Mở tem ────────────────────────────────────────────────────────
         await _gamification.UnlockDigitalStampAsync(travelerId, checkpoint.Id, dollBonusEligible, ct);
 
-        // ── 8. Increment check-in count on first visit ────────────────────────
+        // ── 8. Tăng số lần check-in ở lần đầu ────────────────────────────────
         if (isFirstCheckin)
         {
-            var profile = await _db.UserGamificationProfiles
-                .FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
+            var profile = await _profiles.GetByUserIdAsync(travelerId, ct);
             profile?.IncrementCheckins();
         }
 
-        // ── 9. Persist CheckinRecord ──────────────────────────────────────────
+        // ── 9. Ghi CheckinRecord ─────────────────────────────────────────────
         var record = CheckinRecord.CreateGamificationCheckin(
             userId: travelerId,
             checkpointId: checkpoint.Id,
@@ -150,25 +145,23 @@ public class CheckinService : ICheckinService
             longitude: (double)longitude,
             accuracy: accuracyMeters,
             xpAwarded: xpToAward,
-            dollTokenId: null); // Doll ID tracking is now independent
+            dollTokenId: null);
 
-        _db.CheckinRecords.Add(record);
+        _checkinRecords.Add(record);
 
-        // C-6: The unique index on user_stamps(user_id, checkpoint_id) is the last line
-        // of defence against double-XP from concurrent requests. We catch the constraint
-        // violation and return a clean failure instead of an unhandled 500.
+        // C-6: index unique trên user_stamps(user_id, checkpoint_id) là tuyến
+        // phòng thủ cuối chống double-XP khi có request đồng thời. Repository
+        // dịch vi phạm ràng buộc thành ConflictException của Domain.
         try
         {
-            await _db.SaveChangesAsync(ct);
+            await _profiles.SaveChangesAsync(ct);
         }
-        catch (Microsoft.EntityFrameworkCore.DbUpdateException ex)
-            when (ex.InnerException?.Message.Contains("duplicate", StringComparison.OrdinalIgnoreCase) == true
-               || ex.InnerException?.Message.Contains("unique", StringComparison.OrdinalIgnoreCase) == true)
+        catch (Domain.Exceptions.ConflictException)
         {
             return Error("Yêu cầu check-in đã được xử lý. Mỗi địa điểm chỉ được nhận thưởng một lần.", "ALREADY_COMPLETED");
         }
 
-        // ── 10. Build result ──────────────────────────────────────────────────
+        // ── 10. Dựng kết quả ─────────────────────────────────────────────────
         return new GamificationCheckinResult
         {
             Success = true,
@@ -180,7 +173,7 @@ public class CheckinService : ICheckinService
             XpAwarded = xpToAward,
             TotalXp = xpResult.NewXp,
             CurrentLevel = xpResult.NewLevel,
-            NextLevelXp = Domain.Entities.UserGamificationProfile.CalculateXpForLevel(xpResult.NewLevel + 1),
+            NextLevelXp = UserGamificationProfile.CalculateXpForLevel(xpResult.NewLevel + 1),
             LeveledUp = xpResult.NewLevel > xpResult.PreviousLevel,
 
             IsNewStamp = isFirstCheckin,
@@ -218,31 +211,26 @@ public class CheckinService : ICheckinService
             };
         }
 
-        var stampsInRegion = await _db.UserStamps
-            .Where(s => s.UserId == travelerId)
-            .Join(_db.Checkpoints, s => s.CheckpointId, c => c.Id, (s, c) => new { Stamp = s, Region = c.Region })
-            .Where(x => x.Region == dollRegion)
-            .Select(x => x.Stamp)
-            .ToListAsync(ct);
+        var stampsInRegion = await _profiles.GetStampsInRegionAsync(travelerId, dollRegion, ct);
 
         bool retroactiveBonusAwarded = false;
         int xpAwarded = 0;
-        
-        var profile = await _db.UserGamificationProfiles.FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
+
+        var profile = await _profiles.GetByUserIdAsync(travelerId, ct);
         int prevLevel = profile?.CurrentLevel ?? 0;
 
         if (stampsInRegion.Any())
         {
             var stampToReward = stampsInRegion.FirstOrDefault(s => !s.HasDollBonus);
-            
+
             if (stampToReward != null)
             {
                 xpAwarded = await _gamification.AwardDollBonusXpAsync(travelerId, stampToReward.CheckpointId, ct);
                 retroactiveBonusAwarded = xpAwarded > 0;
             }
         }
-        
-        profile = await _db.UserGamificationProfiles.FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
+
+        profile = await _profiles.GetByUserIdAsync(travelerId, ct);
 
         return new GamificationClaimDollResult
         {

@@ -23,6 +23,8 @@ public class GamificationServiceTests
         public void Add(UserGamificationProfile p) => Profile = p;
         public Task<UserStamp?> GetStampAsync(Guid u, Guid c, CancellationToken ct = default)
             => Task.FromResult(Stamps.FirstOrDefault(s => s.UserId == u && s.CheckpointId == c));
+        public Task<IReadOnlyList<UserStamp>> GetStampsInRegionAsync(Guid u, string region, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<UserStamp>>(Array.Empty<UserStamp>());
         public Task<int> SaveChangesAsync(CancellationToken ct = default)
         {
             SaveCount++;

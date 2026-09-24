@@ -97,6 +97,7 @@ try
     builder.Services.AddScoped<IChatMessageRepository, ChatMessageRepository>();
     builder.Services.AddScoped<ITranslationRepository, TranslationRepository>();
     builder.Services.AddScoped<IGamificationProfileRepository, GamificationProfileRepository>();
+    builder.Services.AddScoped<IDollTokenRepository, DollTokenRepository>();
     builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
     builder.Services.AddScoped<Application.Interfaces.Persistence.IUnitOfWork, Infrastructure.Persistence.UnitOfWork>();
 

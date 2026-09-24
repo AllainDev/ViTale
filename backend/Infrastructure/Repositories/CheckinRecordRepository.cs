@@ -35,4 +35,6 @@ public class CheckinRecordRepository : ICheckinRecordRepository
             .Select(r => r.CheckpointId)
             .Distinct()
             .ToListAsync(ct);
+
+    public void Add(CheckinRecord record) => _db.CheckinRecords.Add(record);
 }

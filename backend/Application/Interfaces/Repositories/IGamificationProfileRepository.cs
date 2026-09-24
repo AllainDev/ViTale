@@ -23,6 +23,13 @@ public interface IGamificationProfileRepository
     /// <summary>Lấy một tem cụ thể (có theo dõi thay đổi).</summary>
     Task<UserStamp?> GetStampAsync(Guid userId, Guid checkpointId, CancellationToken ct = default);
 
+    /// <summary>
+    /// Các tem của user thuộc checkpoint nằm trong <paramref name="region"/>.
+    /// Trả về entity CÓ theo dõi thay đổi để caller đánh dấu thưởng doll.
+    /// </summary>
+    Task<IReadOnlyList<UserStamp>> GetStampsInRegionAsync(
+        Guid userId, string region, CancellationToken ct = default);
+
     /// <summary>Ghi mọi thay đổi đang theo dõi xuống DB.</summary>
     Task<int> SaveChangesAsync(CancellationToken ct = default);
 }
