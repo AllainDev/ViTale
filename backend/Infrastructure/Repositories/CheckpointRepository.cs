@@ -43,4 +43,17 @@ public class CheckpointRepository : ICheckpointRepository
             .Select(x => (x.c, x.Item2))
             .ToList();
     }
+
+    public async Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
+    {
+        if (ids.Count == 0)
+            return new Dictionary<Guid, string>();
+
+        return await _db.Checkpoints
+            .AsNoTracking()
+            .Where(c => ids.Contains(c.Id))
+            .Select(c => new { c.Id, c.Name })
+            .ToDictionaryAsync(x => x.Id, x => x.Name, ct);
+    }
 }

@@ -8,4 +8,11 @@ public interface ICheckpointRepository
     Task<IReadOnlyList<Checkpoint>> GetAllActiveAsync(CancellationToken ct = default);
     Task<IReadOnlyList<Checkpoint>> GetActiveAsync(CancellationToken ct = default);
     Task<IReadOnlyList<(Checkpoint Checkpoint, double DistanceMeters)>> GetNearbyAsync(decimal lat, decimal lng, int radiusMeters, int maxResults = 20, CancellationToken ct = default);
+
+    /// <summary>
+    /// Tra tên của nhiều checkpoint trong MỘT truy vấn.
+    /// Id không tồn tại sẽ không xuất hiện trong dictionary trả về.
+    /// </summary>
+    Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
+        IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
 }
