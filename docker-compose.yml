@@ -1,5 +1,3 @@
-version: "3.9"
-
 # ViTale Platform - Docker Compose (Development)
 # For production, use docker-compose.prod.yml
 
@@ -41,16 +39,32 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile
+      target: dev              # stage hot-reload (xem TASK-10)
     container_name: vitale_api
     restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
+    volumes:
+      - ./backend:/src         # hot-reload: dotnet watch theo dõi thư mục này
+      # Giữ bin/obj trong container, tránh đụng build Windows (cho MỌI project
+      # được build, không chỉ WebApi — obj/project.assets.json chứa đường dẫn tuyệt đối)
+      - /src/WebApi/bin
+      - /src/WebApi/obj
+      - /src/Domain/bin
+      - /src/Domain/obj
+      - /src/Application/bin
+      - /src/Application/obj
+      - /src/Infrastructure/bin
+      - /src/Infrastructure/obj
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:5000
+      RUN_MIGRATIONS_ON_STARTUP: "true"
       DB_CONNECTION_STRING: "Host=db;Port=5432;Database=vitale_db;Username=postgres;Password=${DB_PASSWORD:-vitale_dev_password};Pooling=true;Minimum Pool Size=1;Maximum Pool Size=20"
       JWT_SECRET: ${JWT_SECRET}
+      DOLL_TOKEN_HMAC_SECRET: ${DOLL_TOKEN_HMAC_SECRET}
+      TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       GROQ_API_KEYS: ${GROQ_API_KEYS:-}
       GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
@@ -100,17 +114,27 @@ services:
     depends_on:
       - api
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:5000
+      # Biến NEXT_PUBLIC_* chạy trong TRÌNH DUYỆT của người dùng, nên phải là
+      # localhost (máy host), KHÔNG phải tên service "api" trong mạng docker.
+      NEXT_PUBLIC_API_URL: http://localhost:5000/api/v1
       NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID}
       NEXT_PUBLIC_APPLE_CLIENT_ID: ${OAUTH_APPLE_CLIENT_ID}
+      NEXT_PUBLIC_FACEBOOK_APP_ID: ${NEXT_PUBLIC_FACEBOOK_APP_ID}
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend/src:/app/src   # hot-reload in dev
+      - ./frontend/src:/app/src
+      - ./frontend/public:/app/public
+      - ./frontend/next.config.ts:/app/next.config.ts
+      - ./frontend/tsconfig.json:/app/tsconfig.json
+      - /app/node_modules          # giữ node_modules của container
+      - /app/.next
     networks:
       - vitale_net
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:3000 || exit 1"]
+      # node:22-alpine KHÔNG có curl — dùng wget của busybox; 127.0.0.1 vì
+      # "localhost" trong alpine ra ::1 mà Next dev chỉ nghe IPv4 (0.0.0.0)
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000 || exit 1"]
       interval: 30s
       timeout: 10s
       retries: 3
