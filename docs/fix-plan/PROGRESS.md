@@ -63,6 +63,41 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-11 — frontend/Dockerfile.dev + sửa docker-compose — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner trên stack dev HIỆN TẠI (người dùng chọn)
+- **Branch**: main
+- **Commit**: 08ebc1f8e48b14d0465bd4e4cc4667fb2ee5f440
+- **Commit liên quan**: 5c25afd — `DotNetEnv.Env.NoClobber().Load()` (người dùng duyệt, ngoài danh sách file TASK)
+
+### File đã sửa
+- frontend/Dockerfile.dev, frontend/.dockerignore (tạo mới)
+- docker-compose.yml (3.3a–3.3d + các sửa ở mục Lệch)
+- backend/WebApi/Program.cs (commit riêng 5c25afd)
+
+### Verify (`app-smoke -Set task11`, chạy 5 lần tới khi xanh hết)
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 `docker compose config` | PASS — không còn cảnh báo `version`; chỉ còn `GROQ_API_KEYS`; có RUN_MIGRATIONS_ON_STARTUP / TRUSTED_PROXIES / DOLL_TOKEN_HMAC_SECRET / `target: dev` (không in config vì chứa secret) |
+| 6.2 build + up | PASS — db/api/web đều `running/healthy` sau 31–41s; log api có "ViTale API started", không "No chat providers configured" |
+| 6.3 `/health` + web | PASS — 200 / 200 |
+| 6.4 hot-reload backend | PASS — `dotnet watch ⌚ File updated: ./WebApi/Controllers/HealthController.cs`, API vẫn 200 sau reload |
+| 6.5 hot-reload frontend | PASS — HTML cập nhật sau 6s |
+| Hồi quy | PASS — verify build 0 / test 53-0 / tsc 0 / jest 113-0; `task06` 19/19 |
+| 6.6 dọn dẹp | **Không `down`** — stack dev để chạy (người dùng dùng stack hiện tại). HealthController.cs + page.tsx đã trả nguyên byte |
+
+### Lệch so với TASK (theo thứ tự phát hiện)
+1. BEFORE 3.3b lệch vì TASK-00 đã đổi `GROQ_API_KEYS` + thêm `MINIMAX_*` ⇒ giữ các dòng đó, chỉ thêm target/volumes/biến mới.
+2. Thêm volume ẩn danh bin/obj cho **Domain, Application, Infrastructure** (TASK chỉ có WebApi) — obj/project.assets.json chứa đường dẫn tuyệt đối, build Linux sẽ ghi đè bản Windows.
+3. **API crash** `Failed to connect to 127.0.0.1:5432`: bind mount `./backend` đưa `WebApi/.env` vào container, `DotNetEnv.Env.Load()` ghi đè `DB_CONNECTION_STRING` (Host=db) của compose. Sửa bằng `Env.NoClobber().Load()` — người dùng chọn.
+4. Healthcheck web: `curl` không có trong `node:22-alpine` ⇒ `wget`; và `localhost` trong alpine ra `::1` trong khi Next dev nghe IPv4 ⇒ dùng `127.0.0.1`.
+5. Hot-reload frontend: Next 16 dùng Turbopack, không đọc `WATCHPACK_POLLING`; thử `watchOptions.pollIntervalMs` vẫn không nhận thay đổi ⇒ chạy `next dev --webpack` trong container (đã gỡ thử nghiệm next.config.ts).
+
+### Phát sinh ngoài dự kiến
+- Máy ngủ qua đêm ⇒ runner dừng, quyền xoá của phiên bị reset ⇒ lần commit đầu để lại `.git/HEAD.lock` rỗng; đã xin lại quyền và xoá (commit 5c25afd vẫn toàn vẹn, `git fsck` sạch).
+- Log web có nhiều dòng `watch error (... node_modules/src/...)` vô hại từ watcher.
+
 ## TASK-10 — Dockerfile: non-root, bỏ stage mồ côi, thêm stage dev — ✅
 
 - **Ngày**: 2026-09-24

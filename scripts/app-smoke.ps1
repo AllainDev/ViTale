@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -30,6 +30,108 @@ $base    = "http://localhost:$Port"
 $api     = "$base/api/v1"
 $script:fail = $false
 $psExe9 = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+
+if ($Set -eq 'weblogs') {
+    Push-Location $repo
+    ((& docker compose logs web --no-color --tail 60) 2>&1 | Out-String) -split "`n" | ForEach-Object { Write-Host $_ }
+    Write-Host '--- env + config trong container ---'
+    ((& docker exec vitale_web sh -c 'echo WATCHPACK_POLLING=$WATCHPACK_POLLING; grep -n pollInterval /app/next.config.ts; ls -la --time-style=+%T /app/src/app/page.tsx; date +%T') 2>&1 | Out-String) -split "`n" | ForEach-Object { Write-Host $_ }
+    Pop-Location
+    exit 0
+}
+
+# == chan doan: dong loi / khoi dong trong log container vitale_api (khong in SQL) ==
+if ($Set -eq 'apilogs') {
+    Push-Location $repo
+    $l = ((& docker compose logs api --no-color --tail 400) 2>&1 | Out-String)
+    Pop-Location
+    $l -split "`n" | Where-Object { $_ -match 'Exception:|Failed to connect|refused|Host=|dotnet watch|starting|started|Error|FTL|ERR|\.env' -and $_ -notmatch '^\s*vitale_api\s*\|\s+at ' } | Select-Object -Last 40 | ForEach-Object { Write-Host (($_ -replace 'Password=[^;"]*', 'Password=***')) }
+    Write-Host '--- exec ---'
+    & docker exec vitale_api sh -c 'ls -la /src/WebApi/.env 2>&1; for p in /proc/[0-9]*; do c=$(readlink $p/cwd 2>/dev/null); n=$(tr "\0" " " < $p/cmdline 2>/dev/null | cut -c1-80); [ -n "$n" ] && echo "$c :: $n"; done | grep -i webapi | head -5; getent hosts db' 2>&1 | ForEach-Object { Write-Host $_ }
+    exit 0
+}
+
+# == TASK-11: docker compose (stack dev hien tai) ==
+if ($Set -eq 'task11') {
+    $script:fail = $false
+    function C11([string]$Name, [bool]$Ok, [string]$Detail) {
+        if ($Ok) { Write-Host ("[PASS] {0}" -f $Name) -ForegroundColor Green } else { Write-Host ("[FAIL] {0}" -f $Name) -ForegroundColor Red; $script:fail = $true }
+        if ($Detail) { Write-Host ("       {0}" -f $Detail) }
+    }
+    function DC([string[]]$A) { Push-Location $repo; try { return ((& docker compose @A) 2>&1 | Out-String) } finally { Pop-Location } }
+    function Health([string]$c) { return ((& docker inspect $c --format '{{.State.Status}}/{{if .State.Health}}{{.State.Health.Status}}{{end}}') 2>&1 | Out-String).Trim() }
+    function Http([string]$u) { try { return [int](Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 15).StatusCode } catch { if ($_.Exception.Response) { return [int]$_.Exception.Response.StatusCode } else { return 0 } } }
+    $hc = Join-Path $repo 'backend\WebApi\Controllers\HealthController.cs'
+    $pg = Join-Path $repo 'frontend\src\app\page.tsx'
+    $hcBak = [IO.File]::ReadAllBytes($hc); $pgBak = [IO.File]::ReadAllBytes($pg)
+    try {
+        # 6.1 - KHONG in cau hinh ra (chua secret), chi kiem tra
+        $cfg = DC @('config')
+        C11 '6.1 docker compose config hop le, khong con canh bao version' (($cfg -notmatch 'attribute `version` is obsolete') -and ($cfg -match 'services:')) ''
+        $single = [regex]::Matches($cfg, 'GROQ_API_KEY(?!S)').Count
+        C11 '6.1 chi con GROQ_API_KEYS (khong con GROQ_API_KEY so it)' ($single -eq 0 -and $cfg -match 'GROQ_API_KEYS') ("so lan GROQ_API_KEY so it = {0}" -f $single)
+        C11 '6.1 bien moi co trong container api' ($cfg -match 'RUN_MIGRATIONS_ON_STARTUP' -and $cfg -match 'TRUSTED_PROXIES' -and $cfg -match 'DOLL_TOKEN_HMAC_SECRET' -and $cfg -match 'target: dev') ''
+
+        # 6.2 - build + up
+        $sw = [Diagnostics.Stopwatch]::StartNew()
+        $b = DC @('build'); $be = $LASTEXITCODE
+        C11 '6.2 docker compose build' ($be -eq 0) ("exit={0}; {1}s" -f $be, [int]$sw.Elapsed.TotalSeconds)
+        if ($be -ne 0) { Write-Host (($b -split "`n" | Select-Object -Last 30) -join "`n"); throw 'build fail' }
+        $u = DC @('up', '-d'); $ue = $LASTEXITCODE
+        C11 '6.2 docker compose up -d' ($ue -eq 0) (($u -split "`n" | Where-Object { $_ -match 'Container|Error|error' } | Select-Object -Last 6) -join ' | ')
+        $sw.Restart(); $all = $false
+        while ($sw.Elapsed.TotalSeconds -lt 420) {
+            $h = @('vitale_db', 'vitale_api', 'vitale_web') | ForEach-Object { Health $_ }
+            if (($h | Where-Object { $_ -ne 'running/healthy' }).Count -eq 0) { $all = $true; break }
+            Start-Sleep -Seconds 10
+        }
+        C11 '6.2 ca 3 service Up + healthy' $all ("{0}s: db={1} api={2} web={3}" -f [int]$sw.Elapsed.TotalSeconds, (Health 'vitale_db'), (Health 'vitale_api'), (Health 'vitale_web'))
+        $logs = DC @('logs', 'api', '--no-color')
+        C11 '6.2 log api: "ViTale API started", khong "No chat providers configured"' (($logs -match 'ViTale API started') -and ($logs -notmatch 'No chat providers configured')) ''
+        if (-not $all) { Write-Host (($logs -split "`n" | Select-Object -Last 25) -join "`n"); Write-Host ((DC @('logs', 'web', '--no-color', '--tail', '25'))) }
+
+        # 6.3
+        $a = Http 'http://localhost:5000/health'; $w = Http 'http://localhost:3000'
+        C11 '6.3 /health 200 va web 200' ($a -eq 200 -and $w -eq 200) ("api={0} web={1}" -f $a, $w)
+
+        # 6.4 hot-reload backend: them comment tam vao HealthController
+        $since = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+        Start-Sleep -Seconds 2
+        [IO.File]::WriteAllBytes($hc, $hcBak + [Text.Encoding]::UTF8.GetBytes("`r`n// TASK-11 hot-reload probe`r`n"))
+        $seen = ''; $sw.Restart()
+        while ($sw.Elapsed.TotalSeconds -lt 150) {
+            Start-Sleep -Seconds 5
+            $l = DC @('logs', 'api', '--no-color', '--since', $since)
+            $m = [regex]::Matches($l, '(?im)^.*dotnet watch.*(changed|hot reload|building|build succeeded|restart|started|File updated).*$')
+            if ($m.Count -gt 0) { $seen = ($m | Select-Object -First 3 | ForEach-Object { $_.Value.Trim() }) -join ' | '; break }
+        }
+        [IO.File]::WriteAllBytes($hc, $hcBak)
+        C11 '6.4 dotnet watch phat hien thay doi backend (khong rebuild image)' ([bool]$seen) $seen
+        $sw.Restart(); $back = 0
+        while ($sw.Elapsed.TotalSeconds -lt 120) { $back = Http 'http://localhost:5000/health'; if ($back -eq 200) { break }; Start-Sleep -Seconds 5 }
+        C11 '6.4 API van song sau khi reload' ($back -eq 200) ("health={0}" -f $back)
+
+        # 6.5 hot-reload frontend: doi description trong metadata, doc lai HTML
+        $pgText = [Text.Encoding]::UTF8.GetString($pgBak)
+        $marker = 'HMRPROBE' + (Get-Random -Maximum 99999)
+        $new = $pgText.Replace("description: 'Kh", "description: '" + $marker + " Kh")
+        if ($new -eq $pgText) { throw 'khong tim thay description trong page.tsx' }
+        [IO.File]::WriteAllBytes($pg, [Text.Encoding]::UTF8.GetBytes($new))
+        $hit = $false; $sw.Restart()
+        while ($sw.Elapsed.TotalSeconds -lt 120) {
+            Start-Sleep -Seconds 5
+            try { $html = (Invoke-WebRequest -Uri 'http://localhost:3000' -UseBasicParsing -TimeoutSec 30).Content; if ($html -match $marker) { $hit = $true; break } } catch { }
+        }
+        [IO.File]::WriteAllBytes($pg, $pgBak)
+        C11 '6.5 Next.js tu cap nhat khi sua file tren Windows (polling)' $hit ("{0}s" -f [int]$sw.Elapsed.TotalSeconds)
+    }
+    catch { Write-Host ("LOI: {0}" -f $_) -ForegroundColor Red; $script:fail = $true }
+    finally {
+        [IO.File]::WriteAllBytes($hc, $hcBak); [IO.File]::WriteAllBytes($pg, $pgBak)
+        Write-Host 'Da tra HealthController.cs va page.tsx ve nguyen trang. Stack dev de CHAY (khong down).'
+    }
+    if ($script:fail) { exit 1 } else { exit 0 }
+}
 
 # == TASK-10: build + chay image Docker (runtime non-root, dev) ==
 if ($Set -eq 'task10') {
