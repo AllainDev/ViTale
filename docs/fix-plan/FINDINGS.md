@@ -226,3 +226,27 @@
 - **Mô tả**: `AwardXpAsync` → `GetOrCreateProfileAsync` truy vấn DB không thấy profile ⇒ tạo profile #1 (chỉ Add, chưa save). Ngay sau đó `UnlockDigitalStampAsync` lại truy vấn DB (EF query không thấy entity mới Add) ⇒ tạo profile #2 cùng `user_id`. `SaveChangesAsync` ⇒ `23505 duplicate key … idx_user_gamification_profiles_user_id` ⇒ khối catch "duplicate/unique" (vốn để chặn double-XP) biến nó thành 409 "Mỗi địa điểm chỉ được nhận thưởng một lần". Bước 8 (`IncrementCheckins`) cũng hỏng vì cùng lý do. Log: 2 lệnh `INSERT INTO user_gamification_profiles` trong cùng một save.
 - **Đề xuất sửa (nhỏ, trong adapter)**: `GamificationProfileRepository.GetByUserIdAsync` / `GetByUserIdWithStampsAsync` kiểm tra `_db.UserGamificationProfiles.Local` (entity đang theo dõi) trước khi truy vấn DB; `CheckinService` bước 8 cũng dùng repository thay vì query thẳng. Kèm test: traveler mới check-in lần đầu ⇒ 200, XP = BaseCheckinXp, checkinsCount = 1, stampsUnlocked = 1; lần hai ⇒ 409 NO_XP_AVAILABLE.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-025 — Check-in của user ĐÃ có profile trả 500 (UPDATE thay vì INSERT)
+- **Phát hiện khi làm**: TASK-14 bước 6.3, xác nhận trên code trước TASK-13 (2026-09-24)
+- **File**: model EF của `UserStamp`, `XpTransaction` (và có thể `UserBadge`) trong `ApplicationDbContext`; Domain tạo `Id = Guid.NewGuid()` ngay trong `Create()`
+- **Mức độ**: 🔴 CRITICAL
+- **Mô tả**: `profile.AddXp()` thêm `XpTransaction`, `profile.Stamps.Add(stamp)` thêm `UserStamp` vào collection của profile đang được theo dõi. Khoá Guid mặc định là "sinh khi Add"; entity con đã có sẵn Id nên khi DetectChanges gặp qua navigation, EF coi là bản ghi cũ ⇒ `UPDATE user_stamps …`, `UPDATE xp_transactions …` ⇒ 0 dòng ⇒ `DbUpdateConcurrencyException` ⇒ 500. 10 request song song đều 500.
+- **Đề xuất**: `e.Property(x => x.Id).ValueGeneratedNever()` cho các entity con tự sinh Guid (UserStamp, XpTransaction, UserBadge, …) ⇒ EF đánh dấu Added. Sinh migration (dự kiến rỗng về SQL).
+- **Trạng thái**: 👀 đã báo người dùng
+
+### F-026 — `user_stamps.user_id` lưu Id của PROFILE, còn code tra theo Id của TRAVELER
+- **Phát hiện khi làm**: TASK-14 (2026-09-24)
+- **File**: `ApplicationDbContext` (`HasMany(x => x.Stamps).WithOne(s => s.Profile).HasForeignKey(s => s.UserId)` ⇒ FK tới `user_gamification_profiles.id`); nơi tra theo traveler id: `GamificationProfileRepository.GetStampAsync/GetStampsInRegionAsync`, `GamificationController` (4 truy vấn: claim-doll, status bonus map, all-checkpoints `isVisited`, nearby), `AuthController.MigrateAnonymousDataAsync` (còn GÁN `UserId = travelerId` ⇒ vi phạm FK)
+- **Mức độ**: 🔴 CRITICAL
+- **Bằng chứng DB dev**: 11/11 tem có `user_id` = profile.id, 0/11 = traveler.id. `xp_transactions` cũng FK tới profile.id.
+- **Hệ quả**: không bao giờ tìm thấy tem cũ theo traveler ⇒ "đã ghé" luôn false, thưởng doll hồi tố không bao giờ chạy, lần ghé lại được coi là lần đầu (chỉ index unique chặn), chuyển dữ liệu ẩn danh → tài khoản hỏng.
+- **Đề xuất (A — khuyên dùng)**: đổi quan hệ sang khoá thay thế `HasPrincipalKey(p => p.UserId)` để `user_stamps.user_id` / `xp_transactions.user_id` = traveler id, khớp với mọi chỗ code đang giả định; migration đổi FK + chuyển dữ liệu (map profile.id → profile.user_id). **(B)**: giữ FK tới profile.id, sửa mọi truy vấn để join qua profile — nhiều chỗ sửa hơn, dễ sót.
+- **Trạng thái**: 👀 đã báo người dùng — cần quyết định A/B
+
+### F-027 — Hai bộ DTO trùng tên trong Application
+- **Phát hiện khi làm**: TASK-14 (2026-09-24)
+- **File**: `Application/DTOs/**` và `Application/Interfaces/Services/*.cs` cùng định nghĩa `XpAwardResult`, `StampUnlockResult`, `GamificationStatus`, `GamificationCheckinResult`, `TokenValidationResult`, …
+- **Mức độ**: 🟡 MEDIUM — `using` cả hai namespace là CS0104; dễ dùng nhầm bản không được interface dùng.
+- **Đề xuất**: xoá bản trùng (giữ một nơi), TASK dọn dẹp riêng.
+- **Trạng thái**: 🆕

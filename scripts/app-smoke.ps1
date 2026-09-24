@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -23,6 +23,8 @@ param(
 $ErrorActionPreference = 'Continue'
 $repo    = Split-Path -Parent $PSScriptRoot
 $webApi  = Join-Path $repo 'backend\WebApi'
+# task14old: chay CUNG kich ban tren ban code cu (git archive dc44652 -> _runner\old) de doi chieu
+if ($Set -eq 'task14old') { $webApi = Join-Path $repo 'docs\fix-plan\_runner\old\backend\WebApi' }
 $outDir  = Join-Path $repo 'docs\fix-plan\_runner'
 $outLog  = Join-Path $outDir 'app-smoke-out.log'
 $errLog  = Join-Path $outDir 'app-smoke-err.log'
@@ -59,6 +61,20 @@ if ($Set -eq 'restartapi') {
     while ($sw.Elapsed.TotalSeconds -lt 150) { try { if ((Invoke-WebRequest -Uri 'http://localhost:5000/health' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $ok = $true; break } } catch { }; Start-Sleep -Seconds 3 }
     Write-Host ("api /health 200 = {0} sau {1}s" -f $ok, [int]$sw.Elapsed.TotalSeconds)
     if ($ok) { exit 0 } else { exit 1 }
+}
+
+if ($Set -eq 'dbstamps') {
+    $sql = @"
+SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint WHERE conrelid IN ('user_stamps'::regclass, 'xp_transactions'::regclass) AND contype IN ('f','u');
+SELECT 'stamps total', count(*) FROM user_stamps;
+SELECT 'stamps user_id = profile.id', count(*) FROM user_stamps s JOIN user_gamification_profiles p ON p.id = s.user_id;
+SELECT 'stamps user_id = traveler.id', count(*) FROM user_stamps s JOIN travelers t ON t.id = s.user_id;
+SELECT 'profiles', count(*) FROM user_gamification_profiles;
+SELECT 'checkin_records', count(*) FROM checkin_records;
+SELECT 'xp_transactions', count(*) FROM xp_transactions;
+"@
+    (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String) | Write-Host
+    exit 0
 }
 
 # == chan doan: dong loi / khoi dong trong log container vitale_api (khong in SQL) ==
@@ -583,6 +599,63 @@ try {
             [IO.File]::WriteAllLines($out, $lines)
             $lines | ForEach-Object { Write-Host ("  " + $(if ($_.Length -gt 400) { $_.Substring(0, 400) + '...' } else { $_ })) }
             Check 'task13 luong status -> checkin -> status chay het' ($lines.Count -eq 5 -and ($lines | Where-Object { $_ -match '^\w+ (5\d\d|0) ' }).Count -eq 0) $out
+        }
+        { $_ -eq 'task14' -or $_ -eq 'task14old' } {
+            $login = '{"email":"dev@vitale.vn","password":"DevPass123!"}'
+            $j = @{}
+            $r = Send-Jar 'POST' 'auth/login' $login $j
+            Check 'dieu kien: login dev' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $devId = ($r.Body | ConvertFrom-Json).user.id
+            function Q([string]$sql) { return (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String).Trim() }
+            $xp0 = Q "SELECT coalesce(max(total_xp),0) FROM user_gamification_profiles WHERE user_id='$devId';"
+            $rec0 = Q "SELECT count(*) FROM checkin_records WHERE traveler_id='$devId';"
+            $r = Send-Jar 'GET' 'gamification/all-checkpoints' $null $j
+            $free = @((($r.Body | ConvertFrom-Json).checkpoints) | Where-Object { -not $_.isVisited } | Sort-Object name)
+            Check 'dieu kien: con >= 2 checkpoint dev chua ghe' ($free.Count -ge 2) ("con {0}; xp truoc={1}; checkin_records truoc={2}" -f $free.Count, $xp0, $rec0)
+            if ($free.Count -lt 2) { throw 'SMOKE_ABORT' }
+            $a = $free[0]; $b = $free[1]
+            $bodyA = '{"latitude":' + $a.latitude + ',"longitude":' + $a.longitude + ',"accuracyMeters":10}'
+            $bodyB = '{"latitude":' + $b.latitude + ',"longitude":' + $b.longitude + ',"accuracyMeters":10}'
+
+            # 6.3
+            $r = Send-Jar 'POST' 'gamification/checkin' $bodyA $j
+            $o = $r.Body | ConvertFrom-Json
+            Check ('6.3 check-in lan dau tai ' + $a.name) ($r.Status -eq 200 -and $o.success -and ($o.xpAwarded -eq 50 -or $o.xpAwarded -eq 150) -and $o.isNewStamp) ("HTTP {0}; xpAwarded={1}; isNewStamp={2}; totalXp={3}" -f $r.Status, $o.xpAwarded, $o.isNewStamp, $o.totalXp)
+            $xpA = $o.xpAwarded
+            $r = Send-Jar 'POST' 'gamification/checkin' $bodyA $j
+            $o = $r.Body | ConvertFrom-Json
+            Check '6.3 check-in lai ngay -> ALREADY_COMPLETED/NO_XP_AVAILABLE' ($r.Status -eq 409 -and ($o.errorCode -in 'ALREADY_COMPLETED', 'NO_XP_AVAILABLE')) ("HTTP {0}; {1}" -f $r.Status, $o.errorCode)
+            $r = Send-Jar 'POST' 'gamification/checkin' '{"latitude":10.7769,"longitude":106.7009,"accuracyMeters":10}' $j
+            $o = $r.Body | ConvertFrom-Json
+            Check '6.3 ngoai vung -> OUT_OF_RANGE + khoang cach' ($r.Status -eq 404 -and $o.errorCode -eq 'OUT_OF_RANGE' -and $o.errorMessage -match '\d+m from the nearest') ("HTTP {0}; {1}" -f $r.Status, $o.errorMessage)
+
+            # 6.4
+            $rec1 = Q "SELECT count(*) FROM checkin_records WHERE traveler_id='$devId';"
+            $last = Q "SELECT checkpoint_id || ' xp=' || xp_awarded FROM checkin_records WHERE traveler_id='$devId' ORDER BY checkin_at DESC LIMIT 1;"
+            Check '6.4 checkin_records co dong moi dung checkpoint' ([int]$rec1 -eq [int]$rec0 + 1 -and $last -eq ("{0} xp={1}" -f $a.id, $xpA)) ("truoc={0} sau={1}; moi nhat: {2}" -f $rec0, $rec1, $last)
+
+            # 6.5 - 10 request song song tai checkpoint B (sau khi cua so rate limit reset)
+            Wait-Window
+            $xpBefore = Q "SELECT total_xp FROM user_gamification_profiles WHERE user_id='$devId';"
+            $cookie = (($j.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join '; ')
+            $tasks = 1..10 | ForEach-Object {
+                $req = New-Object System.Net.Http.HttpRequestMessage([System.Net.Http.HttpMethod]::Post, "$api/gamification/checkin")
+                $req.Headers.TryAddWithoutValidation('Cookie', $cookie) | Out-Null
+                $req.Content = New-Object System.Net.Http.StringContent($bodyB, [Text.Encoding]::UTF8, 'application/json')
+                (Get-Http).SendAsync($req)
+            }
+            [System.Threading.Tasks.Task]::WaitAll([System.Threading.Tasks.Task[]]$tasks)
+            $codes = $tasks | ForEach-Object { [int]$_.Result.StatusCode }
+            $bodies = $tasks | ForEach-Object { $_.Result.Content.ReadAsStringAsync().GetAwaiter().GetResult() }
+            $ok = ($codes | Where-Object { $_ -eq 200 }).Count
+            $e500 = ($codes | Where-Object { $_ -ge 500 }).Count
+            $xpAfter = Q "SELECT total_xp FROM user_gamification_profiles WHERE user_id='$devId';"
+            $stampsB = Q "SELECT count(*) FROM user_stamps WHERE user_id IN (SELECT id FROM user_gamification_profiles WHERE user_id='$devId') AND checkpoint_id='$($b.id)';"
+            $recB = Q "SELECT count(*) FROM checkin_records WHERE traveler_id='$devId' AND checkpoint_id='$($b.id)';"
+            $codesTxt = ($codes -join ',')
+            $errTxt = (($bodies | ForEach-Object { if ($_ -match '"errorCode":"([A-Z_]+)"') { $Matches[1] } }) | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ' '
+            Check '6.5 10 request song song -> DUNG 1 thanh cong, khong 500' ($ok -eq 1 -and $e500 -eq 0) ("codes: {0}; loi: {1}" -f $codesTxt, $errTxt)
+            Check '6.5 XP chi tang MOT lan, 1 tem, 1 checkin_record' (([int]$xpAfter - [int]$xpBefore) -in 50, 150 -and $stampsB -eq '1' -and $recB -eq '1') ("xp {0} -> {1}; tem B={2}; record B={3}" -f $xpBefore, $xpAfter, $stampsB, $recB)
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung

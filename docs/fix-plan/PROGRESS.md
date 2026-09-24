@@ -63,6 +63,39 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-14 — CheckinService → tầng Application — ✅ (refactor) / ⚠️ 6.3–6.5 không đạt do lỗi CÓ SẴN
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: 5f36b0e3368f940ef9c42c63bfe3cbf2f6d022ca
+
+### File đã sửa
+- Application/Interfaces/Repositories/IDollTokenRepository.cs (tạo mới), IGamificationProfileRepository.cs (+GetStampsInRegionAsync), ICheckinRecordRepository.cs (+Add)
+- Infrastructure/Repositories/DollTokenRepository.cs (tạo mới), GamificationProfileRepository.cs (+method, dịch 23505 → ConflictException), CheckinRecordRepository.cs (+Add)
+- Application/Services/CheckinService.cs (tạo mới), Infrastructure/Services/CheckinService.cs (xoá)
+- WebApi/Program.cs (+DI)
+- Application.Tests/Services/CheckinServiceTests.cs (tạo mới — 10 test theo bảng 6.2)
+- Application.Tests/Services/GamificationServiceTests.cs (fake thêm `GetStampsInRegionAsync` — bắt buộc vì interface đổi; TASK không nhắc)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| Đối chiếu 3.7 ↔ code cũ | Khớp; khác biệt nhỏ: tra checkpoint qua repository (tracking + Include StoryChapter thay vì AsNoTracking — không đổi kết quả); lỗi unique ở GamificationService giờ ra ConflictException (409 thay vì 500) |
+| 6.1 build + file cũ đã xoá + grep EF/DbUpdateException/Npgsql trong service mới | PASS — rỗng |
+| 6.2 CheckinServiceTests + GamificationServiceTests (không DB) | PASS — 17/17 |
+| task13 (traveler mới) | PASS — giống hệt kết quả trước TASK-13 |
+| 6.3–6.5 (`app-smoke -Set task14`, tài khoản dev) | ❌ check-in thành công = 500 `DbUpdateConcurrencyException`; ngoài vùng = OUT_OF_RANGE ✅ |
+| **Đối chứng code cũ** (`git archive dc44652` → chạy cùng kịch bản, `-Set task14old`) | Kết quả **y hệt từng dòng** (500, 10×500 khi song song) ⇒ lỗi có sẵn, refactor không gây ra. Thư mục tạm (có bản sao .env) đã xoá |
+| 6.6 toàn bộ test | PASS — 70/0; tsc 0; jest 113/0 |
+
+### Lệch so với TASK
+- 6.2: TASK chỉ cho bảng test; test do agent viết (10 test đúng tên/kỳ vọng trong bảng + kiểm tra đúng 1 lần SaveChanges, dùng Add không CreateAsync).
+- Dự án có 2 bộ DTO trùng tên (`Application.DTOs.*` và `Application.Interfaces.Services.*`: XpAwardResult, StampUnlockResult, GamificationStatus, GamificationCheckinResult, TokenValidationResult…) — test dùng bộ của interface (F-027).
+
+### Phát sinh ngoài dự kiến
+- F-025, F-026, F-027 (xem FINDINGS). Cùng F-024, luồng check-in hiện **không chạy được cho bất kỳ ai** — cần một TASK sửa riêng, chờ người dùng quyết.
+
 ## TASK-13 — GamificationService → tầng Application — ✅
 
 - **Ngày**: 2026-09-24
