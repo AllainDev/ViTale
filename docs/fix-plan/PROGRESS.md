@@ -63,6 +63,41 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-14b — Sửa luồng check-in (F-024 + F-025 + F-026) — ✅
+
+- **Ngày**: 2026-09-24
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+- **Commit**: af5a4e0
+- **Nguồn**: không có file TASK riêng — người dùng duyệt gộp 3 finding, F-026 chọn phương án A.
+
+### File đã sửa
+- Infrastructure/Persistence/ApplicationDbContext.cs — Stamps/Badges/XpTransactions `HasPrincipalKey(p => p.UserId)`; Id của UserStamp/XpTransaction/UserBadge `ValueGeneratedNever()`
+- Infrastructure/Migrations/20260924102726_GamificationChildrenReferenceTravelerId(.Designer).cs + snapshot — EF sinh; tay thêm 3 lệnh `UPDATE … FROM user_gamification_profiles` ở Up (profile.id → user_id) và Down (ngược lại), đặt giữa DropForeignKey và AddForeignKey
+- Infrastructure/Repositories/GamificationProfileRepository.cs — `GetByUserIdAsync`, `GetByUserIdWithStampsAsync` (nạp bổ sung Stamps nếu cần), `GetStampAsync` tra `Local` trước
+- Domain/Entities/XpTransaction.cs, UserGamificationProfile.cs — `XpTransaction.Create(UserId, …)` (traveler id)
+- WebApi/Controllers/AuthController.cs — `MigrateAnonymousDataAsync`: tạo profile đích nếu thiếu (tránh vi phạm FK), `IncrementStamps()` cho mỗi tem chuyển, log số tem thật
+- Domain.Tests/Persistence/GamificationPersistenceTests.cs (mới, 4 test, EF InMemory, mỗi "request" 1 DbContext)
+- scripts/app-smoke.ps1 — set `migtest`, `task14b`; sửa truy vấn đếm tem của `task14` theo ngữ nghĩa mới
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| Test mới chạy trên code CŨ (TDD) | 4/4 FAIL đúng lý do (profile null ở bước 8, không thấy tem) |
+| Test mới sau khi sửa | PASS 4/4 |
+| `app-smoke migtest` — Up rồi Down trên **bản sao tạm** của vitale_db | Up: FK → `user_id`, 11/11 tem + 27/27 xp chuyển sang traveler id; Down: FK → `id`, md5 (id,user_id) của stamps và xp **trùng khớp bản gốc**; DB tạm đã xoá |
+| `ef-update` DB dev + `dbstamps` | Áp dụng OK; tem user_id = traveler.id 11/11, = profile.id 0 |
+| `app-smoke task14` (dev) | PASS 8/8 — lần đầu 200 (+50), lặp lại 409 NO_XP_AVAILABLE, ngoài vùng 404, checkin_records +1, **10 song song: đúng 1×200, 9×409, không 500; XP tăng 1 lần, 1 tem, 1 record** |
+| `app-smoke task13` (traveler ẩn danh mới) | PASS — checkin1 200 (+50), status: checkinsCount 1, stampsUnlocked 1, có tên checkpoint; checkin2 409 |
+| `app-smoke task14b` (ẩn danh check-in 2 nơi → login dev) | PASS — login 200; tem mới chuyển sang dev, stamps_unlocked +1; tem trùng checkpoint giữ ở ẩn danh |
+| verify toàn bộ | build 0 lỗi (1 warning có sẵn); test 74/0; tsc 0; jest 113/0 |
+
+### Ghi chú / giới hạn
+- Log API vẫn in `23505 idx_user_stamps_user_checkpoint` cho các request thua cuộc khi gửi song song — đúng thiết kế (index unique là tuyến chặn cuối, repository dịch thành 409).
+- `MigrateAnonymousDataAsync` chỉ chuyển tem (như trước); XP/xp_transactions của phiên ẩn danh không chuyển — hành vi cũ, ngoài phạm vi.
+- Nhánh "tài khoản chưa có profile" trong `MigrateAnonymousDataAsync` chỉ được review code, chưa có probe (cần tài khoản mới đã xác minh email).
+- TASK-15/16 (regenerate migration) sẽ gộp migration này — dữ liệu dev đã ở dạng mới nên không ảnh hưởng.
+
 ## TASK-14 — CheckinService → tầng Application — ✅ (refactor) / ⚠️ 6.3–6.5 không đạt do lỗi CÓ SẴN
 
 - **Ngày**: 2026-09-24

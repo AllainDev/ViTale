@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -61,6 +61,43 @@ if ($Set -eq 'restartapi') {
     while ($sw.Elapsed.TotalSeconds -lt 150) { try { if ((Invoke-WebRequest -Uri 'http://localhost:5000/health' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $ok = $true; break } } catch { }; Start-Sleep -Seconds 3 }
     Write-Host ("api /health 200 = {0} sau {1}s" -f $ok, [int]$sw.Elapsed.TotalSeconds)
     if ($ok) { exit 0 } else { exit 1 }
+}
+
+# migtest: chay migration F-026 (Up roi Down) tren BAN SAO tam cua vitale_db, khong dung DB dev
+if ($Set -eq 'migtest') {
+    $OutputEncoding = [System.Text.Encoding]::UTF8
+    $from = '20260923185928_AddRefreshTokens'
+    $to   = '20260924102726_GamificationChildrenReferenceTravelerId'
+    $upSql   = Join-Path $outDir 'migtest-up.sql'
+    $downSql = Join-Path $outDir 'migtest-down.sql'
+    Push-Location (Join-Path $repo 'backend')
+    & dotnet ef migrations script $from $to --project Infrastructure --startup-project WebApi -o $upSql 2>&1 | Out-Null
+    & dotnet ef migrations script $to $from --project Infrastructure --startup-project WebApi --no-build -o $downSql 2>&1 | Out-Null
+    Pop-Location
+    if (-not (Test-Path $upSql) -or -not (Test-Path $downSql)) { Write-Host 'FAIL: khong sinh duoc script'; exit 1 }
+    function Psql([string]$db, [string]$sql) { (($sql | & docker exec -i vitale_db psql -U postgres -d $db -tA -v ON_ERROR_STOP=1) 2>&1 | Out-String) }
+    $probe = @"
+SELECT 'fk', conrelid::regclass, pg_get_constraintdef(oid) FROM pg_constraint WHERE conname LIKE 'FK_%_user_gamification_profiles_user_id' ORDER BY 2;
+SELECT 'stamps', count(*), count(*) FILTER (WHERE user_id IN (SELECT id FROM user_gamification_profiles)), count(*) FILTER (WHERE user_id IN (SELECT user_id FROM user_gamification_profiles)) FROM user_stamps;
+SELECT 'xp', count(*), count(*) FILTER (WHERE user_id IN (SELECT id FROM user_gamification_profiles)), count(*) FILTER (WHERE user_id IN (SELECT user_id FROM user_gamification_profiles)) FROM xp_transactions;
+SELECT 'badges', count(*) FROM user_badges;
+SELECT 'hash', md5(coalesce(string_agg(id::text || user_id::text, ',' ORDER BY id), '')) FROM user_stamps;
+SELECT 'hashxp', md5(coalesce(string_agg(id::text || user_id::text, ',' ORDER BY id), '')) FROM xp_transactions;
+"@
+    Write-Host '=== DEV DB (chi doc) ==='; Write-Host (Psql 'vitale_db' $probe)
+    Write-Host (Psql 'postgres' 'DROP DATABASE IF EXISTS vitale_migtest;')
+    Write-Host (Psql 'postgres' 'CREATE DATABASE vitale_migtest;')
+    ((& docker exec vitale_db sh -c 'pg_dump -U postgres vitale_db | psql -q -U postgres -d vitale_migtest -v ON_ERROR_STOP=1 >/dev/null && echo COPY_OK') 2>&1 | Out-String) | Write-Host
+    Write-Host '=== UP ==='
+    ((Get-Content $upSql -Raw -Encoding UTF8 | & docker exec -i vitale_db psql -U postgres -d vitale_migtest -q -v ON_ERROR_STOP=1) 2>&1 | Out-String) | Write-Host
+    Write-Host "UP_EXIT=$LASTEXITCODE"
+    Write-Host (Psql 'vitale_migtest' $probe)
+    Write-Host '=== DOWN ==='
+    ((Get-Content $downSql -Raw -Encoding UTF8 | & docker exec -i vitale_db psql -U postgres -d vitale_migtest -q -v ON_ERROR_STOP=1) 2>&1 | Out-String) | Write-Host
+    Write-Host "DOWN_EXIT=$LASTEXITCODE"
+    Write-Host (Psql 'vitale_migtest' $probe)
+    Write-Host (Psql 'postgres' 'DROP DATABASE IF EXISTS vitale_migtest;')
+    exit 0
 }
 
 if ($Set -eq 'dbstamps') {
@@ -650,12 +687,46 @@ try {
             $ok = ($codes | Where-Object { $_ -eq 200 }).Count
             $e500 = ($codes | Where-Object { $_ -ge 500 }).Count
             $xpAfter = Q "SELECT total_xp FROM user_gamification_profiles WHERE user_id='$devId';"
-            $stampsB = Q "SELECT count(*) FROM user_stamps WHERE user_id IN (SELECT id FROM user_gamification_profiles WHERE user_id='$devId') AND checkpoint_id='$($b.id)';"
+            $stampsB = Q "SELECT count(*) FROM user_stamps WHERE user_id='$devId' AND checkpoint_id='$($b.id)';"
             $recB = Q "SELECT count(*) FROM checkin_records WHERE traveler_id='$devId' AND checkpoint_id='$($b.id)';"
             $codesTxt = ($codes -join ',')
             $errTxt = (($bodies | ForEach-Object { if ($_ -match '"errorCode":"([A-Z_]+)"') { $Matches[1] } }) | Group-Object | ForEach-Object { "$($_.Name)x$($_.Count)" }) -join ' '
             Check '6.5 10 request song song -> DUNG 1 thanh cong, khong 500' ($ok -eq 1 -and $e500 -eq 0) ("codes: {0}; loi: {1}" -f $codesTxt, $errTxt)
             Check '6.5 XP chi tang MOT lan, 1 tem, 1 checkin_record' (([int]$xpAfter - [int]$xpBefore) -in 50, 150 -and $stampsB -eq '1' -and $recB -eq '1') ("xp {0} -> {1}; tem B={2}; record B={3}" -f $xpBefore, $xpAfter, $stampsB, $recB)
+        }
+        'task14b' {
+            # F-026: tem cua phien an danh phai chuyen sang traveler cua tai khoan khi dang nhap
+            function Q([string]$sql) { return (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String).Trim() }
+            $login = '{"email":"dev@vitale.vn","password":"DevPass123!"}'
+            $jd = @{}
+            $r = Send-Jar 'POST' 'auth/login' $login $jd
+            Check 'dieu kien: login dev' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $devId = ($r.Body | ConvertFrom-Json).user.id
+            $r = Send-Jar 'GET' 'gamification/all-checkpoints' $null $jd
+            $all = @(($r.Body | ConvertFrom-Json).checkpoints)
+            $free = @($all | Where-Object { -not $_.isVisited } | Sort-Object name)
+            $seen = @($all | Where-Object { $_.isVisited } | Sort-Object name)
+            Check 'dieu kien: dev co >=1 checkpoint da ghe va >=1 chua ghe' ($free.Count -ge 1 -and $seen.Count -ge 1) ("chua ghe {0}, da ghe {1}" -f $free.Count, $seen.Count)
+            if ($free.Count -lt 1 -or $seen.Count -lt 1) { throw 'SMOKE_ABORT' }
+            $n = $free[0]; $d = $seen[0]
+            $st0 = Q "SELECT stamps_unlocked FROM user_gamification_profiles WHERE user_id='$devId';"
+
+            $j = @{}
+            foreach ($cp in @($n, $d)) {
+                $body = '{"latitude":' + $cp.latitude + ',"longitude":' + $cp.longitude + ',"accuracyMeters":5,"checkpointId":"' + $cp.id + '"}'
+                $r = Send-Jar 'POST' 'gamification/checkin' $body $j
+                Check ('an danh check-in tai ' + $cp.name) ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            }
+            $anonId = Q "SELECT user_id FROM user_stamps WHERE checkpoint_id='$($d.id)' AND user_id <> '$devId' ORDER BY unlocked_at DESC LIMIT 1;"
+
+            $r = Send-Jar 'POST' 'auth/login' $login $j
+            Check 'login tu phien an danh -> 200 (khong 500 vi FK)' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $newMoved = Q "SELECT count(*) FROM user_stamps WHERE user_id='$devId' AND checkpoint_id='$($n.id)';"
+            $st1 = Q "SELECT stamps_unlocked FROM user_gamification_profiles WHERE user_id='$devId';"
+            Check 'tem moi chuyen sang dev, stamps_unlocked +1' ($newMoved -eq '1' -and [int]$st1 -eq [int]$st0 + 1) ("tem={0}; stamps_unlocked {1} -> {2}" -f $newMoved, $st0, $st1)
+            $dupDev = Q "SELECT count(*) FROM user_stamps WHERE user_id='$devId' AND checkpoint_id='$($d.id)';"
+            $dupAnon = Q "SELECT count(*) FROM user_stamps WHERE user_id='$anonId' AND checkpoint_id='$($d.id)';"
+            Check 'tem trung checkpoint KHONG chuyen (giu o an danh)' ($dupDev -eq '1' -and $dupAnon -eq '1') ("dev={0}; an danh={1}" -f $dupDev, $dupAnon)
         }
         'restorepw' {
             # Khoi phuc mat khau dev@vitale.vn ve DevPass123! neu B7 cua task06 bo do giua chung
