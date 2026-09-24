@@ -442,7 +442,9 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("xp_transactions");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            // F-025: Id do domain tự sinh (Guid.NewGuid) → EF KHÔNG được coi
+            // "Id đã có giá trị" là bản ghi cũ khi con mới được thêm qua navigation.
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(x => x.UserId).HasColumnName("user_id");
             e.Property(x => x.Amount).HasColumnName("amount");
             e.Property(x => x.Source).HasColumnName("source")
@@ -473,21 +475,28 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.UserId).IsUnique()
              .HasDatabaseName("idx_user_gamification_profiles_user_id");
 
+            // F-026: cột user_id của các bảng con chứa TRAVELER id (= profile.UserId),
+            // không phải profile.Id. FK trỏ vào khoá thay thế user_gamification_profiles.user_id
+            // để mọi truy vấn "WHERE user_id = travelerId" đúng nghĩa.
+
             // Two-way nav: Stamps ↔ Profile (cascade delete of profile purges stamps).
             e.HasMany(x => x.Stamps)
              .WithOne(s => s.Profile)
              .HasForeignKey(s => s.UserId)
+             .HasPrincipalKey(p => p.UserId)
              .OnDelete(DeleteBehavior.Cascade);
 
             // Two-way nav: Badges ↔ Profile (cascade delete of profile purges badges).
             e.HasMany(x => x.Badges)
              .WithOne(b => b.Profile)
              .HasForeignKey(b => b.UserId)
+             .HasPrincipalKey(p => p.UserId)
              .OnDelete(DeleteBehavior.Cascade);
 
             e.HasMany(x => x.XpTransactions)
              .WithOne()
              .HasForeignKey(t => t.UserId)
+             .HasPrincipalKey(p => p.UserId)
              .OnDelete(DeleteBehavior.Cascade);
         });
 
@@ -499,7 +508,7 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("user_stamps");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever(); // F-025
             e.Property(x => x.UserId).HasColumnName("user_id");
             e.Property(x => x.CheckpointId).HasColumnName("checkpoint_id");
             e.Property(x => x.UnlockedAt).HasColumnName("unlocked_at");
@@ -526,7 +535,7 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("user_badges");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever(); // F-025
             e.Property(x => x.UserId).HasColumnName("user_id");
             e.Property(x => x.BadgeId).HasColumnName("badge_id");
             e.Property(x => x.EarnedAt).HasColumnName("earned_at");

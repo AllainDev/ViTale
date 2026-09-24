@@ -59,7 +59,7 @@ public class UserGamificationProfile
 
         TotalXp += xpAmount;
         LastUpdatedAt = DateTime.UtcNow;
-        var transaction = XpTransaction.Create(Id, xpAmount, source);
+        var transaction = XpTransaction.Create(UserId, xpAmount, source);
         XpTransactions.Add(transaction);
     }
 

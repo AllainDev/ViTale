@@ -1043,7 +1043,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.UserBadge", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1140,7 +1139,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.UserStamp", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1241,7 +1239,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.XpTransaction", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1423,6 +1420,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.UserGamificationProfile", "Profile")
                         .WithMany("Badges")
                         .HasForeignKey("UserId")
+                        .HasPrincipalKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1442,6 +1440,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.UserGamificationProfile", "Profile")
                         .WithMany("Stamps")
                         .HasForeignKey("UserId")
+                        .HasPrincipalKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -1466,6 +1465,7 @@ namespace Infrastructure.Migrations
                     b.HasOne("Domain.Entities.UserGamificationProfile", null)
                         .WithMany("XpTransactions")
                         .HasForeignKey("UserId")
+                        .HasPrincipalKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });

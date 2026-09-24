@@ -735,20 +735,34 @@ public class AuthController : BaseController
 
         if (orphanedStamps.Count > 0)
         {
+            // F-026: user_stamps.user_id là FK tới user_gamification_profiles.user_id,
+            // nên traveler đích PHẢI có profile trước khi nhận tem — nếu không,
+            // SaveChanges vi phạm FK và cả lượt đăng nhập lỗi 500.
+            var targetProfile = await _db.UserGamificationProfiles
+                .FirstOrDefaultAsync(p => p.UserId == toTravelerId, ct);
+            if (targetProfile == null)
+            {
+                targetProfile = UserGamificationProfile.Create(toTravelerId);
+                _db.UserGamificationProfiles.Add(targetProfile);
+            }
+
             // Only migrate stamps for checkpoints the persistent traveler hasn't visited yet
             var existingCheckpointIds = await _db.UserStamps
                 .Where(s => s.UserId == toTravelerId)
                 .Select(s => s.CheckpointId)
                 .ToHashSetAsync(ct);
 
+            var moved = 0;
             foreach (var stamp in orphanedStamps)
             {
-                if (!existingCheckpointIds.Contains(stamp.CheckpointId))
-                    stamp.ReassignUser(toTravelerId);
+                if (existingCheckpointIds.Contains(stamp.CheckpointId)) continue;
+                stamp.ReassignUser(toTravelerId);
+                targetProfile.IncrementStamps();
+                moved++;
             }
             _logger.LogInformation(
-                "Migrated stamp(s) from anonymous traveler {From} to persistent traveler {To}",
-                fromTravelerId, toTravelerId);
+                "Migrated {Count} stamp(s) from anonymous traveler {From} to persistent traveler {To}",
+                moved, fromTravelerId, toTravelerId);
         }
 
         await _db.SaveChangesAsync(ct);
