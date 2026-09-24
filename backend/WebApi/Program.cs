@@ -25,7 +25,10 @@ Log.Information("ViTale API starting...");
 
 try
 {
-    DotNetEnv.Env.Load();
+    // NoClobber: biến môi trường THẬT (docker compose, CI, hosting) luôn thắng file .env.
+    // Không có NoClobber, compose dev (mount ./backend nên container thấy WebApi/.env)
+    // bị .env ghi đè DB_CONNECTION_STRING=localhost ⇒ API không tới được service db.
+    DotNetEnv.Env.NoClobber().Load();
     var builder = WebApplication.CreateBuilder(args);
 
     // ── Validate required environment variables ─────────────────────────────
