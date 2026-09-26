@@ -284,3 +284,10 @@
   - (a) Xác nhận nguồn gốc dữ liệu. Nếu từ `loadtest.js` hoặc test thủ công → xoá được, tiếp tục TASK-16.
   - (b) Nếu dữ liệu thật → KHÔNG được squash. Phương án thay thế: dùng `dotnet ef migrations add RegenerateSchema` rồi xoá thủ công, không `docker compose down -v`. Hoặc dừng TASK-16 cho tới khi có data retention plan.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-031 — Testcontainers 4.1.0 kéo theo SSH.NET 2024.1.0 có lỗ hổng HIGH (NU1903)
+- **Phát hiện khi làm**: TASK-17 (2026-09-27)
+- **File**: `backend/Application.Tests/Application.Tests.csproj` (phụ thuộc bắc cầu qua Testcontainers → Docker.DotNet)
+- **Mức độ**: 🟢 LOW — chỉ nằm trong project test, không vào bản build WebApi; build tăng 1 → 5 warning (2 advisory × restore/build)
+- **Đề xuất**: nâng Testcontainers.PostgreSql lên bản mới (TASK ghim 4.1.0 nên cần người dùng duyệt) hoặc thêm PackageReference trực tiếp SSH.NET bản đã vá.
+- **Trạng thái**: 👀 đã báo người dùng

@@ -1,4 +1,5 @@
 using Application.DTOs;
+using Application.Tests.Fixtures;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Infrastructure.Persistence;
@@ -9,28 +10,22 @@ namespace Application.Tests.Services;
 
 /// <summary>
 /// Integration tests for <see cref="HanoiKnowledgeService"/>.
-/// These run against the real Postgres container (vitale_db) because EF Core's
-/// InMemory provider does not support <c>FromSqlRaw</c>, and Postgres is the
-/// only provider that can evaluate <c>tsvector @@ websearch_to_tsquery(...)</c>.
-/// Connection string is read from <c>DB_CONNECTION_STRING</c> or defaults to
-/// the local docker dev DB. Each test seeds its own rows under a unique
-/// category so concurrent runs do not collide.
+/// These run against a real, throwaway Postgres container (Testcontainers, see
+/// <see cref="PostgresFixture"/>) because EF Core's InMemory provider does not
+/// support <c>FromSqlRaw</c>, and Postgres is the only provider that can evaluate
+/// <c>tsvector @@ websearch_to_tsquery(...)</c>. The dev database is never touched.
+/// Each test seeds its own rows under a unique category so tests do not collide.
 /// </summary>
+[Collection("postgres")]
 public class HanoiKnowledgeServiceTests
 {
-    private const string DefaultConn =
-        "Host=localhost;Port=5432;Database=vitale_db;Username=postgres;Password=vitale_dev_password";
+    private readonly PostgresFixture _postgres;
+
+    public HanoiKnowledgeServiceTests(PostgresFixture postgres) => _postgres = postgres;
 
     private static string UniqueCategory(string suffix) => $"test_{Guid.NewGuid():N}_{suffix}";
 
-    private static ApplicationDbContext CreateDbContext()
-    {
-        var conn = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING") ?? DefaultConn;
-        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseNpgsql(conn)
-            .Options;
-        return new ApplicationDbContext(options);
-    }
+    private ApplicationDbContext CreateDbContext() => _postgres.CreateDbContext();
 
     private static async Task<string> SeedAsync(
         ApplicationDbContext db, params HanoiKnowledge[] entries)

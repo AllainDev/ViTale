@@ -31,6 +31,8 @@
       add-package <proj.csproj> <Package> <Version>
       tsc | npm-test | npm-build | npm-lint | playwright
       docker-ps
+      docker-psa                   docker ps -a (ten, image, trang thai) - soat container sot lai
+      db-stop | db-start           docker compose stop/start db (KHONG down, KHONG xoa volume)
 #>
 
 $ErrorActionPreference = 'Continue'
@@ -105,6 +107,9 @@ function Get-Plan([string[]]$t) {
         'npm-lint'   { if ($r.Count) { return $null }; return @{ Dir = $front; Exe = 'npm.cmd'; Args = @('run', 'lint') } }
         'playwright' { if ($r.Count) { return $null }; return @{ Dir = $front; Exe = 'npx.cmd'; Args = @('playwright', 'test') } }
         'docker-ps'  { if ($r.Count) { return $null }; return @{ Dir = $repo; Exe = 'docker'; Args = @('compose', 'ps') } }
+        'docker-psa' { if ($r.Count) { return $null }; return @{ Dir = $repo; Exe = 'docker'; Args = @('ps', '-a', '--format', '{{.Names}} | {{.Image}} | {{.Status}}') } }
+        'db-stop'    { if ($r.Count) { return $null }; return @{ Dir = $repo; Exe = 'docker'; Args = @('compose', 'stop', 'db') } }
+        'db-start'   { if ($r.Count) { return $null }; return @{ Dir = $repo; Exe = 'docker'; Args = @('compose', 'start', 'db') } }
     }
     return $null
 }

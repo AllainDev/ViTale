@@ -63,6 +63,31 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-17 — Testcontainers cho HanoiKnowledgeServiceTests — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### File đã sửa
+- backend/Application.Tests/Application.Tests.csproj (+Testcontainers.PostgreSql 4.1.0)
+- backend/Application.Tests/Fixtures/PostgresFixture.cs (mới, đúng mẫu TASK)
+- backend/Application.Tests/Services/HanoiKnowledgeServiceTests.cs — `[Collection("postgres")]`, bỏ connection string cứng
+- scripts/agent-runner.ps1 (+`docker-psa`, `db-stop`, `db-start`), scripts/app-smoke.ps1 (+`task17db`, `task17clean`)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 grep `vitale_dev_password|Host=localhost` trong Application.Tests | Rỗng |
+| 6.2 `db-stop` rồi chạy HanoiKnowledgeServiceTests | PASS 7/7 (TASK ghi 8, file thực có 7) |
+| 6.3 `docker ps -a` sau test | Không còn container test nào |
+| 6.4 DB dev: 21 dòng `test_%` cũ → xoá; chạy lại test → vẫn 0 | PASS |
+| 6.5 verify toàn bộ | build 0 lỗi; test 77/0; tsc 0; jest 113/0 |
+
+### Phát sinh
+- F-031: NU1903 (SSH.NET) qua Testcontainers 4.1.0 — warning 1 → 5.
+- Trước TASK: đưa main fast-forward tới 934ce38 (TASK-15/16 do agent khác làm trên nhánh riêng, chưa merge). PROGRESS của TASK-15/16 ghi hash b26e3b5/3962619 — hash thật là 80d958b/934ce38.
+
 ## TASK-16 — Squash migrations + dọn file SQL thủ công — ✅
 
 - **Ngày**: 2026-09-27

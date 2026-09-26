@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -61,6 +61,16 @@ if ($Set -eq 'restartapi') {
     while ($sw.Elapsed.TotalSeconds -lt 150) { try { if ((Invoke-WebRequest -Uri 'http://localhost:5000/health' -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $ok = $true; break } } catch { }; Start-Sleep -Seconds 3 }
     Write-Host ("api /health 200 = {0} sau {1}s" -f $ok, [int]$sw.Elapsed.TotalSeconds)
     if ($ok) { exit 0 } else { exit 1 }
+}
+
+# task17db: dem dong rac 'test_%' ma HanoiKnowledgeServiceTests de lai trong DB dev (chi doc)
+# task17clean: xoa DUNG cac dong do (TASK-17 buoc 6.4), roi dem lai
+if ($Set -eq 'task17db' -or $Set -eq 'task17clean') {
+    $count = "SELECT 'test rows', count(*) FROM hanoi_knowledge WHERE category LIKE 'test\_%';"
+    $sql = $count
+    if ($Set -eq 'task17clean') { $sql = $count + " DELETE FROM hanoi_knowledge WHERE category LIKE 'test\_%'; " + $count }
+    (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String) | Write-Host
+    exit 0
 }
 
 # migtest: chay migration F-026 (Up roi Down) tren BAN SAO tam cua vitale_db, khong dung DB dev
