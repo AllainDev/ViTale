@@ -305,7 +305,7 @@
 - **File**: `backend/Infrastructure/Persistence/DatabaseSeeder.cs` — `SeedDevUserAsync` gọi vô điều kiện ("Tạm thời seed tài khoản dev@vitale.vn ở cả môi trường thật để bạn test"); tham số `isDevelopment` không được dùng
 - **Mức độ**: 🔴 CRITICAL khi deploy — email + mật khẩu `DevPass123!` nằm trong repo PUBLIC ⇒ ai cũng đăng nhập được tài khoản này trên bản production
 - **Đề xuất**: chỉ gọi `SeedDevUserAsync` khi `isDevelopment`; trên production xoá hoặc đổi mật khẩu tài khoản đã seed.
-- **Trạng thái**: 👀 đã báo người dùng — CHƯA sửa vì chú thích cho thấy bạn đang cố ý dùng nó để test trên bản thật
+- **Trạng thái**: 🗑️ giữ có chủ đích — người dùng xác nhận dùng để DEMO (2026-09-27), yêu cầu tài khoản phải có sẵn búp bê. Đã khoá yêu cầu bằng `DemoAccountTests` + probe `app-smoke demo` (đăng nhập 200, ownedDolls=1). Nhắc lại: mật khẩu công khai ⇒ cân nhắc đổi mật khẩu khi hết giai đoạn demo.
 
 ### F-034 — Mật khẩu 73–128 byte vẫn bị BCrypt cắt âm thầm
 - **Phát hiện khi làm**: TASK-21 (2026-09-27)

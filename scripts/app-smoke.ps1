@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22', 'demo')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -563,6 +563,16 @@ try {
     Write-Host ("App len sau {0}s" -f [int]$sw.Elapsed.TotalSeconds) -ForegroundColor Green
 
     switch ($Set) {
+        'demo' {
+            # F-033: tai khoan demo dev@vitale.vn phai dang nhap duoc VA co san bup be (mo khoa chat 3D)
+            $jd = @{}
+            $r = Send-Jar 'POST' 'auth/login' '{"email":"dev@vitale.vn","password":"DevPass123!"}' $jd
+            Check 'demo: dev dang nhap duoc' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $r = Send-Jar 'GET' 'gamification/status' $null $jd
+            $o = $r.Body | ConvertFrom-Json
+            $n = @($o.ownedDolls).Count
+            Check 'demo: co san bup be (ownedDolls >= 1) -> chat 3D mo khoa' ($r.Status -eq 200 -and $n -ge 1) ("HTTP {0}; ownedDolls={1}; {2}" -f $r.Status, $n, (($o.ownedDolls | ConvertTo-Json -Compress -Depth 3)))
+        }
         'task21' {
             # TASK-21 6.3 / 6.5: chinh sach mat khau qua HTTP that
             $sfx = [guid]::NewGuid().ToString('N').Substring(0, 8)
