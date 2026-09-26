@@ -70,11 +70,11 @@ describe('ChatHistoryDrawer', () => {
           createdAt: Date.now() - 1000,
           updatedAt: Date.now(),
         },
-      ] as any,
+      ] as never,
       loadSession: jest.fn(() => false),
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
-    } as any);
+    } as never);
     render(<ChatHistoryDrawer isOpen={true} onClose={jest.fn()} />);
     expect(screen.getByText('Phở nào ngon?')).toBeInTheDocument();
   });
@@ -93,11 +93,11 @@ describe('ChatHistoryDrawer', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
         },
-      ] as any,
+      ] as never,
       loadSession,
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
-    } as any);
+    } as never);
     render(<ChatHistoryDrawer isOpen={true} onClose={onClose} />);
     // Use role=button since the container is a div with role=button now
     const sessionItem = screen.getByRole('button', { name: /old chat/i });
@@ -119,7 +119,7 @@ describe('ChatHistoryDrawer', () => {
           createdAt: Date.now(),
           updatedAt: Date.now(),
         },
-      ] as any,
+      ] as never,
       loadSession: jest.fn(() => false),
       removeSessionById,
       startNewChat: jest.fn(),

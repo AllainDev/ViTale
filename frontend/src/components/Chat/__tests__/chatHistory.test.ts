@@ -62,7 +62,7 @@ describe('chatHistory', () => {
       const t = Date.now() + 100;
       jest.spyOn(Date, 'now').mockReturnValue(t);
       saveSession('b', [makeMsg('1', 'user', 'B')]);
-      (Date.now as any).mockRestore?.();
+      jest.mocked(Date.now).mockRestore();
       const list = listSessions();
       expect(list[0].id).toBe('b');
       expect(list[1].id).toBe('a');

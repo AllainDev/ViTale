@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   gamificationApi,
@@ -9,7 +9,7 @@ import {
 import { useGeolocation } from '../lib/geolocation';
 import CheckinResultModal from './CheckinResultModal';
 import { useLanguage } from '../context/LanguageContext';
-import { getTranslation } from '../lib/i18n';
+import { getTranslation, type Translations } from '../lib/i18n';
 import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
 import AchievementsView from './AchievementsView';
 import VietnamMap from './VietnamMap';
@@ -130,7 +130,7 @@ function MapModal({ checkpoint, language, onClose }: MapModalProps) {
 // ── Main PassportView ───────────────────────────────────────────────────────
 export default function PassportView() {
   const { language } = useLanguage();
-  const dict: any = getTranslation(language);
+  const dict = getTranslation(language);
   const [status, setStatus] = useState<GamificationStatus | null>(null);
   const [checkpoints, setCheckpoints] = useState<GamificationCheckpoint[]>([]);
   const [regions, setRegions] = useState<string[]>([]);
@@ -149,17 +149,9 @@ export default function PassportView() {
 
   // Map-specific state
   const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
-  const [regionPanelProvince, setRegionPanelProvince] = useState<any>(null);
+  const [regionPanelProvince, setRegionPanelProvince] = useState<React.ComponentProps<typeof RegionPanel>['province']>(null);
   const [regionPanelCheckpoints, setRegionPanelCheckpoints] = useState<GamificationCheckpoint[]>([]);
 
-  useEffect(() => {
-    const handleCheckinEvent = (e: Event) => {
-      const id = (e as CustomEvent).detail;
-      if (id) handleCheckin(id);
-    };
-    window.addEventListener('map-modal-checkin', handleCheckinEvent);
-    return () => window.removeEventListener('map-modal-checkin', handleCheckinEvent);
-  }, []);
 
   const geo = useGeolocation();
 
@@ -178,7 +170,9 @@ export default function PassportView() {
         setActiveRegion(uniqueRegions[0]);
       }
       setFetchError(null);
-    } catch (err: any) {
+    } catch (caught) {
+      // API client throw object có status/code/message (không phải lúc nào cũng là Error)
+      const err = caught as { status?: number; code?: string; message?: string };
       console.error('Failed to load gamification data:', err);
       // 401 = user chưa đăng ký/login đầy đủ → không crash, set trạng thái riêng
       if (err.status === 401 || err.status === 403) {
@@ -192,6 +186,7 @@ export default function PassportView() {
   }, [activeRegion, dict]);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cờ mounted cho portal + fetch khi mount (đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR)
     setMounted(true);
     fetchData();
   }, [fetchData]);
@@ -250,7 +245,8 @@ export default function PassportView() {
       });
       setCheckinResult(result);
       fetchData(); // Refresh stamps and total xp
-    } catch (err: any) {
+    } catch (caught) {
+      const err = caught as { status?: number; code?: string; message?: string };
       let errorMsg = err.message || dict.passportView?.connectionError || 'Connection Error';
       if (err.code === 'OUT_OF_RANGE') {
         errorMsg = language === 'vi'
@@ -287,6 +283,21 @@ export default function PassportView() {
       setActiveCheckpointId(null);
     }
   };
+
+  // Listener đăng ký MỘT lần nhưng luôn gọi handleCheckin MỚI NHẤT qua ref — trước đây
+  // effect [] giữ bản của lần render đầu (geo/ngôn ngữ/dict cũ = stale closure).
+  const handleCheckinRef = useRef(handleCheckin);
+  useEffect(() => {
+    handleCheckinRef.current = handleCheckin;
+  });
+  useEffect(() => {
+    const handleCheckinEvent = (e: Event) => {
+      const id = (e as CustomEvent).detail;
+      if (id) handleCheckinRef.current(id);
+    };
+    window.addEventListener('map-modal-checkin', handleCheckinEvent);
+    return () => window.removeEventListener('map-modal-checkin', handleCheckinEvent);
+  }, []);
 
   if (loading) return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '48px 16px', color: '#6b5a40' }}>
@@ -334,7 +345,7 @@ export default function PassportView() {
     .filter(c => c.region === activeRegion)
     .map(c => ({
       ...c,
-      isVisited: c.isVisited || !!status?.stamps.some((s: any) => s.checkpointId === c.id)
+      isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id)
     }));
 
   // Check if user owns a doll for the active region
@@ -394,7 +405,7 @@ export default function PassportView() {
                 setRegionPanelProvince(province);
                 setRegionPanelCheckpoints(cps.map(c => ({
                   ...c,
-                  isVisited: c.isVisited || !!status?.stamps.some((s: any) => s.checkpointId === c.id)
+                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id)
                 })));
               }}
               primaryColor="#0f3a2c"
@@ -496,7 +507,7 @@ export default function PassportView() {
                         In ancient times, this place was not only a stopover for famous scholars but also a bustling trading center. The walls and bricks are imbued with the sweat and effort of the previous generation.
                       </p>
                       <p>
-                        Today, although the scenery has changed a lot, the soul of the heritage still echoes, reminding future generations to always be proud of and preserve the nation's beautiful traditions.
+                        Today, although the scenery has changed a lot, the soul of the heritage still echoes, reminding future generations to always be proud of and preserve the nation&apos;s beautiful traditions.
                       </p>
                     </>
                   )}
@@ -540,7 +551,7 @@ function CheckpointCard({
   onCheckin: () => void;
   onReadStory: () => void;
   onShowMap: () => void;
-  dict: any;
+  dict: Translations;
   language: string;
 }) {
   const displayName = language === 'en' && checkpoint.name === 'Nhà của bạn' ? 'Your Home'

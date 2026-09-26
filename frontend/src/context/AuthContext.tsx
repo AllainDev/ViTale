@@ -84,6 +84,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải hồ sơ khi mount (cookie phiên) — setIsLoading(false) sau khi xong là chủ ý
     refreshProfile().finally(() => setIsLoading(false));
   }, [refreshProfile]);
 

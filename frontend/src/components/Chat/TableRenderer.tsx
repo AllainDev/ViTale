@@ -68,14 +68,15 @@ export function extractTable(content: string): ParsedTable | null {
   if (sepIdx < 0) return null;
 
   let header: string[];
+  let dataStart: number;
   const sepCells = parseCells(rows[sepIdx]);
   if (sepCells.every(isSeparatorCell)) {
     if (sepIdx === 0) return null;
     header = parseCellsTrim(rows[sepIdx - 1]);
-    var dataStart = sepIdx + 1;
+    dataStart = sepIdx + 1;
   } else {
     header = sepCells.filter((c) => !isSeparatorCell(c));
-    var dataStart = sepIdx + 1;
+    dataStart = sepIdx + 1;
   }
 
   if (header.length < 2) return null;

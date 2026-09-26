@@ -10,7 +10,7 @@ export async function captureScreenshot(
   const html2canvas = (await import('html2canvas')).default;
   const canvas = await html2canvas(element, {
     logging: false,
-  } as any);
+  });
 
   const dataUrl = canvas.toDataURL('image/png');
   const blob = await (await fetch(dataUrl)).blob();

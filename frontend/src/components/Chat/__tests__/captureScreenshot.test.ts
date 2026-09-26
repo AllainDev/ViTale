@@ -34,7 +34,7 @@ describe('captureScreenshot', () => {
   });
 
   it('calls html2canvas with the element', async () => {
-    const html2canvas = require('html2canvas').default;
+    const html2canvas = jest.requireMock<{ default: jest.Mock }>('html2canvas').default;
     const element = document.createElement('div');
     await captureScreenshot(element, 'test.png');
     expect(html2canvas).toHaveBeenCalledWith(element, expect.objectContaining({

@@ -21,6 +21,7 @@ export default function FacebookCallbackPage() {
     const errorReason = params.get('error_reason');
 
     if (error || errorReason === 'user_denied' || !accessToken) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc access_token từ URL hash — chỉ có ở trình duyệt
       setErrorMsg(
         errorReason === 'user_denied'
           ? 'Bạn đã hủy đăng nhập Facebook.'

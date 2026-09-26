@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { getErrorMessage } from '../lib/errors';
 
 export function useR2Upload() {
   const [uploading, setUploading] = useState(false);
@@ -40,9 +41,9 @@ export function useR2Upload() {
       }
 
       return publicUrl;
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
-      setError(err.message || 'Upload failed');
+      setError(getErrorMessage(err) || 'Upload failed');
       return null;
     } finally {
       setUploading(false);

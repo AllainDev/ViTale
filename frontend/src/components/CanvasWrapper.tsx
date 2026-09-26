@@ -32,6 +32,7 @@ export default function CanvasWrapper() {
     const params = new URLSearchParams(window.location.search);
     const screen = params.get('screen') as ActiveScreen;
     if (screen) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc ?screen= từ URL sau khi mount; đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
       setActiveScreen(screen);
     }
   }, []);

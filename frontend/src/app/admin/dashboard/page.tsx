@@ -46,7 +46,7 @@ export default function AdminDashboardPage() {
         }
         if (dollsRes.status === 'fulfilled' && dollsRes.value.ok) {
           const dollsData = await dollsRes.value.json();
-          tokens = dollsData.dolls?.reduce((acc: number, cur: any) => acc + (cur.tokens?.total || 0), 0) || 0;
+          tokens = dollsData.dolls?.reduce((acc: number, cur: { tokens?: { total?: number } }) => acc + (cur.tokens?.total || 0), 0) || 0;
         }
 
         setStats({ products, characters, accounts, tokens });

@@ -23,6 +23,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const saved = localStorage.getItem('vitale_language') as Language;
     if (saved && (saved === 'vi' || saved === 'en')) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc ngôn ngữ từ localStorage — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
       setLanguageState(saved);
     }
     setIsLoaded(true);

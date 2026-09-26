@@ -21,6 +21,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   // Load persisted preference on mount (avoids SSR flash)
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc theme từ localStorage — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
     if (saved === 'dark' || saved === 'light') setTheme(saved);
   }, []);
 

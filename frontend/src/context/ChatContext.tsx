@@ -59,27 +59,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     setSessions(listSessions());
   }, []);
 
-  // Load persisted language + session on mount
-  useEffect(() => {
-    const savedLang = localStorage.getItem(STORAGE_LANG) as Language | null;
-    if (savedLang === 'vi' || savedLang === 'en') setLanguageState(savedLang);
-
-    const savedSession = localStorage.getItem(STORAGE_SESSION);
-    if (savedSession) {
-      setSessionId(savedSession);
-      hydrateSession(savedSession);
-    }
-
-    refreshSessions();
-  }, [refreshSessions]);
-
-  // Auto-save current session to local history whenever messages change
-  useEffect(() => {
-    if (!sessionId || messages.length === 0) return;
-    persistSession(sessionId, messages);
-    refreshSessions();
-  }, [messages, sessionId, refreshSessions]);
-
   // Hydrate session messages from backend
   const hydrateSession = useCallback(async (sid: string) => {
     try {
@@ -88,7 +67,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       });
       if (!res.ok) return;
       const data = await res.json();
-      const loaded: ChatMessage[] = (data.messages || []).map((m: any) => ({
+      const loaded: ChatMessage[] = (data.messages || []).map((m: { id: string; role: ChatMessage['role']; content: string; createdAt: string }) => ({
         id: m.id,
         role: m.role,
         content: m.content,
@@ -99,6 +78,30 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       console.warn('Failed to hydrate session', err);
     }
   }, []);
+
+  // Load persisted language + session on mount
+  useEffect(() => {
+    const savedLang = localStorage.getItem(STORAGE_LANG) as Language | null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ với localStorage (ngôn ngữ/phiên/lịch sử) — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
+    if (savedLang === 'vi' || savedLang === 'en') setLanguageState(savedLang);
+
+    const savedSession = localStorage.getItem(STORAGE_SESSION);
+    if (savedSession) {
+      setSessionId(savedSession);
+      hydrateSession(savedSession);
+    }
+
+    refreshSessions();
+  }, [refreshSessions, hydrateSession]);
+
+  // Auto-save current session to local history whenever messages change
+  useEffect(() => {
+    if (!sessionId || messages.length === 0) return;
+    persistSession(sessionId, messages);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ với localStorage (ngôn ngữ/phiên/lịch sử) — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
+    refreshSessions();
+  }, [messages, sessionId, refreshSessions]);
+
 
   const setLanguage = useCallback((lang: Language) => {
     setLanguageState(lang);

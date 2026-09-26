@@ -205,6 +205,7 @@ export default function AvatarRenderer({
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     if (!gl) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- phát hiện WebGL — chỉ làm được trên trình duyệt
       setWebglSupported(false);
     }
   }, []);

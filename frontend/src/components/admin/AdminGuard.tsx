@@ -11,6 +11,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
   useEffect(() => {
     // allow login page to load without token
     if (pathname === '/admin/login') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- kiểm tra phiên admin theo pathname sau khi mount
       setIsChecking(false);
       return;
     }

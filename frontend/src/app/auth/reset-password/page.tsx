@@ -25,6 +25,7 @@ function ResetPasswordContent() {
 
   useEffect(() => {
     if (!token) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- kiểm tra token từ URL khi mount rồi mới gọi API xác minh
       setIsVerifying(false);
       return;
     }

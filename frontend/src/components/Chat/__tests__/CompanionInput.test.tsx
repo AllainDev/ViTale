@@ -39,7 +39,7 @@ describe('CompanionInput', () => {
 
   it('disables input when isStreaming is true', () => {
     // Re-render with isStreaming mocked via mockReturnValueOnce pattern
-    const useChatMock = require('../../../context/ChatContext').useChat as jest.Mock;
+    const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
     useChatMock.mockReturnValueOnce({ isStreaming: true, language: 'vi' });
     render(<CompanionInput onSend={jest.fn()} />);
     const input = screen.getByPlaceholderText(/Hỏi Mai/i);

@@ -13,16 +13,16 @@ jest.mock('../captureScreenshot', () => ({
 }));
 
 beforeAll(() => {
-  (window as any).SpeechRecognition = class {
+  (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition = class {
     start() {}
     stop() {}
     abort() {}
     lang: string = 'vi-VN';
     continuous: boolean = false;
     interimResults: boolean = false;
-    onresult: any = null;
-    onend: any = null;
-    onerror: any = null;
+    onresult: ((event: unknown) => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: ((event: unknown) => void) | null = null;
   };
 });
 
@@ -63,13 +63,14 @@ describe('CompanionControls', () => {
       value: { writeText },
       configurable: true,
     });
-    const origShare = (navigator as any).share;
-    delete (navigator as any).share;
+    const nav = navigator as unknown as { share?: unknown };
+    const origShare = nav.share;
+    delete nav.share;
     render(<CompanionControls onTranscript={jest.fn()} targetRef={{ current: null }} />);
     await act(async () => {
       fireEvent.click(screen.getByTestId('share-button'));
     });
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining('screen=assistant'));
-    if (origShare) (navigator as any).share = origShare;
+    if (origShare) nav.share = origShare;
   });
 });

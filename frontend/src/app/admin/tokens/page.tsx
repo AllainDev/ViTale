@@ -69,6 +69,7 @@ export default function AdminTokensPage() {
   };
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
     fetchDolls();
   }, []);
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { Upload, X, CheckCircle, AlertCircle, FileIcon, Loader2 } from 'lucide-react';
+import { getErrorMessage } from '../../lib/errors';
 
 type DropzoneProps = {
   accept: Record<string, string[]>;
@@ -65,10 +66,10 @@ export default function FileDropzone({ accept, maxSizeMB, uploadUrl, onSuccess, 
       setState('success');
       setMessage('Upload thành công!');
       if (onSuccess) onSuccess(data.url);
-    } catch (err: any) {
+    } catch (err) {
       console.error(err);
       setState('error');
-      setMessage(err.message || 'Lỗi upload');
+      setMessage(getErrorMessage(err) || 'Lỗi upload');
     }
   }, [maxSizeMB, onSuccess]);
 

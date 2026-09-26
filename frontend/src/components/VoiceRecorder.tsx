@@ -46,6 +46,7 @@ export default function VoiceRecorder({ onRecordingComplete, onError, disabled =
 
     if (!navigator.mediaDevices?.getUserMedia) {
       console.warn('[VoiceRecorder] MediaDevices API not supported.');
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- phát hiện MediaDevices API — chỉ có trên trình duyệt
       setStatus('unsupported');
       return;
     }

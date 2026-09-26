@@ -37,16 +37,16 @@ jest.mock('react-markdown', () => ({
 }));
 
 beforeAll(() => {
-  (window as any).SpeechRecognition = class {
+  (window as unknown as { SpeechRecognition: unknown }).SpeechRecognition = class {
     start() {}
     stop() {}
     abort() {}
     lang: string = 'vi-VN';
     continuous: boolean = false;
     interimResults: boolean = false;
-    onresult: any = null;
-    onend: any = null;
-    onerror: any = null;
+    onresult: ((event: unknown) => void) | null = null;
+    onend: (() => void) | null = null;
+    onerror: ((event: unknown) => void) | null = null;
   };
 });
 

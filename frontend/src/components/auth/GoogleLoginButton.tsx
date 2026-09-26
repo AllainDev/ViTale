@@ -4,12 +4,16 @@ export default function GoogleLoginButton({ label }: { label: string }) {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
   const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
   
-  // Use a dynamic timestamp to bust browser cache for the 302 redirect
-  const timestamp = typeof window !== 'undefined' ? Date.now() : '';
-  const loginUrl = `${baseUrl}/auth/login/Google?t=${timestamp}`;
+  const loginUrl = `${baseUrl}/auth/login/Google`;
+
+  // Gắn timestamp lúc BẤM (không phải lúc render) để phá cache của redirect 302.
+  // Tính trong render gây lệch server/client (hydration mismatch) và vi phạm react-hooks/purity.
+  const withCacheBuster = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.currentTarget.href = `${loginUrl}?t=${Date.now()}`;
+  };
 
   return (
-    <a href={loginUrl} className="flex items-center justify-center gap-2 py-2.5 border border-stone-200 rounded-full hover:bg-stone-50 transition-colors w-full">
+    <a href={loginUrl} onClick={withCacheBuster} className="flex items-center justify-center gap-2 py-2.5 border border-stone-200 rounded-full hover:bg-stone-50 transition-colors w-full">
       <svg className="w-4 h-4" viewBox="0 0 24 24">
         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>

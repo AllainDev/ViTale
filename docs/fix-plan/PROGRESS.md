@@ -63,6 +63,23 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## Sau plan — F-033 / F-035 / F-034 / F-036 theo quyết định của người dùng — ✅
+
+- **Ngày**: 2026-09-27 · **Người/agent làm**: Claude (Cowork) · **Branch**: main
+
+| Finding | Quyết định | Kết quả | Commit |
+|---|---|---|---|
+| F-033 tài khoản demo | Giữ để demo, phải mở khoá sẵn búp bê | `DemoAccountTests` + probe `demo`: đăng nhập 200, ownedDolls=1 | 687130a |
+| F-035 secret QR | Người dùng đã đổi `DOLL_TOKEN_HMAC_SECRET` | App khởi động OK; DB dev chỉ có token VID-DEV ⇒ không QR nào hỏng | (ghi chú) |
+| F-034 băm mật khẩu | "Chuẩn thì làm" ⇒ Argon2id (OWASP) | Hash BCrypt cũ tự nâng cấp khi đăng nhập; dev@vitale.vn đã là `$argon2id$` | c22d352 |
+| F-036 eslint | Làm cuối cùng | 86 → 0 lỗi, kèm 3 lỗi thật được sửa | (commit này) |
+
+### Verify cuối
+build 0 lỗi (1 warning cũ); test backend 123/0; tsc 0; jest 123/0; lint 0 lỗi; npm run build OK; e2e chromium 2/2.
+
+### Phát sinh
+- F-037 thiếu cấu hình R2 ⇒ toàn bộ admin 500; F-038 admin mặc định `admin/123456` seed ở mọi môi trường — chờ người dùng quyết.
+
 ## TASK-23 — Dọn frontend: React keys, label a11y, Suspense, dead code — ✅
 
 - **Ngày**: 2026-09-27

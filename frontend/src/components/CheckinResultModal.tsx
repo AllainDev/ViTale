@@ -23,6 +23,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- cờ mounted cho portal — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
     setMounted(true);
     if (!result) return;
     if (result.success) {

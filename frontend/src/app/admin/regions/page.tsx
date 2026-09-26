@@ -80,6 +80,7 @@ export default function AdminRegionsPage() {
     setLoading(false);
   }, [search, filterActive]);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
   useEffect(() => { fetchRegions(); }, [fetchRegions]);
 
   const openCreate = () => {

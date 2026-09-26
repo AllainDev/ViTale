@@ -135,7 +135,8 @@ const rawDict = {
       dollBonusReady: "Doll Bonus: Sẵn sàng (+100 XP)",
       dollBonusClaimed: "Đã nhận thưởng Búp bê",
       retry: "Thử lại",
-      connectionError: "Lỗi kết nối"
+      connectionError: "Lỗi kết nối",
+      achievementsTab: "Thành tựu"
     },
     profile_alt: {
       accountInfo: "Cài đặt tài khoản",
@@ -288,7 +289,8 @@ const rawDict = {
       dollBonusReady: "Doll Bonus: Ready (+100 XP)",
       dollBonusClaimed: "Doll Reward Claimed",
       retry: "Retry",
-      connectionError: "Connection Error"
+      connectionError: "Connection Error",
+      achievementsTab: "Achievements"
     },
     profile_alt: {
       accountInfo: "Account Settings",

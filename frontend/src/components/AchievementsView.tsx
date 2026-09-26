@@ -1,11 +1,12 @@
 'use client';
 import { GamificationStatus } from '../lib/api';
+import type { Translations } from '../lib/i18n';
 import { Trophy, Star, Medal, MapPin, Zap, ScanBarcode } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 interface AchievementsViewProps {
   status: GamificationStatus;
-  dict: any;
+  dict: Translations;
 }
 
 const ALL_BADGES_VI = [

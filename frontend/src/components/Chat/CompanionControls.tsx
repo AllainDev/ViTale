@@ -10,6 +10,11 @@ interface CompanionControlsProps {
 }
 
 // Type for browser SpeechRecognition (not in TS stdlib yet)
+/** Phần tối thiểu của SpeechRecognitionEvent mà component dùng (Web Speech API chưa có trong lib.dom). */
+type SpeechRecognitionResultEvent = {
+  results: ArrayLike<ArrayLike<{ transcript: string }>>;
+};
+
 type SpeechRecognitionInstance = {
   start: () => void;
   stop: () => void;
@@ -17,9 +22,9 @@ type SpeechRecognitionInstance = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
-  onresult: ((event: any) => void) | null;
+  onresult: ((event: SpeechRecognitionResultEvent) => void) | null;
   onend: (() => void) | null;
-  onerror: ((event: any) => void) | null;
+  onerror: ((event: Event) => void) | null;
 };
 
 declare global {
@@ -38,6 +43,7 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
   useEffect(() => {
     const SR = window.SpeechRecognition ?? window.webkitSpeechRecognition;
     if (!SR) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- phát hiện Web Speech API — chỉ có trên trình duyệt
       setSttSupported(false);
       return;
     }
@@ -45,7 +51,7 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
     recognition.lang = language === 'vi' ? 'vi-VN' : 'en-US';
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.onresult = (event: any) => {
+    recognition.onresult = (event) => {
       const transcript = event.results[0][0].transcript;
       onTranscript(transcript);
       setIsListening(false);

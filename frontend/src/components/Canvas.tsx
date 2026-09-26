@@ -1,10 +1,25 @@
 'use client';
 import React, { useState, useEffect, useRef } from "react";
-import { ActiveScreen, ViewMode, HeritageNode, HeritageEdge } from "../types";
+import { ActiveScreen, ViewMode, HeritageNode, HeritageEdge, BrandTheme } from "../types";
 import { ALL_PRODUCTS } from "../data";
 import { useLanguage } from "../context/LanguageContext";
 import { useChat } from "@/context/ChatContext";
-import { getTranslation } from "../lib/i18n";
+import { getTranslation, type Language } from "../lib/i18n";
+import { getErrorMessage } from "../lib/errors";
+
+/** Một món trong danh mục: dữ liệu tĩnh ALL_PRODUCTS hoặc CollectionItemDto từ /api/v1/collections. */
+interface CatalogItem {
+  id: string;
+  title?: string;
+  name?: string;
+  vietnameseTitle?: string;
+  price?: string;
+  image?: string;
+  imageUrl?: string;
+  badge?: string | null;
+  desc?: string;
+  description?: string;
+}
 import { useRouter } from 'next/navigation';
 import { gamificationApi } from "../lib/api";
 import PassportView from './PassportView';
@@ -73,7 +88,7 @@ interface CanvasProps {
   setNodes: React.Dispatch<React.SetStateAction<HeritageNode[]>>;
   setEdges: React.Dispatch<React.SetStateAction<HeritageEdge[]>>;
   prices: Record<string, string>;
-  brandTheme: any;
+  brandTheme: BrandTheme;
   onSimulateQrScan: () => void;
 }
 
@@ -126,6 +141,7 @@ export default function Canvas({
   // Initialize Profile data
   useEffect(() => {
     if (activeScreen === "profile" && user) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- tải hồ sơ khi mở màn hình profile — xoá tên cũ trước để không nháy dữ liệu cũ
       setProfileFullName(""); // reset to prevent flash of old name
       const fetchProfile = async () => {
         try {
@@ -180,8 +196,8 @@ export default function Canvas({
       }
       setUpdateProfileMessage({ text: t.profile_alt?.infoUpdated || "Cập nhật thành công", type: "success" });
       await refreshProfile();
-    } catch (err: any) {
-      setUpdateProfileMessage({ text: err.message || t.profile_alt?.authError || "Lỗi", type: "error" });
+    } catch (err) {
+      setUpdateProfileMessage({ text: getErrorMessage(err) || t.profile_alt?.authError || "Lỗi", type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -221,8 +237,8 @@ export default function Canvas({
       setChangePasswordMessage({ text: t.profile_alt?.passwordUpdated || "Đổi mật khẩu thành công", type: "success" });
       setProfileCurrentPassword("");
       setProfileNewPassword("");
-    } catch (err: any) {
-      setChangePasswordMessage({ text: err.message || t.profile_alt?.authError || "Lỗi", type: "error" });
+    } catch (err) {
+      setChangePasswordMessage({ text: getErrorMessage(err) || t.profile_alt?.authError || "Lỗi", type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -309,7 +325,7 @@ export default function Canvas({
   };
 
   // Collections from API
-  const [apiProducts, setApiProducts] = useState<any[]>([]);
+  const [apiProducts, setApiProducts] = useState<CatalogItem[]>([]);
   useEffect(() => {
     const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
     const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
@@ -389,7 +405,7 @@ export default function Canvas({
     }, 5000);
   };
 
-  const t = getTranslation(currentLanguage as any);
+  const t = getTranslation(currentLanguage as Language);
 
   const unlockedCount = nodes.filter(n => n.status === "unlocked").length;
 
@@ -838,7 +854,7 @@ export default function Canvas({
               {/* Product list */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {products
-                  .map((prod: any) => {
+                  .map((prod: CatalogItem) => {
                     const priceVal = prices[prod.id] || prod.price;
                     return (
                       <article 
@@ -1398,8 +1414,8 @@ export default function Canvas({
                   triggerToast(`🎉 Thu thập thành công ${res.dollName}!${bonusText}`);
                   setChatBlocked(false);
                 }
-              } catch (e: any) {
-                triggerToast(`Lỗi: ${e.message}`);
+              } catch (e) {
+                triggerToast(`Lỗi: ${getErrorMessage(e)}`);
               } finally {
                 setShowQRScanner(false);
                 isProcessingQR.current = false;

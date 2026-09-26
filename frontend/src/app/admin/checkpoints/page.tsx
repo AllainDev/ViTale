@@ -67,7 +67,6 @@ export default function AdminCheckpointsPage() {
   const [editing, setEditing] = useState<Checkpoint | null>(null);
   const [form, setForm] = useState<CheckpointForm>(EMPTY_FORM);
   const [isSaving, setIsSaving] = useState(false);
-  const [mapEmbedUrl, setMapEmbedUrl] = useState<string | null>(null);
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
@@ -112,19 +111,17 @@ export default function AdminCheckpointsPage() {
     } catch { /* non-critical */ }
   }, []);
 
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
   useEffect(() => { fetchCheckpoints(); }, [fetchCheckpoints]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
   useEffect(() => { fetchRegions(); }, [fetchRegions]);
 
-  // Update map preview whenever lat/lng changes
-  useEffect(() => {
-    const url = buildMapEmbedUrl(form.latitude, form.longitude);
-    setMapEmbedUrl(url);
-  }, [form.latitude, form.longitude]);
+  // Xem trước bản đồ: TÍNH từ lat/lng mỗi lần render (trước đây là state + effect đồng bộ lại).
+  const mapEmbedUrl = buildMapEmbedUrl(form.latitude, form.longitude);
 
   const openCreate = () => {
     setEditing(null);
     setForm(EMPTY_FORM);
-    setMapEmbedUrl(null);
     setModalOpen(true);
   };
 

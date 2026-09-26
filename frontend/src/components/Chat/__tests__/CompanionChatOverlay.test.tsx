@@ -42,7 +42,7 @@ describe('CompanionChatOverlay', () => {
       messages: [
         { id: '1', role: 'user', content: 'Hello Mai' },
         { id: '2', role: 'assistant', content: 'Chào bạn!' },
-      ] as any,
+      ] as never,
       isStreaming: false,
       language: 'vi',
     });
@@ -53,7 +53,7 @@ describe('CompanionChatOverlay', () => {
 
   it('shows thinking indicator when streaming', () => {
     useChatMock.mockReturnValue({
-      messages: [{ id: '1', role: 'assistant', content: '' }] as any,
+      messages: [{ id: '1', role: 'assistant', content: '' }] as never,
       isStreaming: true,
       language: 'vi',
     });

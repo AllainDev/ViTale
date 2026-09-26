@@ -327,7 +327,7 @@
 - **Mức độ**: 🟡 MEDIUM
 - **Mô tả**: `next lint` không còn trong Next 16 ⇒ lệnh lint báo "Invalid project directory …\lint" và KHÔNG kiểm tra gì. Sau khi sửa script thành `eslint`: 163 vấn đề (86 lỗi, 77 cảnh báo) — `any`, import thừa, setState trong effect, `<img>`… đều có từ trước, không thuộc dòng do các TASK sửa.
 - **Đã làm**: script `lint` → `eslint` (commit riêng). Chưa sửa 86 lỗi — nên là một TASK dọn dẹp riêng (một số như "setState trong effect" cần xem lại logic, không sửa máy móc được).
-- **Trạng thái**: 👀 đã báo người dùng
+- **Trạng thái**: ✅ đã xử lý — 86 → **0 lỗi** eslint (75 cảnh báo còn lại: biến thừa, `<img>`, exhaustive-deps — không chặn). 49 `any` → kiểu thật (lộ ra 2 chỗ lệch kiểu, đã sửa); 3 lỗi thật: stale closure listener `map-modal-checkin` (PassportView), hydration mismatch nút Google (Date.now lúc render), `mapEmbedUrl` là state dẫn xuất; 24 `set-state-in-effect` hợp lệ (fetch khi mount / đọc dữ liệu chỉ có trên trình duyệt) được tắt TẠI CHỖ kèm lý do — luật vẫn bật cho code mới.
 
 ### F-037 — Thiếu cấu hình R2 ⇒ TOÀN BỘ trang admin trả 500 (kể cả đăng nhập)
 - **Phát hiện khi làm**: F-034 (2026-09-27)

@@ -7,7 +7,7 @@ jest.mock('../../../components/AvatarRenderer', () => ({
 }));
 
 jest.mock('next/dynamic', () => () => {
-  const Component = (_props: any) => <div data-testid="dynamic-avatar" />;
+  const Component = (_props: Record<string, unknown>) => <div data-testid="dynamic-avatar" />;
   Component.displayName = 'DynamicAvatar';
   return Component;
 });

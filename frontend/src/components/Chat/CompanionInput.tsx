@@ -17,6 +17,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
   // Sync external value (e.g., voice transcript) into local state
   useEffect(() => {
     if (initialValue) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- điền sẵn ô nhập khi prop initialValue đổi (gợi ý được chọn)
       setText(initialValue);
       inputRef.current?.focus();
     }

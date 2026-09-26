@@ -17,10 +17,22 @@ import vietnamProvincesData from '../data/vietnam-provinces-2025.json';
 
 const PROVINCES = vietnamProvincesData.provinces;
 
-interface VietnamMapProps {
-  checkpoints: any[];
+/** Tối thiểu mà bản đồ cần; kiểu thật của checkpoint được giữ nguyên qua generic. */
+interface MapCheckpoint {
+  region: string;
+  isVisited?: boolean;
+}
+
+interface SimpleMapsData {
+  paths: Record<string, string>;
+  names: Record<string, string>;
+  state_bbox_array: Record<string, { cx: string | number; cy: string | number }>;
+}
+
+interface VietnamMapProps<T extends MapCheckpoint> {
+  checkpoints: T[];
   selectedProvinceId: string | null;
-  onProvinceClick: (province: Province, cps: any[]) => void;
+  onProvinceClick: (province: Province, cps: T[]) => void;
   primaryColor?: string;
   secondaryColor?: string;
 }
@@ -54,13 +66,13 @@ function getCustomProvinceForSimpleMaps(simpleName: string, provinces: Province[
   );
 }
 
-export default function VietnamMap({
+export default function VietnamMap<T extends MapCheckpoint>({
   checkpoints,
   selectedProvinceId,
   onProvinceClick,
   primaryColor = "#0f3a2c",
   secondaryColor = "#c9a76d"
-}: VietnamMapProps) {
+}: VietnamMapProps<T>) {
   const [hoveredProvId, setHoveredProvId] = useState<string | null>(null);
 
   const activeProvinceIds = new Set<string>();
@@ -88,9 +100,9 @@ export default function VietnamMap({
   // We group the paths by their custom province ID so we can render labels accurately.
   const customProvCenters: Record<string, { x: number, y: number, count: number }> = {};
   
-  const simpleMapsPaths = (simpleMapsData as any).paths;
-  const simpleMapsNames = (simpleMapsData as any).names;
-  const simpleMapsBBox = (simpleMapsData as any).state_bbox_array;
+  const simpleMapsPaths = (simpleMapsData as unknown as SimpleMapsData).paths;
+  const simpleMapsNames = (simpleMapsData as unknown as SimpleMapsData).names;
+  const simpleMapsBBox = (simpleMapsData as unknown as SimpleMapsData).state_bbox_array;
   
   Object.keys(simpleMapsPaths).forEach(key => {
     const name = simpleMapsNames[key];

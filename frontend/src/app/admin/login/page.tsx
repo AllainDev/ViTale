@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Lock } from 'lucide-react';
+import { getErrorMessage } from '../../../lib/errors';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -32,8 +33,8 @@ export default function AdminLoginPage() {
       // Set cookie for middleware
       document.cookie = `admin_session=${data.token}; path=/; max-age=86400`;
       router.push('/admin/products');
-    } catch (err: any) {
-      setError(err.message || 'Đã có lỗi xảy ra');
+    } catch (err) {
+      setError(getErrorMessage(err) || 'Đã có lỗi xảy ra');
     } finally {
       setLoading(false);
     }
