@@ -298,4 +298,11 @@
 - **Mức độ**: 🟠 HIGH (trước khi deploy thật)
 - **Mô tả**: Mọi tài khoản email/mật khẩu được coi là đã xác minh ngay khi tạo ⇒ ai cũng đăng ký được bằng email của người khác; email xác minh vẫn được gửi nhưng link luôn trả 400 "Invalid or expired verification token" (vì `VerifyEmail` từ chối tài khoản đã xác minh) — người dùng thật sẽ thấy lỗi.
 - **Đề xuất**: bỏ dòng bypass (mặc định `false`), hoặc bật có điều kiện qua cấu hình chỉ cho môi trường dev. Integration test đã viết sẵn nhánh xác minh thật, sẽ tự chạy khi bỏ bypass.
-- **Trạng thái**: 👀 đã báo người dùng — cần quyết định
+- **Trạng thái**: ✅ đã xử lý (người dùng: "xử lý hết") — bỏ bypass; integration test `Login_IsRejected_UntilEmailIsVerified` + luồng verify thật trong `RegisterVerifiedAsync`. Tài khoản cũ trong DB giữ nguyên trạng thái; dev@vitale.vn seed bằng SQL, đã xác minh sẵn.
+
+### F-033 — Tài khoản dev (mật khẩu công khai) được seed ở CẢ production
+- **Phát hiện khi làm**: F-032 (2026-09-27)
+- **File**: `backend/Infrastructure/Persistence/DatabaseSeeder.cs` — `SeedDevUserAsync` gọi vô điều kiện ("Tạm thời seed tài khoản dev@vitale.vn ở cả môi trường thật để bạn test"); tham số `isDevelopment` không được dùng
+- **Mức độ**: 🔴 CRITICAL khi deploy — email + mật khẩu `DevPass123!` nằm trong repo PUBLIC ⇒ ai cũng đăng nhập được tài khoản này trên bản production
+- **Đề xuất**: chỉ gọi `SeedDevUserAsync` khi `isDevelopment`; trên production xoá hoặc đổi mật khẩu tài khoản đã seed.
+- **Trạng thái**: 👀 đã báo người dùng — CHƯA sửa vì chú thích cho thấy bạn đang cố ý dùng nó để test trên bản thật

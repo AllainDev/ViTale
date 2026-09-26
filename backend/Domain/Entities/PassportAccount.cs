@@ -56,7 +56,7 @@ public class PassportAccount
             Email = email.ToLowerInvariant(),
             PasswordHash = passwordHash,
             FullName = fullName,
-            IsEmailVerified = true, // Tạm thời bypass xác thực email để test
+            IsEmailVerified = false, // F-032: phải xác minh qua link email trước khi đăng nhập
             CreatedAt = DateTime.UtcNow,
             IsLocked = false
         };

@@ -32,9 +32,7 @@ public class AuthFlowTests
             .Select(a => new { a.IsEmailVerified, a.EmailVerificationToken })
             .SingleAsync());
 
-        // Hiện PassportAccount.CreateWithEmailPassword tự đánh dấu đã xác minh
-        // (bypass tạm, xem F-032). Khi bỏ bypass, nhánh dưới chạy luồng thật.
-        if (!state.IsEmailVerified)
+        state.IsEmailVerified.Should().BeFalse("tài khoản mới phải chờ xác minh email (F-032)");
         {
             var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={state.EmailVerificationToken}");
             verify.StatusCode.Should().Be(HttpStatusCode.OK, "verify-email trả: {0}", await verify.Content.ReadAsStringAsync());
@@ -57,6 +55,22 @@ public class AuthFlowTests
         cookies.Where(c => c.StartsWith("vitale_jwt=") || c.StartsWith("vitale_refresh_token="))
             .Should().OnlyContain(c => c.Contains("httponly", StringComparison.OrdinalIgnoreCase),
                 "cả hai cookie auth phải HttpOnly để JavaScript không đọc được");
+    }
+
+    [Fact]
+    public async Task Login_IsRejected_UntilEmailIsVerified()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("unverified");
+
+        var register = await client.PostAsJsonAsync("/api/v1/auth/register", account);
+        register.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
+            "không được đăng nhập bằng email chưa xác minh — nếu không ai cũng đăng ký được bằng email người khác");
+        login.Headers.TryGetValues("Set-Cookie", out var cookies);
+        (cookies ?? []).Should().NotContain(c => c.StartsWith("vitale_jwt="));
     }
 
     [Fact]
