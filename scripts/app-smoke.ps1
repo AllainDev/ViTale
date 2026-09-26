@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -71,6 +71,40 @@ if ($Set -eq 'task17db' -or $Set -eq 'task17clean') {
     if ($Set -eq 'task17clean') { $sql = $count + " DELETE FROM hanoi_knowledge WHERE category LIKE 'test\_%'; " + $count }
     (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String) | Write-Host
     exit 0
+}
+
+# task22: app phai TU CHOI khoi dong khi DOLL_TOKEN_HMAC_SECRET qua ngan / placeholder (fail-closed),
+# va khoi dong duoc voi gia tri hop le. Bien moi truong cua tien trinh thang .env (NoClobber).
+if ($Set -eq 'task22') {
+    function Check22([string]$N, [bool]$Ok, [string]$D) { if ($Ok) { Write-Host "[PASS] $N" -ForegroundColor Green } else { Write-Host "[FAIL] $N" -ForegroundColor Red; $script:fail = $true }; Write-Host "       $D" }
+    $cases = @(
+        @{ Name = '6.3 qua ngan';    Val = 'too-short';                                                               Expect = 'at least 32' },
+        @{ Name = '6.4 placeholder'; Val = 'CHANGE-ME-IN-PRODUCTION-this-must-be-at-least-32-bytes-long-random-string'; Expect = 'placeholder' },
+        @{ Name = '6.5 hop le';      Val = 'env-var-wins-this-value-is-definitely-over-32-chars';                     Expect = $null }
+    )
+    $env:ASPNETCORE_ENVIRONMENT = 'Development'; $env:ASPNETCORE_URLS = $base; $env:RUN_MIGRATIONS_ON_STARTUP = $null
+    foreach ($c in $cases) {
+        $env:DOLL_TOKEN_HMAC_SECRET = $c.Val
+        Remove-Item $outLog, $errLog -ErrorAction SilentlyContinue
+        $pp = Start-Process -FilePath 'dotnet' -ArgumentList @('run', '--no-launch-profile') -WorkingDirectory $webApi `
+                -RedirectStandardOutput $outLog -RedirectStandardError $errLog -NoNewWindow -PassThru
+        $up = $false; $sw = [Diagnostics.Stopwatch]::StartNew()
+        while ($sw.Elapsed.TotalSeconds -lt 120 -and -not $pp.HasExited) {
+            try { if ((Invoke-WebRequest "$base/health" -UseBasicParsing -TimeoutSec 3).StatusCode -eq 200) { $up = $true; break } } catch { }
+            Start-Sleep -Seconds 2
+        }
+        if (-not $pp.HasExited) { & taskkill.exe /PID $pp.Id /T /F | Out-Null }
+        Start-Sleep -Seconds 1
+        $log = ((Get-Content $outLog, $errLog -Raw -ErrorAction SilentlyContinue) -join "`n")
+        if ($c.Expect) {
+            $hit = $log -match [regex]::Escape($c.Expect)
+            Check22 ($c.Name + ' -> app KHONG khoi dong') ((-not $up) -and $hit) ("up={0}; thong bao khop '{1}'={2}" -f $up, $c.Expect, $hit)
+        } else {
+            Check22 ($c.Name + ' -> app khoi dong, /health 200') $up ("up={0}" -f $up)
+        }
+    }
+    $env:DOLL_TOKEN_HMAC_SECRET = $null
+    exit $(if ($script:fail) { 1 } else { 0 })
 }
 
 # migtest: chay migration F-026 (Up roi Down) tren BAN SAO tam cua vitale_db, khong dung DB dev

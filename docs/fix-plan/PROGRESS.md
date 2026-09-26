@@ -63,6 +63,41 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-22 — Secret QR búp bê bắt buộc từ biến môi trường (fail-closed) — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### Trước TASK-22
+- F-018 ✅ commit 13f5eae — jest chỉ nhận *.test/*.spec, bỏ qua e2e/; verify.ps1 đếm suite không chạy được.
+
+### File đã sửa
+- backend/Infrastructure/Services/DollTokenSecret.cs (mới) — env → config `DOLL_TOKEN_HMAC_SECRET` → `DollToken:HmacSecret`; ≥ 32 ký tự; chặn `CHANGE-ME…` và `CHANGE_ME…`
+- TokenService.cs dùng `DollTokenSecret.Resolve`; Program.cs gọi lúc khởi động (fail-closed ngay, không đợi request đầu)
+- appsettings.json — xoá hẳn khối `DollToken`
+- .env.example — khối DOLL TOKEN kèm cảnh báo QR đã in
+- Domain.Tests/Services/DollTokenSecretTests.cs (mới, 7 test); scripts/app-smoke.ps1 set `task22`
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 grep `HmacSecret|CHANGE-ME` trong appsettings.json | Rỗng |
+| 6.2 thiếu secret | unit test `Throws_WhenNothingIsConfigured` (không đụng `.env` thật của bạn — quy tắc R8) |
+| 6.3 `too-short` | app KHÔNG khởi động, thông báo "at least 32 … Current length: 9" |
+| 6.4 placeholder cũ | app KHÔNG khởi động, thông báo "placeholder" |
+| 6.5 env thắng file | unit test `EnvironmentVariable_WinsOverFileConfiguration`; app khởi động với giá trị env hợp lệ, /health 200 (không log secret) |
+| check-env | `.env DOLL_TOKEN_HMAC: co gia tri` |
+| verify toàn bộ | build 0 lỗi (1 warning cũ); test 108/0; tsc 0; jest 122/0 |
+
+### Lệch so với TASK
+- **KHÔNG làm Bước 3.2**: `appsettings.Development.json` đang được git THEO DÕI (TASK tưởng nằm trong .gitignore) ⇒ đặt secret dev vào đó là đưa lên repo public. Dev lấy secret từ `.env` (DotNetEnv), như JWT_SECRET.
+- Kiểm tra khởi động đặt ở Program.cs (TASK chỉ kiểm trong constructor của TokenService — scoped, chỉ chạy khi có request ⇒ 6.2 kỳ vọng "không khởi động" sẽ không đạt).
+- Chặn thêm placeholder dạng `CHANGE_ME_…` của .env.example.
+
+### Phát sinh
+- F-035: mọi token cũ ký bằng secret công khai — cần sinh lại / in lại.
+
 ## TASK-21 — Chính sách mật khẩu khớp contract `.http` + NIST — ✅
 
 - **Ngày**: 2026-09-27

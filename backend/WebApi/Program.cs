@@ -34,6 +34,9 @@ try
     // ── Validate required environment variables ─────────────────────────────
     RequireEnvVar("DB_CONNECTION_STRING");
     RequireEnvVar("JWT_SECRET");
+    // TASK-22: secret ký QR búp bê — kiểm tra NGAY lúc khởi động (fail-closed),
+    // không đợi tới request đầu tiên tạo TokenService.
+    Infrastructure.Services.DollTokenSecret.Resolve(builder.Configuration);
 
     // ── Serilog full configuration ──────────────────────────────────────────
     builder.Host.UseSerilog((ctx, cfg) =>

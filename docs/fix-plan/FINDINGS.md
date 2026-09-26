@@ -314,3 +314,9 @@
 - **Mô tả**: TASK-21 cho rằng giới hạn 128 ký tự ngăn việc bị cắt, nhưng BCrypt chỉ dùng 72 byte đầu ⇒ mọi mật khẩu dài hơn 72 byte UTF-8 (≈ 72 ký tự ASCII, ít hơn nhiều với chữ Việt có dấu 2–3 byte) vẫn bị cắt; phần sau vị trí 72 không có tác dụng. Test `BCrypt_IgnoresBytesAfter72` chứng minh. Không nguy hiểm ngay (72 byte đầu vẫn đủ mạnh) nhưng trái kỳ vọng người dùng.
 - **Đề xuất**: (a) chặn theo **byte** ≤ 72 (đơn giản, nhưng passphrase tiếng Việt dài sẽ bị từ chối), hoặc (b) băm trước bằng SHA-256/HMAC rồi mới BCrypt (`BCrypt.EnhancedHashPassword`) — cần migrate hash cũ khi người dùng đăng nhập lại.
 - **Trạng thái**: 👀 đã báo người dùng — cần chọn phương án
+
+### F-035 — Mọi QR búp bê tạo TRƯỚC TASK-22 được ký bằng secret CÔNG KHAI
+- **Phát hiện khi làm**: TASK-22 (2026-09-27)
+- **Mô tả**: `appsettings.json` (repo public) đứng trước biến môi trường ⇒ ở MỌI môi trường (dev và bản deploy), token đều được ký bằng `CHANGE-ME-IN-PRODUCTION-…`. Sau TASK-22 app dùng `DOLL_TOKEN_HMAC_SECRET` thật ⇒ các token cũ sẽ báo "signature is invalid". Token cũ vốn giả mạo được (secret công khai) nên KHÔNG nên hỗ trợ "legacy secret".
+- **Việc cần làm**: dev — sinh lại token qua trang admin. Bản deploy — kiểm tra `SELECT count(*) FROM doll_tokens;`; nếu đã in QR thật thì phải in lại. Đặt `DOLL_TOKEN_HMAC_SECRET` (≥ 32 ký tự ngẫu nhiên) trên server TRƯỚC khi deploy, nếu không app sẽ không khởi động (đúng thiết kế fail-closed).
+- **Trạng thái**: 👀 đã báo người dùng

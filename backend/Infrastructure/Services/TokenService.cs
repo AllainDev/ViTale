@@ -49,13 +49,8 @@ public class TokenService : ITokenService
     {
         _db = db;
 
-        // HMAC secret: read from env / appsettings.
-        // In production, set DOLL_TOKEN_HMAC_SECRET to a strong 32+ byte secret.
-        _hmacSecret = configuration["DollToken:HmacSecret"]
-                    ?? Environment.GetEnvironmentVariable("DOLL_TOKEN_HMAC_SECRET")
-                    ?? configuration["DOLL_TOKEN_HMAC_SECRET"]
-                    ?? throw new InvalidOperationException(
-                        "DollToken:HmacSecret (or fallback DOLL_TOKEN_HMAC_SECRET) is not configured.");
+        // TASK-22: biến môi trường trước, kiểm tra độ dài + placeholder (fail-closed).
+        _hmacSecret = DollTokenSecret.Resolve(configuration);
     }
 
     // ════════════════════════════════════════════════════════════════════
