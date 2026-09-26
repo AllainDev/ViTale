@@ -53,8 +53,8 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.Equal(2, results.Count);
-            Assert.Equal("Pho", results[0].Topic);
+            results.Should().HaveCount(2);
+            results[0].Topic.Should().Be("Pho");
         }
         finally
         {
@@ -83,11 +83,11 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.Single(viResults);
-            Assert.Equal("Pho-VI", viResults[0].Topic);
+            viResults.Should().ContainSingle();
+            viResults[0].Topic.Should().Be("Pho-VI");
 
-            Assert.Single(enResults);
-            Assert.Equal("Pho-EN", enResults[0].Topic);
+            enResults.Should().ContainSingle();
+            enResults[0].Topic.Should().Be("Pho-EN");
         }
         finally
         {
@@ -108,7 +108,7 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.Empty(results);
+            results.Should().BeEmpty();
         }
         finally
         {
@@ -132,8 +132,8 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.Single(results);
-            Assert.Equal("Bun cha", results[0].Topic);
+            results.Should().ContainSingle();
+            results[0].Topic.Should().Be("Bun cha");
         }
         finally
         {
@@ -161,8 +161,8 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.NotEmpty(results);
-            Assert.Equal("Hoan Kiem Lake", results[0].Topic);
+            results.Should().NotBeEmpty();
+            results[0].Topic.Should().Be("Hoan Kiem Lake");
         }
         finally
         {
@@ -179,8 +179,8 @@ public class HanoiKnowledgeServiceTests
         var results = await sut.SearchAsync("", "en");
         var whitespace = await sut.SearchAsync("   ", "vi");
 
-        Assert.Empty(results);
-        Assert.Empty(whitespace);
+        results.Should().BeEmpty();
+        whitespace.Should().BeEmpty();
     }
 
     [Fact]
@@ -198,8 +198,8 @@ public class HanoiKnowledgeServiceTests
 
         try
         {
-            Assert.Single(results);
-            Assert.Equal(catA, results[0].Category);
+            results.Should().ContainSingle();
+            results[0].Category.Should().Be(catA);
         }
         finally
         {

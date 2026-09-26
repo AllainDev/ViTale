@@ -29,8 +29,8 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("Hỏi về Hà Nội", "vi", null, null, null),
             CancellationToken.None);
 
-        Assert.Contains("Mai", prompt);
-        Assert.Contains("Hà Nội", prompt);
+        prompt.Should().Contain("Mai");
+        prompt.Should().Contain("Hà Nội");
     }
 
     [Fact]
@@ -41,8 +41,8 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("Tell me about Hanoi", "en", null, null, null),
             CancellationToken.None);
 
-        Assert.Contains("Mai", prompt);
-        Assert.Contains("Hanoi", prompt);
+        prompt.Should().Contain("Mai");
+        prompt.Should().Contain("Hanoi");
     }
 
     [Fact]
@@ -57,8 +57,8 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("lake", "en", null, null, null),
             CancellationToken.None);
 
-        Assert.Contains("Hoan Kiem Lake", prompt);
-        Assert.Contains("A lake in center", prompt);
+        prompt.Should().Contain("Hoan Kiem Lake");
+        prompt.Should().Contain("A lake in center");
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("xyz", "vi", null, null, null),
             CancellationToken.None);
 
-        Assert.Contains("Không có thông tin liên quan", prompt);
+        prompt.Should().Contain("Không có thông tin liên quan");
     }
 
     [Fact]
@@ -80,8 +80,8 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("nearby?", "vi", 21.0285, 105.8542, null),
             CancellationToken.None);
 
-        Assert.Contains("21.0285", prompt);
-        Assert.Contains("105.8542", prompt);
+        prompt.Should().Contain("21.0285");
+        prompt.Should().Contain("105.8542");
     }
 
     [Fact]
@@ -92,7 +92,7 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("hi", "vi", null, null, null),
             CancellationToken.None);
 
-        Assert.DoesNotContain("VỊ TRÍ HIỆN TẠI", prompt);
+        prompt.Should().NotContain("VỊ TRÍ HIỆN TẠI");
     }
 
     [Fact]
@@ -109,20 +109,22 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("x", "en", 21.0285, 105.8542, Guid.NewGuid()),
             CancellationToken.None);
 
-        Assert.Contains("Safety", prompt, StringComparison.OrdinalIgnoreCase);
-        Assert.Contains("CHỈ trả lời về Hà Nội", prompt);
+        prompt.Should().ContainEquivalentOf("Safety");
+        prompt.Should().Contain("CHỈ trả lời về Hà Nội");
 
         // Assert cũ (EndsWith(x, x)) luôn đúng nên không kiểm chứng được gì.
         // Kiểm tra theo cấu trúc: header "=== SAFETY RAILS" phải là header "=== ... ===" CUỐI CÙNG,
         // và đứng sau các section KB / GPS / checkpoint. (Không dùng ngưỡng % độ dài:
         // khối safety chiếm ~1/3 prompt nên ngưỡng "30% cuối" sai ngay cả khi code đúng.)
         var safetyHeader = prompt.IndexOf("\n=== SAFETY RAILS", StringComparison.Ordinal);
-        Assert.True(safetyHeader >= 0, "Không tìm thấy header SAFETY RAILS");
-        Assert.Equal(safetyHeader, prompt.LastIndexOf("\n=== ", StringComparison.Ordinal));
+        (safetyHeader >= 0).Should().BeTrue("Không tìm thấy header SAFETY RAILS");
+        prompt.LastIndexOf("\n=== ", StringComparison.Ordinal).Should().Be(safetyHeader,
+            "SAFETY RAILS phải là header \"=== ... ===\" cuối cùng của prompt");
         foreach (var section in new[] { "=== KNOWLEDGE BASE ===", "=== VỊ TRÍ HIỆN TẠI ===", "=== CHECKPOINT HIỆN TẠI ===" })
         {
             // InRange(0..safetyHeader-1): section phải CÓ MẶT và đứng TRƯỚC safety rails
-            Assert.InRange(prompt.IndexOf(section, StringComparison.Ordinal), 0, safetyHeader - 1);
+            prompt.IndexOf(section, StringComparison.Ordinal).Should().BeInRange(0, safetyHeader - 1,
+                "section {0} phải có mặt và đứng trước safety rails", section);
         }
     }
 }

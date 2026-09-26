@@ -63,6 +63,28 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-18 — FluentAssertions 7.0.0 cho Application.Tests — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### File đã sửa
+- Application.Tests.csproj — FluentAssertions **7.0.0** (ghim) + global using
+- 5 file test (ChatPromptBuilder, ChatProviderChain, CheckinService, GamificationService, HanoiKnowledgeService) — 91 assertion chuyển 1-1 bằng script tách đối số theo dấu phẩy cấp cao nhất; 2 `ThrowsAsync` sửa tay (`await act.Should().ThrowAsync<T>()`, giữ `ex` qua `.Which`); `because` ở 6 chỗ khó hiểu
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 version resolve (project.assets.json) | Application.Tests + Domain.Tests đều FluentAssertions/7.0.0 |
+| 6.2 grep `Assert.` | Rỗng |
+| 6.3 Application.Tests trước/sau | 35/35 → 35/35 |
+| 6.4 sửa tạm `Be("wrong-value")` | `Expected result.ProviderName to be "wrong-value" … but "primary"…` — đã hoàn lại |
+| 6.5 verify toàn bộ | build 0 lỗi (5 warning = F-031, không đổi); test 77/0; tsc 0; jest 113/0 |
+
+### Lệch so với TASK
+- `Assert.InRange` không có trong bảng 4.3 → `BeInRange` (tương đương 1-1).
+
 ## TASK-17 — Testcontainers cho HanoiKnowledgeServiceTests — ✅
 
 - **Ngày**: 2026-09-27

@@ -41,9 +41,9 @@ public class ChatProviderChainTests
         var result = await chain.CompleteAsync(new ChatCompletionRequest(
             "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7));
 
-        Assert.Equal("primary", result.ProviderName);
-        Assert.Equal(1, primary.CallCount);
-        Assert.Equal(0, fallback.CallCount);
+        result.ProviderName.Should().Be("primary");
+        primary.CallCount.Should().Be(1);
+        fallback.CallCount.Should().Be(0);
     }
 
     [Fact]
@@ -56,9 +56,9 @@ public class ChatProviderChainTests
         var result = await chain.CompleteAsync(new ChatCompletionRequest(
             "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7));
 
-        Assert.Equal("fallback", result.ProviderName);
-        Assert.Equal(1, primary.CallCount);
-        Assert.Equal(1, fallback.CallCount);
+        result.ProviderName.Should().Be("fallback");
+        primary.CallCount.Should().Be(1);
+        fallback.CallCount.Should().Be(1);
     }
 
     [Fact]
@@ -68,14 +68,15 @@ public class ChatProviderChainTests
         var p2 = new FakeProvider("p2", 1, _ => throw new HttpRequestException("fail2"));
         var chain = new ChatProviderChain(new[] { p1, p2 }, NullLogger<ChatProviderChain>.Instance);
 
-        var ex = await Assert.ThrowsAsync<AiServiceException>(() =>
-            chain.CompleteAsync(new ChatCompletionRequest(
-                "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7)));
+        var act = () => chain.CompleteAsync(new ChatCompletionRequest(
+            "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7));
+
+        var ex = (await act.Should().ThrowAsync<AiServiceException>()).Which;
 
         // Cả hai provider đều phải được thử trước khi bỏ cuộc
-        Assert.Equal(1, p1.CallCount);
-        Assert.Equal(1, p2.CallCount);
-        Assert.Contains("All AI providers are currently unavailable", ex.Message);
+        p1.CallCount.Should().Be(1);
+        p2.CallCount.Should().Be(1);
+        ex.Message.Should().Contain("All AI providers are currently unavailable");
     }
 
     [Fact]
@@ -87,12 +88,13 @@ public class ChatProviderChainTests
 
         // Lỗi non-retryable được bọc thành AiServiceException và DỪNG NGAY,
         // provider fallback không được gọi.
-        var ex = await Assert.ThrowsAsync<AiServiceException>(() =>
-            chain.CompleteAsync(new ChatCompletionRequest(
-                "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7)));
+        var act = () => chain.CompleteAsync(new ChatCompletionRequest(
+            "sys", Array.Empty<ChatMessage>(), null, "model", 100, 0.7));
 
-        Assert.Equal(1, primary.CallCount);
-        Assert.Equal(0, fallback.CallCount);
-        Assert.Contains("primary", ex.Message);
+        var ex = (await act.Should().ThrowAsync<AiServiceException>()).Which;
+
+        primary.CallCount.Should().Be(1);
+        fallback.CallCount.Should().Be(0, "lỗi non-retryable phải dừng chuỗi ngay, không fallback");
+        ex.Message.Should().Contain("primary");
     }
 }

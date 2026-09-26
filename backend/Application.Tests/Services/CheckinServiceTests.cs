@@ -140,25 +140,25 @@ public class CheckinServiceTests
     public async Task Checkin_Rejects_LatitudeOutOfRange()
     {
         var r = await Sut().ProcessGamificationCheckinAsync(_user, 91m, Lng, null);
-        Assert.False(r.Success);
-        Assert.Equal("INVALID_COORDS", r.ErrorCode);
+        r.Success.Should().BeFalse();
+        r.ErrorCode.Should().Be("INVALID_COORDS");
     }
 
     [Fact]
     public async Task Checkin_Rejects_LongitudeOutOfRange()
     {
         var r = await Sut().ProcessGamificationCheckinAsync(_user, Lat, -181m, null);
-        Assert.Equal("INVALID_COORDS", r.ErrorCode);
+        r.ErrorCode.Should().Be("INVALID_COORDS");
     }
 
     [Fact]
     public async Task Checkin_Rejects_WhenNoCheckpointInRange()
     {
         var r = await Sut().ProcessGamificationCheckinAsync(_user, 10.7769m, 106.7009m, 10);
-        Assert.Equal("OUT_OF_RANGE", r.ErrorCode);
-        Assert.Contains("5000m", r.ErrorMessage);
-        Assert.Contains("Hồ Gươm", r.ErrorMessage);
-        Assert.Empty(_records.Added);
+        r.ErrorCode.Should().Be("OUT_OF_RANGE");
+        r.ErrorMessage.Should().Contain("5000m");
+        r.ErrorMessage.Should().Contain("Hồ Gươm");
+        _records.Added.Should().BeEmpty();
     }
 
     [Fact]
@@ -166,12 +166,12 @@ public class CheckinServiceTests
     {
         var r = await CheckinHere();
 
-        Assert.True(r.Success);
-        Assert.Equal(50, r.XpAwarded);
-        Assert.True(r.IsNewStamp);
-        Assert.False(r.HasDollBonus);
-        Assert.Single(_records.Added);          // CheckinRecord được Add…
-        Assert.Equal(1, _profiles.SaveCount);   // …và ghi bằng ĐÚNG MỘT lần save
+        r.Success.Should().BeTrue();
+        r.XpAwarded.Should().Be(50);
+        r.IsNewStamp.Should().BeTrue();
+        r.HasDollBonus.Should().BeFalse();
+        _records.Added.Should().ContainSingle();          // CheckinRecord được Add…
+        _profiles.SaveCount.Should().Be(1, "cả check-in phải ghi trong ĐÚNG MỘT lần save (một transaction)");
     }
 
     [Fact]
@@ -181,10 +181,10 @@ public class CheckinServiceTests
 
         var r = await CheckinHere();
 
-        Assert.Equal(150, r.XpAwarded);
-        Assert.True(r.HasDollBonus);
-        Assert.Equal("Hà Nội", r.DollRegion);
-        Assert.True(_gamification.StampDollBonus);
+        r.XpAwarded.Should().Be(150, "lần đầu 50 XP + thưởng doll cùng vùng 100 XP");
+        r.HasDollBonus.Should().BeTrue();
+        r.DollRegion.Should().Be("Hà Nội");
+        _gamification.StampDollBonus.Should().BeTrue();
     }
 
     [Fact]
@@ -194,8 +194,8 @@ public class CheckinServiceTests
 
         var r = await CheckinHere();
 
-        Assert.Equal("ALREADY_COMPLETED", r.ErrorCode);
-        Assert.Equal(0, _profiles.SaveCount);
+        r.ErrorCode.Should().Be("ALREADY_COMPLETED");
+        _profiles.SaveCount.Should().Be(0);
     }
 
     [Fact]
@@ -205,8 +205,8 @@ public class CheckinServiceTests
 
         var r = await CheckinHere();
 
-        Assert.Equal("NO_XP_AVAILABLE", r.ErrorCode);
-        Assert.Equal(0, _gamification.AwardedXp);
+        r.ErrorCode.Should().Be("NO_XP_AVAILABLE");
+        _gamification.AwardedXp.Should().Be(0);
     }
 
     [Fact]
@@ -216,8 +216,8 @@ public class CheckinServiceTests
 
         var r = await CheckinHere();
 
-        Assert.False(r.Success);
-        Assert.Equal("ALREADY_COMPLETED", r.ErrorCode);
+        r.Success.Should().BeFalse();
+        r.ErrorCode.Should().Be("ALREADY_COMPLETED");
     }
 
     [Fact]
@@ -225,8 +225,8 @@ public class CheckinServiceTests
     {
         var r = await Sut().ClaimDollAsync(_user, "not-a-token");
 
-        Assert.False(r.Success);
-        Assert.Equal("INVALID_TOKEN", r.ErrorCode);
+        r.Success.Should().BeFalse();
+        r.ErrorCode.Should().Be("INVALID_TOKEN");
     }
 
     [Fact]
@@ -237,9 +237,9 @@ public class CheckinServiceTests
 
         var r = await Sut().ClaimDollAsync(_user, "valid-token");
 
-        Assert.True(r.Success);
-        Assert.True(r.RetroactiveBonusAwarded);
-        Assert.Equal(100, r.XpAwarded);
-        Assert.Equal("Hà Nội", r.Region);
+        r.Success.Should().BeTrue();
+        r.RetroactiveBonusAwarded.Should().BeTrue();
+        r.XpAwarded.Should().Be(100);
+        r.Region.Should().Be("Hà Nội");
     }
 }

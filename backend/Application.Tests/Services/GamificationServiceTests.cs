@@ -60,9 +60,9 @@ public class GamificationServiceTests
 
         var result = await sut.AwardXpAsync(user, 50, XpSource.Checkin);
 
-        Assert.Equal(0, result.PreviousXp);
-        Assert.Equal(50, result.NewXp);
-        Assert.NotNull(repo.Profile);
+        result.PreviousXp.Should().Be(0);
+        result.NewXp.Should().Be(50);
+        repo.Profile.Should().NotBeNull();
     }
 
     [Fact]
@@ -76,9 +76,9 @@ public class GamificationServiceTests
         var result = await sut.AwardXpAsync(user, 50, XpSource.Checkin);
 
         // Ngưỡng level 1 = 100 × 1^1.5 = 100
-        Assert.Equal(100, result.NewXp);
-        Assert.Equal(1, result.NewLevel);
-        Assert.Equal(0, result.PreviousLevel);
+        result.NewXp.Should().Be(100);
+        result.NewLevel.Should().Be(1, "ngưỡng level 1 là 100 XP (công thức 100 × L^1.5)");
+        result.PreviousLevel.Should().Be(0);
     }
 
     [Fact]
@@ -94,10 +94,10 @@ public class GamificationServiceTests
         var first  = await sut.UnlockDigitalStampAsync(user, cp);
         var second = await sut.UnlockDigitalStampAsync(user, cp);
 
-        Assert.True(first.IsNew);
-        Assert.False(second.IsNew);
-        Assert.Equal("Hồ Gươm", first.CheckpointName);
-        Assert.Equal(1, repo.Profile!.StampsUnlocked);
+        first.IsNew.Should().BeTrue();
+        second.IsNew.Should().BeFalse();
+        first.CheckpointName.Should().Be("Hồ Gươm");
+        repo.Profile!.StampsUnlocked.Should().Be(1);
     }
 
     [Fact]
@@ -108,8 +108,8 @@ public class GamificationServiceTests
 
         var xp = await sut.AwardDollBonusXpAsync(Guid.NewGuid(), Guid.NewGuid());
 
-        Assert.Equal(0, xp);
-        Assert.Equal(0, repo.SaveCount);
+        xp.Should().Be(0);
+        repo.SaveCount.Should().Be(0);
     }
 
     [Fact]
@@ -121,7 +121,7 @@ public class GamificationServiceTests
         repo.Stamps.Add(UserStamp.Create(user, cp, hasDollBonus: true));
         var sut = new GamificationService(repo, new FakeCheckpointRepo());
 
-        Assert.Equal(0, await sut.AwardDollBonusXpAsync(user, cp));
+        (await sut.AwardDollBonusXpAsync(user, cp)).Should().Be(0);
     }
 
     [Fact]
@@ -135,9 +135,9 @@ public class GamificationServiceTests
 
         var xp = await sut.AwardDollBonusXpAsync(user, cp);
 
-        Assert.Equal(100, xp);
-        Assert.Equal(1, repo.SaveCount);
-        Assert.True(repo.Stamps[0].HasDollBonus);
+        xp.Should().Be(100);
+        repo.SaveCount.Should().Be(1);
+        repo.Stamps[0].HasDollBonus.Should().BeTrue();
     }
 
     [Fact]
@@ -147,9 +147,9 @@ public class GamificationServiceTests
 
         var status = await sut.GetUserGamificationStatusAsync(Guid.NewGuid());
 
-        Assert.Equal(0, status.TotalXp);
-        Assert.Equal(0, status.CurrentLevel);
-        Assert.Equal(100, status.NextLevelXp);
-        Assert.Empty(status.Stamps);
+        status.TotalXp.Should().Be(0);
+        status.CurrentLevel.Should().Be(0);
+        status.NextLevelXp.Should().Be(100);
+        status.Stamps.Should().BeEmpty();
     }
 }
