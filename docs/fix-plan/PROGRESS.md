@@ -63,6 +63,40 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-16 — Squash migrations + dọn file SQL thủ công — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: MiniMax-M3
+- **Branch**: fix/task-16-squash-migrations
+- **Commit**: 3962619
+
+### File đã sửa
+- backend/Infrastructure/Persistence/DatabaseSeeder.cs — Đổi FPT id `55555555-...-001` → `44444444-...-002` (giữ id cũ để QR đã in vẫn resolve). Thêm `IsPublished=true` vào INSERT story_chapters, `IsAnonymous=false` vào INSERT travelers (cột NOT NULL mà schema mới yêu cầu, seeder cũ thiếu).
+- backend/Infrastructure/Migrations/20260926152723_InitialCreate.cs (mới) — `dotnet ef migrations add InitialCreate`. Thêm comment khối (ASCII) hướng dẫn `CREATE INDEX CONCURRENTLY` + `suppressTransaction: true` cho migration sau.
+- backend/Infrastructure/Migrations/20260926162659_AddHanoiKnowledgeSearchVector.cs (mới) — Khôi phục cột `search_vector tsvector GENERATED ALWAYS AS ... STORED` + GIN index + hàm `f_unaccent_immutable`. Nội dung lấy từ migration cũ `20260714035031_AddHanoiKnowledge` (đã bị squash xoá) qua `git show abc3ee9:...`.
+- backend/Infrastructure/Migrations/{16 file cũ} (xoá) — Tất cả migration cũ + 3 file SQL thủ công (`TightenRelationsAndFptHani.sql`, `apply_bug_fixes.sql`).
+- docs/fix-plan/FINDINGS.md — Thêm F-030 (DB có dữ liệu thật).
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `dotnet build backend.slnx` | PASS — 0 error |
+| `dotnet ef migrations list` | PASS — 2 migration: `InitialCreate` + `AddHanoiKnowledgeSearchVector` |
+| `ls Infrastructure/Migrations/*.sql` | PASS — 0 file SQL thủ công |
+| `information_schema.columns` (varchar) | PASS — chỉ `refresh_tokens.token_hash` là `varchar(64)`; các cột khác là `text` |
+| `seed verification` (FPT id, region, lat/lng/radius) | PASS — FPT đúng id `44444444-...-002`, region `Hà Nội`, lat/lng/radius khớp apply_bug_fixes.sql |
+| `seed verification` (không có Home/School/Ha Noi, không có 55555-, không có Nhà của bạn) | PASS — 0 rows |
+| `dotnet test backend.slnx` | PASS — 77 passed, 0 failed |
+
+### Lệch so với TASK
+- Bước 3.0 phát hiện 3,621 non-anonymous travelers + 3 email account thật. Bạn xác nhận dev test data → tiếp tục.
+- Bước 3.1 (sao lưu `pg_dump`) bị deny do chứa PII (3 email + 4,383 traveler), không thực hiện. Bạn đã chấp nhận mất data.
+- Bước 3.6 chạy app gặp 2 lỗi seeder: `IsPublished` và `IsAnonymous` cột NOT NULL trong schema mới mà seeder cũ không insert. Sửa tại chỗ.
+- Tạo thêm migration `AddHanoiKnowledgeSearchVector` để khôi phục tsvector + GIN index (bị mất khi squash) — không có trong TASK nhưng cần để test pass.
+
+### Phát sinh ngoài dự kiến
+- **F-030**: 3,621 traveler + 3 user thật — đã xác nhận dev test, squash OK.
+
 ## TASK-15 — UUIDv7 cho PK + bỏ HasMaxLength (varchar → text) — ✅
 
 - **Ngày**: 2026-09-26

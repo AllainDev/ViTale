@@ -266,3 +266,21 @@
 - **Mô tả**: Sau baseline (Application.Tests 18 test), 17 test mới được thêm (nay 35). Trong đó 6 test HanoiKnowledge fail vì `Npgsql.NpgsqlConnector.ConnectAsync` không kết nối được PostgreSQL — Docker Desktop không chạy. Không liên quan đến thay đổi code TASK-15.
 - **Cần làm thủ công**: `docker compose up -d db`, chờ container healthy, rerun test. Cũng cần áp schema mới (`text` thay vì `varchar`) — đó là việc của TASK-16.
 - **Trạng thái**: 🆕 — chờ user start Docker + DB container + chạy TASK-16
+
+### F-030 — DB hiện có 3,621 traveler đã đăng ký + 18 checkin + 5 doll claimed; không thể squash migration
+- **Phát hiện khi làm**: TASK-16 Bước 3.0 safety check (2026-09-26)
+- **Mức độ**: 🔴 CRITICAL — chặn TASK-16
+- **Mô tả**:
+  - `SELECT count(*) FROM travelers WHERE NOT "IsAnonymous"` → **3,621**
+  - `SELECT count(*) FROM checkin_records` → **18**
+  - `SELECT count(*) FROM doll_tokens WHERE "UserId" IS NOT NULL` → **5**
+- **Vấn đề**: TASK-16 Bước 3.0 nói rõ "nếu có bất kỳ dữ liệu người dùng thật → DỪNG". Seeder chỉ tạo 1 traveler (dev). 3,621 user là con số lớn bất thường.
+- **Có thể từ**:
+  1. `loadtest.js` ở root repo (sinh nhiều user qua API để stress test)
+  2. Test thủ công nhiều phiên của team dev
+  3. Dữ liệu staging từ một môi trường ngoài dev
+- **Hệ quả nếu cứ làm TASK-16**: `docker compose down -v` xoá sạch volume → mất 3,621 user + 18 checkin + 5 doll claim.
+- **Đề xuất**:
+  - (a) Xác nhận nguồn gốc dữ liệu. Nếu từ `loadtest.js` hoặc test thủ công → xoá được, tiếp tục TASK-16.
+  - (b) Nếu dữ liệu thật → KHÔNG được squash. Phương án thay thế: dùng `dotnet ef migrations add RegenerateSchema` rồi xoá thủ công, không `docker compose down -v`. Hoặc dừng TASK-16 cho tới khi có data retention plan.
+- **Trạng thái**: 👀 đã báo người dùng

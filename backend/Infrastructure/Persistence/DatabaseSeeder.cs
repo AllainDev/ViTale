@@ -90,10 +90,11 @@ public static class DatabaseSeeder
         var devPreferencesJson = "{\"preferredLanguage\":\"vi\",\"notificationsEnabled\":true}";
         await db.Database.ExecuteSqlRawAsync("""
             INSERT INTO travelers
-                (id, anonymous_id, linked_account_id, preferences, created_at)
+                (id, anonymous_id, linked_account_id, preferences, "IsAnonymous", created_at)
             VALUES
                 ({0}, {1}, {2},
                  CAST({3} AS jsonb),
+                 false,
                  {4})
             ON CONFLICT (id) DO NOTHING
             """,
@@ -188,8 +189,8 @@ public static class DatabaseSeeder
         foreach (var (id, title, key, unlock, order) in stories)
         {
             await db.Database.ExecuteSqlRawAsync("""
-                INSERT INTO story_chapters (id, title, content_key, region, unlock_condition, sort_order, created_at)
-                VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5}, NOW())
+                INSERT INTO story_chapters (id, title, content_key, region, unlock_condition, sort_order, "IsPublished", created_at)
+                VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5}, true, NOW())
                 ON CONFLICT (id) DO NOTHING
                 """,
                 id, title, key, "VN-HN", unlock, order);
@@ -231,7 +232,8 @@ public static class DatabaseSeeder
 
             // School location (Trường ĐH FPT) — moved into "Hà Nội" region per bug #4.
             // Coordinates taken from the previous "School"-region location (FPT University Hanoi).
-            (Guid.Parse("55555555-0000-0000-0000-000000000001"), "Trường ĐH FPT", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
+            // Id 44444444-...-002 preserved so any printed QR codes keep resolving (TASK-16).
+            (Guid.Parse("44444444-0000-0000-0000-000000000002"), "Trường ĐH FPT", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
         };
 
 
