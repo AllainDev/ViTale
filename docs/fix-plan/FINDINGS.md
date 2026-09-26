@@ -290,7 +290,7 @@
 - **File**: `backend/Application.Tests/Application.Tests.csproj`, `backend/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj` (từ TASK-19; warning 5 → 9) — phụ thuộc bắc cầu qua Testcontainers → Docker.DotNet
 - **Mức độ**: 🟢 LOW — chỉ nằm trong project test, không vào bản build WebApi; build tăng 1 → 5 warning (2 advisory × restore/build)
 - **Đề xuất**: nâng Testcontainers.PostgreSql lên bản mới (TASK ghim 4.1.0 nên cần người dùng duyệt) hoặc thêm PackageReference trực tiếp SSH.NET bản đã vá.
-- **Trạng thái**: 👀 đã báo người dùng
+- **Trạng thái**: ✅ đã xử lý — ghim trực tiếp `SSH.NET` 2026.0.0 (bản đầu tiên không còn advisory; 2025.1.0 trở xuống vẫn dính, 2025.2.0 không tồn tại) ở 2 project test. Testcontainers vẫn chạy (86/86); build về 1 warning (MSB3277 có từ trước).
 
 ### F-032 — Đăng ký email/mật khẩu TỰ ĐÁNH DẤU đã xác minh (bypass còn sót)
 - **Phát hiện khi làm**: TASK-19 (2026-09-27)
