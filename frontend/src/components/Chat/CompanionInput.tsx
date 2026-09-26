@@ -40,6 +40,8 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     ? 'Hỏi Mai về Hà Nội...'
     : 'Ask Mai about Hanoi...';
   const sendLabel = language === 'vi' ? 'Gửi' : 'Send';
+  // Một chuỗi duy nhất cho cả <label> và aria-label — không để một ô có hai tên.
+  const inputLabel = language === 'vi' ? 'Nhập câu hỏi cho Mai' : 'Type your message to Mai';
 
   return (
     <div className="w-full px-3 sm:px-4 pb-3 pt-2 z-30
@@ -47,7 +49,11 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
                     backdrop-blur-xl
                     border-t border-white/10">
       <div className="flex items-center gap-2 max-w-3xl mx-auto">
+        <label htmlFor="chat-input" className="sr-only">
+          {inputLabel}
+        </label>
         <input
+          id="chat-input"
           ref={inputRef}
           type="text"
           value={text}
@@ -55,7 +61,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           disabled={isStreaming}
-          aria-label="Chat input"
+          aria-label={inputLabel}
           className="flex-1 px-4 py-3 rounded-full
                      bg-white/10 dark:bg-white/5
                      border border-white/20

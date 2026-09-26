@@ -45,4 +45,15 @@ describe('CompanionInput', () => {
     const input = screen.getByPlaceholderText(/Hỏi Mai/i);
     expect(input).toBeDisabled();
   });
+
+  it('ô nhập được liên kết với một label thật (TASK-23 B)', () => {
+    const { container } = render(<CompanionInput onSend={jest.fn()} />);
+    // getByLabelText tìm qua <label htmlFor> hoặc aria-label — phải trỏ cùng một ô
+    const input = screen.getByLabelText('Nhập câu hỏi cho Mai');
+    expect(input.tagName).toBe('INPUT');
+    expect(input).toHaveAttribute('id', 'chat-input');
+    const label = container.querySelector('label[for="chat-input"]');
+    expect(label).toHaveTextContent('Nhập câu hỏi cho Mai');
+    expect(label).toHaveClass('sr-only');
+  });
 });

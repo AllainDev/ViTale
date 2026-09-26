@@ -15,8 +15,9 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
   const lines = text.split('\n');
   const blocks: React.ReactNode[] = [];
   let i = 0;
-  let key = 0;
 
+  // Key = loại block + chỉ số dòng BẮT ĐẦU của block: khi streaming, nội dung chỉ
+  // được nối thêm vào cuối nên các block phía trên giữ nguyên key (không dùng biến đếm).
   while (i < lines.length) {
     const line = lines[i];
 
@@ -28,12 +29,13 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
 
     // Markdown table: | col | col |
     if (line.trim().startsWith('|') && line.trim().endsWith('|')) {
+      const tableStart = i;
       const tableLines: string[] = [];
       while (i < lines.length && lines[i].trim().startsWith('|') && lines[i].trim().endsWith('|')) {
         tableLines.push(lines[i]);
         i++;
       }
-      blocks.push(<MarkdownTable key={key++} lines={tableLines} isUserBubble={isUserBubble} />);
+      blocks.push(<MarkdownTable key={`table-${tableStart}`} lines={tableLines} isUserBubble={isUserBubble} />);
       continue;
     }
 
@@ -46,20 +48,21 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
         level === 1 ? 'text-base font-bold mt-2 mb-1' :
         level === 2 ? 'text-sm font-bold mt-2 mb-0.5' :
                       'text-sm font-semibold mt-1.5 mb-0.5';
-      blocks.push(<div key={key++} className={className}>{renderInline(content, isUserBubble)}</div>);
+      blocks.push(<div key={`heading-${i}`} className={className}>{renderInline(content, isUserBubble)}</div>);
       i++;
       continue;
     }
 
     // Unordered list: - or * (with space)
     if (/^[-*]\s+/.test(line.trim())) {
+      const listStart = i;
       const items: string[] = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
         items.push(lines[i].trim().replace(/^[-*]\s+/, ''));
         i++;
       }
       blocks.push(
-        <ul key={key++} className="my-1.5 ml-1 space-y-1 list-none">
+        <ul key={`ul-${listStart}`} className="my-1.5 ml-1 space-y-1 list-none">
           {items.map((item, j) => (
             <li key={j} className="flex gap-2 text-sm leading-relaxed">
               <span className={`shrink-0 mt-0.5 ${isUserBubble ? 'text-white/70' : 'text-mai-silk'}`}>•</span>
@@ -73,13 +76,14 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
 
     // Ordered list: 1. / 2.
     if (/^\d+\.\s+/.test(line.trim())) {
+      const listStart = i;
       const items: string[] = [];
       while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
         items.push(lines[i].trim().replace(/^\d+\.\s+/, ''));
         i++;
       }
       blocks.push(
-        <ol key={key++} className="my-1.5 ml-1 space-y-1 list-none counter-reset-[item]">
+        <ol key={`ol-${listStart}`} className="my-1.5 ml-1 space-y-1 list-none counter-reset-[item]">
           {items.map((item, j) => (
             <li key={j} className="flex gap-2 text-sm leading-relaxed">
               <span className={`font-bold shrink-0 ${isUserBubble ? 'text-white/70' : 'text-mai-silk'}`}>{j + 1}.</span>
@@ -92,6 +96,7 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
     }
 
     // Plain paragraph (collect consecutive non-special lines)
+    const paraStart = i;
     const paraLines: string[] = [line];
     i++;
     while (i < lines.length && lines[i].trim() !== '' &&
@@ -102,7 +107,7 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
       i++;
     }
     blocks.push(
-      <p key={key++} className="text-sm leading-relaxed my-1.5">
+      <p key={`p-${paraStart}`} className="text-sm leading-relaxed my-1.5">
         {paraLines.map((pl, j) => (
           <span key={j}>
             {renderInline(pl, isUserBubble)}
@@ -119,8 +124,7 @@ function renderMarkdown(text: string, isUserBubble = false): React.ReactNode[] {
 /** Render inline markdown: **bold**, _italic_, `code` */
 function renderInline(text: string, isUserBubble = false): React.ReactNode {
   const parts: React.ReactNode[] = [];
-  let remaining = text;
-  let key = 0;
+  const remaining = text;
 
   // Combined regex: **bold** | _italic_ | `code`
   const inlineRe = /(\*\*([^*]+)\*\*)|(_([^_]+)_)|(`([^`]+)`)/g;
@@ -131,9 +135,9 @@ function renderInline(text: string, isUserBubble = false): React.ReactNode {
     if (m.index > lastIndex) {
       parts.push(remaining.slice(lastIndex, m.index));
     }
-    if (m[1]) parts.push(<strong key={key++} className="font-bold text-stone-900 dark:text-gray-100">{m[2]}</strong>);
-    else if (m[3]) parts.push(<em key={key++} className="italic">{m[4]}</em>);
-    else if (m[5]) parts.push(<code key={key++} className="px-1 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-[var(--color-mai-silk)] font-mono text-xs">{m[5]}</code>);
+    if (m[1]) parts.push(<strong key={`b-${m.index}`} className="font-bold text-stone-900 dark:text-gray-100">{m[2]}</strong>);
+    else if (m[3]) parts.push(<em key={`i-${m.index}`} className="italic">{m[4]}</em>);
+    else if (m[5]) parts.push(<code key={`c-${m.index}`} className="px-1 py-0.5 rounded bg-stone-100 dark:bg-white/10 text-[var(--color-mai-silk)] font-mono text-xs">{m[5]}</code>);
     lastIndex = m.index + m[0].length;
   }
   if (lastIndex < remaining.length) {
