@@ -28,7 +28,7 @@ public class Voucher
     {
         return new Voucher
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             PartnerId = partnerId,
             Title = title,
             Description = description,
@@ -63,7 +63,7 @@ public class TravelerVoucher
     {
         return new TravelerVoucher
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TravelerId = travelerId,
             VoucherId = voucherId,
             ClaimedAt = DateTime.UtcNow,

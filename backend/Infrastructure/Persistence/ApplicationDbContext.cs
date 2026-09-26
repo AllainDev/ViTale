@@ -45,7 +45,7 @@ public class ApplicationDbContext : DbContext
             e.ToTable("travelers");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.AnonymousId).HasColumnName("anonymous_id").HasMaxLength(12);
+            e.Property(x => x.AnonymousId).HasColumnName("anonymous_id");
             e.Property(x => x.LinkedAccountId).HasColumnName("linked_account_id");
             e.Property(x => x.Preferences).HasColumnName("preferences").HasColumnType("jsonb");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
@@ -65,14 +65,14 @@ public class ApplicationDbContext : DbContext
              .HasConversion(
                 v => v.HasValue ? v.Value.ToString() : null,
                 v => v != null ? Enum.Parse<OAuthProvider>(v) : (OAuthProvider?)null);
-            e.Property(x => x.OAuthUserId).HasColumnName("oauth_user_id").HasMaxLength(100);
-            e.Property(x => x.Email).HasColumnName("email").HasMaxLength(255).IsRequired();
-            e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(100);
-            e.Property(x => x.FullName).HasColumnName("full_name").HasMaxLength(100);
+            e.Property(x => x.OAuthUserId).HasColumnName("oauth_user_id");
+            e.Property(x => x.Email).HasColumnName("email").IsRequired();
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash");
+            e.Property(x => x.FullName).HasColumnName("full_name");
             e.Property(x => x.IsEmailVerified).HasColumnName("is_email_verified").HasDefaultValue(false);
-            e.Property(x => x.EmailVerificationToken).HasColumnName("email_verification_token").HasMaxLength(50);
+            e.Property(x => x.EmailVerificationToken).HasColumnName("email_verification_token");
             e.Property(x => x.EmailVerificationTokenExpiresAt).HasColumnName("email_verification_token_expires_at");
-            e.Property(x => x.PasswordResetToken).HasColumnName("password_reset_token").HasMaxLength(50);
+            e.Property(x => x.PasswordResetToken).HasColumnName("password_reset_token");
             e.Property(x => x.PasswordResetTokenExpiresAt).HasColumnName("password_reset_token_expires_at");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.IsLocked).HasColumnName("is_locked").HasDefaultValue(false);
@@ -94,8 +94,8 @@ public class ApplicationDbContext : DbContext
             e.ToTable("admin_users");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Username).HasColumnName("username").HasMaxLength(100);
-            e.Property(x => x.PasswordHash).HasColumnName("password_hash").HasMaxLength(255);
+            e.Property(x => x.Username).HasColumnName("username");
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
             e.HasIndex(x => x.Username).IsUnique().HasDatabaseName("idx_admin_users_username");
@@ -112,18 +112,18 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Id).HasColumnName("id");
 
             // Catalog display fields
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(200);
+            e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Description).HasColumnName("description");
-            e.Property(x => x.Material).HasColumnName("material").HasMaxLength(100);
-            e.Property(x => x.Price).HasColumnName("price").HasMaxLength(50);
+            e.Property(x => x.Material).HasColumnName("material");
+            e.Property(x => x.Price).HasColumnName("price");
             e.Property(x => x.IsHighlight).HasColumnName("is_highlight").HasDefaultValue(false);
             e.Property(x => x.IsDeleted).HasColumnName("is_deleted").HasDefaultValue(false);
 
             // Classification fields
-            e.Property(x => x.Sku).HasColumnName("sku").HasMaxLength(64).IsRequired(false);
+            e.Property(x => x.Sku).HasColumnName("sku").IsRequired(false);
             e.Property(x => x.ProductType).HasColumnName("product_type")
              .HasConversion(v => v.ToString(), v => Enum.Parse<ProductType>(v));
-            e.Property(x => x.Region).HasColumnName("region").HasMaxLength(100);
+            e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.RegionId).HasColumnName("region_id").IsRequired(false);
             e.Property(x => x.ImageUrl).HasColumnName("image_url").IsRequired(false);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
@@ -152,8 +152,8 @@ public class ApplicationDbContext : DbContext
             e.ToTable("regions");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(200).IsRequired();
-            e.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(200).IsRequired();
+            e.Property(x => x.Name).HasColumnName("name").IsRequired();
+            e.Property(x => x.Slug).HasColumnName("slug").IsRequired();
             e.Property(x => x.Description).HasColumnName("description").IsRequired(false);
             e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
@@ -189,8 +189,8 @@ public class ApplicationDbContext : DbContext
             e.ToTable("characters");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100);
-            e.Property(x => x.Region).HasColumnName("region").HasMaxLength(100);
+            e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.RegionId).HasColumnName("region_id").IsRequired(false);
             e.Property(x => x.ProductId).HasColumnName("product_id");
             e.Property(x => x.ModelUrl).HasColumnName("model_url");
@@ -205,9 +205,9 @@ public class ApplicationDbContext : DbContext
             e.ToTable("story_chapters");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Title).HasColumnName("title").HasMaxLength(200);
-            e.Property(x => x.ContentKey).HasColumnName("content_key").HasMaxLength(100);
-            e.Property(x => x.Region).HasColumnName("region").HasMaxLength(100);
+            e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.ContentKey).HasColumnName("content_key");
+            e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.UnlockCondition).HasColumnName("unlock_condition").HasColumnType("jsonb");
             e.Property(x => x.SortOrder).HasColumnName("sort_order");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
@@ -219,13 +219,13 @@ public class ApplicationDbContext : DbContext
             e.ToTable("checkpoints");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(200);
+            e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Latitude).HasColumnName("latitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Longitude).HasColumnName("longitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Radius).HasColumnName("radius");
             e.Property(x => x.StoryChapterId).HasColumnName("story_chapter_id");
             e.Property(x => x.RegionId).HasColumnName("region_id").IsRequired(false);
-            e.Property(x => x.Region).HasColumnName("region").HasMaxLength(100);
+            e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.StoryAssetUrl).HasColumnName("story_asset_url").IsRequired(false);
             e.Property(x => x.IsActive).HasColumnName("is_active");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
@@ -296,7 +296,7 @@ public class ApplicationDbContext : DbContext
             e.ToTable("badges");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(100);
+            e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Description).HasColumnName("description");
             e.Property(x => x.ImageUrl).HasColumnName("image_url");
             e.Property(x => x.ConditionType).HasColumnName("condition_type")
@@ -311,11 +311,11 @@ public class ApplicationDbContext : DbContext
             e.ToTable("partners");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(200);
+            e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Type).HasColumnName("type")
              .HasConversion(v => v.ToString(), v => Enum.Parse<PartnerType>(v));
-            e.Property(x => x.ContactEmail).HasColumnName("contact_email").HasMaxLength(255);
-            e.Property(x => x.PhoneNumber).HasColumnName("phone_number").HasMaxLength(50);
+            e.Property(x => x.ContactEmail).HasColumnName("contact_email");
+            e.Property(x => x.PhoneNumber).HasColumnName("phone_number");
             e.Property(x => x.Address).HasColumnName("address");
             e.Property(x => x.Latitude).HasColumnName("latitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Longitude).HasColumnName("longitude").HasColumnType("decimal(10,7)");
@@ -334,7 +334,7 @@ public class ApplicationDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.PartnerId).HasColumnName("partner_id");
-            e.Property(x => x.Title).HasColumnName("title").HasMaxLength(200);
+            e.Property(x => x.Title).HasColumnName("title");
             e.Property(x => x.Description).HasColumnName("description");
             e.Property(x => x.DiscountType).HasColumnName("discount_type")
              .HasConversion(v => v.ToString(), v => Enum.Parse<DiscountType>(v));
@@ -359,7 +359,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.VoucherId).HasColumnName("voucher_id");
             e.Property(x => x.ClaimedAt).HasColumnName("claimed_at");
             e.Property(x => x.RedeemedAt).HasColumnName("redeemed_at");
-            e.Property(x => x.RedemptionCode).HasColumnName("redemption_code").HasMaxLength(8);
+            e.Property(x => x.RedemptionCode).HasColumnName("redemption_code");
 
             e.HasIndex(x => x.RedemptionCode).IsUnique().HasDatabaseName("idx_traveler_vouchers_redemption_code");
             e.HasIndex(x => x.TravelerId).HasDatabaseName("idx_traveler_vouchers_traveler_id");
@@ -407,8 +407,8 @@ public class ApplicationDbContext : DbContext
             e.ToTable("translations");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.LanguageCode).HasColumnName("language_code").HasMaxLength(5);
-            e.Property(x => x.ContentKey).HasColumnName("content_key").HasMaxLength(100);
+            e.Property(x => x.LanguageCode).HasColumnName("language_code");
+            e.Property(x => x.ContentKey).HasColumnName("content_key");
             e.Property(x => x.ContentValue).HasColumnName("content_value");
 
             e.HasIndex(["LanguageCode", "ContentKey"]).IsUnique().HasDatabaseName("idx_translations_lookup");
@@ -422,7 +422,7 @@ public class ApplicationDbContext : DbContext
             e.ToTable("doll_tokens");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Token).HasColumnName("token").HasMaxLength(64).IsRequired();
+            e.Property(x => x.Token).HasColumnName("token").IsRequired();
             e.Property(x => x.DollId).HasColumnName("doll_id");
             e.Property(x => x.UserId).HasColumnName("user_id");
             e.Property(x => x.GeneratedAt).HasColumnName("generated_at");
@@ -558,13 +558,13 @@ public class ApplicationDbContext : DbContext
             e.ToTable("hanoi_knowledge");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Category).HasColumnName("category").HasMaxLength(50).IsRequired();
-            e.Property(x => x.Topic).HasColumnName("topic").HasMaxLength(200).IsRequired();
+            e.Property(x => x.Category).HasColumnName("category").IsRequired();
+            e.Property(x => x.Topic).HasColumnName("topic").IsRequired();
             e.Property(x => x.Question).HasColumnName("question").IsRequired();
             e.Property(x => x.Answer).HasColumnName("answer").IsRequired();
             e.Property(x => x.Keywords).HasColumnName("keywords");
-            e.Property(x => x.Language).HasColumnName("language").HasMaxLength(2).IsRequired();
-            e.Property(x => x.Source).HasColumnName("source").HasMaxLength(200);
+            e.Property(x => x.Language).HasColumnName("language").IsRequired();
+            e.Property(x => x.Source).HasColumnName("source");
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
@@ -586,7 +586,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
             e.Property(x => x.RevokedAt).HasColumnName("revoked_at");
             e.Property(x => x.ReplacedByTokenId).HasColumnName("replaced_by_token_id");
-            e.Property(x => x.CreatedByIp).HasColumnName("created_by_ip").HasMaxLength(45);
+            e.Property(x => x.CreatedByIp).HasColumnName("created_by_ip");
 
             // Thuộc tính tính toán — không map xuống cột
             e.Ignore(x => x.IsRevoked);

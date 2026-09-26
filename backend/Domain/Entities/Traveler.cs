@@ -22,7 +22,7 @@ public class Traveler
     {
         return new Traveler
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             AnonymousId = anonymousId,
             IsAnonymous = true,
             CreatedAt = DateTime.UtcNow,

@@ -60,7 +60,7 @@ public class Product
 
         return new Product
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = name.Trim(),
             Region = region.Trim(),
             RegionId = null, // set separately via LinkRegion()

@@ -20,7 +20,7 @@ public class UserBadge
 
     public UserBadge(Guid userId, Guid badgeId)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         UserId = userId;
         BadgeId = badgeId;
         EarnedAt = DateTime.UtcNow;

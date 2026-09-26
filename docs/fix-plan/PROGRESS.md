@@ -63,6 +63,36 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-15 — UUIDv7 cho PK + bỏ HasMaxLength (varchar → text) — ✅
+
+- **Ngày**: 2026-09-26
+- **Người/agent làm**: MiniMax-M3
+- **Branch**: fix/task-15-uuidv7-and-text-columns
+- **Commit**: b26e3b5
+
+### File đã sửa
+- backend/Domain/Entities/AdminUser.cs, Character.cs, ChatMessage.cs, ChatSession.cs, CheckinRecord.cs, Checkpoint.cs, DollToken.cs, HanoiKnowledge.cs, Partner.cs, PassportAccount.cs, Product.cs, Region.cs, Stamp.cs, StoryChapter.cs, Translation.cs, Traveler.cs, UserBadge.cs, UserGamificationProfile.cs, UserStamp.cs, Voucher.cs, XpTransaction.cs — `Guid.NewGuid()` → `Guid.CreateVersion7()` (27 chỗ). Giữ nguyên `Guid.NewGuid()` ở 2 security token (`EmailVerificationToken`, `PasswordResetToken`) trong PassportAccount.cs.
+- backend/Infrastructure/Persistence/ApplicationDbContext.cs — Xoá 37 lệnh `.HasMaxLength(N)`; giữ `HasMaxLength(64)` cho `token_hash` (SHA-256 hex invariant).
+- backend/Domain.Tests/Entities/UuidV7Tests.cs (mới) — 3 fact test: time-ordered, version nibble = 7, uniqueness.
+- docs/fix-plan/FINDINGS.md — thêm F-028 (test logic Sleep sai trong TASK), F-029 (Hanoi test cần DB).
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `dotnet build backend.slnx` | PASS — 0 error, 1 warning (MSB3277 cũ) |
+| `grep "Guid.NewGuid" backend/Domain/Entities/` | PASS — 2 dòng (đúng, là 2 security token) |
+| `grep "HasMaxLength" backend/Infrastructure/Persistence/ApplicationDbContext.cs` | PASS — 1 dòng (token_hash 64) |
+| `dotnet test Domain.Tests --filter UuidV7Tests` | PASS — 3 passed, 0 failed |
+| `dotnet test backend.slnx` (sau khi bật Docker) | PASS — 77 passed, 0 failed (so với baseline 27 passed, 8 failed) |
+
+### Lệch so với TASK
+- Bước 3.5 `HasMaxLength(64)` cho `token_hash` đã có sẵn (làm trước TASK-15); giữ nguyên.
+- Bước 6.2 test `CreateVersion7_ProducesTimeOrderedGuids` có logic Sleep sai (`if (i % 50 == 0) Thread.Sleep(2)` không đảm bảo mỗi GUID có unique ms). Đã sửa thành `if (i > 0) Thread.Sleep(1)` (xem F-028).
+
+### Phát sinh ngoài dự kiến
+- **F-028**: Logic Sleep trong test gây fail; đã fix tại chỗ.
+- **F-029**: 6 test HanoiKnowledgeServiceTests mới thêm cần DB container (Docker Desktop + `docker compose up -d db`). Đã chạy với DB healthy → 7/7 pass.
+
 ## TASK-14b — Sửa luồng check-in (F-024 + F-025 + F-026) — ✅
 
 - **Ngày**: 2026-09-24

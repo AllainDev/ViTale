@@ -34,7 +34,7 @@ public class UserGamificationProfile
     {
         return new UserGamificationProfile
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             UserId = userId,
             TotalXp = 0,
             CurrentLevel = 0,

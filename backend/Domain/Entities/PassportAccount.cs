@@ -36,7 +36,7 @@ public class PassportAccount
     {
         return new PassportAccount
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             OAuthProvider = provider,
             OAuthUserId = oAuthUserId,
             Email = email,
@@ -52,7 +52,7 @@ public class PassportAccount
     {
         var account = new PassportAccount
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Email = email.ToLowerInvariant(),
             PasswordHash = passwordHash,
             FullName = fullName,

@@ -19,7 +19,7 @@ public class XpTransaction
     {
         return new XpTransaction
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             UserId = userId, // 'user_id' column, FK to user_gamification_profiles.user_id
             Amount = amount,
             Source = source,

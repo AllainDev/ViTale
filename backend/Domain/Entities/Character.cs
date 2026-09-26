@@ -27,7 +27,7 @@ public class Character
     {
         return new Character
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = name,
             Region = region,
             RegionId = regionId,

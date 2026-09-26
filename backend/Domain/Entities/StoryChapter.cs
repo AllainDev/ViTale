@@ -44,7 +44,7 @@ public class StoryChapter
     {
         return new StoryChapter
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Title = title,
             ContentKey = contentKey,
             Region = region,

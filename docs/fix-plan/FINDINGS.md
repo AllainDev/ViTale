@@ -250,3 +250,19 @@
 - **Mức độ**: 🟡 MEDIUM — `using` cả hai namespace là CS0104; dễ dùng nhầm bản không được interface dùng.
 - **Đề xuất**: xoá bản trùng (giữ một nơi), TASK dọn dẹp riêng.
 - **Trạng thái**: 🆕
+
+### F-028 — Test `CreateVersion7_ProducesTimeOrderedGuids` trong TASK-15 có logic Sleep sai
+- **Phát hiện khi làm**: TASK-15 (2026-09-26)
+- **File**: `backend/Domain.Tests/Entities/UuidV7Tests.cs`
+- **Mức độ**: 🟡 MEDIUM (lỗi kế hoạch TASK)
+- **Mô tả**: Test trong TASK-15 mục 6.2 dùng `if (i % 50 == 0) Thread.Sleep(2)` — chỉ sleep mỗi 50 lần lặp. UUIDv7 có timestamp 48 bit ms + 74 bit random bên trong. Trong cùng 1 ms, các GUID có cùng timestamp → random bits chi phối sort order, không theo creation order → test fail với `Assert.Equal(ids, sorted)`.
+- **Đã xử lý**: sửa `if (i % 50 == 0) Thread.Sleep(2)` → `if (i > 0) Thread.Sleep(1)` để mỗi GUID có timestamp ms riêng → 3/3 test pass.
+- **Trạng thái**: ✅ đã xử lý — đề xuất cập nhật TASK-15 mục 6.2 để tránh copy lại
+
+### F-029 — 6 test HanoiKnowledgeServiceTests mới thêm (sau baseline) cần DB đang không chạy
+- **Phát hiện khi làm**: TASK-15 (2026-09-26)
+- **File**: `backend/Application.Tests/Services/HanoiKnowledgeServiceTests.cs`
+- **Mức độ**: 🟡 MEDIUM (môi trường, không phải regression code)
+- **Mô tả**: Sau baseline (Application.Tests 18 test), 17 test mới được thêm (nay 35). Trong đó 6 test HanoiKnowledge fail vì `Npgsql.NpgsqlConnector.ConnectAsync` không kết nối được PostgreSQL — Docker Desktop không chạy. Không liên quan đến thay đổi code TASK-15.
+- **Cần làm thủ công**: `docker compose up -d db`, chờ container healthy, rerun test. Cũng cần áp schema mới (`text` thay vì `varchar`) — đó là việc của TASK-16.
+- **Trạng thái**: 🆕 — chờ user start Docker + DB container + chạy TASK-16

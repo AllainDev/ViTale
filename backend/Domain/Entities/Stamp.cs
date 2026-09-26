@@ -16,7 +16,7 @@ public class Stamp
     {
         return new Stamp
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TravelerId = travelerId,
             CheckpointId = checkpointId,
             ImageUrl = imageUrl,

@@ -23,7 +23,7 @@ public class DollToken
 
     public DollToken(Guid dollId, string token, DateTime expiresAt)
     {
-        Id = Guid.NewGuid();
+        Id = Guid.CreateVersion7();
         DollId = dollId;
         Token = token;
         GeneratedAt = DateTime.UtcNow;

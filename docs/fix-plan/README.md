@@ -37,7 +37,7 @@
 | 12 | CollectionsController bỏ DbContext | Kiến trúc | 🟠 HIGH | 02 | ✅ |
 | 13 | GamificationService → tầng Application | Kiến trúc | 🟠 HIGH | 12 | ✅ |
 | 14 | CheckinService → tầng Application | Kiến trúc | 🟠 HIGH | 13 | ✅ (check-in hỏng sẵn — F-024/25/26) |
-| 15 | UUIDv7 cho PK + bỏ HasMaxLength (varchar → text) | Database | 🟠 HIGH | 05 | ⬜ |
+| 15 | UUIDv7 cho PK + bỏ HasMaxLength (varchar → text) | Database | 🟠 HIGH | 05 | ✅ |
 | 16 | Squash migrations + dọn file SQL thủ công | Database | 🟡 MEDIUM | 15 | ⬜ |
 | 17 | Testcontainers cho HanoiKnowledgeServiceTests | Test | 🟠 HIGH | 03 | ⬜ |
 | 18 | FluentAssertions 7.0.0 cho Application.Tests | Test | 🟡 MEDIUM | 17 | ⬜ |

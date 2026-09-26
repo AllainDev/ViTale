@@ -24,7 +24,7 @@ public class Partner
     {
         return new Partner
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = name,
             Type = type,
             ContactEmail = contactEmail,

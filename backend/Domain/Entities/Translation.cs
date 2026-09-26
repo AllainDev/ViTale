@@ -13,7 +13,7 @@ public class Translation
     {
         return new Translation
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             LanguageCode = languageCode,
             ContentKey = contentKey,
             ContentValue = contentValue

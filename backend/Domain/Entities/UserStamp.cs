@@ -19,7 +19,7 @@ public class UserStamp
     {
         return new UserStamp
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             UserId = userId,
             CheckpointId = checkpointId,
             UnlockedAt = DateTime.UtcNow,

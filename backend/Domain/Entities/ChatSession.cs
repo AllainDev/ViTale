@@ -20,7 +20,7 @@ public class ChatSession
     {
         return new ChatSession
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TravelerId = travelerId,
             StartedAt = DateTime.UtcNow,
             LastMessageAt = DateTime.UtcNow,

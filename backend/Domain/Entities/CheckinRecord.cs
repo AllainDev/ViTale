@@ -40,7 +40,7 @@ public class CheckinRecord
     {
         return new CheckinRecord
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TravelerId = travelerId,
             CheckpointId = checkpointId,
             CheckinAt = checkinAt,
@@ -65,7 +65,7 @@ public class CheckinRecord
     {
         return new CheckinRecord
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             TravelerId = userId,
             CheckpointId = checkpointId,
             Latitude = latitude,
@@ -73,7 +73,7 @@ public class CheckinRecord
             Accuracy = accuracy,
             CheckinAt = DateTime.UtcNow,
             CreatedAt = DateTime.UtcNow,
-            ClientGeneratedId = Guid.NewGuid(), // auto-generate for GPS flow
+            ClientGeneratedId = Guid.CreateVersion7(), // auto-generate for GPS flow
             SyncStatus = SyncStatus.Synced,
             XpAwarded = xpAwarded,
             DollTokenId = dollTokenId

@@ -35,7 +35,7 @@ public class HanoiKnowledge
 
         return new HanoiKnowledge
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Category = category.Trim().ToLowerInvariant(),
             Topic = topic.Trim(),
             Question = question.Trim(),

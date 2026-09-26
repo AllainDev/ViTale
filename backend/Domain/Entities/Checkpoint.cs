@@ -38,7 +38,7 @@ public class Checkpoint
 
         return new Checkpoint
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = name,
             Latitude = latitude,
             Longitude = longitude,

@@ -39,7 +39,7 @@ public class Region
 
         return new Region
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Name = name.Trim(),
             Slug = slug.Trim().ToLowerInvariant(),
             Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim(),

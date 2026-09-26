@@ -13,7 +13,7 @@ public class AdminUser
     {
         return new AdminUser
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             Username = username,
             PasswordHash = passwordHash,
             CreatedAt = DateTime.UtcNow

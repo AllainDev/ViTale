@@ -18,7 +18,7 @@ public class ChatMessage
     {
         return new ChatMessage
         {
-            Id = Guid.NewGuid(),
+            Id = Guid.CreateVersion7(),
             SessionId = sessionId,
             Role = role,
             Content = content,
