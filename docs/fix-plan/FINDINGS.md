@@ -178,7 +178,7 @@
 - **Mức độ**: 🟡 MEDIUM
 - **Mô tả**: `Test Suites: 2 failed` từ trước TASK-07 (có trong log jest trước khi sửa). verify.ps1 chỉ đếm test fail nên báo "0 failed" — một suite mới không chạy được cũng sẽ lọt qua.
 - **Đề xuất**: jest.config thêm `testPathIgnorePatterns: ['/e2e/']` và `testMatch` chỉ `*.test.ts(x)` (hoặc dời generators.ts ra khỏi `__tests__`) — hợp với TASK-20; verify.ps1 đọc thêm `Test Suites: N failed` vào baseline.
-- **Trạng thái**: 👀 đã báo người dùng
+- **Trạng thái**: ✅ đã xử lý — jest `testMatch` chỉ nhận `*.test|*.spec`, bỏ qua `e2e/` và `.next/` ⇒ 22/22 suite chạy; verify.ps1 cộng số suite "failed to run" vào `jest_failed`.
 
 ### F-019 — Rate limiter không nhận ra người dùng đã đăng nhập (JWT)
 - **Phát hiện khi làm**: TASK-08 (2026-09-24)

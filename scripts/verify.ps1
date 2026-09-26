@@ -145,6 +145,11 @@ if ($Frontend) {
             $script:Regressed = $true
         } else {
             $jFailed = Sum-Matches $line '(\d+) failed'
+            # F-018: suite "failed to run" khong hien trong dong Tests: -> cong them tu dong Test Suites:
+            $sLine = [regex]::Match($j.Text, '(?m)^Test Suites:.*$').Value
+            $sFailed = Sum-Matches $sLine '(\d+) failed'
+            if ($sFailed -gt 0) { Write-Host ("  jest: {0} suite khong chay duoc" -f $sFailed) -ForegroundColor Red }
+            $jFailed += $sFailed
             $jPassed = Sum-Matches $line '(\d+) passed'
             $results['jest_failed'] = $jFailed
             $results['jest_passed'] = $jPassed
