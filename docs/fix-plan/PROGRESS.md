@@ -63,6 +63,39 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-20 — Playwright: route thật, data-testid, chờ theo điều kiện, artifact — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### Trước TASK-20 (người dùng: "xử lý hết đi")
+- F-032 ✅ commit 37cebbb — bỏ bypass xác minh email; +1 integration test (login bị từ chối khi chưa xác minh).
+- F-031 ✅ commit 9c1839a — ghim SSH.NET 2026.0.0; build về 1 warning.
+- F-033 🆕 — tài khoản dev (mật khẩu công khai) seed cả production — chờ người dùng quyết.
+
+### File đã sửa
+- frontend/src/components/Canvas.tsx — `data-testid` product-card / product-title / product-price (chỉ thêm thuộc tính)
+- frontend/e2e/showcase.spec.ts, frontend/playwright.config.ts (ghi đè theo TASK), frontend/.gitignore (+artifact)
+- scripts/app-smoke.ps1 — set `e2e` (API :5099 + CORS localhost:3000, `NEXT_PUBLIC_API_URL` trỏ vào đó, chạy chromium)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 3.1 màn hình sản phẩm | `ActiveScreen = "collections"` trong Canvas.tsx ⇒ **Phương án B** `/?screen=collections`, không tạo route giả |
+| 6.1 tsc | 0 lỗi |
+| 6.2 `app-smoke e2e` (chromium) | 2 passed; GET `/?screen=collections` 200 (6.6) |
+| 6.3 đổi tạm `bg-white` → `bg-slate-50` | vẫn 2 passed → đã hoàn lại |
+| 6.4 grep `toBeVisible({ timeout` | rỗng; có `waitForResponse` |
+| 6.5 sửa tạm heading sai | fail + sinh `test-failed-1.png`, `video.webm`, `trace.zip` → đã hoàn lại, xoá test-results |
+| verify toàn bộ | build 0 lỗi (1 warning cũ); test 86/0; tsc 0; jest 113/0 |
+
+### Lệch so với TASK
+- Heading thật là "Timeless Craft, Modern Discovery." (không có "Khám Phá Sản Phẩm" trong code).
+- Nhánh payload rỗng: Canvas.tsx rơi về danh mục tĩnh `ALL_PRODUCTS` ⇒ kỳ vọng "vẫn có thẻ", không phải 0 thẻ như TASK.
+- Test mobile thêm kiểm tra có ít nhất một thẻ sản phẩm.
+- Máy có biến môi trường `CI` ⇒ Playwright chạy retries=2, workers=1 ở local (vô hại).
+
 ## TASK-19 — Xoá boilerplate UnitTest1 + integration test thật — ✅
 
 - **Ngày**: 2026-09-27

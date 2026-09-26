@@ -6,36 +6,42 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+
+  reporter: process.env.CI
+    ? [['html', { open: 'never' }], ['list'], ['github']]
+    : [['html', { open: 'never' }], ['list']],
+
+  // Thời gian tối đa cho MỘT test
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+
   use: {
-    baseURL: 'http://localhost:3000',
-    trace: 'on-first-retry',
+    baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:3000',
+
+    // MEDIUM-8: giữ lại bằng chứng khi test fail — không còn CI đỏ mà mù thông tin
+    screenshot: 'only-on-failure',
+    video: 'retain-on-failure',
+    trace: 'retain-on-failure',
+
+    actionTimeout: 15_000,
+    navigationTimeout: 30_000,
   },
+
   projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-    {
-      name: 'Mobile Chrome',
-      use: { ...devices['Pixel 5'] },
-    },
-    {
-      name: 'Mobile Safari',
-      use: { ...devices['iPhone 12'] },
-    },
+    { name: 'chromium',      use: { ...devices['Desktop Chrome']  } },
+    { name: 'firefox',       use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit',        use: { ...devices['Desktop Safari']  } },
+    { name: 'Mobile Chrome', use: { ...devices['Pixel 5']         } },
+    { name: 'Mobile Safari', use: { ...devices['iPhone 12']       } },
   ],
+
   webServer: {
     command: 'npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
+    // `next dev` lần đầu phải biên dịch — 60s mặc định thường không đủ
+    timeout: 120_000,
+    stdout: 'pipe',
+    stderr: 'pipe',
   },
 });

@@ -843,6 +843,7 @@ export default function Canvas({
                     return (
                       <article 
                         key={prod.id} 
+                        data-testid="product-card" /* hợp đồng với e2e/showcase.spec.ts — đừng xoá */
                         className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
                       >
                         <div className="relative h-[240px] bg-stone-50 overflow-hidden">
@@ -860,10 +861,10 @@ export default function Canvas({
                         </div>
                         <div className="p-5">
                           <div className="flex justify-between items-start gap-2 mb-1.5">
-                            <h3 className="font-serif font-bold text-stone-800 text-sm md:text-base leading-tight">
+                            <h3 data-testid="product-title" className="font-serif font-bold text-stone-800 text-sm md:text-base leading-tight">
                               {currentLanguage === "vi" ? (prod.vietnameseTitle || prod.name) : (prod.title || prod.name)}
                             </h3>
-                            <span className="text-xs md:text-sm font-bold font-mono text-stone-600 shrink-0">{priceVal}</span>
+                            <span data-testid="product-price" className="text-xs md:text-sm font-bold font-mono text-stone-600 shrink-0">{priceVal}</span>
                           </div>
                           <p className="text-xs text-stone-500 leading-relaxed">{prod.desc || prod.description}</p>
                         </div>

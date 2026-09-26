@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright artifacts (TASK-20)
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/

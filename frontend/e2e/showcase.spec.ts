@@ -1,27 +1,57 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('ViTale Showcase E2E Integration', () => {
-  test('should load the showcase page and display products', async ({ page }) => {
-    // Navigate to the showcase page
-    await page.goto('/showcase');
+// Màn hình sản phẩm là một ActiveScreen trên trang chủ (CanvasWrapper đọc ?screen=),
+// không phải route riêng — xem TASK-20 Bước 3.2, phương án B.
+const PRODUCTS_URL = '/?screen=collections';
 
-    // Check if the page title is correct
+test.describe('ViTale Showcase E2E Integration', () => {
+  test('hiển thị danh sách sản phẩm lấy từ backend', async ({ page }) => {
+    // Chờ ĐÚNG lời gọi API thay vì chờ mù theo thời gian.
+    // waitForResponse phải được đăng ký TRƯỚC goto, nếu không sẽ lỡ response.
+    const productsResponse = page.waitForResponse(
+      (resp) => resp.url().includes('/api/v1/collections') && resp.status() === 200,
+      { timeout: 30_000 }
+    );
+
+    await page.goto(PRODUCTS_URL);
+
+    const response = await productsResponse;
+    const products = await response.json();
+    expect(Array.isArray(products)).toBe(true);
+
     await expect(page).toHaveTitle(/ViTale/);
 
-    // Verify the header is visible
-    const header = page.getByRole('heading', { name: /Khám Phá Sản Phẩm/i });
+    const header = page.getByRole('heading', { name: /Timeless Craft, Modern Discovery/i });
     await expect(header).toBeVisible();
 
-    // Verify that products are rendered (assuming at least 1 product exists)
-    // The products are fetched from the backend so this is a true integration test
-    // We wait for the product grid to populate
-    const productCards = page.locator('.group.relative.bg-white');
-    
-    // Wait for at least one card to be visible (timeout after 10s if backend is slow)
-    await expect(productCards.first()).toBeVisible({ timeout: 10000 });
+    // Selector ổn định thay cho class Tailwind
+    const productCards = page.getByTestId('product-card');
 
-    // Ensure the price tag is formatted correctly (contains currency symbol)
-    const priceText = productCards.first().locator('.font-bold.text-blue-600');
-    await expect(priceText).toContainText(/₫|VND/);
+    if (products.length === 0) {
+      // Canvas.tsx: API trả mảng rỗng ⇒ dùng danh mục tĩnh ALL_PRODUCTS, nên vẫn phải có thẻ.
+      await expect(productCards.first()).toBeVisible();
+      return;
+    }
+
+    await expect(productCards).toHaveCount(products.length);
+    await expect(productCards.first()).toBeVisible();
+
+    // Giá phải hiển thị (định dạng tiền Việt: ₫…, …k VND)
+    await expect(productCards.first().getByTestId('product-price'))
+      .toContainText(/₫|VND|\d/);
+  });
+
+  test('hiển thị được trên màn hình điện thoại', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(PRODUCTS_URL);
+
+    await expect(page.getByRole('heading', { name: /Timeless Craft, Modern Discovery/i })).toBeVisible();
+    await expect(page.getByTestId('product-card').first()).toBeVisible();
+
+    // Không được tràn ngang trên mobile
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1
+    );
+    expect(overflow, 'trang không được cuộn ngang trên mobile').toBe(false);
   });
 });

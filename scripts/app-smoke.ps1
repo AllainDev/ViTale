@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -389,6 +389,8 @@ $env:ASPNETCORE_ENVIRONMENT = 'Development'
 $env:ASPNETCORE_URLS        = $base
 # TASK-08: TRUSTED_PROXIES chi bat cho task08trusted (loopback IPv4 + IPv6); con lai de TRONG
 if ($Set -eq 'task08trusted') { $env:TRUSTED_PROXIES = '127.0.0.1,::1' } else { $env:TRUSTED_PROXIES = $null }
+# TASK-20: frontend (next dev :3000) goi API nay -> CORS phai cho phep localhost:3000
+if ($Set -eq 'e2e') { $env:CORS_ORIGINS = 'http://localhost:3000' }
 $p = Start-Process -FilePath 'dotnet' -ArgumentList @('run', '--no-launch-profile') `
         -WorkingDirectory $webApi -RedirectStandardOutput $outLog -RedirectStandardError $errLog `
         -NoNewWindow -PassThru
@@ -527,6 +529,20 @@ try {
     Write-Host ("App len sau {0}s" -f [int]$sw.Elapsed.TotalSeconds) -ForegroundColor Green
 
     switch ($Set) {
+        'e2e' {
+            # TASK-20: Playwright (chromium) tren next dev :3000, API la app vua chay o cong $Port
+            $front = Join-Path $repo 'frontend'
+            $env:NEXT_PUBLIC_API_URL = $api
+            Push-Location $front
+            try {
+                $pwOut = (& npx.cmd playwright test --project=chromium --reporter=list) 2>&1 | Out-String
+                $pwCode = $LASTEXITCODE
+            } finally { Pop-Location; $env:NEXT_PUBLIC_API_URL = $null }
+            ($pwOut -split "`n") | Select-Object -Last 60 | ForEach-Object { Write-Host ("  " + $_.TrimEnd()) }
+            $arts = @(Get-ChildItem -Path (Join-Path $front 'test-results') -Recurse -File -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
+            Write-Host ("artifacts: " + ($arts -join ', '))
+            Check 'playwright chromium exit 0' ($pwCode -eq 0) ("exit {0}" -f $pwCode)
+        }
         'task02' {
             Probe '6.3 ValidationException -> 400' 'POST' 'chat/message' '{"message":""}' 400 '"errorCode":"VALIDATION_ERROR"' | Out-Null
             Probe '6.3 UnauthorizedException -> 401' 'POST' 'auth/refresh' $null 401 '"errorCode":"UNAUTHORIZED"' | Out-Null
