@@ -1,0 +1,122 @@
+using System.Net;
+using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
+
+namespace WebApi.IntegrationTests;
+
+/// <summary>Hồi quy cho TASK-04/05/06 (xoay vòng refresh token) ở tầng HTTP thật.</summary>
+[Collection("api")]
+public class AuthFlowTests
+{
+    private readonly ViTaleApiFactory _factory;
+    public AuthFlowTests(ViTaleApiFactory factory) => _factory = factory;
+
+    private sealed record Account(string email, string password, string fullName);
+
+    private static Account NewAccount(string tag) => new(
+        $"itest-{tag}-{Guid.NewGuid():N}@example.com",
+        "IntegrationTest123",
+        "Integration Test");
+
+    /// <summary>
+    /// Đăng ký + (nếu cần) xác minh email qua endpoint thật — login từ chối email
+    /// chưa xác minh. Token lấy từ DB test vì email chỉ được "gửi giả".
+    /// </summary>
+    private async Task RegisterVerifiedAsync(HttpClient client, Account account)
+    {
+        var register = await client.PostAsJsonAsync("/api/v1/auth/register", account);
+        register.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var state = await _factory.WithDbAsync(db => db.PassportAccounts
+            .Where(a => a.Email == account.email)
+            .Select(a => new { a.IsEmailVerified, a.EmailVerificationToken })
+            .SingleAsync());
+
+        // Hiện PassportAccount.CreateWithEmailPassword tự đánh dấu đã xác minh
+        // (bypass tạm, xem F-032). Khi bỏ bypass, nhánh dưới chạy luồng thật.
+        if (!state.IsEmailVerified)
+        {
+            var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={state.EmailVerificationToken}");
+            verify.StatusCode.Should().Be(HttpStatusCode.OK, "verify-email trả: {0}", await verify.Content.ReadAsStringAsync());
+        }
+    }
+
+    [Fact]
+    public async Task Register_Then_Login_SetsBothAuthCookies()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("login");
+        await RegisterVerifiedAsync(client, account);
+
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var cookies = login.Headers.GetValues("Set-Cookie").ToList();
+        cookies.Should().Contain(c => c.StartsWith("vitale_jwt="));
+        cookies.Should().Contain(c => c.StartsWith("vitale_refresh_token="));
+        cookies.Where(c => c.StartsWith("vitale_jwt=") || c.StartsWith("vitale_refresh_token="))
+            .Should().OnlyContain(c => c.Contains("httponly", StringComparison.OrdinalIgnoreCase),
+                "cả hai cookie auth phải HttpOnly để JavaScript không đọc được");
+    }
+
+    [Fact]
+    public async Task Refresh_RotatesTheRefreshToken()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("rotate");
+        await RegisterVerifiedAsync(client, account);
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var firstRefreshCookie = login.Headers.GetValues("Set-Cookie")
+            .First(c => c.StartsWith("vitale_refresh_token="));
+
+        var refresh = await client.PostAsync("/api/v1/auth/refresh", null);
+        refresh.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var secondRefreshCookie = refresh.Headers.GetValues("Set-Cookie")
+            .First(c => c.StartsWith("vitale_refresh_token="));
+
+        secondRefreshCookie.Should().NotBe(firstRefreshCookie,
+            "mỗi lần refresh phải cấp refresh token MỚI (rotation)");
+    }
+
+    [Fact]
+    public async Task Logout_RevokesTheSession()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("logout");
+        await RegisterVerifiedAsync(client, account);
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Giữ lại refresh token trước khi logout xoá cookie khỏi jar.
+        var refreshCookie = login.Headers.GetValues("Set-Cookie")
+            .First(c => c.StartsWith("vitale_refresh_token="))
+            .Split(';')[0];
+
+        var logout = await client.PostAsync("/api/v1/auth/logout", null);
+        logout.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Gửi LẠI token cũ bằng tay: nếu server chỉ xoá cookie mà không thu hồi,
+        // request này sẽ thành công.
+        var replay = _factory.CreateClient();
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/refresh");
+        req.Headers.Add("Cookie", refreshCookie);
+        var afterLogout = await replay.SendAsync(req);
+        afterLogout.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
+            "refresh token phải bị thu hồi phía server, không chỉ xoá cookie");
+    }
+
+    [Fact]
+    public async Task Profile_ReturnsAnonymous_WithoutLogin()
+    {
+        var client = _factory.CreateCookieClient();
+
+        var res = await client.GetAsync("/api/v1/auth/profile");
+
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        json.RootElement.GetProperty("isRegistered").GetBoolean().Should().BeFalse();
+    }
+}

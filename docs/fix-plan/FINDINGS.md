@@ -287,7 +287,15 @@
 
 ### F-031 — Testcontainers 4.1.0 kéo theo SSH.NET 2024.1.0 có lỗ hổng HIGH (NU1903)
 - **Phát hiện khi làm**: TASK-17 (2026-09-27)
-- **File**: `backend/Application.Tests/Application.Tests.csproj` (phụ thuộc bắc cầu qua Testcontainers → Docker.DotNet)
+- **File**: `backend/Application.Tests/Application.Tests.csproj`, `backend/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj` (từ TASK-19; warning 5 → 9) — phụ thuộc bắc cầu qua Testcontainers → Docker.DotNet
 - **Mức độ**: 🟢 LOW — chỉ nằm trong project test, không vào bản build WebApi; build tăng 1 → 5 warning (2 advisory × restore/build)
 - **Đề xuất**: nâng Testcontainers.PostgreSql lên bản mới (TASK ghim 4.1.0 nên cần người dùng duyệt) hoặc thêm PackageReference trực tiếp SSH.NET bản đã vá.
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-032 — Đăng ký email/mật khẩu TỰ ĐÁNH DẤU đã xác minh (bypass còn sót)
+- **Phát hiện khi làm**: TASK-19 (2026-09-27)
+- **File**: `backend/Domain/Entities/PassportAccount.cs` dòng ~59 — `IsEmailVerified = true, // Tạm thời bypass xác thực email để test`
+- **Mức độ**: 🟠 HIGH (trước khi deploy thật)
+- **Mô tả**: Mọi tài khoản email/mật khẩu được coi là đã xác minh ngay khi tạo ⇒ ai cũng đăng ký được bằng email của người khác; email xác minh vẫn được gửi nhưng link luôn trả 400 "Invalid or expired verification token" (vì `VerifyEmail` từ chối tài khoản đã xác minh) — người dùng thật sẽ thấy lỗi.
+- **Đề xuất**: bỏ dòng bypass (mặc định `false`), hoặc bật có điều kiện qua cấu hình chỉ cho môi trường dev. Integration test đã viết sẵn nhánh xác minh thật, sẽ tự chạy khi bỏ bypass.
+- **Trạng thái**: 👀 đã báo người dùng — cần quyết định

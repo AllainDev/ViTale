@@ -63,6 +63,40 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-19 — Xoá boilerplate UnitTest1 + integration test thật — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### File đã sửa
+- Xoá `Domain.Tests/UnitTest1.cs`, `WebApi.IntegrationTests/UnitTest1.cs`
+- WebApi.IntegrationTests.csproj — FluentAssertions 7.0.0, Mvc.Testing 10.0.9, Testcontainers.PostgreSql 4.1.0, global using
+- ViTaleApiFactory.cs, HealthEndpointTests.cs (3), ErrorHandlingTests.cs (3), AuthFlowTests.cs (4) — mới
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 tìm UnitTest1.cs | Rỗng |
+| 6.2 integration tests | PASS 10/10 |
+| 6.3 `db-stop` rồi chạy lại | PASS 10/10; container test được dọn |
+| 6.4 mutant: bỏ catch `ValidationException` ở middleware | EmptyChatMessage FAIL (500 thay vì 400) → hoàn lại |
+| Mutant thêm: bỏ `stored.Revoke()` ở logout | Logout_RevokesTheSession FAIL (200 thay vì 401) → hoàn lại |
+| 6.5 verify toàn bộ | build 0 lỗi (9 warning — toàn bộ NU1903 của F-031); test 85/0 (77 − 2 boilerplate + 10); tsc 0; jest 113/0 |
+
+### Lệch so với TASK (bắt buộc để test chạy đúng với code thật)
+- Factory thay `IEmailValidationService` bằng bản giả: register thật tra DNS MX (phụ thuộc mạng, example.com không có MX).
+- Helper `RegisterVerifiedAsync`: xác minh email qua endpoint thật nếu cần (login từ chối email chưa xác minh). Hiện luôn bỏ qua vì bypass F-032.
+- `CreateDbContext()` của TASK rò rỉ scope → `WithDbAsync` giải phóng scope.
+- Logout test: bản TASK luôn pass (logout đã xoá cookie khỏi jar ⇒ refresh 401 vì "không có cookie"). Sửa: gửi LẠI refresh token cũ bằng tay ⇒ chứng minh thu hồi phía server (đã kiểm bằng mutant).
+- HttpOnly: kiểm TỪNG cookie auth (bản TASK chỉ cần một cookie bất kỳ có HttpOnly); so khớp không phân biệt hoa thường.
+- Profile: API trả JSON thụt lề (`"isRegistered": false`) ⇒ parse JSON thay vì so chuỗi.
+- 6.4 đúng như TASK (thêm lại class trùng tên) giờ KHÔNG biên dịch được (CS0104) — chính là bằng chứng lỗi TASK-02 không thể quay lại âm thầm; dùng mutant tương đương ở trên.
+
+### Phát sinh
+- F-032 (bypass xác minh email). F-031 lan sang project integration.
+- Runner: một lần `res-151` hiện nội dung của lệnh trước (nghi do đồng bộ file của thư mục chia sẻ); chạy lại `db-start` bình thường.
+
 ## TASK-18 — FluentAssertions 7.0.0 cho Application.Tests — ✅
 
 - **Ngày**: 2026-09-27
