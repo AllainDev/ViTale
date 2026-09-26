@@ -265,7 +265,7 @@
 - **Mức độ**: 🟡 MEDIUM (môi trường, không phải regression code)
 - **Mô tả**: Sau baseline (Application.Tests 18 test), 17 test mới được thêm (nay 35). Trong đó 6 test HanoiKnowledge fail vì `Npgsql.NpgsqlConnector.ConnectAsync` không kết nối được PostgreSQL — Docker Desktop không chạy. Không liên quan đến thay đổi code TASK-15.
 - **Cần làm thủ công**: `docker compose up -d db`, chờ container healthy, rerun test. Cũng cần áp schema mới (`text` thay vì `varchar`) — đó là việc của TASK-16.
-- **Trạng thái**: 🆕 — chờ user start Docker + DB container + chạy TASK-16
+- **Trạng thái**: ✅ đã xử lý ở TASK-17 (commit a71cfeb) — test dùng container Testcontainers riêng, không cần DB dev
 
 ### F-030 — DB hiện có 3,621 traveler đã đăng ký + 18 checkin + 5 doll claimed; không thể squash migration
 - **Phát hiện khi làm**: TASK-16 Bước 3.0 safety check (2026-09-26)
