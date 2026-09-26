@@ -63,6 +63,36 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-23 — Dọn frontend: React keys, label a11y, Suspense, dead code — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### File đã sửa
+- MessageBubble.tsx — key theo loại block + dòng bắt đầu (table/heading/ul/ol/**p**); inline theo vị trí match; bỏ `let key`; `remaining` → const
+- CompanionInput.tsx — `<label htmlFor="chat-input" className="sr-only">` + `id`, aria-label cùng chuỗi đa ngữ; +1 test
+- app/page.tsx — `Suspense` + fallback theo màu DEFAULT_THEME, `role="status"`
+- XOÁ `src/lib/api/auth.ts` (không nơi nào import; `authApi` lấy từ `lib/api.ts`)
+- package.json — `lint`: `next lint` → `eslint` (F-036, commit riêng)
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| grep `key++|let key` trong MessageBubble | Rỗng |
+| tsc | 0 lỗi |
+| npm run build | Compiled successfully |
+| jest | 123 passed (22/22 suite), có test label mới |
+| e2e chromium (sau Suspense) | 2 passed |
+| eslint | chạy được sau khi sửa script; lỗi còn lại đều có từ trước (F-036) |
+| verify toàn bộ | build 0 lỗi; test 108/0; tsc 0; jest 123/0 |
+
+### Lệch so với TASK
+- Thêm key cho khối **đoạn văn** và phần **inline** (TASK chỉ liệt kê 4 chỗ, nhưng 6.1 yêu cầu không còn `key++`/`let key`).
+- 6.6 grep `accessToken` không rỗng: `auth/facebook/callback` dùng hợp lệ access token của Facebook — không phải interface đã xoá.
+- 6.4/6.5 (React DevTools, Slow 3G) là kiểm tra thủ công trên trình duyệt — chưa làm; e2e xác nhận trang vẫn hiển thị đúng sau Suspense.
+- Warning build 1 → 4 chỉ do runner được khởi động lại từ đường dẫn `Desktop\Vitale` (khác hoa/thường với `ViTale`) ⇒ MSBuild thấy 2 đường dẫn cho cùng DLL (MSB3277). Không liên quan code.
+
 ## TASK-22 — Secret QR búp bê bắt buộc từ biến môi trường (fail-closed) — ✅
 
 - **Ngày**: 2026-09-27

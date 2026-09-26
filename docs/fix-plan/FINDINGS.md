@@ -320,3 +320,11 @@
 - **Mô tả**: `appsettings.json` (repo public) đứng trước biến môi trường ⇒ ở MỌI môi trường (dev và bản deploy), token đều được ký bằng `CHANGE-ME-IN-PRODUCTION-…`. Sau TASK-22 app dùng `DOLL_TOKEN_HMAC_SECRET` thật ⇒ các token cũ sẽ báo "signature is invalid". Token cũ vốn giả mạo được (secret công khai) nên KHÔNG nên hỗ trợ "legacy secret".
 - **Việc cần làm**: dev — sinh lại token qua trang admin. Bản deploy — kiểm tra `SELECT count(*) FROM doll_tokens;`; nếu đã in QR thật thì phải in lại. Đặt `DOLL_TOKEN_HMAC_SECRET` (≥ 32 ký tự ngẫu nhiên) trên server TRƯỚC khi deploy, nếu không app sẽ không khởi động (đúng thiết kế fail-closed).
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-036 — `npm run lint` hỏng (next lint đã bị gỡ ở Next 16) + 86 lỗi eslint tồn đọng
+- **Phát hiện khi làm**: TASK-23 (2026-09-27)
+- **File**: `frontend/package.json` script `lint`; toàn bộ `frontend/src`
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: `next lint` không còn trong Next 16 ⇒ lệnh lint báo "Invalid project directory …\lint" và KHÔNG kiểm tra gì. Sau khi sửa script thành `eslint`: 163 vấn đề (86 lỗi, 77 cảnh báo) — `any`, import thừa, setState trong effect, `<img>`… đều có từ trước, không thuộc dòng do các TASK sửa.
+- **Đã làm**: script `lint` → `eslint` (commit riêng). Chưa sửa 86 lỗi — nên là một TASK dọn dẹp riêng (một số như "setState trong effect" cần xem lại logic, không sửa máy móc được).
+- **Trạng thái**: 👀 đã báo người dùng
