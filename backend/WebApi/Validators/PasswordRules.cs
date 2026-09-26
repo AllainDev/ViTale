@@ -13,8 +13,8 @@ public static class PasswordRules
     public const int MinLength = 10;
 
     /// <summary>
-    /// BCrypt chỉ băm 72 byte đầu. Chặn ở 128 ký tự để giới hạn phần bị cắt,
-    /// đồng thời vẫn thoả yêu cầu "chấp nhận ≥ 64 ký tự" của NIST (xem F-034).
+    /// Trần độ dài chống DoS (băm Argon2id tốn tài nguyên), vẫn thoả yêu cầu
+    /// "chấp nhận ≥ 64 ký tự" của NIST. Argon2id KHÔNG cắt ở 72 byte như BCrypt (F-034).
     /// </summary>
     public const int MaxLength = 128;
 

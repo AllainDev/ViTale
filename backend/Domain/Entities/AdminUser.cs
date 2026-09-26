@@ -9,6 +9,14 @@ public class AdminUser
 
     protected AdminUser() { }
 
+    /// <summary>Thay hash mật khẩu (dùng khi nâng cấp thuật toán băm — F-034).</summary>
+    public void UpgradePasswordHash(string newPasswordHash)
+    {
+        if (string.IsNullOrWhiteSpace(newPasswordHash))
+            throw new ArgumentException("Password hash is required.", nameof(newPasswordHash));
+        PasswordHash = newPasswordHash;
+    }
+
     public static AdminUser Create(string username, string passwordHash)
     {
         return new AdminUser

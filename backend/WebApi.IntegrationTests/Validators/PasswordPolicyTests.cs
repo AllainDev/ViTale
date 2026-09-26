@@ -67,15 +67,17 @@ public class PasswordPolicyTests
             .ShouldNotHaveValidationErrorFor(x => x.Password);
 
     /// <summary>
-    /// Chứng minh giới hạn của thư viện (TASK-21 §6.4): BCrypt bỏ qua mọi byte sau vị trí 72.
-    /// Đây là lý do cần MaxLength — và vì sao 73–128 byte vẫn bị cắt (F-034).
+    /// TASK-21 §6.4 / F-034: BCrypt (cũ) bỏ qua mọi byte sau vị trí 72; Argon2id (hiện tại) thì KHÔNG.
     /// </summary>
     [Fact]
-    public void BCrypt_IgnoresBytesAfter72()
+    public void LegacyBCrypt_Truncates_ButArgon2id_DoesNot()
     {
         var a = new string('x', 72) + "AAAA";
         var b = new string('x', 72) + "BBBB";
-        var hash = BCrypt.Net.BCrypt.HashPassword(a, workFactor: 4);
-        BCrypt.Net.BCrypt.Verify(b, hash).Should().BeTrue();
+
+        BCrypt.Net.BCrypt.Verify(b, BCrypt.Net.BCrypt.HashPassword(a, workFactor: 4))
+            .Should().BeTrue("đây là giới hạn đã biết của BCrypt");
+        Infrastructure.Services.PasswordHasher.Verify(b, Infrastructure.Services.PasswordHasher.Hash(a))
+            .Should().BeFalse("Argon2id dùng toàn bộ mật khẩu");
     }
 }

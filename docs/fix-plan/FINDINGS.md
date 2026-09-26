@@ -313,13 +313,13 @@
 - **Mức độ**: 🟢 LOW
 - **Mô tả**: TASK-21 cho rằng giới hạn 128 ký tự ngăn việc bị cắt, nhưng BCrypt chỉ dùng 72 byte đầu ⇒ mọi mật khẩu dài hơn 72 byte UTF-8 (≈ 72 ký tự ASCII, ít hơn nhiều với chữ Việt có dấu 2–3 byte) vẫn bị cắt; phần sau vị trí 72 không có tác dụng. Test `BCrypt_IgnoresBytesAfter72` chứng minh. Không nguy hiểm ngay (72 byte đầu vẫn đủ mạnh) nhưng trái kỳ vọng người dùng.
 - **Đề xuất**: (a) chặn theo **byte** ≤ 72 (đơn giản, nhưng passphrase tiếng Việt dài sẽ bị từ chối), hoặc (b) băm trước bằng SHA-256/HMAC rồi mới BCrypt (`BCrypt.EnhancedHashPassword`) — cần migrate hash cũ khi người dùng đăng nhập lại.
-- **Trạng thái**: 👀 đã báo người dùng — cần chọn phương án
+- **Trạng thái**: ✅ đã xử lý (người dùng: "mã hoá kiểu nào chuẩn thì làm") — chuyển sang **Argon2id** (OWASP: m=19 MiB, t=2, p=1, định dạng PHC) qua `PasswordHasher`; hash BCrypt cũ vẫn đăng nhập được và tự nâng cấp ở lần đăng nhập thành công (tài khoản người dùng + admin). DB dev: dev@vitale.vn đã thành `$argon2id$`.
 
 ### F-035 — Mọi QR búp bê tạo TRƯỚC TASK-22 được ký bằng secret CÔNG KHAI
 - **Phát hiện khi làm**: TASK-22 (2026-09-27)
 - **Mô tả**: `appsettings.json` (repo public) đứng trước biến môi trường ⇒ ở MỌI môi trường (dev và bản deploy), token đều được ký bằng `CHANGE-ME-IN-PRODUCTION-…`. Sau TASK-22 app dùng `DOLL_TOKEN_HMAC_SECRET` thật ⇒ các token cũ sẽ báo "signature is invalid". Token cũ vốn giả mạo được (secret công khai) nên KHÔNG nên hỗ trợ "legacy secret".
 - **Việc cần làm**: dev — sinh lại token qua trang admin. Bản deploy — kiểm tra `SELECT count(*) FROM doll_tokens;`; nếu đã in QR thật thì phải in lại. Đặt `DOLL_TOKEN_HMAC_SECRET` (≥ 32 ký tự ngẫu nhiên) trên server TRƯỚC khi deploy, nếu không app sẽ không khởi động (đúng thiết kế fail-closed).
-- **Trạng thái**: 👀 đã báo người dùng
+- **Trạng thái**: ✅ người dùng đã đổi `DOLL_TOKEN_HMAC_SECRET` (2026-09-27); app khởi động OK với secret mới. DB dev chỉ có token `VID-DEV` của tài khoản demo (không qua HMAC) ⇒ không QR nào hỏng. Nhớ đặt biến này trên server trước khi deploy.
 
 ### F-036 — `npm run lint` hỏng (next lint đã bị gỡ ở Next 16) + 86 lỗi eslint tồn đọng
 - **Phát hiện khi làm**: TASK-23 (2026-09-27)
@@ -328,3 +328,18 @@
 - **Mô tả**: `next lint` không còn trong Next 16 ⇒ lệnh lint báo "Invalid project directory …\lint" và KHÔNG kiểm tra gì. Sau khi sửa script thành `eslint`: 163 vấn đề (86 lỗi, 77 cảnh báo) — `any`, import thừa, setState trong effect, `<img>`… đều có từ trước, không thuộc dòng do các TASK sửa.
 - **Đã làm**: script `lint` → `eslint` (commit riêng). Chưa sửa 86 lỗi — nên là một TASK dọn dẹp riêng (một số như "setState trong effect" cần xem lại logic, không sửa máy móc được).
 - **Trạng thái**: 👀 đã báo người dùng
+
+### F-037 — Thiếu cấu hình R2 ⇒ TOÀN BỘ trang admin trả 500 (kể cả đăng nhập)
+- **Phát hiện khi làm**: F-034 (2026-09-27)
+- **File**: `backend/Infrastructure/Services/R2StorageService.cs` (constructor tạo `BasicAWSCredentials` với key rỗng ⇒ ném lỗi), `AdminController` inject `IStorageService`
+- **Mức độ**: 🟡 MEDIUM
+- **Mô tả**: môi trường không có `CLOUDFLARE_R2_ACCESS_KEY/SECRET_KEY` (CI, máy dev mới, server quên cấu hình) ⇒ không tạo được AdminController ⇒ `/api/v1/admin/login` và mọi endpoint admin đều 500.
+- **Đề xuất**: tạo S3 client lười (lần upload đầu) và trả lỗi rõ ràng "R2 chưa cấu hình" chỉ ở endpoint upload. Test hiện đặt giá trị giả trong `ViTaleApiFactory`.
+- **Trạng thái**: 👀 đã báo người dùng
+
+### F-038 — Admin mặc định `admin` / `123456` seed ở mọi môi trường (repo công khai)
+- **Phát hiện khi làm**: F-034 (2026-09-27)
+- **File**: `backend/Infrastructure/Persistence/DatabaseSeeder.cs` — `SeedAdminUserAsync` (chạy khi bảng admin_users rỗng, không phân biệt môi trường)
+- **Mức độ**: 🔴 CRITICAL khi deploy — ai đọc repo cũng đăng nhập được trang quản trị (tạo token búp bê, sửa sản phẩm…)
+- **Đề xuất**: chỉ seed ở Development; production lấy username/mật khẩu admin từ biến môi trường (ví dụ `ADMIN_INITIAL_PASSWORD`, bắt buộc ≥ chính sách mật khẩu), hoặc đổi mật khẩu ngay sau lần deploy đầu.
+- **Trạng thái**: 👀 đã báo người dùng — cần quyết định

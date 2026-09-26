@@ -28,6 +28,12 @@ public interface IAuthenticationService
     /// <summary>Băm SHA-256 refresh token thô. ĐÂY là giá trị được lưu vào DB.</summary>
     string HashRefreshToken(string rawToken);
 
+    /// <summary>Băm mật khẩu bằng Argon2id (định dạng PHC).</summary>
     string HashPassword(string password);
+
+    /// <summary>Xác minh mật khẩu — chấp nhận cả Argon2id lẫn hash BCrypt cũ.</summary>
     bool VerifyPassword(string password, string passwordHash);
+
+    /// <summary>True nếu hash nên được băm lại (BCrypt cũ / tham số Argon2id yếu hơn hiện tại).</summary>
+    bool PasswordNeedsRehash(string passwordHash);
 }

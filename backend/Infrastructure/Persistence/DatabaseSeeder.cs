@@ -69,7 +69,7 @@ public static class DatabaseSeeder
     /// </summary>
     private static async Task SeedDevUserAsync(ApplicationDbContext db)
     {
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword(DevPassword, workFactor: 12);
+        var passwordHash = Infrastructure.Services.PasswordHasher.Hash(DevPassword);
         var now = DateTime.UtcNow;
 
         // 1. Pre-verified PassportAccount
@@ -131,8 +131,7 @@ public static class DatabaseSeeder
     {
         if (await db.AdminUsers.AnyAsync()) return;
 
-        // Uses BCrypt.Net-Next to hash passwords
-        var passwordHash = BCrypt.Net.BCrypt.HashPassword("123456");
+        var passwordHash = Infrastructure.Services.PasswordHasher.Hash("123456");
         var admin = AdminUser.Create("admin", passwordHash);
         
         await db.Database.ExecuteSqlRawAsync(

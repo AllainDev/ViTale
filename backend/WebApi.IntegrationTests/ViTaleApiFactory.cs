@@ -37,6 +37,11 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("RUN_MIGRATIONS_ON_STARTUP", "true");
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
         Environment.SetEnvironmentVariable("TRUSTED_PROXIES", "");
+        // R2StorageService (singleton của AdminController) ném lỗi nếu thiếu key ⇒ mọi endpoint
+        // admin trả 500 (F-037). Giá trị giả — không bao giờ gọi R2 thật trong test.
+        Environment.SetEnvironmentVariable("CLOUDFLARE_R2_ACCESS_KEY", "integration-test-dummy");
+        Environment.SetEnvironmentVariable("CLOUDFLARE_R2_SECRET_KEY", "integration-test-dummy");
+        Environment.SetEnvironmentVariable("CLOUDFLARE_R2_ENDPOINT", "http://127.0.0.1:9");
     }
 
     public new async Task DisposeAsync()

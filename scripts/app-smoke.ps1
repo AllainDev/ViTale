@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22', 'demo')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22', 'demo', 'f035')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -105,6 +105,18 @@ if ($Set -eq 'task22') {
     }
     $env:DOLL_TOKEN_HMAC_SECRET = $null
     exit $(if ($script:fail) { 1 } else { 0 })
+}
+
+# f035: dem QR token (chi doc) - token ky bang secret cu se khong con verify duoc
+if ($Set -eq 'f035') {
+    $sql = @"
+SELECT 'tong', count(*) FROM doll_tokens;
+SELECT 'dev (VID-DEV, khong qua HMAC)', count(*) FROM doll_tokens WHERE token LIKE 'VID-DEV-%';
+SELECT 'chua claim (QR in ra se hong)', count(*) FROM doll_tokens WHERE token NOT LIKE 'VID-DEV-%' AND user_id IS NULL;
+SELECT 'da claim (giu nguyen quyen so huu)', count(*) FROM doll_tokens WHERE token NOT LIKE 'VID-DEV-%' AND user_id IS NOT NULL;
+"@
+    (($sql | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String) | Write-Host
+    exit 0
 }
 
 # migtest: chay migration F-026 (Up roi Down) tren BAN SAO tam cua vitale_db, khong dung DB dev
@@ -572,6 +584,9 @@ try {
             $o = $r.Body | ConvertFrom-Json
             $n = @($o.ownedDolls).Count
             Check 'demo: co san bup be (ownedDolls >= 1) -> chat 3D mo khoa' ($r.Status -eq 200 -and $n -ge 1) ("HTTP {0}; ownedDolls={1}; {2}" -f $r.Status, $n, (($o.ownedDolls | ConvertTo-Json -Compress -Depth 3)))
+            # F-034: hash cua tai khoan demo phai la Argon2id sau lan dang nhap (chi in TIEN TO, khong in hash)
+            $pre = (('SELECT substring(password_hash from 1 for 10) FROM passport_accounts WHERE email = ''dev@vitale.vn'';' | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String).Trim()
+            Check 'demo: hash mat khau da la Argon2id' ($pre -eq '$argon2id$') ("tien to: {0}" -f $pre)
         }
         'task21' {
             # TASK-21 6.3 / 6.5: chinh sach mat khau qua HTTP that

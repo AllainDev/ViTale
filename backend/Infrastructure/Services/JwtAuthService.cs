@@ -5,7 +5,6 @@ using System.Text;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
 using Application.Interfaces.Services;
-using BCrypt.Net;
 
 namespace Infrastructure.Services;
 
@@ -31,22 +30,14 @@ public class JwtAuthService : IAuthenticationService
         _logger = logger;
     }
 
-    public string HashPassword(string password)
-    {
-        return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12);
-    }
+    // F-034: Argon2id thay BCrypt (BCrypt bỏ qua mọi byte sau vị trí 72). Hash BCrypt cũ
+    // vẫn xác minh được và được nâng cấp khi đăng nhập thành công — xem PasswordHasher.
+    public string HashPassword(string password) => PasswordHasher.Hash(password);
 
-    public bool VerifyPassword(string password, string passwordHash)
-    {
-        try
-        {
-            return BCrypt.Net.BCrypt.Verify(password, passwordHash);
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public bool VerifyPassword(string password, string passwordHash) =>
+        PasswordHasher.Verify(password, passwordHash);
+
+    public bool PasswordNeedsRehash(string passwordHash) => PasswordHasher.NeedsRehash(passwordHash);
 
     public string GenerateJwt(Guid travelerId, string? email, bool isRegistered)
     {

@@ -48,9 +48,16 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> Login([FromBody] AdminLoginRequest req, CancellationToken ct)
     {
         var admin = await _uow.AdminUsers.Query().FirstOrDefaultAsync(x => x.Username == req.Username, ct);
-        if (admin == null || !BCrypt.Net.BCrypt.Verify(req.Password, admin.PasswordHash))
+        if (admin == null || !_auth.VerifyPassword(req.Password, admin.PasswordHash))
         {
             return Unauthorized(new { message = "Invalid username or password" });
+        }
+
+        // F-034: nâng cấp hash BCrypt cũ lên Argon2id sau lần đăng nhập thành công.
+        if (_auth.PasswordNeedsRehash(admin.PasswordHash))
+        {
+            admin.UpgradePasswordHash(_auth.HashPassword(req.Password));
+            await _uow.SaveChangesAsync(ct);
         }
 
         var token = _auth.GenerateAdminJwt(admin.Id, admin.Username);

@@ -345,6 +345,11 @@ public class AuthController : BaseController
         if (!account.IsEmailVerified)
             return Unauthorized(new { error = "Please verify your email before logging in" });
 
+        // 4b. F-034: nâng cấp hash cũ (BCrypt) lên Argon2id ngay khi đã biết mật khẩu đúng.
+        //     Được lưu cùng lần UpdateAsync ở bước 5.
+        if (_auth.PasswordNeedsRehash(account.PasswordHash))
+            account.ChangePassword(_auth.HashPassword(request.Password));
+
         // 5. Update last login
         account.UpdateLastLogin();
         await _accounts.UpdateAsync(account, ct);
