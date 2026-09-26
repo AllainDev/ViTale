@@ -306,3 +306,11 @@
 - **Mức độ**: 🔴 CRITICAL khi deploy — email + mật khẩu `DevPass123!` nằm trong repo PUBLIC ⇒ ai cũng đăng nhập được tài khoản này trên bản production
 - **Đề xuất**: chỉ gọi `SeedDevUserAsync` khi `isDevelopment`; trên production xoá hoặc đổi mật khẩu tài khoản đã seed.
 - **Trạng thái**: 👀 đã báo người dùng — CHƯA sửa vì chú thích cho thấy bạn đang cố ý dùng nó để test trên bản thật
+
+### F-034 — Mật khẩu 73–128 byte vẫn bị BCrypt cắt âm thầm
+- **Phát hiện khi làm**: TASK-21 (2026-09-27)
+- **File**: `backend/WebApi/Validators/PasswordRules.cs` (`MaxLength = 128` ký tự), `JwtAuthService.HashPassword` (BCrypt)
+- **Mức độ**: 🟢 LOW
+- **Mô tả**: TASK-21 cho rằng giới hạn 128 ký tự ngăn việc bị cắt, nhưng BCrypt chỉ dùng 72 byte đầu ⇒ mọi mật khẩu dài hơn 72 byte UTF-8 (≈ 72 ký tự ASCII, ít hơn nhiều với chữ Việt có dấu 2–3 byte) vẫn bị cắt; phần sau vị trí 72 không có tác dụng. Test `BCrypt_IgnoresBytesAfter72` chứng minh. Không nguy hiểm ngay (72 byte đầu vẫn đủ mạnh) nhưng trái kỳ vọng người dùng.
+- **Đề xuất**: (a) chặn theo **byte** ≤ 72 (đơn giản, nhưng passphrase tiếng Việt dài sẽ bị từ chối), hoặc (b) băm trước bằng SHA-256/HMAC rồi mới BCrypt (`BCrypt.EnhancedHashPassword`) — cần migrate hash cũ khi người dùng đăng nhập lại.
+- **Trạng thái**: 👀 đã báo người dùng — cần chọn phương án

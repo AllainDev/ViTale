@@ -15,7 +15,7 @@ public class AuthFlowTests
 
     private static Account NewAccount(string tag) => new(
         $"itest-{tag}-{Guid.NewGuid():N}@example.com",
-        "IntegrationTest123",
+        "IntegrationTest123!",
         "Integration Test");
 
     /// <summary>

@@ -11,14 +11,10 @@ public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRe
         RuleFor(x => x.CurrentPassword)
             .NotEmpty().WithMessage("Current password is required");
 
+        // Chỉ áp chính sách cho mật khẩu MỚI; CurrentPassword có thể là mật khẩu cũ
+        // không thoả chính sách hiện tại — không được chặn người dùng đổi sang mật khẩu mạnh hơn.
         RuleFor(x => x.NewPassword)
-            .NotEmpty().WithMessage("New password is required")
-            .MinimumLength(8).WithMessage("Password must be at least 8 characters")
-            .Must(ContainDigit).WithMessage("Password must contain at least one number")
-            .Must(NotContainSpace).WithMessage("Password must not contain spaces")
+            .ApplyPasswordPolicy()
             .NotEqual(x => x.CurrentPassword).WithMessage("New password must be different from current password");
     }
-
-    private bool ContainDigit(string password) => password != null && password.Any(char.IsDigit);
-    private bool NotContainSpace(string password) => password != null && !password.Contains(' ');
 }

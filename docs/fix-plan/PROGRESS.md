@@ -63,6 +63,36 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-21 — Chính sách mật khẩu khớp contract `.http` + NIST — ✅
+
+- **Ngày**: 2026-09-27
+- **Người/agent làm**: Claude (Cowork), verify qua agent-runner
+- **Branch**: main
+
+### File đã sửa
+- backend/WebApi/Validators/PasswordRules.cs (mới) — tối thiểu 10, tối đa 128, chữ số, chữ hoa, **chữ thường**, ký tự đặc biệt; KHÔNG cấm dấu cách
+- Register/ResetPassword/ChangePassword validators dùng `ApplyPasswordPolicy()`; ChangePassword chỉ áp cho mật khẩu MỚI; LoginRequestValidator không đổi
+- backend/WebApi/ViTale.Auth.http — +case passphrase (Should PASS), ghi chú tối thiểu 10
+- backend/WebApi.IntegrationTests/Validators/PasswordPolicyTests.cs (mới, 15 test) — Domain.Tests không tham chiếu WebApi nên đặt ở đây như TASK cho phép
+- AuthFlowTests: mật khẩu test `IntegrationTest123!` (bản cũ thiếu ký tự đặc biệt)
+- frontend: lib/passwordPolicy.ts (mới, gương của PasswordRules) + test jest; trang reset-password hiện đủ 5 điều kiện; i18n "10 ký tự"; bảng dịch lỗi trong Canvas.tsx; gợi ý đổi mật khẩu ở hồ sơ
+- scripts/app-smoke.ps1 — set `task21`
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| 6.1 grep `NotContainSpace` / `ApplyPasswordPolicy` trong Login | Rỗng / rỗng |
+| 6.2 PasswordPolicyTests | 15/15 (kèm ca "thiếu chữ thường", reset/change cùng chính sách, Login không áp) |
+| 6.3 HTTP thật | thiếu ký tự đặc biệt → 400; passphrase có dấu cách → 200 (tài khoản test đã xoá) |
+| 6.4 BCrypt 72 byte | test `BCrypt_IgnoresBytesAfter72` giữ lại kèm comment → F-034 |
+| 6.5 dev@vitale.vn đăng nhập | 200 |
+| tsc / jest | 0 lỗi / 122 passed (+9 test passwordPolicy) |
+
+### Lệch so với TASK
+- Thêm luật **chữ thường**: contract `.http` có case "Missing lowercase letter (Should Fail)" mà chính sách của TASK không có ⇒ nếu không thêm, drift vẫn còn.
+- Thông báo lỗi giữ **tiếng Anh** (TASK đề xuất tiếng Việt): frontend đã dịch sang tiếng Việt qua `translateAuthError`; trả tiếng Việt từ server sẽ khiến giao diện tiếng Anh hiện tiếng Việt.
+- Regex `\p{Lu}` không dùng được (tsconfig target ES2017) ⇒ so sánh hoa/thường, vẫn đúng với chữ có dấu.
+
 ## TASK-20 — Playwright: route thật, data-testid, chờ theo điều kiện, artifact — ✅
 
 - **Ngày**: 2026-09-27

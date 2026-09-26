@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { getTranslation } from '../../../lib/i18n';
+import { checkPassword } from '../../../lib/passwordPolicy';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -46,9 +47,9 @@ function ResetPasswordContent() {
   }, [token]);
 
   // Password validation state
-  const hasMinLength = newPassword.length >= 8;
-  const hasNumber = /[0-9]/.test(newPassword);
-  const isPasswordValid = hasMinLength && hasNumber;
+  // Cùng chính sách với server (lib/passwordPolicy.ts ↔ PasswordRules.cs)
+  const checks = checkPassword(newPassword);
+  const isPasswordValid = Object.values(checks).every(Boolean);
   const isMatch = newPassword === confirmPassword && confirmPassword.length > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -179,14 +180,18 @@ function ResetPasswordContent() {
             {/* Password strength indicators */}
             {newPassword.length > 0 && (
               <div className="mt-3 text-xs space-y-1">
-                <p className={`flex items-center ${hasMinLength ? 'text-green-600' : 'text-stone-500'}`}>
-                  {hasMinLength ? <CheckCircle2 className="w-3 h-3 mr-1" /> : <span className="w-3 h-3 mr-1" />}
-                  {t.auth.minChars}
-                </p>
-                <p className={`flex items-center ${hasNumber ? 'text-green-600' : 'text-stone-500'}`}>
-                  {hasNumber ? <CheckCircle2 className="w-3 h-3 mr-1" /> : <span className="w-3 h-3 mr-1" />}
-                  {t.auth.number}
-                </p>
+                {([
+                  [checks.minLength, t.auth.minChars],
+                  [checks.upper, t.auth.upperCase],
+                  [checks.lower, t.auth.lowerCase],
+                  [checks.number, t.auth.number],
+                  [checks.special, t.auth.specialChar],
+                ] as const).map(([ok, label]) => (
+                  <p key={label} className={`flex items-center ${ok ? 'text-green-600' : 'text-stone-500'}`}>
+                    {ok ? <CheckCircle2 className="w-3 h-3 mr-1" /> : <span className="w-3 h-3 mr-1" />}
+                    {label}
+                  </p>
+                ))}
               </div>
             )}
           </div>

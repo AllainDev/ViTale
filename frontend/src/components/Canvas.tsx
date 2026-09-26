@@ -45,11 +45,11 @@ const translateAuthError = (err: string, lang: string) => {
     "Invalid email format": "Định dạng email không hợp lệ.",
     "Email is too long": "Địa chỉ email quá dài.",
     "Password is required": "Vui lòng nhập mật khẩu.",
-    "Password must be at least 8 characters": "Mật khẩu phải có ít nhất 8 ký tự.",
+    "Password must be at least 10 characters": "Mật khẩu phải có ít nhất 10 ký tự.",
+    "Password must not exceed 128 characters": "Mật khẩu không được vượt quá 128 ký tự.",
     "Password must contain at least one uppercase letter": "Mật khẩu phải chứa ít nhất 1 chữ in hoa.",
     "Password must contain at least one lowercase letter": "Mật khẩu phải chứa ít nhất 1 chữ thường.",
     "Password must contain at least one number": "Mật khẩu phải chứa ít nhất 1 chữ số.",
-    "Password must not contain spaces": "Mật khẩu không được chứa dấu cách.",
     "Password must contain at least one special character (!@#$%^&*(),.?\":{}|<>)": "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
     "Password must contain at least one special character": "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
     "Full name is required": "Vui lòng nhập họ và tên.",
@@ -1348,7 +1348,7 @@ export default function Canvas({
                             className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
                             placeholder="••••••••"
                           />
-                          <p className="text-xs text-stone-500 mt-2">Ít nhất 8 ký tự, bao gồm ít nhất 1 chữ cái và 1 số.</p>
+                          <p className="text-xs text-stone-500 mt-2">Ít nhất 10 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (được dùng dấu cách).</p>
                         </div>
                         <button 
                           type="submit" 

@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -529,6 +529,17 @@ try {
     Write-Host ("App len sau {0}s" -f [int]$sw.Elapsed.TotalSeconds) -ForegroundColor Green
 
     switch ($Set) {
+        'task21' {
+            # TASK-21 6.3 / 6.5: chinh sach mat khau qua HTTP that
+            $sfx = [guid]::NewGuid().ToString('N').Substring(0, 8)
+            $r = Probe '6.3 thieu ky tu dac biet -> 400' 'POST' 'auth/register' ('{"email":"t21a-' + $sfx + '@example.com","password":"SecurePass123","fullName":"Test User"}') 400 'special character'
+            $r = Invoke-Http 'POST' "$api/auth/register" ('{"email":"t21b-' + $sfx + '@example.com","password":"Con meo ngoi tren tham 2026!","fullName":"Test User"}') $null
+            Check '6.3 passphrase co dau cach KHONG bi tu choi vi mat khau' (-not ($r.Body -match 'Password')) ("HTTP {0}; {1}" -f $r.Status, $r.Body)
+            Probe '6.5 tai khoan cu (dev) van dang nhap duoc' 'POST' 'auth/login' '{"email":"dev@vitale.vn","password":"DevPass123!"}' 200 '' | Out-Null
+            # don tai khoan test vua tao (chi dung dong khop email t21b-<sfx>)
+            $del = "DELETE FROM travelers WHERE linked_account_id IN (SELECT id FROM passport_accounts WHERE email='t21b-$sfx@example.com'); DELETE FROM passport_accounts WHERE email='t21b-$sfx@example.com';"
+            Write-Host ((($del | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String).Trim())
+        }
         'e2e' {
             # TASK-20: Playwright (chromium) tren next dev :3000, API la app vua chay o cong $Port
             $front = Join-Path $repo 'frontend'

@@ -169,7 +169,17 @@ Content-Type: application/json
   "fullName": "Test User"
 }
 
-### Too short (Should Fail)
+### Valid — passphrase có dấu cách (Should PASS — NIST SP 800-63B cho phép dấu cách)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "passphrase@example.com",
+  "password": "Con meo ngoi tren tham 2026!",
+  "fullName": "Test User"
+}
+
+### Too short (Should Fail — tối thiểu 10 ký tự)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
