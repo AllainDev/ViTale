@@ -8,6 +8,8 @@
 import React from 'react';
 import { X, MapPin, CheckCircle2, Circle, Star, ChevronRight } from 'lucide-react';
 import type { GamificationCheckpoint } from '../lib/api';
+import { tr, format } from '../lib/i18n';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Province {
   id: string;
@@ -33,6 +35,8 @@ export default function RegionPanel({
   primaryColor = '#0f3a2c',
   secondaryColor = '#c9a76d',
 }: RegionPanelProps) {
+  const { language } = useLanguage();
+  const tp = tr(language).passportUi;
   const isOpen = province !== null;
   const visitedCount = checkpoints.filter(cp => cp.isVisited).length;
   const totalCount = checkpoints.length;
@@ -51,7 +55,7 @@ export default function RegionPanel({
         className={`region-panel ${isOpen ? 'open' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={province ? `Địa điểm tại ${province.name}` : undefined}
+        aria-label={province ? format(tp.placesIn, { province: province.name }) : undefined}
       >
         {province && (
           <>
@@ -69,14 +73,14 @@ export default function RegionPanel({
                     {province.name}
                   </h2>
                   <p className="region-panel-subtitle">
-                    {visitedCount}/{totalCount} địa điểm đã ghé thăm
+                    {format(tp.visitedCount, { visited: visitedCount, total: totalCount })}
                   </p>
                 </div>
               </div>
               <button
                 onClick={onClose}
                 className="region-panel-close"
-                aria-label="Đóng panel"
+                aria-label={tp.closePanel}
               >
                 <X size={18} />
               </button>
@@ -101,7 +105,7 @@ export default function RegionPanel({
             {/* Checkpoint list */}
             <div className="region-panel-list">
               {checkpoints.length === 0 ? (
-                <p className="region-panel-empty">Không có địa điểm nào.</p>
+                <p className="region-panel-empty">{tp.noPlaces}</p>
               ) : (
                 checkpoints.map((cp) => (
                   <div
@@ -128,7 +132,7 @@ export default function RegionPanel({
                           style={{ background: `${secondaryColor}20`, color: secondaryColor }}
                         >
                           <Star size={10} fill={secondaryColor} />
-                          Thưởng Búp bê
+                          {tp.dollBonus}
                         </span>
                       )}
                     </div>

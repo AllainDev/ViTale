@@ -31,9 +31,9 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'ViTale — Hành trình Văn hoá Việt', template: '%s | ViTale' },
-  description: 'Khám phá văn hoá Hà Nội qua bộ sưu tập búp bê dân tộc và nhân vật 3D AI. Check-in tại các điểm lịch sử, nhận tem hộ chiếu và ưu đãi độc quyền.',
-  keywords: ['vitale', 'văn hoá việt nam', 'búp bê dân tộc', 'du lịch hà nội', 'AI', '3D'],
+  title: { default: "ViTale — Handmade dolls of Vietnam's peoples", template: '%s | ViTale' },
+  description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
+  keywords: ['ViTale', 'Vietnamese dolls', 'handmade gifts Hanoi', 'ethnic costume dolls', 'búp bê dân tộc', 'quà lưu niệm Hà Nội'],
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
@@ -41,10 +41,11 @@ export const metadata: Metadata = {
     title: 'ViTale',
   },
   openGraph: {
-    title: 'ViTale — Hành trình Văn hoá Việt',
-    description: 'Khám phá văn hoá Hà Nội qua bộ sưu tập búp bê dân tộc và nhân vật 3D AI.',
+    title: "ViTale — Handmade dolls of Vietnam's peoples",
+    description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
     type: 'website',
-    locale: 'vi_VN',
+    locale: 'en_US',
+    alternateLocale: ['vi_VN'],
   },
 };
 
@@ -57,7 +58,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
+    <html lang="en" className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
       <head>
         {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng) */}
         <script

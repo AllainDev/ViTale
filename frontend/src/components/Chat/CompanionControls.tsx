@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '../../lib/i18n';
 import { useState, useRef, useEffect } from 'react';
 import { Mic, MicOff, Camera, Share2 } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
@@ -84,7 +85,7 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
   const handleShare = async () => {
     const shareData = {
       title: 'ViTale',
-      text: language === 'vi' ? 'Nói chuyện với Mai' : 'Talk with Mai',
+      text: tr(language).chat.talkWithMai,
       url: typeof window !== 'undefined'
         ? `${window.location.origin}/?screen=assistant`
         : '/?screen=assistant',
@@ -104,9 +105,9 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
   };
 
   const labels = {
-    voice: language === 'vi' ? 'Bật giọng nói' : 'Enable voice',
-    camera: language === 'vi' ? 'Chụp màn hình' : 'Screenshot',
-    share: language === 'vi' ? 'Chia sẻ' : 'Share',
+    voice: tr(language).chat.enableVoice,
+    camera: tr(language).chat.screenshot,
+    share: tr(language).chat.share,
   };
 
   const buttonBase = 'w-12 h-12 md:w-12 md:h-12 rounded-full flex items-center justify-center ' +

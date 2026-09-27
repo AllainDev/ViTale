@@ -1,6 +1,8 @@
 'use client';
 import { Menu, Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { tr } from '../../lib/i18n';
+import { useChat } from '@/context/ChatContext';
 
 interface CompanionTopBarProps {
   onHistoryClick: () => void;
@@ -8,6 +10,8 @@ interface CompanionTopBarProps {
 
 export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
   const { theme, toggleTheme } = useTheme();
+  const { language } = useChat();
+  const tc = tr(language).chat;
   const isDark = theme === 'dark';
 
   return (
@@ -17,7 +21,7 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
                     border-b border-white/10">
       <button
         onClick={onHistoryClick}
-        aria-label="Lịch sử chat"
+        aria-label={tc.chatHistory}
         data-testid="hamburger-button"
         className="w-10 h-10 rounded-full flex items-center justify-center
                    bg-white/10 dark:bg-white/5
@@ -32,7 +36,7 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
       {/* iOS-style theme toggle pill */}
       <button
         onClick={toggleTheme}
-        aria-label={isDark ? 'Chuyển nền sáng' : 'Chuyển nền tối'}
+        aria-label={isDark ? tc.lightMode : tc.darkMode}
         aria-pressed={isDark}
         data-testid="theme-toggle"
         className="relative w-14 h-7 rounded-full

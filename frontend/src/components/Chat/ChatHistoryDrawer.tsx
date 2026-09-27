@@ -1,4 +1,6 @@
 'use client';
+import { tr, format } from '../../lib/i18n';
+import { UNTITLED_SESSION } from './chatHistory';
 import { useEffect, useRef } from 'react';
 import { Plus, Trash2, MessageSquare, X } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
@@ -21,8 +23,8 @@ function formatTimestamp(ts: number, lang: 'vi' | 'en' = 'vi'): string {
     hour: '2-digit', minute: '2-digit',
   });
 
-  if (diffMin < 1) return lang === 'vi' ? 'Vừa xong' : 'Just now';
-  if (diffMin < 60) return lang === 'vi' ? `${diffMin} phút trước` : `${diffMin}m ago`;
+  if (diffMin < 1) return tr(lang).chat.justNow;
+  if (diffMin < 60) return format(tr(lang).chat.minutesAgo, { n: diffMin });
   if (diffHr < 24) return `${diffHr}h`;
   if (diffDay < 7) return `${diffDay}d`;
   return `${d.getDate()}/${d.getMonth() + 1}`;
@@ -67,11 +69,9 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
     removeSessionById(id);
   };
 
-  const newLabel = language === 'vi' ? 'Cuộc trò chuyện mới' : 'New chat';
-  const emptyLabel = language === 'vi'
-    ? 'Chưa có cuộc trò chuyện nào. Hãy bắt đầu!'
-    : 'No conversations yet. Start one!';
-  const titleLabel = language === 'vi' ? 'Lịch sử trò chuyện' : 'Chat history';
+  const newLabel = tr(language).chat.newChat;
+  const emptyLabel = tr(language).chat.historyEmpty;
+  const titleLabel = tr(language).chat.chatHistory;
 
   return (
     <>
@@ -109,7 +109,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
           <button
             ref={closeBtnRef}
             onClick={onClose}
-            aria-label={language === 'vi' ? 'Đóng' : 'Close'}
+            aria-label={tr(language).chat.close}
             className="w-9 h-9 rounded-full flex items-center justify-center
                        text-stone-600 dark:text-gray-300
                        hover:bg-stone-200 dark:hover:bg-stone-800
@@ -174,15 +174,15 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
                               ? 'text-[var(--color-mai-silk)]'
                               : 'text-stone-800 dark:text-gray-100')
                           }>
-                            {s.title}
+                            {s.title === UNTITLED_SESSION ? newLabel : s.title}
                           </p>
                           <p className="text-xs text-stone-500 dark:text-gray-400 mt-0.5">
-                            {s.messages.length} {language === 'vi' ? 'tin nhắn' : 'msgs'} · {formatTimestamp(s.updatedAt, language)}
+                            {s.messages.length} {tr(language).chat.messagesShort} · {formatTimestamp(s.updatedAt, language)}
                           </p>
                         </div>
                         <button
                           onClick={(e) => handleDelete(e, s.id)}
-                          aria-label={language === 'vi' ? 'Xoá' : 'Delete'}
+                          aria-label={tr(language).chat.delete}
                           className="opacity-0 group-hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100
                                      w-7 h-7 rounded-full flex items-center justify-center
                                      text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20

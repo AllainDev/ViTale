@@ -9,7 +9,7 @@ import {
 import { useGeolocation } from '../lib/geolocation';
 import CheckinResultModal from './CheckinResultModal';
 import { useLanguage } from '../context/LanguageContext';
-import { getTranslation, type Translations } from '../lib/i18n';
+import { getTranslation, type Translations, tr } from '../lib/i18n';
 import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
 import AchievementsView from './AchievementsView';
 import VietnamMap from './VietnamMap';
@@ -19,16 +19,16 @@ import RegionPanel from './RegionPanel';
 function getRegionDisplay(region: string, language: string): string {
   if (language === 'vi') {
     if (region === 'Ha Noi' || region === 'Hanoi') return 'Hà Nội';
-    if (region === 'Home') return 'Nhà của bạn';
-    if (region === 'School') return 'Trường học';
+    if (region === 'Home') return tr('vi').passportUi.regionHome;
+    if (region === 'School') return tr('vi').passportUi.regionSchool;
     return region; // "Hà Nội", "Hồ Chí Minh", "Đà Nẵng" already correct
   }
   // English
   if (region === 'Hà Nội' || region === 'Ha Noi') return 'Hanoi';
   if (region === 'Hồ Chí Minh') return 'Ho Chi Minh City';
   if (region === 'Đà Nẵng') return 'Da Nang';
-  if (region === 'Home') return 'Home';
-  if (region === 'School') return 'School';
+  if (region === 'Home') return tr('en').passportUi.regionHome;
+  if (region === 'School') return tr('en').passportUi.regionSchool;
   return region;
 }
 
@@ -45,8 +45,8 @@ function MapModal({ checkpoint, language, onClose }: MapModalProps) {
   // OpenStreetMap embed URL centered on checkpoint with marker
   const osmUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.004},${longitude + 0.005},${latitude + 0.004}&layer=mapnik&marker=${latitude},${longitude}`;
 
-  const displayName = language === 'en' && name === 'Nhà của bạn' ? 'Your Home'
-    : language === 'en' && name === 'Trường học' ? 'School'
+  const displayName = language === 'en' && name === tr('vi').passportUi.regionHome ? tr('en').passportUi.regionHome
+    : language === 'en' && name === tr('vi').passportUi.regionSchool ? tr('en').passportUi.regionSchool
     : name;
 
   // Close on Escape key
@@ -75,7 +75,7 @@ function MapModal({ checkpoint, language, onClose }: MapModalProps) {
           <button
             onClick={onClose}
             className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors shrink-0 ml-2"
-            aria-label="Close map"
+            aria-label={tr(language).passportUi.closeMap}
           >
             <X className="w-4 h-4" />
           </button>
@@ -108,7 +108,7 @@ function MapModal({ checkpoint, language, onClose }: MapModalProps) {
               className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm"
             >
               <MapPin className="w-3.5 h-3.5" />
-              {language === 'vi' ? 'Check-in GPS' : 'GPS Check-in'}
+              {tr(language).passportUi.gpsCheckIn}
             </button>
             <a
               href={googleMapsUrl}
@@ -178,7 +178,7 @@ export default function PassportView() {
       if (err.status === 401 || err.status === 403) {
         setFetchError('UNAUTHORIZED');
       } else {
-        setFetchError(err.message || dict.passportView?.connectionError || "Connection Error");
+        setFetchError(err.message || dict.passportView.connectionError);
       }
     } finally {
       setLoading(false);
@@ -205,13 +205,13 @@ export default function PassportView() {
         let friendlyMessage: string;
         const errLower = (currentGeo.error || '').toLowerCase();
         if (errLower.includes('user denied') || errLower.includes('permission')) {
-          friendlyMessage = language === 'vi' ? "Vui lòng cấp quyền truy cập vị trí để check-in." : "Please grant location access to check-in.";
+          friendlyMessage = tr(language).passportUi.gpsDenied;
         } else if (errLower.includes('timed out') || errLower.includes('timeout')) {
-          friendlyMessage = language === 'vi' ? "GPS phản hồi chậm — vui lòng thử lại ở nơi thoáng (gần cửa sổ / ngoài trời)." : "GPS is slow — please try again in an open area.";
+          friendlyMessage = tr(language).passportUi.gpsTimeout;
         } else if (errLower.includes('unavailable') || errLower.includes('not supported')) {
-          friendlyMessage = language === 'vi' ? "Thiết bị không hỗ trợ GPS. Hãy bật định vị rồi thử lại." : "Device does not support GPS. Please enable location and try again.";
+          friendlyMessage = tr(language).passportUi.gpsUnsupported;
         } else {
-          friendlyMessage = currentGeo.error || (language === 'vi' ? "Không thể lấy toạ độ GPS. Vui lòng thử lại." : "Cannot get GPS coordinates. Please try again.");
+          friendlyMessage = currentGeo.error || tr(language).passportUi.gpsUnknown;
         }
 
         setCheckinResult({
@@ -247,17 +247,13 @@ export default function PassportView() {
       fetchData(); // Refresh stamps and total xp
     } catch (caught) {
       const err = caught as { status?: number; code?: string; message?: string };
-      let errorMsg = err.message || dict.passportView?.connectionError || 'Connection Error';
+      let errorMsg = err.message || dict.passportView.connectionError;
       if (err.code === 'OUT_OF_RANGE') {
-        errorMsg = language === 'vi'
-          ? 'Bạn cách địa điểm này quá xa. Vui lòng di chuyển lại gần hơn để check-in.'
-          : 'You are too far from this location. Please move closer to check-in.';
+        errorMsg = tr(language).passportUi.tooFar;
       } else if (err.code === 'ALREADY_COMPLETED') {
-        errorMsg = language === 'vi'
-          ? 'Bạn đã check-in địa điểm này rồi.'
-          : 'You have already checked in at this location.';
+        errorMsg = tr(language).passportUi.alreadyCheckedIn;
       } else if (err.code === 'INVALID_COORDS') {
-        errorMsg = language === 'vi' ? 'Không thể lấy được vị trí hiện tại.' : 'Unable to determine your current location.';
+        errorMsg = tr(language).passportUi.noLocation;
       }
 
       setCheckinResult({
@@ -302,7 +298,7 @@ export default function PassportView() {
   if (loading) return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '48px 16px', color: '#6b5a40' }}>
       <div style={{ width: 32, height: 32, border: '2.5px solid #c9a76d', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-      <p style={{ fontFamily: 'Noto Serif, serif', fontSize: 14 }}>{dict.passportView?.loading || "Đang tải hộ chiếu..."}</p>
+      <p style={{ fontFamily: 'Noto Serif, serif', fontSize: 14 }}>{dict.passportView.loading}</p>
     </div>
   );
 
@@ -313,12 +309,10 @@ export default function PassportView() {
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a76d" strokeWidth="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
         </div>
         <h3 style={{ fontFamily: 'Noto Serif, serif', fontSize: 18, fontWeight: 800, color: '#0f3a2c', marginBottom: 8 }}>
-          {language === 'vi' ? 'Cần đăng nhập đầy đủ' : 'Full login required'}
+          {tr(language).passportUi.fullLoginTitle}
         </h3>
         <p style={{ fontSize: 13, color: '#8a7a60', lineHeight: 1.6, marginBottom: 20 }}>
-          {language === 'vi'
-            ? 'Tính năng Hộ chiếu yêu cầu tài khoản đã được xác thực. Vui lòng đăng nhập bằng Google hoặc Facebook để mở khoá.'
-            : 'The Passport feature requires a verified account. Please sign in with Google or Facebook to unlock.'}
+          {tr(language).passportUi.fullLoginDesc}
         </p>
       </div>
     );
@@ -332,14 +326,14 @@ export default function PassportView() {
           style={{ padding: '10px 24px', background: '#0f3a2c', color: 'white', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
           onClick={fetchData}
         >
-          {dict.passportView?.retry || "Thử lại"}
+          {dict.passportView.retry}
         </button>
       </div>
     );
 
   }
 
-  if (!status) return <div className="p-8 text-center text-stone-500 font-medium">{dict.passportView?.noData || "No data available."}</div>;
+  if (!status) return <div className="p-8 text-center text-stone-500 font-medium">{dict.passportView.noData}</div>;
 
   const activeCheckpoints = checkpoints
     .filter(c => c.region === activeRegion)
@@ -356,10 +350,10 @@ export default function PassportView() {
       {/* HEADER */}
       <div className="mb-10 text-center relative z-10">
         <h2 className="text-3xl md:text-4xl font-serif font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 mb-3 drop-shadow-sm">
-          {dict.passportView?.passportTitle || "Cultural Passport"}
+          {dict.passportView.passportTitle}
         </h2>
         <p className="text-stone-500 font-medium text-base md:text-lg max-w-xl mx-auto">
-          {dict.passportView?.passportSub || "Discover heritage and collect beautiful moments."}
+          {dict.passportView.passportSub}
         </p>
       </div>
 
@@ -376,7 +370,7 @@ export default function PassportView() {
             style={activeTab === 'passport' ? { color: '#0f3a2c' } : {}}
           >
             <Globe2 className="w-4 h-4" />
-            {language === 'vi' ? 'Hộ chiếu' : 'Passport'}
+            {tr(language).passportUi.passport}
           </button>
           <button
             onClick={() => setActiveTab('achievements')}
@@ -387,7 +381,7 @@ export default function PassportView() {
             }`}
           >
             <Award className="w-4 h-4" />
-            {dict.passportView?.achievementsTab || (language === 'vi' ? 'Thành tựu' : 'Achievements')}
+            {dict.passportView.achievementsTab}
           </button>
         </div>
       </div>
@@ -467,7 +461,7 @@ export default function PassportView() {
             <div className="bg-gradient-to-r from-amber-600 to-orange-600 p-4 flex justify-between items-center text-white">
               <h3 className="font-serif font-bold text-lg flex items-center gap-2">
                 <BookOpen className="w-5 h-5" />
-                {language === 'vi' ? 'Câu chuyện:' : 'Story:'} {storyPopup.name}
+                {tr(language).passportUi.storyPrefix} {storyPopup.name}
               </h3>
               <button
                 onClick={() => setStoryPopup(null)}
@@ -479,7 +473,7 @@ export default function PassportView() {
             <div className="p-6 text-stone-600 leading-relaxed text-sm max-h-[60vh] overflow-y-auto">
               {storyPopup.contentUrl ? (
                 <div>
-                  <p className="italic text-stone-500 mb-4">{language === 'vi' ? 'Mở liên kết gốc để trải nghiệm chi tiết hơn:' : 'Open original link for a more detailed experience:'}</p>
+                  <p className="italic text-stone-500 mb-4">{tr(language).passportUi.openOriginal}</p>
                   <a href={storyPopup.contentUrl} target="_blank" rel="noreferrer" className="text-amber-600 font-bold hover:underline">
                     {storyPopup.contentUrl}
                   </a>
@@ -519,7 +513,7 @@ export default function PassportView() {
                 onClick={() => setStoryPopup(null)}
                 className="px-6 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-lg transition-colors text-sm"
               >
-                {language === 'vi' ? 'Đóng' : 'Close'}
+                {tr(language).passportUi.close}
               </button>
             </div>
           </div>
@@ -554,8 +548,8 @@ function CheckpointCard({
   dict: Translations;
   language: string;
 }) {
-  const displayName = language === 'en' && checkpoint.name === 'Nhà của bạn' ? 'Your Home'
-    : language === 'en' && checkpoint.name === 'Trường học' ? 'School'
+  const displayName = language === 'en' && checkpoint.name === tr('vi').passportUi.regionHome ? tr('en').passportUi.regionHome
+    : language === 'en' && checkpoint.name === tr('vi').passportUi.regionSchool ? tr('en').passportUi.regionSchool
     : checkpoint.name;
 
   return (
@@ -585,11 +579,11 @@ function CheckpointCard({
         <div className="flex flex-wrap gap-2 mb-4">
           {checkpoint.isVisited ? (
             <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold tracking-wide">
-              {dict.passportView?.visited || "Visited"}
+              {dict.passportView.visited}
             </span>
           ) : (
             <span className="px-3 py-1 bg-stone-100 text-stone-500 rounded-lg text-xs font-bold tracking-wide">
-              {dict.passportView?.undiscovered || "Undiscovered"}
+              {dict.passportView.undiscovered}
             </span>
           )}
         </div>
@@ -602,7 +596,7 @@ function CheckpointCard({
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm hover:bg-stone-200 active:scale-95 transition-all border border-stone-200"
           >
             <Map className="w-4 h-4 text-emerald-600" />
-            {language === 'vi' ? 'Xem bản đồ' : 'View Map'}
+            {tr(language).passportUi.viewMap}
           </button>
 
           {/* GPS Check-in or Read Story */}
@@ -616,17 +610,17 @@ function CheckpointCard({
                 <MapPin className="w-4 h-4 shrink-0" />
                 <span>
                   {checkinLoading
-                    ? (dict.passportView?.authenticating || "Đang xác thực...")
-                    : (dict.passportView?.checkinGps || "📍 GPS Check-in")}
+                    ? dict.passportView.authenticating
+                    : dict.passportView.checkinGps}
                 </span>
               </button>
 
               {(geoLoading || geoError) && (
                 <div className="text-center mt-2 text-xs font-medium">
                   {geoLoading ? (
-                    <span className="text-emerald-600 animate-pulse">{dict.passportView?.locatingGps || "Locating GPS signal..."}</span>
+                    <span className="text-emerald-600 animate-pulse">{dict.passportView.locatingGps}</span>
                   ) : (
-                    <span className="text-rose-500 bg-rose-50 px-3 py-1 rounded-full">{dict.passportView?.gpsError || "GPS Error"}: {geoError}</span>
+                    <span className="text-rose-500 bg-rose-50 px-3 py-1 rounded-full">{dict.passportView.gpsError}: {geoError}</span>
                   )}
                 </div>
               )}
@@ -637,7 +631,7 @@ function CheckpointCard({
               className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold text-sm shadow-md shadow-orange-600/20 hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all"
             >
               <BookOpen className="w-4 h-4 shrink-0" />
-              {language === 'vi' ? 'Xem câu chuyện' : 'Read Story'}
+              {tr(language).passportUi.readStory}
             </button>
           )}
         </div>

@@ -52,10 +52,13 @@ function write(idx: StoredIndex): void {
   }
 }
 
+/** Tiêu đề mặc định khi chưa có tin nhắn của người dùng — ChatHistoryDrawer hiển thị theo ngôn ngữ (chat.newChat). */
+export const UNTITLED_SESSION = 'Cuộc trò chuyện mới';
+
 /** Auto-derive a title from the first user message (first 40 chars). */
 export function deriveTitle(messages: ChatMessage[]): string {
   const first = messages.find((m) => m.role === 'user');
-  if (!first) return 'Cuộc trò chuyện mới';
+  if (!first) return UNTITLED_SESSION;
   const trimmed = first.content.trim().replace(/\s+/g, ' ');
   return trimmed.length > 40 ? `${trimmed.slice(0, 40)}…` : trimmed;
 }

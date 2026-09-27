@@ -3,12 +3,18 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authApi } from '../../../../lib/api';
 import { useAuth } from '../../../../context/AuthContext';
+import { useLanguage } from '../../../../context/LanguageContext';
+import { tr } from '../../../../lib/i18n';
 
 export default function FacebookCallbackPage() {
   const router = useRouter();
   const { refreshProfile } = useAuth();
   const [status, setStatus] = useState<'loading' | 'error'>('loading');
-  const [errorMsg, setErrorMsg] = useState('');
+  const { language } = useLanguage();
+  const t = tr(language);
+  // Lỗi đã biết lưu dạng mã để hiển thị đúng ngôn ngữ; lỗi từ server giữ nguyên văn.
+  const [errorKind, setErrorKind] = useState<'cancelled' | 'failed' | 'verify' | null>(null);
+  const [serverMsg, setServerMsg] = useState('');
 
   useEffect(() => {
     // Facebook implicit flow returns: /callback#access_token=...&expires_in=...
@@ -22,11 +28,7 @@ export default function FacebookCallbackPage() {
 
     if (error || errorReason === 'user_denied' || !accessToken) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc access_token từ URL hash — chỉ có ở trình duyệt
-      setErrorMsg(
-        errorReason === 'user_denied'
-          ? 'Bạn đã hủy đăng nhập Facebook.'
-          : 'Đăng nhập Facebook thất bại. Vui lòng thử lại.'
-      );
+      setErrorKind(errorReason === 'user_denied' ? 'cancelled' : 'failed');
       setStatus('error');
       return;
     }
@@ -37,7 +39,8 @@ export default function FacebookCallbackPage() {
       .then(() => refreshProfile())
       .then(() => router.replace('/'))
       .catch((e: unknown) => {
-        setErrorMsg(e instanceof Error ? e.message : 'Không thể xác thực. Vui lòng thử lại.');
+        if (e instanceof Error && e.message) setServerMsg(e.message);
+        else setErrorKind('verify');
         setStatus('error');
       });
   }, [router, refreshProfile]);
@@ -48,16 +51,18 @@ export default function FacebookCallbackPage() {
         {status === 'loading' ? (
           <>
             <div className="spinner" style={{ width: 48, height: 48, margin: '0 auto 1.5rem' }} />
-            <h2>Đang xác thực với Facebook...</h2>
-            <p style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}>Vui lòng chờ một chút.</p>
+            <h2>{t.authMsg.facebookVerifying}</h2>
+            <p style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}>{t.authMsg.pleaseWait}</p>
           </>
         ) : (
           <>
             <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>⚠️</div>
-            <h2>Đăng nhập thất bại</h2>
-            <p style={{ color: 'var(--text-secondary)', margin: '0.75rem 0 1.5rem' }}>{errorMsg}</p>
+            <h2>{t.authMsg.loginFailedTitle}</h2>
+            <p style={{ color: 'var(--text-secondary)', margin: '0.75rem 0 1.5rem' }}>
+              {serverMsg || (errorKind === 'cancelled' ? t.authMsg.facebookCancelled : errorKind === 'verify' ? t.authMsg.verifyFailed : t.authMsg.facebookFailed)}
+            </p>
             <button className="btn btn-outline" onClick={() => router.push('/auth/link')}>
-              ← Thử lại
+              {t.authMsg.tryAgainLink}
             </button>
           </>
         )}

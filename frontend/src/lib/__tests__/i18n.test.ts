@@ -1,0 +1,48 @@
+import { dict } from '../i18n';
+
+type Tree = { [k: string]: string | Tree };
+
+function flatten(obj: Tree, prefix = ''): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}.${k}` : k;
+    if (typeof v === 'string') out[key] = v;
+    else Object.assign(out, flatten(v, key));
+  }
+  return out;
+}
+
+const vi = flatten(dict.vi as unknown as Tree);
+const en = flatten(dict.en as unknown as Tree);
+const VI_CHARS = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
+
+// Chuỗi tiếng Anh ĐƯỢC PHÉP chứa chữ Việt: tên riêng, dòng tiếng Việt viết tay, placeholder [CẦN XÁC NHẬN].
+const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /\bscriptVi$/, /^site\.switchTo/];
+const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài/i];
+
+describe('i18n dictionaries', () => {
+  it('vi and en have exactly the same keys', () => {
+    expect(Object.keys(en).sort()).toEqual(Object.keys(vi).sort());
+  });
+
+  it('no empty translations', () => {
+    for (const [k, v] of [...Object.entries(vi), ...Object.entries(en)]) {
+      expect({ key: k, empty: v.trim() === '' }).toEqual({ key: k, empty: false });
+    }
+  });
+
+  it('English strings contain no Vietnamese words (except proper names / script lines)', () => {
+    const offenders = Object.entries(en).filter(
+      ([k, v]) =>
+        VI_CHARS.test(v) &&
+        !EN_ALLOW_VI.some((r) => r.test(k)) &&
+        !EN_ALLOW_VI_VALUE.some((r) => r.test(v)),
+    );
+    expect(offenders).toEqual([]);
+  });
+
+  it('uses the brand name "ViTale" consistently', () => {
+    const bad = Object.entries({ ...vi, ...en }).filter(([, v]) => /\bVITALE\b|\bVitale\b/.test(v));
+    expect(bad).toEqual([]);
+  });
+});

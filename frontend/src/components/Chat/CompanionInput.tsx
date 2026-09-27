@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '../../lib/i18n';
 import { useState, useRef, useEffect } from 'react';
 import { Send } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
@@ -37,12 +38,10 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   };
 
-  const placeholder = language === 'vi'
-    ? 'Hỏi Mai về Hà Nội...'
-    : 'Ask Mai about Hanoi...';
-  const sendLabel = language === 'vi' ? 'Gửi' : 'Send';
+  const placeholder = tr(language).chat.inputPlaceholder;
+  const sendLabel = tr(language).chat.send;
   // Một chuỗi duy nhất cho cả <label> và aria-label — không để một ô có hai tên.
-  const inputLabel = language === 'vi' ? 'Nhập câu hỏi cho Mai' : 'Type your message to Mai';
+  const inputLabel = tr(language).chat.inputLabel;
 
   return (
     <div className="w-full px-3 sm:px-4 pb-3 pt-2 z-30

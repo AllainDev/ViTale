@@ -1,6 +1,8 @@
 'use client';
 import { useState, useRef, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
+import { tr } from '../../lib/i18n';
+import { useChat } from '@/context/ChatContext';
 
 const AvatarRenderer = dynamic(
   () => import('../AvatarRenderer'),
@@ -54,6 +56,8 @@ export function AvatarStage({
   cameraDistance = 4.5,
   position = 'inline',
 }: AvatarStageProps) {
+  const { language } = useChat();
+  const tc = tr(language).chat;
   const [look, setLook] = useState({ x: 0, y: 0 });
   const lookTimerRef = useRef<NodeJS.Timeout | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -117,10 +121,10 @@ export function AvatarStage({
     tapDebounceRef.current = now;
 
     const pool: Array<{ label: string; anim: 'idle' | 'talking' }> = [
-      { label: '👋 Mai đang vẫy tay',    anim: 'talking' },
-      { label: '😊 Mai đang cười',         anim: 'idle'    },
-      { label: '🙇 Mai đang cúi chào',     anim: 'talking' },
-      { label: '💬 Mai đang nói chuyện',   anim: 'talking' },
+      { label: `👋 ${tc.reactWave}`,  anim: 'talking' },
+      { label: `😊 ${tc.reactSmile}`, anim: 'idle'    },
+      { label: `🙇 ${tc.reactBow}`,   anim: 'talking' },
+      { label: `💬 ${tc.reactTalk}`,  anim: 'talking' },
     ];
     const r = pool[Math.floor(Math.random() * pool.length)];
     setReactionLabel(r.label);
@@ -129,17 +133,17 @@ export function AvatarStage({
     // One-shot VN greeting via Web Speech API.
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && !greetedRef.current) {
       try {
-        const u = new SpeechSynthesisUtterance('Chào bạn, mình là Mai');
-        u.lang = 'vi-VN'; u.rate = 1; u.pitch = 1.2; u.volume = 0.6;
+        const u = new SpeechSynthesisUtterance(tc.greetingSpeech);
+        u.lang = language === 'vi' ? 'vi-VN' : 'en-US'; u.rate = 1; u.pitch = 1.2; u.volume = 0.6;
         speechSynthesis.speak(u);
         greetedRef.current = true;
       } catch { /* ignore */ }
     }
-  }, []);
+  }, [tc, language]);
 
   // ── Visual scale: if external animTag is 'talking', show that label.
   const externalReaction = animTag === 'talking' && !reactionLabel
-    ? '💬 Mai đang trả lời'
+    ? `💬 ${tc.reactReplying}`
     : reactionLabel;
 
   return (
@@ -154,7 +158,7 @@ export function AvatarStage({
             'pointer-events-none'
           : 'relative w-full h-full cursor-pointer select-none'
       }
-      aria-label="Mai avatar (companion)"
+      aria-label={tc.avatarLabel}
       data-testid="avatar-stage"
     >
       <div className={position === 'fullscreen' ? 'pointer-events-auto w-full h-full relative' : 'contents'}>
@@ -196,7 +200,7 @@ export function AvatarStage({
       <button
         onClick={handleTap}
         className="absolute inset-0 cursor-pointer bg-transparent"
-        aria-label="Chạm Mai để tương tác"
+        aria-label={tc.tapToInteract}
       />
       </div>
     </div>

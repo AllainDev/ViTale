@@ -4,11 +4,15 @@ import { useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../../../context/AuthContext';
 import { Loader2 } from 'lucide-react';
+import { useLanguage } from '../../../context/LanguageContext';
+import { tr } from '../../../lib/i18n';
 
 function CallbackContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { refreshProfile } = useAuth();
+  const { language } = useLanguage();
+  const t = tr(language);
 
   const error = searchParams.get('error');
   const status = searchParams.get('status');
@@ -34,7 +38,7 @@ function CallbackContent() {
     <div className="flex h-screen w-full flex-col items-center justify-center gap-4 text-stone-600 bg-stone-50">
       <Loader2 className="h-8 w-8 animate-spin text-orange-500" />
       <p className="text-sm font-medium">
-        {error ? "Đang hủy..." : "Hoàn tất đăng nhập..."}
+        {error ? t.authMsg.cancelling : t.authMsg.completingLogin}
       </p>
     </div>
   );

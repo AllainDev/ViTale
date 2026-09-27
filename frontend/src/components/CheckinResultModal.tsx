@@ -1,4 +1,5 @@
 'use client';
+import { tr, format } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CheckinResult } from '../lib/api';
@@ -77,7 +78,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
             background: 'none', border: 'none', cursor: 'pointer',
             color: 'var(--text-muted)', fontSize: '1.2rem', lineHeight: 1,
           }}
-          aria-label={language === 'vi' ? 'Đóng' : 'Close'}
+          aria-label={tr(language).checkin.close}
         >
           ✕
         </button>
@@ -94,18 +95,18 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
           fontFamily: 'var(--font-display)',
         }}>
           {isError
-            ? (language === 'vi' ? 'Check-in thất bại' : 'Check-in Failed')
+            ? tr(language).checkin.failedTitle
             : isLevelUp
-              ? (language === 'vi' ? `Lên cấp ${result.currentLevel}! 🌟` : `Level up ${result.currentLevel}! 🌟`)
+              ? format(tr(language).checkin.levelUp, { level: result.currentLevel })
               : result.isNewStamp
-                ? (language === 'vi' ? 'Check-in thành công!' : 'Check-in Successful!')
+                ? tr(language).checkin.successTitle
                 : result.hasDollBonus
-                  ? (language === 'vi' ? 'Nhận điểm búp bê!' : 'Doll Points Received!')
-                  : (language === 'vi' ? 'Check-in thành công!' : 'Check-in Successful!')}
+                  ? tr(language).checkin.dollPointsTitle
+                  : tr(language).checkin.successTitle}
         </h2>
 
         <p style={{ color: isError ? 'var(--text-primary)' : 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-          {isError ? (result.errorMessage || (language === 'vi' ? 'Vui lòng đến gần địa điểm hơn để check-in.' : 'Please move closer to the location to check-in.')) : (
+          {isError ? (result.errorMessage || tr(language).checkin.moveCloser) : (
             <>
               {result.checkpointName}
               {result.checkpointRegion && (
@@ -132,7 +133,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
             +{result.xpAwarded} XP
           </span>
           <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-            ({language === 'vi' ? 'Tổng' : 'Total'}: {(result.totalXp || 0).toLocaleString()})
+            ({tr(language).checkin.total}: {(result.totalXp || 0).toLocaleString()})
           </span>
         </div>
         )}
@@ -165,7 +166,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
             color: 'var(--brand-gold)',
             fontWeight: 600,
           }}>
-            🌟 {language === 'vi' ? 'Chào mừng bạn lên Cấp' : 'Welcome to Level'} {result.currentLevel}!
+            🌟 {tr(language).checkin.welcomeToLevel} {result.currentLevel}!
           </div>
         )}
 
@@ -185,7 +186,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
                 cursor: 'pointer',
               }}
             >
-              📸 {language === 'vi' ? 'Chia sẻ Story' : 'Share Story'}
+              📸 {tr(language).checkin.shareStory}
             </button>
           )}
           <button
@@ -201,7 +202,7 @@ export default function CheckinResultModal({ result, onClose, onShareStory }: Pr
               cursor: 'pointer',
             }}
           >
-            {language === 'vi' ? 'Đóng' : 'Close'}
+            {tr(language).checkin.close}
           </button>
         </div>
       </div>

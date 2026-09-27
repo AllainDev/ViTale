@@ -1,4 +1,6 @@
 'use client';
+import { tr } from '../lib/i18n';
+import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import type { ChatMessage, Language } from '@/types/chat';
 import {
@@ -9,7 +11,6 @@ import {
 } from '@/components/Chat/chatHistory';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-const STORAGE_LANG = 'vitale_chat_lang';
 const STORAGE_SESSION = 'vitale_chat_session_id';
 
 interface ChatContextValue {
@@ -48,7 +49,8 @@ const ChatContext = createContext<ChatContextValue>({
 });
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>('vi');
+  // Ngôn ngữ chat = ngôn ngữ của site (một nguồn sự thật: LanguageContext).
+  const { language, setLanguage: setSiteLanguage } = useLanguage();
   const [gps, setGps] = useState<{ lat: number; lon: number } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -79,14 +81,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Load persisted language + session on mount
+  // Load persisted session on mount
   useEffect(() => {
-    const savedLang = localStorage.getItem(STORAGE_LANG) as Language | null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ với localStorage (ngôn ngữ/phiên/lịch sử) — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
-    if (savedLang === 'vi' || savedLang === 'en') setLanguageState(savedLang);
-
     const savedSession = localStorage.getItem(STORAGE_SESSION);
     if (savedSession) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- khôi phục phiên từ localStorage sau khi mount (tránh lệch hydration SSR)
       setSessionId(savedSession);
       hydrateSession(savedSession);
     }
@@ -104,13 +103,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
 
   const setLanguage = useCallback((lang: Language) => {
-    setLanguageState(lang);
-    localStorage.setItem(STORAGE_LANG, lang);
+    setSiteLanguage(lang);
     // Only reset session so next message is sent in the new language.
     // Messages remain visible so the user doesn't lose the conversation.
     setSessionId(null);
     localStorage.removeItem(STORAGE_SESSION);
-  }, []);
+  }, [setSiteLanguage]);
 
   const requestGps = useCallback(async () => {
     if (!('geolocation' in navigator)) {
@@ -175,9 +173,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       const errorMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: 'system',
-        content: language === 'vi'
-          ? 'Xin lỗi, kết nối đang gián đoạn. Vui lòng thử lại.'
-          : 'Sorry, connection interrupted. Please try again.',
+        content: tr(language).chat.connectionLost,
         timestamp: Date.now(),
       };
       setMessages((prev) => [...prev, errorMsg]);

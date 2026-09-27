@@ -1,5 +1,7 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
+import { useChat } from '@/context/ChatContext';
 /**
  * Parse + render the LLM's pseudo-table format as a multi-line bullet list.
  *
@@ -193,6 +195,7 @@ interface TableRendererProps {
 
 /** Render extracted table as a multi-line bullet list (one item per row). */
 export function TableRenderer({ content, headers: propHeaders, rows: propRows }: TableRendererProps) {
+  const { language } = useChat();
   let headers: string[];
   let rows: string[][];
 
@@ -214,7 +217,7 @@ export function TableRenderer({ content, headers: propHeaders, rows: propRows }:
     <ul
       className="my-3 flex flex-col gap-3 list-none p-0 m-0 text-sm"
       role="list"
-      aria-label="Danh sách"
+      aria-label={tr(language).chat.listLabel}
     >
       {rows.map((row, rIdx) => {
         const [title, ...fields] = row;

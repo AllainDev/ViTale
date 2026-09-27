@@ -4,7 +4,8 @@ import { ActiveScreen, ViewMode, HeritageNode, HeritageEdge, BrandTheme } from "
 import { ALL_PRODUCTS } from "../data";
 import { useLanguage } from "../context/LanguageContext";
 import { useChat } from "@/context/ChatContext";
-import { getTranslation, type Language } from "../lib/i18n";
+import { getTranslation, type Language, tr, format } from "../lib/i18n";
+import { displayVnd } from "../lib/formatVnd";
 import { getErrorMessage } from "../lib/errors";
 
 /** Một món trong danh mục: dữ liệu tĩnh ALL_PRODUCTS hoặc CollectionItemDto từ /api/v1/collections. */
@@ -18,6 +19,8 @@ interface CatalogItem {
   imageUrl?: string;
   badge?: string | null;
   desc?: string;
+  descVi?: string;
+  badgeVi?: string | null;
   description?: string;
 }
 import { useRouter } from 'next/navigation';
@@ -147,7 +150,7 @@ export default function Canvas({
           } else if (res.status === 401) {
             // Backend cookie expired or invalid, auto logout to clear bad state
             logout();
-            setAuthError("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+            setAuthError(t.authMsg.sessionExpired);
             setActiveScreen("auth");
             setAuthMode("login");
           }
@@ -182,12 +185,12 @@ export default function Canvas({
           }
         }
         const finalError = translateAuthError(errorMessage, currentLanguage);
-        throw new Error(finalError || t.profile_alt?.authError || "Lỗi");
+        throw new Error(finalError || t.profile_alt.authError);
       }
-      setUpdateProfileMessage({ text: t.profile_alt?.infoUpdated || "Cập nhật thành công", type: "success" });
+      setUpdateProfileMessage({ text: t.profile_alt.infoUpdated, type: "success" });
       await refreshProfile();
     } catch (err) {
-      setUpdateProfileMessage({ text: getErrorMessage(err) || t.profile_alt?.authError || "Lỗi", type: "error" });
+      setUpdateProfileMessage({ text: getErrorMessage(err) || t.profile_alt.authError, type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -196,7 +199,7 @@ export default function Canvas({
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!profileCurrentPassword || !profileNewPassword) {
-      setChangePasswordMessage({ text: t.profile_alt?.passwordRequired || "Vui lòng nhập mật khẩu", type: "error" });
+      setChangePasswordMessage({ text: t.profile_alt.passwordRequired, type: "error" });
       return;
     }
     setProfileLoading(true);
@@ -222,13 +225,13 @@ export default function Canvas({
           }
         }
         const finalError = translateAuthError(errorMessage, currentLanguage);
-        throw new Error(finalError || t.profile_alt?.authError || "Lỗi");
+        throw new Error(finalError || t.profile_alt.authError);
       }
-      setChangePasswordMessage({ text: t.profile_alt?.passwordUpdated || "Đổi mật khẩu thành công", type: "success" });
+      setChangePasswordMessage({ text: t.profile_alt.passwordUpdated, type: "success" });
       setProfileCurrentPassword("");
       setProfileNewPassword("");
     } catch (err) {
-      setChangePasswordMessage({ text: getErrorMessage(err) || t.profile_alt?.authError || "Lỗi", type: "error" });
+      setChangePasswordMessage({ text: getErrorMessage(err) || t.profile_alt.authError, type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -239,15 +242,15 @@ export default function Canvas({
     e.preventDefault();
 
     if (authMode === 'register' && !authFullName.trim()) {
-      setAuthError(currentLanguage === 'vi' ? "Vui lòng nhập họ và tên." : "Please enter your full name.");
+      setAuthError(tr(currentLanguage).authMsg.nameRequired);
       return;
     }
     if (!authEmail) {
-      setAuthError(currentLanguage === 'vi' ? "Vui lòng nhập địa chỉ email." : "Please enter your email address.");
+      setAuthError(tr(currentLanguage).authMsg.emailRequired);
       return;
     }
     if (!authPassword) {
-      setAuthError(currentLanguage === 'vi' ? "Vui lòng nhập mật khẩu." : "Please enter your password.");
+      setAuthError(tr(currentLanguage).authMsg.passwordRequired);
       return;
     }
 
@@ -294,7 +297,7 @@ export default function Canvas({
           setProfileFullName(data.user.fullName ?? '');
           setProfileHasPassword(data.user.hasPassword ?? true);
         }
-        setAuthSuccess("Đăng nhập thành công");
+        setAuthSuccess(t.authMsg.loginSuccess);
         setAuthEmail("");
         setAuthPassword("");
         setAuthError("");
@@ -308,7 +311,7 @@ export default function Canvas({
         setAuthFullName("");
       }
     } catch (err) {
-      setAuthError("Lỗi kết nối mạng. Vui lòng thử lại sau.");
+      setAuthError(t.auth.networkError);
     } finally {
       setAuthLoading(false);
     }
@@ -377,18 +380,18 @@ export default function Canvas({
       return edge;
     }));
 
-    triggerToast(`✨ Hoan hô! Kích hoạt Hộ chiếu AI thành công cho "${itemName}". Điểm đến ${nodeId.toUpperCase()} đã được mở khóa trên bản đồ di sản!`);
+    triggerToast(`✨ ${format(t.toasts.passportActivated, { item: itemName, place: nodeId.toUpperCase() })}`);
   };
 
   // Contact form submission
   const handleContactSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!contactForm.name || !contactForm.email) {
-      triggerToast("Vui lòng điền đầy đủ Họ tên và Email!");
+      triggerToast(t.contactPage.fillRequired);
       return;
     }
     setContactSubmitted(true);
-    triggerToast(`📬 Gửi yêu cầu thành công! Cảm ơn bạn ${contactForm.name}, VITALE sẽ phản hồi tới bạn qua mail trong vòng 24h.`);
+    triggerToast(`📬 ${format(t.contactPage.sent, { name: contactForm.name })}`);
     setTimeout(() => {
       setContactForm({ name: "", email: "", type: "general", message: "" });
       setContactSubmitted(false);
@@ -447,8 +450,8 @@ export default function Canvas({
                     className="font-serif text-3xl md:text-5xl font-black leading-tight tracking-tight"
                     style={{ color: brandTheme.primaryColor }}
                   >
-                    Touch the heritage, <br />
-                    <span className="italic" style={{ color: brandTheme.secondaryColor }}>Awakened by algorithms.</span>
+                    {t.home.heroTitleLine1} <br />
+                    <span className="italic" style={{ color: brandTheme.secondaryColor }}>{t.home.heroTitleLine2}</span>
                   </h1>
                   <p className="text-stone-600 text-sm md:text-base leading-relaxed">
                     {t.subSlogan}
@@ -477,14 +480,14 @@ export default function Canvas({
                   <div className="rounded-2xl overflow-hidden border border-stone-200/80 shadow-2xl bg-stone-100 aspect-[4/5] relative">
                     <img 
                       src="https://lh3.googleusercontent.com/aida-public/AB6AXuBA-dKLrc-tdk9u6osZMofB7crV6owSArYWfahxJRQz2V6eLseyhfRWz--4wl6GftO523bOKlgdiepPbSJOCSr3mWi1nW0jR9ApSD1QsPUdmX1RKiaoGMo2fE5YBsyjr_oK8aMzSO_9iZfOwJan98SGYYbnWk8a2tb0chn6d-dgojWBTq5mJRzwPwe7so1WFszYkOxRQfEInIzvCcryEdu5Xo5mkzVVWXTuHO14bdg0_7RlkCDIpLOtWA" 
-                      alt="Crochet Doll Hero" 
+                      alt={t.home.heroImageAlt} 
                       className="w-full h-full object-cover"
                     />
                     {/* Floating badge */}
                     <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm border text-[10px] font-bold uppercase py-1.5 px-3 rounded-full flex items-center gap-1.5 shadow-md"
                          style={{ color: brandTheme.secondaryColor, borderColor: brandTheme.secondaryColor }}>
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      Zero-Waste Packaging
+                      {t.home.zeroWasteBadge}
                     </div>
                   </div>
                 </div>
@@ -497,27 +500,27 @@ export default function Canvas({
                     <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800">
                       <QrCode className="w-5 h-5" />
                     </div>
-                    <h3 className="font-serif font-bold text-stone-800 text-sm">Physical-to-Digital</h3>
+                    <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.physicalTitle}</h3>
                     <p className="text-xs text-stone-500 leading-relaxed">
-                      Seamlessly transition from tactile craftsmanship to digital exploration through integrated smart tags.
+                      {t.home.values.physicalDesc}
                     </p>
                   </div>
                   <div className="bg-white p-6 rounded-xl border border-stone-200/50 space-y-3 shadow-sm hover:shadow-md transition-all">
                     <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
                       <Compass className="w-5 h-5" />
                     </div>
-                    <h3 className="font-serif font-bold text-stone-800 text-sm">Gamified Culture</h3>
+                    <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.cultureTitle}</h3>
                     <p className="text-xs text-stone-500 leading-relaxed">
-                      Unlock rich cultural stories and heritage artifacts as you journey through curated interactive narratives.
+                      {t.home.values.cultureDesc}
                     </p>
                   </div>
                   <div className="bg-white p-6 rounded-xl border border-stone-200/50 space-y-3 shadow-sm hover:shadow-md transition-all">
                     <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-800">
                       <Bot className="w-5 h-5" />
                     </div>
-                    <h3 className="font-serif font-bold text-stone-800 text-sm">Proactive AI Guide</h3>
+                    <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.guideTitle}</h3>
                     <p className="text-xs text-stone-500 leading-relaxed">
-                      Receive personalized Michelin recommendations and bespoke travel itineraries tailored to your pace.
+                      {t.home.values.guideDesc}
                     </p>
                   </div>
                 </div>
@@ -528,7 +531,7 @@ export default function Canvas({
                 <div className="flex justify-between items-end mb-8">
                   <div>
                     <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: brandTheme.secondaryColor }}>
-                      Hanoi Collection
+                      {t.home.collectionEyebrow}
                     </span>
                     <h2 className="font-serif text-2xl font-black" style={{ color: brandTheme.primaryColor }}>
                       {t.artisanalTitle}
@@ -539,7 +542,7 @@ export default function Canvas({
                     className="text-xs font-bold hover:underline flex items-center gap-1.5"
                     style={{ color: brandTheme.secondaryColor }}
                   >
-                    <span>View all</span>
+                    <span>{t.home.viewAll}</span>
                     <ArrowRight className="w-3 h-3" />
                   </button>
                 </div>
@@ -550,20 +553,20 @@ export default function Canvas({
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLbsUJJHJf6fFCamOHj56yiZbVNNMxY7XT8Y8zx3ugcLUx_wwUUo0oDgNL2X44WOiuBUMzCqJ64PkEkHVz3SfKnI5aDLun8nu0rgadQyFoeQ_wu0TdgIC9aecQJwVMsLJbiTqRLxVRy7V7HQfwkmpEKR8OVquGpwBqOTFdbSTbdsOitOUjV3-tNtUUH5W7KHbwS1aPbi5fBLLMOVO6249BACsc3E_en2xlzEC66tPYXNzA4SQEF-huRw" 
-                        alt="Crochet Doll" 
+                        alt={t.home.items.dollAlt} 
                         className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
                       />
                       <span className="absolute top-3 left-3 bg-white/95 text-[9px] font-bold uppercase px-2 py-1 rounded-full border border-dashed border-stone-300">
-                        100% Organic
+                        {t.home.items.dollBadge}
                       </span>
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start gap-1 mb-1">
-                          <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">Crochet Heritage Doll</h3>
-                          <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">{prices["doll"] || "₫850,000"}</span>
+                          <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">{t.home.items.dollName}</h3>
+                          <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">{displayVnd(prices["doll"] || "850000", currentLanguage) ?? t.home.askPrice}</span>
                         </div>
-                        <p className="text-xs text-stone-500 line-clamp-2">Hand-woven representation of traditional northern attire, crafted with zero-waste principles.</p>
+                        <p className="text-xs text-stone-500 line-clamp-2">{t.home.items.dollDesc}</p>
                       </div>
 
                     </div>
@@ -574,17 +577,17 @@ export default function Canvas({
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsRmuef2oH4srUsQl77SBfVt3ZjPSJoP3fr3Wsr-JyWvmZMG_CmLW8SXUo5kfXP__U9GPvajLkirusOq7YMmgf4mi9kBi9vERj9uSidn3UBLLVTERE0UnGUx4GLlPS0Gj3mRVCTLTb9YXGBzP3WvDQk2i7hG34g-AcOxZLHdIOl4dY7Y7xDq_VF_8zxX79BM_WMfGpUiNMNAoGaofxgQ97R0CVzST0EYgSaPlwf3Hz-cXY-UnpWZgLuw" 
-                        alt="Passport Cover" 
+                        alt={t.home.items.coverAlt} 
                         className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
                       />
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between">
                       <div>
                         <div className="flex justify-between items-start gap-1 mb-1">
-                          <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">Handmade Passport Cover</h3>
-                          <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">{prices["passport-cover"] || "₫450,000"}</span>
+                          <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">{t.home.items.coverName}</h3>
+                          <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">{displayVnd(prices["passport-cover"] || "450000", currentLanguage) ?? t.home.askPrice}</span>
                         </div>
-                        <p className="text-xs text-stone-500 line-clamp-2">Linen and pressed rice paper cover to protect your physical and digital memories.</p>
+                        <p className="text-xs text-stone-500 line-clamp-2">{t.home.items.coverDesc}</p>
                       </div>
 
                     </div>
@@ -595,16 +598,16 @@ export default function Canvas({
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBk3jlqdfqWIWF_6cyp6KQigFgz4Dw208rFdgN-KTeAegaaKFuwXIvKVlBIrTOS3whxvXY9rBzGDD_KLJRpFo9ILvYTX7w2aq0hk7LjKt90NFg7Fe9_-U7TbsVymDSpVYp6op9gqkkuIVzASYOEAN6B8a8JmBfoF2mhsgH00NYCjEErWLGBFZVLblOK0QP5qZXHaUREtnzjwBE8WVXpevvZJnVlLOm8CjKzLZeisZCE6h2fzDhZCHnv_Q" 
-                        alt="Keepsake Box" 
+                        alt={t.home.items.boxAlt} 
                         className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
                       />
                     </div>
                     <div className="p-5">
                       <div className="flex justify-between items-start gap-1 mb-1">
-                        <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">Custom Keepsake Box</h3>
-                        <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">Contact</span>
+                        <h3 className="font-serif font-black text-stone-800 text-sm line-clamp-1">{t.home.items.boxName}</h3>
+                        <span className="text-xs font-bold font-mono text-stone-500 whitespace-nowrap">{t.home.askPrice}</span>
                       </div>
-                      <p className="text-xs text-stone-500 line-clamp-2">Curated heritage selections designed for meaningful personal gifting and memories.</p>
+                      <p className="text-xs text-stone-500 line-clamp-2">{t.home.items.boxDesc}</p>
                     </div>
                   </div>
                 </div>
@@ -622,13 +625,13 @@ export default function Canvas({
               <div className="text-center max-w-2xl mx-auto space-y-4">
                 <span className="inline-block px-3 py-1 border rounded-full text-[10px] font-bold uppercase tracking-widest"
                       style={{ color: brandTheme.secondaryColor, borderColor: brandTheme.secondaryColor }}>
-                  Artisan Archives
+                  {t.collections.eyebrow}
                 </span>
                 <h1 className="font-serif text-3xl md:text-4xl font-black leading-tight" style={{ color: brandTheme.primaryColor }}>
-                  Timeless Craft, Modern Discovery.
+                  {t.collections.title}
                 </h1>
                 <p className="text-stone-500 text-sm">
-                  Explore a curated selection of Vietnamese heritage items. Each artifact tells a story of local craftsmanship, reimagined for the eco-conscious traveler.
+                  {t.collections.description}
                 </p>
               </div>
 
@@ -640,7 +643,7 @@ export default function Canvas({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {products
                   .map((prod: CatalogItem) => {
-                    const priceVal = prices[prod.id] || prod.price;
+                    const priceVal = displayVnd(prices[prod.id] || prod.price, currentLanguage) ?? t.home.askPrice;
                     return (
                       <article 
                         key={prod.id} 
@@ -656,7 +659,7 @@ export default function Canvas({
                           
                           {prod.badge && (
                             <div className="absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-full text-[9px] font-bold">
-                              {prod.badge}
+                              {(currentLanguage === "vi" && prod.badgeVi) || (prod.badge === "Featured" ? t.collections.featured : prod.badge)}
                             </div>
                           )}
                         </div>
@@ -667,7 +670,7 @@ export default function Canvas({
                             </h3>
                             <span data-testid="product-price" className="text-xs md:text-sm font-bold font-mono text-stone-600 shrink-0">{priceVal}</span>
                           </div>
-                          <p className="text-xs text-stone-500 leading-relaxed">{prod.desc || prod.description}</p>
+                          <p className="text-xs text-stone-500 leading-relaxed">{(currentLanguage === "vi" && prod.descVi) || prod.desc || prod.description}</p>
                         </div>
                       </article>
                     );
@@ -686,15 +689,15 @@ export default function Canvas({
                 <Lock className="w-9 h-9 text-amber-700" />
               </div>
               <div className="space-y-2 max-w-xs">
-                <h2 className="font-serif text-2xl font-bold text-stone-800">Hộ chiếu AI</h2>
-                <p className="text-stone-500 text-sm leading-relaxed">Đăng nhập để mở khóa Hộ chiếu AI và theo dõi hành trình khám phá di sản của bạn.</p>
+                <h2 className="font-serif text-2xl font-bold text-stone-800">{t.gates.passportTitle}</h2>
+                <p className="text-stone-500 text-sm leading-relaxed">{t.gates.passportDesc}</p>
               </div>
               <button
                 onClick={() => { setAuthMode("login"); setAuthError(""); setAuthSuccess(""); setActiveScreen("auth"); }}
                 className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
                 style={{ backgroundColor: brandTheme.primaryColor }}
               >
-                Đăng nhập ngay
+                {t.ui.signInNow}
               </button>
             </div>
           )}
@@ -711,11 +714,11 @@ export default function Canvas({
                 <Bot className="w-9 h-9 text-emerald-700" />
               </div>
               <div className="space-y-2 max-w-sm">
-                <h2 className="font-serif text-2xl font-bold text-stone-800">Trợ lý 3D Tô Nữ</h2>
+                <h2 className="font-serif text-2xl font-bold text-stone-800">{t.gates.guideTitle}</h2>
                 <p className="text-stone-500 text-sm leading-relaxed">
                   {!user?.isRegistered 
-                    ? "Đăng nhập để trò chuyện cùng Nàng Tô Nữ — trợ lý AI di sản văn hoá Việt Nam của bạn."
-                    : "Tài khoản của bạn chưa sở hữu bất kỳ Nhân vật 3D nào. Hãy sưu tầm Búp bê và quét mã QR để mở khóa tính năng Chat nhé!"
+                    ? t.gates.guideSignInDesc
+                    : t.gates.guideNoDollDesc
                   }
                 </p>
               </div>
@@ -730,7 +733,7 @@ export default function Canvas({
                 className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
                 style={{ backgroundColor: brandTheme.primaryColor }}
               >
-                {!user?.isRegistered ? "Đăng nhập ngay" : "Quét mã QR ngay"}
+                {!user?.isRegistered ? t.ui.signInNow : t.ui.scanQrNow}
               </button>
             </div>
           )}
@@ -755,7 +758,7 @@ export default function Canvas({
                     {t.contactTitle}
                   </h1>
                   <p className="text-stone-500 text-xs md:text-sm leading-relaxed">
-                    We bridge the gap between ancient traditions and modern eco-conscious exploration. Reach out to collaborate, inquire, or simply share a story from your journey.
+                    {t.contactPage.intro}
                   </p>
                 </div>
 
@@ -763,22 +766,22 @@ export default function Canvas({
                   <div className="flex items-start gap-3">
                     <Mail className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-stone-800">Email Us</h4>
+                      <h4 className="font-bold text-stone-800">{t.contactPage.emailUs}</h4>
                       <a href="mailto:hello@vitale.vn" className="hover:underline text-stone-500">hello@vitale.vn</a>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <Phone className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-stone-800">Call Us</h4>
-                      <p className="text-stone-500">+84 24 3824 0000</p>
+                      <h4 className="font-bold text-stone-800">{t.contactPage.callUs}</h4>
+                      <p className="text-stone-500">{t.contactPage.phone}</p>
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
                     <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
-                      <h4 className="font-bold text-stone-800">Visit Our Office</h4>
-                      <p className="text-stone-500">123 Tranquil Lane, Hoan Kiem, Hanoi, Vietnam</p>
+                      <h4 className="font-bold text-stone-800">{t.contactPage.visitUs}</h4>
+                      <p className="text-stone-500">{t.contactPage.address}</p>
                     </div>
                   </div>
                 </div>
@@ -787,7 +790,7 @@ export default function Canvas({
                 <div className="rounded-xl overflow-hidden border border-stone-200/80 aspect-[16/10] relative bg-stone-100 shadow-sm">
                   <img 
                     src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwJPCe7b2NUrzKQA06077SFvEoidCMaE8JueIH24Nc7iFA83TbNIOOAZhHXy7tZWGcqwLPjmUtEn3pA1_E9jBGa1FkqyMrV4GoFHrORQlzF75D70I4rJLmKEJun_ZLMpnrG_Q0PKIiXgr46PB6_wVsbUjM7srbtvNACyA3GLH-XojA1PzaC-q96QLjqV_qCCEJCgxwhf0WGBard2eaV8YSGcVeXjtU86LOwM68kNPYIU-orzx8w45Erw" 
-                    alt="Hanoi map" 
+                    alt={t.contactPage.mapAlt} 
                     className="w-full h-full object-cover opacity-90"
                   />
                   <div className="absolute inset-0 flex items-center justify-center">
@@ -814,7 +817,7 @@ export default function Canvas({
                           required
                           value={contactForm.name}
                           onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                          placeholder="Nguyen Van A"
+                          placeholder={t.contactPage.namePlaceholder}
                           className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent transition-all"
                         />
                       </div>
@@ -825,23 +828,23 @@ export default function Canvas({
                           required
                           value={contactForm.email}
                           onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                          placeholder="you@example.com"
+                          placeholder={t.contactPage.emailPlaceholder}
                           className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent transition-all"
                         />
                       </div>
                     </div>
 
                     <div className="space-y-1">
-                      <label className="font-bold text-stone-700 block">Inquiry Type</label>
+                      <label className="font-bold text-stone-700 block">{t.contactPage.inquiryType}</label>
                       <select
                         value={contactForm.type}
                         onChange={(e) => setContactForm({ ...contactForm, type: e.target.value })}
                         className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent"
                       >
-                        <option value="general">General Inquiry</option>
+                        <option value="general">{t.contactPage.types.general}</option>
 
-                        <option value="press">Press &amp; Media</option>
-                        <option value="support">Travel Support</option>
+                        <option value="press">{t.contactPage.types.press}</option>
+                        <option value="support">{t.contactPage.types.support}</option>
                       </select>
                     </div>
 
@@ -851,7 +854,7 @@ export default function Canvas({
                         required
                         value={contactForm.message}
                         onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                        placeholder="How can we weave our stories together?"
+                        placeholder={t.contactPage.messagePlaceholder}
                         rows={3}
                         className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent resize-none leading-relaxed"
                       />
@@ -1052,7 +1055,7 @@ export default function Canvas({
               {/* Profile hero */}
               <div className="bg-gradient-to-br from-amber-50 via-stone-50 to-stone-100 rounded-3xl border border-stone-200 p-8 mb-6 flex flex-col items-center gap-4 shadow-sm">
                 {user.avatar ? (
-                  <img src={user.avatar} alt="Avatar" className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-200 shadow-lg" />
+                  <img src={user.avatar} alt={t.profilePage.avatarAlt} className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-200 shadow-lg" />
                 ) : (
                   <div className="w-24 h-24 rounded-full bg-amber-700 flex items-center justify-center text-white font-serif font-black text-3xl shadow-lg">
                     {user.email[0].toUpperCase()}
@@ -1068,18 +1071,18 @@ export default function Canvas({
               {/* Profile Edit Forms */}
               <div className="space-y-6">
                 <div className="bg-white rounded-3xl border border-stone-200 p-6 md:p-8 shadow-sm">
-                  <h2 className="text-lg font-serif font-black text-stone-800 mb-4">{t.profile_alt?.accountInfo || "Cài đặt tài khoản"}</h2>
+                  <h2 className="text-lg font-serif font-black text-stone-800 mb-4">{t.profile_alt.accountInfo}</h2>
                   
                   {!user.isRegistered ? (
                     <div className="bg-amber-50 rounded-2xl p-6 text-center">
                       <p className="text-stone-700 font-medium mb-4">
-                        Bạn đang sử dụng tài khoản khách. Đăng ký ngay để lưu giữ hành trình và bảo vệ tài sản của bạn!
+                        {t.profilePage.guestNotice}
                       </p>
                       <button
                         onClick={() => { setActiveScreen("auth"); setAuthMode("register"); }}
                         className="px-6 py-2 bg-amber-600 text-white rounded-full font-bold hover:bg-amber-700 transition-colors"
                       >
-                        Đăng ký / Đăng nhập
+                        {t.profilePage.signUpOrIn}
                       </button>
                     </div>
                   ) : (
@@ -1091,13 +1094,13 @@ export default function Canvas({
                       </div>
                     )}
                     <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt?.fullName || "Họ và tên"}</label>
+                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.fullName}</label>
                       <input 
                         type="text" 
                         value={profileFullName}
                         onChange={(e) => setProfileFullName(e.target.value)}
                         className="w-full px-4 py-3 bg-white border border-stone-300 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all shadow-sm"
-                        placeholder="Nhập họ và tên..."
+                        placeholder={t.profilePage.namePlaceholder}
                       />
                     </div>
                     <div>
@@ -1114,7 +1117,7 @@ export default function Canvas({
                       disabled={profileLoading}
                       className="px-6 py-2.5 bg-stone-800 text-white text-sm font-bold rounded-full hover:bg-stone-900 transition-colors disabled:opacity-50"
                     >
-                      {profileLoading ? "..." : (t.profile_alt?.updateInfo || "Cập nhật thông tin")}
+                      {profileLoading ? "..." : t.profile_alt.updateInfo}
                     </button>
                   </form>
 
@@ -1123,7 +1126,7 @@ export default function Canvas({
                       <div className="h-px bg-stone-100 mb-6"></div>
 
                       <form onSubmit={handleChangePassword} noValidate className="space-y-4">
-                        <h3 className="text-sm font-bold text-stone-800 mb-2">{t.profile_alt?.changePassword || "Đổi mật khẩu"}</h3>
+                        <h3 className="text-sm font-bold text-stone-800 mb-2">{t.profile_alt.changePassword}</h3>
                         
                         {changePasswordMessage.text && (
                           <div className={`p-3 rounded-xl mb-4 text-sm font-medium ${changePasswordMessage.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
@@ -1131,7 +1134,7 @@ export default function Canvas({
                           </div>
                         )}
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt?.currentPassword || "Mật khẩu hiện tại"}</label>
+                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.currentPassword}</label>
                           <input 
                             type="password" 
                             value={profileCurrentPassword}
@@ -1141,7 +1144,7 @@ export default function Canvas({
                           />
                         </div>
                         <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt?.newPassword || "Mật khẩu mới"}</label>
+                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.newPassword}</label>
                           <input 
                             type="password" 
                             value={profileNewPassword}
@@ -1149,14 +1152,14 @@ export default function Canvas({
                             className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
                             placeholder="••••••••"
                           />
-                          <p className="text-xs text-stone-500 mt-2">Ít nhất 10 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt (được dùng dấu cách).</p>
+                          <p className="text-xs text-stone-500 mt-2">{t.profilePage.passwordHint}</p>
                         </div>
                         <button 
                           type="submit" 
                           disabled={profileLoading}
                           className="px-6 py-2.5 bg-amber-600 text-white text-sm font-bold rounded-full hover:bg-amber-700 transition-colors disabled:opacity-50"
                         >
-                          {profileLoading ? "..." : (t.profile_alt?.changePassword || "Đổi mật khẩu")}
+                          {profileLoading ? "..." : t.profile_alt.changePassword}
                         </button>
                       </form>
                     </>
@@ -1184,15 +1187,15 @@ export default function Canvas({
               if (isProcessingQR.current) return;
               isProcessingQR.current = true;
               try {
-                triggerToast(`Đang xác thực búp bê...`);
+                triggerToast(t.toasts.verifyingDoll);
                 const res = await gamificationApi.claimDoll(code);
                 if (res.success) {
-                  const bonusText = res.retroactiveBonusAwarded ? ` +${res.xpAwarded} XP Hồi tố!` : "";
-                  triggerToast(`🎉 Thu thập thành công ${res.dollName}!${bonusText}`);
+                  const bonusText = res.retroactiveBonusAwarded ? format(t.toasts.retroBonus, { xp: res.xpAwarded }) : "";
+                  triggerToast(`🎉 ${format(t.toasts.dollCollected, { name: res.dollName })}${bonusText}`);
                   setChatBlocked(false);
                 }
               } catch (e) {
-                triggerToast(`Lỗi: ${getErrorMessage(e)}`);
+                triggerToast(format(t.ui.errorWithMessage, { message: getErrorMessage(e) }));
               } finally {
                 setShowQRScanner(false);
                 isProcessingQR.current = false;

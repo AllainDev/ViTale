@@ -1,4 +1,5 @@
 'use client';
+import { tr, format } from '../lib/i18n';
 import { GamificationStatus } from '../lib/api';
 import type { Translations } from '../lib/i18n';
 import { Trophy, Star, Medal, MapPin, Zap, ScanBarcode } from 'lucide-react';
@@ -9,36 +10,30 @@ interface AchievementsViewProps {
   dict: Translations;
 }
 
-const ALL_BADGES_VI = [
-  { id: 'apprentice', title: 'Người học việc', description: 'Đạt Cấp 5', icon: '🌱', levelReq: 5 },
-  { id: 'explorer', title: 'Nhà thám hiểm', description: 'Đạt Cấp 10', icon: '🧭', levelReq: 10 },
-  { id: 'master', title: 'Bậc thầy văn hóa', description: 'Đạt Cấp 20', icon: '👑', levelReq: 20 },
-  { id: 'hanoi_wanderer', title: 'Vạn dặm Hà Nội', description: 'Đến 5 địa điểm', icon: '🏛️', stampsReq: 5 },
-  { id: 'doll_collector', title: 'Nhà sưu tầm', description: 'Kích hoạt 3 búp bê', icon: '🎎', stampsReq: 3 },
-];
-
-const ALL_BADGES_EN = [
-  { id: 'apprentice', title: 'Apprentice', description: 'Reach Level 5', icon: '🌱', levelReq: 5 },
-  { id: 'explorer', title: 'Explorer', description: 'Reach Level 10', icon: '🧭', levelReq: 10 },
-  { id: 'master', title: 'Cultural Master', description: 'Reach Level 20', icon: '👑', levelReq: 20 },
-  { id: 'hanoi_wanderer', title: 'Hanoi Wanderer', description: 'Visit 5 locations', icon: '🏛️', stampsReq: 5 },
-  { id: 'doll_collector', title: 'Collector', description: 'Activate 3 dolls', icon: '🎎', stampsReq: 3 },
+// Tên + mô tả huy hiệu nằm trong locales (achievements.badge*); ở đây chỉ giữ điều kiện đạt.
+type BadgeKey = 'Apprentice' | 'Explorer' | 'Master' | 'Wanderer' | 'Collector';
+const ALL_BADGES: { id: string; key: BadgeKey; icon: string; levelReq?: number; stampsReq?: number }[] = [
+  { id: 'apprentice', key: 'Apprentice', icon: '🌱', levelReq: 5 },
+  { id: 'explorer', key: 'Explorer', icon: '🧭', levelReq: 10 },
+  { id: 'master', key: 'Master', icon: '👑', levelReq: 20 },
+  { id: 'hanoi_wanderer', key: 'Wanderer', icon: '🏛️', stampsReq: 5 },
+  { id: 'doll_collector', key: 'Collector', icon: '🎎', stampsReq: 3 },
 ];
 
 export default function AchievementsView({ status, dict }: AchievementsViewProps) {
   const { language } = useLanguage();
   const xpPercent = Math.min(100, Math.round((status.totalXp / status.nextLevelXp) * 100)) || 0;
-  const ALL_BADGES = language === 'vi' ? ALL_BADGES_VI : ALL_BADGES_EN;
+  const ta = tr(language).achievements;
 
   return (
     <div className="w-full max-w-5xl mx-auto p-4 md:p-8 animate-fadeIn">
       {/* HEADER */}
       <div className="mb-10 text-center relative z-10">
         <h2 className="text-3xl md:text-4xl font-serif font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600 mb-3 drop-shadow-sm">
-          {language === 'vi' ? 'Thành tựu & Cấp độ' : 'Achievements & Levels'}
+          {ta.title}
         </h2>
         <p className="text-stone-500 font-medium text-base md:text-lg max-w-xl mx-auto">
-          {language === 'vi' ? 'Hành trình khám phá văn hóa và sưu tầm những danh hiệu cao quý.' : 'Journey of cultural discovery and collecting noble titles.'}
+          {ta.subtitle}
         </p>
       </div>
 
@@ -50,13 +45,13 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
           <div className="flex-shrink-0 w-32 h-32 rounded-full bg-gradient-to-br from-amber-100 to-orange-100 border-4 border-white shadow-lg flex items-center justify-center relative">
             <span className="text-5xl">🏆</span>
             <div className="absolute -bottom-3 bg-stone-900 text-white text-sm font-bold px-4 py-1 rounded-full shadow-md">
-              {language === 'vi' ? 'CẤP' : 'LEVEL'} {status.currentLevel}
+              {ta.levelUpper} {status.currentLevel}
             </div>
           </div>
 
           <div className="flex-1 w-full text-center md:text-left">
-            <h3 className="text-2xl font-bold text-stone-800 mb-2">{language === 'vi' ? 'Thực tập sinh Văn Hóa' : 'Cultural Intern'}</h3>
-            <p className="text-stone-500 mb-6 text-sm">{language === 'vi' ? 'Hãy tiếp tục khám phá để thăng cấp và nhận thêm nhiều phần thưởng giá trị!' : 'Keep exploring to level up and receive more valuable rewards!'}</p>
+            <h3 className="text-2xl font-bold text-stone-800 mb-2">{ta.rankIntern}</h3>
+            <p className="text-stone-500 mb-6 text-sm">{ta.keepExploring}</p>
 
             <div className="mb-2 flex justify-between text-sm font-bold text-stone-700">
               <span>{status.totalXp.toLocaleString()} XP</span>
@@ -71,9 +66,7 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
               </div>
             </div>
             <div className="text-right mt-2 text-xs text-stone-400 font-medium">
-              {language === 'vi' 
-                ? `Còn ${Math.max(0, status.nextLevelXp - status.totalXp).toLocaleString()} XP nữa để lên cấp ${status.currentLevel + 1}`
-                : `${Math.max(0, status.nextLevelXp - status.totalXp).toLocaleString()} XP left to reach level ${status.currentLevel + 1}`}
+              {format(ta.xpToNextLevel, { xp: Math.max(0, status.nextLevelXp - status.totalXp).toLocaleString(), level: status.currentLevel + 1 })}
             </div>
           </div>
         </div>
@@ -81,16 +74,16 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
 
       {/* STATS GRID */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-        <StatCard icon={<Zap className="w-5 h-5 text-amber-500" />} label={language === 'vi' ? "Số búp bê" : "Dolls Collected"} value={status.ownedDolls.length.toString()} />
-        <StatCard icon={<MapPin className="w-5 h-5 text-emerald-500" />} label={language === 'vi' ? "Địa điểm đã đến (Tem)" : "Locations Visited (Stamps)"} value={status.stampsUnlocked.toString()} />
-        <StatCard icon={<Medal className="w-5 h-5 text-blue-500" />} label={language === 'vi' ? "Thành tựu" : "Achievements"} value={status.badgesEarned.toString()} />
+        <StatCard icon={<Zap className="w-5 h-5 text-amber-500" />} label={ta.statDolls} value={status.ownedDolls.length.toString()} />
+        <StatCard icon={<MapPin className="w-5 h-5 text-emerald-500" />} label={ta.statPlaces} value={status.stampsUnlocked.toString()} />
+        <StatCard icon={<Medal className="w-5 h-5 text-blue-500" />} label={ta.statBadges} value={status.badgesEarned.toString()} />
       </div>
 
       {/* BADGES SECTION */}
       <div>
         <h3 className="text-2xl font-serif font-bold text-stone-800 mb-6 flex items-center gap-3">
           <Trophy className="w-6 h-6 text-amber-500" />
-          {language === 'vi' ? 'Bộ sưu tập Huy hiệu' : 'Badge Collection'}
+          {ta.badgeCollection}
         </h3>
         
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
@@ -113,9 +106,9 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
                   {badge.icon}
                 </div>
                 <h4 className={`font-bold text-sm mb-1 ${isUnlocked ? 'text-stone-800' : 'text-stone-500'}`}>
-                  {badge.title}
+                  {ta[`badge${badge.key}Title` as const]}
                 </h4>
-                <p className="text-xs text-stone-500 font-medium">{badge.description}</p>
+                <p className="text-xs text-stone-500 font-medium">{ta[`badge${badge.key}Desc` as const]}</p>
                 
                 {isUnlocked && (
                   <div className="absolute -top-2 -right-2 bg-emerald-500 text-white rounded-full p-1 border-2 border-white shadow-sm">
@@ -135,7 +128,7 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
       <div className="mt-12">
         <h3 className="text-2xl font-serif font-bold text-stone-800 mb-6 flex items-center gap-3">
           <span className="text-3xl">🎎</span>
-          {language === 'vi' ? 'Bộ sưu tập Búp bê' : 'Doll Collection'}
+          {ta.dollCollection}
         </h3>
         
         {(!status.ownedDolls || status.ownedDolls.length === 0) ? (
@@ -144,12 +137,10 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
               <ScanBarcode className="w-10 h-10 text-stone-400" />
             </div>
             <h4 className="text-lg font-bold text-stone-700 mb-2">
-              {language === 'vi' ? 'Chưa có búp bê nào' : 'No dolls yet'}
+              {ta.noDollsYet}
             </h4>
             <p className="text-stone-500 max-w-md mx-auto text-sm">
-              {language === 'vi' 
-                ? 'Hãy quét mã QR trên búp bê vật lý của bạn bằng tính năng "Quét QR búp bê" ở menu profile để thêm chúng vào bộ sưu tập và nhận XP hồi tố!' 
-                : 'Scan the QR code on your physical doll using the "Scan Doll QR" feature in the profile menu to add them to your collection and receive retroactive XP!'}
+              {ta.noDollsHint}
             </p>
           </div>
         ) : (
@@ -173,9 +164,7 @@ export default function AchievementsView({ status, dict }: AchievementsViewProps
                     <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent pointer-events-none" />
                   </div>
                   <h4 className="font-serif font-bold text-stone-800 text-sm line-clamp-1">
-                    {language === 'vi'
-                      ? `Búp bê ${doll.region}`
-                      : `${doll.region} Doll`}
+                    {format(ta.dollOfRegion, { region: doll.region })}
                   </h4>
                 </div>
             ))}

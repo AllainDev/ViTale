@@ -14,6 +14,8 @@ import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { LipsSyncEngine } from '@/lib/lipsSyncEngine';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
+import { tr } from '@/lib/i18n';
+import { useLanguage } from '@/context/LanguageContext';
 
 const AVATAR_MODEL_URL =
   process.env.NEXT_PUBLIC_AVATAR_MODEL_URL ?? '/models/avatar.glb';
@@ -195,6 +197,8 @@ export default function AvatarRenderer({
   modelPositionY = -1.2,
   cameraDistance = 3
 }: AvatarRendererProps) {
+  const { language } = useLanguage();
+  const ta = tr(language).avatar;
   const [modelError, setModelError] = useState<string | null>(null);
   const [webglSupported, setWebglSupported] = useState(true);
   const [retryKey, setRetryKey] = useState(0);
@@ -224,24 +228,24 @@ export default function AvatarRenderer({
     return (
       <div className="avatar-fallback w-full h-full flex items-center justify-center text-center p-4" role="alert">
         <div>
-          <p>⚠️ Trình duyệt của bạn không hỗ trợ WebGL.</p>
-          <p>Vui lòng sử dụng Chrome, Firefox, hoặc Edge phiên bản mới nhất.</p>
+          <p>⚠️ {ta.noWebgl}</p>
+          <p>{ta.useModernBrowser}</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-full" aria-label="Avatar 3D">
+    <div className="w-full h-full" aria-label={ta.label}>
       {modelError && (
         <div className="avatar-error-overlay absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm text-white">
-          <p className="font-bold text-lg mb-2">⚠️ Không thể tải avatar 3D</p>
+          <p className="font-bold text-lg mb-2">⚠️ {ta.loadFailed}</p>
           <p className="error-detail text-sm text-white/80 mb-4">{modelError}</p>
           <button
             className="retry-btn px-4 py-2 bg-emerald-600 rounded-lg hover:bg-emerald-500 font-bold"
             onClick={() => { setModelError(null); setRetryKey((k) => k + 1); }}
           >
-            Thử lại
+            {ta.retry}
           </button>
         </div>
       )}
@@ -258,7 +262,7 @@ export default function AvatarRenderer({
           canvas.addEventListener('webglcontextlost', (e) => {
             e.preventDefault();
             console.warn('[AvatarRenderer] WebGL context lost.');
-            setTimeout(() => setModelError('Lỗi đồ họa. Nhấn Thử lại.'), 100);
+            setTimeout(() => setModelError(ta.graphicsError), 100);
           });
         }}
       >
@@ -274,7 +278,7 @@ export default function AvatarRenderer({
           onError={(err) => {
             console.error('[AvatarRenderer] ErrorBoundary caught error:', err);
             // This allows us to show the error overlay instead of crashing
-            setTimeout(() => setModelError("Vui lòng thêm file avatar.glb vào thư mục frontend/public/models/"), 0);
+            setTimeout(() => setModelError(ta.missingModel), 0);
           }}
         >
           <React.Suspense fallback={<LoadingFallback />}>

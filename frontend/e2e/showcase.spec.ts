@@ -21,7 +21,7 @@ test.describe('ViTale Showcase E2E Integration', () => {
 
     await expect(page).toHaveTitle(/ViTale/);
 
-    const header = page.getByRole('heading', { name: /Timeless Craft, Modern Discovery/i });
+    const header = page.getByRole('heading', { name: /Old crafts, new discoveries|Nghề xưa, khám phá mới/i });
     await expect(header).toBeVisible();
 
     // Selector ổn định thay cho class Tailwind
@@ -45,7 +45,7 @@ test.describe('ViTale Showcase E2E Integration', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(PRODUCTS_URL);
 
-    await expect(page.getByRole('heading', { name: /Timeless Craft, Modern Discovery/i })).toBeVisible();
+    await expect(page.getByRole('heading', { name: /Old crafts, new discoveries|Nghề xưa, khám phá mới/i })).toBeVisible();
     await expect(page.getByTestId('product-card').first()).toBeVisible();
 
     // Không được tràn ngang trên mobile

@@ -13,7 +13,8 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
   const { language } = useLanguage();
   const dict = getTranslation(language);
   const scannerRef = useRef<Html5Qrcode | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  // Chỉ có một loại lỗi (camera bị chặn) — lưu dạng cờ để câu báo lỗi đổi theo ngôn ngữ.
+  const [cameraBlocked, setCameraBlocked] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -61,7 +62,7 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
       } catch (err) {
         if (mounted) {
           console.error("Failed to start QR scanner", err);
-          setErrorMsg("Trình duyệt đang chặn quyền Camera. Vui lòng bấm vào biểu tượng ổ khóa 🔒 trên thanh địa chỉ, bật quyền Camera và tải lại trang (hoặc sử dụng HTTPS).");
+          setCameraBlocked(true);
         }
       }
     };
@@ -106,14 +107,14 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
 
         {/* Camera Area */}
         <div className="flex-1 relative bg-black flex items-center justify-center overflow-hidden">
-          {errorMsg ? (
-            <div className="text-red-400 p-4 text-center text-sm">{errorMsg}</div>
+          {cameraBlocked ? (
+            <div className="text-red-400 p-4 text-center text-sm">{dict.qrScanner.cameraBlocked}</div>
           ) : (
             <div id="qr-reader" className="w-full h-full [&>video]:object-cover" />
           )}
 
           {/* Scanner Overlay UI */}
-          {!errorMsg && (
+          {!cameraBlocked && (
             <div className="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
               <div className="relative w-64 h-64 border-2 border-emerald-500/50 rounded-xl">
                 {/* Corner Markers */}

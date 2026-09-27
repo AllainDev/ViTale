@@ -1,9 +1,16 @@
+'use client';
+
+import { useLanguage } from '../context/LanguageContext';
+import { tr } from '../lib/i18n';
+
 /**
  * Next.js App Router loading.tsx
  * Hiển thị khi page đang load (Suspense boundary tự động).
  * Design: Hoa sen nở + Logo VITALE + shimmer bar — thuần CSS, không JS nặng.
  */
 export default function Loading() {
+  const { language } = useLanguage();
+  const t = tr(language);
   return (
     <div className="vitale-loading-root">
       {/* Background gradient giấy dó */}
@@ -70,15 +77,15 @@ export default function Loading() {
       {/* Logo */}
       <div className="vitale-loading-logo">
         <span className="vitale-loading-dot" />
-        <span className="vitale-loading-brand">VITALE</span>
+        <span className="vitale-loading-brand">ViTale</span>
         <span className="vitale-loading-dot" />
       </div>
 
       {/* Tagline */}
-      <p className="vitale-loading-tagline">Đang thức tỉnh di sản...</p>
+      <p className="vitale-loading-tagline">{t.pageMeta.loadingTagline}</p>
 
       {/* Shimmer bar */}
-      <div className="vitale-loading-bar" aria-label="Đang tải">
+      <div className="vitale-loading-bar" aria-label={t.pageMeta.loadingLabel}>
         <div className="vitale-loading-shimmer" />
       </div>
 

@@ -90,7 +90,9 @@ export const ALL_PRODUCTS = [
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBLbsUJJHJf6fFCamOHj56yiZbVNNMxY7XT8Y8zx3ugcLUx_wwUUo0oDgNL2X44WOiuBUMzCqJ64PkEkHVz3SfKnI5aDLun8nu0rgadQyFoeQ_wu0TdgIC9aecQJwVMsLJbiTqRLxVRy7V7HQfwkmpEKR8OVquGpwBqOTFdbSTbdsOitOUjV3-tNtUUH5W7KHbwS1aPbi5fBLLMOVO6249BACsc3E_en2xlzEC66tPYXNzA4SQEF-huRw",
     altImage: "https://lh3.googleusercontent.com/aida-public/AB6AXuCquHo_ITikWhEpOKE7nVT5M6F50UPlc86w150yom6YZ_7C4Ac7JkhotqtpYqkLeeIPBuGgg-ABcj9SR1WCTFjLrycnYax0XFxxy1ikM1ZM584tXpTwj0zZHYncc_2I8L5JHWUBASYJlr5D-DTjEbJ2Nes7f2datH6DmHoQVlJeFjlwGNFQ0GOzDCB-wPZeLfZEteEsMg7VoRXxQKPFWLkfong8H3Os_P2MTY9FRR-Tj2PzbFlHpKdPUw",
     desc: "Hand-woven representation of traditional northern attire, crafted with zero-waste principles.",
-    badge: "100% Organic"
+    descVi: "Móc tay theo trang phục truyền thống miền Bắc, làm theo nguyên tắc không rác thải.",
+    badge: "100% organic",
+    badgeVi: "100% hữu cơ"
   },
   {
     id: "passport-cover",
@@ -102,7 +104,9 @@ export const ALL_PRODUCTS = [
     material: "Recycled Paper",
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBsRmuef2oH4srUsQl77SBfVt3ZjPSJoP3fr3Wsr-JyWvmZMG_CmLW8SXUo5kfXP__U9GPvajLkirusOq7YMmgf4mi9kBi9vERj9uSidn3UBLLVTERE0UnGUx4GLlPS0Gj3mRVCTLTb9YXGBzP3WvDQk2i7hG34g-AcOxZLHdIOl4dY7Y7xDq_VF_8zxX79BM_WMfGpUiNMNAoGaofxgQ97R0CVzST0EYgSaPlwf3Hz-cXY-UnpWZgLuw",
     desc: "Linen and pressed rice paper cover to protect your physical and digital memories.",
-    badge: "Eco-Conscious"
+    descVi: "Vỏ vải lanh và giấy dó ép, giữ gìn hộ chiếu và kỷ niệm của bạn.",
+    badge: "Eco-friendly",
+    badgeVi: "Thân thiện môi trường"
   },
   {
     id: "gift-set",
@@ -114,7 +118,9 @@ export const ALL_PRODUCTS = [
     material: "Silk",
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuDFyc0QKuwo_YYHnDwpArZdLqOZeYfmoQaZ4JDfDg0r7CJOkaEqw-IWSa9iZQv2H3t5ecrnqST_bIfW47K8fZXl0xy5LReLde5oOZgzXpNrROvOv8KKI0jG9iyJLj3naug0wNB5uo-elOXH8_TsG7IXZvoVKcYLxYghrVOWOX69m7XCyuI2rR7SSAqT9mxu6_bJ50JtVj3zRG1ITTVrg5qDHG0prAIoZL6ooXqnPgrm-KMsoSC0T-rX5g",
     desc: "A curated collection of sustainable luxuries featuring organic silk and natural botanicals.",
-    badge: "Zero-Waste"
+    descVi: "Bộ quà tuyển chọn gồm lụa hữu cơ và thảo mộc tự nhiên.",
+    badge: "Zero waste",
+    badgeVi: "Không rác thải"
   },
   {
     id: "charm",
@@ -125,8 +131,10 @@ export const ALL_PRODUCTS = [
     region: "Northern",
     material: "Organic Cotton",
     image: "https://lh3.googleusercontent.com/aida-public/AB6AXuCPI5wMGtwxL23PMqLh8FW9qS5HraW2fwsQ1Aa3prY8sJ85Q4zidde0JcUapiKkFxtYi5oZKODf7rK5dpRFrnlMOBWrHL9ww1y8cGX1WT2oF-Q42lfWvZJ7mfbKNNfkBjKpjGtrkpUjbE6hYRdCP3NwdzeE8HEM9ZFtOIofYnKn5bIVurrM9NqKP52Ie4hkx9Zpz4OvPzUQ_H6XI3k2TDHurmm_s_cfvNYorDhhcj46Rj_NhsivZfjxyQ",
-    desc: "Hand-woven by the Hmong community using traditional loom techniques and deep natural indigo.",
-    badge: "Indigenously Dyed"
+    desc: "Hand-woven by the H'Mông community using traditional loom techniques and deep natural indigo.",
+    descVi: "Do cộng đồng H'Mông dệt tay trên khung cửi truyền thống, nhuộm chàm tự nhiên.",
+    badge: "Hand-dyed indigo",
+    badgeVi: "Nhuộm chàm thủ công"
   }
 ];
 

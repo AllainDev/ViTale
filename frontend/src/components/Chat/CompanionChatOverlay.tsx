@@ -1,4 +1,5 @@
 'use client';
+import { tr } from '../../lib/i18n';
 import { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
@@ -62,23 +63,6 @@ function TableOrSplitContent({ content }: { content: string }) {
   );
 }
 
-const WELCOME_VI = 'Xin chào! Mình là Mai — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!';
-const WELCOME_EN = "Hi! I'm Mai — your Hanoi local friend. Ask me anything about the city!";
-
-const SUGGESTIONS_VI = [
-  'Phở nào ngon ở Hà Nội?',
-  'Lên lịch 1 ngày ở phố cổ',
-  'Hồ Gươm có gì hay?',
-  'Cách đi từ sân bay về trung tâm?',
-];
-
-const SUGGESTIONS_EN = [
-  'Best pho in Hanoi?',
-  'Plan a day in Old Quarter',
-  "What's special about Hoan Kiem Lake?",
-  'How to get from airport to city?',
-];
-
 export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlayProps) {
   const { messages, isStreaming, language } = useChat();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -94,8 +78,9 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   }, [messages.length, isStreaming]);
 
   const isEmpty = messages.length === 0;
-  const welcome = language === 'vi' ? WELCOME_VI : WELCOME_EN;
-  const suggestions = language === 'vi' ? SUGGESTIONS_VI : SUGGESTIONS_EN;
+  const tc = tr(language).chat;
+  const welcome = tc.welcome;
+  const suggestions = [tc.suggestion1, tc.suggestion2, tc.suggestion3, tc.suggestion4];
 
   return (
     <div
@@ -188,7 +173,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             <span className="w-1.5 h-1.5 bg-[var(--color-mai-silk)] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
             <span className="w-1.5 h-1.5 bg-[var(--color-mai-silk)] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
-          {language === 'vi' ? 'Mai đang suy nghĩ...' : 'Mai is thinking...'}
+          {tr(language).chat.maiThinking}
         </div>
       )}
     </div>
