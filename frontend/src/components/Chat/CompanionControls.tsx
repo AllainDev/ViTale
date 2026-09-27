@@ -110,16 +110,17 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
     share: tr(language).chat.share,
   };
 
-  const buttonBase = 'w-12 h-12 md:w-12 md:h-12 rounded-full flex items-center justify-center ' +
-                     'bg-white/15 dark:bg-white/10 backdrop-blur-xl ' +
-                     'border border-white/20 text-stone-700 dark:text-gray-200 ' +
-                     'hover:bg-white/25 dark:hover:bg-white/15 ' +
-                     'transition-all active:scale-95 touch-manipulation ' +
-                     'shadow-md';
+  const buttonBase = 'w-11 h-11 rounded-full flex items-center justify-center ' +
+                     'bg-white/85 dark:bg-white/10 backdrop-blur ' +
+                     'border border-hong-phan/80 dark:border-white/15 ' +
+                     'text-chu-phu dark:text-kem/80 ' +
+                     'hover:text-hong-sen hover:border-hong-sen/60 hover:-translate-y-0.5 ' +
+                     'dark:hover:text-hong-phan ' +
+                     'transition-all active:scale-95 touch-manipulation shadow-sm ' +
+                     'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50';
 
   return (
-    <div className="w-full h-16 flex items-center justify-center gap-4 z-25
-                    bg-black/10 dark:bg-transparent backdrop-blur-md">
+    <div className="flex flex-col items-center gap-3 z-25">
       {sttSupported && (
         <button
           onClick={toggleVoice}
@@ -127,7 +128,7 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
           aria-pressed={isListening}
           data-testid="voice-button"
           className={buttonBase + (isListening
-            ? ' ring-2 ring-red-500 animate-pulse'
+            ? ' ring-2 ring-do-son text-do-son animate-pulse'
             : '')}
         >
           {isListening

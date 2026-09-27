@@ -66,8 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}`,
           }}
         />
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+        {/* Favicon/icon: Next tự sinh thẻ từ src/app/favicon.ico, icon.png, apple-icon.png (logo ViTale) */}
       </head>
       <body style={{ margin: 0, padding: 0, background: 'transparent', color: 'var(--color-muc)' }}>
         <LanguageProvider>

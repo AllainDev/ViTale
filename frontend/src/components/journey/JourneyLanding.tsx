@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useRef } from 'react';
+import { useRef } from 'react';
 import type { ActiveScreen } from '../../types';
 import type { Translations } from '../../lib/i18n';
 import { JourneyStage, type JourneyStageHandle } from './JourneyStage';
@@ -16,13 +16,9 @@ import { DestinationCards, JourneyClosing, JourneyStories } from './JourneySecti
 export function JourneyLanding({ t, onNavigate }: { t: Translations; onNavigate: (s: ActiveScreen) => void }) {
   const stage = useRef<JourneyStageHandle>(null);
 
-  const toMap = useCallback(() => {
-    document.getElementById('jn-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, []);
-
   return (
     <div className="jn-landing -mt-16 lg:-mt-[72px]">
-      <JourneyStage ref={stage} t={t} onExplore={toMap} />
+      <JourneyStage ref={stage} t={t} />
       <VietnamInkMap t={t} />
       <DestinationCards t={t} onOpen={(i) => stage.current?.scrollToScene(i)} />
       <JourneyStories

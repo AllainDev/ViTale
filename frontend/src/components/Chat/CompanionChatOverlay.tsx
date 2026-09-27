@@ -17,11 +17,11 @@ function MarkdownContent({ content }: { content: string }) {
     <ReactMarkdown
       components={{
         p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
-        strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+        strong: ({ children }) => <strong className="font-bold text-muc dark:text-kem">{children}</strong>,
         em: ({ children }) => <em className="italic">{children}</em>,
         a: ({ href, children }) => (
           <a href={href} target="_blank" rel="noopener noreferrer"
-             className="text-[var(--color-mai-silk)] underline hover:opacity-80 break-all">
+             className="text-hong-sen dark:text-hong-phan underline underline-offset-2 hover:opacity-80 break-all">
             {children}
           </a>
         ),
@@ -29,20 +29,20 @@ function MarkdownContent({ content }: { content: string }) {
         ol: ({ children }) => <ol className="list-decimal ml-4 mb-2 space-y-0.5">{children}</ol>,
         li: ({ children }) => <li>{children}</li>,
         code: ({ children }) => (
-          <code className="px-1 py-0.5 rounded bg-black/20 text-xs font-mono">{children}</code>
+          <code className="px-1 py-0.5 rounded bg-giay-do-dam dark:bg-white/10 text-xs font-mono">{children}</code>
         ),
         pre: ({ children }) => (
-          <pre className="my-2 p-2 rounded bg-black/30 text-xs font-mono overflow-x-auto">{children}</pre>
+          <pre className="my-2 p-2 rounded bg-giay-do-dam dark:bg-black/30 text-xs font-mono overflow-x-auto">{children}</pre>
         ),
         h1: ({ children }) => <h1 className="text-base font-bold mb-2 mt-1">{children}</h1>,
         h2: ({ children }) => <h2 className="text-sm font-bold mb-1.5 mt-1">{children}</h2>,
         h3: ({ children }) => <h3 className="text-sm font-semibold mb-1 mt-1">{children}</h3>,
         blockquote: ({ children }) => (
-          <blockquote className="border-l-2 border-[var(--color-mai-silk)] pl-3 my-2 italic opacity-90">
+          <blockquote className="border-l-2 border-vang-non pl-3 my-2 italic text-chu-phu dark:text-kem/80">
             {children}
           </blockquote>
         ),
-        hr: () => <hr className="my-3 border-white/20" />,
+        hr: () => <hr className="my-3 border-hong-phan/60 dark:border-white/15" />,
       }}
     >
       {content}
@@ -82,42 +82,53 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   const welcome = tc.welcome;
   const suggestions = [tc.suggestion1, tc.suggestion2, tc.suggestion3, tc.suggestion4];
 
+  const assistantBubble =
+    'self-start max-w-[92%] sm:max-w-2xl px-4 py-2.5 rounded-2xl rounded-bl-md ' +
+    'bg-white/90 dark:bg-[#2A2320]/90 backdrop-blur-md ' +
+    'border border-hong-phan/70 dark:border-white/10 ' +
+    'shadow-[0_6px_20px_-10px_rgba(113,91,66,0.45)] ' +
+    'text-muc dark:text-kem text-sm leading-relaxed mai-bubble-in';
+  const userBubble =
+    'self-end max-w-[80%] sm:max-w-md px-4 py-2.5 rounded-2xl rounded-br-md ' +
+    'bg-hong-sen text-white ' +
+    'shadow-[0_6px_18px_-8px_rgba(184,58,114,0.55)] ' +
+    'text-sm leading-relaxed whitespace-pre-wrap mai-bubble-in';
+
   return (
     <div
       ref={scrollRef}
-      className="absolute bottom-[8.5rem] left-1/2 -translate-x-1/2 z-20
-                 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 max-h-[35vh] overflow-y-auto
-                 flex flex-col gap-2
+      className="absolute bottom-[6.25rem] left-1/2 -translate-x-1/2 z-20
+                 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 max-h-[40vh] overflow-y-auto
+                 flex flex-col gap-2.5 mai-fade-top
                  [&::-webkit-scrollbar]:w-1.5
                  [&::-webkit-scrollbar-track]:bg-transparent
-                 [&::-webkit-scrollbar-thumb]:bg-white/20
+                 [&::-webkit-scrollbar-thumb]:bg-hong-phan/70
                  [&::-webkit-scrollbar-thumb]:rounded-full"
     >
       {isEmpty ? (
         <>
-          {/* Welcome bubble */}
-          <div
-            data-testid="welcome-bubble"
-            className="self-start max-w-[85%]
-                       px-4 py-2.5 rounded-2xl
-                       bg-white/10 dark:bg-white/5 backdrop-blur-xl
-                       border border-white/20
-                       text-stone-800 dark:text-gray-100 text-sm"
-          >
+          {/* Lời chào */}
+          <div data-testid="welcome-bubble" className={assistantBubble + ' max-w-[85%]'}>
+            <span className="block font-hand text-lg leading-5 text-hong-sen dark:text-hong-phan mb-0.5">
+              {tc.guideName}
+            </span>
             {welcome}
           </div>
-          {/* Suggestion chips */}
-          <div className="flex flex-wrap gap-2 mt-2">
+          {/* Gợi ý câu hỏi */}
+          <div className="flex flex-wrap gap-2 mt-1">
             {suggestions.map((s, i) => (
               <button
                 key={i}
                 onClick={() => onSuggestionClick(s)}
-                className="px-3 py-1.5 text-xs rounded-full
-                           bg-white/10 dark:bg-white/5 backdrop-blur-xl
-                           border border-white/20
-                           text-stone-700 dark:text-gray-200
-                           hover:bg-white/20 dark:hover:bg-white/10
-                           transition-colors touch-manipulation"
+                style={{ animationDelay: `${120 + i * 70}ms` }}
+                className="mai-bubble-in px-3.5 py-1.5 text-xs font-medium rounded-full
+                           bg-vang-nhat/95 dark:bg-white/10 backdrop-blur
+                           border border-vang-non/70 dark:border-vang-non/30
+                           text-muc dark:text-kem
+                           hover:bg-vang-non hover:-translate-y-0.5 hover:shadow-md
+                           dark:hover:bg-vang-non/30
+                           transition-all duration-200 touch-manipulation
+                           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50"
               >
                 {s}
               </button>
@@ -134,17 +145,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             <div
               key={m.id}
               data-testid={`bubble-${m.role}`}
-              className={
-                m.role === 'user'
-                  ? 'self-end max-w-[80%] sm:max-w-md px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl ' +
-                    'bg-[var(--color-mai-silk)]/30 backdrop-blur-xl ' +
-                    'border border-[var(--color-mai-silk)]/40 ' +
-                    'text-stone-800 dark:text-gray-100 text-sm whitespace-pre-wrap'
-                  : 'self-start max-w-[92%] sm:max-w-2xl px-3 sm:px-4 py-2 sm:py-2.5 rounded-2xl ' +
-                    'bg-white/10 dark:bg-white/5 backdrop-blur-xl ' +
-                    'border border-white/20 ' +
-                    'text-stone-800 dark:text-gray-100 text-sm'
-              }
+              className={m.role === 'user' ? userBubble : assistantBubble}
             >
               {m.role === 'user' ? (
                 displayContent
@@ -159,21 +160,21 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
         })
       )}
 
-      {/* Streaming indicator */}
+      {/* Đang soạn câu trả lời */}
       {isStreaming && (
         <div
           data-testid="streaming-indicator"
-          className="self-start flex items-center gap-2 px-4 py-2.5 rounded-2xl
-                     bg-white/10 dark:bg-white/5 backdrop-blur-xl
-                     border border-white/20
-                     text-stone-700 dark:text-gray-300 text-xs"
+          className="self-start flex items-center gap-2.5 px-4 py-2.5 rounded-2xl rounded-bl-md
+                     bg-white/85 dark:bg-[#2A2320]/85 backdrop-blur-md
+                     border border-hong-phan/70 dark:border-white/10
+                     text-chu-phu dark:text-kem/80 text-xs mai-bubble-in"
         >
           <div className="flex gap-1">
-            <span className="w-1.5 h-1.5 bg-[var(--color-mai-silk)] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-1.5 h-1.5 bg-[var(--color-mai-silk)] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-1.5 h-1.5 bg-[var(--color-mai-silk)] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+            <span className="w-1.5 h-1.5 bg-hong-sen rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+            <span className="w-1.5 h-1.5 bg-vang-non rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+            <span className="w-1.5 h-1.5 bg-xanh-ngoc rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
           </div>
-          {tr(language).chat.maiThinking}
+          {tc.maiThinking}
         </div>
       )}
     </div>

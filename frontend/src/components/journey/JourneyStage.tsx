@@ -1,13 +1,12 @@
 'use client';
 
 import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from 'react';
-import { ArrowDown, ArrowRight } from 'lucide';
 import { format, type Translations } from '../../lib/i18n';
 import { Landscape } from './Landscape';
 import { PROP_SCENES } from './JourneyProps';
 import { SCENES, SCENE_COUNT, bandPath, ridgePath, type SceneDef } from './journeyScenes';
 import { EASE_LAND, ScrollTrigger, driftElement, floatElement, gsap, swayElement, useGSAP } from './motion';
-import { MagneticButton, MorphIcon, usePrefersReducedMotion } from './ui';
+import { usePrefersReducedMotion } from './ui';
 
 /**
  * Hero + "Đi qua Việt Nam bằng cách cuộn" — phần chữ ký của trang chủ.
@@ -30,12 +29,14 @@ export interface JourneyStageHandle {
 
 interface Props {
   t: Translations;
-  onExplore: () => void;
 }
+
+/** Phím cuộn trang — bị chặn trong lúc hoạt ảnh mở trang đang chạy. */
+const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End']);
 
 type SceneKey = keyof Translations['journey']['scenes'];
 
-export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function JourneyStage({ t, onExplore }, ref) {
+export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function JourneyStage({ t }, ref) {
   const reduced = usePrefersReducedMotion();
   const j = t.journey;
   const root = useRef<HTMLElement>(null);
@@ -62,6 +63,12 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
   useGSAP(
     () => {
       if (reduced || !svg.current || !pin.current) return;
+      // Vào trang chủ luôn bắt đầu từ đầu trang (cảnh 01 có chữ + hoạt ảnh mở trang).
+      // Không để trình duyệt khôi phục vị trí cuộn cũ — đó là lý do có lúc vừa vào đã thấy
+      // cảnh ruộng bậc thang trống chữ.
+      const prevRestoration = history.scrollRestoration;
+      history.scrollRestoration = 'manual';
+      window.scrollTo(0, 0);
       const s = svg.current;
       const q = <T extends Element = SVGElement>(sel: string) => s.querySelector(sel) as T | null;
       const qa = (sel: string) => Array.from(s.querySelectorAll(sel));
@@ -111,6 +118,31 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           .from(heroLines, { yPercent: 115, duration: 1.2, stagger: 0.14 }, 1.2)
           .from(heroItems, { y: 20, opacity: 0, duration: 1, stagger: 0.12 }, 1.55);
 
+        // Khoá cuộn trong lúc mở trang (chỉ khi đang ở đầu trang) — tránh người xem lướt đi
+        // giữa chừng làm chữ hero biến mất trước khi kịp hiện. Chặn sự kiện thay vì overflow:hidden
+        // để thanh cuộn không biến mất gây giật bố cục.
+        let unlockScroll = () => {};
+        if (window.scrollY < 4) {
+          const block = (e: Event) => e.preventDefault();
+          const blockKeys = (e: KeyboardEvent) => {
+            if (SCROLL_KEYS.has(e.key) && !(e.target as HTMLElement | null)?.closest('input, textarea, select, [contenteditable]')) e.preventDefault();
+          };
+          const opts: AddEventListenerOptions = { passive: false };
+          window.addEventListener('wheel', block, opts);
+          window.addEventListener('touchmove', block, opts);
+          window.addEventListener('keydown', blockKeys);
+          const safety = window.setTimeout(() => unlockScroll(), 4500);
+          unlockScroll = () => {
+            window.clearTimeout(safety);
+            window.removeEventListener('wheel', block);
+            window.removeEventListener('touchmove', block);
+            window.removeEventListener('keydown', blockKeys);
+            unlockScroll = () => {};
+          };
+          // Mở khoá khi chữ và nút CTA đã hiện (không cần đợi chim bay xong)
+          intro.call(() => unlockScroll(), undefined, Math.min(intro.duration(), 2.9));
+        }
+
         /* 2. Nhịp sống tĩnh lặng: gió, nước, sương, đèn lồng */
         const idle: gsap.core.Tween[] = [
           floatElement(qa('[data-float]'), { y: mobile ? 4 : 7 }),
@@ -127,6 +159,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         });
 
         /* 3. Hành trình cuộn */
+        gsap.set(heroBoxes, { autoAlpha: 1, y: 0 });
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
@@ -158,13 +191,13 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         gsap.set([...captions.values()], HIDDEN_BELOW);
         tl.set({}, {}, TOTAL);
 
-        // Chữ hero rời đi khi bắt đầu cuộn
-        tl.fromTo(
-          heroBoxes,
-          { autoAlpha: 1, y: 0 },
-          { autoAlpha: 0, y: -48, duration: 0.5, ease: 'power2.in', immediateRender: false },
-          HOLD * 0.25,
-        );
+        // Chữ hero ở yên suốt cảnh 01 và chỉ rời đi TRONG LÚC phong cảnh đang biến sang cảnh 02
+        // (hoà tan chéo với chú thích cảnh 02) — không bao giờ có cảnh ruộng bậc thang trống chữ.
+        // Cuộn ngược lên đầu thì chữ quay lại đầy đủ.
+        // Đặt trạng thái "đang hiện" TRƯỚC rồi dùng .to(): giá trị đầu được ghi là hiện, nên ở đầu trang
+        // (tiến độ 0) chữ luôn hiện — kể cả khi ScrollTrigger đo lại/nhảy tiến độ lúc khởi tạo.
+        // (fromTo + immediateRender:false trước đây có thể ghi nhận trạng thái ẩn → vào trang không thấy chữ.)
+        tl.to(heroBoxes, { autoAlpha: 0, y: -48, duration: TRANS * 0.45, ease: 'power1.in' }, HOLD + TRANS * 0.15);
 
         for (let i = 0; i < SCENE_COUNT - 1; i++) {
           morphLandscape(tl, L, SCENES[i + 1], i * SEG + HOLD, mobile);
@@ -213,13 +246,19 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         // 05 → 06: phố lùi xa, ánh đèn trên nước tan thành nắng
         tl.to(P.hoian, { x: -180, duration: TRANS * 0.6, ease: 'power1.in' }, hoian * SEG + HOLD);
 
-        return () => document.documentElement.removeAttribute('data-jn-dark');
+        return () => {
+          unlockScroll();
+          document.documentElement.removeAttribute('data-jn-dark');
+        };
       });
+      return () => {
+        history.scrollRestoration = prevRestoration;
+      };
     },
     { scope: root, dependencies: [reduced], revertOnUpdate: true },
   );
 
-  if (reduced) return <JourneyStatic t={t} onExplore={onExplore} />;
+  if (reduced) return <JourneyStatic t={t} />;
 
   const sceneKeys = SCENES.map((s) => s.id as SceneKey);
 
@@ -252,12 +291,6 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           <p data-hero-item className="mt-4 max-w-[36ch] text-[15px] leading-relaxed text-nau-go md:text-base">
             {j.heroLead}
           </p>
-          <div data-hero-item className="mt-8">
-            <MagneticButton onClick={() => scrollToScene(1)}>
-              {j.begin}
-              <MorphIcon icon={ArrowDown} size={16} strokeWidth={2} />
-            </MagneticButton>
-          </div>
         </div>
         <div data-hero className="absolute inset-x-0 bottom-6 z-10 text-muc/80" aria-hidden="true">
           <div data-hero-item className="flex flex-col items-center gap-2">
@@ -304,12 +337,6 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           {t.journey.finalScriptVi !== j.scenes.panorama.title && (
             <p className="mt-3 font-serif text-lg font-light italic text-muc/85">{j.scenes.panorama.title}</p>
           )}
-          <div className="mt-7">
-            <MagneticButton onClick={onExplore}>
-              {j.finalCta}
-              <MorphIcon icon={ArrowRight} size={16} strokeWidth={2} />
-            </MagneticButton>
-          </div>
         </div>
 
         {/* Chỉ báo hành trình */}
@@ -378,7 +405,7 @@ function morphLandscape(
 }
 
 /** Bản không chuyển động: 8 cảnh tĩnh, mỗi cảnh một khối, giữ nguyên thứ bậc nội dung. */
-function JourneyStatic({ t, onExplore }: Props) {
+function JourneyStatic({ t }: Props) {
   const j = t.journey;
   const keys = SCENES.map((s) => s.id as SceneKey);
   return (
@@ -403,11 +430,6 @@ function JourneyStatic({ t, onExplore }: Props) {
               <p className="jn-meta">{String(i + 1).padStart(2, '0')} — {sc.region}</p>
               <h2 className="jn-h2 mt-2">{sc.title}</h2>
               <p className="mt-2 text-base leading-relaxed">{sc.line}</p>
-              {i === SCENE_COUNT - 1 && (
-                <div className="mt-5">
-                  <MagneticButton onClick={onExplore}>{j.finalCta}</MagneticButton>
-                </div>
-              )}
             </div>
           </article>
         );

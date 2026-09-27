@@ -36,8 +36,8 @@ describe('CompanionTopBar', () => {
 
   it('shows moon icon when theme is dark', () => {
     useThemeMock.mockReturnValue({ theme: 'dark', toggleTheme: jest.fn() });
-    const { container } = render(<CompanionTopBar onHistoryClick={jest.fn()} />);
-    const slider = container.querySelector('span[class*="rounded-full"]');
-    expect(slider?.getAttribute('style')).toContain('translateX(28px)');
+    render(<CompanionTopBar onHistoryClick={jest.fn()} />);
+    const slider = screen.getByTestId('theme-toggle').querySelector('span');
+    expect(slider?.getAttribute('style')).toContain('translateX(24px)');
   });
 });

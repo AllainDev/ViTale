@@ -1,24 +1,13 @@
 'use client';
 
-import { useLanguage } from '../../context/LanguageContext';
-import { tr } from '../../lib/i18n';
+import { BrandLoader } from './BrandLoader';
 
-/** Hiện trong lúc tải khung 3D / trang chủ (Suspense fallback của app/page.tsx). */
+/**
+ * Suspense fallback của app/page.tsx (trong lúc tải trang chủ / khung 3D).
+ * Dùng chung màn chờ với app/loading.tsx để hai lần chờ trông như một.
+ */
 export function SceneFallback() {
-  const { language } = useLanguage();
-  return (
-    <div
-      role="status"
-      aria-live="polite"
-      className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-[#f5f3ef]"
-    >
-      <div
-        className="h-10 w-10 animate-spin rounded-full border-2 border-vang-non border-t-transparent"
-        aria-hidden="true"
-      />
-      <p className="text-sm text-hong-sen">{tr(language).pageMeta.scene3dLoading}</p>
-    </div>
-  );
+  return <BrandLoader />;
 }
 
 export default SceneFallback;

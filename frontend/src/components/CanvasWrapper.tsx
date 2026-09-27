@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import Canvas from './Canvas';
 import { AppBackground } from './AppBackground';
+import { BackToTop } from './site/BackToTop';
 import { ActiveScreen, HeritageNode, HeritageEdge, BrandTheme } from '../types';
 import { INITIAL_NODES, INITIAL_EDGES } from '../data';
 import { useAuth } from '../context/AuthContext';
@@ -101,6 +102,8 @@ export default function CanvasWrapper() {
           onSimulateQrScan={handleSimulateQrScan}
         />
       </div>
+      {/* Màn Hướng dẫn viên 3D là khung cố định, không cần nút lên đầu trang */}
+      {activeScreen !== 'assistant' && <BackToTop />}
     </div>
   );
 }

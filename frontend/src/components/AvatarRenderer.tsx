@@ -10,6 +10,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OrbitControls, useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 import { LipsSyncEngine } from '@/lib/lipsSyncEngine';
@@ -18,7 +19,39 @@ import { tr } from '@/lib/i18n';
 import { useLanguage } from '@/context/LanguageContext';
 
 const AVATAR_MODEL_URL =
-  process.env.NEXT_PUBLIC_AVATAR_MODEL_URL ?? '/models/avatar.glb';
+  process.env.NEXT_PUBLIC_AVATAR_MODEL_URL ?? '/models/nangtam.glb';
+
+/** Shape key khẩu hình trong nangtam.glb — xoay vòng ngẫu nhiên khi nhân vật đang "nói". */
+const VISEME_TARGETS = ['Mouth_A,E,I', 'Mouth_O', 'Mouth_U', 'Mouth_C,D,N,S,T,X,Y,Z', 'Mouth_L', 'Mouth_CH,J,SH', 'Mouth_TH'];
+
+/** Trộn trọng số shape key của animation với khẩu hình nói (hàm ngoài component để mutate mảng của three.js). */
+function blendInfluence(infl: number[], idx: number, value: number, blend: number) {
+  infl[idx] = infl[idx] * (1 - blend) + value * blend;
+}
+
+type LookState = { q: THREE.Quaternion; e: THREE.Euler; prevHead: THREE.Quaternion; prevNeck: THREE.Quaternion };
+
+/** Cộng hướng nhìn vào tư thế animation (hệ trục cục bộ của xương Head: +x cúi, +y quay). */
+function applyLookOffset(rig: Rig, st: LookState, yaw: number, pitch: number) {
+  if (rig.head) {
+    st.prevHead.setFromEuler(st.e.set(pitch * 0.75, yaw * 0.75, 0));
+    rig.head.quaternion.multiply(st.prevHead);
+  }
+  if (rig.neck) {
+    st.prevNeck.setFromEuler(st.e.set(pitch * 0.25, yaw * 0.25, 0));
+    rig.neck.quaternion.multiply(st.prevNeck);
+  }
+}
+
+function undoLookOffset(rig: Rig, st: LookState) {
+  if (rig.head) rig.head.quaternion.multiply(st.q.copy(st.prevHead).invert());
+  if (rig.neck) rig.neck.quaternion.multiply(st.q.copy(st.prevNeck).invert());
+}
+
+type Rig = { head: THREE.Object3D | null; neck: THREE.Object3D | null; face: THREE.Mesh | null; visemes: number[] };
+
+/** Cử chỉ một lần (clip trong nangtam.glb: Hello = vẫy tay, No = chắp tay chào). `id` đổi = phát lại. */
+export type AvatarGesture = { name: 'hello' | 'no'; id: number };
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Inner avatar mesh component (rendered inside Canvas)
@@ -34,9 +67,10 @@ interface AvatarMeshProps {
   lookY?: number;
   modelScale?: number;
   modelPositionY?: number;
+  gesture?: AvatarGesture | null;
 }
 
-function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError, lookX = 0, lookY = 0, modelScale = 2.0, modelPositionY = -1.2 }: AvatarMeshProps) {
+function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError, lookX = 0, lookY = 0, modelScale = 2.0, modelPositionY = -1.2, gesture = null }: AvatarMeshProps) {
   const { scene, animations } = useGLTF(modelUrl, true) as {
     scene: THREE.Object3D;
     animations: THREE.AnimationClip[];
@@ -44,9 +78,35 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
   const mixerRef = useRef<THREE.AnimationMixer | null>(null);
   const idleActionRef = useRef<THREE.AnimationAction | null>(null);
   const talkingActionRef = useRef<THREE.AnimationAction | null>(null);
+  const gestureActionsRef = useRef<Partial<Record<AvatarGesture['name'], THREE.AnimationAction>>>({});
+  const bobRef = useRef(0);
   const groupRef = useRef<THREE.Group>(null);
   const headLookRef = useRef({ yaw: 0, pitch: 0 });
   const hasInitialized = useRef(false);
+  const lookOffset = useRef({
+    q: new THREE.Quaternion(), e: new THREE.Euler(),
+    // Offset đã cộng ở frame trước — gỡ ra trước khi mixer cập nhật để không bị cộng dồn
+    // (xương không có keyframe trong clip sẽ giữ nguyên giá trị cũ).
+    prevHead: new THREE.Quaternion(), prevNeck: new THREE.Quaternion(),
+  });
+  const visemeRef = useRef({ weights: new Map<number, number>(), target: -1, nextAt: 0, blend: 0 });
+
+  // Xương đầu (nhìn theo chuột) và lưới có shape key (khẩu hình khi nói).
+  const rigRef = useRef<Rig>({ head: null, neck: null, face: null, visemes: [] });
+  useEffect(() => {
+    let head: THREE.Object3D | null = null;
+    let neck: THREE.Object3D | null = null;
+    let face: THREE.Mesh | null = null;
+    scene?.traverse((o) => {
+      if (!head && o.name === 'Head') head = o;
+      if (!neck && o.name === 'Neck') neck = o;
+      const m = o as THREE.Mesh;
+      if (!face && m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) face = m;
+    });
+    const dict = (face as THREE.Mesh | null)?.morphTargetDictionary ?? {};
+    const visemes = VISEME_TARGETS.map((n) => dict[n]).filter((i): i is number => i !== undefined);
+    rigRef.current = { head: head as THREE.Object3D | null, neck: neck as THREE.Object3D | null, face: face as THREE.Mesh | null, visemes };
+  }, [scene]);
 
   // Compute scale and position ONCE when loaded to avoid jitter on re-renders
   useEffect(() => {
@@ -86,7 +146,28 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
         talkingActionRef.current.setLoop(THREE.LoopRepeat, Infinity);
       }
 
+      // Cử chỉ một lần: phát xong tự trả về idle.
+      const findClip = (key: string) => animations.find((a) => a.name.toLowerCase().includes(key));
+      const gestures: Partial<Record<AvatarGesture['name'], THREE.AnimationAction>> = {};
+      for (const [name, key] of [['hello', 'hello'], ['no', 'no']] as const) {
+        const clip = findClip(key);
+        if (!clip) continue;
+        const action = mixer.clipAction(clip);
+        action.setLoop(THREE.LoopOnce, 1);
+        action.clampWhenFinished = true;
+        gestures[name] = action;
+      }
+      gestureActionsRef.current = gestures;
+
+      const onFinished = (e: { action: THREE.AnimationAction }) => {
+        if (!Object.values(gestureActionsRef.current).includes(e.action)) return;
+        e.action.fadeOut(0.35);
+        idleActionRef.current?.reset().fadeIn(0.35).play();
+      };
+      mixer.addEventListener('finished', onFinished);
+
       return () => {
+        mixer.removeEventListener('finished', onFinished);
         mixer.stopAllAction();
         mixer.uncacheRoot(scene);
       };
@@ -115,8 +196,23 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
     }
   }, [animationTag]);
 
+  // Phát cử chỉ khi `gesture.id` đổi (vẫy tay lúc mở chat, chạm vào nhân vật…)
+  useEffect(() => {
+    if (!gesture || !mixerRef.current) return;
+    const action = gestureActionsRef.current[gesture.name];
+    if (!action) return;
+    try {
+      idleActionRef.current?.fadeOut(0.25);
+      talkingActionRef.current?.fadeOut(0.25);
+      action.reset().setEffectiveWeight(1).fadeIn(0.25).play();
+    } catch (e) {
+      console.warn('[AvatarMesh] Failed to play gesture:', e);
+    }
+  }, [gesture]);
+
   // Update animation mixer and lips-sync every frame
   useFrame((state, delta) => {
+    undoLookOffset(rigRef.current, lookOffset.current);
     try {
       mixerRef.current?.update(delta);
     } catch (e) {
@@ -125,20 +221,50 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
       mixerRef.current = null;
     }
 
-    // Subtle head follow + random idle rotation
+    const rig = rigRef.current;
+    const t = state.clock.elapsedTime;
+    const damping = Math.min(delta * 4, 1);
+
+    // ── Nhìn theo chuột: xoay XƯƠNG ĐẦU (không nghiêng cả người).
+    //    Chuột sang phải → quay mặt sang phải; chuột xuống → cúi xuống; chuột lên → ngước lên.
+    const targetYaw = lookX * 0.45 + Math.sin(t * 0.6) * 0.02;
+    const targetPitch = lookY * 0.22 + Math.sin(t * 0.83) * 0.012;
+    headLookRef.current.yaw += (targetYaw - headLookRef.current.yaw) * damping;
+    headLookRef.current.pitch += (targetPitch - headLookRef.current.pitch) * damping;
+    const { yaw, pitch } = headLookRef.current;
+    applyLookOffset(rig, lookOffset.current, yaw, pitch);
+
+    const talking = animationTag === 'talking';
+
+    // ── Khẩu hình khi đang trả lời: đổi viseme ngẫu nhiên mỗi ~0.1s, chuyển mượt.
+    const vis = visemeRef.current;
+    vis.blend += ((talking ? 1 : 0) - vis.blend) * Math.min(delta * 6, 1);
+    const infl = rig.face?.morphTargetInfluences;
+    if (infl && rig.visemes.length) {
+      if (talking && t >= vis.nextAt) {
+        // Thỉnh thoảng khép miệng (-1) để nhịp nói tự nhiên hơn.
+        vis.target = Math.random() < 0.18 ? -1 : rig.visemes[Math.floor(Math.random() * rig.visemes.length)];
+        vis.nextAt = t + 0.08 + Math.random() * 0.1;
+      }
+      const k = Math.min(delta * 18, 1);
+      for (const idx of rig.visemes) {
+        const cur = vis.weights.get(idx) ?? 0;
+        const goal = talking && idx === vis.target ? 0.55 + Math.random() * 0.25 : 0;
+        const next = cur + (goal - cur) * k;
+        vis.weights.set(idx, next);
+        // Trộn với giá trị animation (idle/gesture) theo mức "đang nói".
+        blendInfluence(infl, idx, next, vis.blend);
+      }
+    }
+
     if (groupRef.current) {
-      const t = state.clock.elapsedTime;
-      // Target: mouse-driven (~±15° yaw, ±8° pitch) + subtle noise
-      const targetYaw = lookX * 0.25 + Math.sin(t * 0.6) * 0.015 + Math.cos(t * 0.31) * 0.01;
-      const targetPitch = -lookY * 0.13 + Math.sin(t * 0.83) * 0.008;
-
-      // Lerp current toward target for smooth feel (damping)
-      const damping = Math.min(delta * 4, 1);
-      headLookRef.current.yaw += (targetYaw - headLookRef.current.yaw) * damping;
-      headLookRef.current.pitch += (targetPitch - headLookRef.current.pitch) * damping;
-
-      groupRef.current.rotation.y = headLookRef.current.yaw;
-      groupRef.current.rotation.x = headLookRef.current.pitch;
+      // Thân chỉ xoay rất nhẹ theo chuột.
+      groupRef.current.rotation.y = yaw * 0.18;
+      groupRef.current.rotation.x = 0;
+      // Nhún nhẹ theo nhịp nói.
+      bobRef.current += ((talking ? 1 : 0) - bobRef.current) * Math.min(delta * 3, 1);
+      groupRef.current.position.y = modelPositionY + Math.abs(Math.sin(t * 4.2)) * 0.012 * bobRef.current;
+      groupRef.current.rotation.z = Math.sin(t * 2.1) * 0.012 * bobRef.current;
     }
   });
 
@@ -154,6 +280,14 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
   );
 }
 
+/** Ánh sáng môi trường dựng sẵn (không tải HDR từ mạng) — giống chế độ Material Preview của Blender. */
+function applyStudioEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene, intensity = 0.5) {
+  const pmrem = new THREE.PMREMGenerator(gl);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = intensity;
+  pmrem.dispose();
+}
+
 // ──────────────────────────────────────────────────────────────────────────────
 // Loading / Error fallbacks
 // ──────────────────────────────────────────────────────────────────────────────
@@ -162,7 +296,7 @@ function LoadingFallback() {
   return (
     <mesh>
       <sphereGeometry args={[0.5, 32, 32]} />
-      <meshStandardMaterial color="#667eea" wireframe />
+      <meshStandardMaterial color="#EFC75E" wireframe />
     </mesh>
   );
 }
@@ -183,6 +317,7 @@ interface AvatarRendererProps {
   modelScale?: number;
   modelPositionY?: number;
   cameraDistance?: number;
+  gesture?: AvatarGesture | null;
 }
 
 export default function AvatarRenderer({
@@ -195,7 +330,8 @@ export default function AvatarRenderer({
   lookY = 0,
   modelScale = 2.0,
   modelPositionY = -1.2,
-  cameraDistance = 3
+  cameraDistance = 3,
+  gesture = null,
 }: AvatarRendererProps) {
   const { language } = useLanguage();
   const ta = tr(language).avatar;
@@ -256,7 +392,10 @@ export default function AvatarRenderer({
         frameloop={isPaused ? 'never' : 'always'}
         style={{ width: '100%', height: '100%' }}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
-        onCreated={({ gl }) => {
+        onCreated={({ gl, scene }) => {
+          applyStudioEnvironment(gl, scene, 0.5);
+          // Tone mapping trung tính: giữ đúng màu vải/da như trong Blender (ACES làm bệt màu hồng).
+          gl.toneMapping = THREE.NeutralToneMapping;
           // Handle context loss gracefully - just log and show error
           const canvas = gl.domElement;
           canvas.addEventListener('webglcontextlost', (e) => {
@@ -267,10 +406,10 @@ export default function AvatarRenderer({
         }}
       >
         {/* Simple lights - no HDR environment to avoid GPU overload */}
-        <ambientLight intensity={1.2} />
-        <directionalLight position={[2, 4, 3]} intensity={1.0} />
-        <directionalLight position={[-2, 2, -1]} intensity={0.5} />
-        <pointLight position={[0, 3, 2]} intensity={0.8} color="#c084fc" />
+        {/* Ánh sáng: môi trường studio + nắng ấm phía trước + viền hồng phía sau */}
+        <hemisphereLight args={['#FFF7E3', '#E8C96A', 0.3]} />
+        <directionalLight position={[2, 4, 3]} intensity={0.8} color="#FFF1DA" />
+        <directionalLight position={[0, 2.5, -3]} intensity={0.35} color="#FCE8EF" />
 
         {/* Avatar */}
         <ErrorBoundary 
@@ -292,6 +431,7 @@ export default function AvatarRenderer({
               lookY={lookY}
               modelScale={modelScale}
               modelPositionY={modelPositionY}
+              gesture={gesture}
             />
           </React.Suspense>
         </ErrorBoundary>

@@ -30,7 +30,7 @@ export function CompanionPanel(_props: CompanionPanelProps = {}) {
     >
       <AnimatedBackground />
 
-      {/* 3D model full-screen center */}
+      {/* Cô gái Quan họ 3D ở giữa màn hình, khung chat đè lên */}
       <AvatarStage
         animTag={avatarAnim}
         onAvatarLoaded={() => { /* no-op */ }}
@@ -43,7 +43,8 @@ export function CompanionPanel(_props: CompanionPanelProps = {}) {
 
       <CompanionChatOverlay onSuggestionClick={(s) => sendMessage(s)} />
 
-      <div className="absolute bottom-16 left-0 right-0 z-25">
+      {/* Nút mic / chụp / chia sẻ: cột dọc bên phải, không chồng lên khung chat */}
+      <div className="absolute right-3 sm:right-5 top-20 sm:top-[38%] sm:-translate-y-1/2 z-25">
         <CompanionControls
           onTranscript={(t) => setVoiceTranscript(t)}
           targetRef={captureRef}

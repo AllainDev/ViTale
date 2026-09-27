@@ -253,6 +253,51 @@
   }
 }
 
+/* ── D10: màn trò chuyện với cô gái Quan họ ───────────────────────────── */
+/* Vầng nắng sau lưng nhân vật: thở nhẹ + vòng chấm quay chậm */
+@keyframes mai-halo-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.95; }
+  50%      { transform: scale(1.035); opacity: 1; }
+}
+@keyframes mai-halo-spin { to { transform: rotate(360deg); } }
+.mai-halo      { animation: mai-halo-breathe 6s ease-in-out infinite; }
+.mai-halo-spin { animation: mai-halo-spin 90s linear infinite; }
+
+/* Ảnh nền trôi rất chậm (Ken Burns) */
+@keyframes mai-bg-drift {
+  from { transform: scale(1.04) translate3d(0, 0, 0); }
+  to   { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+.mai-bg-drift { animation: mai-bg-drift 40s ease-in-out infinite alternate; will-change: transform; }
+
+/* Cánh sen rơi lững lờ */
+@keyframes mai-petal-fall {
+  0%   { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  25%  { transform: translate3d(28px, 22vh, 0) rotate(70deg); }
+  50%  { transform: translate3d(-18px, 52vh, 0) rotate(160deg); }
+  75%  { transform: translate3d(24px, 80vh, 0) rotate(250deg); }
+  100% { transform: translate3d(-10px, 108vh, 0) rotate(340deg); }
+}
+.mai-petal { animation: mai-petal-fall 22s linear infinite; will-change: transform; }
+
+/* Bong bóng chat hiện lên mềm */
+@keyframes mai-bubble-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+.mai-bubble-in { animation: mai-bubble-in 360ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+/* Khung tin nhắn mờ dần ở mép trên thay vì cắt ngang */
+.mai-fade-top {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+          mask-image: linear-gradient(to bottom, transparent 0, #000 1.5rem);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mai-halo, .mai-halo-spin, .mai-bubble-in, .mai-bg-drift { animation: none !important; }
+  .mai-petal { display: none; }
+}
+
 /* Passport map container responsive styles */
 .passport-map-container {
   position: relative;

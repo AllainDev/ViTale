@@ -44,11 +44,16 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
   const inputLabel = tr(language).chat.inputLabel;
 
   return (
-    <div className="w-full px-3 sm:px-4 pb-3 pt-2 z-30
-                    bg-black/20 dark:bg-white/5
-                    backdrop-blur-xl
-                    border-t border-white/10">
-      <div className="flex items-center gap-2 max-w-3xl mx-auto">
+    <div className="w-full px-3 sm:px-4 pb-4 pt-6 z-30
+                    bg-gradient-to-t from-hong-nhat via-hong-nhat/80 to-transparent
+                    dark:from-[#26191E] dark:via-[#26191E]/80">
+      <div className="flex items-center gap-2 max-w-2xl mx-auto p-1.5 pl-2 rounded-full
+                      bg-white dark:bg-[#2A2320]
+                      border border-hong-phan dark:border-white/10
+                      shadow-[0_10px_30px_-12px_rgba(113,91,66,0.5)]
+                      focus-within:border-hong-sen/70 focus-within:ring-4 focus-within:ring-hong-phan/40
+                      dark:focus-within:ring-hong-sen/20
+                      transition-all">
         <label htmlFor="chat-input" className="sr-only">
           {inputLabel}
         </label>
@@ -62,25 +67,24 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
           placeholder={placeholder}
           disabled={isStreaming}
           aria-label={inputLabel}
-          className="flex-1 px-4 py-3 rounded-full
-                     bg-white/10 dark:bg-white/5
-                     border border-white/20
-                     text-stone-800 dark:text-gray-100
-                     placeholder:text-stone-400 dark:placeholder:text-gray-500
-                     focus:outline-none focus:border-[var(--color-mai-silk)]/60
-                     disabled:opacity-50 transition-colors text-sm"
+          className="flex-1 min-w-0 px-3 py-2.5 bg-transparent
+                     text-muc dark:text-kem
+                     placeholder:text-chu-phu/70 dark:placeholder:text-kem/40
+                     focus:outline-none disabled:opacity-50 text-sm"
         />
         <button
           onClick={handleSend}
           disabled={isStreaming || !text.trim()}
           aria-label={sendLabel}
-          className="w-11 h-11 rounded-full
-                     bg-[var(--color-mai-silk)] hover:bg-[var(--color-mai-silk)]/90
-                     disabled:opacity-30 disabled:cursor-not-allowed
-                     text-white flex items-center justify-center
-                     shadow-md transition-all active:scale-95 touch-manipulation"
+          className="w-11 h-11 shrink-0 rounded-full
+                     bg-vang-non text-muc
+                     hover:bg-[#F2D27A] hover:-translate-y-0.5 hover:shadow-md
+                     disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:shadow-none
+                     flex items-center justify-center
+                     transition-all active:scale-95 touch-manipulation
+                     focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/60"
         >
-          <Send className="w-4 h-4" />
+          <Send className="w-[18px] h-[18px] -ml-0.5" />
         </button>
       </div>
     </div>

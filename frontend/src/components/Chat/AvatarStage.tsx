@@ -4,13 +4,15 @@ import dynamic from 'next/dynamic';
 import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
 
+import type { AvatarGesture } from '../AvatarRenderer';
+
 const AvatarRenderer = dynamic(
   () => import('../AvatarRenderer'),
   {
     ssr: false,
     loading: () => (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="w-6 h-6 rounded-full border-2 border-[var(--color-mai-silk)]/40 border-t-[var(--color-mai-silk)] animate-spin" />
+        <div className="w-6 h-6 rounded-full border-2 border-hong-phan border-t-hong-sen animate-spin" />
       </div>
     ),
   }
@@ -109,28 +111,40 @@ export function AvatarStage({
     };
   }, [pointerRef]);
 
-  // ── Tap reactions (wave / smile / bow / talking).
+  // ── Tap reactions: mỗi lần chạm, nhân vật vẫy tay hoặc chắp tay chào (clip trong model).
   const [reactionLabel, setReactionLabel] = useState<string | null>(null);
+  const [gesture, setGesture] = useState<AvatarGesture | null>(null);
   const tapDebounceRef = useRef(0);
+  const tapCountRef = useRef(0);
   const greetedRef = useRef(false);
+  const labelTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => () => { if (labelTimerRef.current) clearTimeout(labelTimerRef.current); }, []);
+
+  const playGesture = useCallback((name: AvatarGesture['name']) => {
+    setGesture((g) => ({ name, id: (g?.id ?? 0) + 1 }));
+  }, []);
+
+  // Vẫy tay chào khi model vừa tải xong.
+  const handleLoaded = useCallback(() => {
+    onAvatarLoaded?.();
+    setTimeout(() => playGesture('hello'), 450);
+  }, [onAvatarLoaded, playGesture]);
 
   const handleTap = useCallback((e?: React.MouseEvent | React.TouchEvent) => {
     e?.stopPropagation?.();
     const now = Date.now();
-    if (now - tapDebounceRef.current < 600) return;
+    if (now - tapDebounceRef.current < 1200) return;
     tapDebounceRef.current = now;
 
-    const pool: Array<{ label: string; anim: 'idle' | 'talking' }> = [
-      { label: `👋 ${tc.reactWave}`,  anim: 'talking' },
-      { label: `😊 ${tc.reactSmile}`, anim: 'idle'    },
-      { label: `🙇 ${tc.reactBow}`,   anim: 'talking' },
-      { label: `💬 ${tc.reactTalk}`,  anim: 'talking' },
-    ];
-    const r = pool[Math.floor(Math.random() * pool.length)];
-    setReactionLabel(r.label);
-    setTimeout(() => setReactionLabel(null), 2400);
+    const isWave = tapCountRef.current % 2 === 0;
+    tapCountRef.current += 1;
+    playGesture(isWave ? 'hello' : 'no');
+    setReactionLabel(isWave ? tc.reactWave : tc.reactBow);
+    if (labelTimerRef.current) clearTimeout(labelTimerRef.current);
+    labelTimerRef.current = setTimeout(() => setReactionLabel(null), 2400);
 
-    // One-shot VN greeting via Web Speech API.
+    // One-shot greeting via Web Speech API.
     if (typeof window !== 'undefined' && 'speechSynthesis' in window && !greetedRef.current) {
       try {
         const u = new SpeechSynthesisUtterance(tc.greetingSpeech);
@@ -139,11 +153,11 @@ export function AvatarStage({
         greetedRef.current = true;
       } catch { /* ignore */ }
     }
-  }, [tc, language]);
+  }, [tc, language, playGesture]);
 
   // ── Visual scale: if external animTag is 'talking', show that label.
   const externalReaction = animTag === 'talking' && !reactionLabel
-    ? `💬 ${tc.reactReplying}`
+    ? tc.reactReplying
     : reactionLabel;
 
   return (
@@ -162,23 +176,27 @@ export function AvatarStage({
       data-testid="avatar-stage"
     >
       <div className={position === 'fullscreen' ? 'pointer-events-auto w-full h-full relative' : 'contents'}>
-      {/* Soft glow halo behind avatar */}
-      <div
-        className="absolute inset-x-2 inset-y-10 rounded-full blur-3xl opacity-50 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle, rgba(255,209,181,0.55) 0%, rgba(255,214,229,0.3) 50%, transparent 70%)',
-        }}
-      />
+      {/* Vầng nắng sau lưng nhân vật: đĩa vàng như vành nón + vòng hồng thở nhẹ */}
+      <div aria-hidden="true" className="absolute inset-0 flex items-start justify-center pointer-events-none">
+        <div className={'relative aspect-square rounded-full mai-halo ' +
+          (position === 'fullscreen' ? 'mt-[12vh] w-[min(66vh,88vw)]' : 'mt-[8%] w-[80%]')}>
+          <div className="absolute inset-0 rounded-full dark:opacity-45"
+               style={{ background: 'radial-gradient(circle, rgba(255,243,209,0.95) 0%, rgba(239,199,94,0.38) 46%, rgba(244,196,214,0.18) 64%, transparent 72%)' }} />
+          <div className="absolute inset-[14%] rounded-full border border-vang-non/40 dark:border-vang-non/25" />
+          <div className="absolute inset-[4%] rounded-full border border-dashed border-hong-phan/60 dark:border-hong-phan/25 mai-halo-spin" />
+        </div>
+      </div>
 
       <AvatarRenderer
         lipsSyncEngine={null}
         animationTag={animTag}
-        onAvatarLoaded={onAvatarLoaded ?? (() => { /* no-op */ })}
+        onAvatarLoaded={handleLoaded}
+        gesture={gesture}
         lookX={look.x}
         lookY={look.y}
-        modelScale={compact ? 1.6 : position === 'fullscreen' ? 3.1 : 2.7}
-        modelPositionY={position === 'fullscreen' ? -0.7 : -0.5}
+        /* nangtam.glb cao ~1.84 đơn vị, gốc ở chân — các số dưới đặt cả người trong khung. */
+        modelScale={compact ? 1.2 : position === 'fullscreen' ? 1.6 : 1.6}
+        modelPositionY={compact ? -1.15 : position === 'fullscreen' ? -1.25 : -1.5}
         cameraDistance={compact ? 3.2 : position === 'fullscreen' ? 4.8 : cameraDistance}
       />
 
@@ -186,11 +204,12 @@ export function AvatarStage({
       {externalReaction && (
         <div
           key={externalReaction}
-          className="absolute left-1/2 -translate-x-1/2 top-2
-                     px-3 py-1 rounded-full bg-stone-900/70 backdrop-blur
-                     border border-white/20 text-white text-xs font-medium
-                     animate-[slide-up_200ms_ease-out] pointer-events-none
-                     whitespace-nowrap"
+          className={'absolute left-1/2 -translate-x-1/2 ' + (position === 'fullscreen' ? 'top-[8vh]' : 'top-2') + `
+                     px-3.5 py-1 rounded-full bg-kem/95 dark:bg-[#2A2320]/90 backdrop-blur
+                     border border-hong-phan text-hong-sen dark:text-hong-phan
+                     font-hand text-base leading-6 shadow-sm
+                     animate-[slide-up_240ms_ease-out] pointer-events-none
+                     whitespace-nowrap`}
         >
           {externalReaction}
         </div>

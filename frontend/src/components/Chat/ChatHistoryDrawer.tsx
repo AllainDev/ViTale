@@ -80,7 +80,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
         onClick={onClose}
         aria-hidden="true"
         className={
-          'fixed inset-0 z-40 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ' +
+          'fixed inset-0 z-40 bg-[#2B2723]/30 backdrop-blur-sm transition-opacity duration-300 ' +
           (isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none')
         }
       />
@@ -93,8 +93,8 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
         aria-modal="true"
         className={
           'fixed top-0 left-0 z-50 h-full w-full sm:w-80 sm:max-w-[85vw] ' +
-          'bg-stone-50 dark:bg-stone-900 ' +
-          'border-r border-stone-200 dark:border-stone-700 ' +
+          'bg-kem dark:bg-[#1C1714] ' +
+          'border-r border-hong-phan/60 dark:border-white/10 ' +
           'shadow-2xl ' +
           'transition-transform duration-300 ease-out ' +
           'flex flex-col ' +
@@ -102,8 +102,8 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
         }
       >
         {/* Header */}
-        <header className="flex items-center justify-between p-3 sm:p-4 border-b border-stone-200 dark:border-stone-700">
-          <h2 className="font-serif text-base sm:text-lg font-bold text-stone-800 dark:text-gray-100">
+        <header className="flex items-center justify-between p-3 sm:p-4 border-b border-hong-phan/60 dark:border-white/10">
+          <h2 className="font-serif text-base sm:text-lg font-bold text-muc dark:text-kem">
             {titleLabel}
           </h2>
           <button
@@ -112,7 +112,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
             aria-label={tr(language).chat.close}
             className="w-9 h-9 rounded-full flex items-center justify-center
                        text-stone-600 dark:text-gray-300
-                       hover:bg-stone-200 dark:hover:bg-stone-800
+                       hover:bg-hong-nhat dark:hover:bg-white/10
                        transition-colors touch-manipulation"
           >
             <X className="w-5 h-5" />
@@ -120,13 +120,13 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
         </header>
 
         {/* New chat button */}
-        <div className="p-3 border-b border-stone-200 dark:border-stone-700">
+        <div className="p-3 border-b border-hong-phan/60 dark:border-white/10">
           <button
             onClick={handleNew}
             className="w-full flex items-center justify-center gap-2
                        py-2.5 px-4 rounded-xl
-                       bg-[var(--color-mai-silk)] hover:bg-[var(--color-mai-silk)]/90
-                       text-white font-medium text-sm
+                       bg-vang-non hover:bg-[#F2D27A]
+                       text-muc font-medium text-sm
                        shadow-sm transition-all active:scale-[0.98] touch-manipulation"
           >
             <Plus className="w-4 h-4" />
@@ -160,10 +160,10 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
                       className={
                         'group w-full text-left p-3 rounded-xl cursor-pointer ' +
                         'transition-colors touch-manipulation focus:outline-none ' +
-                        'focus:ring-2 focus:ring-[var(--color-mai-silk)]/40 ' +
+                        'focus:ring-2 focus:ring-hong-sen/40 ' +
                         (isActive
-                          ? 'bg-[var(--color-mai-silk)]/15 border border-[var(--color-mai-silk)]/40'
-                          : 'hover:bg-stone-200/60 dark:hover:bg-stone-800/60 border border-transparent')
+                          ? 'bg-hong-nhat dark:bg-hong-sen/15 border border-hong-phan'
+                          : 'hover:bg-vang-nhat/70 dark:hover:bg-white/5 border border-transparent')
                       }
                     >
                       <div className="flex items-start justify-between gap-2">
@@ -171,8 +171,8 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
                           <p className={
                             'font-medium text-sm truncate ' +
                             (isActive
-                              ? 'text-[var(--color-mai-silk)]'
-                              : 'text-stone-800 dark:text-gray-100')
+                              ? 'text-hong-sen dark:text-hong-phan'
+                              : 'text-muc dark:text-kem')
                           }>
                             {s.title === UNTITLED_SESSION ? newLabel : s.title}
                           </p>
