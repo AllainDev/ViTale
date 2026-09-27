@@ -89,6 +89,9 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
       const rootEl = root.current!;
       const heroLines = rootEl.querySelectorAll('[data-hero-line]');
       const heroItems = rootEl.querySelectorAll('[data-hero-item]');
+      // Khối hero (và chỉ báo cuộn): ẩn/hiện CHỈ do timeline cuộn quyết định; phần chữ bên trong
+      // do hoạt ảnh mở trang điều khiển — tách hai lớp để tải lại giữa trang không bị chữ hero đè lên cảnh khác.
+      const heroBoxes = rootEl.querySelectorAll('[data-hero]');
       const captions = new Map<number, HTMLElement>();
       rootEl.querySelectorAll<HTMLElement>('[data-caption]').forEach((el) => captions.set(Number(el.dataset.caption), el));
 
@@ -147,6 +150,8 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           },
         });
         trigger.current = tl.scrollTrigger ?? null;
+        // Font web tải xong có thể đổi chiều cao chữ → đo lại vị trí ghim
+        document.fonts?.ready.then(() => ScrollTrigger.refresh());
         const HIDDEN_BELOW = { autoAlpha: 0, y: 44, clipPath: 'inset(100% 0% 0% 0%)' };
         const SHOWN = { autoAlpha: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' };
         const HIDDEN_ABOVE = { autoAlpha: 0, y: -32, clipPath: 'inset(0% 0% 100% 0%)' };
@@ -154,8 +159,12 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         tl.set({}, {}, TOTAL);
 
         // Chữ hero rời đi khi bắt đầu cuộn
-        tl.to(heroLines, { yPercent: -115, duration: 0.5, ease: 'power2.in', stagger: 0.05 }, HOLD * 0.35);
-        tl.to(heroItems, { opacity: 0, y: -24, duration: 0.4, ease: 'power1.in', stagger: 0.03 }, HOLD * 0.25);
+        tl.fromTo(
+          heroBoxes,
+          { autoAlpha: 1, y: 0 },
+          { autoAlpha: 0, y: -48, duration: 0.5, ease: 'power2.in', immediateRender: false },
+          HOLD * 0.25,
+        );
 
         for (let i = 0; i < SCENE_COUNT - 1; i++) {
           morphLandscape(tl, L, SCENES[i + 1], i * SEG + HOLD, mobile);
@@ -221,7 +230,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         <div className="jn-grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
         {/* Hero — cảnh 01 */}
-        <div className="absolute inset-x-0 top-[13svh] z-10 flex flex-col items-center px-5 text-center md:top-[14svh]">
+        <div data-hero className="absolute inset-x-0 top-[13svh] z-10 flex flex-col items-center px-5 text-center md:top-[14svh]">
           <p data-hero-item className="jn-meta text-nau-go">
             {j.eyebrow}
           </p>
@@ -250,9 +259,11 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
             </MagneticButton>
           </div>
         </div>
-        <div data-hero-item className="absolute inset-x-0 bottom-6 z-10 flex flex-col items-center gap-2 text-muc/80" aria-hidden="true">
+        <div data-hero className="absolute inset-x-0 bottom-6 z-10 text-muc/80" aria-hidden="true">
+          <div data-hero-item className="flex flex-col items-center gap-2">
           <span className="jn-meta">{j.scroll}</span>
           <span className="jn-scroll-line" />
+          </div>
         </div>
 
         {/* Chú thích các cảnh 02–07 */}
