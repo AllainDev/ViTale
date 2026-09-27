@@ -50,6 +50,9 @@
   --color-nau-canh-gian: #6A3B22;
   --color-do-son: #9E2B25;
   --color-vang-nghe: #C68B2C;
+  /* Hai màu phụ brief mục 6 nêu đích danh: con dấu trên nền chàm, viền thổ cẩm xanh lá */
+  --color-do-son-sang: #E48A73;
+  --color-xanh-la: #3F6B45;
 }
 
 @theme inline {
@@ -413,3 +416,15 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Redesign R02 — chuyển động duy nhất của site: con dấu "đóng" xuống (brief mục 5) */
+@keyframes stamp-press {
+  0%   { transform: scale(1.15); opacity: 0; }
+  100% { transform: scale(1);    opacity: 1; }
+}
+.stamp-press { animation: stamp-press 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center; }
+@keyframes stamp-rebound {
+  0% { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.stamp-press-hover:hover .stamp-press-target { animation: stamp-rebound 200ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: center; }

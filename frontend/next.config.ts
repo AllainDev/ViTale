@@ -1,16 +1,12 @@
 import type { NextConfig } from 'next';
+import { REMOTE_IMAGE_HOSTS } from './src/lib/imageHosts';
 
 const nextConfig: NextConfig = {
   // Allow phone to access dev server
   allowedDevOrigins: ['192.168.1.3'],
   // Allow images from API server
   images: {
-    remotePatterns: [
-      { protocol: 'http',  hostname: 'localhost' },
-      { protocol: 'http',  hostname: '192.168.1.3' },
-      { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
-      { protocol: 'https', hostname: '*.vitale.app' },
-    ],
+    remotePatterns: REMOTE_IMAGE_HOSTS.map(({ protocol, hostname }) => ({ protocol, hostname })),
   },
   // Enable gzip compression
   compress: true,

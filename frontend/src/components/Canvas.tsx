@@ -23,6 +23,9 @@ interface CatalogItem {
 import { useRouter } from 'next/navigation';
 import { gamificationApi } from "../lib/api";
 import PassportView from './PassportView';
+import { SiteHeader } from './site/SiteHeader';
+import { SiteFooter } from './site/SiteFooter';
+import type { SiteLanguage } from './site/LanguageSwitch';
 
 import {
   Mail,
@@ -30,22 +33,10 @@ import {
   MapPin,
   ArrowRight,
   QrCode,
-  Send,
-  User,
   CheckCircle,
   Lock,
-  Star,
-  Coffee,
   Bot,
-  Sparkles,
-  LogOut,
-  Layers,
-  Search,
-  Check,
   Compass,
-  ShieldCheck,
-  Award,
-  ChevronRight
 } from "lucide-react";
 import QRScanner from "./QRScanner";
 import { useAuth } from "../context/AuthContext";
@@ -125,7 +116,6 @@ export default function Canvas({
   
   // User Authentication State
   const { user, logout, refreshProfile } = useAuth();
-  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
 
@@ -422,231 +412,26 @@ export default function Canvas({
         </div>
       )}
 
-      {/* VITALE HEADER NAVBAR */}
-      <header className="bg-white/90 backdrop-blur-md border-b border-stone-200/60 py-3 px-6 sm:px-7 md:py-3.5 md:px-6 sticky top-0 z-30 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-3 transition-all">
-        <div className="flex justify-between items-center w-full md:flex-1 md:justify-start">
-          <button 
-            onClick={() => setActiveScreen("home")}
-            className="font-serif text-2xl tracking-widest font-black cursor-pointer hover:opacity-85 transition-opacity"
-            style={{ color: brandTheme.primaryColor }}
-          >
-            {t.brandName}
-          </button>
-          
-          {/* Mobile Lang & Auth togglers next to logo */}
-          <div className="flex md:hidden items-center gap-2">
-            <button
-              onClick={() => {
-                const next = currentLanguage === "vi" ? "en" : "vi";
-                setCurrentLanguage(next);
-                setChatLanguage(next);
-              }}
-              className="relative flex items-center bg-stone-100 rounded-full p-0.5 w-[56px] h-[24px] cursor-pointer hover:bg-stone-200 transition-colors border border-stone-200"
-            >
-              <div className={`absolute w-[26px] h-[20px] bg-white rounded-full shadow-sm transition-transform duration-300 ${currentLanguage === 'en' ? 'translate-x-[24px]' : 'translate-x-0'}`}></div>
-              <div className="absolute inset-0 flex justify-between items-center px-1.5 text-[9px] font-bold font-mono tracking-wider text-stone-600 pointer-events-none">
-                <span className={currentLanguage === 'vi' ? 'text-stone-900 z-10' : 'text-stone-400 z-10'}>VI</span>
-                <span className={currentLanguage === 'en' ? 'text-stone-900 z-10' : 'text-stone-400 z-10'}>EN</span>
-              </div>
-            </button>
-            {user?.isRegistered ? (
-              <div className="relative">
-                <button
-                  onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                  className="flex items-center gap-1.5 text-[10px] font-bold text-stone-800 bg-white pl-1 pr-3 py-1 rounded-full border border-stone-200"
-                >
-                  {user.avatar ? (
-                    <img src={user.avatar} alt="Avatar" className="w-6 h-6 rounded-full object-cover ring-1 ring-amber-200" />
-                  ) : (
-                    <div className="w-6 h-6 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 font-serif font-black text-[10px]">
-                      {user.email[0].toUpperCase()}
-                    </div>
-                  )}
-                  {user.email.split('@')[0].substring(0, 8)}
-                </button>
-                {profileMenuOpen && (
-                  <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-2xl border border-stone-100 overflow-hidden z-50">
-                    <div className="px-4 py-3 bg-gradient-to-br from-amber-50 to-stone-100 border-b border-stone-100">
-                      <p className="text-sm font-bold text-stone-800 truncate">{user.email.split('@')[0]}</p>
-                      <p className="text-[10px] text-stone-500 truncate">{user.email}</p>
-                    </div>
-                    <div className="py-1">
-                      <button
-                        onClick={() => { setActiveScreen("profile"); setProfileMenuOpen(false); }}
-                        className="w-full text-left px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 transition-colors flex items-center gap-2"
-                      >
-                        <User size={13} className="text-amber-600" />Hồ sơ của tôi
-                      </button>
-
-                      {user?.isRegistered && (
-                        <button 
-                          onClick={() => { 
-                            setShowQRScanner(true); 
-                            setProfileMenuOpen(false); 
-                          }}
-                          className="w-full text-left px-4 py-2 text-sm text-stone-700 hover:bg-stone-50 transition-colors flex items-center gap-2"
-                        >
-                          <QrCode size={13} className="text-emerald-600" />Quét QR búp bê
-                        </button>
-                      )}
-                      <div className="h-px bg-stone-100 mx-3" />
-                      <button 
-                        onClick={() => { logout(); setProfileMenuOpen(false); }}
-                        className="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
-                      >
-                        <LogOut size={13} className="text-red-400" />{t.profile_alt?.logout || "Đăng xuất"}
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            ) : (
-              <button
-                onClick={() => {
-                  setAuthMode("login");
-                  setAuthError("");
-                  setAuthSuccess("");
-                  setActiveScreen("auth");
-                }}
-                className="shrink-0 text-[8.5px] tracking-wider uppercase font-bold text-white h-[24px] w-[76px] rounded-full flex items-center justify-center transition-transform hover:scale-105 active:scale-95"
-                style={{ backgroundColor: brandTheme.primaryColor }}
-              >
-                {t.login}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Navigation list: Responsive scaling */}
-        <nav className="flex items-center justify-between md:justify-center gap-0 md:gap-2 lg:gap-4 w-full md:w-auto pb-1 md:pb-0 px-0 scrollbar-hide">
-          {[
-            { id: "home", label: t.navHome },
-            { id: "collections", label: t.navCollections },
-            { id: "passport", label: t.navPassport },
-            { id: "assistant", label: t.navAssistant },
-            { id: "contact", label: t.navContact },
-          ].map(item => (
-            <button
-              key={item.id}
-              onClick={() => setActiveScreen(item.id as ActiveScreen)}
-              className="text-[9px] sm:text-[10px] md:text-xs tracking-tight md:tracking-wider uppercase font-bold py-1.5 px-1 md:px-3 transition-all relative shrink-0 flex items-center gap-0.5 md:gap-1 whitespace-nowrap"
-              style={{
-                color: activeScreen === item.id ? brandTheme.secondaryColor : "#424843"
-              }}
-            >
-              <span>{item.label}</span>
-              {(item.id === 'assistant' || item.id === 'passport') && !user?.isRegistered && (
-                <Lock size={9} className="text-stone-400" />
-              )}
-              {activeScreen === item.id && (
-                <span 
-                  className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full"
-                  style={{ backgroundColor: brandTheme.secondaryColor }}
-                />
-              )}
-            </button>
-          ))}
-        </nav>
-
-        <div className="hidden md:flex items-center gap-2 lg:gap-4 md:flex-1 md:justify-end shrink-0">
-          <button
-            onClick={() => {
-              const next = currentLanguage === "vi" ? "en" : "vi";
-              setCurrentLanguage(next);
-              setChatLanguage(next); // keep ChatContext in sync
-            }}
-            className="shrink-0 relative flex items-center bg-stone-100 rounded-full p-1 w-[68px] h-[28px] cursor-pointer hover:bg-stone-200 transition-colors border border-stone-200"
-          >
-            <div className={`absolute w-[30px] h-[22px] bg-white rounded-full shadow-sm transition-transform duration-300 ${currentLanguage === 'en' ? 'translate-x-[28px]' : 'translate-x-0'}`}></div>
-            <div className="absolute inset-0 flex justify-between items-center px-2 text-[10px] font-bold font-mono tracking-wider text-stone-600 pointer-events-none">
-              <span className={currentLanguage === 'vi' ? 'text-stone-900 z-10' : 'text-stone-400 z-10'}>VI</span>
-              <span className={currentLanguage === 'en' ? 'text-stone-900 z-10' : 'text-stone-400 z-10'}>EN</span>
-            </div>
-          </button>
-          
-          {user?.isRegistered ? (
-            <div className="relative">
-              <button
-                onClick={() => setProfileMenuOpen(!profileMenuOpen)}
-                className="flex items-center gap-2 text-xs font-bold text-stone-800 bg-white pl-1.5 pr-4 py-1.5 rounded-full border border-stone-200 transition-all hover:shadow-md hover:border-stone-300"
-              >
-                {user.avatar ? (
-                  <img src={user.avatar} alt="Avatar" className="w-7 h-7 rounded-full object-cover ring-2 ring-amber-200" />
-                ) : (
-                  <div className="w-7 h-7 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 font-serif font-black text-xs">
-                    {user.email[0].toUpperCase()}
-                  </div>
-                )}
-                <span className="max-w-[80px] truncate">{user.email.split('@')[0]}</span>
-              </button>
-              {profileMenuOpen && (
-                <div className="absolute right-0 mt-3 w-60 bg-white rounded-2xl shadow-2xl border border-stone-100 overflow-hidden z-50">
-                  {/* Profile header */}
-                  <div className="px-4 py-4 bg-gradient-to-br from-amber-50 to-stone-100 border-b border-stone-100">
-                    <div className="flex items-center gap-3">
-                      {user.avatar ? (
-                        <img src={user.avatar} alt="Avatar" className="w-11 h-11 rounded-full object-cover ring-2 ring-amber-300" />
-                      ) : (
-                        <div className="w-11 h-11 rounded-full bg-amber-700 flex items-center justify-center text-white font-serif font-black text-base">
-                          {user.email[0].toUpperCase()}
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <p className="text-sm font-bold text-stone-800 truncate">{user.email.split('@')[0]}</p>
-                        <p className="text-[10px] text-stone-500 truncate">{user.email}</p>
-                        <span className="inline-flex items-center gap-1 text-[9px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full mt-0.5">
-                          <ShieldCheck size={9} /> {t.profile_alt?.verified}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  {/* Menu items */}
-                  <div className="py-1">
-                    <button 
-                      onClick={() => { setActiveScreen("profile" as ActiveScreen); setProfileMenuOpen(false); }}
-                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors flex items-center justify-between"
-                    >
-                      <span className="flex items-center gap-2"><User size={14} className="text-amber-600" />{t.profile_alt?.accountInfo || "Hồ sơ của tôi"}</span>
-                      <ChevronRight size={14} className="text-stone-300" />
-                    </button>
-
-                    {user?.isRegistered && (
-                      <button 
-                        onClick={() => { setShowQRScanner(true); setProfileMenuOpen(false); }}
-                        className="w-full text-left px-4 py-2.5 text-sm font-medium text-stone-700 hover:bg-stone-50 transition-colors flex items-center justify-between"
-                      >
-                        <span className="flex items-center gap-2"><QrCode size={14} className="text-emerald-600" />Quét QR búp bê</span>
-                        <ChevronRight size={14} className="text-stone-300" />
-                      </button>
-                    )}
-                    <div className="h-px bg-stone-100 mx-3" />
-                    <button 
-                      onClick={() => { logout(); setProfileMenuOpen(false); }}
-                      className="w-full text-left px-4 py-2.5 text-sm font-medium text-red-600 hover:bg-red-50 transition-colors flex items-center gap-2"
-                    >
-                      <LogOut size={14} className="text-red-400" />
-                      {t.profile_alt?.logout || "Đăng xuất"}
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <button
-              onClick={() => {
-                setAuthMode("login");
-                setAuthError("");
-                setAuthSuccess("");
-                setActiveScreen("auth");
-              }}
-              className="shrink-0 text-xs tracking-wider uppercase font-bold text-white h-9 w-32 rounded-full flex items-center justify-center transition-all hover:scale-105 active:scale-95"
-              style={{ backgroundColor: brandTheme.primaryColor }}
-            >
-              {t.login}
-            </button>
-          )}
-        </div>
-      </header>
+      <SiteHeader
+        activeScreen={activeScreen}
+        onNavigate={setActiveScreen}
+        language={currentLanguage as SiteLanguage}
+        onLanguageChange={(next) => {
+          setCurrentLanguage(next);
+          setChatLanguage(next); // giữ ChatContext đồng bộ
+        }}
+        user={user}
+        onSignIn={() => {
+          setAuthMode("login");
+          setAuthError("");
+          setAuthSuccess("");
+          setActiveScreen("auth");
+        }}
+        onOpenProfile={() => setActiveScreen("profile")}
+        onScanDoll={() => setShowQRScanner(true)}
+        onLogout={() => { logout(); }}
+        t={t}
+      />
 
         {/* Outer content container inside preview window */}
         <div className="flex-1 scroll-smooth">
@@ -1291,7 +1076,7 @@ export default function Canvas({
                         Bạn đang sử dụng tài khoản khách. Đăng ký ngay để lưu giữ hành trình và bảo vệ tài sản của bạn!
                       </p>
                       <button
-                        onClick={() => { setActiveScreen("auth"); setAuthMode("register"); setProfileMenuOpen(false); }}
+                        onClick={() => { setActiveScreen("auth"); setAuthMode("register"); }}
                         className="px-6 py-2 bg-amber-600 text-white rounded-full font-bold hover:bg-amber-700 transition-colors"
                       >
                         Đăng ký / Đăng nhập
@@ -1385,20 +1170,12 @@ export default function Canvas({
 
         </div>
 
-        {/* Standard VITALE Footer */}
         {activeScreen !== "assistant" && (
-          <footer className="bg-stone-100 border-t border-stone-200/80 py-4 px-6 text-[10px] text-stone-500 flex flex-col sm:flex-row justify-between items-center gap-2">
-            <div className="flex items-center gap-3">
-              <span className="font-serif font-black tracking-widest text-stone-800 text-xs">VITALE</span>
-              <span>© 2024 VITALE. Vietnamese Heritage &amp; Eco-conscious Discovery.</span>
-            </div>
-            <div className="flex gap-4">
-              <button onClick={() => triggerToast("VITALE: Về chúng tôi / About Us")} className="hover:underline">Về chúng tôi</button>
-              <button onClick={() => triggerToast("VITALE: Chính sách bảo mật / Privacy Policy")} className="hover:underline">Chính sách bảo mật</button>
-              <button onClick={() => triggerToast("VITALE: Điều khoản dịch vụ / Terms of Service")} className="hover:underline">Điều khoản dịch vụ</button>
-              <button onClick={() => setActiveScreen("contact")} className="hover:underline font-bold" style={{ color: brandTheme.secondaryColor }}>Liên hệ</button>
-            </div>
-          </footer>
+          <SiteFooter
+            t={t}
+            onContact={() => setActiveScreen("contact")}
+            onInfo={(label) => triggerToast(`ViTale: ${label}`)}
+          />
         )}
 
         {showQRScanner && (
