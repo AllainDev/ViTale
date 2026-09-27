@@ -140,6 +140,8 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
               if (idx !== activeRef.current) {
                 activeRef.current = idx;
                 setActive(idx);
+                // Cảnh trời tối (Hội An): header trong suốt đổi chữ sang màu kem cho dễ đọc
+                document.documentElement.toggleAttribute('data-jn-dark', !!SCENES[idx].darkSky);
               }
             },
           },
@@ -201,6 +203,8 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         tl.to(qa('[data-window]'), { opacity: 0.9, duration: 0.3, stagger: 0.02 }, hoian * SEG);
         // 05 → 06: phố lùi xa, ánh đèn trên nước tan thành nắng
         tl.to(P.hoian, { x: -180, duration: TRANS * 0.6, ease: 'power1.in' }, hoian * SEG + HOLD);
+
+        return () => document.documentElement.removeAttribute('data-jn-dark');
       });
     },
     { scope: root, dependencies: [reduced], revertOnUpdate: true },

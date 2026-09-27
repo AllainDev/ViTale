@@ -53,14 +53,27 @@ export function SiteHeader({
   const panelId = useId();
   const registered = !!user?.isRegistered;
   const [scrolled, setScrolled] = useState(false);
+  // Trang chủ: header trong suốt suốt phần hành trình (cảnh 01–08), chỉ hiện nền khi tới bản đồ (phần 09)
+  const [overStage, setOverStage] = useState(overlay);
 
   // Header thu nhỏ + đổ bóng khi trang đã cuộn.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      if (overlay) {
+        const map = document.getElementById('jn-map');
+        setOverStage(map ? map.getBoundingClientRect().top > 90 : window.scrollY <= 8);
+      }
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, [overlay]);
+  const transparent = overlay && overStage;
 
   const items: NavItem[] = [
     { id: 'home', label: s.nav.home, locked: false },
@@ -131,13 +144,14 @@ export function SiteHeader({
 
   return (
     <header
-      data-scrolled={scrolled ? 'true' : 'false'}
+      data-scrolled={scrolled && !transparent ? 'true' : 'false'}
+      data-transparent={transparent ? 'true' : 'false'}
       className={`site-header sticky top-0 z-30 border-b ${
-        overlay
-          ? scrolled
-            ? 'border-muc/10 bg-kem/80 backdrop-blur-md'
-            : 'border-transparent bg-transparent'
-          : 'border-hong-phan/40 bg-white'
+        transparent
+          ? 'border-transparent bg-transparent'
+          : overlay
+            ? 'border-muc/10 bg-kem/85 backdrop-blur-md'
+            : 'border-hong-phan/40 bg-white'
       }`}
     >
       <div

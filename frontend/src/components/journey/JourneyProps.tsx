@@ -516,7 +516,7 @@ export function Birds() {
     [0, 0, 1], [40, 14, 0.8], [76, -6, 0.9], [118, 20, 0.7], [150, 4, 0.75], [-40, 22, 0.7],
   ];
   return (
-    <g data-l="birds"><g transform="translate(420 210)">
+    <g data-l="birds"><g transform="translate(420 290)">
       <g data-move="">
         {birds.map(([x, y, s], i) => (
           <path key={i} d={`M${x - 10 * s} ${y} q${5 * s} ${-6 * s} ${10 * s} 0 q${5 * s} ${-6 * s} ${10 * s} 0`} stroke="#5B5146" strokeWidth={1.6} fill="none" strokeLinecap="round" />

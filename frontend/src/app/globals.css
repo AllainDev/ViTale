@@ -498,6 +498,9 @@ html.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
 .site-header { transition: box-shadow 300ms var(--ease-out-soft), background-color 300ms; }
 .site-header .site-header-row { transition: height 300ms var(--ease-out-soft); }
 .site-header[data-scrolled="true"] { box-shadow: 0 6px 24px -12px rgba(184, 58, 114, 0.28); }
+/* Trang chủ, header trong suốt trên cảnh trời tối (Hội An): chữ màu kem */
+html[data-jn-dark] .site-header[data-transparent="true"] :is(.text-muc, .nav-link) { color: var(--color-kem) !important; }
+html[data-jn-dark] .site-header[data-transparent="true"] .nav-link::after { background: var(--color-kem); }
 
 /* Nút: nhấc nhẹ khi rê chuột, nhấn lún, mũi tên nhích sang phải */
 .btn-motion {
