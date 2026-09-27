@@ -30,7 +30,7 @@ export function AccountAvatar({ user, size = 28 }: { user: User; size?: number }
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-cham font-heading text-sm font-semibold text-giay-do"
+      className="flex shrink-0 items-center justify-center rounded-full bg-ngoc font-heading text-sm font-semibold text-giay-do"
       style={{ width: size, height: size }}
     >
       {user.email[0]?.toUpperCase()}
@@ -85,7 +85,7 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
         aria-controls={menuId}
         aria-label={`${labels.accountMenu}: ${displayName(user)}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-cham py-1 pl-1 pr-3 text-cham hover:bg-cham/5"
+        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-ngoc py-1 pl-1 pr-3 text-ngoc hover:bg-ngoc/5"
       >
         <AccountAvatar user={user} />
         <span className="max-w-[9rem] truncate text-sm font-bold">{displayName(user)}</span>
@@ -94,24 +94,24 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[6px] border border-cham-nhat/30 bg-giay-do py-1 shadow-lg shadow-muc/10"
+          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[6px] border border-ngoc-nhat/30 bg-giay-do py-1 shadow-lg shadow-muc/10"
         >
-          <div className="border-b border-cham-nhat/20 px-4 py-3">
+          <div className="border-b border-ngoc-nhat/20 px-4 py-3">
             <p className="m-0 truncate text-sm font-bold text-muc">{displayName(user)}</p>
             <p className="m-0 truncate text-sm text-nau-canh-gian">{user.email}</p>
           </div>
           <button type="button" className={itemClass} onClick={choose(onOpenProfile)}>
-            <UserIcon size={18} aria-hidden="true" className="text-cham" />
+            <UserIcon size={18} aria-hidden="true" className="text-ngoc" />
             {labels.myProfile}
           </button>
           {user.isRegistered && (
             <button type="button" className={itemClass} onClick={choose(onScanDoll)}>
-              <QrCode size={18} aria-hidden="true" className="text-cham" />
+              <QrCode size={18} aria-hidden="true" className="text-ngoc" />
               {labels.scanDoll}
             </button>
           )}
-          <div className="mx-4 my-1 h-px bg-cham-nhat/20" />
-          <button type="button" className={`${itemBase} text-do-son`} onClick={choose(onLogout)}>
+          <div className="mx-4 my-1 h-px bg-ngoc-nhat/20" />
+          <button type="button" className={`${itemBase} text-man`} onClick={choose(onLogout)}>
             <LogOut size={18} aria-hidden="true" />
             {labels.logout}
           </button>

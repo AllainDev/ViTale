@@ -12,6 +12,8 @@ import { toSvgId } from './svgId';
  *
  * ⚠️ Bảng màu theo dân tộc là CÁCH ĐIỆU, chưa được nghệ nhân/chuyên gia xác nhận là
  * đúng hoa văn của dân tộc đó [CẦN XÁC NHẬN]. Không ghi tên dân tộc cạnh dải này.
+ * Bảng `brand` theo bao bì (ngọc bích + vàng + mận); các bảng dân tộc dùng màu sợi
+ * dệt riêng (`cham`, `do-son`, `xanh-la`) — những token này CHỈ dùng cho thổ cẩm.
  */
 export type BrocadePalette = 'brand' | 'hmong' | 'thai' | 'ede' | 'kinh';
 
@@ -26,7 +28,7 @@ interface PaletteColors {
 const v = (token: string) => `var(--color-${token})`;
 
 const PALETTES: Record<BrocadePalette, PaletteColors> = {
-  brand: { bg: v('cham'), c1: v('vang-nghe'), c2: v('do-son'), dot: v('giay-do'), edge: v('vang-nghe') },
+  brand: { bg: v('ngoc'), c1: v('vang-nghe'), c2: v('man'), dot: v('giay-do'), edge: v('vang-nghe') },
   hmong: { bg: v('cham'), c1: v('giay-do'), c2: v('do-son'), dot: v('vang-nghe'), edge: v('xanh-la') },
   thai: { bg: v('muc'), c1: v('vang-nghe'), c2: v('xanh-la'), dot: v('giay-do'), edge: v('do-son') },
   ede: { bg: v('muc'), c1: v('vang-nghe'), c2: v('do-son'), dot: v('giay-do'), edge: v('vang-nghe') },

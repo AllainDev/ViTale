@@ -28,7 +28,7 @@ export function SectionTitle({
 }: SectionTitleProps) {
   return (
     <div className={`flex flex-col gap-2.5 ${align === 'center' ? 'items-center text-center' : ''} ${className}`}>
-      <Heading id={id} className={`m-0 ${onDark ? 'text-giay-do' : 'text-cham'}`}>
+      <Heading id={id} className={`m-0 ${onDark ? 'text-giay-do' : 'text-ngoc'}`}>
         {title}
       </Heading>
       {scriptVi && (

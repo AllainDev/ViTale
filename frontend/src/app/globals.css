@@ -29,10 +29,10 @@
 }
 
 /* ══════════════════════════════════════════════════════════════════
-   REDESIGN R01 — DESIGN TOKENS "Làng nghề ấm áp"
+   REDESIGN — DESIGN TOKENS (R01, bảng màu cập nhật theo bao bì ở R02b)
    Nguồn: docs/redesign/DESIGN-BRIEF.md mục 3–4. Tailwind v4 tự sinh biến
-   --color-* trên :root và utility tương ứng: bg-giay-do, text-cham,
-   border-cham-nhat/30, text-do-son...
+   --color-* trên :root và utility tương ứng: bg-giay-do, text-ngoc,
+   border-ngoc-nhat/30, text-man...
    giay-do = #F5F3EF = màu nền body/--body-bg cũ (quyết định D2, R00-REPORT).
    Nền trang (AppBackground) KHÔNG đổi.
    Font: next/font gắn --font-display (Fraunces), --font-body (Nunito),
@@ -42,16 +42,21 @@
    để tránh biến CSS tự tham chiếu vòng.)
    ══════════════════════════════════════════════════════════════════ */
 @theme {
-  --color-giay-do: #F5F3EF;
-  --color-giay-do-dam: #E2D5BA;
+  /* Bảng màu "Hộp quà Nàng Tấm" — lấy từ bao bì & nhân vật (quyết định D6, 2026-09-27) */
+  --color-giay-do: #F5F3EF;       /* = nền body cũ (D2) */
+  --color-giay-do-dam: #E6E0D2;   /* khối phụ, thẻ, tag */
+  --color-ngoc: #3F6466;          /* MÀU CHỦ ĐẠO: ngọc bích của hộp (đậm hơn cho đủ tương phản) — nút chính, link, tiêu đề, header, footer */
+  --color-ngoc-nhat: #85A2A5;     /* màu hộp gốc — viền, đường kẻ, icon phụ (không dùng cho chữ nhỏ) */
+  --color-muc: #2B2723;           /* chữ nội dung */
+  --color-nau-canh-gian: #6E5418; /* chữ phụ, giá, nhãn, dòng viết tay trên nền sáng */
+  --color-man: #B1255C;           /* mận (áo tứ thân) — CHỈ cho con dấu và trạng thái lỗi */
+  --color-man-sang: #F0A3C3;      /* con dấu trên nền ngọc */
+  --color-vang-nghe: #E4C35A;     /* vàng nón / nét vàng trên hộp — điểm nhấn nhỏ; KHÔNG làm màu chữ trên nền sáng */
+  --color-sen: #D6B4AB;           /* hồng sen — điểm nhấn trang trí, không dùng cho chữ */
+
+  /* Màu sợi dệt — CHỈ dùng trong BrocadeBand (bảng màu dân tộc) */
   --color-cham: #1F3552;
-  --color-cham-nhat: #5F7898;
-  --color-muc: #231E1A;
-  --color-nau-canh-gian: #6A3B22;
   --color-do-son: #9E2B25;
-  --color-vang-nghe: #C68B2C;
-  /* Hai màu phụ brief mục 6 nêu đích danh: con dấu trên nền chàm, viền thổ cẩm xanh lá */
-  --color-do-son-sang: #E48A73;
   --color-xanh-la: #3F6B45;
 }
 
@@ -97,7 +102,7 @@
 }
 
 .animate-fadeIn { animation: fadeIn 0.35s ease-out both; }
-.spinner { width:2rem; height:2rem; border:2px solid color-mix(in srgb, var(--color-cham-nhat) 30%, transparent); border-top-color:var(--color-cham); border-radius:50%; animation:spin 0.8s linear infinite; }
+.spinner { width:2rem; height:2rem; border:2px solid color-mix(in srgb, var(--color-ngoc-nhat) 30%, transparent); border-top-color:var(--color-ngoc); border-radius:50%; animation:spin 0.8s linear infinite; }
 .sync-dot.pulse { animation: pulse-dot 1.5s ease-in-out infinite; }
 .stamp-entrance { animation: stamp-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -291,8 +296,8 @@
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-giay-do); }
-::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-cham-nhat) 45%, transparent); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-cham-nhat); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-ngoc-nhat) 45%, transparent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-ngoc-nhat); }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -383,11 +388,11 @@
   h2 { font-size: clamp(2rem, 1.6rem + 1.75vw, 3.125rem); }     /* 32 → 50px */
   h3 { font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem); } /* 22 → 28px */
 
-  /* Màu chàm cho tiêu đề — trừ tiêu đề nằm trên nền tối/màu (chữ trắng kế thừa),
+  /* Màu ngọc cho tiêu đề — trừ tiêu đề nằm trên nền tối/màu (chữ trắng kế thừa),
      trong dark mode của khung chat, và trong bong bóng chat. Các chỗ này
      được thiết kế lại ở R05. */
   :where(h1, h2, h3):not(:where(.dark *, .text-white *, [data-testid^="bubble-"] *)) {
-    color: var(--color-cham);
+    color: var(--color-ngoc);
   }
 
   /* Đoạn văn: tối đa ~70 ký tự/dòng khi dùng class .prose-line (R02+ dùng) */
@@ -403,7 +408,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-cham);
+    outline: 2px solid var(--color-ngoc);
     outline-offset: 2px;
   }
 }

@@ -63,3 +63,25 @@ R02 mới tách header và footer. Các màn hình sẽ tách thành component r
 - Trang chủ / Bộ sưu tập chưa dùng `ProductCard` và `SectionTitle`: làm ở R03 / R04.
 - Màu `brandTheme` (#0f3a2c, #c9a76d) vẫn còn trong nội dung các màn hình: thay dần ở R03–R05.
 - Toast thông báo vẫn giữ kiểu cũ (emerald): đổi ở R05.
+
+---
+
+## R02b — Đổi bảng màu theo bao bì (2026-09-27, quyết định D6)
+Chủ dự án thấy màu chàm "xanh xao, không ấm" và gửi thư mục Drive bao bì (hộp quà "Nàng Tấm" màu ngọc bích, nét vàng, hoa sen hồng; nhân vật áo tứ thân mận, nón vàng). Đã so 6 phương án (chàm, đất nung, rêu, cà phê, hộp quà, áo tứ thân); chủ dự án chọn **D1 — Hộp quà**.
+
+| Token mới | Hex | Thay cho |
+|---|---|---|
+| `ngoc` | `#3F6466` | `cham` (màu chủ đạo) |
+| `ngoc-nhat` | `#85A2A5` | `cham-nhat` |
+| `man` / `man-sang` | `#B1255C` / `#F0A3C3` | `do-son` / `do-son-sang` (con dấu, lỗi) |
+| `vang-nghe` | `#E4C35A` | (giữ tên, đổi màu theo nón/nét vàng) |
+| `nau-canh-gian` | `#6E5418` | (giữ tên, ngả vàng đồng) |
+| `muc` | `#2B2723` | (giữ tên) |
+| `giay-do-dam` | `#E6E0D2` | (giữ tên) |
+| `sen` | `#D6B4AB` | mới — trang trí |
+
+`cham`, `do-son`, `xanh-la` vẫn còn nhưng CHỈ là màu sợi trong bảng thổ cẩm dân tộc. Nền trang không đổi.
+Đã cập nhật: `globals.css`, mọi component `ui/` + `site/`, `themeColor` + manifest `#3F6466`, `DESIGN-BRIEF.md` mục 3/4/5/6/10, tên token trong TASK-R03…R07.
+`CanvasWrapper` `DEFAULT_THEME` tạm trỏ sang `var(--color-ngoc)` / `var(--color-nau-canh-gian)` để các màn chưa redesign cũng hết màu xanh rêu cũ (R03–R05 sẽ bỏ `brandTheme`).
+Tương phản (nền thật): `ngoc` ≥ 5.2:1, `man` ≥ 5.1:1, `nau-canh-gian` ≥ 5.7:1, chữ trên nút `ngoc` 5.9:1.
+Kiểm tra: tsc 0 lỗi · lint 0 error / 63 warning · jest 143/143 · build PASS · menu mobile, đổi ngôn ngữ, điều hướng vẫn chạy.

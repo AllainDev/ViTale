@@ -9,8 +9,9 @@ import { useAuth } from '../context/AuthContext';
 const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
 
 const DEFAULT_THEME: BrandTheme = {
-  primaryColor: "#0f3a2c",
-  secondaryColor: "#c9a76d",
+  // Tạm dùng token mới cho các màn chưa redesign (R03–R05 sẽ bỏ hẳn brandTheme)
+  primaryColor: "var(--color-ngoc)",
+  secondaryColor: "var(--color-nau-canh-gian)",
   backgroundColor: "#f5f3ef",
   fontFamilyHeading: "Playfair Display",
   fontFamilyBody: "Outfit",

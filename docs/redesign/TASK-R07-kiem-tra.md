@@ -3,7 +3,7 @@
 Kiểm ở 375px, 768px, 1280px cho mọi trang:
 - [ ] Background mọi trang giống hệt trước redesign (so sánh ảnh chụp trước/sau).
 - [ ] Không cuộn ngang, không chữ tràn, không ảnh méo.
-- [ ] Không còn `bg-white`, `text-black`, hex lạ ngoài 8 token (trừ khai báo background cũ) (grep toàn bộ `src`/`app`).
+- [ ] Không còn `bg-white`, `text-black`, hex lạ ngoài các token trong DESIGN-BRIEF mục 3 (trừ khai báo background cũ) (grep toàn bộ `src`/`app`).
 - [ ] Không còn "850k", "VND" viết tay — mọi giá qua `formatVnd`.
 - [ ] Focus bàn phím thấy rõ; Tab đi hết header → nội dung → footer.
 - [ ] Mọi ảnh có alt mô tả; vùng bấm ≥ 44px.

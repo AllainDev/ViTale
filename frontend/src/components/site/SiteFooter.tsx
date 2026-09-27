@@ -6,7 +6,7 @@ import { DongSonDrum } from '../ui/DongSonDrum';
 
 /**
  * SiteFooter — TASK-R02 bước 6.
- * Nền chàm, chữ giấy dó; dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
+ * Nền ngọc bích (màu hộp quà), chữ giấy dó; dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
  * Logo, 1 câu sứ mệnh, liên kết, địa chỉ [CẦN XÁC NHẬN], năm bản quyền tự động.
  */
 export interface SiteFooterProps {
@@ -23,7 +23,7 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
     'flex min-h-11 items-center text-left text-[15px] text-giay-do underline-offset-4 hover:underline focus-visible:outline-giay-do';
 
   return (
-    <footer className="relative overflow-hidden bg-cham text-giay-do">
+    <footer className="relative overflow-hidden bg-ngoc text-giay-do">
       <BrocadeBand palette="brand" cell={2} />
       <div className="pointer-events-none absolute -bottom-32 -right-24" aria-hidden="true">
         <DongSonDrum size={420} opacity={0.09} className="text-giay-do" />

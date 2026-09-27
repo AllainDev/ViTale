@@ -9,7 +9,7 @@ import { HeritageStamp } from './HeritageStamp';
 /**
  * ProductCard — thẻ sản phẩm (DESIGN-BRIEF mục 5, 6; TASK-R02 bước 4).
  * Ảnh 4:5 bo 4px, con dấu dân tộc góc trên phải (nếu có dữ liệu), tên (font tiêu đề),
- * dòng "Dân tộc · Vùng", giá qua formatVnd, viền 1px chàm nhạt 30%, không bóng đổ,
+ * dòng "Dân tộc · Vùng", giá qua formatVnd, viền 1px ngọc nhạt 30%, không bóng đổ,
  * hover chỉ gạch chân tên. Có `onSelect` ⇒ cả thẻ bấm được (nút phủ toàn thẻ, bàn phím được).
  */
 export interface ProductCardProps {
@@ -60,7 +60,7 @@ export function ProductCard({
   return (
     <article
       data-testid={testIds ? 'product-card' : undefined}
-      className={`group relative flex flex-col overflow-hidden rounded-[6px] border border-cham-nhat/30 bg-giay-do ${
+      className={`group relative flex flex-col overflow-hidden rounded-[6px] border border-ngoc-nhat/30 bg-giay-do ${
         ethnicity ? 'stamp-press-hover' : ''
       } ${className}`}
     >
@@ -98,7 +98,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={onSelect}
-              className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-cham focus-visible:after:rounded-[6px]"
+              className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ngoc focus-visible:after:rounded-[6px]"
             >
               {name}
             </button>

@@ -2,8 +2,8 @@ import type { ButtonHTMLAttributes } from 'react';
 
 /**
  * Button — nút chuẩn của redesign (DESIGN-BRIEF mục 3, 6, 10).
- * - primary:   nền chàm, chữ giấy dó, hover đậm hơn ~8%.
- * - secondary: viền 1.5px chàm, chữ chàm, nền trong suốt.
+ * - primary:   nền ngọc bích, chữ giấy dó, hover đậm hơn ~8%.
+ * - secondary: viền 1.5px ngọc, chữ ngọc, nền trong suốt.
  * Bo viên thuốc (999px), cao tối thiểu 44px. Không tự thêm mũi tên "→".
  */
 export type ButtonVariant = 'primary' | 'secondary';
@@ -15,9 +15,9 @@ const BASE =
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-cham border-cham text-giay-do ' +
-    'hover:bg-[color-mix(in_srgb,var(--color-cham),black_8%)] hover:border-[color-mix(in_srgb,var(--color-cham),black_8%)]',
-  secondary: 'bg-transparent border-cham text-cham hover:bg-cham/5',
+    'bg-ngoc border-ngoc text-giay-do ' +
+    'hover:bg-[color-mix(in_srgb,var(--color-ngoc),black_8%)] hover:border-[color-mix(in_srgb,var(--color-ngoc),black_8%)]',
+  secondary: 'bg-transparent border-ngoc text-ngoc hover:bg-ngoc/5',
 };
 
 /** Class của nút — dùng cho <a>/<Link> muốn trông như Button. */

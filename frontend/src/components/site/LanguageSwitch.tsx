@@ -35,8 +35,8 @@ export function LanguageSwitch({ language, onChange, groupLabel, labels, classNa
             <span
               className={
                 active
-                  ? 'border-b-2 border-cham pb-0.5 text-cham'
-                  : 'border-b-2 border-transparent pb-0.5 text-nau-canh-gian hover:text-cham'
+                  ? 'border-b-2 border-ngoc pb-0.5 text-ngoc'
+                  : 'border-b-2 border-transparent pb-0.5 text-nau-canh-gian hover:text-ngoc'
               }
             >
               {o.text}
