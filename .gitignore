@@ -36,3 +36,9 @@ yarn-error.log*
 # Fix-plan verify artifacts
 # moi file bat dau bang _ trong docs/fix-plan la file tam (log verify, moc, commit msg)
 docs/fix-plan/_*
+
+# =========================
+# Rác công cụ (file tạm FUSE, cache của Claude)
+# =========================
+.fuse_hidden*
+.claude/.cache/
