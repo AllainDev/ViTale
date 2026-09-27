@@ -130,7 +130,7 @@ function DestinationCard({
       </div>
       {/* Tranh minh hoạ cùng cảnh trên hành trình — đặt chồng góc như trang tạp chí */}
       <div
-        className={`pointer-events-none absolute -bottom-6 z-10 w-[34%] overflow-hidden rounded-t-full border-[6px] border-giay-vang shadow-[0_18px_36px_-22px_rgba(44,41,35,0.5)] transition-transform duration-700 group-hover:-translate-y-2 ${
+        className={`pointer-events-none absolute -bottom-6 z-10 w-[34%] overflow-hidden rounded-t-full border-[6px] border-giay-do shadow-[0_18px_36px_-22px_rgba(44,41,35,0.5)] transition-transform duration-700 group-hover:-translate-y-2 ${
           index % 2 === 0 ? '-left-3 md:-left-6' : '-right-3 md:-right-6'
         }`}
         aria-hidden="true"
@@ -193,7 +193,7 @@ export function JourneyStories({ t, onGo }: { t: Translations; onGo: (k: StoryKe
   );
   const items: StoryKey[] = ['dolls', 'passport', 'guide'];
   return (
-    <section ref={root} className="border-t border-muc/15 bg-kem" aria-labelledby="jn-stories-title">
+    <section ref={root} className="border-t border-muc/15" aria-labelledby="jn-stories-title">
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-5 py-24 md:grid-cols-12 md:gap-6 md:px-10 md:py-32">
         <div className="md:col-span-4">
           <p className="jn-meta text-nau-go">11 — {s.eyebrow}</p>
@@ -294,10 +294,9 @@ export function JourneyClosing({ t, onGo }: { t: Translations; onGo: () => void 
         </div>
       </div>
       <div className="relative h-[36vh] min-h-[220px]" aria-hidden="true">
-        <div data-close-art className="absolute -inset-y-[10%] inset-x-0">
+        <div data-close-art className="absolute -inset-y-[10%] inset-x-0 [mask-image:linear-gradient(to_bottom,transparent,black_45%)]">
           <Landscape scene={SCENES.length - 1} lit className="h-full w-full" align="xMidYMax" />
         </div>
-        <div className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-giay-vang to-transparent" />
       </div>
     </section>
   );

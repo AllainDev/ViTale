@@ -4,6 +4,7 @@ Ngày: 2026-09-27. Thay màn Home cũ trong `Canvas.tsx` (các màn khác không
 
 ## Quyết định của chủ dự án
 - Thay trang chủ, giữ header ViTale (Home · Dolls · AI Passport · 3D Guide · Contact).
+- Nền: chỉ sân khấu hành trình (01–08) có nền giấy vàng; từ phần 09 (bản đồ) trở xuống giữ **nền cũ của site** (AppBackground) như trang Búp bê.
 - Màu: landing dùng **vàng giấy** làm chủ đạo (`giay-vang #F7EBCB`, `kem`, `vang-lua`, `nau-go`, `dat-nung`, `ngoc`, `nuoc`); **hồng cánh sen** (`hong-sen`) giữ cho nút/CTA để khớp phần còn lại của site.
 - Phần cuộn hành trình vẽ bằng SVG tự làm (morph được). Thẻ điểm đến dùng **ảnh Unsplash** (người dùng hỏi "dùng ảnh trên mạng được không" → được), kèm tranh SVG nhỏ chồng góc.
 
@@ -22,7 +23,7 @@ Ngày: 2026-09-27. Thay màn Home cũ trong `Canvas.tsx` (các màn khác không
 Thư viện thêm: `gsap`, `@gsap/react`, `morphicons`, `lucide` (dữ liệu icon cho morphicons). Không dùng Three.js/ThreeUI cho trang chủ — brief ưu tiên SVG/CSS nhẹ; Three.js vẫn chỉ dùng cho Mai.
 
 ## Chuyển động
-- **Một lần lăn = một cảnh** (yêu cầu 2026-09-27): trong sân khấu (cảnh 01 → 08), mỗi nấc lăn chuột / một lần vuốt / phím ↓ tự chạy chậm (2,8s desktop, 2,2s điện thoại) trọn sang cảnh kế rồi dừng. Cuộn tự nhiên bị chặn trong lúc đó (GSAP Observer + ScrollToPlugin); quán tính touchpad bị nuốt 0,5s sau mỗi cảnh. Ở cảnh cuối, lần lăn tiếp theo trượt xuống bản đồ (phần 09) và từ đó trở xuống cuộn bình thường. Cuộn ngược từ bản đồ lên thì quay lại chế độ từng cảnh.
+- **Một lần lăn = một cảnh** (yêu cầu 2026-09-27): trong sân khấu (cảnh 01 → 08), mỗi nấc lăn chuột / một lần vuốt / phím ↓ tự chạy trọn sang cảnh kế rồi dừng — nhanh lúc đầu, chậm dần khi hoàn thiện cảnh (power3.out, 3,4s desktop, 2,8s điện thoại; morph tuyến tính để nhịp do cuộn quyết định). Cuộn tự nhiên bị chặn trong lúc đó (GSAP Observer + ScrollToPlugin); quán tính touchpad bị nuốt 0,5s sau mỗi cảnh. Ở cảnh cuối, lần lăn tiếp theo trượt xuống bản đồ (phần 09) và từ đó trở xuống cuộn bình thường. Cuộn ngược từ bản đồ lên thì quay lại chế độ từng cảnh.
 - Mở trang: giấy hiện → mặt trời → núi hiện qua mặt nạ → ruộng trượt vào → chim → "VIỆT NAM" từng dòng → CTA.
 - Nền (chỉ khi sân khấu trong màn hình): đèn lồng/thuyền lơ lửng, lá dừa & bông lúa đung đưa (desktop), sương trôi (desktop).
 - Điện thoại: đoạn cuộn ngắn hơn (7 màn hình thay vì 9), lướt đất gần nhẹ hơn, tắt sương trôi/đung đưa, không có nút từ tính, thanh tiến trình thay cho chỉ báo bên phải.

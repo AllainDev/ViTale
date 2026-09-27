@@ -18,14 +18,18 @@ import { MagneticButton, MorphIcon, usePrefersReducedMotion } from './ui';
  */
 
 /** Nhịp thời gian (đơn vị timeline): mỗi cảnh dừng HOLD, chuyển cảnh TRANS. */
-const HOLD = 0.8;
+const HOLD = 0.6;
 const TRANS = 1;
 const SEG = HOLD + TRANS;
 const TOTAL = SCENE_COUNT * HOLD + (SCENE_COUNT - 1) * TRANS;
 const sceneCenter = (i: number) => (i === 0 ? 0 : i === SCENE_COUNT - 1 ? TOTAL : i * SEG + HOLD / 2);
-/** Thời gian tự chạy từ cảnh này sang cảnh kế (giây) sau MỘT lần lăn chuột / vuốt. */
-const AUTO_DESKTOP = 2.8;
-const AUTO_MOBILE = 2.2;
+/**
+ * Thời gian tự chạy từ cảnh này sang cảnh kế (giây) sau MỘT lần lăn chuột / vuốt.
+ * Đường cong "nhanh lúc đầu, chậm dần khi hoàn thiện cảnh" — như tự tay lăn chuột chậm lại.
+ */
+const AUTO_DESKTOP = 3.4;
+const AUTO_MOBILE = 2.8;
+const AUTO_EASE = 'power3.out';
 
 export interface JourneyStageHandle {
   scrollToScene: (i: number) => void;
@@ -142,7 +146,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
             start: 'top top',
             end: () => `+=${window.innerHeight * (mobile ? 7 : 9)}`,
             pin: true,
-            scrub: mobile ? 0.5 : 0.8,
+            scrub: mobile ? 0.35 : 0.5,
             anticipatePin: 1,
             // Chế độ "một lần lăn = một cảnh" chỉ bật khi đang ở trong sân khấu
             onToggle: (self) => {
@@ -198,7 +202,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
             scrollTo: { y: yFor(target), autoKill: false },
             // nhảy xa (bấm thanh chỉ báo) thì nhanh hơn mỗi bước, nhưng vẫn êm
             duration: (mobile ? AUTO_MOBILE : AUTO_DESKTOP) * Math.min(steps, 1 + (steps - 1) * 0.35),
-            ease: 'sine.inOut',
+            ease: AUTO_EASE,
             overwrite: true,
             onComplete: () => {
               animating = false;
@@ -458,7 +462,8 @@ function morphLandscape(
   mobile: boolean,
 ) {
   const d = TRANS;
-  const ease = EASE_LAND;
+  // Nhịp do cuộn quyết định (nhanh đầu, chậm cuối) — morph tuyến tính để không "khựng" lúc bắt đầu
+  const ease = 'none';
   tl.to(L.skyTop, { attr: { 'stop-color': to.sky[0] }, duration: d, ease }, at);
   tl.to(L.skyBottom, { attr: { 'stop-color': to.sky[1] }, duration: d, ease }, at);
   tl.to(L.sunDisc, { attr: { cx: to.sun.cx, cy: to.sun.cy, r: to.sun.r, fill: to.sun.fill }, opacity: to.sun.opacity, duration: d, ease }, at);

@@ -550,7 +550,8 @@ html.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
 /* ══════════════════════════════════════════════════════════════════
    TRANG CHỦ — "HÀNH TRÌNH QUA VIỆT NAM" (D9)
    ══════════════════════════════════════════════════════════════════ */
-.jn-landing { background: var(--color-giay-vang); color: var(--color-muc); }
+/* Chỉ sân khấu hành trình có nền giấy vàng; từ phần 09 trở xuống để lộ nền cũ của site (AppBackground) */
+.jn-landing { color: var(--color-muc); }
 .jn-meta {
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 11px;
