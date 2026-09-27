@@ -85,3 +85,11 @@ Chủ dự án thấy màu chàm "xanh xao, không ấm" và gửi thư mục Dr
 `CanvasWrapper` `DEFAULT_THEME` tạm trỏ sang `var(--color-ngoc)` / `var(--color-nau-canh-gian)` để các màn chưa redesign cũng hết màu xanh rêu cũ (R03–R05 sẽ bỏ `brandTheme`).
 Tương phản (nền thật): `ngoc` ≥ 5.2:1, `man` ≥ 5.1:1, `nau-canh-gian` ≥ 5.7:1, chữ trên nút `ngoc` 5.9:1.
 Kiểm tra: tsc 0 lỗi · lint 0 error / 63 warning · jest 143/143 · build PASS · menu mobile, đổi ngôn ngữ, điều hướng vẫn chạy.
+
+---
+
+## R02c — Màu chủ đạo vàng đất + trả lại mục Trang chủ (2026-09-27, quyết định D7 thay D6)
+- Chủ dự án muốn màu chủ đạo "hơi vàng đất như cũ", footer đổi màu. Token mới: `vang-dat #C9A76D` (nền nút chính, gạch chân menu, viền), `vang-dat-dam #7D5F26` (logo, tiêu đề, link, nút viền, focus), `nau-dat #4A371A` (footer, khối đậm), con dấu/lỗi quay lại `do-son`. Ngọc bích (D6) bỏ. Bảng đầy đủ trong DESIGN-BRIEF mục 3.
+- Nút chính: nền vàng đất, chữ mực (6.5:1). Footer: nền nâu đất, dòng viết tay vàng đất.
+- Menu có lại **Trang chủ / Home** (đầu danh sách) — trước đó chỉ bấm logo nên khó thấy.
+- `themeColor`/manifest `#7D5F26`; `CanvasWrapper` tạm dùng `vang-dat-dam` / `vang-dat` cho các màn chưa redesign.

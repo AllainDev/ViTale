@@ -23,27 +23,27 @@ Mộc, thật, có dấu tay người làm. KHÔNG phải: bóng bẩy công ngh
 > Token `giay-do` = ĐÚNG màu nền hiện tại (lấy hex từ code, không dùng `#EFE6D2` bên dưới nếu khác).
 > Chỉ thiết kế lại phần UI nằm trên nền: chữ, nút, thẻ, header, footer, form, họa tiết, bố cục.
 
-> **CẬP NHẬT 2026-09-27 (quyết định D6):** bảng màu lấy theo **bao bì hộp quà "Nàng Tấm" và nhân vật**
-> (Drive của chủ dự án): hộp màu ngọc bích + nét vàng + hoa sen hồng, nhân vật áo tứ thân màu mận, nón vàng.
-> Màu chàm cũ bị bỏ vì quá lạnh. Token `cham`, `do-son`, `xanh-la` giờ CHỈ dùng làm màu sợi trong thổ cẩm dân tộc.
-> Trong các TASK viết trước ngày này: đọc `cham` → `ngoc`, `cham-nhat` → `ngoc-nhat`, `do-son` (con dấu/lỗi) → `man`.
+> **CẬP NHẬT 2026-09-27 (quyết định D7 — thay D6):** chủ dự án chọn màu chủ đạo **vàng đất như bản cũ** (`#C9A76D`),
+> footer nâu đất. Chàm (lạnh) và ngọc bích (D6) đều bỏ. `cham`, `vang-nghe`, `xanh-la` CHỈ còn là màu sợi trong thổ cẩm dân tộc.
+> Trong các TASK viết trước ngày này: đọc `cham`/`ngoc` (chữ, link, tiêu đề, viền nút) → `vang-dat-dam`,
+> nền nút chính → `vang-dat` (chữ `muc`), `cham-nhat`/`ngoc-nhat` → `vang-dat`, nền khối đậm/footer → `nau-dat`, con dấu/lỗi → `do-son`.
 
 | Token | Hex | Vai trò |
 |---|---|---|
 | `giay-do` | `#F5F3EF` (= nền body hiện tại) | Nền chính — GIỮ NGUYÊN như site đang dùng |
-| `giay-do-dam` | `#E6E0D2` | Nền khối phụ, thẻ, tag |
-| `ngoc` | `#3F6466` | **Màu thương hiệu chủ đạo** (ngọc bích của hộp, đậm hơn cho đủ tương phản): nút chính, link, tiêu đề, header, footer, section nền đậm |
-| `ngoc-nhat` | `#85A2A5` | Màu hộp gốc — viền, đường kẻ, icon phụ (không dùng cho chữ nhỏ) |
+| `giay-do-dam` | `#EDE3D0` | Nền khối phụ, thẻ, tag |
+| `vang-dat` | `#C9A76D` | **Màu thương hiệu chủ đạo** (vàng đất của bản cũ): nền nút chính (chữ `muc`), gạch chân menu, viền, dải trang trí. Không dùng làm màu chữ trên nền sáng (2:1) |
+| `vang-dat-dam` | `#7D5F26` | Logo, tiêu đề, link, nút viền, focus — bản đậm của vàng đất để chữ đủ tương phản |
+| `nau-dat` | `#4A371A` | Footer, section nền đậm ("How your doll talks") |
 | `muc` | `#2B2723` | Chữ nội dung |
 | `nau-canh-gian` | `#6E5418` | Chữ phụ, giá, nhãn, dòng viết tay trên nền sáng |
-| `man` | `#B1255C` | Mận (áo tứ thân) — CHỈ cho con dấu / tem hộ chiếu và trạng thái lỗi |
-| `man-sang` | `#F0A3C3` | Con dấu trên nền `ngoc` |
-| `vang-nghe` | `#E4C35A` | Vàng nón / nét vàng trên hộp — điểm nhấn nhỏ, dòng viết tay trên nền `ngoc`. Không dùng làm màu chữ trên nền giấy |
+| `do-son` | `#9E2B25` | CHỈ cho con dấu / tem hộ chiếu và trạng thái lỗi |
+| `do-son-sang` | `#E48A73` | Con dấu trên nền `nau-dat` |
 | `sen` | `#D6B4AB` | Hồng sen — trang trí, không dùng cho chữ |
-| `cham` · `do-son` · `xanh-la` | `#1F3552` · `#9E2B25` · `#3F6B45` | CHỈ là màu sợi trong `BrocadeBand` (bảng màu dân tộc) |
+| `cham` · `vang-nghe` · `xanh-la` | `#1F3552` · `#C68B2C` · `#3F6B45` | CHỈ là màu sợi trong `BrocadeBand` |
 
-Tương phản đo trên nền thật (`#FBF8F3` → `#EDE5D8`): `ngoc` 6.1→5.2:1, `nau-canh-gian` 6.7→5.7:1, `man` 6.0→5.1:1, `muc` ≥ 11.8:1; chữ `giay-do` trên nút `ngoc` 5.9:1; `vang-nghe` trên `ngoc` 3.8:1 (chỉ chữ lớn).
-Tỷ lệ dùng: ~70% giấy, ~20% ngọc, ~10% vàng/mận/sen. Chỉ có giao diện sáng (light), `theme-color` = `#3F6466`.
+Tương phản trên nền thật (`#FBF8F3` → `#EDE5D8`): `vang-dat-dam` 5.6→4.75:1, `nau-canh-gian` 6.7→5.7:1, `do-son` 7.0→5.9:1, `muc` ≥ 11.8:1; chữ `muc` trên nút `vang-dat` 6.5:1; chữ `giay-do` trên `nau-dat` 10.2:1; `vang-dat` trên `nau-dat` 5:1.
+Tỷ lệ dùng: ~70% giấy, ~20% vàng đất/nâu đất, ~10% đỏ son/sen. Chỉ có giao diện sáng (light), `theme-color` = `#7D5F26`.
 
 **Cấm:** thêm gradient trang trí mới, bóng đổ xám mờ giống nhau trên mọi thẻ, màu chữ đen `#000`/`#111`.
 
@@ -53,7 +53,7 @@ Tỷ lệ dùng: ~70% giấy, ~20% ngọc, ~10% vàng/mận/sen. Chỉ có giao 
   Dự phòng nếu lỗi dấu tiếng Việt: **Lora**.
 - Nội dung, nút, form: **Nunito** (sans bo tròn, dễ đọc, hỗ trợ tiếng Việt), 400/600/700.
 - Điểm nhấn viết tay: **Dancing Script** 600, CHỈ dùng cho dòng tiếng Việt song ngữ dưới tiêu đề
-  (vd: "Every doll wears a story." → dòng dưới "Mỗi búp bê, một câu chuyện."), màu `nau-canh-gian` (nền sáng) hoặc `vang-nghe` (nền ngọc).
+  (vd: "Every doll wears a story." → dòng dưới "Mỗi búp bê, một câu chuyện."), màu `nau-canh-gian` (nền sáng) hoặc `vang-dat` (nền nâu đất).
   Không dùng cho đoạn văn hay nút.
 - Tải bằng `next/font/google`, `subsets: ['latin', 'vietnamese']`, `display: 'swap'`.
 - Thang cỡ (mobile → desktop): h1 44→74px, h2 32→50px, h3 22→28px, dòng script 24→40px, body 16→18px. Line-height body 1.65, tiêu đề 1.1.
@@ -65,7 +65,7 @@ thêm "→" vào cuối mọi nút; font monospace; font nét sắc, góc cạnh
 
 ## 5. Điểm nhấn duy nhất: Con dấu hộ chiếu
 Đây là chi tiết đáng nhớ nhất, mọi thứ khác phải yên tĩnh.
-- Mỗi dân tộc có một **con dấu tròn** (SVG inline) màu `man`, viền đôi, chữ tên dân tộc chạy vòng,
+- Mỗi dân tộc có một **con dấu tròn** (SVG inline) màu `do-son`, viền đôi, chữ tên dân tộc chạy vòng,
   hơi xoay ngẫu nhiên −8° đến +8°, texture mực loang nhẹ (filter SVG feTurbulence, opacity thấp).
 - Xuất hiện: góc ảnh thẻ sản phẩm, trang chi tiết, trang Hộ chiếu AI (các dấu đã sưu tầm / chưa sưu tầm dạng mờ).
 - Hover/khi sưu tầm: dấu "đóng" xuống (scale 1.15 → 1, 200ms). Đây là chuyển động đặc biệt duy nhất của site.
@@ -74,23 +74,23 @@ thêm "→" vào cuối mọi nút; font monospace; font nét sắc, góc cạnh
 - **Dải thổ cẩm dệt** (`BrocadeBand`): SVG `<pattern>` vẽ theo lưới ô vuông như sợi dệt, hình thoi bậc thang lồng nhau
   (khoảng cách Manhattan tới tâm ô: vòng 0,3 = màu 1; vòng 1,4 = màu 2; vòng 2,5 = nền; chấm ở vòng 7), viền trên/dưới 2 hàng ô.
   Kích thước ô 1.6–3px. Có bảng màu theo dân tộc:
-  - brand: nền ngọc, vàng nghệ + mận (theo bao bì)
+  - brand: nền nâu đất, vàng đất + đỏ son
   - H'Mông: nền chàm, trắng giấy + đỏ, viền xanh lá `#3F6B45`
   - Thái: nền đen `muc`, vàng + xanh lá, viền đỏ
   - Ê Đê: nền đen, vàng + đỏ
   - Kinh: nền nâu, trắng giấy + đen
-  Dùng ở: mép trên cùng trang, trên/dưới section nền ngọc, đáy ảnh mỗi thẻ dân tộc/sản phẩm (theo màu dân tộc đó), đầu footer.
+  Dùng ở: mép trên cùng trang, trên/dưới section nền nâu đất, đáy ảnh mỗi thẻ dân tộc/sản phẩm (theo màu dân tộc đó), đầu footer.
   Không gắn tên dân tộc cho bảng màu nếu chưa được xác nhận là đúng — đây là cách điệu, ghi chú rõ trong code.
 - **Mặt trống đồng Đông Sơn** (`DongSonDrum`): SVG ngôi sao 14 cánh ở tâm, các vòng tròn đồng tâm, vòng chấm, vòng vạch,
   vòng tròn tiếp tuyến có chấm giữa, vòng ngoài 10 chim Lạc cách điệu. Chỉ dùng làm hình mờ (opacity 0.07–0.16) phía sau
-  ảnh hero, trong section nền ngọc và footer. Tối đa 1 cái mỗi màn hình.
+  ảnh hero, trong section nền nâu đất và footer. Tối đa 1 cái mỗi màn hình.
 - **Con dấu**: tâm con dấu là ngôi sao trống đồng thu nhỏ (thay cho chữ).
 - **Song ngữ**: mỗi tiêu đề section tiếng Anh có một dòng tiếng Việt viết tay (Dancing Script) bên dưới — khách nước ngoài
   thấy chữ Việt thật, có dấu, là một phần trải nghiệm văn hoá.
 - Nền/texture trang: giữ nguyên như hiện tại (xem mục 3).
-- Ảnh: mép giấy xé (clip-path) cho ảnh hero; thẻ có viền 1px `ngoc-nhat` 30%, không đổ bóng.
+- Ảnh: mép giấy xé (clip-path) cho ảnh hero; thẻ có viền 1px `vang-dat` 30%, không đổ bóng.
 - Bo góc theo cấp: nút 999px, thẻ 6px, ảnh 4px.
-- Section "How your doll talks" dùng nền `ngoc` đặc, chữ `giay-do`, dòng script `vang-nghe`, con dấu màu `man-sang`.
+- Section "How your doll talks" dùng nền `nau-dat` đặc, chữ `giay-do`, dòng script `vang-dat`, con dấu màu `do-son-sang`.
 - Tham khảo trực quan: canvas demo https://claude.ai/artifact/V27YjfoLdcGAQEGavKZ3mt
 
 ## 7. Bố cục
@@ -113,5 +113,5 @@ thêm "→" vào cuối mọi nút; font monospace; font nét sắc, góc cạnh
 - Không bịa thông tin: số dân tộc đang có, địa chỉ cửa hàng, nghệ nhân, chứng nhận hữu cơ → `[CẦN XÁC NHẬN]`.
 
 ## 10. Chất lượng tối thiểu
-Focus bàn phím nhìn thấy được (outline 2px `ngoc`, offset 2px), alt text mô tả thật cho mọi ảnh,
+Focus bàn phím nhìn thấy được (outline 2px `vang-dat-dam`, offset 2px), alt text mô tả thật cho mọi ảnh,
 vùng bấm ≥ 44px, không cuộn ngang ở 375px, Lighthouse Accessibility ≥ 90.

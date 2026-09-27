@@ -7,7 +7,7 @@ import { stableHash, toSvgId } from './svgId';
 /**
  * HeritageStamp — con dấu hộ chiếu của từng dân tộc (DESIGN-BRIEF mục 5).
  * Tròn, viền đôi, tên dân tộc chạy vòng (<textPath>), tâm là ngôi sao 14 cánh
- * của trống đồng. Màu mận (token `man`, như áo tứ thân của nhân vật); trên nền ngọc dùng tone="onDark" (`man-sang`).
+ * của trống đồng. Màu đỏ son (`do-son`); trên nền nâu đất dùng tone="onDark" (`do-son-sang`).
  * Góc xoay −8°..+8° lấy từ hash của `label` (ổn định, không lệch hydration).
  * `collected=false` ⇒ mờ 0.25, nét đứt.
  * `animate` ⇒ "đóng dấu" (scale 1.15 → 1, 200ms) khi xuất hiện — chuyển động
@@ -54,7 +54,7 @@ export function HeritageStamp({
   const unit = `${label.normalize('NFC').toLocaleUpperCase('vi-VN')} • VITALE • `;
   const ringText = unit.repeat(Math.max(1, Math.round(RING_CAPACITY / unit.length)));
   const dash = collected ? undefined : '5 4';
-  const colorClass = tone === 'onDark' ? 'text-man-sang' : 'text-man';
+  const colorClass = tone === 'onDark' ? 'text-do-son-sang' : 'text-do-son';
   const motion = animate ? 'stamp-press' : animateOnHover ? 'stamp-press-target' : '';
 
   const a11y = ariaLabel ? { role: 'img' as const, 'aria-label': ariaLabel } : { 'aria-hidden': true as const };

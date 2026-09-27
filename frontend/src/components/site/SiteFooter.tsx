@@ -6,7 +6,7 @@ import { DongSonDrum } from '../ui/DongSonDrum';
 
 /**
  * SiteFooter — TASK-R02 bước 6.
- * Nền ngọc bích (màu hộp quà), chữ giấy dó; dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
+ * Nền nâu đất, chữ giấy dó, điểm vàng đất; dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
  * Logo, 1 câu sứ mệnh, liên kết, địa chỉ [CẦN XÁC NHẬN], năm bản quyền tự động.
  */
 export interface SiteFooterProps {
@@ -23,7 +23,7 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
     'flex min-h-11 items-center text-left text-[15px] text-giay-do underline-offset-4 hover:underline focus-visible:outline-giay-do';
 
   return (
-    <footer className="relative overflow-hidden bg-ngoc text-giay-do">
+    <footer className="relative overflow-hidden bg-nau-dat text-giay-do">
       <BrocadeBand palette="brand" cell={2} />
       <div className="pointer-events-none absolute -bottom-32 -right-24" aria-hidden="true">
         <DongSonDrum size={420} opacity={0.09} className="text-giay-do" />
@@ -32,7 +32,7 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
       <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-3 md:gap-16 lg:px-10 lg:py-[72px]">
         <div className="flex flex-col gap-2.5">
           <p className="m-0 font-heading text-[34px] font-semibold leading-none">{t.brandName}</p>
-          <p lang="vi" className="script-vi m-0 text-[26px] text-vang-nghe">
+          <p lang="vi" className="script-vi m-0 text-[26px] text-vang-dat">
             {f.scriptLine}
           </p>
           <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed">{f.mission}</p>

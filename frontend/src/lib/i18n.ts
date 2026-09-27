@@ -34,6 +34,7 @@ const rawDict = {
     site: {
       homeLabel: "ViTale — về trang chủ",
       nav: {
+        home: "Trang chủ",
         dolls: "Búp bê",
         passport: "Hộ chiếu AI",
         guide: "Hướng dẫn viên 3D",
@@ -223,6 +224,7 @@ const rawDict = {
     site: {
       homeLabel: "ViTale — go to home page",
       nav: {
+        home: "Home",
         dolls: "Dolls",
         passport: "AI Passport",
         guide: "3D Guide",
