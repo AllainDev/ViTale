@@ -3,7 +3,7 @@ import { DRUM } from './dongSonGeometry';
 /**
  * DongSonDrum — mặt trống đồng Đông Sơn cách điệu (DESIGN-BRIEF mục 6).
  * Chỉ dùng làm hình mờ trang trí (opacity 0.07–0.16), tối đa 1 cái mỗi màn hình.
- * Màu lấy qua `currentColor` ⇒ truyền token bằng class, vd `text-vang-dat-dam` / `text-giay-do`.
+ * Màu lấy qua `currentColor` ⇒ truyền token bằng class, vd `text-hong-sen` / `text-giay-do`.
  */
 export interface DongSonDrumProps {
   size?: number;
@@ -11,7 +11,7 @@ export interface DongSonDrumProps {
   className?: string;
 }
 
-export function DongSonDrum({ size = 520, opacity = 0.12, className = 'text-vang-dat-dam' }: DongSonDrumProps) {
+export function DongSonDrum({ size = 520, opacity = 0.12, className = 'text-hong-sen' }: DongSonDrumProps) {
   return (
     <svg
       width={size}

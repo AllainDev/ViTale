@@ -7,7 +7,7 @@
 - Lưới ProductCard: 2 cột mobile, 3 cột tablet, 4 cột desktop.
 - Giá: tất cả qua `formatVnd` (xoá mọi chuỗi kiểu "850k VND"). Sản phẩm không có giá → "Ask us" dẫn tới Liên hệ.
 - Nhãn phụ ("100% Organic", "Zero-Waste", "Indigenously Dyed"): chuẩn hoá thành 1 tag nhỏ, chữ thường sentence case,
-  nền `giay-do-dam`, chữ `nau-canh-gian`. Tối đa 1 tag/thẻ.
+  nền `giay-do-dam`, chữ `chu-phu`. Tối đa 1 tag/thẻ.
 - Tên sản phẩm: thống nhất theo ngôn ngữ đang chọn (không trộn Anh/Việt trong cùng một chế độ).
 - Trạng thái rỗng khi lọc không ra kết quả: 1 câu hướng dẫn + nút "Show all".
 

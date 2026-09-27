@@ -23,27 +23,31 @@ Mộc, thật, có dấu tay người làm. KHÔNG phải: bóng bẩy công ngh
 > Token `giay-do` = ĐÚNG màu nền hiện tại (lấy hex từ code, không dùng `#EFE6D2` bên dưới nếu khác).
 > Chỉ thiết kế lại phần UI nằm trên nền: chữ, nút, thẻ, header, footer, form, họa tiết, bố cục.
 
-> **CẬP NHẬT 2026-09-27 (quyết định D7 — thay D6):** chủ dự án chọn màu chủ đạo **vàng đất như bản cũ** (`#C9A76D`),
-> footer nâu đất. Chàm (lạnh) và ngọc bích (D6) đều bỏ. `cham`, `vang-nghe`, `xanh-la` CHỈ còn là màu sợi trong thổ cẩm dân tộc.
-> Trong các TASK viết trước ngày này: đọc `cham`/`ngoc` (chữ, link, tiêu đề, viền nút) → `vang-dat-dam`,
-> nền nút chính → `vang-dat` (chữ `muc`), `cham-nhat`/`ngoc-nhat` → `vang-dat`, nền khối đậm/footer → `nau-dat`, con dấu/lỗi → `do-son`.
+> **CẬP NHẬT 2026-09-27 (quyết định D8 — thay D7):** chủ dự án muốn bỏ màu nâu sẫm, đổi sang **hồng nhạt / vàng nhạt
+> "cho đúng búp bê"** — bảng màu lấy từ nhân vật búp bê Quan họ: áo hồng cánh sen, nón quai thao vàng, thắt lưng xanh ngọc.
+> Header nền TRẮNG, gọn (64–72px) như bản cũ. Tên token cũ → mới: `vang-dat-dam` → `hong-sen`, `vang-dat` → `vang-non`,
+> `nau-canh-gian` → `chu-phu`, `nau-dat` (footer) → `hong-nhat`. Tiêu đề dùng `muc`, chữ nghiêng nhấn dùng `hong-sen`.
+> `cham`, `vang-nghe`, `xanh-la` CHỈ là màu sợi trong thổ cẩm dân tộc.
 
 | Token | Hex | Vai trò |
 |---|---|---|
 | `giay-do` | `#F5F3EF` (= nền body hiện tại) | Nền chính — GIỮ NGUYÊN như site đang dùng |
-| `giay-do-dam` | `#EDE3D0` | Nền khối phụ, thẻ, tag |
-| `vang-dat` | `#C9A76D` | **Màu thương hiệu chủ đạo** (vàng đất của bản cũ): nền nút chính (chữ `muc`), gạch chân menu, viền, dải trang trí. Không dùng làm màu chữ trên nền sáng (2:1) |
-| `vang-dat-dam` | `#7D5F26` | Logo, tiêu đề, link, nút viền, focus — bản đậm của vàng đất để chữ đủ tương phản |
-| `nau-dat` | `#4A371A` | Footer, section nền đậm ("How your doll talks") |
-| `muc` | `#2B2723` | Chữ nội dung |
-| `nau-canh-gian` | `#6E5418` | Chữ phụ, giá, nhãn, dòng viết tay trên nền sáng |
+| `giay-do-dam` | `#F3EADF` | Nền khối phụ, thẻ, tag |
+| `hong-nhat` | `#FCE8EF` | Footer, dải nhấn, nền khối mềm |
+| `hong-phan` | `#F4C4D6` | Viền thẻ, nền hover, trang trí |
+| `hong-sen` | `#B83A72` | **Màu thương hiệu** (áo búp bê): nền nút chính (chữ trắng 5.4:1), link, menu đang chọn, nút viền, focus, chữ nghiêng nhấn |
+| `vang-nhat` | `#FFF3D1` | Nền khối mềm, nút phụ `soft` |
+| `vang-non` | `#EFC75E` | Vàng nón: viền nút phụ, gạch chân menu khi rê chuột, dải thổ cẩm. Không dùng làm màu chữ trên nền sáng |
+| `xanh-ngoc` | `#2A9D8F` | Thắt lưng — chỉ trang trí (chấm, icon) |
+| `muc` | `#2B2723` | Chữ nội dung, tiêu đề, logo |
+| `chu-phu` | `#6B5A58` | Chữ phụ, giá, nhãn (6.5:1 trên trắng) |
 | `do-son` | `#9E2B25` | CHỈ cho con dấu / tem hộ chiếu và trạng thái lỗi |
-| `do-son-sang` | `#E48A73` | Con dấu trên nền `nau-dat` |
-| `sen` | `#D6B4AB` | Hồng sen — trang trí, không dùng cho chữ |
+| `do-son-sang` | `#E48A73` | Con dấu trên nền tối |
+| `sen` | `#D6B4AB` | Hồng sen trầm — trang trí, không dùng cho chữ |
 | `cham` · `vang-nghe` · `xanh-la` | `#1F3552` · `#C68B2C` · `#3F6B45` | CHỈ là màu sợi trong `BrocadeBand` |
 
-Tương phản trên nền thật (`#FBF8F3` → `#EDE5D8`): `vang-dat-dam` 5.6→4.75:1, `nau-canh-gian` 6.7→5.7:1, `do-son` 7.0→5.9:1, `muc` ≥ 11.8:1; chữ `muc` trên nút `vang-dat` 6.5:1; chữ `giay-do` trên `nau-dat` 10.2:1; `vang-dat` trên `nau-dat` 5:1.
-Tỷ lệ dùng: ~70% giấy, ~20% vàng đất/nâu đất, ~10% đỏ son/sen. Chỉ có giao diện sáng (light), `theme-color` = `#7D5F26`.
+Tương phản: `hong-sen` trên trắng 5.4:1, trên `giay-do` 4.9:1, trên `hong-nhat` 4.6:1; chữ `muc` trên `vang-non` 9.2:1, trên `hong-nhat` 12.6:1; `chu-phu` trên trắng 6.5:1.
+Tỷ lệ dùng: ~70% giấy/trắng, ~20% hồng nhạt/vàng nhạt, ~10% hồng cánh sen/vàng nón. Chỉ có giao diện sáng (light), `theme-color` = `#B83A72`.
 
 **Cấm:** thêm gradient trang trí mới, bóng đổ xám mờ giống nhau trên mọi thẻ, màu chữ đen `#000`/`#111`.
 
@@ -100,9 +104,13 @@ thêm "→" vào cuối mọi nút; font monospace; font nét sắc, góc cạnh
 - Số thứ tự 1-2-3 chỉ dùng cho nội dung thật sự là quy trình (ví dụ "cách hoạt động").
 
 ## 8. Chuyển động
-- Một khoảnh khắc duy nhất khi tải trang chủ: ảnh búp bê hero hiện ra + con dấu đóng xuống.
-- Không fade-in cho từng section, không hover phóng to mọi thẻ.
-- Tôn trọng `prefers-reduced-motion`.
+> **CẬP NHẬT 2026-09-27 (D8):** chủ dự án muốn animation đẹp, mượt — thay quy tắc "không fade-in" cũ.
+- Một đường cong chung `--ease-out-soft` (cubic-bezier(0.22, 1, 0.36, 1)), thời lượng 250–900ms; CSS ở cuối `globals.css`.
+- Hero: tiêu đề/đoạn/nút hiện lần lượt (`.rise-in`), ảnh búp bê trôi nhẹ (`.float-soft`).
+- Section, thẻ, cột footer hiện dần khi cuộn tới: thêm `data-reveal` (+ `--reveal-delay` để so le); `RevealObserver` lo phần JS. Không có JS → nội dung vẫn hiện.
+- Đổi màn hình `?screen=`: `.screen-enter`. Header thu nhỏ + đổ bóng hồng khi cuộn; gạch chân menu chạy từ giữa ra (`.nav-link`).
+- Nút `.btn-motion` (nhấc 2px, mũi tên nhích), thẻ `.card-lift` + ảnh `.card-img` phóng chậm 1.05. Menu mobile mờ dần, mục trượt vào (`.overlay-in`, `.item-in`).
+- Tôn trọng `prefers-reduced-motion`: mọi chuyển động tắt, `data-reveal` không ẩn gì.
 - Màn hình loading "Đang thức tỉnh di sản..." hiện tại: bỏ hoặc giới hạn ≤ 600ms (khách dùng 4G).
 
 ## 9. Giọng văn

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { Lock, LogOut, Menu, QrCode, User as UserIcon, X } from 'lucide-react';
 import type { ActiveScreen } from '../../types';
 import type { User } from '../../context/AuthContext';
@@ -10,11 +10,11 @@ import { AccountAvatar, AccountMenu, displayName } from './AccountMenu';
 import { LanguageSwitch, type SiteLanguage } from './LanguageSwitch';
 
 /**
- * SiteHeader — TASK-R02 bước 5.
- * Nền giấy dó đặc, logo chữ "ViTale" (font tiêu đề, vàng đất đậm), menu
- * Dolls · AI Passport · 3D Guide · Contact (giữ các màn hình ?screen= cũ),
- * nút EN/VI, nút Đăng nhập dạng secondary. Dưới 1024px: nút hamburger mở
- * tấm phủ toàn màn hình nền giấy dó.
+ * SiteHeader — TASK-R02 bước 5, chỉnh theo phản hồi 2026-09-27 (D8):
+ * nền TRẮNG, gọn như bản cũ (64–72px, thu về 56–64px khi cuộn, đổ bóng hồng nhẹ),
+ * logo chữ in hoa giãn cách, menu chữ in hoa nhỏ với gạch chân chạy từ giữa ra,
+ * công tắc EN/VI dạng viên thuốc, nút Đăng nhập nền hồng cánh sen.
+ * Dưới 1024px: nút hamburger mở tấm phủ trắng, mục menu trượt vào lần lượt.
  */
 export interface SiteHeaderProps {
   activeScreen: ActiveScreen;
@@ -49,6 +49,15 @@ export function SiteHeader({
   const closeRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
   const registered = !!user?.isRegistered;
+  const [scrolled, setScrolled] = useState(false);
+
+  // Header thu nhỏ + đổ bóng khi trang đã cuộn.
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const items: NavItem[] = [
     { id: 'home', label: s.nav.home, locked: false },
@@ -111,20 +120,27 @@ export function SiteHeader({
       type="button"
       onClick={() => go('home')}
       aria-label={s.homeLabel}
-      className="flex min-h-11 items-center font-heading text-[28px] font-semibold leading-none text-vang-dat-dam lg:text-[34px]"
+      className="flex min-h-11 items-center font-heading text-[22px] font-bold uppercase leading-none tracking-[0.22em] text-muc transition-colors duration-300 hover:text-hong-sen lg:text-[26px]"
     >
       {t.brandName}
     </button>
   );
 
   return (
-    <header className="sticky top-0 z-30 border-b border-vang-dat/20 bg-giay-do">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-5 lg:h-[88px] lg:px-10">
+    <header
+      data-scrolled={scrolled ? 'true' : 'false'}
+      className="site-header sticky top-0 z-30 border-b border-hong-phan/40 bg-white"
+    >
+      <div
+        className={`site-header-row mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-5 lg:px-10 ${
+          scrolled ? 'h-14 lg:h-16' : 'h-16 lg:h-[72px]'
+        }`}
+      >
         {logo}
 
         {/* Desktop */}
         <nav aria-label={s.mainNav} className="hidden lg:block">
-          <ul className="m-0 flex list-none items-center gap-7 p-0">
+          <ul className="m-0 flex list-none items-center gap-8 p-0 xl:gap-10">
             {items.map((item) => {
               const active = activeScreen === item.id;
               return (
@@ -133,14 +149,14 @@ export function SiteHeader({
                     type="button"
                     onClick={() => go(item.id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex min-h-11 items-center gap-1.5 text-base font-semibold underline-offset-8 decoration-2 decoration-vang-dat hover:underline ${
-                      active ? 'text-vang-dat-dam underline' : 'text-muc'
+                    className={`nav-link flex min-h-11 items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.12em] transition-colors duration-300 ${
+                      active ? 'text-hong-sen' : 'text-muc hover:text-hong-sen'
                     }`}
                   >
                     {item.label}
                     {item.locked && (
                       <>
-                        <Lock size={13} aria-hidden="true" className="text-vang-dat" />
+                        <Lock size={12} aria-hidden="true" className="text-chu-phu/70" />
                         <span className="sr-only">({s.signInRequired})</span>
                       </>
                     )}
@@ -162,7 +178,7 @@ export function SiteHeader({
               onLogout={onLogout}
             />
           ) : (
-            <Button variant="secondary" onClick={onSignIn}>
+            <Button onClick={onSignIn} className="min-h-10 px-7 text-[13px] uppercase tracking-[0.12em]">
               {s.signIn}
             </Button>
           )}
@@ -176,7 +192,7 @@ export function SiteHeader({
           aria-expanded={menuOpen}
           aria-controls={panelId}
           aria-label={s.openMenu}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-vang-dat-dam lg:hidden"
+          className="flex h-11 w-11 items-center justify-center rounded-full text-muc transition-colors duration-200 hover:bg-hong-nhat hover:text-hong-sen lg:hidden"
         >
           <Menu size={26} aria-hidden="true" />
         </button>
@@ -188,16 +204,16 @@ export function SiteHeader({
           role="dialog"
           aria-modal="true"
           aria-label={s.menu}
-          className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-giay-do lg:hidden"
+          className="overlay-in fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white lg:hidden"
         >
-          <div className="flex h-16 shrink-0 items-center justify-between border-b border-vang-dat/20 px-5">
+          <div className="flex h-16 shrink-0 items-center justify-between border-b border-hong-phan/50 px-5">
             {logo}
             <button
               ref={closeRef}
               type="button"
               onClick={closeMenu}
               aria-label={s.closeMenu}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-vang-dat-dam"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-muc transition-colors duration-200 hover:bg-hong-nhat hover:text-hong-sen"
             >
               <X size={26} aria-hidden="true" />
             </button>
@@ -205,22 +221,26 @@ export function SiteHeader({
 
           <nav aria-label={s.mainNav} className="px-5 pt-6">
             <ul className="m-0 flex list-none flex-col p-0">
-              {items.map((item) => {
+              {items.map((item, i) => {
                 const active = activeScreen === item.id;
                 return (
-                  <li key={item.id} className="border-b border-vang-dat/20">
+                  <li
+                    key={item.id}
+                    className="item-in border-b border-hong-phan/50"
+                    style={{ '--item-delay': `${80 + i * 60}ms` } as CSSProperties}
+                  >
                     <button
                       type="button"
                       onClick={() => go(item.id)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex min-h-14 w-full items-center gap-2 text-left font-heading text-[28px] font-semibold ${
-                        active ? 'text-vang-dat-dam underline decoration-2 decoration-vang-dat underline-offset-8' : 'text-muc'
+                        active ? 'text-hong-sen' : 'text-muc'
                       }`}
                     >
                       {item.label}
                       {item.locked && (
                         <>
-                          <Lock size={16} aria-hidden="true" className="text-vang-dat" />
+                          <Lock size={16} aria-hidden="true" className="text-chu-phu/70" />
                           <span className="sr-only">({s.signInRequired})</span>
                         </>
                       )}
@@ -231,26 +251,26 @@ export function SiteHeader({
             </ul>
           </nav>
 
-          <div className="mt-auto flex flex-col gap-4 px-5 pb-8 pt-8">
+          <div className="item-in mt-auto flex flex-col gap-4 px-5 pb-8 pt-8" style={{ '--item-delay': '420ms' } as CSSProperties}>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-bold text-nau-canh-gian">{s.language}</span>
+              <span className="text-sm font-bold text-chu-phu">{s.language}</span>
               {langSwitch}
             </div>
             {registered && user ? (
-              <div className="flex flex-col gap-1 rounded-[6px] border border-vang-dat/30 p-2">
+              <div className="flex flex-col gap-1 rounded-xl border border-hong-phan/60 p-2">
                 <div className="flex items-center gap-3 px-2 py-2">
                   <AccountAvatar user={user} size={36} />
                   <div className="min-w-0">
                     <p className="m-0 truncate text-base font-bold text-muc">{displayName(user)}</p>
-                    <p className="m-0 truncate text-sm text-nau-canh-gian">{user.email}</p>
+                    <p className="m-0 truncate text-sm text-chu-phu">{user.email}</p>
                   </div>
                 </div>
                 <button type="button" onClick={act(onOpenProfile)} className="flex min-h-11 items-center gap-3 px-2 text-left text-muc">
-                  <UserIcon size={18} aria-hidden="true" className="text-vang-dat-dam" />
+                  <UserIcon size={18} aria-hidden="true" className="text-hong-sen" />
                   {s.myProfile}
                 </button>
                 <button type="button" onClick={act(onScanDoll)} className="flex min-h-11 items-center gap-3 px-2 text-left text-muc">
-                  <QrCode size={18} aria-hidden="true" className="text-vang-dat-dam" />
+                  <QrCode size={18} aria-hidden="true" className="text-hong-sen" />
                   {s.scanDoll}
                 </button>
                 <button type="button" onClick={act(onLogout)} className="flex min-h-11 items-center gap-3 px-2 text-left text-do-son">
@@ -259,7 +279,7 @@ export function SiteHeader({
                 </button>
               </div>
             ) : (
-              <Button variant="secondary" fullWidth onClick={act(onSignIn)}>
+              <Button fullWidth onClick={act(onSignIn)} className="uppercase tracking-[0.12em]">
                 {s.signIn}
               </Button>
             )}

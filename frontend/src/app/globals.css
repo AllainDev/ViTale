@@ -31,8 +31,8 @@
 /* ══════════════════════════════════════════════════════════════════
    REDESIGN — DESIGN TOKENS (R01, bảng màu vàng đất ở R02c)
    Nguồn: docs/redesign/DESIGN-BRIEF.md mục 3–4. Tailwind v4 tự sinh biến
-   --color-* trên :root và utility tương ứng: bg-giay-do, text-vang-dat-dam,
-   border-vang-dat/30, text-do-son...
+   --color-* trên :root và utility tương ứng: bg-giay-do, text-hong-sen,
+   border-vang-non/30, text-do-son...
    giay-do = #F5F3EF = màu nền body/--body-bg cũ (quyết định D2, R00-REPORT).
    Nền trang (AppBackground) KHÔNG đổi.
    Font: next/font gắn --font-display (Fraunces), --font-body (Nunito),
@@ -42,17 +42,22 @@
    để tránh biến CSS tự tham chiếu vòng.)
    ══════════════════════════════════════════════════════════════════ */
 @theme {
-  /* Bảng màu "Vàng đất" — màu chủ đạo vàng đất như bản cũ (quyết định D7, 2026-09-27) */
+  /* Bảng màu "Búp bê Quan họ" — lấy từ nhân vật: áo hồng cánh sen, nón quai thao vàng,
+     thắt lưng xanh ngọc (quyết định D8, 2026-09-27; thay bảng "Vàng đất" D7).
+     Không còn khối nâu sẫm: mảng lớn dùng hồng nhạt / vàng nhạt. */
   --color-giay-do: #F5F3EF;        /* = nền body cũ (D2) */
-  --color-giay-do-dam: #EDE3D0;    /* khối phụ, thẻ, tag */
-  --color-vang-dat: #C9A76D;       /* MÀU CHỦ ĐẠO: vàng đất (màu vàng của bản cũ) — nền nút chính, gạch chân menu, viền, điểm nhấn. Chữ trên nó dùng `muc` */
-  --color-vang-dat-dam: #7D5F26;   /* vàng đất đậm — logo, tiêu đề, link, nút viền, focus (đủ tương phản cho chữ) */
-  --color-nau-dat: #4A371A;        /* nâu đất — footer và khối nền đậm */
-  --color-muc: #2B2723;            /* chữ nội dung */
-  --color-nau-canh-gian: #6E5418;  /* chữ phụ, giá, nhãn, dòng viết tay trên nền sáng */
-  --color-do-son: #9E2B25;         /* đỏ son — CHỈ cho con dấu và trạng thái lỗi (cũng là màu sợi thổ cẩm) */
-  --color-do-son-sang: #E48A73;    /* con dấu trên nền nâu đất */
-  --color-sen: #D6B4AB;            /* hồng sen — trang trí, không dùng cho chữ */
+  --color-giay-do-dam: #F3EADF;    /* khối phụ, thẻ, tag */
+  --color-hong-nhat: #FCE8EF;      /* hồng nhạt — footer, dải nhấn, nền khối mềm */
+  --color-hong-phan: #F4C4D6;      /* hồng phấn — viền, nền hover, trang trí */
+  --color-hong-sen: #B83A72;       /* hồng cánh sen (áo búp bê) — chữ nhấn, link, menu đang chọn, nút viền, focus. Chữ trắng trên nền này đạt 5.4:1 */
+  --color-vang-nhat: #FFF3D1;      /* vàng nhạt — nền khối mềm, nhãn */
+  --color-vang-non: #EFC75E;       /* vàng nón quai thao — MÀU NỀN NÚT CHÍNH, gạch chân, điểm nhấn. Chữ trên nó dùng `muc` (9.2:1) */
+  --color-xanh-ngoc: #2A9D8F;      /* xanh ngọc (thắt lưng) — chỉ trang trí */
+  --color-muc: #2B2723;            /* chữ nội dung, tiêu đề */
+  --color-chu-phu: #6B5A58;        /* chữ phụ, giá, nhãn (6.5:1 trên trắng) */
+  --color-do-son: #9E2B25;         /* đỏ son — CHỈ cho con dấu và trạng thái lỗi */
+  --color-do-son-sang: #E48A73;    /* con dấu trên nền tối */
+  --color-sen: #D6B4AB;            /* hồng sen trầm — trang trí, không dùng cho chữ */
 
   /* Màu sợi dệt — CHỈ dùng trong BrocadeBand (bảng màu dân tộc) */
   --color-cham: #1F3552;
@@ -97,12 +102,12 @@
   100% { opacity: 1; transform: scale(1) rotate(0deg); }
 }
 @keyframes xp-pulse {
-  0%, 100% { box-shadow: 0 0 8px rgba(201,167,109,0.3); }
-  50%       { box-shadow: 0 0 24px rgba(201,167,109,0.7); }
+  0%, 100% { box-shadow: 0 0 8px rgba(239,199,94,0.35); }
+  50%       { box-shadow: 0 0 24px rgba(239,199,94,0.75); }
 }
 
 .animate-fadeIn { animation: fadeIn 0.35s ease-out both; }
-.spinner { width:2rem; height:2rem; border:2px solid color-mix(in srgb, var(--color-vang-dat) 30%, transparent); border-top-color:var(--color-vang-dat-dam); border-radius:50%; animation:spin 0.8s linear infinite; }
+.spinner { width:2rem; height:2rem; border:2px solid color-mix(in srgb, var(--color-vang-non) 30%, transparent); border-top-color:var(--color-hong-sen); border-radius:50%; animation:spin 0.8s linear infinite; }
 .sync-dot.pulse { animation: pulse-dot 1.5s ease-in-out infinite; }
 .stamp-entrance { animation: stamp-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -296,8 +301,8 @@
 /* Scrollbar */
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--color-giay-do); }
-::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-vang-dat) 45%, transparent); border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: var(--color-vang-dat); }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-vang-non) 45%, transparent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-vang-non); }
 
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
@@ -388,11 +393,11 @@
   h2 { font-size: clamp(2rem, 1.6rem + 1.75vw, 3.125rem); }     /* 32 → 50px */
   h3 { font-size: clamp(1.375rem, 1.25rem + 0.55vw, 1.75rem); } /* 22 → 28px */
 
-  /* Màu vàng đất đậm cho tiêu đề — trừ tiêu đề nằm trên nền tối/màu (chữ trắng kế thừa),
+  /* Tiêu đề màu mực — trừ tiêu đề nằm trên nền tối/màu (chữ trắng kế thừa),
      trong dark mode của khung chat, và trong bong bóng chat. Các chỗ này
      được thiết kế lại ở R05. */
   :where(h1, h2, h3):not(:where(.dark *, .text-white *, [data-testid^="bubble-"] *)) {
-    color: var(--color-vang-dat-dam);
+    color: var(--color-muc);
   }
 
   /* Đoạn văn: tối đa ~70 ký tự/dòng khi dùng class .prose-line (R02+ dùng) */
@@ -404,11 +409,11 @@
     font-weight: 600;
     font-size: clamp(1.5rem, 1.1rem + 1.8vw, 2.5rem);           /* 24 → 40px */
     line-height: 1.2;
-    color: var(--color-nau-canh-gian);
+    color: var(--color-chu-phu);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-vang-dat-dam);
+    outline: 2px solid var(--color-hong-sen);
     outline-offset: 2px;
   }
 }
@@ -422,7 +427,7 @@
   }
 }
 
-/* Redesign R02 — chuyển động duy nhất của site: con dấu "đóng" xuống (brief mục 5) */
+/* Redesign R02 — con dấu "đóng" xuống (brief mục 5) */
 @keyframes stamp-press {
   0%   { transform: scale(1.15); opacity: 0; }
   100% { transform: scale(1);    opacity: 1; }
@@ -433,3 +438,101 @@
   100% { transform: scale(1); }
 }
 .stamp-press-hover:hover .stamp-press-target { animation: stamp-rebound 200ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: center; }
+
+/* ══════════════════════════════════════════════════════════════════
+   CHUYỂN ĐỘNG (D8, 2026-09-27) — mượt, nhẹ, một đường cong chung.
+   Tất cả tự tắt với prefers-reduced-motion (quy tắc toàn cục ở trên).
+   ══════════════════════════════════════════════════════════════════ */
+:root {
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Chuyển màn hình (?screen=): hiện dần + trượt nhẹ lên */
+@keyframes screen-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+.screen-enter { animation: screen-in 560ms var(--ease-out-soft) both; }
+
+/* Hiện dần khi cuộn tới — chỉ ẩn khi JS đã sẵn sàng (html.reveal-ready),
+   nên không có JS thì nội dung vẫn hiện đủ. */
+html.reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(26px);
+  transition: opacity 800ms var(--ease-out-soft), transform 800ms var(--ease-out-soft);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+html.reveal-ready [data-reveal="fade"] { transform: none; }
+html.reveal-ready [data-reveal="zoom"] { transform: scale(0.96); }
+html.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html.reveal-ready [data-reveal] { opacity: 1; transform: none; transition: none; }
+}
+
+/* Header: gạch chân menu chạy từ giữa ra, header thu nhỏ khi cuộn */
+.nav-link { position: relative; }
+.nav-link::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--color-vang-non);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 380ms var(--ease-out-soft), background-color 200ms;
+}
+.nav-link:hover::after { transform: scaleX(1); }
+.nav-link[aria-current="page"]::after { transform: scaleX(1); background: var(--color-hong-sen); }
+.site-header { transition: box-shadow 300ms var(--ease-out-soft), background-color 300ms; }
+.site-header .site-header-row { transition: height 300ms var(--ease-out-soft); }
+.site-header[data-scrolled="true"] { box-shadow: 0 6px 24px -12px rgba(184, 58, 114, 0.28); }
+
+/* Nút: nhấc nhẹ khi rê chuột, nhấn lún, mũi tên nhích sang phải */
+.btn-motion {
+  transition: transform 260ms var(--ease-out-soft), box-shadow 260ms var(--ease-out-soft),
+    background-color 200ms, border-color 200ms, color 200ms;
+}
+.btn-motion:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 10px 22px -12px rgba(43, 39, 35, 0.45); }
+.btn-motion:active:not(:disabled) { transform: translateY(0) scale(0.98); box-shadow: none; transition-duration: 90ms; }
+.btn-motion svg { transition: transform 260ms var(--ease-out-soft); }
+.btn-motion:hover svg { transform: translateX(3px); }
+
+/* Thẻ sản phẩm / thẻ nội dung: nổi lên, ảnh phóng chậm */
+.card-lift {
+  transition: transform 420ms var(--ease-out-soft), box-shadow 420ms var(--ease-out-soft);
+}
+.card-lift:hover, .card-lift:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 22px 40px -24px rgba(184, 58, 114, 0.45);
+}
+.card-lift .card-img { transition: transform 900ms var(--ease-out-soft); }
+.card-lift:hover .card-img, .card-lift:focus-within .card-img { transform: scale(1.05); }
+
+/* Ảnh hero trôi nhẹ */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-10px) rotate(-0.4deg); }
+}
+.float-soft { animation: float-soft 7s var(--ease-in-out-soft) infinite; }
+
+/* Tiêu đề hero: từng dòng hiện lần lượt */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(22px); filter: blur(4px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+.rise-in { animation: rise-in 900ms var(--ease-out-soft) both; animation-delay: var(--rise-delay, 0ms); }
+
+/* Menu mobile: tấm phủ mờ dần, mục menu trượt vào lần lượt */
+@keyframes overlay-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes item-in { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
+.overlay-in { animation: overlay-in 280ms var(--ease-out-soft) both; }
+.item-in { animation: item-in 520ms var(--ease-out-soft) both; animation-delay: var(--item-delay, 0ms); }
+
+/* Nút ngôn ngữ: viên thuốc trượt giữa EN/VI */
+.lang-pill { transition: transform 360ms var(--ease-out-soft); }
+
+/* Menu tài khoản thả xuống */
+@keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.dropdown-in { animation: dropdown-in 240ms var(--ease-out-soft) both; transform-origin: top right; }

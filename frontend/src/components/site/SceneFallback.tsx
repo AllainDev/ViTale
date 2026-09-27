@@ -13,10 +13,10 @@ export function SceneFallback() {
       className="flex min-h-screen w-full flex-col items-center justify-center gap-4 bg-[#f5f3ef]"
     >
       <div
-        className="h-10 w-10 animate-spin rounded-full border-2 border-vang-dat border-t-transparent"
+        className="h-10 w-10 animate-spin rounded-full border-2 border-vang-non border-t-transparent"
         aria-hidden="true"
       />
-      <p className="text-sm text-vang-dat-dam">{tr(language).pageMeta.scene3dLoading}</p>
+      <p className="text-sm text-hong-sen">{tr(language).pageMeta.scene3dLoading}</p>
     </div>
   );
 }

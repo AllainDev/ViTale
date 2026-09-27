@@ -30,7 +30,7 @@ export function AccountAvatar({ user, size = 28 }: { user: User; size?: number }
   return (
     <span
       aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-vang-dat-dam font-heading text-sm font-semibold text-giay-do"
+      className="flex shrink-0 items-center justify-center rounded-full bg-hong-sen font-heading text-sm font-semibold text-white"
       style={{ width: size, height: size }}
     >
       {user.email[0]?.toUpperCase()}
@@ -72,7 +72,7 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
     fn();
   };
 
-  const itemBase = 'flex min-h-11 w-full items-center gap-3 px-4 text-left text-base hover:bg-giay-do-dam/60';
+  const itemBase = 'flex min-h-11 w-full items-center gap-3 px-4 text-left text-base hover:bg-hong-nhat';
   const itemClass = `${itemBase} text-muc`;
 
   return (
@@ -85,7 +85,7 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
         aria-controls={menuId}
         aria-label={`${labels.accountMenu}: ${displayName(user)}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-vang-dat-dam py-1 pl-1 pr-3 text-vang-dat-dam hover:bg-vang-dat-dam/5"
+        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-hong-phan py-0.5 pl-0.5 pr-3 text-hong-sen transition-colors duration-200 hover:bg-hong-nhat"
       >
         <AccountAvatar user={user} />
         <span className="max-w-[9rem] truncate text-sm font-bold">{displayName(user)}</span>
@@ -94,23 +94,23 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
       {open && (
         <div
           id={menuId}
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-[6px] border border-vang-dat/30 bg-giay-do py-1 shadow-lg shadow-muc/10"
+          className="dropdown-in absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-hong-phan/60 bg-white py-1 shadow-[0_18px_40px_-18px_rgba(184,58,114,0.4)]"
         >
-          <div className="border-b border-vang-dat/20 px-4 py-3">
+          <div className="border-b border-hong-phan/50 px-4 py-3">
             <p className="m-0 truncate text-sm font-bold text-muc">{displayName(user)}</p>
-            <p className="m-0 truncate text-sm text-nau-canh-gian">{user.email}</p>
+            <p className="m-0 truncate text-sm text-chu-phu">{user.email}</p>
           </div>
           <button type="button" className={itemClass} onClick={choose(onOpenProfile)}>
-            <UserIcon size={18} aria-hidden="true" className="text-vang-dat-dam" />
+            <UserIcon size={18} aria-hidden="true" className="text-hong-sen" />
             {labels.myProfile}
           </button>
           {user.isRegistered && (
             <button type="button" className={itemClass} onClick={choose(onScanDoll)}>
-              <QrCode size={18} aria-hidden="true" className="text-vang-dat-dam" />
+              <QrCode size={18} aria-hidden="true" className="text-hong-sen" />
               {labels.scanDoll}
             </button>
           )}
-          <div className="mx-4 my-1 h-px bg-vang-dat/20" />
+          <div className="mx-4 my-1 h-px bg-hong-phan/50" />
           <button type="button" className={`${itemBase} text-do-son`} onClick={choose(onLogout)}>
             <LogOut size={18} aria-hidden="true" />
             {labels.logout}

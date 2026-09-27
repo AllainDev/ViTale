@@ -60,11 +60,11 @@ export function ProductCard({
   return (
     <article
       data-testid={testIds ? 'product-card' : undefined}
-      className={`group relative flex flex-col overflow-hidden rounded-[6px] border border-vang-dat/30 bg-giay-do ${
+      className={`card-lift group relative flex flex-col overflow-hidden rounded-xl border border-hong-phan/60 bg-white ${
         ethnicity ? 'stamp-press-hover' : ''
       } ${className}`}
     >
-      <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[4px] bg-giay-do-dam">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-giay-do-dam">
         <Image
           src={src}
           alt={imageAlt}
@@ -72,7 +72,7 @@ export function ProductCard({
           sizes={sizes}
           priority={priority}
           unoptimized={!canOptimizeImage(src)}
-          className="object-cover"
+          className="card-img object-cover"
         />
         {brocade && (
           <div className="absolute inset-x-0 bottom-0">
@@ -88,7 +88,7 @@ export function ProductCard({
 
       <div className="flex flex-1 flex-col gap-1.5 p-4">
         {tag && (
-          <span className="self-start rounded-full bg-giay-do-dam px-2.5 py-0.5 text-sm text-nau-canh-gian">{tag}</span>
+          <span className="self-start rounded-full bg-giay-do-dam px-2.5 py-0.5 text-sm text-chu-phu">{tag}</span>
         )}
         <h3
           data-testid={testIds ? 'product-title' : undefined}
@@ -98,7 +98,7 @@ export function ProductCard({
             <button
               type="button"
               onClick={onSelect}
-              className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-vang-dat-dam focus-visible:after:rounded-[6px]"
+              className="text-left after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-hong-sen focus-visible:after:rounded-[6px]"
             >
               {name}
             </button>
@@ -106,10 +106,10 @@ export function ProductCard({
             name
           )}
         </h3>
-        {meta && <p className="m-0 text-sm font-bold text-nau-canh-gian">{meta}</p>}
+        {meta && <p className="m-0 text-sm font-bold text-chu-phu">{meta}</p>}
         <p
           data-testid={testIds ? 'product-price' : undefined}
-          className="m-0 mt-auto pt-1 text-base font-bold text-nau-canh-gian"
+          className="m-0 mt-auto pt-1 text-base font-bold text-chu-phu"
         >
           {priceText ?? noPriceLabel}
         </p>

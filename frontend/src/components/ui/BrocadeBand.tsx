@@ -28,11 +28,11 @@ interface PaletteColors {
 const v = (token: string) => `var(--color-${token})`;
 
 const PALETTES: Record<BrocadePalette, PaletteColors> = {
-  brand: { bg: v('nau-dat'), c1: v('vang-dat'), c2: v('do-son'), dot: v('giay-do'), edge: v('vang-dat') },
+  brand: { bg: v('hong-sen'), c1: v('vang-non'), c2: v('xanh-ngoc'), dot: v('hong-nhat'), edge: v('vang-non') },
   hmong: { bg: v('cham'), c1: v('giay-do'), c2: v('do-son'), dot: v('vang-nghe'), edge: v('xanh-la') },
   thai: { bg: v('muc'), c1: v('vang-nghe'), c2: v('xanh-la'), dot: v('giay-do'), edge: v('do-son') },
   ede: { bg: v('muc'), c1: v('vang-nghe'), c2: v('do-son'), dot: v('giay-do'), edge: v('vang-nghe') },
-  kinh: { bg: v('nau-canh-gian'), c1: v('giay-do'), c2: v('muc'), dot: v('vang-nghe'), edge: v('giay-do') },
+  kinh: { bg: v('chu-phu'), c1: v('giay-do'), c2: v('muc'), dot: v('vang-nghe'), edge: v('giay-do') },
 };
 
 const COLS = 11;

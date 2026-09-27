@@ -1,23 +1,25 @@
 import type { ButtonHTMLAttributes } from 'react';
 
 /**
- * Button — nút chuẩn của redesign (DESIGN-BRIEF mục 3, 6, 10).
- * - primary:   nền vàng đất, chữ mực, hover đậm hơn ~8%.
- * - secondary: viền 1.5px vàng đất đậm, chữ vàng đất đậm, nền trong suốt.
- * Bo viên thuốc (999px), cao tối thiểu 44px. Không tự thêm mũi tên "→".
+ * Button — nút chuẩn của redesign (DESIGN-BRIEF mục 3, 6, 10; bảng màu D8).
+ * - primary:   nền hồng cánh sen, chữ trắng (5.4:1), hover đậm hơn ~8%.
+ * - secondary: viền 1.5px hồng phấn, chữ hồng cánh sen, nền trắng → hồng nhạt khi rê chuột.
+ * - soft:      nền vàng nhạt, viền vàng nón, chữ mực — nút phụ mềm.
+ * Bo viên thuốc, cao tối thiểu 44px, nhấc nhẹ khi rê chuột (.btn-motion).
  */
-export type ButtonVariant = 'primary' | 'secondary';
+export type ButtonVariant = 'primary' | 'secondary' | 'soft';
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 min-h-11 px-6 rounded-full border-[1.5px] ' +
-  'font-sans text-base font-bold leading-tight text-center transition-colors ' +
+  'btn-motion inline-flex items-center justify-center gap-2 min-h-11 px-6 rounded-full border-[1.5px] ' +
+  'font-sans text-base font-bold leading-tight text-center ' +
   'disabled:opacity-50 disabled:cursor-not-allowed';
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-vang-dat border-vang-dat text-muc ' +
-    'hover:bg-[color-mix(in_srgb,var(--color-vang-dat),black_8%)] hover:border-[color-mix(in_srgb,var(--color-vang-dat),black_8%)]',
-  secondary: 'bg-transparent border-vang-dat-dam text-vang-dat-dam hover:bg-vang-dat-dam/5',
+    'bg-hong-sen border-hong-sen text-white ' +
+    'hover:bg-[color-mix(in_srgb,var(--color-hong-sen),black_8%)] hover:border-[color-mix(in_srgb,var(--color-hong-sen),black_8%)]',
+  secondary: 'bg-white border-hong-phan text-hong-sen hover:bg-hong-nhat hover:border-hong-sen',
+  soft: 'bg-vang-nhat border-vang-non text-muc hover:bg-vang-non',
 };
 
 /** Class của nút — dùng cho <a>/<Link> muốn trông như Button. */

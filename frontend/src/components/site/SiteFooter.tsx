@@ -1,13 +1,14 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import type { Translations } from '../../lib/i18n';
 import { BrocadeBand } from '../ui/BrocadeBand';
 import { DongSonDrum } from '../ui/DongSonDrum';
 
 /**
- * SiteFooter — TASK-R02 bước 6.
- * Nền nâu đất, chữ giấy dó, điểm vàng đất; dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
- * Logo, 1 câu sứ mệnh, liên kết, địa chỉ [CẦN XÁC NHẬN], năm bản quyền tự động.
+ * SiteFooter — TASK-R02 bước 6, đổi màu theo bảng "Búp bê Quan họ" (D8).
+ * Nền hồng nhạt, chữ mực, điểm nhấn hồng cánh sen; dải thổ cẩm hồng–vàng ở mép trên,
+ * trống đồng mờ ở góc. Các cột hiện dần khi cuộn tới.
  */
 export interface SiteFooterProps {
   t: Translations;
@@ -16,30 +17,32 @@ export interface SiteFooterProps {
   onInfo: (message: string) => void;
 }
 
+const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
+
 export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
   const f = t.site.footer;
   const year = new Date().getFullYear();
   const linkClass =
-    'flex min-h-11 items-center text-left text-[15px] text-giay-do underline-offset-4 hover:underline focus-visible:outline-giay-do';
+    'nav-link flex min-h-11 items-center text-left text-[15px] text-muc transition-colors duration-200 hover:text-hong-sen';
 
   return (
-    <footer className="relative overflow-hidden bg-nau-dat text-giay-do">
+    <footer className="relative overflow-hidden bg-hong-nhat text-muc">
       <BrocadeBand palette="brand" cell={2} />
       <div className="pointer-events-none absolute -bottom-32 -right-24" aria-hidden="true">
-        <DongSonDrum size={420} opacity={0.09} className="text-giay-do" />
+        <DongSonDrum size={420} opacity={0.08} className="text-hong-sen" />
       </div>
 
       <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-3 md:gap-16 lg:px-10 lg:py-[72px]">
-        <div className="flex flex-col gap-2.5">
-          <p className="m-0 font-heading text-[34px] font-semibold leading-none">{t.brandName}</p>
-          <p lang="vi" className="script-vi m-0 text-[26px] text-vang-dat">
+        <div data-reveal="" className="flex flex-col gap-2.5">
+          <p className="m-0 font-heading text-[26px] font-semibold uppercase leading-none tracking-[0.2em]">{t.brandName}</p>
+          <p lang="vi" className="script-vi m-0 text-[26px] text-hong-sen">
             {f.scriptLine}
           </p>
-          <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed">{f.mission}</p>
+          <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed text-chu-phu">{f.mission}</p>
         </div>
 
-        <nav aria-label={f.linksLabel}>
-          <ul className="m-0 flex list-none flex-col gap-1 p-0">
+        <nav data-reveal="" style={delay(120)} aria-label={f.linksLabel}>
+          <ul className="m-0 flex list-none flex-col items-start gap-1 p-0">
             <li><button type="button" className={linkClass} onClick={() => onInfo(f.about)}>{f.about}</button></li>
             <li><button type="button" className={linkClass} onClick={() => onInfo(f.privacy)}>{f.privacy}</button></li>
             <li><button type="button" className={linkClass} onClick={() => onInfo(f.terms)}>{f.terms}</button></li>
@@ -47,11 +50,11 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
           </ul>
         </nav>
 
-        <address className="flex flex-col gap-1.5 text-[15px] not-italic leading-relaxed">
-          <p className="m-0 font-bold">{f.findUs}</p>
+        <address data-reveal="" style={delay(240)} className="flex flex-col gap-1.5 text-[15px] not-italic leading-relaxed">
+          <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-hong-sen">{f.findUs}</p>
           <p className="m-0">{f.address}</p>
           <p className="m-0">{f.hours}</p>
-          <p className="m-0 pt-3 opacity-80">
+          <p className="m-0 pt-3 text-chu-phu">
             © <span suppressHydrationWarning>{year}</span> ViTale
           </p>
         </address>

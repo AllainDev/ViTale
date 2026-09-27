@@ -10,8 +10,8 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v
 
 const DEFAULT_THEME: BrandTheme = {
   // Tạm dùng token mới cho các màn chưa redesign (R03–R05 sẽ bỏ hẳn brandTheme)
-  primaryColor: "var(--color-vang-dat-dam)",
-  secondaryColor: "var(--color-vang-dat)",
+  primaryColor: "var(--color-hong-sen)",
+  secondaryColor: "var(--color-hong-sen)",
   backgroundColor: "#f5f3ef",
   fontFamilyHeading: "Playfair Display",
   fontFamilyBody: "Outfit",

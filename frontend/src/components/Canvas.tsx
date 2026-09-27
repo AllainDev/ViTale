@@ -28,6 +28,7 @@ import { gamificationApi } from "../lib/api";
 import PassportView from './PassportView';
 import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
+import { RevealObserver } from './site/RevealObserver';
 import type { SiteLanguage } from './site/LanguageSwitch';
 
 import {
@@ -415,6 +416,7 @@ export default function Canvas({
         </div>
       )}
 
+      <RevealObserver />
       <SiteHeader
         activeScreen={activeScreen}
         onNavigate={setActiveScreen}
@@ -442,51 +444,46 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 1: HOME PAGE (Màn hình 6)                          */}
           {/* ========================================================= */}
-          <div style={{ display: activeScreen === 'home' ? 'block' : 'none' }} className="animate-fadeIn">
+          <div style={{ display: activeScreen === 'home' ? 'block' : 'none' }} className="screen-enter">
               {/* Hero Banner Section */}
               <section className="px-6 md:px-12 py-10 md:py-16 grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
                 <div className="space-y-6">
-                  <h1 
-                    className="font-serif text-3xl md:text-5xl font-black leading-tight tracking-tight"
-                    style={{ color: brandTheme.primaryColor }}
-                  >
-                    {t.home.heroTitleLine1} <br />
-                    <span className="italic" style={{ color: brandTheme.secondaryColor }}>{t.home.heroTitleLine2}</span>
+                  <h1 className="font-serif text-3xl md:text-5xl font-black leading-tight tracking-tight">
+                    <span className="rise-in block">{t.home.heroTitleLine1}</span>
+                    <span className="rise-in block italic text-hong-sen" style={{ '--rise-delay': '140ms' } as React.CSSProperties}>{t.home.heroTitleLine2}</span>
                   </h1>
-                  <p className="text-stone-600 text-sm md:text-base leading-relaxed">
+                  <p className="rise-in text-stone-600 text-sm md:text-base leading-relaxed" style={{ '--rise-delay': '280ms' } as React.CSSProperties}>
                     {t.subSlogan}
                   </p>
                   
-                  <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="rise-in flex flex-col sm:flex-row gap-3" style={{ '--rise-delay': '420ms' } as React.CSSProperties}>
                     <button 
                       onClick={() => setActiveScreen('passport')}
-                      className="w-full sm:w-52 lg:w-60 h-12 rounded-full text-xs font-semibold text-white shadow-lg flex items-center justify-center gap-2 hover:scale-102 active:scale-98 transition-all shrink-0"
-                      style={{ backgroundColor: brandTheme.primaryColor }}
+                      className="btn-motion w-full sm:w-52 lg:w-60 h-12 rounded-full bg-hong-sen text-xs font-bold uppercase tracking-[0.08em] text-white flex items-center justify-center gap-2 shrink-0"
                     >
                       <span>{t.unlockBtn}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                     <button 
                       onClick={() => setActiveScreen('collections')}
-                      className="w-full sm:w-52 lg:w-60 h-12 rounded-full text-xs font-semibold border-2 transition-all hover:bg-stone-50 text-stone-700 flex items-center justify-center hover:scale-102 active:scale-98 shrink-0"
-                      style={{ borderColor: brandTheme.secondaryColor }}
+                      className="btn-motion w-full sm:w-52 lg:w-60 h-12 rounded-full border-2 border-vang-non bg-vang-nhat text-xs font-bold uppercase tracking-[0.08em] text-muc hover:bg-vang-non flex items-center justify-center shrink-0"
                     >
                       {t.exploreBtn}
                     </button>
                   </div>
                 </div>
 
-                <div className="relative">
-                  <div className="rounded-2xl overflow-hidden border border-stone-200/80 shadow-2xl bg-stone-100 aspect-[4/5] relative">
+                <div className="relative rise-in" style={{ '--rise-delay': '200ms' } as React.CSSProperties}>
+                  <div aria-hidden="true" className="absolute -inset-8 -z-10 rounded-[3rem] bg-gradient-to-br from-hong-phan/70 via-vang-nhat to-transparent blur-2xl" />
+                  <div className="float-soft rounded-2xl overflow-hidden border border-white shadow-[0_30px_60px_-30px_rgba(184,58,114,0.45)] bg-stone-100 aspect-[4/5] relative">
                     <img 
                       src="https://lh3.googleusercontent.com/aida-public/AB6AXuBA-dKLrc-tdk9u6osZMofB7crV6owSArYWfahxJRQz2V6eLseyhfRWz--4wl6GftO523bOKlgdiepPbSJOCSr3mWi1nW0jR9ApSD1QsPUdmX1RKiaoGMo2fE5YBsyjr_oK8aMzSO_9iZfOwJan98SGYYbnWk8a2tb0chn6d-dgojWBTq5mJRzwPwe7so1WFszYkOxRQfEInIzvCcryEdu5Xo5mkzVVWXTuHO14bdg0_7RlkCDIpLOtWA" 
                       alt={t.home.heroImageAlt} 
                       className="w-full h-full object-cover"
                     />
                     {/* Floating badge */}
-                    <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm border text-[10px] font-bold uppercase py-1.5 px-3 rounded-full flex items-center gap-1.5 shadow-md"
-                         style={{ color: brandTheme.secondaryColor, borderColor: brandTheme.secondaryColor }}>
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm border border-hong-phan text-hong-sen text-[10px] font-bold uppercase py-1.5 px-3 rounded-full flex items-center gap-1.5 shadow-md">
+                      <span className="w-2 h-2 rounded-full bg-xanh-ngoc animate-pulse" />
                       {t.home.zeroWasteBadge}
                     </div>
                   </div>
@@ -494,10 +491,10 @@ export default function Canvas({
               </section>
 
               {/* Core Values / ESG Rows */}
-              <section className="bg-stone-100/50 py-12 px-6 border-y border-stone-200/40">
+              <section className="bg-hong-nhat/60 py-12 px-6 border-y border-hong-phan/50">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <div className="bg-white p-6 rounded-xl border border-stone-200/50 space-y-3 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-800">
+                  <div data-reveal="" style={{ '--reveal-delay': '0ms' } as React.CSSProperties} className="card-lift bg-white p-6 rounded-xl border border-hong-phan/40 space-y-3 shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-hong-nhat flex items-center justify-center text-hong-sen">
                       <QrCode className="w-5 h-5" />
                     </div>
                     <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.physicalTitle}</h3>
@@ -505,8 +502,8 @@ export default function Canvas({
                       {t.home.values.physicalDesc}
                     </p>
                   </div>
-                  <div className="bg-white p-6 rounded-xl border border-stone-200/50 space-y-3 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center text-amber-800">
+                  <div data-reveal="" style={{ '--reveal-delay': '120ms' } as React.CSSProperties} className="card-lift bg-white p-6 rounded-xl border border-hong-phan/40 space-y-3 shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-vang-nhat flex items-center justify-center text-muc">
                       <Compass className="w-5 h-5" />
                     </div>
                     <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.cultureTitle}</h3>
@@ -514,8 +511,8 @@ export default function Canvas({
                       {t.home.values.cultureDesc}
                     </p>
                   </div>
-                  <div className="bg-white p-6 rounded-xl border border-stone-200/50 space-y-3 shadow-sm hover:shadow-md transition-all">
-                    <div className="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center text-orange-800">
+                  <div data-reveal="" style={{ '--reveal-delay': '240ms' } as React.CSSProperties} className="card-lift bg-white p-6 rounded-xl border border-hong-phan/40 space-y-3 shadow-sm">
+                    <div className="w-10 h-10 rounded-full bg-[#DDF1EE] flex items-center justify-center text-xanh-ngoc">
                       <Bot className="w-5 h-5" />
                     </div>
                     <h3 className="font-serif font-bold text-stone-800 text-sm">{t.home.values.guideTitle}</h3>
@@ -528,19 +525,18 @@ export default function Canvas({
 
               {/* Artisanal Artifacts Grid */}
               <section className="px-6 md:px-12 py-12">
-                <div className="flex justify-between items-end mb-8">
+                <div data-reveal="" className="flex justify-between items-end mb-8">
                   <div>
-                    <span className="text-xs font-bold uppercase tracking-widest block mb-1" style={{ color: brandTheme.secondaryColor }}>
+                    <span className="text-xs font-bold uppercase tracking-widest block mb-1 text-hong-sen">
                       {t.home.collectionEyebrow}
                     </span>
-                    <h2 className="font-serif text-2xl font-black" style={{ color: brandTheme.primaryColor }}>
+                    <h2 className="font-serif text-2xl font-black">
                       {t.artisanalTitle}
                     </h2>
                   </div>
                   <button 
                     onClick={() => setActiveScreen("collections")}
-                    className="text-xs font-bold hover:underline flex items-center gap-1.5"
-                    style={{ color: brandTheme.secondaryColor }}
+                    className="btn-motion rounded-full px-3 py-2 text-xs font-bold uppercase tracking-[0.08em] text-hong-sen hover:bg-hong-nhat flex items-center gap-1.5"
                   >
                     <span>{t.home.viewAll}</span>
                     <ArrowRight className="w-3 h-3" />
@@ -549,12 +545,12 @@ export default function Canvas({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
                   {/* Item 1: Crochet Heritage Doll */}
-                  <div className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col group shadow-sm hover:shadow-lg transition-all duration-300">
+                  <div data-reveal="" style={{ '--reveal-delay': '0ms' } as React.CSSProperties} className="card-lift bg-white rounded-2xl border border-hong-phan/40 overflow-hidden flex flex-col shadow-sm">
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBLbsUJJHJf6fFCamOHj56yiZbVNNMxY7XT8Y8zx3ugcLUx_wwUUo0oDgNL2X44WOiuBUMzCqJ64PkEkHVz3SfKnI5aDLun8nu0rgadQyFoeQ_wu0TdgIC9aecQJwVMsLJbiTqRLxVRy7V7HQfwkmpEKR8OVquGpwBqOTFdbSTbdsOitOUjV3-tNtUUH5W7KHbwS1aPbi5fBLLMOVO6249BACsc3E_en2xlzEC66tPYXNzA4SQEF-huRw" 
                         alt={t.home.items.dollAlt} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                        className="card-img w-full h-full object-cover"
                       />
                       <span className="absolute top-3 left-3 bg-white/95 text-[9px] font-bold uppercase px-2 py-1 rounded-full border border-dashed border-stone-300">
                         {t.home.items.dollBadge}
@@ -573,12 +569,12 @@ export default function Canvas({
                   </div>
 
                   {/* Item 2: Handmade Passport Cover */}
-                  <div className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col group shadow-sm hover:shadow-lg transition-all duration-300">
+                  <div data-reveal="" style={{ '--reveal-delay': '120ms' } as React.CSSProperties} className="card-lift bg-white rounded-2xl border border-hong-phan/40 overflow-hidden flex flex-col shadow-sm">
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBsRmuef2oH4srUsQl77SBfVt3ZjPSJoP3fr3Wsr-JyWvmZMG_CmLW8SXUo5kfXP__U9GPvajLkirusOq7YMmgf4mi9kBi9vERj9uSidn3UBLLVTERE0UnGUx4GLlPS0Gj3mRVCTLTb9YXGBzP3WvDQk2i7hG34g-AcOxZLHdIOl4dY7Y7xDq_VF_8zxX79BM_WMfGpUiNMNAoGaofxgQ97R0CVzST0EYgSaPlwf3Hz-cXY-UnpWZgLuw" 
                         alt={t.home.items.coverAlt} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                        className="card-img w-full h-full object-cover"
                       />
                     </div>
                     <div className="p-5 flex-1 flex flex-col justify-between">
@@ -594,12 +590,12 @@ export default function Canvas({
                   </div>
 
                   {/* Item 3: Custom Commemorative Keepsake */}
-                  <div className="bg-white rounded-2xl border border-stone-200/80 overflow-hidden flex flex-col group shadow-sm hover:shadow-lg transition-all duration-300">
+                  <div data-reveal="" style={{ '--reveal-delay': '240ms' } as React.CSSProperties} className="card-lift bg-white rounded-2xl border border-hong-phan/40 overflow-hidden flex flex-col shadow-sm">
                     <div className="aspect-square bg-stone-50 relative overflow-hidden">
                       <img 
                         src="https://lh3.googleusercontent.com/aida-public/AB6AXuBk3jlqdfqWIWF_6cyp6KQigFgz4Dw208rFdgN-KTeAegaaKFuwXIvKVlBIrTOS3whxvXY9rBzGDD_KLJRpFo9ILvYTX7w2aq0hk7LjKt90NFg7Fe9_-U7TbsVymDSpVYp6op9gqkkuIVzASYOEAN6B8a8JmBfoF2mhsgH00NYCjEErWLGBFZVLblOK0QP5qZXHaUREtnzjwBE8WVXpevvZJnVlLOm8CjKzLZeisZCE6h2fzDhZCHnv_Q" 
                         alt={t.home.items.boxAlt} 
-                        className="w-full h-full object-cover group-hover:scale-105 transition-all duration-500"
+                        className="card-img w-full h-full object-cover"
                       />
                     </div>
                     <div className="p-5">
@@ -619,15 +615,14 @@ export default function Canvas({
           {/* SCREEN 2: COLLECTIONS PAGE (Màn hình 2)                    */}
           {/* ========================================================= */}
           <div style={{ display: activeScreen === 'collections' ? 'block' : 'none' }}>
-            <div className="p-6 md:p-10 space-y-10 animate-fadeIn">
+            <div className="p-6 md:p-10 space-y-10 screen-enter">
               
               {/* Header block */}
               <div className="text-center max-w-2xl mx-auto space-y-4">
-                <span className="inline-block px-3 py-1 border rounded-full text-[10px] font-bold uppercase tracking-widest"
-                      style={{ color: brandTheme.secondaryColor, borderColor: brandTheme.secondaryColor }}>
+                <span className="inline-block px-3 py-1 border border-hong-phan bg-hong-nhat text-hong-sen rounded-full text-[10px] font-bold uppercase tracking-widest">
                   {t.collections.eyebrow}
                 </span>
-                <h1 className="font-serif text-3xl md:text-4xl font-black leading-tight" style={{ color: brandTheme.primaryColor }}>
+                <h1 className="font-serif text-3xl md:text-4xl font-black leading-tight">
                   {t.collections.title}
                 </h1>
                 <p className="text-stone-500 text-sm">
@@ -642,23 +637,25 @@ export default function Canvas({
               {/* Product list */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {products
-                  .map((prod: CatalogItem) => {
+                  .map((prod: CatalogItem, idx: number) => {
                     const priceVal = displayVnd(prices[prod.id] || prod.price, currentLanguage) ?? t.home.askPrice;
                     return (
                       <article 
                         key={prod.id} 
                         data-testid="product-card" /* hợp đồng với e2e/showcase.spec.ts — đừng xoá */
-                        className="bg-white border border-stone-200 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col group"
+                        data-reveal=""
+                        style={{ '--reveal-delay': `${(idx % 2) * 120}ms` } as React.CSSProperties}
+                        className="card-lift bg-white border border-hong-phan/40 rounded-2xl overflow-hidden shadow-sm flex flex-col"
                       >
                         <div className="relative h-[240px] bg-stone-50 overflow-hidden">
                           <img 
                             src={prod.image || prod.imageUrl || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'} 
                             alt={prod.title || prod.name} 
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                            className="card-img w-full h-full object-cover"
                           />
                           
                           {prod.badge && (
-                            <div className="absolute top-3 right-3 bg-emerald-700 text-white px-2.5 py-1 rounded-full text-[9px] font-bold">
+                            <div className="absolute top-3 right-3 bg-hong-sen text-white px-2.5 py-1 rounded-full text-[9px] font-bold">
                               {(currentLanguage === "vi" && prod.badgeVi) || (prod.badge === "Featured" ? t.collections.featured : prod.badge)}
                             </div>
                           )}
@@ -684,7 +681,7 @@ export default function Canvas({
           {/* SCREEN 3: AI PASSPORT (Màn hình 4) — requires auth         */}
           {/* ========================================================= */}
           {activeScreen === "passport" && !user && (
-            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 animate-fadeIn text-center gap-6">
+            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
               <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
                 <Lock className="w-9 h-9 text-amber-700" />
               </div>
@@ -709,7 +706,7 @@ export default function Canvas({
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
           {activeScreen === "assistant" && (!user?.isRegistered || chatBlocked) && (
-            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 animate-fadeIn text-center gap-6">
+            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
               <div className="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">
                 <Bot className="w-9 h-9 text-emerald-700" />
               </div>
@@ -738,7 +735,7 @@ export default function Canvas({
             </div>
           )}
           {activeScreen === "assistant" && user && !chatBlocked && (
-            <div className="relative w-full h-[calc(100vh-80px)] min-h-[640px] overflow-hidden animate-fadeIn">
+            <div className="relative w-full h-[calc(100vh-80px)] min-h-[640px] overflow-hidden screen-enter">
 
               <CompanionPanel />
 
@@ -749,12 +746,12 @@ export default function Canvas({
           {/* SCREEN 5: CONTACT PAGE (Màn hình 1)                        */}
           {/* ========================================================= */}
           {activeScreen === "contact" && (
-            <div className="p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 animate-fadeIn">
+            <div className="p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 screen-enter">
               
               {/* Left Column: Contact details and map */}
               <div className="md:col-span-5 space-y-6">
                 <div className="space-y-3">
-                  <h1 className="font-serif text-3xl font-black text-stone-800 leading-tight" style={{ color: brandTheme.primaryColor }}>
+                  <h1 className="font-serif text-3xl font-black text-stone-800 leading-tight">
                     {t.contactTitle}
                   </h1>
                   <p className="text-stone-500 text-xs md:text-sm leading-relaxed">
@@ -1051,7 +1048,7 @@ export default function Canvas({
           {/* SCREEN: USER PROFILE                                        */}
           {/* ========================================================= */}
           {activeScreen === ("profile" as ActiveScreen) && user && (
-            <div className="p-6 md:p-10 animate-fadeIn max-w-2xl mx-auto w-full">
+            <div className="p-6 md:p-10 screen-enter max-w-2xl mx-auto w-full">
               {/* Profile hero */}
               <div className="bg-gradient-to-br from-amber-50 via-stone-50 to-stone-100 rounded-3xl border border-stone-200 p-8 mb-6 flex flex-col items-center gap-4 shadow-sm">
                 {user.avatar ? (
