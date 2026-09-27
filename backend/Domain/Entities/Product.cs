@@ -1,4 +1,6 @@
+using System.Text.RegularExpressions;
 using Domain.Enums;
+using Domain.ValueObjects;
 
 namespace Domain.Entities;
 
@@ -35,6 +37,32 @@ public class Product
 
     /// <summary>FK to the canonical Region entity. Nullable for backward compatibility.</summary>
     public Guid? RegionId { get; private set; }
+
+    // ── Doll detail page (D10) ────────────────────────────────────────────────
+    // Quy ước song ngữ: Name / Description / Material hiện có = bản EN (hoặc tên dùng chung),
+    // các trường *Vi bên dưới = bản tiếng Việt. Tất cả tuỳ chọn.
+    public const int MaxSlugLength = 80;
+    public const int MaxStampTextLength = 24;
+    private static readonly Regex SlugPattern = new("^[a-z0-9]+(-[a-z0-9]+)*$", RegexOptions.Compiled);
+
+    public string? Slug { get; private set; }
+    public string? NameVi { get; private set; }
+    public string? SubtitleEn { get; private set; }
+    public string? SubtitleVi { get; private set; }
+    public string? DescriptionVi { get; private set; }
+    public string? StoryEn { get; private set; }
+    public string? StoryVi { get; private set; }
+    public string? StampText { get; private set; }
+    public string? MaterialVi { get; private set; }
+    public string? CareEn { get; private set; }
+    public string? CareVi { get; private set; }
+    public decimal? HeightCm { get; private set; }
+    public int? WeightGrams { get; private set; }
+    public IReadOnlyList<OutfitItem> OutfitEn { get; private set; } = Array.Empty<OutfitItem>();
+    public IReadOnlyList<OutfitItem> OutfitVi { get; private set; } = Array.Empty<OutfitItem>();
+    public IReadOnlyList<LocalizedText> Accessories { get; private set; } = Array.Empty<LocalizedText>();
+
+    public virtual ICollection<ProductImage> Images { get; private set; } = new List<ProductImage>();
 
     protected Product() { }
 
@@ -105,4 +133,120 @@ public class Product
     }
 
     public void MarkAsDeleted() => IsDeleted = true;
+
+    // ── Doll detail page (D10) ────────────────────────────────────────────────
+
+    /// <summary>Kiểm tra slug hợp lệ: chữ thường, số, gạch nối; ≤ 80 ký tự.</summary>
+    public static bool IsValidSlug(string? slug) =>
+        !string.IsNullOrEmpty(slug) && slug.Length <= MaxSlugLength && SlugPattern.IsMatch(slug);
+
+    /// <summary>
+    /// Cập nhật thông tin trang chi tiết. Tham số <c>null</c> = giữ nguyên;
+    /// chuỗi rỗng/khoảng trắng = xoá về null. Danh sách <c>null</c> = giữ nguyên, rỗng = xoá.
+    /// Với số: <paramref name="clearHeight"/>/<paramref name="clearWeight"/> = true để xoá về null.
+    /// </summary>
+    public void UpdateDetails(
+        string? slug = null,
+        string? nameVi = null,
+        string? subtitleEn = null,
+        string? subtitleVi = null,
+        string? descriptionVi = null,
+        string? storyEn = null,
+        string? storyVi = null,
+        string? stampText = null,
+        string? materialVi = null,
+        string? careEn = null,
+        string? careVi = null,
+        decimal? heightCm = null,
+        int? weightGrams = null,
+        IReadOnlyList<OutfitItem>? outfitEn = null,
+        IReadOnlyList<OutfitItem>? outfitVi = null,
+        IReadOnlyList<LocalizedText>? accessories = null,
+        bool clearHeight = false,
+        bool clearWeight = false)
+    {
+        if (slug != null)
+        {
+            var s = slug.Trim();
+            if (s.Length == 0) Slug = null;
+            else if (!IsValidSlug(s))
+                throw new ArgumentException("Slug must use lowercase letters, digits and single hyphens (max 80).", nameof(slug));
+            else Slug = s;
+        }
+
+        if (stampText != null && stampText.Trim().Length > MaxStampTextLength)
+            throw new ArgumentException($"Stamp text must be {MaxStampTextLength} characters or fewer.", nameof(stampText));
+
+        if (heightCm.HasValue && (heightCm.Value < 1 || heightCm.Value > 200))
+            throw new ArgumentException("Height must be between 1 and 200 cm.", nameof(heightCm));
+
+        if (weightGrams.HasValue && (weightGrams.Value < 1 || weightGrams.Value > 5000))
+            throw new ArgumentException("Weight must be between 1 and 5000 g.", nameof(weightGrams));
+
+        NameVi        = Apply(NameVi, nameVi);
+        SubtitleEn    = Apply(SubtitleEn, subtitleEn);
+        SubtitleVi    = Apply(SubtitleVi, subtitleVi);
+        DescriptionVi = Apply(DescriptionVi, descriptionVi);
+        StoryEn       = Apply(StoryEn, storyEn);
+        StoryVi       = Apply(StoryVi, storyVi);
+        StampText     = Apply(StampText, stampText);
+        MaterialVi    = Apply(MaterialVi, materialVi);
+        CareEn        = Apply(CareEn, careEn);
+        CareVi        = Apply(CareVi, careVi);
+
+        if (clearHeight) HeightCm = null; else if (heightCm.HasValue) HeightCm = heightCm;
+        if (clearWeight) WeightGrams = null; else if (weightGrams.HasValue) WeightGrams = weightGrams;
+
+        if (outfitEn != null) OutfitEn = CleanOutfit(outfitEn);
+        if (outfitVi != null) OutfitVi = CleanOutfit(outfitVi);
+        if (accessories != null)
+            Accessories = accessories
+                .Where(a => !string.IsNullOrWhiteSpace(a.En) || !string.IsNullOrWhiteSpace(a.Vi))
+                .Select(a => new LocalizedText((a.En ?? string.Empty).Trim(), (a.Vi ?? string.Empty).Trim()))
+                .ToList();
+    }
+
+    /// <summary>Thêm ảnh vào cuối bộ ảnh.</summary>
+    public ProductImage AddImage(string url, string altEn, string altVi, string? captionEn = null, string? captionVi = null)
+    {
+        var next = Images.Count == 0 ? 0 : Images.Max(i => i.SortOrder) + 1;
+        var image = ProductImage.Create(Id, url, altEn, altVi, captionEn, captionVi, next);
+        Images.Add(image);
+        return image;
+    }
+
+    /// <summary>Xoá một ảnh và đánh lại thứ tự liên tục 0..n-1.</summary>
+    public void RemoveImage(Guid imageId)
+    {
+        var image = Images.FirstOrDefault(i => i.Id == imageId)
+            ?? throw new ArgumentException("Image does not belong to this product.", nameof(imageId));
+        Images.Remove(image);
+        var order = 0;
+        foreach (var img in Images.OrderBy(i => i.SortOrder)) img.SetSortOrder(order++);
+    }
+
+    /// <summary>Sắp lại thứ tự ảnh. Danh sách phải chứa đúng và đủ các id ảnh hiện có.</summary>
+    public void ReorderImages(IReadOnlyList<Guid> orderedIds)
+    {
+        ArgumentNullException.ThrowIfNull(orderedIds);
+        var current = Images.Select(i => i.Id).ToHashSet();
+        if (orderedIds.Count != current.Count || orderedIds.Distinct().Count() != orderedIds.Count || !orderedIds.All(current.Contains))
+            throw new ArgumentException("orderedIds must contain exactly the product's image ids.", nameof(orderedIds));
+
+        for (var i = 0; i < orderedIds.Count; i++)
+            Images.First(x => x.Id == orderedIds[i]).SetSortOrder(i);
+    }
+
+    private static string? Apply(string? current, string? incoming)
+    {
+        if (incoming == null) return current;
+        var t = incoming.Trim();
+        return t.Length == 0 ? null : t;
+    }
+
+    private static List<OutfitItem> CleanOutfit(IReadOnlyList<OutfitItem> items) =>
+        items
+            .Where(o => !string.IsNullOrWhiteSpace(o.Name))
+            .Select(o => new OutfitItem(o.Name.Trim(), string.IsNullOrWhiteSpace(o.Note) ? null : o.Note.Trim()))
+            .ToList();
 }

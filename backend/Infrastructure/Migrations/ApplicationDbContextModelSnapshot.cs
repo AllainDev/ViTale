@@ -632,6 +632,21 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Accessories")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("accessories")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<string>("CareEn")
+                        .HasColumnType("text")
+                        .HasColumnName("care_en");
+
+                    b.Property<string>("CareVi")
+                        .HasColumnType("text")
+                        .HasColumnName("care_vi");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
@@ -640,6 +655,15 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("description");
+
+                    b.Property<string>("DescriptionVi")
+                        .HasColumnType("text")
+                        .HasColumnName("description_vi");
+
+                    b.Property<decimal?>("HeightCm")
+                        .HasPrecision(5, 1)
+                        .HasColumnType("numeric(5,1)")
+                        .HasColumnName("height_cm");
 
                     b.Property<string>("ImageUrl")
                         .HasColumnType("text")
@@ -662,10 +686,34 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("material");
 
+                    b.Property<string>("MaterialVi")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("material_vi");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
+
+                    b.Property<string>("NameVi")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("name_vi");
+
+                    b.Property<string>("OutfitEn")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("outfit_en")
+                        .HasDefaultValueSql("'[]'::jsonb");
+
+                    b.Property<string>("OutfitVi")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("outfit_vi")
+                        .HasDefaultValueSql("'[]'::jsonb");
 
                     b.Property<string>("Price")
                         .IsRequired()
@@ -690,6 +738,38 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("sku");
 
+                    b.Property<string>("Slug")
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)")
+                        .HasColumnName("slug");
+
+                    b.Property<string>("StampText")
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasColumnName("stamp_text");
+
+                    b.Property<string>("StoryEn")
+                        .HasColumnType("text")
+                        .HasColumnName("story_en");
+
+                    b.Property<string>("StoryVi")
+                        .HasColumnType("text")
+                        .HasColumnName("story_vi");
+
+                    b.Property<string>("SubtitleEn")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("subtitle_en");
+
+                    b.Property<string>("SubtitleVi")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)")
+                        .HasColumnName("subtitle_vi");
+
+                    b.Property<int?>("WeightGrams")
+                        .HasColumnType("integer")
+                        .HasColumnName("weight_grams");
+
                     b.HasKey("Id");
 
                     b.HasIndex("IsDeleted")
@@ -701,10 +781,71 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_products_sku")
                         .HasFilter("sku IS NOT NULL");
 
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("idx_products_slug")
+                        .HasFilter("slug IS NOT NULL");
+
                     b.HasIndex("ProductType", "Region")
                         .HasDatabaseName("idx_products_type_region");
 
                     b.ToTable("products", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.ProductImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AltEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("alt_en");
+
+                    b.Property<string>("AltVi")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("alt_vi");
+
+                    b.Property<string>("CaptionEn")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("caption_en");
+
+                    b.Property<string>("CaptionVi")
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("caption_vi");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("product_id");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId", "SortOrder")
+                        .HasDatabaseName("idx_product_images_product_sort");
+
+                    b.ToTable("product_images", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
@@ -1333,6 +1474,17 @@ namespace Infrastructure.Migrations
                     b.Navigation("RegionEntity");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ProductImage", b =>
+                {
+                    b.HasOne("Domain.Entities.Product", "Product")
+                        .WithMany("Images")
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Product");
+                });
+
             modelBuilder.Entity("Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("Domain.Entities.Traveler", null)
@@ -1463,6 +1615,8 @@ namespace Infrastructure.Migrations
                     b.Navigation("Characters");
 
                     b.Navigation("DollTokens");
+
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("Domain.Entities.Region", b =>

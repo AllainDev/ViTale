@@ -1,6 +1,10 @@
 using Domain.Entities;
 using Domain.Enums;
+using System.Text.Json;
+using Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Infrastructure.Persistence;
 
@@ -11,6 +15,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<Traveler> Travelers => Set<Traveler>();
     public DbSet<PassportAccount> PassportAccounts => Set<PassportAccount>();
     public DbSet<Product> Products => Set<Product>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Character> Characters => Set<Character>();
     public DbSet<Checkpoint> Checkpoints => Set<Checkpoint>();
     public DbSet<StoryChapter> StoryChapters => Set<StoryChapter>();
@@ -128,6 +133,38 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ImageUrl).HasColumnName("image_url").IsRequired(false);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
+            // Doll detail page (D10)
+            e.Property(x => x.Slug).HasColumnName("slug").HasMaxLength(Product.MaxSlugLength).IsRequired(false);
+            e.Property(x => x.NameVi).HasColumnName("name_vi").HasMaxLength(120).IsRequired(false);
+            e.Property(x => x.SubtitleEn).HasColumnName("subtitle_en").HasMaxLength(160).IsRequired(false);
+            e.Property(x => x.SubtitleVi).HasColumnName("subtitle_vi").HasMaxLength(160).IsRequired(false);
+            e.Property(x => x.DescriptionVi).HasColumnName("description_vi").IsRequired(false);
+            e.Property(x => x.StoryEn).HasColumnName("story_en").IsRequired(false);
+            e.Property(x => x.StoryVi).HasColumnName("story_vi").IsRequired(false);
+            e.Property(x => x.StampText).HasColumnName("stamp_text").HasMaxLength(Product.MaxStampTextLength).IsRequired(false);
+            e.Property(x => x.MaterialVi).HasColumnName("material_vi").HasMaxLength(120).IsRequired(false);
+            e.Property(x => x.CareEn).HasColumnName("care_en").IsRequired(false);
+            e.Property(x => x.CareVi).HasColumnName("care_vi").IsRequired(false);
+            e.Property(x => x.HeightCm).HasColumnName("height_cm").HasPrecision(5, 1).IsRequired(false);
+            e.Property(x => x.WeightGrams).HasColumnName("weight_grams").IsRequired(false);
+            e.Property(x => x.OutfitEn).HasColumnName("outfit_en").HasColumnType("jsonb")
+             .HasConversion(JsonListConverter<OutfitItem>(), JsonListComparer<OutfitItem>())
+             .HasDefaultValueSql("'[]'::jsonb").IsRequired();
+            e.Property(x => x.OutfitVi).HasColumnName("outfit_vi").HasColumnType("jsonb")
+             .HasConversion(JsonListConverter<OutfitItem>(), JsonListComparer<OutfitItem>())
+             .HasDefaultValueSql("'[]'::jsonb").IsRequired();
+            e.Property(x => x.Accessories).HasColumnName("accessories").HasColumnType("jsonb")
+             .HasConversion(JsonListConverter<LocalizedText>(), JsonListComparer<LocalizedText>())
+             .HasDefaultValueSql("'[]'::jsonb").IsRequired();
+
+            e.HasIndex(x => x.Slug).IsUnique().HasDatabaseName("idx_products_slug")
+             .HasFilter("slug IS NOT NULL");
+
+            e.HasMany(x => x.Images)
+             .WithOne(i => i.Product)
+             .HasForeignKey(i => i.ProductId)
+             .OnDelete(DeleteBehavior.Cascade);
+
             e.HasIndex(x => x.Sku).HasDatabaseName("idx_products_sku")
              .HasFilter("sku IS NOT NULL");
             e.HasIndex(x => new { x.ProductType, x.Region })
@@ -144,6 +181,23 @@ public class ApplicationDbContext : DbContext
              .HasForeignKey(c => c.ProductId)
              .IsRequired(false)
              .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ── ProductImage (D10) ────────────────────────────────
+        modelBuilder.Entity<ProductImage>(e =>
+        {
+            e.ToTable("product_images");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.ProductId).HasColumnName("product_id");
+            e.Property(x => x.Url).HasColumnName("url").IsRequired();
+            e.Property(x => x.AltEn).HasColumnName("alt_en").HasMaxLength(ProductImage.MaxAltLength).IsRequired();
+            e.Property(x => x.AltVi).HasColumnName("alt_vi").HasMaxLength(ProductImage.MaxAltLength).IsRequired();
+            e.Property(x => x.CaptionEn).HasColumnName("caption_en").HasMaxLength(ProductImage.MaxCaptionLength).IsRequired(false);
+            e.Property(x => x.CaptionVi).HasColumnName("caption_vi").HasMaxLength(ProductImage.MaxCaptionLength).IsRequired(false);
+            e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => new { x.ProductId, x.SortOrder }).HasDatabaseName("idx_product_images_product_sort");
         });
 
         // ── Region ───────────────────────────────────────────
@@ -606,5 +660,20 @@ public class ApplicationDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
         });
     }
-}
 
+    // ── JSON list helpers (jsonb <-> IReadOnlyList<T>) ─────────────────────────
+    private static readonly JsonSerializerOptions JsonListOptions = new(JsonSerializerDefaults.Web);
+
+    private static ValueConverter<IReadOnlyList<T>, string> JsonListConverter<T>() =>
+        new(
+            v => JsonSerializer.Serialize(v, JsonListOptions),
+            v => string.IsNullOrWhiteSpace(v)
+                ? new List<T>()
+                : JsonSerializer.Deserialize<List<T>>(v, JsonListOptions) ?? new List<T>());
+
+    private static ValueComparer<IReadOnlyList<T>> JsonListComparer<T>() =>
+        new(
+            (a, b) => (a == null && b == null) || (a != null && b != null && a.SequenceEqual(b)),
+            v => v.Aggregate(0, (h, x) => HashCode.Combine(h, x == null ? 0 : x.GetHashCode())),
+            v => v.ToList());
+}
