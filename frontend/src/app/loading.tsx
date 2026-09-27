@@ -175,7 +175,7 @@ export default function Loading() {
         }
 
         .vitale-loading-brand {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display), serif;
           font-size: 28px;
           font-weight: 900;
           letter-spacing: 0.3em;
@@ -192,7 +192,7 @@ export default function Loading() {
 
         /* ── Tagline ── */
         .vitale-loading-tagline {
-          font-family: 'Noto Serif', serif;
+          font-family: var(--font-display), serif;
           font-size: 13px;
           color: #6b6254;
           letter-spacing: 0.05em;

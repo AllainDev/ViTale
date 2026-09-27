@@ -5,7 +5,7 @@
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0b0f",
-  "theme_color": "#0a0b0f",
+  "theme_color": "#1F3552",
   "orientation": "portrait",
   "categories": ["travel", "education", "lifestyle"],
   "lang": "vi",

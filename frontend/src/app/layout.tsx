@@ -1,20 +1,32 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter, Noto_Serif } from 'next/font/google';
+import { Fraunces, Nunito, Dancing_Script } from 'next/font/google';
 import './globals.css';
 import { AuthProvider } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ChatProvider } from '../context/ChatContext';
 import { ThemeProvider } from '../context/ThemeContext';
 
-const inter = Inter({
-  variable: '--font-inter',
+// Redesign R01 — font theo docs/redesign/DESIGN-BRIEF.md mục 4.
+// Tiêu đề: Fraunces (variable, trục SOFT + opsz; WONK không tải ⇒ cố định = 0).
+const fraunces = Fraunces({
+  variable: '--font-display',
+  subsets: ['latin', 'vietnamese'],
+  axes: ['SOFT', 'opsz'],
+  display: 'swap',
+});
+
+// Nội dung, nút, form: Nunito (variable — dùng 400/600/700).
+const nunito = Nunito({
+  variable: '--font-body',
   subsets: ['latin', 'vietnamese'],
   display: 'swap',
 });
 
-const notoSerif = Noto_Serif({
-  variable: '--font-playfair', // Keeping the variable name to avoid breaking existing Tailwind classes that might rely on it
+// Dòng tiếng Việt viết tay dưới tiêu đề section (chỉ dùng 600).
+const dancingScript = Dancing_Script({
+  variable: '--font-script',
   subsets: ['latin', 'vietnamese'],
+  weight: '600',
   display: 'swap',
 });
 
@@ -37,7 +49,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#ffffff',
+  themeColor: '#1F3552',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
@@ -45,7 +57,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="vi" className={`${inter.variable} ${notoSerif.variable}`}>
+    <html lang="vi" className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
       <head>
         {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng) */}
         <script
@@ -53,15 +65,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}`,
           }}
         />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
-      <body style={{ margin: 0, padding: 0, background: 'transparent', color: 'var(--body-text, #1c1917)' }}>
+      <body style={{ margin: 0, padding: 0, background: 'transparent', color: 'var(--color-muc)' }}>
         <LanguageProvider>
           <AuthProvider>
             <ThemeProvider>
