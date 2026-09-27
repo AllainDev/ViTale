@@ -61,7 +61,7 @@ export function DestinationCards({ t, onOpen }: { t: Translations; onOpen: (scen
   return (
     <section ref={root} className="mx-auto max-w-[1280px] px-5 pb-28 pt-8 md:px-10 md:pb-40" aria-labelledby="jn-cards-title">
       <div className="max-w-[40rem]">
-        <p className="jn-meta text-nau-go">09 — {c.eyebrow}</p>
+        <p className="jn-meta text-nau-go">10 — {c.eyebrow}</p>
         <h2 id="jn-cards-title" className="jn-h2 mt-4">
           {c.title}
         </h2>
@@ -196,7 +196,7 @@ export function JourneyStories({ t, onGo }: { t: Translations; onGo: (k: StoryKe
     <section ref={root} className="border-t border-muc/15 bg-kem" aria-labelledby="jn-stories-title">
       <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-12 px-5 py-24 md:grid-cols-12 md:gap-6 md:px-10 md:py-32">
         <div className="md:col-span-4">
-          <p className="jn-meta text-nau-go">10 — {s.eyebrow}</p>
+          <p className="jn-meta text-nau-go">11 — {s.eyebrow}</p>
           <h2 id="jn-stories-title" className="jn-h2 mt-4">
             {s.title}
           </h2>
@@ -274,7 +274,7 @@ export function JourneyClosing({ t, onGo }: { t: Translations; onGo: () => void 
     <section ref={root} className="relative overflow-hidden" aria-labelledby="jn-close-title">
       <div className="relative z-10 mx-auto flex max-w-[1280px] flex-col items-center px-5 pb-10 pt-28 text-center md:pt-36">
         <p className="jn-meta text-nau-go" data-close-item>
-          11 — ViTale
+          12 — ViTale
         </p>
         <h2 id="jn-close-title" className="jn-display mt-4 !text-[clamp(2.8rem,1.6rem+5vw,6.5rem)]">
           <span className="block overflow-hidden pb-[0.08em]">

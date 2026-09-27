@@ -66,7 +66,7 @@ export function VietnamInkMap({ t }: { t: Translations }) {
     <section ref={root} id="jn-map" className="relative mx-auto max-w-[1280px] px-5 py-24 md:px-10 md:py-32" aria-labelledby="jn-map-title">
       <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-6">
         <div className="md:col-span-5">
-          <p className="jn-meta text-nau-go">08 — {m.eyebrow}</p>
+          <p className="jn-meta text-nau-go">09 — {m.eyebrow}</p>
           <h2 id="jn-map-title" className="jn-h2 mt-4 max-w-[14ch]">
             {m.title}
           </h2>
