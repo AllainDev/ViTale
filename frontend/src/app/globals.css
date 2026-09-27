@@ -59,6 +59,16 @@
   --color-do-son-sang: #E48A73;    /* con dấu trên nền tối */
   --color-sen: #D6B4AB;            /* hồng sen trầm — trang trí, không dùng cho chữ */
 
+  /* Trang chủ "Hành trình qua Việt Nam" (D9): vàng giấy chủ đạo, dùng như nắng, lụa, giấy cũ.
+     Nút/CTA vẫn là hong-sen để khớp phần còn lại của site. */
+  --color-giay-vang: #F7EBCB;      /* nền giấy vàng nhạt */
+  --color-kem: #FFF7E3;            /* kem ấm — nền phụ, chữ trên nền tối */
+  --color-vang-lua: #E8C96A;       /* vàng lụa — nắng, đường nhấn */
+  --color-nau-go: #715B42;         /* nâu gỗ nhạt — chữ phụ (5.4:1 trên giay-vang) */
+  --color-dat-nung: #B86F50;       /* đất nung — chấm bản đồ, dòng viết tay, điểm nhấn */
+  --color-ngoc: #748B78;           /* ngọc bích trầm — núi, lá */
+  --color-nuoc: #8FAEAA;           /* xanh nước */
+
   /* Màu sợi dệt — CHỈ dùng trong BrocadeBand (bảng màu dân tộc) */
   --color-cham: #1F3552;
   --color-vang-nghe: #C68B2C;
@@ -536,3 +546,66 @@ html.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
 /* Menu tài khoản thả xuống */
 @keyframes dropdown-in { from { opacity: 0; transform: translateY(-6px) scale(0.98); } to { opacity: 1; transform: none; } }
 .dropdown-in { animation: dropdown-in 240ms var(--ease-out-soft) both; transform-origin: top right; }
+
+/* ══════════════════════════════════════════════════════════════════
+   TRANG CHỦ — "HÀNH TRÌNH QUA VIỆT NAM" (D9)
+   ══════════════════════════════════════════════════════════════════ */
+.jn-landing { background: var(--color-giay-vang); color: var(--color-muc); }
+.jn-meta {
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  line-height: 1.6;
+}
+.jn-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 300;
+  font-variation-settings: 'SOFT' 0, 'opsz' 144;
+  font-size: clamp(3.6rem, 1.8rem + 9vw, 10.5rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  color: var(--color-muc);
+}
+.jn-h2 {
+  font-family: var(--font-display), Georgia, serif;
+  font-weight: 350;
+  font-variation-settings: 'SOFT' 0, 'opsz' 96;
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.01em;
+}
+.jn-dark h2, .jn-dark h3 { color: var(--color-kem); }
+.jn-caption { opacity: 0; visibility: hidden; will-change: transform, clip-path; }
+.jn-grain {
+  opacity: 0.35;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.45 0 0 0 0 0.36 0 0 0 0 0.22 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.jn-scroll-line {
+  position: relative; display: block; width: 1px; height: 44px; overflow: hidden;
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.jn-scroll-line::after {
+  content: ''; position: absolute; left: 0; top: -40%; width: 1px; height: 40%;
+  background: currentColor; animation: jn-scroll 2.4s var(--ease-in-out-soft) infinite;
+}
+@keyframes jn-scroll { from { transform: translateY(0); } to { transform: translateY(350%); } }
+
+/* Bản vẽ tĩnh: đèn lồng, cửa sổ đã thắp */
+.jn-lit [data-lit] { opacity: 1; }
+.jn-lit [data-glow] { opacity: 0.85; }
+.jn-lit [data-window] { opacity: 0.9; }
+
+/* Bản đồ: chấm điểm đến nhịp thở */
+@keyframes jn-pulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(3.2); opacity: 0; } }
+.jn-dot-pulse { transform-box: fill-box; transform-origin: center; animation: jn-pulse 2.6s var(--ease-out-soft) infinite; }
+
+/* Gạch chân mềm */
+.jn-underline { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 500ms var(--ease-out-soft); }
+.jn-underline:hover, .group:hover .jn-underline, .group:focus-visible .jn-underline { background-size: 100% 1px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jn-scroll-line::after, .jn-dot-pulse { animation: none; }
+}

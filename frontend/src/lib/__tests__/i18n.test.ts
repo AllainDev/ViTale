@@ -17,7 +17,8 @@ const en = flatten(dict.en as unknown as Tree);
 const VI_CHARS = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
 
 // Chuỗi tiếng Anh ĐƯỢC PHÉP chứa chữ Việt: tên riêng, dòng tiếng Việt viết tay, placeholder [CẦN XÁC NHẬN].
-const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /\bscriptVi$/, /^site\.switchTo/];
+// Khoá kết thúc bằng scriptVi/ScriptVi: dòng tiếng Việt trang trí, cố ý giữ nguyên ở cả hai ngôn ngữ (vd journey.heroScriptVi).
+const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
 const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài/i];
 
 describe('i18n dictionaries', () => {

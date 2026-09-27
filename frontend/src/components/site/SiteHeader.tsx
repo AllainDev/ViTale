@@ -27,6 +27,8 @@ export interface SiteHeaderProps {
   onScanDoll: () => void;
   onLogout: () => void;
   t: Translations;
+  /** Trang chủ: header trong suốt nằm trên tranh hero, mờ đục dần khi cuộn. */
+  overlay?: boolean;
 }
 
 type NavItem = { id: ActiveScreen; label: string; locked: boolean };
@@ -42,6 +44,7 @@ export function SiteHeader({
   onScanDoll,
   onLogout,
   t,
+  overlay = false,
 }: SiteHeaderProps) {
   const s = t.site;
   const [menuOpen, setMenuOpen] = useState(false);
@@ -129,7 +132,13 @@ export function SiteHeader({
   return (
     <header
       data-scrolled={scrolled ? 'true' : 'false'}
-      className="site-header sticky top-0 z-30 border-b border-hong-phan/40 bg-white"
+      className={`site-header sticky top-0 z-30 border-b ${
+        overlay
+          ? scrolled
+            ? 'border-muc/10 bg-kem/80 backdrop-blur-md'
+            : 'border-transparent bg-transparent'
+          : 'border-hong-phan/40 bg-white'
+      }`}
     >
       <div
         className={`site-header-row mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-5 lg:px-10 ${
