@@ -8,15 +8,13 @@
  */
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
-import { Observer } from 'gsap/Observer';
 import { useGSAP } from '@gsap/react';
 
 if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger, ScrollToPlugin, Observer, useGSAP);
+  gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-export { gsap, ScrollTrigger, Observer, useGSAP };
+export { gsap, ScrollTrigger, useGSAP };
 
 export const EASE_LAND = 'sine.inOut';
 export const EASE_UI = 'power3.out';

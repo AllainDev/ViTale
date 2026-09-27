@@ -6,7 +6,7 @@ import { format, type Translations } from '../../lib/i18n';
 import { Landscape } from './Landscape';
 import { PROP_SCENES } from './JourneyProps';
 import { SCENES, SCENE_COUNT, bandPath, ridgePath, type SceneDef } from './journeyScenes';
-import { EASE_LAND, Observer, ScrollTrigger, driftElement, floatElement, gsap, swayElement, useGSAP } from './motion';
+import { EASE_LAND, ScrollTrigger, driftElement, floatElement, gsap, swayElement, useGSAP } from './motion';
 import { MagneticButton, MorphIcon, usePrefersReducedMotion } from './ui';
 
 /**
@@ -18,18 +18,11 @@ import { MagneticButton, MorphIcon, usePrefersReducedMotion } from './ui';
  */
 
 /** Nhịp thời gian (đơn vị timeline): mỗi cảnh dừng HOLD, chuyển cảnh TRANS. */
-const HOLD = 0.6;
+const HOLD = 0.8;
 const TRANS = 1;
 const SEG = HOLD + TRANS;
 const TOTAL = SCENE_COUNT * HOLD + (SCENE_COUNT - 1) * TRANS;
 const sceneCenter = (i: number) => (i === 0 ? 0 : i === SCENE_COUNT - 1 ? TOTAL : i * SEG + HOLD / 2);
-/**
- * Thời gian tự chạy từ cảnh này sang cảnh kế (giây) sau MỘT lần lăn chuột / vuốt.
- * Đường cong "nhanh lúc đầu, chậm dần khi hoàn thiện cảnh" — như tự tay lăn chuột chậm lại.
- */
-const AUTO_DESKTOP = 3.4;
-const AUTO_MOBILE = 2.8;
-const AUTO_EASE = 'power3.out';
 
 export interface JourneyStageHandle {
   scrollToScene: (i: number) => void;
@@ -50,17 +43,13 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
   const svg = useRef<SVGSVGElement>(null);
   const bar = useRef<HTMLDivElement>(null);
   const trigger = useRef<ScrollTrigger | null>(null);
-  /** Hàm chạy tới cảnh i (gắn khi GSAP sẵn sàng) — dùng cho nút "Bắt đầu" và thanh chỉ báo. */
-  const goToRef = useRef<((i: number) => void) | null>(null);
   const [active, setActive] = useState(0);
   const activeRef = useRef(0);
 
   const scrollToScene = useCallback(
     (i: number) => {
       const st = trigger.current;
-      if (goToRef.current) {
-        goToRef.current(i);
-      } else if (st) {
+      if (st) {
         window.scrollTo({ top: st.start + (st.end - st.start) * (sceneCenter(i) / TOTAL) + 2, behavior: 'smooth' });
       } else {
         document.getElementById(`jn-scene-${i}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -135,10 +124,6 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         });
 
         /* 3. Hành trình cuộn */
-        let observer: Observer | null = null;
-        // ScrollToPlugin tự làm mượt; scroll-behavior: smooth của trang sẽ làm giật
-        const prevBehavior = document.documentElement.style.scrollBehavior;
-        document.documentElement.style.scrollBehavior = 'auto';
         const tl = gsap.timeline({
           defaults: { ease: 'none' },
           scrollTrigger: {
@@ -146,19 +131,8 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
             start: 'top top',
             end: () => `+=${window.innerHeight * (mobile ? 7 : 9)}`,
             pin: true,
-            scrub: mobile ? 0.35 : 0.5,
+            scrub: mobile ? 0.6 : 1.1,
             anticipatePin: 1,
-            // Chế độ "một lần lăn = một cảnh" chỉ bật khi đang ở trong sân khấu
-            onToggle: (self) => {
-              // Trong sân khấu hoặc phía trên nó: bật; đã đi qua hết xuống bản đồ: tắt
-              if (self.isActive || self.progress === 0) observer?.enable();
-              else observer?.disable();
-            },
-            // Cuộn ngược từ bản đồ lên: đặt lại đúng cảnh cuối
-            onEnterBack: () => {
-              observer?.enable();
-              goToRef.current?.(SCENE_COUNT - 1);
-            },
             onUpdate: (self) => {
               if (bar.current) bar.current.style.transform = `scaleX(${self.progress})`;
               const time = self.progress * TOTAL;
@@ -171,92 +145,6 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           },
         });
         trigger.current = tl.scrollTrigger ?? null;
-
-        /*
-         * Một lần lăn chuột / vuốt / phím ↓ = tự chạy chậm trọn một cảnh rồi dừng (cảnh 01 → 08).
-         * Chặn cuộn tự nhiên trong sân khấu (Observer preventDefault), cuộn trang bằng
-         * ScrollToPlugin để timeline scrub chạy theo. Ở cảnh cuối, lần lăn tiếp theo trả
-         * lại cuộn bình thường cho phần bản đồ trở xuống.
-         */
-        const st = tl.scrollTrigger!;
-        // cảnh cuối dừng ngay trước mép cuối để sân khấu vẫn "đang hoạt động"
-        const yFor = (i: number) => Math.min(st.end - 3, st.start + (st.end - st.start) * (sceneCenter(i) / TOTAL));
-        const nearest = () => {
-          const time = st.progress * TOTAL;
-          let best = 0;
-          for (let i = 1; i < SCENE_COUNT; i++) {
-            if (Math.abs(sceneCenter(i) - time) < Math.abs(sceneCenter(best) - time)) best = i;
-          }
-          return best;
-        };
-        let animating = false;
-        let lockUntil = 0;
-        let current = 0;
-        const goTo = (i: number) => {
-          const target = Math.max(0, Math.min(SCENE_COUNT - 1, i));
-          const from = nearest();
-          const steps = Math.max(1, Math.abs(target - from));
-          animating = true;
-          current = target;
-          gsap.to(window, {
-            scrollTo: { y: yFor(target), autoKill: false },
-            // nhảy xa (bấm thanh chỉ báo) thì nhanh hơn mỗi bước, nhưng vẫn êm
-            duration: (mobile ? AUTO_MOBILE : AUTO_DESKTOP) * Math.min(steps, 1 + (steps - 1) * 0.35),
-            ease: AUTO_EASE,
-            overwrite: true,
-            onComplete: () => {
-              animating = false;
-              lockUntil = performance.now() + 500; // nuốt quán tính của touchpad
-            },
-          });
-        };
-        goToRef.current = goTo;
-        const step = (dir: 1 | -1) => {
-          if (animating || performance.now() < lockUntil) return;
-          current = nearest();
-          const next = current + dir;
-          if (next < 0) return;
-          if (next >= SCENE_COUNT) {
-            // Hết hành trình: nhả cuộn tự nhiên, trượt xuống phần bản đồ
-            observer?.disable();
-            animating = true;
-            const map = document.getElementById('jn-map');
-            const y = map ? map.getBoundingClientRect().top + window.scrollY - 24 : st.end + 2;
-            gsap.to(window, {
-              scrollTo: { y, autoKill: false },
-              duration: 1.6,
-              ease: 'power2.inOut',
-              onComplete: () => {
-                animating = false;
-              },
-            });
-            return;
-          }
-          goTo(next);
-        };
-        observer = Observer.create({
-          target: window,
-          type: 'wheel,touch',
-          wheelSpeed: -1,
-          tolerance: 10,
-          preventDefault: true,
-          onUp: () => step(1),
-          onDown: () => step(-1),
-        });
-        if (window.scrollY > st.end) observer.disable();
-        const onKey = (e: KeyboardEvent) => {
-          if (!observer?.isEnabled) return;
-          const tag = (e.target as HTMLElement | null)?.tagName;
-          if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-          if (['ArrowDown', 'PageDown', ' '].includes(e.key)) {
-            e.preventDefault();
-            step(1);
-          } else if (['ArrowUp', 'PageUp'].includes(e.key)) {
-            e.preventDefault();
-            step(-1);
-          }
-        };
-        window.addEventListener('keydown', onKey);
         const HIDDEN_BELOW = { autoAlpha: 0, y: 44, clipPath: 'inset(100% 0% 0% 0%)' };
         const SHOWN = { autoAlpha: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)' };
         const HIDDEN_ABOVE = { autoAlpha: 0, y: -32, clipPath: 'inset(0% 0% 100% 0%)' };
@@ -313,13 +201,6 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         tl.to(qa('[data-window]'), { opacity: 0.9, duration: 0.3, stagger: 0.02 }, hoian * SEG);
         // 05 → 06: phố lùi xa, ánh đèn trên nước tan thành nắng
         tl.to(P.hoian, { x: -180, duration: TRANS * 0.6, ease: 'power1.in' }, hoian * SEG + HOLD);
-
-        return () => {
-          window.removeEventListener('keydown', onKey);
-          observer?.kill();
-          goToRef.current = null;
-          document.documentElement.style.scrollBehavior = prevBehavior;
-        };
       });
     },
     { scope: root, dependencies: [reduced], revertOnUpdate: true },
@@ -462,8 +343,7 @@ function morphLandscape(
   mobile: boolean,
 ) {
   const d = TRANS;
-  // Nhịp do cuộn quyết định (nhanh đầu, chậm cuối) — morph tuyến tính để không "khựng" lúc bắt đầu
-  const ease = 'none';
+  const ease = EASE_LAND;
   tl.to(L.skyTop, { attr: { 'stop-color': to.sky[0] }, duration: d, ease }, at);
   tl.to(L.skyBottom, { attr: { 'stop-color': to.sky[1] }, duration: d, ease }, at);
   tl.to(L.sunDisc, { attr: { cx: to.sun.cx, cy: to.sun.cy, r: to.sun.r, fill: to.sun.fill }, opacity: to.sun.opacity, duration: d, ease }, at);
