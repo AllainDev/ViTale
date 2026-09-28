@@ -18,11 +18,6 @@ const DEFAULT_THEME: BrandTheme = {
   fontFamilyBody: "Outfit",
 };
 
-const DEFAULT_PRICES: Record<string, string> = {
-  "doll": "₫850,000",
-  "passport-cover": "₫450,000",
-};
-
 export default function CanvasWrapper() {
   const [activeScreen, setActiveScreen] = useState<ActiveScreen>("home");
   const [nodes, setNodes] = useState<HeritageNode[]>(INITIAL_NODES);
@@ -48,6 +43,10 @@ export default function CanvasWrapper() {
         next.delete('screen');
       } else {
         next.set('screen', activeScreen);
+      }
+      // P04 — khi rời màn Búp bê, xoá ?doll=... khỏi URL (DOLLS-BRIEF mục 3).
+      if (activeScreen !== 'collections') {
+        next.delete('doll');
       }
       const queryString = next.toString();
       const newUrl = window.location.pathname + (queryString ? `?${queryString}` : '');
@@ -90,14 +89,13 @@ export default function CanvasWrapper() {
     <div style={{ width: '100%', minHeight: '100vh', position: 'relative' }}>
       <AppBackground />
       <div style={{ position: 'relative', zIndex: 1 }}>
-        <Canvas 
+        <Canvas
           activeScreen={activeScreen}
           setActiveScreen={setActiveScreen}
           nodes={nodes}
           edges={edges}
           setNodes={setNodes}
           setEdges={setEdges}
-          prices={DEFAULT_PRICES}
           brandTheme={DEFAULT_THEME}
           onSimulateQrScan={handleSimulateQrScan}
         />

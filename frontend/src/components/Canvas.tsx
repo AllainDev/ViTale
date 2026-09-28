@@ -1,28 +1,11 @@
 'use client';
 import React, { useState, useEffect, useRef } from "react";
 import { ActiveScreen, ViewMode, HeritageNode, HeritageEdge, BrandTheme } from "../types";
-import { ALL_PRODUCTS } from "../data";
 import { useLanguage } from "../context/LanguageContext";
 import { useChat } from "@/context/ChatContext";
 import { getTranslation, type Language, tr, format } from "../lib/i18n";
-import { displayVnd } from "../lib/formatVnd";
 import { getErrorMessage } from "../lib/errors";
-
-/** Một món trong danh mục: dữ liệu tĩnh ALL_PRODUCTS hoặc CollectionItemDto từ /api/v1/collections. */
-interface CatalogItem {
-  id: string;
-  title?: string;
-  name?: string;
-  vietnameseTitle?: string;
-  price?: string;
-  image?: string;
-  imageUrl?: string;
-  badge?: string | null;
-  desc?: string;
-  descVi?: string;
-  badgeVi?: string | null;
-  description?: string;
-}
+import DollsScreen from "./dolls/DollsScreen";
 import { useRouter } from 'next/navigation';
 import { gamificationApi } from "../lib/api";
 import PassportView from './PassportView';
@@ -81,7 +64,6 @@ interface CanvasProps {
   edges: HeritageEdge[];
   setNodes: React.Dispatch<React.SetStateAction<HeritageNode[]>>;
   setEdges: React.Dispatch<React.SetStateAction<HeritageEdge[]>>;
-  prices: Record<string, string>;
   brandTheme: BrandTheme;
   onSimulateQrScan: () => void;
 }
@@ -93,7 +75,6 @@ export default function Canvas({
   edges,
   setNodes,
   setEdges,
-  prices,
   brandTheme,
   onSimulateQrScan
 }: CanvasProps) {
@@ -317,17 +298,7 @@ export default function Canvas({
     }
   };
 
-  // Collections from API
-  const [apiProducts, setApiProducts] = useState<CatalogItem[]>([]);
-  useEffect(() => {
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-    const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-    fetch(`${baseUrl}/collections`, { cache: 'no-store' })
-      .then(r => r.ok ? r.json() : null)
-      .then(data => { if (data) setApiProducts(data); })
-      .catch(() => {}); // Fallback to static data silently
-  }, []);
-  const products = apiProducts.length > 0 ? apiProducts : ALL_PRODUCTS;
+  // Collections đã được tách sang DollsScreen (P04).
 
   const { language: currentLanguage, setLanguage: setCurrentLanguage } = useLanguage();
   const { setLanguage: setChatLanguage } = useChat();
@@ -451,66 +422,15 @@ export default function Canvas({
           {/* SCREEN 2: COLLECTIONS PAGE (Màn hình 2)                    */}
           {/* ========================================================= */}
           <div style={{ display: activeScreen === 'collections' ? 'block' : 'none' }}>
-            <div className="p-6 md:p-10 space-y-10 screen-enter">
-              
-              {/* Header block */}
-              <div className="text-center max-w-2xl mx-auto space-y-4">
-                <span className="inline-block px-3 py-1 border border-hong-phan bg-hong-nhat text-hong-sen rounded-full text-[10px] font-bold uppercase tracking-widest">
-                  {t.collections.eyebrow}
-                </span>
-                <h1 className="font-serif text-3xl md:text-4xl font-black leading-tight">
-                  {t.collections.title}
-                </h1>
-                <p className="text-stone-500 text-sm">
-                  {t.collections.description}
-                </p>
-              </div>
-
-              {/* Region filter removed: collection items are now driven by the
-                  admin-managed data via /api/v1/collections. Showing every item
-                  below so the storefront always mirrors the admin catalog. */}
-
-              {/* Product list */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                {products
-                  .map((prod: CatalogItem, idx: number) => {
-                    const priceVal = displayVnd(prices[prod.id] || prod.price, currentLanguage) ?? t.home.askPrice;
-                    return (
-                      <article 
-                        key={prod.id} 
-                        data-testid="product-card" /* hợp đồng với e2e/showcase.spec.ts — đừng xoá */
-                        data-reveal=""
-                        style={{ '--reveal-delay': `${(idx % 2) * 120}ms` } as React.CSSProperties}
-                        className="card-lift bg-white border border-hong-phan/40 rounded-2xl overflow-hidden shadow-sm flex flex-col"
-                      >
-                        <div className="relative h-[240px] bg-stone-50 overflow-hidden">
-                          <img 
-                            src={prod.image || prod.imageUrl || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'} 
-                            alt={prod.title || prod.name} 
-                            className="card-img w-full h-full object-cover"
-                          />
-                          
-                          {prod.badge && (
-                            <div className="absolute top-3 right-3 bg-hong-sen text-white px-2.5 py-1 rounded-full text-[9px] font-bold">
-                              {(currentLanguage === "vi" && prod.badgeVi) || (prod.badge === "Featured" ? t.collections.featured : prod.badge)}
-                            </div>
-                          )}
-                        </div>
-                        <div className="p-5">
-                          <div className="flex justify-between items-start gap-2 mb-1.5">
-                            <h3 data-testid="product-title" className="font-serif font-bold text-stone-800 text-sm md:text-base leading-tight">
-                              {currentLanguage === "vi" ? (prod.vietnameseTitle || prod.name) : (prod.title || prod.name)}
-                            </h3>
-                            <span data-testid="product-price" className="text-xs md:text-sm font-bold font-mono text-stone-600 shrink-0">{priceVal}</span>
-                          </div>
-                          <p className="text-xs text-stone-500 leading-relaxed">{(currentLanguage === "vi" && prod.descVi) || prod.desc || prod.description}</p>
-                        </div>
-                      </article>
-                    );
-                  })}
-              </div>
-
-            </div>
+            <DollsScreen
+              t={t}
+              language={currentLanguage}
+              onNavigate={(screen, params) => {
+                setActiveScreen(screen as ActiveScreen);
+                // params (vd topic, doll) sẽ do useEffect URL-sync xử lý; ở đây chỉ đổi màn.
+                void params;
+              }}
+            />
           </div>
 
           {/* ========================================================= */}

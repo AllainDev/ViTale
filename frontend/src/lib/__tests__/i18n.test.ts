@@ -18,7 +18,8 @@ const VI_CHARS = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèé�
 
 // Chuỗi tiếng Anh ĐƯỢC PHÉP chứa chữ Việt: tên riêng, dòng tiếng Việt viết tay, placeholder [CẦN XÁC NHẬN].
 // Khoá kết thúc bằng scriptVi/ScriptVi: dòng tiếng Việt trang trí, cố ý giữ nguyên ở cả hai ngôn ngữ (vd journey.heroScriptVi).
-const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
+// `*.scriptLine` (DOLLS-BRIEF mục 7): Dancing Script hiện câu NGÔN NGỮ CÒN LẠI — khoá này cố ý chứa VI ở bản EN và ngược lại.
+const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^dolls\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
 const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài/i];
 
 describe('i18n dictionaries', () => {
