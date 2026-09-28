@@ -34,6 +34,9 @@ Dữ liệu lấy từ bao bì thật (Google Drive) và ảnh chủ dự án:
   - VI: "Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại,
     duyên dáng và đầy sức sống. Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thẻ trên váy, nàng thành người bạn đồng hành:
     kể chuyện lịch sử, gợi ý nơi đáng ghé và những món ngon khắp dải đất hình chữ S."
+- **Ảnh sản phẩm hoàn chỉnh** (`nang-tam-trong-hop.webp`): búp bê đội nón quai thao (quai lụa đỏ mận), cầm hoa sen móc len,
+  đứng trong hộp quà xanh ngọc nhạt có cửa sổ; hộp in logo VITALE, chữ "Nàng Tấm" nhũ vàng, Tháp Rùa, hoa sen, đàn nguyệt, sóng nước.
+  Đây là ẢNH BÌA của sản phẩm (thẻ, khối nổi bật, ảnh đầu gallery) — cho khách thấy ngay "món quà có hộp đẹp".
 - **Phụ kiện: một sản phẩm, KHÔNG có lựa chọn biến thể.** Các ảnh khác nhau (nón quai thao / nón lá / không nón)
   chỉ là **ảnh trong gallery** và mục "Trong hộp". Không làm nút chọn kiểu, không đổi giá theo ảnh.
 
@@ -142,7 +145,7 @@ Sản phẩm không phải búp bê (ProductType ≠ Doll, vd vỏ hộ chiếu)
 │ Mỗi mục: tên tiếng Việt có dấu (in đậm) + 1 câu EN giải thích │
 └───────────────────────────────────────────────────────────────┘
 ┌ IN THE BOX — "In the box" / "Trong hộp có gì" ────────────────┐
-│ Ảnh box-front bên trái (nền giay-do-dam, có thể xoay nhẹ)      │
+│ Ảnh nang-tam-trong-hop bên trái (bo 4px, nền giay-do-dam)      │
 │ Danh sách phụ kiện (từ dữ liệu `accessories`) dạng checklist   │
 │ [CẦN XÁC NHẬN danh sách thật]                                 │
 └───────────────────────────────────────────────────────────────┘
@@ -233,7 +236,7 @@ Tên riêng giữ dấu ở cả hai ngôn ngữ: Nàng Tấm, Quan họ, áo t�
 |---|---|---|---|
 | 1 | Giá Nàng Tấm | `null` | "Price on request" |
 | 2 | Chiều cao / cân nặng | `null` | Ẩn dòng |
-| 3 | Trong hộp gồm gì | `[búp bê Nàng Tấm, nón quai thao, hoa sen móc len, hộp quà Nàng Tấm]` + cờ `// CẦN XÁC NHẬN: có kèm nón lá?` | Hiện danh sách tạm |
+| 3 | Trong hộp gồm gì | `[búp bê Nàng Tấm, nón quai thao, hoa sen móc len, hộp quà Nàng Tấm có cửa sổ]` (khớp ảnh sản phẩm hoàn chỉnh) + cờ `// CẦN XÁC NHẬN: có kèm nón lá?` | Hiện danh sách tạm |
 | 4 | Chất liệu | "Organic yarn" / "Len hữu cơ" (theo hộp) | — |
 | 5 | Bảo quản | `null` | Ẩn dòng |
 | 6 | Chữ trên con dấu | "QUAN HỌ" | — |

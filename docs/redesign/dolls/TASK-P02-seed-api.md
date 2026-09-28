@@ -22,14 +22,15 @@
    - `story_en` / `story_vi`: đúng nguyên văn DOLLS-BRIEF mục 2.
    - `material` = "Organic yarn", `material_vi` = "Len hữu cơ".
    - `outfit_en` = `outfit_vi` = mảng tên (không note): "Nón quai thao", "Áo tứ thân", "Yếm", "Thắt lưng lụa", "Hoa sen".
-   - `accessories` = `[{en:"Nàng Tấm doll",vi:"Búp bê Nàng Tấm"},{en:"Quai thao hat",vi:"Nón quai thao"},{en:"Crocheted lotus",vi:"Hoa sen móc len"},{en:"Nàng Tấm gift box",vi:"Hộp quà Nàng Tấm"}]`
+   - `accessories` = `[{en:"Nàng Tấm doll",vi:"Búp bê Nàng Tấm"},{en:"Quai thao hat",vi:"Nón quai thao"},{en:"Crocheted lotus",vi:"Hoa sen móc len"},{en:"Nàng Tấm gift box with window",vi:"Hộp quà Nàng Tấm có cửa sổ"}]`
      + comment C# `// CẦN XÁC NHẬN: có kèm nón lá không`.
-   - `image_url` = "/images/dolls/nang-tam/nang-tam-non-quai-thao.webp".
+   - `image_url` = "/images/dolls/nang-tam/nang-tam-trong-hop.webp" (ảnh sản phẩm hoàn chỉnh = ảnh bìa).
    - `product_images` (xoá ảnh cũ của id này rồi chèn lại, để seed chạy nhiều lần không nhân đôi), đúng thứ tự:
-     1. `nang-tam-non-quai-thao.webp` — EN "Nàng Tấm doll wearing a flat quai thao hat, holding a pink lotus" / VI "Búp bê Nàng Tấm đội nón quai thao, tay cầm hoa sen hồng"; caption "With her quai thao hat" / "Với nón quai thao"
-     2. `nang-tam-non-la.webp` — "Nàng Tấm wearing a conical nón lá" / "Nàng Tấm đội nón lá"; caption "With a conical hat" / "Với nón lá"
-     3. `nang-tam-non-quai-thao-hoa-tiet.webp` — "Quai thao hat stitched with red thread, lotus in full bloom" / "Nón quai thao khâu chỉ đỏ, hoa sen nở"; caption "Detail of the hat" / "Cận cảnh chiếc nón"
-     4. `nang-tam-khong-non.webp` — "Nàng Tấm without her hat, showing her long braid and áo tứ thân" / "Nàng Tấm không đội nón, lộ tóc tết dài và áo tứ thân"; caption "Without a hat" / "Không đội nón"
+     1. `nang-tam-trong-hop.webp` — EN "Nàng Tấm doll in her quai thao hat, standing in her windowed ViTale gift box decorated with lotus flowers and the Turtle Tower" / VI "Búp bê Nàng Tấm đội nón quai thao, đứng trong hộp quà ViTale có cửa sổ, trang trí hoa sen và Tháp Rùa"; caption "In her gift box" / "Trong hộp quà"
+     2. `nang-tam-non-quai-thao.webp` — EN "Nàng Tấm doll wearing a flat quai thao hat, holding a pink lotus" / VI "Búp bê Nàng Tấm đội nón quai thao, tay cầm hoa sen hồng"; caption "With her quai thao hat" / "Với nón quai thao"
+     3. `nang-tam-non-la.webp` — "Nàng Tấm wearing a conical nón lá" / "Nàng Tấm đội nón lá"; caption "With a conical hat" / "Với nón lá"
+     4. `nang-tam-non-quai-thao-hoa-tiet.webp` — "Quai thao hat stitched with red thread, lotus in full bloom" / "Nón quai thao khâu chỉ đỏ, hoa sen nở"; caption "Detail of the hat" / "Cận cảnh chiếc nón"
+     5. `nang-tam-khong-non.webp` — "Nàng Tấm without her hat, showing her long braid and áo tứ thân" / "Nàng Tấm không đội nón, lộ tóc tết dài và áo tứ thân"; caption "Without a hat" / "Không đội nón"
    - Seeder hiện dùng `ExecuteSqlRawAsync ... ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name` → sửa để UPDATE tất cả cột
      nêu trên (hoặc chuyển sang dùng entity + `UpdateDetails`, tuỳ cách nào ít rủi ro hơn — ghi lý do trong báo cáo).
    - Các sản phẩm không phải búp bê đang seed: GIỮ NGUYÊN.
@@ -40,12 +41,12 @@
    slug không khớp regex → 400; không có / đã xoá mềm → 404 `{ message: "Doll not found" }`; OK → 200.
    Application KHÔNG tham chiếu EF: truy vấn nằm trong `ProductRepository`.
    Thêm header `Cache-Control: public, max-age=60` cho cả 2 endpoint collections.
-5. **Test**: list trả `slug = "nang-tam"` và `isHighlight = true` cho sản phẩm seed; detail 200 có 4 ảnh đúng thứ tự;
+5. **Test**: list trả `slug = "nang-tam"` và `isHighlight = true` cho sản phẩm seed; detail 200 có 5 ảnh đúng thứ tự, ảnh đầu là `nang-tam-trong-hop.webp`;
    slug lạ → 404; slug "NANG TAM" → 400.
 
 ## Kiểm chứng
 - `dotnet build` / `dotnet test` PASS. `.\scripts\verify.ps1` PASS.
-- Chạy WebApi, `curl http://localhost:5000/api/v1/collections/nang-tam` → JSON có `images` 4 phần tử, `price: null`.
+- Chạy WebApi, `curl http://localhost:5000/api/v1/collections/nang-tam` → JSON có `images` 5 phần tử, `price: null`.
 - `curl http://localhost:5000/api/v1/collections` → vẫn có các trường cũ (`title`, `vietnameseTitle`, `price`, `image`, `desc`, `badge`, `productType`).
 - Đăng nhập `dev@vitale.vn` → trợ lý 3D vẫn mở được (DollToken còn liên kết).
 

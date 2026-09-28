@@ -49,12 +49,13 @@ Task hôm nay: TASK-P00
 
 | File | Nội dung | Dùng ở |
 |---|---|---|
-| `nang-tam-non-quai-thao.webp` | Búp bê đội nón quai thao, cầm sen, nền trắng sáng | Ảnh chính (cover) |
+| `nang-tam-trong-hop.webp` | **Sản phẩm hoàn chỉnh**: búp bê đội nón quai thao, cầm sen, đứng trong hộp quà Nàng Tấm có cửa sổ (1024×1024) | **Ảnh chính (cover)**, mục "Trong hộp" |
+| `nang-tam-non-quai-thao.webp` | Búp bê đội nón quai thao, cầm sen, nền trắng sáng | Gallery, ảnh hover trên thẻ |
 | `nang-tam-non-quai-thao-hoa-tiet.webp` | Nón quai thao viền chỉ đỏ zigzag, hoa sen nở | Gallery |
-| `nang-tam-non-la.webp` | Đội nón lá, cầm sen | Gallery, ảnh hover trên thẻ |
+| `nang-tam-non-la.webp` | Đội nón lá, cầm sen | Gallery |
 | `nang-tam-khong-non.webp` | Không đội nón, thấy rõ tóc tết + áo | Gallery, mục "Trang phục" |
 | `nang-tam-character-sheet.webp` | Tranh nhân vật 3 góc (trước/nghiêng/sau), nền trắng | Mục "Trang phục" |
-| `nang-tam-box-front.webp` | Mặt trước hộp (Tháp Rùa, sen, đàn nguyệt, sóng) — ô cửa sổ trong suốt | Mục "Trong hộp" |
+| `nang-tam-box-front.webp` | Mặt trước hộp dạng trải phẳng (file in) — ô cửa sổ trong suốt | Dự phòng, không dùng mặc định |
 | `nang-tam-box-side.webp` | Mặt bên hộp: "Nàng Tấm Story" + tranh nhân vật nháy mắt | Mục "Câu chuyện" |
 
 File thiết kế gốc (PSD/AI/PDF bao bì, FBX mascot) nằm trên Google Drive của chủ dự án — agent KHÔNG cần tải.

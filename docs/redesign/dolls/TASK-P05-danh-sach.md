@@ -17,7 +17,7 @@ DOLLS-BRIEF mục 4, 6, 7, 10, 11. Xem lại `components/journey/` và `site/Rev
    `goToAsk(slug)` đặt trong `dollsApi.ts` hoặc `useDollRoute.ts`, tạm chỉ `setActiveScreen('contact')`).
 3. Grid chỉ render khi ≥2 búp bê; khi 1 búp bê → khối "More dolls are on the way" (3 HeritageStamp mờ opacity .25,
    `aria-hidden`, không chữ tên dân tộc).
-4. `DollCard` theo DOLLS-BRIEF mục 6. Thẻ có `data-testid="product-card"`, tên `data-testid="product-title"`,
+4. `DollCard` theo DOLLS-BRIEF mục 6. Ảnh bìa = `image` (Nàng Tấm: ảnh trong hộp quà), ảnh hover = `secondaryImage` (búp bê đứng riêng). Thẻ có `data-testid="product-card"`, tên `data-testid="product-title"`,
    giá `data-testid="product-price"`. Featured cũng mang 3 testid này (để e2e cũ vẫn chạy khi chỉ có 1 búp bê).
 5. Chip lọc vùng: chỉ hiện khi ≥2 vùng khác nhau có búp bê; `role="group"` + nút `aria-pressed`.
 6. `HowSheTalks`: `<ol>` 3 bước, số lớn Fraunces màu `hong-sen`, icon nét mảnh lucide (`Tag`, `ScanLine`, `MessageCircleHeart`).

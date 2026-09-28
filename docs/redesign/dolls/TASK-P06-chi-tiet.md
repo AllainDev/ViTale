@@ -21,7 +21,7 @@ DOLLS-BRIEF mục 2, 3, 5, 6, 7, 10, 11.
 5. `DollOutfit`: ảnh `nang-tam-character-sheet.webp` nếu slug = nang-tam (map ảnh minh hoạ theo slug trong `dollsFallback.ts`,
    không có thì dùng ảnh gallery thứ 4); danh sách `outfit` chấm màu `hong-sen` / `vang-non` / `xanh-ngoc` luân phiên,
    tên in đậm, note hiện nếu có.
-6. `DollInTheBox`: ảnh `nang-tam-box-front.webp` (map theo slug như trên) trên nền `giay-do-dam`; checklist `accessories`
+6. `DollInTheBox`: ảnh `nang-tam-trong-hop.webp` (map theo slug như trên) trên nền `giay-do-dam`; checklist `accessories`
    với icon `Check` màu `xanh-ngoc`.
 7. Her story: đoạn `story` + ảnh `nang-tam-box-side.webp` xoay -2° (map theo slug). `max-w-[60ch]`, line-height 1.65.
 8. `DollFacts`: `<dl>` 2 cột ≥768px; <768px mỗi dòng là `<details>`. Dòng rỗng ẩn. Chiều cao hiển thị "28 cm",
