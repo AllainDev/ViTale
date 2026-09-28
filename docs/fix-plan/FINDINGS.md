@@ -343,3 +343,31 @@
 - **Mức độ**: 🔴 CRITICAL khi deploy — ai đọc repo cũng đăng nhập được trang quản trị (tạo token búp bê, sửa sản phẩm…)
 - **Đề xuất**: chỉ seed ở Development; production lấy username/mật khẩu admin từ biến môi trường (ví dụ `ADMIN_INITIAL_PASSWORD`, bắt buộc ≥ chính sách mật khẩu), hoặc đổi mật khẩu ngay sau lần deploy đầu.
 - **Trạng thái**: 👀 đã báo người dùng — cần quyết định
+
+### F-039 — Tự làm mới phiên (auto-refresh) KHÔNG BAO GIỜ chạy ⇒ khách bị đăng xuất sau 15 phút
+- **Phát hiện khi làm**: kiểm tra lại TASK-00…11 bằng chạy thật (2026-09-28)
+- **Hiện tượng**: cookie `vitale_jwt` hết hạn cùng access token (15 phút) ⇒ trình duyệt tự xoá cookie. Khi đó `GET /auth/profile`
+  KHÔNG trả 401 mà trả **200 hồ sơ khách** (`isRegistered:false, fullName:"Khách"`, dựa vào `vitale_session`).
+  `lib/api.ts` + `AuthContext.tsx` chỉ gọi `/auth/refresh` khi gặp 401 ⇒ không bao giờ refresh ⇒ người dùng thấy mình bị đăng xuất
+  dù `vitale_refresh_token` (30 ngày) còn hạn. Đã tái hiện bằng Playwright: xoá `vitale_jwt` → 0 request refresh, màn Profile mất email.
+- **File**: `frontend/src/context/AuthContext.tsx` (`refreshProfile`), `backend/WebApi/Controllers/AuthController.cs` (`GetProfile`, dòng ~603–624)
+- **Mức độ**: 🟠 HIGH — TASK-07 mục 6 bước 5 không đạt trong thực tế.
+- **Đề xuất (chọn 1)**: (a) frontend: nếu profile trả `isRegistered:false` thì gọi `refreshSession()` đúng 1 lần rồi đọc lại profile
+  (refresh không có cookie ⇒ 401 vô hại); (b) backend: trả header/field cho biết "có refresh token" để frontend chỉ refresh khi cần.
+  Khuyến nghị (a) — ít đụng chạm, dùng lại `refreshInFlight`.
+- **Trạng thái**: 👀 đã báo người dùng — chờ quyết định
+
+### F-040 — Biến OAuth rỗng làm MỌI request trả 500 (kể cả /health)
+- **Phát hiện khi làm**: kiểm tra TASK-11 bằng `docker compose up` (2026-09-28)
+- **Hiện tượng**: `docker-compose.yml` truyền `OAUTH_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID}` ⇒ thiếu trong `.env` thì container nhận chuỗi RỖNG.
+  `Program.cs` dòng ~390/405 dùng `?? "dummy"` — không bắt chuỗi rỗng ⇒ `OAuthOptions.Validate()` ném `ClientId cannot be empty`
+  ở request đầu tiên ⇒ `/health` và mọi API trả 500, healthcheck container báo unhealthy.
+- **Mức độ**: 🟡 MEDIUM (máy chủ dự án có đủ key nên chưa lộ; máy mới / người mới clone sẽ gặp ngay)
+- **Đề xuất**: dùng `string.IsNullOrWhiteSpace(x) ? "dummy" : x` (hoặc chỉ `AddGoogle/AddFacebook` khi có key). Áp dụng cho cả 4 biến OAuth.
+- **Trạng thái**: 👀 đã báo người dùng — chờ quyết định
+
+### F-041 — Lệnh kiểm chứng TASK-10 `docker run --rm vitale-api:verify id` không in uid
+- **Hiện tượng**: image có `ENTRYPOINT ["dotnet","WebApi.dll"]` ⇒ `id` bị coi là tham số, app khởi động và dừng vì thiếu env.
+  Lệnh đúng: `docker run --rm --entrypoint id vitale-api:verify` (kết quả thật: `uid=1001(appuser)` ✅).
+- **Mức độ**: 🟢 LOW (chỉ tài liệu)
+- **Trạng thái**: ghi nhận
