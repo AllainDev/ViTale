@@ -5,8 +5,9 @@ import type { Language, Translations } from '../../lib/i18n';
 import { pickLang } from './types';
 import { useDollRoute } from './useDollRoute';
 import { fetchDoll, fetchDolls } from './dollsApi';
-import type { DollDetail, DollSummary } from './types';
+import type { DollDetail as DollDetailData, DollSummary } from './types';
 import DollList from './DollList';
+import DollDetail from './DollDetail';
 
 type Props = {
   t: Translations;
@@ -25,7 +26,7 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
   const { slug, openDoll, closeDoll } = useDollRoute();
   const [dolls, setDolls] = useState<DollSummary[]>([]);
   const [loading, setLoading] = useState(true);
-  const [detail, setDetail] = useState<DollDetail | null>(null);
+  const [detail, setDetail] = useState<DollDetailData | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
 
@@ -77,53 +78,6 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
     return () => ac.abort();
   }, [slug, t.dolls.notFound]);
 
-  // ── Trang chi tiết (placeholder cho P06) ─────────────────────────────
-  if (slug) {
-    return (
-      <div className="p-6 md:p-10 max-w-3xl mx-auto space-y-6 screen-enter">
-        <button
-          type="button"
-          onClick={closeDoll}
-          className="text-hong-sen hover:underline text-sm"
-        >
-          ← {t.dolls.backToAll}
-        </button>
-
-        <h1
-          id="doll-detail-title"
-          tabIndex={-1}
-          className="font-serif text-3xl md:text-4xl font-black leading-tight text-stone-800 outline-none"
-        >
-          {detail
-            ? pickLang(detail.name, detail.nameVi, language)
-            : slug}
-        </h1>
-
-        {detailLoading && <p className="text-stone-400 text-sm">…</p>}
-        {detailError && (
-          <p className="text-red-600 text-sm">{detailError}</p>
-        )}
-        {detail && (
-          <p className="text-stone-500 text-sm leading-relaxed">
-            {pickLang(detail.subtitleEn, detail.subtitleVi, language)}
-          </p>
-        )}
-
-        <p className="text-stone-400 italic text-sm">{t.dolls.detailPlaceholder}</p>
-
-        {onNavigate && (
-          <button
-            type="button"
-            onClick={() => onNavigate('contact', { topic: 'product', doll: slug })}
-            className="px-4 py-2 rounded-full bg-hong-sen text-white text-sm font-semibold"
-          >
-            {t.dolls.askAboutDoll}
-          </button>
-        )}
-      </div>
-    );
-  }
-
   // P05 — goToAsk(slug): điều hướng sang màn Contact với topic=product[&doll=slug].
   // P07 sẽ thay phần setActiveScreen bằng cách đặt ?topic=product&doll=<slug> vào URL.
   const goToAsk = (slug?: string) => {
@@ -132,6 +86,49 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
     if (slug) params.doll = slug;
     onNavigate('contact', params);
   };
+
+  // ── Trang chi tiết ──────────────────────────────────────────────
+  // Skeleton khi đang tải (giay-do-dam, không spinner quay)
+  if (slug && detailLoading && !detail) {
+    return (
+      <div className="p-6 md:p-10 max-w-3xl mx-auto space-y-6 screen-enter">
+        <div className="h-6 w-32 bg-giay-do-dam rounded animate-pulse" />
+        <div className="h-12 w-3/4 bg-giay-do-dam rounded animate-pulse" />
+        <div className="aspect-[4/5] w-full bg-giay-do-dam rounded animate-pulse" />
+      </div>
+    );
+  }
+
+  if (slug && detailError) {
+    // Không tìm thấy
+    return (
+      <div className="p-6 md:p-10 max-w-3xl mx-auto space-y-6 screen-enter text-center">
+        <h1 className="font-serif text-3xl font-black text-muc m-0">{t.dolls.notFound}</h1>
+        <button
+          type="button"
+          onClick={closeDoll}
+          className="bg-hong-sen hover:bg-hong-sen/90 text-white px-5 py-2.5 rounded-full text-sm font-semibold"
+        >
+          ← {t.dolls.backToAll}
+        </button>
+      </div>
+    );
+  }
+
+  if (slug && detail) {
+    return (
+      <div className="screen-enter">
+        <DollDetail
+          doll={detail}
+          t={t}
+          language={language}
+          onBack={closeDoll}
+          onAsk={() => goToAsk(detail.slug)}
+          onOpenPassport={onNavigate ? () => onNavigate('passport') : undefined}
+        />
+      </div>
+    );
+  }
 
   // ── Trang danh sách ──────────────────────────────────────────────────
   return (

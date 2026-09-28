@@ -666,3 +666,10 @@ html[data-jn-dark] .site-header[data-transparent="true"] .nav-link::after { back
   .card-lift:hover .card-img-hover,
   .card-lift:focus-within .card-img-hover { opacity: 1; transition: none; }
 }
+
+/* D10 dolls — gallery thumbnails scroll-snap ngang trên mobile */
+.doll-thumbs { scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+.doll-thumbs > li > button { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) {
+  .doll-thumbs { scroll-snap-type: none; }
+}
