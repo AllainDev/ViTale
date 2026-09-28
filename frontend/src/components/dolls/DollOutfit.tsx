@@ -1,6 +1,6 @@
 'use client';
 
-import type { Language, Translations } from '../../lib/i18n';
+import { format, type Language, type Translations } from '../../lib/i18n';
 import { pickLang } from './types';
 import type { DollDetail } from './types';
 
@@ -41,7 +41,7 @@ export default function DollOutfit({ doll, t, language }: Props) {
     >
       <img
         src={demoImage}
-        alt={doll.slug === 'nang-tam' ? 'Nàng Tấm character sheet (3 angles)' : 'Outfit reference'}
+        alt={format(t.dolls.outfitAlt, { name: pickLang(doll.name, doll.nameVi, language) ?? doll.name })}
         className="w-full h-auto rounded bg-giay-do"
         loading="lazy"
       />

@@ -44,10 +44,10 @@ const NANG_TAM_IMAGES: DollImage[] = [
 ];
 
 const NANG_TAM_STORY_EN =
-  "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. She wears the áo tứ thân and carries a lotus. Scan her tag and she becomes your travel companion: stories of history, places worth the detour, and the food of the S-shaped land.";
+  "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. She wears the áo tứ thân and carries a lotus. Scan the QR card in her gift box and she becomes your travel companion: stories of history, places worth the detour, and the food of the S-shaped land.";
 
 const NANG_TAM_STORY_VI =
-  'Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thẻ trên váy, nàng thành người bạn đồng hành: kể chuyện lịch sử, gợi ý nơi đáng ghé và những món ngon khắp dải đất hình chữ S.';
+  'Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thiệp QR trong hộp quà, nàng thành người bạn đồng hành: kể chuyện lịch sử, gợi ý nơi đáng ghé và những món ngon khắp dải đất hình chữ S.';
 
 export const FALLBACK_NANG_TAM_DETAIL: DollDetail = {
   id: '44444444-0000-0000-0000-000000000001',
@@ -57,9 +57,9 @@ export const FALLBACK_NANG_TAM_DETAIL: DollDetail = {
   subtitleEn: 'AI travel companion · Hand-crocheted in Vietnam',
   subtitleVi: 'Bạn đồng hành AI · Móc tay tại Việt Nam',
   descriptionEn:
-    "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. Scan her tag, and she becomes your travel companion.",
+    "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. Scan the QR card in her gift box, and she becomes your travel companion.",
   descriptionVi:
-    'Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. Quét thẻ trên váy, nàng thành người bạn đồng hành của bạn.',
+    'Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. Quét thiệp QR trong hộp quà, nàng thành người bạn đồng hành của bạn.',
   storyEn: NANG_TAM_STORY_EN,
   storyVi: NANG_TAM_STORY_VI,
   stampText: 'QUAN HỌ',
@@ -77,11 +77,11 @@ export const FALLBACK_NANG_TAM_DETAIL: DollDetail = {
   modelUrl: '/models/nangtam.glb',
   modelName: 'Nàng Tấm',
   outfitEn: [
-    { name: 'Nón quai thao', note: null },
-    { name: 'Áo tứ thân', note: null },
-    { name: 'Yếm', note: null },
-    { name: 'Thắt lưng lụa', note: null },
-    { name: 'Hoa sen', note: null },
+    { name: 'Quai thao hat (nón quai thao)', note: null },
+    { name: 'Four-panel dress (áo tứ thân)', note: null },
+    { name: 'Bodice (yếm)', note: null },
+    { name: 'Silk sash', note: null },
+    { name: 'Lotus flower', note: null },
   ],
   outfitVi: [
     { name: 'Nón quai thao', note: null },

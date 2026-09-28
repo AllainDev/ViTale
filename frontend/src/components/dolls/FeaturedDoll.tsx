@@ -57,9 +57,6 @@ export default function FeaturedDoll({ doll, t, language, onOpen, onAsk }: Props
         <h2 className="font-serif text-2xl md:text-3xl font-black leading-tight text-muc m-0">
           {name}
         </h2>
-        <p className="text-xs md:text-sm text-chu-phu italic">
-          {format(t.dolls.meetHer, { name })}
-        </p>
         {subtitle && (
           <p className="text-sm md:text-base text-chu-phu leading-relaxed">{subtitle}</p>
         )}

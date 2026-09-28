@@ -8,12 +8,15 @@ import { fetchDoll, fetchDolls } from './dollsApi';
 import type { DollDetail as DollDetailData, DollSummary } from './types';
 import DollList from './DollList';
 import DollDetail from './DollDetail';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 
 type Props = {
   t: Translations;
   language: Language;
   /** Optional callback để DollsScreen điều hướng sang màn khác (vd contact). */
   onNavigate?: (screen: string, params?: Record<string, string>) => void;
+  /** Màn Búp bê đang hiển thị (component vẫn gắn khi ẩn) — dùng cho tiêu đề tab. */
+  isActive?: boolean;
 };
 
 /**
@@ -22,13 +25,16 @@ type Props = {
  * - Có `slug` → render placeholder "Detail coming in P06" + nút back.
  * - Chỉ hiện các sản phẩm `productType === 'Doll'` (DOLLS-BRIEF mục 8 #9).
  */
-export default function DollsScreen({ t, language, onNavigate }: Props) {
+export default function DollsScreen({ t, language, onNavigate, isActive = true }: Props) {
   const { slug, openDoll, closeDoll } = useDollRoute();
   const [dolls, setDolls] = useState<DollSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [detail, setDetail] = useState<DollDetailData | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+
+  // Tiêu đề tab của danh sách (trang chi tiết tự đặt tên nàng).
+  useDocumentTitle(isActive && !(slug && detail) ? t.dolls.pageTitle : null);
 
   // Fetch danh sách Doll khi mount.
   useEffect(() => {
@@ -128,6 +134,7 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
           doll={detail}
           t={t}
           language={language}
+          isActive={isActive}
           onBack={closeDoll}
           onAsk={() => goToAsk(detail.slug)}
           onOpenPassport={onNavigate ? () => onNavigate('passport') : undefined}

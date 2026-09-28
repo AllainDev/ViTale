@@ -20,14 +20,14 @@ describe('DollGallery', () => {
     render(<DollGallery images={makeImages()} language={'en' as Language} />);
     // Caption "Cap A" hiển thị 2 lần: 1 trong <p> caption + 1 trong aria-label của thumbnail.
     expect(screen.getAllByText('Cap A')).toHaveLength(2);
-    const thumbs = screen.getAllByRole('button', { name: /Show image/ });
+    const thumbs = screen.getAllByRole('button', { name: /Show photo/ });
     expect(thumbs).toHaveLength(3);
     expect(thumbs[0]).toHaveAttribute('aria-current', 'true');
   });
 
   it('ArrowRight đổi sang ảnh 2', () => {
     render(<DollGallery images={makeImages()} language={'en' as Language} />);
-    const thumbs = screen.getAllByRole('button', { name: /Show image/ });
+    const thumbs = screen.getAllByRole('button', { name: /Show photo/ });
     fireEvent.keyDown(thumbs[0]!, { key: 'ArrowRight' });
     expect(thumbs[0]).toHaveAttribute('aria-current', 'false');
     expect(thumbs[1]).toHaveAttribute('aria-current', 'true');
@@ -35,7 +35,7 @@ describe('DollGallery', () => {
 
   it('ArrowLeft đổi về ảnh trước (cuộn vòng khi ở ảnh đầu)', () => {
     render(<DollGallery images={makeImages()} language={'en' as Language} />);
-    const thumbs = screen.getAllByRole('button', { name: /Show image/ });
+    const thumbs = screen.getAllByRole('button', { name: /Show photo/ });
     fireEvent.keyDown(thumbs[0]!, { key: 'ArrowLeft' });
     // Vì chỉ có 3 ảnh, ArrowLeft từ 0 → 2 (cuộn vòng).
     expect(thumbs[2]).toHaveAttribute('aria-current', 'true');
@@ -43,7 +43,7 @@ describe('DollGallery', () => {
 
   it('click thumbnail chuyển ảnh chính', () => {
     render(<DollGallery images={makeImages()} language={'en' as Language} />);
-    const thumbs = screen.getAllByRole('button', { name: /Show image/ });
+    const thumbs = screen.getAllByRole('button', { name: /Show photo/ });
     fireEvent.click(thumbs[2]!);
     expect(thumbs[2]).toHaveAttribute('aria-current', 'true');
     expect(thumbs[0]).toHaveAttribute('aria-current', 'false');

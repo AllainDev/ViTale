@@ -25,6 +25,7 @@ export default function StickyAskBar({ t, name, price, onAsk }: Props) {
   useEffect(() => {
     const target = document.getElementById('ask-cta-band');
     if (!target) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- không tìm thấy CTA band để theo dõi ⇒ luôn hiện thanh
       setVisible(true);
       return;
     }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Check } from 'lucide-react';
-import type { Language, Translations } from '../../lib/i18n';
+import { format, type Language, type Translations } from '../../lib/i18n';
 import { pickLang } from './types';
 import type { DollDetail } from './types';
 
@@ -32,7 +32,7 @@ export default function DollInTheBox({ doll, t, language }: Props) {
     >
       <img
         src={img}
-        alt={doll.slug === 'nang-tam' ? 'Nàng Tấm in her windowed gift box' : 'In the box'}
+        alt={format(t.dolls.boxAlt, { name: pickLang(doll.name, doll.nameVi, language) ?? doll.name })}
         className="w-full h-auto rounded bg-giay-do-dam"
         loading="lazy"
       />
@@ -44,8 +44,8 @@ export default function DollInTheBox({ doll, t, language }: Props) {
           {doll.accessories.map((acc, idx) => {
             const en = (acc.en ?? '').trim();
             const vi = (acc.vi ?? '').trim();
+            // D10-P09: chỉ hiện một ngôn ngữ (không kèm dòng dịch bên dưới).
             const primary = language === 'vi' ? vi || en : en || vi;
-            const secondary = language === 'vi' ? (en && en !== primary ? en : null) : (vi && vi !== primary ? vi : null);
             return (
               <li key={idx} className="flex items-start gap-2">
                 <Check
@@ -54,10 +54,7 @@ export default function DollInTheBox({ doll, t, language }: Props) {
                   className="mt-0.5 shrink-0 text-xanh-ngoc"
                   aria-hidden="true"
                 />
-                <div>
-                  <p className="text-muc text-sm">{primary}</p>
-                  {secondary && <p className="text-xs text-chu-phu">{secondary}</p>}
-                </div>
+                <p className="text-muc text-sm m-0">{primary}</p>
               </li>
             );
           })}

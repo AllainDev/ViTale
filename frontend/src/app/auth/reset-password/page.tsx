@@ -6,6 +6,7 @@ import { Lock, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { getTranslation } from '../../../lib/i18n';
 import { checkPassword } from '../../../lib/passwordPolicy';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
 function ResetPasswordContent() {
   const router = useRouter();
@@ -14,6 +15,7 @@ function ResetPasswordContent() {
   
   const { language } = useLanguage();
   const t = getTranslation(language);
+  useDocumentTitle(t.siteTitle);
   
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');

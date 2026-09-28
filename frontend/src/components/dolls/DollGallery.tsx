@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useRef, useState } from 'react';
-import type { Language } from '../../lib/i18n';
+import { format, tr, type Language } from '../../lib/i18n';
 import { pickLang } from './types';
 import type { DollImage } from './types';
 import Lightbox from './Lightbox';
@@ -20,6 +20,7 @@ type Props = {
  * - Lightbox mở qua click vào ảnh chính. Focus trả về nút đã mở.
  */
 export default function DollGallery({ images, language }: Props) {
+  const t = tr(language);
   const [index, setIndex] = useState(0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -50,7 +51,7 @@ export default function DollGallery({ images, language }: Props) {
   return (
     <section
       className="space-y-3"
-      aria-label="Gallery"
+      aria-label={t.dolls.gallery}
       onKeyDown={onKeyDown}
     >
       {/* Ảnh chính */}
@@ -59,7 +60,7 @@ export default function DollGallery({ images, language }: Props) {
         type="button"
         onClick={() => setLightboxOpen(true)}
         className="block w-full aspect-[4/5] bg-giay-do-dam rounded overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen"
-        aria-label={`Open image ${index + 1} of ${images.length}`}
+        aria-label={format(t.dolls.openImage, { n: index + 1, total: images.length })}
       >
         <img
           src={current.url}
@@ -67,8 +68,7 @@ export default function DollGallery({ images, language }: Props) {
           width={800}
           height={1000}
           loading={index === 0 ? 'eager' : 'lazy'}
-          // @ts-expect-error fetchpriority is valid HTML attribute but not yet in React 19 types
-          fetchpriority={index === 0 ? 'high' : 'auto'}
+          fetchPriority={index === 0 ? 'high' : 'auto'}
           className="w-full h-full object-cover"
         />
       </button>
@@ -82,7 +82,7 @@ export default function DollGallery({ images, language }: Props) {
       {images.length > 1 && (
         <ul
           className="doll-thumbs flex gap-2 overflow-x-auto pb-1"
-          aria-label="Gallery thumbnails"
+          aria-label={t.dolls.galleryThumbs}
         >
           {images.map((img, i) => {
             const alt = pickLang(img.altEn, img.altVi, language);
@@ -94,7 +94,7 @@ export default function DollGallery({ images, language }: Props) {
                   type="button"
                   onClick={() => goTo(i)}
                   aria-current={isCurrent ? 'true' : 'false'}
-                  aria-label={`Show image ${i + 1} of ${images.length}${caption ? `: ${caption}` : `: ${alt}`}`}
+                  aria-label={format(t.dolls.showImage, { n: i + 1, total: images.length, label: caption || alt })}
                   className={`relative w-16 h-16 rounded overflow-hidden border-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen ${
                     isCurrent ? 'border-hong-sen ring-2 ring-hong-sen/30' : 'border-transparent hover:border-hong-phan'
                   }`}
@@ -123,6 +123,7 @@ export default function DollGallery({ images, language }: Props) {
         images={images.map((i) => ({ url: i.url, alt: pickLang(i.altEn, i.altVi, language), caption: pickLang(i.captionEn ?? null, i.captionVi ?? null, language) }))}
         onPrev={prev}
         onNext={next}
+        language={language}
       />
     </section>
   );

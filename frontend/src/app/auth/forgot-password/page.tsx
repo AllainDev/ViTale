@@ -6,11 +6,13 @@ import Link from 'next/link';
 import { Mail, Loader2, ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { getTranslation } from '../../../lib/i18n';
+import { useDocumentTitle } from '@/lib/useDocumentTitle';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const { language } = useLanguage();
   const t = getTranslation(language);
+  useDocumentTitle(t.siteTitle);
   
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { TransformWrapper, TransformComponent } from 'react-zoom-pan-pinch';
 import simpleMapsData from '../data/simplemaps-vietnam.json';
+import { useLanguage } from '../context/LanguageContext';
 
 interface Province {
   id: string;
@@ -66,6 +67,11 @@ function getCustomProvinceForSimpleMaps(simpleName: string, provinces: Province[
   );
 }
 
+/** Tên tỉnh là tên riêng nên giữ nguyên; riêng tiền tố "TP." (thành phố) bỏ đi ở bản tiếng Anh (D10-P09). */
+export function displayProvinceName(name: string, lang: string): string {
+  return lang === 'vi' ? name : name.replace(/^TP\.\s*/, '');
+}
+
 export default function VietnamMap<T extends MapCheckpoint>({
   checkpoints,
   selectedProvinceId,
@@ -74,6 +80,7 @@ export default function VietnamMap<T extends MapCheckpoint>({
   secondaryColor = "#c9a76d"
 }: VietnamMapProps<T>) {
   const [hoveredProvId, setHoveredProvId] = useState<string | null>(null);
+  const { language } = useLanguage();
 
   const activeProvinceIds = new Set<string>();
   if (selectedProvinceId) activeProvinceIds.add(selectedProvinceId);
@@ -164,7 +171,7 @@ export default function VietnamMap<T extends MapCheckpoint>({
                     onMouseLeave={() => setHoveredProvId(null)}
                     style={{ cursor: 'pointer', transition: 'fill 0.2s ease-in-out' }}
                   >
-                    <title>{customProv.name}</title>
+                    <title>{displayProvinceName(customProv.name, language)}</title>
                   </path>
                 );
               })}
@@ -188,7 +195,7 @@ export default function VietnamMap<T extends MapCheckpoint>({
                     fontWeight={isHovered ? "bold" : "normal"}
                     style={{ transition: 'all 0.2s ease-in-out', textShadow: isHovered ? '0px 0px 3px rgba(0,0,0,0.8)' : 'none' }}
                   >
-                    {prov.name}
+                    {displayProvinceName(prov.name, language)}
                   </text>
                 );
               })}

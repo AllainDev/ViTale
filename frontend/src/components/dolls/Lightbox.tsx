@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import { X, ChevronLeft, ChevronRight } from 'lucide-react';
+import { tr, type Language } from '../../lib/i18n';
 
 type Props = {
   open: boolean;
@@ -11,6 +12,8 @@ type Props = {
   images: { url: string; alt: string; caption?: string | null }[];
   onPrev: () => void;
   onNext: () => void;
+  /** Ngôn ngữ cho nhãn nút (mặc định EN). */
+  language?: Language;
 };
 
 /**
@@ -19,7 +22,8 @@ type Props = {
  * - Esc đóng, nút X đóng, ←/→ đổi ảnh, click backdrop đóng.
  * - Khi đóng, focus trả về trigger (lưu qua `triggerRef` từ caller).
  */
-export default function Lightbox({ open, onClose, index, images, onPrev, onNext }: Props) {
+export default function Lightbox({ open, onClose, index, images, onPrev, onNext, language = 'en' }: Props) {
+  const t = tr(language);
   const dialogRef = useRef<HTMLDialogElement | null>(null);
   const current = images[index];
 
@@ -58,14 +62,14 @@ export default function Lightbox({ open, onClose, index, images, onPrev, onNext 
         if (e.target === dialogRef.current) onClose();
       }}
       className="bg-transparent backdrop:bg-muc/85 backdrop:backdrop-blur-sm max-w-[min(1100px,95vw)] max-h-[95vh] p-0 border-0 outline-none"
-      aria-label="Image lightbox"
+      aria-label={t.dolls.lightbox}
     >
       <div className="relative bg-muc text-giay-do rounded-lg overflow-hidden">
         {/* Close */}
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t.dolls.close}
           className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-muc/60 hover:bg-muc text-giay-do flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-vang-non"
         >
           <X size={20} strokeWidth={1.5} />
@@ -77,7 +81,7 @@ export default function Lightbox({ open, onClose, index, images, onPrev, onNext 
             <button
               type="button"
               onClick={onPrev}
-              aria-label="Previous image"
+              aria-label={t.dolls.prevImage}
               className="absolute top-1/2 left-3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-muc/60 hover:bg-muc text-giay-do flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-vang-non"
             >
               <ChevronLeft size={22} strokeWidth={1.5} />
@@ -85,7 +89,7 @@ export default function Lightbox({ open, onClose, index, images, onPrev, onNext 
             <button
               type="button"
               onClick={onNext}
-              aria-label="Next image"
+              aria-label={t.dolls.nextImage}
               className="absolute top-1/2 right-3 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-muc/60 hover:bg-muc text-giay-do flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-vang-non"
             >
               <ChevronRight size={22} strokeWidth={1.5} />

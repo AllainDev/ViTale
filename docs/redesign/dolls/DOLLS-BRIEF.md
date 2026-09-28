@@ -40,6 +40,11 @@ Dữ liệu lấy từ bao bì thật (Google Drive) và ảnh chủ dự án:
 - **Phụ kiện: một sản phẩm, KHÔNG có lựa chọn biến thể.** Các ảnh khác nhau (nón quai thao / nón lá / không nón)
   chỉ là **ảnh trong gallery** và mục "Trong hộp". Không làm nút chọn kiểu, không đổi giá theo ảnh.
 
+## 2b. Mã QR — CẬP NHẬT D10-P09
+Mã QR mở Hộ chiếu AI nằm trên **tấm thiệp câu chuyện trong hộp quà** (không may trên váy), chỉ có khi mua búp bê.
+Ảnh thiệp trên web (`nang-tam-card-en.webp` / `-vi.webp`, nguồn `card-src/`) chỉ để TRANG TRÍ: ô QR là biểu tượng, không quét được.
+Bước "How she talks": 1) Mở hộp quà, tìm tấm thiệp · 2) Quét mã QR trên thiệp · 3) Mở Hộ chiếu AI, trò chuyện 3D.
+
 ## 3. Kiến trúc thông tin & URL
 
 Giữ mô hình 1 trang, đổi màn hình bằng `?screen=` (để phần 3D không tải lại):
@@ -227,7 +232,10 @@ Crossfade 400ms `--ease-out-soft`. Lightbox: `<dialog>` gốc, Esc đóng, bẫy
 | imageOf | Image {n} of {total} | Ảnh {n}/{total} |
 | askMessage | Hi ViTale, I'd like to ask about {name}. | Chào ViTale, mình muốn hỏi về {name}. |
 
-Dòng script (Dancing Script) = bản ngôn ngữ CÒN LẠI: ở chế độ EN hiện câu tiếng Việt, ở chế độ VI hiện câu tiếng Anh.
+**CẬP NHẬT D10-P09:** ngoài trang chủ, KHÔNG trộn Anh/Việt. Dòng script (Dancing Script) dùng CÙNG ngôn ngữ đang chọn:
+EN "Every doll carries a story." · VI "Mỗi búp bê, một câu chuyện." Chỉ tên riêng/thuật ngữ văn hoá (Nàng Tấm, Quan họ, áo tứ thân,
+nón quai thao, tên tỉnh) được giữ tiếng Việt trong bản EN — kèm tên tiếng Anh khi là món đồ (vd "Quai thao hat (nón quai thao)").
+Chuỗi `[CẦN XÁC NHẬN]` KHÔNG BAO GIỜ hiện cho khách: để rỗng, component ẩn khối đó.
 Tên riêng giữ dấu ở cả hai ngôn ngữ: Nàng Tấm, Quan họ, áo tứ thân, nón quai thao, Tháp Rùa.
 
 ## 8. Dữ liệu cần chủ dự án xác nhận — giá trị tạm để agent dùng

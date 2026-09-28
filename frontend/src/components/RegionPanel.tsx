@@ -10,6 +10,7 @@ import { X, MapPin, CheckCircle2, Circle, Star, ChevronRight } from 'lucide-reac
 import type { GamificationCheckpoint } from '../lib/api';
 import { tr, format } from '../lib/i18n';
 import { useLanguage } from '../context/LanguageContext';
+import { displayProvinceName } from './VietnamMap';
 
 interface Province {
   id: string;
@@ -55,7 +56,7 @@ export default function RegionPanel({
         className={`region-panel ${isOpen ? 'open' : ''}`}
         role="dialog"
         aria-modal="true"
-        aria-label={province ? format(tp.placesIn, { province: province.name }) : undefined}
+        aria-label={province ? format(tp.placesIn, { province: displayProvinceName(province.name, language) }) : undefined}
       >
         {province && (
           <>
@@ -70,7 +71,7 @@ export default function RegionPanel({
                 </div>
                 <div>
                   <h2 className="region-panel-title" style={{ color: primaryColor }}>
-                    {province.name}
+                    {displayProvinceName(province.name, language)}
                   </h2>
                   <p className="region-panel-subtitle">
                     {format(tp.visitedCount, { visited: visitedCount, total: totalCount })}

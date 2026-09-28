@@ -416,20 +416,24 @@ public static class DatabaseSeeder
         // ON CONFLICT chỉ cập nhật khi slug chưa được đặt ⇒ không ghi đè dữ liệu admin đã sửa.
         const string storyEn =
             "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. " +
-            "She wears the áo tứ thân and carries a lotus. Scan her tag and she becomes your travel companion: stories of history, " +
+            "She wears the áo tứ thân and carries a lotus. Scan the QR card in her gift box and she becomes your travel companion: stories of history, " +
             "places worth the detour, and the food of the S-shaped land.";
         const string storyVi =
             "Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. " +
-            "Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thẻ trên váy, nàng thành người bạn đồng hành: kể chuyện lịch sử, " +
+            "Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thiệp QR trong hộp quà, nàng thành người bạn đồng hành: kể chuyện lịch sử, " +
             "gợi ý nơi đáng ghé và những món ngon khắp dải đất hình chữ S.";
         const string descEn =
             "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. " +
-            "Scan her tag and she becomes your travel companion.";
+            "Scan the QR card in her gift box and she becomes your travel companion.";
         const string descVi =
             "Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. " +
-            "Quét thẻ trên váy, nàng thành người bạn đồng hành của bạn.";
-        var outfit = JsonSerializer.Serialize(
+            "Quét thiệp QR trong hộp quà, nàng thành người bạn đồng hành của bạn.";
+        var outfitVi = JsonSerializer.Serialize(
             new[] { "Nón quai thao", "Áo tứ thân", "Yếm", "Thắt lưng lụa", "Hoa sen" }
+                .Select(n => new { name = n, note = (string?)null }));
+        // D10-P09: bản EN dùng tên tiếng Anh, giữ thuật ngữ Việt trong ngoặc (không bịa chú giải văn hoá).
+        var outfitEn = JsonSerializer.Serialize(
+            new[] { "Quai thao hat (nón quai thao)", "Four-panel dress (áo tứ thân)", "Bodice (yếm)", "Silk sash", "Lotus flower" }
                 .Select(n => new { name = n, note = (string?)null }));
         // CẦN XÁC NHẬN: hộp có kèm thêm nón lá không.
         var accessories = JsonSerializer.Serialize(new[]
@@ -447,7 +451,7 @@ public static class DatabaseSeeder
                                   outfit_en, outfit_vi, accessories)
             VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, false, {10},
                     {11}, {12}, {13}, {14}, {15}, {16}, {17}, {18}, {19},
-                    CAST({20} AS jsonb), CAST({20} AS jsonb), CAST({21} AS jsonb))
+                    CAST({20} AS jsonb), CAST({22} AS jsonb), CAST({21} AS jsonb))
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name, image_url = EXCLUDED.image_url, description = EXCLUDED.description,
                 material = EXCLUDED.material, price = EXCLUDED.price, is_highlight = EXCLUDED.is_highlight,
@@ -478,8 +482,24 @@ public static class DatabaseSeeder
             storyVi,
             "QUAN HỌ",
             "Len hữu cơ",
-            outfit,
-            accessories);
+            outfitEn,
+            accessories,
+            outfitVi);
+
+        // D10-P09 — sửa nội dung cho DB đã seed trước đó (ON CONFLICT ở trên bỏ qua vì slug đã có):
+        // mã QR nằm trên thiệp trong hộp (không phải thẻ may trên váy); danh sách trang phục EN dùng tên tiếng Anh.
+        // REPLACE chỉ đổi khi còn nguyên câu cũ ⇒ không đụng nội dung admin đã tự sửa; chạy lại nhiều lần vẫn an toàn.
+        var outfitOldSeed = outfitVi; // bản cũ seed cùng một danh sách tiếng Việt cho cả EN
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE products SET
+                story_en       = REPLACE(story_en,       'Scan her tag and she becomes', 'Scan the QR card in her gift box and she becomes'),
+                description    = REPLACE(description,    'Scan her tag and she becomes', 'Scan the QR card in her gift box and she becomes'),
+                story_vi       = REPLACE(story_vi,       'Quét thẻ trên váy, nàng thành', 'Quét thiệp QR trong hộp quà, nàng thành'),
+                description_vi = REPLACE(description_vi, 'Quét thẻ trên váy, nàng thành', 'Quét thiệp QR trong hộp quà, nàng thành'),
+                outfit_en      = CASE WHEN outfit_en = CAST({1} AS jsonb) THEN CAST({2} AS jsonb) ELSE outfit_en END
+            WHERE id = {0}
+            """,
+            HanoiDollProductId, outfitOldSeed, outfitEn);
 
         // Bộ ảnh: chỉ seed khi sản phẩm chưa có ảnh nào (không ghi đè ảnh admin đã sắp xếp).
         var images = new (string File, string AltEn, string AltVi, string CapEn, string CapVi)[]

@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useMemo } from 'react';
+import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { HandHeart, Leaf, Gift, MapPin } from 'lucide-react';
-import type { Language, Translations } from '../../lib/i18n';
+import { format, type Language, type Translations } from '../../lib/i18n';
+import { displayVnd } from '../../lib/formatVnd';
 import { pickLang } from './types';
 import type { DollDetail as DollDetailType } from './types';
 import DollGallery from './DollGallery';
@@ -19,6 +21,8 @@ type Props = {
   onBack: () => void;
   onAsk: () => void;
   onOpenPassport?: () => void;
+  /** Màn Búp bê đang hiển thị (để đặt tiêu đề tab). */
+  isActive?: boolean;
 };
 
 const TRUST_ICONS = [HandHeart, Leaf, Gift, MapPin] as const;
@@ -37,27 +41,28 @@ const TRUST_ICONS = [HandHeart, Leaf, Gift, MapPin] as const;
  *  9. CTA band
  * 10. StickyAskBar mobile
  */
-export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPassport }: Props) {
+export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPassport, isActive = true }: Props) {
   const name = pickLang(doll.name, doll.nameVi, language);
   const subtitle = pickLang(doll.subtitleEn, doll.subtitleVi, language);
   const story = pickLang(doll.storyEn, doll.storyVi, language);
   const description = pickLang(doll.descriptionEn, doll.descriptionVi, language);
   const hasStory = !!(story && story.trim());
 
-  // document.title: tên doll — ViTale
-  useEffect(() => {
-    const prev = document.title;
-    document.title = `${name} — ViTale`;
-    return () => {
-      document.title = prev;
-    };
-  }, [name]);
+  // document.title: "<tên nàng> — ViTale" — chỉ khi màn Búp bê đang hiển thị.
+  useDocumentTitle(isActive ? `${name} — ViTale` : null);
 
-  // Ảnh Her story: nang-tam → nang-tam-box-side.webp; ngược lại → ảnh gallery thứ 2 (index 1).
+  const price = displayVnd(doll.price, language) ?? t.dolls.priceOnRequest;
+
+  // Ảnh Her story (D10-P09): nang-tam → tấm thiệp minh hoạ theo NGÔN NGỮ đang chọn
+  // (chỉ để trang trí — mã QR thật chỉ có trong hộp khi mua); búp bê khác → ảnh gallery thứ 2.
+  const isStoryCard = doll.slug === 'nang-tam';
   const herStoryImg = useMemo(() => {
-    if (doll.slug === 'nang-tam') return '/images/dolls/nang-tam/nang-tam-box-side.webp';
+    if (isStoryCard) return `/images/dolls/nang-tam/nang-tam-card-${language === 'vi' ? 'vi' : 'en'}.webp`;
     return doll.images[1]?.url ?? doll.images[0]?.url ?? null;
-  }, [doll.slug, doll.images]);
+  }, [isStoryCard, language, doll.images]);
+  const herStoryAlt = isStoryCard
+    ? format(t.dolls.storyCardAlt, { name })
+    : pickLang(doll.images[1]?.altEn ?? doll.images[0]?.altEn ?? name, doll.images[1]?.altVi ?? doll.images[0]?.altVi ?? name, language);
 
   return (
     <div className="max-w-[1100px] mx-auto px-4 md:px-6 py-6 md:py-10 space-y-10">
@@ -83,6 +88,7 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
             {name}
           </h1>
           {subtitle && <p className="text-sm md:text-base text-chu-phu italic">{subtitle}</p>}
+          <p data-testid="product-price" className="text-base font-bold text-muc m-0">{price}</p>
           {description && (
             <p className="text-sm text-muc leading-relaxed max-w-prose">{description}</p>
           )}
@@ -147,12 +153,19 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
             </p>
           </div>
           {herStoryImg && (
-            <img
-              src={herStoryImg}
-              alt={doll.slug === 'nang-tam' ? 'Side of Nàng Tấm gift box' : 'Her story'}
-              className="w-full h-auto rounded shadow-sm -rotate-2 bg-giay-do"
-              loading="lazy"
-            />
+            <figure className="m-0 mx-auto w-full max-w-[340px] space-y-2">
+              <img
+                src={herStoryImg}
+                alt={herStoryAlt}
+                width={770}
+                height={1662}
+                className="w-full h-auto rotate-1 drop-shadow-md"
+                loading="lazy"
+              />
+              {isStoryCard && (
+                <figcaption className="text-xs text-chu-phu italic text-center">{t.dolls.storyCardNote}</figcaption>
+              )}
+            </figure>
           )}
         </section>
       )}
@@ -190,7 +203,7 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
       </section>
 
       {/* 10. Sticky bar mobile */}
-      <StickyAskBar t={t} name={name} price={doll.price ?? t.dolls.priceOnRequest} onAsk={onAsk} />
+      <StickyAskBar t={t} name={name} price={price} onAsk={onAsk} />
 
       {/* padding-bottom cho sticky bar không che nội dung cuối */}
       <div className="md:hidden h-20" aria-hidden="true" />

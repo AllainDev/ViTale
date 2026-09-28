@@ -35,7 +35,7 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
       <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-3 md:gap-16 lg:px-10 lg:py-[72px]">
         <div data-reveal="" className="flex flex-col gap-2.5">
           <p className="m-0 font-heading text-[26px] font-semibold uppercase leading-none tracking-[0.2em]">{t.brandName}</p>
-          <p lang="vi" className="script-vi m-0 text-[26px] text-hong-sen">
+          <p className="script-vi m-0 text-[26px] text-hong-sen">
             {f.scriptLine}
           </p>
           <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed text-chu-phu">{f.mission}</p>
@@ -51,9 +51,12 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
         </nav>
 
         <address data-reveal="" style={delay(240)} className="flex flex-col gap-1.5 text-[15px] not-italic leading-relaxed">
-          <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-hong-sen">{f.findUs}</p>
-          <p className="m-0">{f.address}</p>
-          <p className="m-0">{f.hours}</p>
+          {/* Địa chỉ / giờ mở cửa chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn (kể cả tiêu đề). */}
+          {(f.address || f.hours) && (
+            <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-hong-sen">{f.findUs}</p>
+          )}
+          {f.address && <p className="m-0">{f.address}</p>}
+          {f.hours && <p className="m-0">{f.hours}</p>}
           <p className="m-0 pt-3 text-chu-phu">
             © <span suppressHydrationWarning>{year}</span> ViTale
           </p>

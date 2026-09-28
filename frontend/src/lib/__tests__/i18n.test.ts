@@ -18,8 +18,10 @@ const VI_CHARS = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèé�
 
 // Chuỗi tiếng Anh ĐƯỢC PHÉP chứa chữ Việt: tên riêng, dòng tiếng Việt viết tay, placeholder [CẦN XÁC NHẬN].
 // Khoá kết thúc bằng scriptVi/ScriptVi: dòng tiếng Việt trang trí, cố ý giữ nguyên ở cả hai ngôn ngữ (vd journey.heroScriptVi).
-// `*.scriptLine` (DOLLS-BRIEF mục 7): Dancing Script hiện câu NGÔN NGỮ CÒN LẠI — khoá này cố ý chứa VI ở bản EN và ngược lại.
-const EN_ALLOW_VI = [/^site\.footer\.scriptLine$/, /^dolls\.scriptLine$/, /^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
+// D10-P09: ngoài trang chủ, dòng viết tay `*.scriptLine` dùng CÙNG ngôn ngữ (không còn được chứa chữ Việt ở bản EN).
+const EN_ALLOW_VI = [/^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
+// Khoá cố ý để trống cho tới khi chủ dự án xác nhận (component ẩn khối khi rỗng).
+const ALLOW_EMPTY = [/^site\.footer\.address$/, /^site\.footer\.hours$/, /^contactPage\.phone$/, /^contactPage\.address$/];
 const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài/i];
 
 describe('i18n dictionaries', () => {
@@ -29,6 +31,7 @@ describe('i18n dictionaries', () => {
 
   it('no empty translations', () => {
     for (const [k, v] of [...Object.entries(vi), ...Object.entries(en)]) {
+      if (ALLOW_EMPTY.some((r) => r.test(k))) continue;
       expect({ key: k, empty: v.trim() === '' }).toEqual({ key: k, empty: false });
     }
   });

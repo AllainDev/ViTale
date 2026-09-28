@@ -4,6 +4,7 @@ import { ActiveScreen, ViewMode, HeritageNode, HeritageEdge, BrandTheme } from "
 import { useLanguage } from "../context/LanguageContext";
 import { useChat } from "@/context/ChatContext";
 import { getTranslation, type Language, tr, format } from "../lib/i18n";
+import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { getErrorMessage } from "../lib/errors";
 import DollsScreen from "./dolls/DollsScreen";
 import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
@@ -103,6 +104,7 @@ export default function Canvas({
       dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY);
     } catch { /* SSR / private mode */ }
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- điền sẵn form một lần khi vào màn Liên hệ từ nút "Ask about this doll" (đọc URL/sessionStorage chỉ có ở trình duyệt)
     setContactForm((prev) => applyAskAutoFill(prev, topic, dollSlug, t.dolls.askMessage));
 
     // Focus vào ô Họ tên (nếu user chưa nhập).
@@ -356,6 +358,10 @@ export default function Canvas({
     }
   }, [activeScreen, user, currentLanguage]);
 
+  // Tiêu đề tab theo ngôn ngữ (D10-P09). Trang chi tiết búp bê tự đặt tên nàng — không ghi đè.
+  // Màn Búp bê tự đặt tiêu đề (DollsScreen, nhận isActive) ⇒ ở đây chỉ lo các màn còn lại.
+  useDocumentTitle(activeScreen === 'collections' ? null : tr(currentLanguage === 'vi' ? 'vi' : 'en').siteTitle);
+
   // Scroll to top whenever the active screen changes
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -454,6 +460,7 @@ export default function Canvas({
             <DollsScreen
               t={t}
               language={currentLanguage}
+              isActive={activeScreen === 'collections'}
               onNavigate={(screen, params) => {
                 setActiveScreen(screen as ActiveScreen);
                 // params (vd topic, doll) sẽ do useEffect URL-sync xử lý; ở đây chỉ đổi màn.
@@ -552,6 +559,8 @@ export default function Canvas({
                       <a href="mailto:hello@vitale.vn" className="hover:underline text-stone-500">hello@vitale.vn</a>
                     </div>
                   </div>
+                  {/* Số điện thoại / địa chỉ chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn cả khối (không lộ placeholder cho khách). */}
+                  {t.contactPage.phone && (
                   <div className="flex items-start gap-3">
                     <Phone className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
@@ -559,6 +568,8 @@ export default function Canvas({
                       <p className="text-stone-500">{t.contactPage.phone}</p>
                     </div>
                   </div>
+                  )}
+                  {t.contactPage.address && (
                   <div className="flex items-start gap-3">
                     <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
@@ -566,6 +577,7 @@ export default function Canvas({
                       <p className="text-stone-500">{t.contactPage.address}</p>
                     </div>
                   </div>
+                  )}
                 </div>
 
                 {/* Minimalist Map placeholder with image URL */}

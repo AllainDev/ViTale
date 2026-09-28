@@ -62,7 +62,7 @@ export default function DollList({ dolls, t, language, onOpen, onAsk, onOpenPass
           id="dolls-list-title"
           align="center"
           title={t.dolls.title}
-          scriptVi={t.dolls.scriptLine}
+          script={t.dolls.scriptLine}
           description={t.dolls.intro}
         />
       </div>

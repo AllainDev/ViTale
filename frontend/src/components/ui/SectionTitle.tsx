@@ -1,13 +1,14 @@
 import type { ReactNode } from 'react';
 
 /**
- * SectionTitle — h2 tiếng Anh + một dòng tiếng Việt viết tay (Dancing Script) bên dưới
- * (DESIGN-BRIEF mục 4, 6). Dòng tiếng Việt luôn có lang="vi".
+ * SectionTitle — tiêu đề + một dòng viết tay (Dancing Script) bên dưới.
+ * D10-P09: dòng viết tay dùng CÙNG ngôn ngữ đang chọn (không trộn Anh/Việt ngoài trang chủ),
+ * nên không gắn lang riêng — kế thừa <html lang>.
  */
 export interface SectionTitleProps {
   title: ReactNode;
-  /** Dòng tiếng Việt viết tay. Bỏ trống khi đang ở chế độ VI và title đã là tiếng Việt. */
-  scriptVi?: string;
+  /** Dòng viết tay (Dancing Script), cùng ngôn ngữ với tiêu đề. */
+  script?: string;
   description?: ReactNode;
   onDark?: boolean;
   align?: 'left' | 'center';
@@ -18,7 +19,7 @@ export interface SectionTitleProps {
 
 export function SectionTitle({
   title,
-  scriptVi,
+  script,
   description,
   onDark = false,
   align = 'left',
@@ -31,9 +32,9 @@ export function SectionTitle({
       <Heading id={id} className={`m-0 ${onDark ? 'text-giay-do' : 'text-hong-sen'}`}>
         {title}
       </Heading>
-      {scriptVi && (
-        <p lang="vi" className={`script-vi m-0 ${onDark ? 'text-vang-non' : ''}`}>
-          {scriptVi}
+      {script && (
+        <p className={`script-vi m-0 ${onDark ? 'text-vang-non' : ''}`}>
+          {script}
         </p>
       )}
       {description && (

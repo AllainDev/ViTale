@@ -1,6 +1,6 @@
 'use client';
 
-import { Tag, ScanLine, MessageCircleHeart } from 'lucide-react';
+import { Gift, QrCode, MessageCircleHeart } from 'lucide-react';
 import type { Translations } from '../../lib/i18n';
 
 type Props = {
@@ -9,13 +9,14 @@ type Props = {
 };
 
 const STEPS = [
-  { Icon: Tag, key: 'step1' as const },
-  { Icon: ScanLine, key: 'step2' as const },
+  { Icon: Gift, key: 'step1' as const },
+  { Icon: QrCode, key: 'step2' as const },
   { Icon: MessageCircleHeart, key: 'step3' as const },
 ];
 
 /**
- * P05 — Khối "How she talks" — 3 bước quét thẻ (DOLLS-BRIEF mục 4).
+ * P05 — Khối "How she talks" — 3 bước (DOLLS-BRIEF mục 4).
+ * D10-P09: mã QR nằm trên tấm thiệp trong hộp quà (không may trên váy) — chỉ có khi mua búp bê.
  * Số lớn Fraunces màu `hong-sen`, icon nét mảnh lucide.
  */
 export default function HowSheTalks({ t, onOpenPassport }: Props) {
