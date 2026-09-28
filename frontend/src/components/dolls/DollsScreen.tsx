@@ -140,7 +140,7 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
   return (
     <div className="p-6 md:p-10 screen-enter">
       {loading ? (
-        <p className="text-stone-400 text-center">…</p>
+        <p className="text-chu-phu text-center">…</p>
       ) : (
         <DollList
           dolls={dolls}
