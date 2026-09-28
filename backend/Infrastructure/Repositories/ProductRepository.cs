@@ -42,8 +42,18 @@ public class ProductRepository : IProductRepository
     public async Task<IReadOnlyList<Product>> GetCatalogAsync(CancellationToken ct = default) =>
         await _db.Products
             .AsNoTracking()
+            .Include(p => p.Images)
             .Where(p => !p.IsDeleted)
             .OrderByDescending(p => p.IsHighlight)
             .ThenByDescending(p => p.CreatedAt)
             .ToListAsync(ct);
+
+    public Task<Product?> GetBySlugWithImagesAsync(string slug, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(slug)) return Task.FromResult<Product?>(null);
+        return _db.Products
+            .AsNoTracking()
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(p => p.Slug == slug && !p.IsDeleted, ct);
+    }
 }

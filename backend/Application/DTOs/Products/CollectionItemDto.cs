@@ -16,4 +16,12 @@ public record CollectionItemDto(
     string? Image,
     string? Desc,
     string Badge,
-    string ProductType);
+    string ProductType,
+    // D10 — trang Búp bê (thêm vào cuối, không đổi các trường cũ)
+    string? Slug = null,
+    string? NameVi = null,
+    string? SubtitleEn = null,
+    string? SubtitleVi = null,
+    string? StampText = null,
+    string? SecondaryImage = null,
+    bool IsHighlight = false);

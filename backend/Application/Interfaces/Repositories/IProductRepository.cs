@@ -14,6 +14,11 @@ public interface IProductRepository
     Task<IReadOnlyList<Product>> GetCatalogAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// Sản phẩm (chưa xoá mềm) có slug khớp chính xác, kèm bộ ảnh; <c>null</c> nếu không có.
+    /// </summary>
+    Task<Product?> GetBySlugWithImagesAsync(string slug, CancellationToken ct = default);
+
+    /// <summary>
     /// Returns the Doll product (ProductType.Doll) whose region matches, ignoring
     /// casing and surrounding whitespace, or <c>null</c> when no such doll exists.
     /// Used by the admin "create doll model" flow to make the call idempotent:

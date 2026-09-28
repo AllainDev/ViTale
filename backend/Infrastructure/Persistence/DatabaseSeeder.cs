@@ -390,23 +390,116 @@ public static class DatabaseSeeder
     }
     private static async Task SeedProductsAsync(ApplicationDbContext db)
     {
-        // Seed the existing Hanoi Doll as a Product with full catalog info
+        // D10 — Búp bê chủ lực: Nàng Tấm (cô gái Quan họ). GIỮ NGUYÊN id HanoiDollProductId vì
+        // DollToken của tài khoản demo dev@vitale.vn trỏ tới id này (phải luôn có búp bê mở sẵn).
+        // Nội dung câu chuyện lấy theo mặt hộp "Nàng Tấm Story" (docs/redesign/dolls/DOLLS-BRIEF.md mục 2).
+        // Giá, kích thước, bảo quản: CHƯA xác nhận ⇒ để trống, chủ dự án nhập qua Admin.
+        // ON CONFLICT chỉ cập nhật khi slug chưa được đặt ⇒ không ghi đè dữ liệu admin đã sửa.
+        const string storyEn =
+            "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. " +
+            "She wears the áo tứ thân and carries a lotus. Scan her tag and she becomes your travel companion: stories of history, " +
+            "places worth the detour, and the food of the S-shaped land.";
+        const string storyVi =
+            "Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. " +
+            "Nàng mặc áo tứ thân, tay cầm hoa sen. Quét thẻ trên váy, nàng thành người bạn đồng hành: kể chuyện lịch sử, " +
+            "gợi ý nơi đáng ghé và những món ngon khắp dải đất hình chữ S.";
+        const string descEn =
+            "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. " +
+            "Scan her tag and she becomes your travel companion.";
+        const string descVi =
+            "Bước ra từ câu chuyện cổ tích tuổi thơ của mọi người Việt, Nàng Tấm trở lại trong dáng vẻ mới — hiện đại, duyên dáng và đầy sức sống. " +
+            "Quét thẻ trên váy, nàng thành người bạn đồng hành của bạn.";
+        var outfit = JsonSerializer.Serialize(
+            new[] { "Nón quai thao", "Áo tứ thân", "Yếm", "Thắt lưng lụa", "Hoa sen" }
+                .Select(n => new { name = n, note = (string?)null }));
+        // CẦN XÁC NHẬN: hộp có kèm thêm nón lá không.
+        var accessories = JsonSerializer.Serialize(new[]
+        {
+            new { en = "Nàng Tấm doll", vi = "Búp bê Nàng Tấm" },
+            new { en = "Quai thao hat", vi = "Nón quai thao" },
+            new { en = "Crocheted lotus", vi = "Hoa sen móc len" },
+            new { en = "Nàng Tấm gift box with window", vi = "Hộp quà Nàng Tấm có cửa sổ" },
+        });
+        const string imgBase = "/images/dolls/nang-tam/";
+
         await db.Database.ExecuteSqlRawAsync("""
-            INSERT INTO products (id, name, region, product_type, sku, image_url, description, material, price, is_highlight, is_deleted, created_at)
-            VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, false, {10})
-            ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name
+            INSERT INTO products (id, name, region, product_type, sku, image_url, description, material, price, is_highlight, is_deleted, created_at,
+                                  slug, name_vi, subtitle_en, subtitle_vi, description_vi, story_en, story_vi, stamp_text, material_vi,
+                                  outfit_en, outfit_vi, accessories)
+            VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, false, {10},
+                    {11}, {12}, {13}, {14}, {15}, {16}, {17}, {18}, {19},
+                    CAST({20} AS jsonb), CAST({20} AS jsonb), CAST({21} AS jsonb))
+            ON CONFLICT (id) DO UPDATE SET
+                name = EXCLUDED.name, image_url = EXCLUDED.image_url, description = EXCLUDED.description,
+                material = EXCLUDED.material, price = EXCLUDED.price, is_highlight = EXCLUDED.is_highlight,
+                slug = EXCLUDED.slug, name_vi = EXCLUDED.name_vi, subtitle_en = EXCLUDED.subtitle_en,
+                subtitle_vi = EXCLUDED.subtitle_vi, description_vi = EXCLUDED.description_vi,
+                story_en = EXCLUDED.story_en, story_vi = EXCLUDED.story_vi, stamp_text = EXCLUDED.stamp_text,
+                material_vi = EXCLUDED.material_vi, outfit_en = EXCLUDED.outfit_en, outfit_vi = EXCLUDED.outfit_vi,
+                accessories = EXCLUDED.accessories
+            WHERE products.slug IS NULL
             """,
             HanoiDollProductId,
-            "Búp Bê Thăng Long",
+            "Nàng Tấm",
             "Hà Nội",
             "Doll",
             "SKU-HANOI-001",
-            (object?)null,
-            "Búp bê truyền thống mang hình tượng Công chúa triều Lý, đại diện cho văn hóa Hà Nội nghìn năm văn hiến.",
-            "Bông hữu cơ",
-            "₫850,000",
+            imgBase + "nang-tam-trong-hop.webp",
+            descEn,
+            "Organic yarn",
+            "",                     // giá: CẦN XÁC NHẬN ⇒ frontend hiện "Price on request"
             true,
-            DateTime.UtcNow);
+            DateTime.UtcNow,
+            "nang-tam",
+            "Nàng Tấm",
+            "AI travel companion · Hand-crocheted in Vietnam",
+            "Bạn đồng hành AI · Móc tay tại Việt Nam",
+            descVi,
+            storyEn,
+            storyVi,
+            "QUAN HỌ",
+            "Len hữu cơ",
+            outfit,
+            accessories);
+
+        // Bộ ảnh: chỉ seed khi sản phẩm chưa có ảnh nào (không ghi đè ảnh admin đã sắp xếp).
+        var images = new (string File, string AltEn, string AltVi, string CapEn, string CapVi)[]
+        {
+            ("nang-tam-trong-hop.webp",
+             "Nàng Tấm doll in her quai thao hat, standing in her windowed ViTale gift box decorated with lotus flowers and the Turtle Tower",
+             "Búp bê Nàng Tấm đội nón quai thao, đứng trong hộp quà ViTale có cửa sổ, trang trí hoa sen và Tháp Rùa",
+             "In her gift box", "Trong hộp quà"),
+            ("nang-tam-non-quai-thao.webp",
+             "Nàng Tấm doll wearing a flat quai thao hat, holding a pink lotus",
+             "Búp bê Nàng Tấm đội nón quai thao, tay cầm hoa sen hồng",
+             "With her quai thao hat", "Với nón quai thao"),
+            ("nang-tam-non-la.webp",
+             "Nàng Tấm wearing a conical nón lá",
+             "Nàng Tấm đội nón lá",
+             "With a conical hat", "Với nón lá"),
+            ("nang-tam-non-quai-thao-hoa-tiet.webp",
+             "Quai thao hat stitched with red thread, lotus in full bloom",
+             "Nón quai thao khâu chỉ đỏ, hoa sen nở",
+             "Detail of the hat", "Cận cảnh chiếc nón"),
+            ("nang-tam-khong-non.webp",
+             "Nàng Tấm without her hat, showing her long braid and áo tứ thân",
+             "Nàng Tấm không đội nón, lộ tóc tết dài và áo tứ thân",
+             "Without a hat", "Không đội nón"),
+        };
+        var hasImages = await db.ProductImages.AnyAsync(i => i.ProductId == HanoiDollProductId);
+        if (!hasImages)
+        {
+            for (var i = 0; i < images.Length; i++)
+            {
+                var img = images[i];
+                await db.Database.ExecuteSqlRawAsync("""
+                    INSERT INTO product_images (id, product_id, url, alt_en, alt_vi, caption_en, caption_vi, sort_order, created_at)
+                    VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8})
+                    """,
+                    Guid.CreateVersion7(), HanoiDollProductId, imgBase + img.File,
+                    img.AltEn, img.AltVi, img.CapEn, img.CapVi, i, DateTime.UtcNow);
+            }
+        }
 
         // Link the existing HanoiCharacterId to this product
         await db.Database.ExecuteSqlRawAsync("""
