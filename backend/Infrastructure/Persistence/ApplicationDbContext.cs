@@ -188,7 +188,9 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("product_images");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            // F-025: Id do domain tự sinh (Guid.CreateVersion7) → EF KHÔNG coi
+            // "Id đã có giá trị" là bản ghi cũ (sinh UPDATE thay vì INSERT).
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(x => x.ProductId).HasColumnName("product_id");
             e.Property(x => x.Url).HasColumnName("url").IsRequired();
             e.Property(x => x.AltEn).HasColumnName("alt_en").HasMaxLength(ProductImage.MaxAltLength).IsRequired();

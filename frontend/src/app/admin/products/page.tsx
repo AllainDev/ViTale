@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Package, Search, Edit2, Trash2, X, Plus, Image as ImageIcon } from 'lucide-react';
+import { Search, Edit2, Trash2, X, Plus, Image as ImageIcon, HelpCircle } from 'lucide-react';
 import FileDropzone from '@/components/admin/FileDropzone';
+import ProductImagesManager from './ProductImagesManager';
 import { formatPrice } from '@/lib/utils';
 
 const PRODUCT_TYPES = [
@@ -10,18 +11,75 @@ const PRODUCT_TYPES = [
   { value: 'PassportCover', label: '📔 Vỏ hộ chiếu' },
 ];
 
+type ProductImage = {
+  id: string;
+  url: string;
+  altEn: string;
+  altVi: string;
+  captionEn?: string | null;
+  captionVi?: string | null;
+  sortOrder: number;
+};
+
+type OutfitRow = { name?: string; note?: string };
+type AccessoryText = { en?: string; vi?: string };
+
 type Product = {
   id: string;
   name: string;
+  nameVi?: string;
   region: string;
+  slug?: string;
+  subtitleEn?: string;
+  subtitleVi?: string;
   description?: string;
+  descriptionVi?: string;
+  storyEn?: string;
+  storyVi?: string;
+  stampText?: string;
   material?: string;
+  materialVi?: string;
+  careEn?: string;
+  careVi?: string;
+  heightCm?: number | null;
+  weightGrams?: number | null;
   price?: string;
   imageUrl?: string;
   isHighlight?: boolean;
   sku?: string;
   productType?: string;
+  outfitEn?: OutfitRow[];
+  outfitVi?: OutfitRow[];
+  accessories?: AccessoryText[];
+  images?: ProductImage[];
 };
+
+// Bỏ dấu + chuẩn hoá slug kiểu ASCII (dùng cho gợi ý từ tên).
+const DIACRITIC_MAP: Record<string, string> = {
+  'à':'a','á':'a','ả':'a','ã':'a','ạ':'a',
+  'ă':'a','ắ':'a','ặ':'a','ằ':'a','ẳ':'a','ẵ':'a','â':'a','ấ':'a','ầ':'a','ẩ':'a','ẫ':'a','ậ':'a',
+  'è':'e','é':'e','ẻ':'e','ẽ':'e','ẹ':'e',
+  'ê':'e','ế':'e','ề':'e','ể':'e','ễ':'e','ệ':'e',
+  'ì':'i','í':'i','ỉ':'i','ĩ':'i','ị':'i',
+  'ò':'o','ó':'o','ỏ':'o','õ':'o','ọ':'o',
+  'ô':'o','ố':'o','ồ':'o','ổ':'o','ỗ':'o','ộ':'o',
+  'ơ':'o','ớ':'o','ờ':'o','ở':'o','ỡ':'o','ợ':'o',
+  'ù':'u','ú':'u','ủ':'u','ũ':'u','ụ':'u',
+  'ư':'u','ứ':'u','ừ':'u','ử':'u','ữ':'u','ự':'u',
+  'ỳ':'y','ý':'y','ỷ':'y','ỹ':'y','ỵ':'y',
+  'đ':'d',
+};
+function suggestSlug(input: string): string {
+  if (!input) return '';
+  const lower = input.toLowerCase();
+  let out = '';
+  for (const ch of lower) {
+    if (DIACRITIC_MAP[ch]) out += DIACRITIC_MAP[ch];
+    else if (/[a-z0-9]/.test(ch)) out += ch;
+    else if (ch === ' ' || ch === '-' || ch === '_') out += '-';
+  }
+  return out.replace(/-+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80);
+}
 
 export default function AdminProductsPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -33,6 +91,8 @@ export default function AdminProductsPage() {
 
   const [editingProduct, setEditingProduct] = useState<Product | Partial<Product> | null>(null);
   const [uploadedUrl, setUploadedUrl] = useState<string>('');
+  const [slugTouched, setSlugTouched] = useState(false);
+  const [fullProduct, setFullProduct] = useState<Product | null>(null);
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
@@ -62,6 +122,17 @@ export default function AdminProductsPage() {
     fetchProducts();
   }, [page, search]);
 
+  const fetchFullProduct = async (id: string) => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${id}`, { headers: getHeaders() });
+      if (res.ok) {
+        const data = await res.json();
+        setFullProduct(data);
+        setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
+      }
+    } catch { /* ignore */ }
+  };
+
   const confirmDelete = async () => {
     if (!deleteConfirmId) return;
     try {
@@ -83,16 +154,39 @@ export default function AdminProductsPage() {
 
   const handleDelete = (id: string) => setDeleteConfirmId(id);
 
+  const openEdit = (p: Product) => {
+    setEditingProduct(p);
+    setUploadedUrl(p.imageUrl || '');
+    setSlugTouched(true); // đang sửa sản phẩm đã có → không auto-đè slug
+    setFullProduct(null);
+    fetchFullProduct(p.id);
+  };
+
+  const openCreate = () => {
+    setEditingProduct({ productType: 'PassportCover' });
+    setUploadedUrl('');
+    setSlugTouched(false);
+    setFullProduct(null);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct) return;
-    
+
     const isEditing = !!(editingProduct as Product).id;
-    const url = isEditing 
+    const url = isEditing
       ? `${process.env.NEXT_PUBLIC_API_URL}/admin/products/${(editingProduct as Product).id}`
       : `${process.env.NEXT_PUBLIC_API_URL}/admin/products`;
-      
-    const payload = {
+
+    // Lọc bỏ các dòng outfit/accessories trống.
+    const cleanOutfit = (rows: OutfitRow[] | undefined): OutfitRow[] | undefined =>
+      rows?.filter((o) => o.name && o.name.trim()).map((o) => ({ name: o.name!.trim(), note: o.note?.trim() || undefined }));
+    const cleanAccess = (rows: AccessoryText[] | undefined): AccessoryText[] | undefined =>
+      rows?.filter((a) => (a.en && a.en.trim()) || (a.vi && a.vi.trim())).map((a) => ({ en: a.en?.trim() || '', vi: a.vi?.trim() || '' }));
+
+    const isDoll = editingProduct.productType === 'Doll';
+
+    const payload: Record<string, unknown> = {
       name: editingProduct.name || '',
       region: editingProduct.region || '',
       productType: (editingProduct as Product).productType || 'PassportCover',
@@ -101,8 +195,28 @@ export default function AdminProductsPage() {
       material: editingProduct.material || '',
       price: (editingProduct.price || '').toString(),
       imageUrl: uploadedUrl || editingProduct.imageUrl || '',
-      isHighlight: editingProduct.isHighlight || false
+      isHighlight: editingProduct.isHighlight || false,
     };
+
+    // Slug và các trường Doll: chỉ gửi khi Doll HOẶC nếu giá trị đã được nhập cho PassportCover.
+    if (isDoll) {
+      payload.slug = editingProduct.slug || null;
+      payload.nameVi = editingProduct.nameVi || null;
+      payload.subtitleEn = editingProduct.subtitleEn || null;
+      payload.subtitleVi = editingProduct.subtitleVi || null;
+      payload.descriptionVi = editingProduct.descriptionVi || null;
+      payload.storyEn = editingProduct.storyEn || null;
+      payload.storyVi = editingProduct.storyVi || null;
+      payload.stampText = editingProduct.stampText || null;
+      payload.materialVi = editingProduct.materialVi || null;
+      payload.careEn = editingProduct.careEn || null;
+      payload.careVi = editingProduct.careVi || null;
+      payload.heightCm = editingProduct.heightCm ?? null;
+      payload.weightGrams = editingProduct.weightGrams ?? null;
+      payload.outfitEn = cleanOutfit(editingProduct.outfitEn) ?? [];
+      payload.outfitVi = cleanOutfit(editingProduct.outfitVi) ?? [];
+      payload.accessories = cleanAccess(editingProduct.accessories) ?? [];
+    }
 
     try {
       const res = await fetch(url, {
@@ -113,18 +227,23 @@ export default function AdminProductsPage() {
       if (res.ok) {
         setEditingProduct(null);
         setUploadedUrl('');
+        setFullProduct(null);
+        setSlugTouched(false);
         showToast('Lưu sản phẩm thành công!', 'success');
         fetchProducts();
       } else {
-        showToast('Có lỗi xảy ra khi lưu.', 'error');
+        const errBody = await res.json().catch(() => null);
+        showToast(errBody?.message || 'Có lỗi xảy yi khi lưu.', 'error');
       }
     } catch (e) {
       console.error(e);
-      showToast('Có lỗi xảy ra khi lưu.', 'error');
+      showToast('Có lỗi xảy yi khi lưu.', 'error');
     }
   };
 
   const totalPages = Math.ceil(total / pageSize);
+  const isEditingDoll = !!(editingProduct && (editingProduct as Product).id && (editingProduct as Product).productType === 'Doll');
+  const editingProductId = (editingProduct as Product)?.id;
 
   return (
     <div>
@@ -149,20 +268,20 @@ export default function AdminProductsPage() {
       <div className="bg-white rounded border-t-4 border-blue-600 shadow-sm">
         <div className="p-4 border-b border-gray-200 flex justify-between items-center bg-white">
           <h3 className="font-semibold text-gray-700">Danh sách sản phẩm</h3>
-          <button 
-            onClick={() => { setEditingProduct({ productType: 'PassportCover' }); setUploadedUrl(''); }}
+          <button
+            onClick={openCreate}
             className="bg-blue-600 text-white px-3 py-1.5 text-sm rounded hover:bg-blue-700 transition-colors flex items-center gap-1 shadow-sm"
           >
             <Plus size={16} /> Thêm mới
           </button>
         </div>
-        
+
         <div className="p-4">
           {/* Search */}
           <div className="flex justify-end mb-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
-              <input 
+              <input
                 type="text"
                 placeholder="Tìm kiếm..."
                 value={search}
@@ -195,10 +314,10 @@ export default function AdminProductsPage() {
                     <tr key={p.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                       <td className="p-3">
                         {p.imageUrl ? (
-                          <img 
-                            src={p.imageUrl} 
-                            alt={p.name} 
-                            className="w-10 h-10 rounded border border-gray-200 object-cover" 
+                          <img
+                            src={p.imageUrl}
+                            alt={p.name}
+                            className="w-10 h-10 rounded border border-gray-200 object-cover"
                             onError={(e) => { e.currentTarget.src = '/placeholder-product.png'; e.currentTarget.onerror = null; }}
                           />
                         ) : (
@@ -213,7 +332,7 @@ export default function AdminProductsPage() {
                         {p.sku && <div className="text-xs text-gray-400 mt-0.5">SKU: {p.sku}</div>}
                       </td>
                       <td className="p-3">
-                        {p.productType === 'Doll' 
+                        {p.productType === 'Doll'
                           ? <span className="inline-flex items-center gap-1 text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded text-xs font-semibold">🪆 Búp bê</span>
                           : <span className="inline-flex items-center gap-1 text-gray-500 bg-gray-100 px-2 py-0.5 rounded text-xs">📔 Vỏ hộ chiếu</span>
                         }
@@ -221,7 +340,7 @@ export default function AdminProductsPage() {
                       <td className="p-3 text-gray-600">{p.region}</td>
                       <td className="p-3 font-medium text-gray-800">{formatPrice(p.price)}</td>
                       <td className="p-3 text-right">
-                        <button onClick={() => { setEditingProduct(p); setUploadedUrl(p.imageUrl || ''); }} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors mx-1" title="Sửa"><Edit2 size={16} /></button>
+                        <button onClick={() => openEdit(p)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors mx-1" title="Sửa"><Edit2 size={16} /></button>
                         <button onClick={() => handleDelete(p.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors mx-1" title="Xóa"><Trash2 size={16} /></button>
                       </td>
                     </tr>
@@ -247,12 +366,12 @@ export default function AdminProductsPage() {
       {/* Modal Edit/Add */}
       {editingProduct && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4 backdrop-blur-sm">
-          <div className="bg-white rounded shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto border-t-4 border-blue-600 flex flex-col">
+          <div className="bg-white rounded shadow-xl max-w-3xl w-full max-h-[90vh] overflow-y-auto border-t-4 border-blue-600 flex flex-col">
             <div className="p-4 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
               <h2 className="text-lg font-bold text-gray-800">{(editingProduct as Product).id ? 'Sửa sản phẩm' : 'Thêm sản phẩm'}</h2>
-              <button onClick={() => setEditingProduct(null)} className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-500"><X size={20} /></button>
+              <button onClick={() => { setEditingProduct(null); setFullProduct(null); }} className="p-1 hover:bg-gray-100 rounded transition-colors text-gray-500"><X size={20} /></button>
             </div>
-            
+
             <div className="p-4 flex-1">
               <form id="productForm" onSubmit={handleSave} className="space-y-4">
                 {/* Loại sản phẩm */}
@@ -261,14 +380,17 @@ export default function AdminProductsPage() {
                   <div className="flex gap-3">
                     {PRODUCT_TYPES.map(pt => (
                       <label key={pt.value} className={`flex-1 flex items-center gap-2 p-3 border rounded cursor-pointer transition-all ${(editingProduct.productType || 'PassportCover') === pt.value ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-gray-200 hover:bg-gray-50'}`}>
-                        <input 
-                          type="radio" 
-                          name="productType" 
+                        <input
+                          type="radio"
+                          name="productType"
                           value={pt.value}
                           checked={(editingProduct.productType || 'PassportCover') === pt.value}
-                          onChange={e => setEditingProduct({...editingProduct, productType: e.target.value})}
+                          onChange={e => {
+                            setEditingProduct({ ...editingProduct, productType: e.target.value });
+                            setSlugTouched(false);
+                          }}
                           className="accent-blue-600"
-                          disabled={!!(editingProduct as Product).id} // Can't change type of existing product
+                          disabled={!!(editingProduct as Product).id}
                         />
                         <span className="text-sm font-medium">{pt.label}</span>
                       </label>
@@ -280,7 +402,23 @@ export default function AdminProductsPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Tên sản phẩm <span className="text-red-500">*</span></label>
-                    <input required type="text" value={editingProduct.name || ''} onChange={e => setEditingProduct({...editingProduct, name: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                    <input
+                      required
+                      type="text"
+                      value={editingProduct.name || ''}
+                      onChange={e => {
+                        const newName = e.target.value;
+                        setEditingProduct((prev) => {
+                          const updated = { ...(prev || {}), name: newName };
+                          // Auto-suggest slug khi tạo mới và chưa sửa slug thủ công.
+                          if (!slugTouched && (updated as Product).productType === 'Doll') {
+                            (updated as Product).slug = suggestSlug(newName);
+                          }
+                          return updated;
+                        });
+                      }}
+                      className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                    />
                   </div>
                   <div>
                     <label className="block text-sm font-semibold text-gray-700 mb-1">Khu vực <span className="text-red-500">*</span></label>
@@ -290,11 +428,17 @@ export default function AdminProductsPage() {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Giá (VNĐ)</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">
+                      Giá (VNĐ)
+                      <span className="ml-1 text-xs text-gray-400 font-normal" title="Để trống = hiện 'Liên hệ để biết giá'">
+                        <HelpCircle size={10} className="inline" />
+                      </span>
+                    </label>
                     <input type="text" value={editingProduct.price || ''} onChange={e => setEditingProduct({...editingProduct, price: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="VD: ₫850,000" />
+                    <p className="text-[11px] text-gray-400 mt-0.5">Để trống = hiện &ldquo;Liên hệ để biết giá&rdquo;</p>
                   </div>
                   <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-1">Chất liệu</label>
+                    <label className="block text-sm font-semibold text-gray-700 mb-1">Chất liệu (EN)</label>
                     <input type="text" value={editingProduct.material || ''} onChange={e => setEditingProduct({...editingProduct, material: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
                   </div>
                   <div>
@@ -304,18 +448,18 @@ export default function AdminProductsPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-1">Mô tả</label>
-                  <textarea rows={3} value={editingProduct.description || ''} onChange={e => setEditingProduct({...editingProduct, description: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                  <label className="block text-sm font-semibold text-gray-700 mb-1">Mô tả ngắn (EN)</label>
+                  <textarea rows={2} value={editingProduct.description || ''} onChange={e => setEditingProduct({...editingProduct, description: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
                 </div>
 
                 <div className="bg-gray-50 border border-gray-200 rounded p-4">
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">Hình ảnh sản phẩm</label>
-                  <FileDropzone 
+                  <label className="block text-sm font-semibold text-gray-700 mb-2">Hình ảnh đại diện (ảnh bìa)</label>
+                  <FileDropzone
                     uploadUrl="/admin/upload-product-image"
-                    accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }} 
-                    maxSizeMB={5} 
-                    label="Kéo thả hoặc click để chọn ảnh" 
-                    onSuccess={(url) => setUploadedUrl(url)} 
+                    accept={{ 'image/*': ['.png', '.jpg', '.jpeg', '.webp'] }}
+                    maxSizeMB={5}
+                    label="Kéo thả hoặc click để chọn ảnh"
+                    onSuccess={(url) => setUploadedUrl(url)}
                   />
                   {(uploadedUrl || editingProduct.imageUrl) && (
                     <div className="mt-3 flex items-center gap-3 bg-white border border-gray-200 p-2 rounded">
@@ -335,11 +479,134 @@ export default function AdminProductsPage() {
                     <div className="text-xs text-gray-500 mt-0.5">Hiển thị ưu tiên trên ứng dụng di động / User Collection</div>
                   </div>
                 </label>
+
+                {/* ==== Trang chi tiết búp bê (chỉ Doll) ==== */}
+                {editingProduct.productType === 'Doll' && (
+                  <div className="border-t-2 border-indigo-200 pt-4 mt-4 space-y-4">
+                    <h3 className="text-sm font-bold text-indigo-900 uppercase tracking-wide">Trang chi tiết búp bê</h3>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">
+                          Slug
+                          <span className="ml-1 text-xs text-gray-400 font-normal">(URL: /collections/&lt;slug&gt;)</span>
+                        </label>
+                        <input
+                          type="text"
+                          value={editingProduct.slug || ''}
+                          onChange={e => {
+                            setSlugTouched(true);
+                            setEditingProduct({...editingProduct, slug: e.target.value});
+                          }}
+                          className="w-full border border-gray-300 rounded px-3 py-2 text-sm font-mono focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                          placeholder="nang-tam"
+                        />
+                        <p className="text-[11px] text-gray-400 mt-0.5">Chữ thường, số, gạch nối. Tối đa 80 ký tự.</p>
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Tên tiếng Việt</label>
+                        <input type="text" value={editingProduct.nameVi || ''} onChange={e => setEditingProduct({...editingProduct, nameVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Phụ đề EN</label>
+                        <input type="text" value={editingProduct.subtitleEn || ''} onChange={e => setEditingProduct({...editingProduct, subtitleEn: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Phụ đề VI</label>
+                        <input type="text" value={editingProduct.subtitleVi || ''} onChange={e => setEditingProduct({...editingProduct, subtitleVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">Mô tả ngắn VI</label>
+                      <textarea rows={2} value={editingProduct.descriptionVi || ''} onChange={e => setEditingProduct({...editingProduct, descriptionVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Câu chuyện EN</label>
+                        <textarea rows={4} value={editingProduct.storyEn || ''} onChange={e => setEditingProduct({...editingProduct, storyEn: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Câu chuyện VI</label>
+                        <textarea rows={4} value={editingProduct.storyVi || ''} onChange={e => setEditingProduct({...editingProduct, storyVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Chất liệu VI</label>
+                        <input type="text" value={editingProduct.materialVi || ''} onChange={e => setEditingProduct({...editingProduct, materialVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Chữ trên con dấu (≤24)</label>
+                        <input type="text" maxLength={24} value={editingProduct.stampText || ''} onChange={e => setEditingProduct({...editingProduct, stampText: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="VD: QUAN HỌ" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Chiều cao (cm)</label>
+                        <input type="number" step="0.1" min="1" max="200" value={editingProduct.heightCm ?? ''} onChange={e => setEditingProduct({...editingProduct, heightCm: e.target.value === '' ? null : Number(e.target.value)})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Cân nặng (g)</label>
+                        <input type="number" min="1" max="5000" value={editingProduct.weightGrams ?? ''} onChange={e => setEditingProduct({...editingProduct, weightGrams: e.target.value === '' ? null : Number(e.target.value)})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Bảo quản EN</label>
+                        <textarea rows={2} value={editingProduct.careEn || ''} onChange={e => setEditingProduct({...editingProduct, careEn: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                      </div>
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-1">Bảo quản VI</label>
+                        <textarea rows={2} value={editingProduct.careVi || ''} onChange={e => setEditingProduct({...editingProduct, careVi: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none resize-none" />
+                      </div>
+                    </div>
+
+                    {/* Trang phục */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <OutfitEditor
+                        label="Trang phục (ghi chú EN)"
+                        rows={editingProduct.outfitEn || []}
+                        onChange={(rows) => setEditingProduct({ ...editingProduct, outfitEn: rows })}
+                      />
+                      <OutfitEditor
+                        label="Trang phục (ghi chú VI)"
+                        rows={editingProduct.outfitVi || []}
+                        onChange={(rows) => setEditingProduct({ ...editingProduct, outfitVi: rows })}
+                      />
+                    </div>
+
+                    {/* Phụ kiện */}
+                    <AccessoryEditor
+                      rows={editingProduct.accessories || []}
+                      onChange={(rows) => setEditingProduct({ ...editingProduct, accessories: rows })}
+                    />
+                  </div>
+                )}
+
+                {/* Bộ ảnh — chỉ khi sửa Doll đã có id */}
+                {isEditingDoll && editingProductId && (
+                  <div className="border-t-2 border-indigo-200 pt-4 mt-4">
+                    <ProductImagesManager
+                      productId={editingProductId}
+                      images={editingProduct.images || []}
+                      onChange={(images) => setEditingProduct({ ...editingProduct, images })}
+                      onUploadUrl={async () => ''}
+                    />
+                  </div>
+                )}
               </form>
             </div>
-            
+
             <div className="p-4 border-t border-gray-200 bg-gray-50 flex justify-end gap-2 sticky bottom-0 z-10 rounded-b">
-              <button onClick={() => setEditingProduct(null)} className="px-4 py-1.5 text-sm font-medium border border-gray-300 bg-white rounded hover:bg-gray-50 text-gray-700 transition-colors">Đóng</button>
+              <button onClick={() => { setEditingProduct(null); setFullProduct(null); }} className="px-4 py-1.5 text-sm font-medium border border-gray-300 bg-white rounded hover:bg-gray-50 text-gray-700 transition-colors">Đóng</button>
               <button form="productForm" type="submit" className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 text-sm rounded font-medium transition-colors shadow-sm">
                 Lưu Sản Phẩm
               </button>
@@ -359,22 +626,128 @@ export default function AdminProductsPage() {
               Bạn có chắc chắn muốn xóa sản phẩm này? Thao tác này không thể hoàn tác.
             </p>
             <div className="flex gap-3 justify-center">
-              <button 
+              <button
                 onClick={() => setDeleteConfirmId(null)}
                 className="px-6 py-2.5 rounded-full font-semibold text-gray-600 bg-gray-100 hover:bg-gray-200 transition-colors flex-1"
               >
-                Hủy bỏ
+                Huỷ bỏ
               </button>
-              <button 
+              <button
                 onClick={confirmDelete}
                 className="px-6 py-2.5 rounded-full font-semibold text-white bg-red-600 hover:bg-red-700 transition-colors shadow-md hover:shadow-lg flex-1"
               >
-                Xóa ngay
+                Xoá ngay
               </button>
             </div>
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+function OutfitEditor({ label, rows, onChange }: { label: string; rows: OutfitRow[]; onChange: (rows: OutfitRow[]) => void }) {
+  const addRow = () => onChange([...rows, { name: '', note: '' }]);
+  const updateRow = (idx: number, patch: Partial<OutfitRow>) => {
+    const next = [...rows];
+    next[idx] = { ...next[idx], ...patch };
+    onChange(next);
+  };
+  const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
+  return (
+    <div>
+      <label className="block text-sm font-semibold text-gray-700 mb-1">{label}</label>
+      <div className="space-y-2">
+        {rows.length === 0 && (
+          <p className="text-xs text-gray-400 italic">Chưa có món nào. Bấm &ldquo;Thêm món&rdquo; bên dưới.</p>
+        )}
+        {rows.map((r, idx) => (
+          <div key={idx} className="flex gap-2 items-start">
+            <input
+              type="text"
+              value={r.name || ''}
+              onChange={(e) => updateRow(idx, { name: e.target.value })}
+              placeholder="Tên (VD: Nón quai thao)"
+              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm"
+            />
+            <input
+              type="text"
+              value={r.note || ''}
+              onChange={(e) => updateRow(idx, { note: e.target.value })}
+              placeholder="Ghi chú (tuỳ chọn)"
+              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => removeRow(idx)}
+              className="p-1.5 text-red-500 hover:bg-red-50 rounded"
+              title="Xoá"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={addRow}
+          className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+        >
+          <Plus size={12} /> Thêm món
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AccessoryEditor({ rows, onChange }: { rows: AccessoryText[]; onChange: (rows: AccessoryText[]) => void }) {
+  const addRow = () => onChange([...rows, { en: '', vi: '' }]);
+  const updateRow = (idx: number, patch: Partial<AccessoryText>) => {
+    const next = [...rows];
+    next[idx] = { ...next[idx], ...patch };
+    onChange(next);
+  };
+  const removeRow = (idx: number) => onChange(rows.filter((_, i) => i !== idx));
+  return (
+    <div>
+      <label className="block text-sm font-semibold text-gray-700 mb-1">Phụ kiện trong hộp</label>
+      <div className="space-y-2">
+        {rows.length === 0 && (
+          <p className="text-xs text-gray-400 italic">Chưa có phụ kiện nào.</p>
+        )}
+        {rows.map((r, idx) => (
+          <div key={idx} className="flex gap-2 items-start">
+            <input
+              type="text"
+              value={r.en || ''}
+              onChange={(e) => updateRow(idx, { en: e.target.value })}
+              placeholder="EN (VD: Crocheted lotus)"
+              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm"
+            />
+            <input
+              type="text"
+              value={r.vi || ''}
+              onChange={(e) => updateRow(idx, { vi: e.target.value })}
+              placeholder="VI (VD: Hoa sen móc len)"
+              className="flex-1 border border-gray-300 rounded px-2 py-1.5 text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => removeRow(idx)}
+              className="p-1.5 text-red-500 hover:bg-red-50 rounded"
+              title="Xoá"
+            >
+              <X size={14} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          onClick={addRow}
+          className="text-xs text-blue-600 hover:underline flex items-center gap-1"
+        >
+          <Plus size={12} /> Thêm phụ kiện
+        </button>
+      </div>
     </div>
   );
 }

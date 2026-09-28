@@ -166,7 +166,7 @@ public class AdminController : ControllerBase
     public async Task<IActionResult> GetProducts(
         [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
     {
-        var query = _uow.Products.Query().Where(x => !x.IsDeleted);
+        var query = _uow.Products.Query().AsNoTracking().Where(x => !x.IsDeleted);
 
         if (!string.IsNullOrEmpty(search))
         {
@@ -181,14 +181,31 @@ public class AdminController : ControllerBase
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(p => new
             {
-                p.Id, p.Name, p.Region, p.Description, p.Material, p.Price,
-                p.ImageUrl, p.IsHighlight, p.IsDeleted, p.Sku,
+                p.Id, p.Name, p.NameVi, p.Region, p.Description, p.DescriptionVi,
+                p.Material, p.MaterialVi, p.Price, p.ImageUrl,
+                p.IsHighlight, p.IsDeleted, p.Sku,
+                p.Slug, p.SubtitleEn, p.SubtitleVi, p.StampText,
+                p.StoryEn, p.StoryVi, p.CareEn, p.CareVi,
+                p.HeightCm, p.WeightGrams,
                 ProductType = p.ProductType.ToString(),
                 p.CreatedAt
             })
             .ToListAsync(ct);
 
         return Ok(new { data = items, total, page, pageSize });
+    }
+
+    /// <summary>GET /api/v1/admin/products/{id} — chi tiết một sản phẩm kèm bộ ảnh (P03).</summary>
+    [HttpGet("products/{id}")]
+    public async Task<IActionResult> GetProduct(Guid id, CancellationToken ct)
+    {
+        var product = await _uow.Products.Query()
+            .AsNoTracking()
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (product == null) return NotFound(new { message = "Product not found." });
+
+        return Ok(MapProductDetail(product));
     }
 
     /// <summary>GET /api/v1/admin/products/doll-options — list Doll products for Character linking dropdown.</summary>
@@ -211,6 +228,19 @@ public class AdminController : ControllerBase
         if (!Enum.TryParse<ProductType>(req.ProductType, true, out var productType))
             return BadRequest(new { message = $"Invalid productType: '{req.ProductType}'. Valid values: {string.Join(", ", Enum.GetNames<ProductType>())}" });
 
+        // Slug uniqueness (chỉ với sản phẩm chưa xoá mềm)
+        var slug = string.IsNullOrWhiteSpace(req.Slug) ? null : req.Slug.Trim();
+        if (slug != null)
+        {
+            if (!Product.IsValidSlug(slug))
+                return BadRequest(new { message = "Slug must use lowercase letters, digits and single hyphens (max 80)." });
+
+            var exists = await _uow.Products.Query()
+                .AnyAsync(p => p.Slug == slug && !p.IsDeleted, ct);
+            if (exists)
+                return Conflict(new { message = "Slug đã tồn tại" });
+        }
+
         var product = Product.Create(
             req.Name, req.Region, productType,
             sku: req.Sku,
@@ -220,10 +250,35 @@ public class AdminController : ControllerBase
             price: req.Price,
             isHighlight: req.IsHighlight);
 
+        try
+        {
+            product.UpdateDetails(
+                slug: slug,
+                nameVi: req.NameVi,
+                subtitleEn: req.SubtitleEn,
+                subtitleVi: req.SubtitleVi,
+                descriptionVi: req.DescriptionVi,
+                storyEn: req.StoryEn,
+                storyVi: req.StoryVi,
+                stampText: req.StampText,
+                materialVi: req.MaterialVi,
+                careEn: req.CareEn,
+                careVi: req.CareVi,
+                heightCm: req.HeightCm,
+                weightGrams: req.WeightGrams,
+                outfitEn: req.OutfitEn?.Select(o => new Domain.ValueObjects.OutfitItem(o.Name, o.Note)).ToList(),
+                outfitVi: req.OutfitVi?.Select(o => new Domain.ValueObjects.OutfitItem(o.Name, o.Note)).ToList(),
+                accessories: req.Accessories?.Select(a => new Domain.ValueObjects.LocalizedText(a.En, a.Vi)).ToList());
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+
         _uow.Products.Add(product);
         await _uow.SaveChangesAsync(ct);
 
-        return Ok(new { product.Id, product.Name, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.Material, product.Price, product.IsHighlight, product.CreatedAt });
+        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.IsHighlight, product.CreatedAt });
     }
 
     [HttpPut("products/{id}")]
@@ -231,6 +286,19 @@ public class AdminController : ControllerBase
     {
         var product = await _uow.Products.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
         if (product == null) return NotFound();
+
+        // Slug uniqueness (loại trừ chính nó)
+        var slug = string.IsNullOrWhiteSpace(req.Slug) ? null : req.Slug.Trim();
+        if (slug != null)
+        {
+            if (!Product.IsValidSlug(slug))
+                return BadRequest(new { message = "Slug must use lowercase letters, digits and single hyphens (max 80)." });
+
+            var exists = await _uow.Products.Query()
+                .AnyAsync(p => p.Id != id && p.Slug == slug && !p.IsDeleted, ct);
+            if (exists)
+                return Conflict(new { message = "Slug đã tồn tại" });
+        }
 
         product.Update(
             name: req.Name,
@@ -242,8 +310,33 @@ public class AdminController : ControllerBase
             imageUrl: req.ImageUrl,
             isHighlight: req.IsHighlight);
 
+        try
+        {
+            product.UpdateDetails(
+                slug: slug,
+                nameVi: req.NameVi,
+                subtitleEn: req.SubtitleEn,
+                subtitleVi: req.SubtitleVi,
+                descriptionVi: req.DescriptionVi,
+                storyEn: req.StoryEn,
+                storyVi: req.StoryVi,
+                stampText: req.StampText,
+                materialVi: req.MaterialVi,
+                careEn: req.CareEn,
+                careVi: req.CareVi,
+                heightCm: req.HeightCm,
+                weightGrams: req.WeightGrams,
+                outfitEn: req.OutfitEn?.Select(o => new Domain.ValueObjects.OutfitItem(o.Name, o.Note)).ToList(),
+                outfitVi: req.OutfitVi?.Select(o => new Domain.ValueObjects.OutfitItem(o.Name, o.Note)).ToList(),
+                accessories: req.Accessories?.Select(a => new Domain.ValueObjects.LocalizedText(a.En, a.Vi)).ToList());
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+
         await _uow.SaveChangesAsync(ct);
-        return Ok(new { product.Id, product.Name, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.Material, product.Price, product.IsHighlight });
+        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.IsHighlight });
     }
 
     [HttpDelete("products/{id}")]
@@ -256,6 +349,108 @@ public class AdminController : ControllerBase
         await _uow.SaveChangesAsync(ct);
         return NoContent();
     }
+
+    // ── Product images (P03) ─────────────────────────────────────────────────
+
+    /// <summary>POST /api/v1/admin/products/{id}/images — thêm ảnh vào cuối bộ ảnh.</summary>
+    [HttpPost("products/{id}/images")]
+    public async Task<IActionResult> AddProductImage(Guid id, [FromBody] AddProductImageRequest req, CancellationToken ct)
+    {
+        var product = await _uow.Products.Query()
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (product == null) return NotFound(new { message = "Product not found." });
+
+        if (string.IsNullOrWhiteSpace(req.Url))
+            return BadRequest(new { message = "url is required." });
+
+        // Url phải là URL từ endpoint upload (/images/...) hoặc đường dẫn nội bộ bắt đầu bằng /images/
+        var url = req.Url.Trim();
+        var isPresigned = url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                          || url.StartsWith("http://", StringComparison.OrdinalIgnoreCase);
+        var isInternal = url.StartsWith("/images/", StringComparison.OrdinalIgnoreCase);
+        if (!isPresigned && !isInternal)
+            return BadRequest(new { message = "url must be an upload endpoint result or start with /images/." });
+
+        try
+        {
+            var image = product.AddImage(url, req.AltEn, req.AltVi, req.CaptionEn, req.CaptionVi);
+            await _uow.SaveChangesAsync(ct);
+            return StatusCode(201, new
+            {
+                image.Id, image.Url, image.AltEn, image.AltVi, image.CaptionEn, image.CaptionVi,
+                image.SortOrder, image.CreatedAt
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+    }
+
+    /// <summary>DELETE /api/v1/admin/products/{id}/images/{imageId} — xoá một ảnh khỏi bộ ảnh.</summary>
+    [HttpDelete("products/{id}/images/{imageId}")]
+    public async Task<IActionResult> DeleteProductImage(Guid id, Guid imageId, CancellationToken ct)
+    {
+        var product = await _uow.Products.Query()
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (product == null) return NotFound(new { message = "Product not found." });
+
+        try
+        {
+            product.RemoveImage(imageId);
+        }
+        catch (ArgumentException)
+        {
+            return NotFound(new { message = "Image does not belong to this product." });
+        }
+
+        await _uow.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    /// <summary>PUT /api/v1/admin/products/{id}/images/order — sắp lại thứ tự ảnh.</summary>
+    [HttpPut("products/{id}/images/order")]
+    public async Task<IActionResult> ReorderProductImages(Guid id, [FromBody] ReorderImagesRequest req, CancellationToken ct)
+    {
+        var product = await _uow.Products.Query()
+            .Include(p => p.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (product == null) return NotFound(new { message = "Product not found." });
+
+        try
+        {
+            product.ReorderImages(req.OrderedIds ?? Array.Empty<Guid>());
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { message = ex.Message });
+        }
+
+        await _uow.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    private static object MapProductDetail(Product p) => new
+    {
+        p.Id, p.Slug, p.Name, p.NameVi,
+        p.SubtitleEn, p.SubtitleVi,
+        p.Region, p.Description, p.DescriptionVi,
+        p.StoryEn, p.StoryVi, p.StampText,
+        p.Material, p.MaterialVi,
+        p.CareEn, p.CareVi, p.HeightCm, p.WeightGrams,
+        p.Price, p.ImageUrl, p.IsHighlight, p.IsDeleted, p.Sku,
+        ProductType = p.ProductType.ToString(),
+        p.CreatedAt,
+        OutfitEn = p.OutfitEn.Select(o => new { o.Name, o.Note }).ToList(),
+        OutfitVi = p.OutfitVi.Select(o => new { o.Name, o.Note }).ToList(),
+        Accessories = p.Accessories.Select(a => new { a.En, a.Vi }).ToList(),
+        Images = p.Images
+            .OrderBy(i => i.SortOrder)
+            .Select(i => new { i.Id, i.Url, i.AltEn, i.AltVi, i.CaptionEn, i.CaptionVi, i.SortOrder })
+            .ToList()
+    };
 
     // ── Character CRUD ───────────────────────────────────────────
     [HttpGet("characters")]
