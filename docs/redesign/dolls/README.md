@@ -43,6 +43,8 @@ Task hôm nay: TASK-P00
 | P06 | Frontend: trang chi tiết búp bê (gallery, câu chuyện, trang phục, trong hộp…) | P05 | Khó · high |
 | P07 | Nút "Hỏi về búp bê này" → Liên hệ điền sẵn | P06 | Dễ · low |
 | P08 | Kiểm tra tổng: song ngữ, a11y, mobile, e2e, hiệu năng ảnh | P07 | Trung bình · medium |
+| P09 | Song ngữ rõ ràng, thiệp câu chuyện, QR trong hộp, sửa URL API (đã làm — xem P09-REPORT) | P08 | — |
+| P10 | Hộ chiếu AI song ngữ: tên điểm check-in, chương truyện, voucher | P09 | Khó · high |
 
 ## Tài sản đã có sẵn trong repo
 `frontend/public/images/dolls/nang-tam/` (đã chép từ ảnh chủ dự án + Google Drive bao bì):

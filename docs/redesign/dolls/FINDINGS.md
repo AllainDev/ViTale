@@ -14,8 +14,8 @@ Lỗi/vấn đề phát hiện ngoài phạm vi task. KHÔNG tự sửa — ch�
 - **F6 (P08):** `frontend/e2e/dolls.spec.ts` (P07 yêu cầu) chưa viết — cần dev server + browser thật để chạy Playwright. Logic auto-fill form Liên hệ đã cover qua unit test (`Canvas.test.tsx` → 5 case pass). Test e2e thực hiện sau khi owner xác nhận flow trên dev DB.
 - **F7 (P09, lớn — đề xuất TASK-P10):** tên 31 điểm check-in trong Hộ chiếu AI chỉ có tiếng Anh ("Hoan Kiem Lake", "Temple of Literature"…)
   ⇒ ở chế độ VI vẫn hiện tiếng Anh; ngược lại "Trường ĐH FPT" hiện tiếng Việt ở chế độ EN. Cần thêm cột `name_vi` cho `checkpoints`
-  (+ migration, seed tên Việt, API, Admin, frontend). Nên kiểm tra luôn story chapter / badge / voucher.
-- **F8:** tên trợ lý 3D trong giao diện vẫn là "Mai" ("Mai, your 3D guide", lời chào "Hi! I'm Mai") trong khi nhân vật 3D và thiệp là
+  (+ migration, seed tên Việt, API, Admin, frontend). Nên kiểm tra luôn story chapter / badge / voucher. → Kế hoạch: TASK-P10.
+- **F8 (ĐÃ XỬ LÝ 2026-09-28: đổi hết thành Nàng Tấm):** tên trợ lý 3D trong giao diện vẫn là "Mai" ("Mai, your 3D guide", lời chào "Hi! I'm Mai") trong khi nhân vật 3D và thiệp là
   Nàng Tấm. Chủ dự án cần chọn tên thống nhất.
-- **F9:** email liên hệ trên web `hello@vitale.vn`, trên hộp in `vitale.vietnam@gmail.com` — cần thống nhất.
+- **F9 (ĐÃ XỬ LÝ 2026-09-28: dùng vitale.vietnam@gmail.com):** email liên hệ trên web `hello@vitale.vn`, trên hộp in `vitale.vietnam@gmail.com` — cần thống nhất.
 - **F10:** P08-REPORT mục 10 ghi "QUAN HỘ" (gõ nhầm) — dữ liệu thật là "QUAN HỌ", không ảnh hưởng.
