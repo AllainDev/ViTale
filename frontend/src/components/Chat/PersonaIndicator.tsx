@@ -13,7 +13,7 @@ export function PersonaIndicator() {
                       shadow-[0_0_32px_rgba(215,95,78,0.15)]">
         <span className="w-2 h-2 rounded-full bg-mai-silk animate-pulse" />
         <span className="font-serif text-sm font-bold text-mai-bone tracking-wide">
-          Mai · {language === 'vi' ? 'Trợ lý Di sản' : 'Heritage Guide'}
+          Nàng Tấm · {language === 'vi' ? 'Trợ lý Di sản' : 'Heritage Guide'}
         </span>
         <Sparkles className="w-3.5 h-3.5 text-mai-silk" />
         <div className="w-px h-4 bg-mai-bone/20" />

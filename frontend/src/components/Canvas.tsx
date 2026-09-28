@@ -556,7 +556,7 @@ export default function Canvas({
                     <Mail className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                     <div>
                       <h4 className="font-bold text-stone-800">{t.contactPage.emailUs}</h4>
-                      <a href="mailto:hello@vitale.vn" className="hover:underline text-stone-500">hello@vitale.vn</a>
+                      <a href="mailto:vitale.vietnam@gmail.com" className="hover:underline text-stone-500">vitale.vietnam@gmail.com</a>
                     </div>
                   </div>
                   {/* Số điện thoại / địa chỉ chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn cả khối (không lộ placeholder cho khách). */}

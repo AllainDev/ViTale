@@ -9,7 +9,7 @@ jest.mock('../../../context/ChatContext', () => ({
 describe('GlassChatPanel', () => {
   it('renders welcome message when empty (VI)', () => {
     render(<GlassChatPanel />);
-    expect(screen.getByText(/Xin chào! Mình là Mai/i)).toBeInTheDocument();
+    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
   });
 
   it('renders footer disclaimer', () => {

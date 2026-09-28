@@ -7,7 +7,7 @@ jest.mock('../../../context/ChatContext', () => ({
 }));
 
 describe('PersonaIndicator', () => {
-  it('renders Mai persona badge in VI', () => {
+  it('renders Nàng Tấm persona badge in VI', () => {
     render(<PersonaIndicator />);
     expect(screen.getByText(/Trợ lý Di sản/i)).toBeInTheDocument();
   });

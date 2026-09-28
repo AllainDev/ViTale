@@ -29,7 +29,7 @@ describe('CompanionChatOverlay', () => {
 
   it('renders welcome message in Vietnamese when empty', () => {
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText(/Xin chào! Mình là Mai/i)).toBeInTheDocument();
+    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
   });
 
   it('renders suggestion chips in empty state', () => {
@@ -40,14 +40,14 @@ describe('CompanionChatOverlay', () => {
   it('renders messages from chat context', () => {
     useChatMock.mockReturnValue({
       messages: [
-        { id: '1', role: 'user', content: 'Hello Mai' },
+        { id: '1', role: 'user', content: 'Hello Nàng Tấm' },
         { id: '2', role: 'assistant', content: 'Chào bạn!' },
       ] as never,
       isStreaming: false,
       language: 'vi',
     });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText('Hello Mai')).toBeInTheDocument();
+    expect(screen.getByText('Hello Nàng Tấm')).toBeInTheDocument();
     expect(screen.getByText('Chào bạn!')).toBeInTheDocument();
   });
 
@@ -58,6 +58,6 @@ describe('CompanionChatOverlay', () => {
       language: 'vi',
     });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText(/Mai đang suy nghĩ/i)).toBeInTheDocument();
+    expect(screen.getByText(/Nàng Tấm đang suy nghĩ/i)).toBeInTheDocument();
   });
 });

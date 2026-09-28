@@ -38,12 +38,12 @@ interface AvatarStageProps {
 }
 
 /**
- * AvatarStage — Mai 3D companion. Always interactive:
+ * AvatarStage — Nàng Tấm 3D companion. Always interactive:
  *   • Pointer-tracking: head/eyes follow finger/cursor anywhere on the page
  *     (or scoped to a `pointerRef` parent container).
  *   • Tap reactions:    tap avatar → random wave/smile/bow/talking animation
  *     (3-second cooldown, label appears above).
- *   • Speech synthesis: first tap also says "Chào bạn, mình là Mai" in VN.
+ *   • Speech synthesis: first tap also says "Chào bạn, mình là Nàng Tấm" in VN.
  *   • Visual scale:    full (~260-340px wide) or compact (~80-160px mobile).
  *
  * Designed to live INSIDE the chat layout — never `fixed`, never in a modal

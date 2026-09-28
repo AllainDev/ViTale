@@ -19,8 +19,8 @@ export function GlassChatPanel() {
   }, [messages, isStreaming]);
 
   const welcomeMsg = language === 'vi'
-    ? 'Xin chào! Mình là Mai — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!'
-    : "Hi! I'm Mai — your Hanoi local friend. Ask me anything about the city!";
+    ? 'Xin chào! Mình là Nàng Tấm — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!'
+    : "Hi! I'm Nàng Tấm — your Hanoi local friend. Ask me anything about the city!";
 
   const suggestions = language === 'vi'
     ? ['Phở nào ngon ở Hà Nội?', 'Lên lịch 1 ngày ở phố cổ', 'Hồ Gươm có gì hay?', 'Cách đi từ sân bay về trung tâm?']
@@ -101,7 +101,7 @@ export function GlassChatPanel() {
                       <span className="w-2 h-2 bg-mai-silk rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
                       <span className="w-2 h-2 bg-mai-silk rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
                     </div>
-                    {language === 'vi' ? 'Mai đang suy nghĩ...' : 'Mai is thinking...'}
+                    {language === 'vi' ? 'Nàng Tấm đang suy nghĩ...' : 'Nàng Tấm is thinking...'}
                   </div>
                 )}
               </div>

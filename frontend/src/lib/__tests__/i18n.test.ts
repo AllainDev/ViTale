@@ -22,7 +22,7 @@ const VI_CHARS = /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèé�
 const EN_ALLOW_VI = [/^home\.[\w.]*scriptVi$/, /[sS]criptVi$/, /^site\.switchTo/];
 // Khoá cố ý để trống cho tới khi chủ dự án xác nhận (component ẩn khối khi rỗng).
 const ALLOW_EMPTY = [/^site\.footer\.address$/, /^site\.footer\.hours$/, /^contactPage\.phone$/, /^contactPage\.address$/];
-const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài/i];
+const EN_ALLOW_VI_VALUE = [/CẦN XÁC NHẬN/, /(^|\s)dó(\s|$)/, /H'Mông|Ê Đê|Thái|Kinh|Tày|Hà Nội|Sa Pa|Hồ Gươm|Tháp Rùa|Hoàn Kiếm|Văn Miếu|phở|Tết|áo dài|Nàng Tấm|Quan họ|áo tứ thân|nón quai thao|nón lá|yếm/i];
 
 describe('i18n dictionaries', () => {
   it('vi and en have exactly the same keys', () => {

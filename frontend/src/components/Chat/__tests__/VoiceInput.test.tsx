@@ -31,7 +31,7 @@ describe('VoiceInput', () => {
 
   it('sends message on Enter key and clears textarea', () => {
     render(<VoiceInput />);
-    const textarea = screen.getByPlaceholderText(/Hỏi Mai/i) as HTMLTextAreaElement;
+    const textarea = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: 'Phở ở đâu?' } });
     fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: false });
     expect(mockSendMessage).toHaveBeenCalledWith('Phở ở đâu?');
@@ -39,7 +39,7 @@ describe('VoiceInput', () => {
 
   it('sends on submit button click', () => {
     render(<VoiceInput />);
-    const textarea = screen.getByPlaceholderText(/Hỏi Mai/i) as HTMLTextAreaElement;
+    const textarea = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: 'Xin chào' } });
     fireEvent.click(screen.getByRole('button', { name: /gửi/i }));
     expect(mockSendMessage).toHaveBeenCalledWith('Xin chào');
@@ -64,7 +64,7 @@ describe('VoiceInput', () => {
 
   it('does not send when input has only whitespace', () => {
     render(<VoiceInput />);
-    const textarea = screen.getByPlaceholderText(/Hỏi Mai/i) as HTMLTextAreaElement;
+    const textarea = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i) as HTMLTextAreaElement;
     fireEvent.change(textarea, { target: { value: '   ' } });
     fireEvent.click(screen.getByRole('button', { name: /gửi/i }));
     expect(mockSendMessage).not.toHaveBeenCalled();

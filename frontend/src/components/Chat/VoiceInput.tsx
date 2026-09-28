@@ -62,7 +62,7 @@ export function VoiceInput() {
                 handleSubmit(e);
               }
             }}
-            placeholder={language === 'vi' ? 'Hỏi Mai về Hà Nội...' : 'Ask Mai about Hanoi...'}
+            placeholder={language === 'vi' ? 'Hỏi Nàng Tấm về Hà Nội...' : 'Ask Nàng Tấm about Hanoi...'}
             rows={1}
             className="flex-1 resize-none bg-transparent border-0 outline-none
                        text-base text-stone-800 dark:text-gray-100

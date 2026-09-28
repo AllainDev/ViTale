@@ -29,7 +29,7 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("Hỏi về Hà Nội", "vi", null, null, null),
             CancellationToken.None);
 
-        prompt.Should().Contain("Mai");
+        prompt.Should().Contain("Nàng Tấm");
         prompt.Should().Contain("Hà Nội");
     }
 
@@ -41,7 +41,7 @@ public class ChatPromptBuilderTests
             new ChatPromptContext("Tell me about Hanoi", "en", null, null, null),
             CancellationToken.None);
 
-        prompt.Should().Contain("Mai");
+        prompt.Should().Contain("Nàng Tấm");
         prompt.Should().Contain("Hanoi");
     }
 

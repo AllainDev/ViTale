@@ -165,11 +165,11 @@ public static class DatabaseSeeder
                 description = EXCLUDED.description
             """,
             HanoiCharacterId,
-            "Nàng Mai",
+            "Nàng Tấm (model 3D cũ)",
             "VN-HN",
             "/models/avatar.glb",
             animationClips,
-            "Nàng Mai — hướng dẫn viên AI văn hoá Hà Nội, am hiểu 36 phố phường, ẩm thực vỉa hè và lịch sử nghìn năm Thăng Long.");
+            "Nàng Tấm (model 3D cũ) — hướng dẫn viên AI văn hoá Hà Nội, am hiểu 36 phố phường, ẩm thực vỉa hè và lịch sử nghìn năm Thăng Long.");
 
         // P03a — Character Nàng Tấm: model mới dùng cho sản phẩm búp bê Nàng Tấm.
         // Được gán vào Product qua products.model_id (không qua characters.product_id cũ).

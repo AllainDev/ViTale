@@ -73,8 +73,8 @@ describe('CompanionPanel', () => {
     expect(screen.getByTestId('avatar-stage')).toBeInTheDocument();
     expect(screen.getByTestId('hamburger-button')).toBeInTheDocument();
     expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
-    expect(screen.getByText(/Xin chào! Mình là Mai/i)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText(/Hỏi Mai về Hà Nội/i)).toBeInTheDocument();
+    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
+    expect(screen.getByPlaceholderText(/Hỏi Nàng Tấm về Hà Nội/i)).toBeInTheDocument();
     expect(screen.getByTestId('camera-button')).toBeInTheDocument();
     expect(screen.getByTestId('share-button')).toBeInTheDocument();
   });
@@ -94,7 +94,7 @@ describe('CompanionPanel', () => {
       startNewChat: jest.fn(),
     });
     render(<CompanionPanel />);
-    const input = screen.getByPlaceholderText(/Hỏi Mai/i);
+    const input = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i);
     fireEvent.change(input, { target: { value: 'Test message' } });
     fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
     expect(sendMessage).toHaveBeenCalledWith('Test message');
