@@ -658,3 +658,11 @@ html[data-jn-dark] .site-header[data-transparent="true"] .nav-link::after { back
 @media (prefers-reduced-motion: reduce) {
   .jn-scroll-line::after, .jn-dot-pulse { animation: none; }
 }
+
+/* D10 dolls — DollCard hover crossfade ảnh phụ sang ảnh chính */
+.card-lift:hover .card-img-hover,
+.card-lift:focus-within .card-img-hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  .card-lift:hover .card-img-hover,
+  .card-lift:focus-within .card-img-hover { opacity: 1; transition: none; }
+}
