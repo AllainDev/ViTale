@@ -181,6 +181,17 @@ public class ApplicationDbContext : DbContext
              .HasForeignKey(c => c.ProductId)
              .IsRequired(false)
              .OnDelete(DeleteBehavior.SetNull);
+
+            // P03a — mỗi Product có đúng 1 model 3D (Character). model_id NULL = chưa gán.
+            e.Property(x => x.ModelId).HasColumnName("model_id").IsRequired(false);
+            e.HasOne(x => x.Model)
+             .WithMany(c => c.ProductsAsModel)
+             .HasForeignKey(x => x.ModelId)
+             .IsRequired(false)
+             .OnDelete(DeleteBehavior.SetNull);
+            e.HasIndex(x => x.ModelId).IsUnique()
+             .HasDatabaseName("idx_products_model_id")
+             .HasFilter("model_id IS NOT NULL");
         });
 
         // ── ProductImage (D10) ────────────────────────────────

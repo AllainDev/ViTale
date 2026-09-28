@@ -22,6 +22,7 @@ public record CreateProductRequest(
     int? WeightGrams,
     string? Price,
     string? ImageUrl,
+    Guid? ModelId,
     IReadOnlyList<OutfitItemInput>? OutfitEn,
     IReadOnlyList<OutfitItemInput>? OutfitVi,
     IReadOnlyList<LocalizedTextInput>? Accessories,

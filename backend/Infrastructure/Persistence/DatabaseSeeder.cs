@@ -37,6 +37,8 @@ public static class DatabaseSeeder
     private static readonly Guid DevTravelerId  = Guid.Parse("99999999-0000-0000-0000-000000000002");
     private static readonly Guid HanoiDollProductId = Guid.Parse("44444444-0000-0000-0000-000000000001");
     private static readonly Guid DevDollTokenId = Guid.Parse("99999999-0000-0000-0000-000000000004");
+    // P03a — Character Nàng Tấm, model 3D mới (/models/nangtam.glb) — gán qua products.model_id.
+    private static readonly Guid NangTamCharacterId = Guid.Parse("99999999-0000-0000-0000-000000000005");
 
     private const string DevEmail    = "dev@vitale.vn";
     private const string DevPassword = "DevPass123!";
@@ -168,6 +170,23 @@ public static class DatabaseSeeder
             "/models/avatar.glb",
             animationClips,
             "Nàng Mai — hướng dẫn viên AI văn hoá Hà Nội, am hiểu 36 phố phường, ẩm thực vỉa hè và lịch sử nghìn năm Thăng Long.");
+
+        // P03a — Character Nàng Tấm: model mới dùng cho sản phẩm búp bê Nàng Tấm.
+        // Được gán vào Product qua products.model_id (không qua characters.product_id cũ).
+        await db.Database.ExecuteSqlRawAsync("""
+            INSERT INTO characters (id, name, region, model_url, animation_clips, description)
+            VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
+            ON CONFLICT (id) DO UPDATE SET
+                name = EXCLUDED.name,
+                model_url = EXCLUDED.model_url,
+                description = EXCLUDED.description
+            """,
+            NangTamCharacterId,
+            "Nàng Tấm",
+            "VN-HN",
+            "/models/nangtam.glb",
+            animationClips,
+            "Nàng Tấm — búp bê móc len mặc áo tứ thân, đội nón quai thao, tay cầm hoa sen.");
     }
 
     private static async Task SeedStoryChaptersAsync(ApplicationDbContext db)
@@ -501,7 +520,15 @@ public static class DatabaseSeeder
             }
         }
 
-        // Link the existing HanoiCharacterId to this product
+        // P03a — link Nàng Tấm Product với Nàng Tấm Character qua `products.model_id`.
+        // Vẫn giữ `UPDATE characters SET product_id` ở dưới cho AdminController.GetDolls cũ
+        // (admin dashboard liệt kê Doll + Character, không cần đổi query ngay).
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE products SET model_id = {0} WHERE id = {1} AND model_id IS NULL
+            """,
+            NangTamCharacterId, HanoiDollProductId);
+
+        // Legacy link (tương thích `AdminController.GetDolls` đang đọc `Character.ProductId`).
         await db.Database.ExecuteSqlRawAsync("""
             UPDATE characters SET product_id = {0} WHERE id = {1}
             """,

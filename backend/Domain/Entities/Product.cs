@@ -64,6 +64,10 @@ public class Product
 
     public virtual ICollection<ProductImage> Images { get; private set; } = new List<ProductImage>();
 
+    /// <summary>FK tới Character (model 3D). Mỗi sản phẩm tối đa 1 model (P03a — D10).</summary>
+    public Guid? ModelId { get; private set; }
+    public virtual Character? Model { get; private set; }
+
     protected Product() { }
 
     public static Product Create(
@@ -133,6 +137,12 @@ public class Product
     }
 
     public void MarkAsDeleted() => IsDeleted = true;
+
+    /// <summary>
+    /// Gán / đổi / xoá model 3D cho sản phẩm. <c>null</c> = xoá link. Controller chịu trách nhiệm
+    /// kiểm tra Character tồn tại và chưa bị Product khác dùng trước khi gọi (P03a — D10).
+    /// </summary>
+    public void SetModel(Guid? modelId) => ModelId = modelId;
 
     // ── Doll detail page (D10) ────────────────────────────────────────────────
 

@@ -11,10 +11,12 @@ public class CollectionsController : ControllerBase
 {
     private const string PublicCache = "public, max-age=60";
     private readonly IProductRepository _products;
+    private readonly ICharacterRepository _characters;
 
-    public CollectionsController(IProductRepository products)
+    public CollectionsController(IProductRepository products, ICharacterRepository characters)
     {
         _products = products;
+        _characters = characters;
     }
 
     /// <summary>GET /api/v1/collections — danh mục sản phẩm cho khách.</summary>
@@ -69,6 +71,13 @@ public class CollectionsController : ControllerBase
         if (images.Count == 0 && !string.IsNullOrWhiteSpace(p.ImageUrl))
             images.Add(new ProductImageDto(p.ImageUrl, p.Name, p.NameVi ?? p.Name, null, null));
 
+        // P03a — load Character (model) theo products.model_id (KHÔNG dùng characters.product_id cũ).
+        Character? model = null;
+        if (p.ModelId.HasValue)
+        {
+            model = await _characters.GetByIdAsync(p.ModelId.Value, ct);
+        }
+
         var dto = new ProductDetailDto(
             Id:            p.Id.ToString(),
             Slug:          p.Slug!,
@@ -91,6 +100,9 @@ public class CollectionsController : ControllerBase
             WeightGrams:   p.WeightGrams,
             ProductType:   p.ProductType.ToString(),
             IsHighlight:   p.IsHighlight,
+            ModelId:       p.ModelId,
+            ModelUrl:      model?.ModelUrl,
+            ModelName:     model?.Name,
             OutfitEn:      p.OutfitEn.Select(o => new OutfitItemDto(o.Name, o.Note)).ToList(),
             OutfitVi:      p.OutfitVi.Select(o => new OutfitItemDto(o.Name, o.Note)).ToList(),
             Accessories:   p.Accessories.Select(a => new LocalizedTextDto(a.En, a.Vi)).ToList(),

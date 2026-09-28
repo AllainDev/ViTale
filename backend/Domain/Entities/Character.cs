@@ -21,6 +21,9 @@ public class Character
     public virtual ICollection<Checkpoint> Checkpoints { get; private set; } = new List<Checkpoint>();
     public virtual Region? RegionEntity { get; private set; }
 
+    /// <summary>Các Product đang dùng Character này làm model (P03a — D10). Unique filter ở DB.</summary>
+    public virtual ICollection<Product> ProductsAsModel { get; private set; } = new List<Product>();
+
     protected Character() { }
 
     public static Character Create(string name, string region, string modelUrl, string animationClips, string? description = null, Guid? productId = null, Guid? regionId = null)

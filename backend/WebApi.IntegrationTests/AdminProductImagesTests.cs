@@ -10,7 +10,8 @@ namespace WebApi.IntegrationTests;
 
 /// <summary>P03 — admin có thể thêm/xoá/sắp xếp ảnh sản phẩm và chỉnh slug với kiểm tra trùng.
 /// Đặt trong collection "api" để share factory (và rate-limit window) với các test khác.
-/// Đăng nhập admin 1 lần qua static lazy, tránh rate-limit /admin/login = 5/60s.</summary>
+/// Đăng nhập admin 1 lần qua static lazy, tránh rate-limit /admin/login = 5/60s.
+/// (P03a cũng test product.modelId liên kết với Character.)</summary>
 [Collection("api")]
 public class AdminProductImagesTests
 {
@@ -290,5 +291,148 @@ public class AdminProductImagesTests
         var authedClient = await GetClientAsync();
         var get404 = await authedClient.GetAsync($"/api/v1/admin/products/{Guid.NewGuid()}");
         get404.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    // ── P03a: Product.modelId → Character ───────────────────────────────
+
+    /// <summary>Seed Character mới trong DB test (không qua endpoint) để test link model.</summary>
+    private async Task<Guid> SeedCharacterAsync(string name = "Test Character", string modelUrl = "/models/test.glb")
+    {
+        return await _factory.WithDbAsync(async db =>
+        {
+            var c = Character.Create(name, "VN-HN", modelUrl, "{}", "test");
+            db.Characters.Add(c);
+            await db.SaveChangesAsync();
+            return c.Id;
+        });
+    }
+
+    [Fact]
+    public async Task SetModel_LinkToCharacter_PersistsAndReturnsInGet()
+    {
+        var client = await GetClientAsync();
+        var dollId = await CreateDollAsync(client, "model-link");
+        var characterId = await SeedCharacterAsync("Nàng Tấm Test", "/models/nangtam-test.glb");
+
+        var put = await client.PutAsJsonAsync($"/api/v1/admin/products/{dollId}", new
+        {
+            name = "Test Doll",
+            region = "Hà Nội",
+            sku = (string?)null,
+            slug = "model-link",
+            nameVi = (string?)null,
+            subtitleEn = (string?)null,
+            subtitleVi = (string?)null,
+            description = (string?)null,
+            descriptionVi = (string?)null,
+            storyEn = (string?)null,
+            storyVi = (string?)null,
+            stampText = (string?)null,
+            material = "Organic yarn",
+            materialVi = (string?)null,
+            careEn = (string?)null,
+            careVi = (string?)null,
+            heightCm = (decimal?)null,
+            weightGrams = (int?)null,
+            price = (string?)null,
+            imageUrl = (string?)null,
+            modelId = characterId,
+            outfitEn = (object[]?)null,
+            outfitVi = (object[]?)null,
+            accessories = (object[]?)null,
+            isHighlight = false
+        });
+        put.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // GET trả modelId đúng
+        var get = await client.GetAsync($"/api/v1/admin/products/{dollId}");
+        var detail = await get.Content.ReadFromJsonAsync<JsonElement>();
+        detail.GetProperty("modelId").GetGuid().Should().Be(characterId);
+    }
+
+    [Fact]
+    public async Task SetModel_SameCharacterOnTwoProducts_Returns409()
+    {
+        var client = await GetClientAsync();
+        var first = await CreateDollAsync(client, "model-first");
+        var second = await CreateDollAsync(client, "model-second");
+        var characterId = await SeedCharacterAsync();
+
+        // Gán Character cho first
+        await _factory.WithDbAsync(async db =>
+        {
+            var p = await db.Products.FindAsync(first);
+            p!.SetModel(characterId);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        // Thử gán cùng Character cho second → 409
+        var put = await client.PutAsJsonAsync($"/api/v1/admin/products/{second}", new
+        {
+            name = "Test Doll",
+            region = "Hà Nội",
+            sku = (string?)null,
+            slug = "model-second",
+            nameVi = (string?)null,
+            subtitleEn = (string?)null,
+            subtitleVi = (string?)null,
+            description = (string?)null,
+            descriptionVi = (string?)null,
+            storyEn = (string?)null,
+            storyVi = (string?)null,
+            stampText = (string?)null,
+            material = (string?)null,
+            materialVi = (string?)null,
+            careEn = (string?)null,
+            careVi = (string?)null,
+            heightCm = (decimal?)null,
+            weightGrams = (int?)null,
+            price = (string?)null,
+            imageUrl = (string?)null,
+            modelId = characterId,
+            outfitEn = (object[]?)null,
+            outfitVi = (object[]?)null,
+            accessories = (object[]?)null,
+            isHighlight = false
+        });
+        put.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
+    public async Task SetModel_UnknownCharacter_Returns400()
+    {
+        var client = await GetClientAsync();
+        var dollId = await CreateDollAsync(client, "model-bad");
+
+        var put = await client.PutAsJsonAsync($"/api/v1/admin/products/{dollId}", new
+        {
+            name = "Test Doll",
+            region = "Hà Nội",
+            sku = (string?)null,
+            slug = "model-bad",
+            nameVi = (string?)null,
+            subtitleEn = (string?)null,
+            subtitleVi = (string?)null,
+            description = (string?)null,
+            descriptionVi = (string?)null,
+            storyEn = (string?)null,
+            storyVi = (string?)null,
+            stampText = (string?)null,
+            material = (string?)null,
+            materialVi = (string?)null,
+            careEn = (string?)null,
+            careVi = (string?)null,
+            heightCm = (decimal?)null,
+            weightGrams = (int?)null,
+            price = (string?)null,
+            imageUrl = (string?)null,
+            modelId = Guid.NewGuid(), // không tồn tại
+            outfitEn = (object[]?)null,
+            outfitVi = (object[]?)null,
+            accessories = (object[]?)null,
+            isHighlight = false
+        });
+        put.StatusCode.Should().Be(HttpStatusCode.BadRequest);
     }
 }

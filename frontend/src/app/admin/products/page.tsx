@@ -52,7 +52,10 @@ type Product = {
   outfitVi?: OutfitRow[];
   accessories?: AccessoryText[];
   images?: ProductImage[];
+  modelId?: string | null;
 };
+
+type CharacterOption = { id: string; name: string; modelUrl?: string };
 
 // Bỏ dấu + chuẩn hoá slug kiểu ASCII (dùng cho gợi ý từ tên).
 const DIACRITIC_MAP: Record<string, string> = {
@@ -93,6 +96,7 @@ export default function AdminProductsPage() {
   const [uploadedUrl, setUploadedUrl] = useState<string>('');
   const [slugTouched, setSlugTouched] = useState(false);
   const [fullProduct, setFullProduct] = useState<Product | null>(null);
+  const [characterOptions, setCharacterOptions] = useState<CharacterOption[]>([]);
 
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
   const [toastMsg, setToastMsg] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
@@ -117,10 +121,28 @@ export default function AdminProductsPage() {
     setLoading(false);
   };
 
+  // Tải danh sách Character (model 3D) cho dropdown. Lấy page lớn (200) thay vì paginate.
+  const fetchCharacters = async () => {
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/characters?page=1&pageSize=200`, {
+        headers: getHeaders()
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setCharacterOptions(data.data || []);
+      }
+    } catch { /* non-critical */ }
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
     fetchProducts();
   }, [page, search]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy 1 lần khi mount để populate dropdown Model 3D
+    fetchCharacters();
+  }, []);
 
   const fetchFullProduct = async (id: string) => {
     try {
@@ -213,6 +235,8 @@ export default function AdminProductsPage() {
       payload.careVi = editingProduct.careVi || null;
       payload.heightCm = editingProduct.heightCm ?? null;
       payload.weightGrams = editingProduct.weightGrams ?? null;
+      // P03a — modelId (Guid?): null = xoá link, có giá trị = link với Character.
+      payload.modelId = editingProduct.modelId || null;
       payload.outfitEn = cleanOutfit(editingProduct.outfitEn) ?? [];
       payload.outfitVi = cleanOutfit(editingProduct.outfitVi) ?? [];
       payload.accessories = cleanAccess(editingProduct.accessories) ?? [];
@@ -301,14 +325,15 @@ export default function AdminProductsPage() {
                   <th className="p-3 font-semibold">Loại</th>
                   <th className="p-3 font-semibold">Khu vực</th>
                   <th className="p-3 font-semibold">Giá</th>
+                  <th className="p-3 font-semibold">Model 3D</th>
                   <th className="p-3 font-semibold text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-gray-500">Đang tải...</td></tr>
+                  <tr><td colSpan={7} className="p-8 text-center text-gray-500">Đang tải...</td></tr>
                 ) : products.length === 0 ? (
-                  <tr><td colSpan={6} className="p-8 text-center text-gray-500">Không tìm thấy dữ liệu</td></tr>
+                  <tr><td colSpan={7} className="p-8 text-center text-gray-500">Không tìm thấy dữ liệu</td></tr>
                 ) : (
                   products.map(p => (
                     <tr key={p.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
@@ -339,6 +364,11 @@ export default function AdminProductsPage() {
                       </td>
                       <td className="p-3 text-gray-600">{p.region}</td>
                       <td className="p-3 font-medium text-gray-800">{formatPrice(p.price)}</td>
+                      <td className="p-3 text-gray-600 text-xs">
+                        {p.modelId
+                          ? (characterOptions.find((c) => c.id === p.modelId)?.name ?? <span className="italic text-gray-400">(model không tồn tại)</span>)
+                          : <span className="italic text-gray-400">— chưa gán —</span>}
+                      </td>
                       <td className="p-3 text-right">
                         <button onClick={() => openEdit(p)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors mx-1" title="Sửa"><Edit2 size={16} /></button>
                         <button onClick={() => handleDelete(p.id)} className="p-1.5 text-red-600 hover:bg-red-50 rounded transition-colors mx-1" title="Xóa"><Trash2 size={16} /></button>
@@ -545,6 +575,27 @@ export default function AdminProductsPage() {
                         <label className="block text-sm font-semibold text-gray-700 mb-1">Chữ trên con dấu (≤24)</label>
                         <input type="text" maxLength={24} value={editingProduct.stampText || ''} onChange={e => setEditingProduct({...editingProduct, stampText: e.target.value})} className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none" placeholder="VD: QUAN HỌ" />
                       </div>
+                    </div>
+
+                    {/* P03a — Model 3D: 1 Product ↔ 1 Character (1 model). */}
+                    <div>
+                      <label className="block text-sm font-semibold text-gray-700 mb-1">
+                        Model 3D (Character)
+                        <span className="ml-2 text-xs text-gray-400 font-normal">dùng cho chat assistant 3D</span>
+                      </label>
+                      <select
+                        value={editingProduct.modelId || ''}
+                        onChange={e => setEditingProduct({ ...editingProduct, modelId: e.target.value || null })}
+                        className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
+                      >
+                        <option value="">— Chưa gán model —</option>
+                        {characterOptions.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}{c.modelUrl ? ` (${c.modelUrl})` : ''}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="text-[11px] text-gray-400 mt-0.5">Quản lý / tạo mới Character ở menu <a href="/admin/characters" className="text-blue-600 hover:underline">Characters</a>.</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">

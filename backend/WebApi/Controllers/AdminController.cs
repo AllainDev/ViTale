@@ -186,7 +186,7 @@ public class AdminController : ControllerBase
                 p.IsHighlight, p.IsDeleted, p.Sku,
                 p.Slug, p.SubtitleEn, p.SubtitleVi, p.StampText,
                 p.StoryEn, p.StoryVi, p.CareEn, p.CareVi,
-                p.HeightCm, p.WeightGrams,
+                p.HeightCm, p.WeightGrams, p.ModelId,
                 ProductType = p.ProductType.ToString(),
                 p.CreatedAt
             })
@@ -241,6 +241,10 @@ public class AdminController : ControllerBase
                 return Conflict(new { message = "Slug đã tồn tại" });
         }
 
+        // ModelId uniqueness (P03a): 1 Character chỉ được gán cho tối đa 1 Product.
+        var modelError = await ValidateModelAsync(req.ModelId, excludeProductId: null, ct);
+        if (modelError != null) return modelError;
+
         var product = Product.Create(
             req.Name, req.Region, productType,
             sku: req.Sku,
@@ -275,10 +279,12 @@ public class AdminController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
 
+        product.SetModel(req.ModelId);
+
         _uow.Products.Add(product);
         await _uow.SaveChangesAsync(ct);
 
-        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.IsHighlight, product.CreatedAt });
+        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.ModelId, product.IsHighlight, product.CreatedAt });
     }
 
     [HttpPut("products/{id}")]
@@ -299,6 +305,10 @@ public class AdminController : ControllerBase
             if (exists)
                 return Conflict(new { message = "Slug đã tồn tại" });
         }
+
+        // ModelId uniqueness (P03a): 1 Character chỉ được gán cho tối đa 1 Product.
+        var modelError = await ValidateModelAsync(req.ModelId, excludeProductId: id, ct);
+        if (modelError != null) return modelError;
 
         product.Update(
             name: req.Name,
@@ -335,8 +345,10 @@ public class AdminController : ControllerBase
             return BadRequest(new { message = ex.Message });
         }
 
+        product.SetModel(req.ModelId);
+
         await _uow.SaveChangesAsync(ct);
-        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.IsHighlight });
+        return Ok(new { product.Id, product.Slug, product.Name, product.NameVi, product.Region, ProductType = product.ProductType.ToString(), product.Sku, product.ImageUrl, product.Description, product.DescriptionVi, product.Material, product.MaterialVi, product.Price, product.StampText, product.SubtitleEn, product.SubtitleVi, product.StoryEn, product.StoryVi, product.CareEn, product.CareVi, product.HeightCm, product.WeightGrams, product.ModelId, product.IsHighlight });
     }
 
     [HttpDelete("products/{id}")]
@@ -432,6 +444,26 @@ public class AdminController : ControllerBase
         return NoContent();
     }
 
+    /// <summary>
+    /// P03a: kiểm tra ModelId hợp lệ trước khi gán. Trả <c>null</c> nếu OK, ngược lại trả
+    /// <see cref="IActionResult"/> lỗi (400 nếu Character không tồn tại / đã xoá mềm; 409 nếu
+    /// Character đang được Product khác dùng).
+    /// </summary>
+    private async Task<IActionResult?> ValidateModelAsync(Guid? modelId, Guid? excludeProductId, CancellationToken ct)
+    {
+        if (modelId is null) return null;
+        var characterExists = await _uow.Characters.Query().AnyAsync(c => c.Id == modelId && !c.IsDeleted, ct);
+        if (!characterExists)
+            return BadRequest(new { message = $"Character '{modelId}' not found." });
+
+        var query = _uow.Products.Query().Where(p => p.ModelId == modelId && !p.IsDeleted);
+        if (excludeProductId.HasValue) query = query.Where(p => p.Id != excludeProductId.Value);
+        var conflict = await query.AnyAsync(ct);
+        if (conflict)
+            return Conflict(new { message = "Model (Character) đã được gán cho sản phẩm khác." });
+        return null;
+    }
+
     private static object MapProductDetail(Product p) => new
     {
         p.Id, p.Slug, p.Name, p.NameVi,
@@ -440,7 +472,7 @@ public class AdminController : ControllerBase
         p.StoryEn, p.StoryVi, p.StampText,
         p.Material, p.MaterialVi,
         p.CareEn, p.CareVi, p.HeightCm, p.WeightGrams,
-        p.Price, p.ImageUrl, p.IsHighlight, p.IsDeleted, p.Sku,
+        p.Price, p.ImageUrl, p.IsHighlight, p.IsDeleted, p.Sku, p.ModelId,
         ProductType = p.ProductType.ToString(),
         p.CreatedAt,
         OutfitEn = p.OutfitEn.Select(o => new { o.Name, o.Note }).ToList(),

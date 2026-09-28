@@ -691,6 +691,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("character varying(120)")
                         .HasColumnName("material_vi");
 
+                    b.Property<Guid?>("ModelId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("model_id");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -775,6 +779,11 @@ namespace Infrastructure.Migrations
                     b.HasIndex("IsDeleted")
                         .HasDatabaseName("idx_products_is_deleted");
 
+                    b.HasIndex("ModelId")
+                        .IsUnique()
+                        .HasDatabaseName("idx_products_model_id")
+                        .HasFilter("model_id IS NOT NULL");
+
                     b.HasIndex("RegionId");
 
                     b.HasIndex("Sku")
@@ -795,7 +804,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.ProductImage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1466,10 +1474,17 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Product", b =>
                 {
+                    b.HasOne("Domain.Entities.Character", "Model")
+                        .WithMany("ProductsAsModel")
+                        .HasForeignKey("ModelId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Domain.Entities.Region", "RegionEntity")
                         .WithMany("Products")
                         .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Model");
 
                     b.Navigation("RegionEntity");
                 });
@@ -1593,6 +1608,8 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Character", b =>
                 {
                     b.Navigation("Checkpoints");
+
+                    b.Navigation("ProductsAsModel");
                 });
 
             modelBuilder.Entity("Domain.Entities.ChatSession", b =>

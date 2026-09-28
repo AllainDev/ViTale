@@ -12,4 +12,7 @@ public class CharacterRepository : ICharacterRepository
 
     public Task<Character?> GetByRegionAsync(string region, CancellationToken ct = default) =>
         _db.Characters.FirstOrDefaultAsync(c => c.Region == region, ct);
+
+    public Task<Character?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
+        _db.Characters.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id && !c.IsDeleted, ct);
 }
