@@ -78,9 +78,15 @@ export default function DollsScreen({ t, language, onNavigate }: Props) {
     return () => ac.abort();
   }, [slug, t.dolls.notFound]);
 
-  // P05 — goToAsk(slug): điều hướng sang màn Contact với topic=product[&doll=slug].
-  // P07 sẽ thay phần setActiveScreen bằng cách đặt ?topic=product&doll=<slug> vào URL.
+  // P07 — goToAsk(slug): lưu slug vào sessionStorage (CanvasWrapper xoá ?doll khi rời collections,
+// nên cần kênh riêng để form Liên hệ biết đang hỏi về búp bê nào) + điều hướng.
   const goToAsk = (slug?: string) => {
+    try {
+      if (slug) sessionStorage.setItem('vitale:askDoll', slug);
+      else sessionStorage.removeItem('vitale:askDoll');
+    } catch {
+      // sessionStorage có thể không khả dụng (SSR, private mode) — bỏ qua, vẫn chuyển màn được.
+    }
     if (!onNavigate) return;
     const params: Record<string, string> = { topic: 'product' };
     if (slug) params.doll = slug;

@@ -311,6 +311,7 @@ export const vi = {
     emailPlaceholder: "ban@email.com",
     inquiryType: "Loại yêu cầu",
     types: {
+      product: "Hỏi về búp bê",
       general: "Hỏi đáp chung",
       press: "Báo chí & truyền thông",
       support: "Hỗ trợ du lịch",

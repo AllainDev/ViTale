@@ -6,6 +6,7 @@ import { useChat } from "@/context/ChatContext";
 import { getTranslation, type Language, tr, format } from "../lib/i18n";
 import { getErrorMessage } from "../lib/errors";
 import DollsScreen from "./dolls/DollsScreen";
+import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
 import { useRouter } from 'next/navigation';
 import { gamificationApi } from "../lib/api";
 import PassportView from './PassportView';
@@ -86,6 +87,33 @@ export default function Canvas({
   // Local state for contact form
   const [contactForm, setContactForm] = useState({ name: "", email: "", type: "general", message: "" });
   const [contactSubmitted, setContactSubmitted] = useState(false);
+
+  // P07 — khi user điều hướng từ DollDetail bằng nút "Ask about this doll",
+  // DollsScreen.goToAsk() set ?topic=product&doll=<slug> + sessionStorage('vitale:askDoll').
+  // Khi vào màn contact, tự động chọn type=product + điền message mẫu nếu user chưa gõ.
+  useEffect(() => {
+    if (activeScreen !== 'contact') return;
+    if (typeof window === 'undefined') return;
+
+    const params = new URLSearchParams(window.location.search);
+    const topic = params.get('topic');
+
+    let dollSlug: string | null = null;
+    try {
+      dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY);
+    } catch { /* SSR / private mode */ }
+
+    setContactForm((prev) => applyAskAutoFill(prev, topic, dollSlug, t.dolls.askMessage));
+
+    // Focus vào ô Họ tên (nếu user chưa nhập).
+    if (!contactForm.name) {
+      requestAnimationFrame(() => {
+        const nameInput = document.getElementById('contact-name');
+        nameInput?.focus({ preventScroll: true });
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi vào contact; dùng prev message trong setContactForm để không reset nếu user đã gõ.
+  }, [activeScreen]);
 
   // Local state for auth screen toggling (Login vs Register)
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -363,6 +391,7 @@ export default function Canvas({
     }
     setContactSubmitted(true);
     triggerToast(`📬 ${format(t.contactPage.sent, { name: contactForm.name })}`);
+    try { sessionStorage.removeItem('vitale:askDoll'); } catch { /* ignore */ }
     setTimeout(() => {
       setContactForm({ name: "", email: "", type: "general", message: "" });
       setContactSubmitted(false);
@@ -566,6 +595,7 @@ export default function Canvas({
                       <div className="space-y-1">
                         <label className="font-bold text-stone-700 block">{t.fullname}</label>
                         <input
+                          id="contact-name"
                           type="text"
                           required
                           value={contactForm.name}
@@ -594,8 +624,8 @@ export default function Canvas({
                         onChange={(e) => setContactForm({ ...contactForm, type: e.target.value })}
                         className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent"
                       >
+                        <option value="product">{t.contactPage.types.product}</option>
                         <option value="general">{t.contactPage.types.general}</option>
-
                         <option value="press">{t.contactPage.types.press}</option>
                         <option value="support">{t.contactPage.types.support}</option>
                       </select>

@@ -308,6 +308,7 @@ export const en: Messages = {
     emailPlaceholder: "you@example.com",
     inquiryType: "Inquiry type",
     types: {
+      product: "About a doll",
       general: "General question",
       press: "Press & media",
       support: "Travel support",
