@@ -80,7 +80,13 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   const isEmpty = messages.length === 0;
   const tc = tr(language).chat;
   const welcome = tc.welcome;
-  const suggestions = [tc.suggestion1, tc.suggestion2, tc.suggestion3, tc.suggestion4];
+  // Lấy tất cả suggestion1..N có giá trị (dynamic) — hỗ trợ thêm chip sau này
+  // mà không cần sửa code ở đây.
+  const suggestions = Object.keys(tc)
+    .filter((k) => /^suggestion\d+$/.test(k))
+    .sort((a, b) => Number(a.slice(10)) - Number(b.slice(10)))
+    .map((k) => (tc as Record<string, string>)[k])
+    .filter((s) => s && s.length > 0);
 
   const assistantBubble =
     'self-start max-w-[92%] sm:max-w-2xl px-4 py-2.5 rounded-2xl rounded-bl-md ' +

@@ -90,6 +90,11 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
     prevHead: new THREE.Quaternion(), prevNeck: new THREE.Quaternion(),
   });
   const visemeRef = useRef({ weights: new Map<number, number>(), target: -1, nextAt: 0, blend: 0 });
+  // useFrame trong R3F cache callback qua ref, nhưng ref's `.current` được update
+  // đồng bộ trong mỗi render (không qua useEffect) để useFrame LUÔN đọc prop mới nhất.
+  // Tránh được stale closure khi animationTag đổi liên tục (idle↔talking).
+  const animationTagRef = useRef(animationTag);
+  animationTagRef.current = animationTag;
 
   // Xương đầu (nhìn theo chuột) và lưới có shape key (khẩu hình khi nói).
   const rigRef = useRef<Rig>({ head: null, neck: null, face: null, visemes: [] });
@@ -104,7 +109,30 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
       if (!face && m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) face = m;
     });
     const dict = (face as THREE.Mesh | null)?.morphTargetDictionary ?? {};
-    const visemes = VISEME_TARGETS.map((n) => dict[n]).filter((i): i is number => i !== undefined);
+
+    // Ưu tiên: tìm viseme theo tên (Mouth_A,E,I, Mouth_O, …) — khớp với
+    // VISEME_TARGETS. Nếu dict rỗng (model không expose tên morph qua
+    // morphTargetDictionary — vd. nangtam.glb stores tên ở mesh.extras.targetNames
+    // mà three.js không tự đọc), fallback dùng indices 2-13 (mouth_*) của
+    // nangtam.glb để avatar vẫn mấp máy miệng khi nói.
+    let visemes = VISEME_TARGETS.map((n) => dict[n]).filter((i): i is number => i !== undefined);
+    const faceMesh = face as THREE.Mesh | null;
+    if (faceMesh) {
+      // DEBUG tạm — in ra để verify
+      console.log('[AvatarRenderer] face mesh:', faceMesh.name, 'dictKeys:', Object.keys(dict).length, 'inflLen:', faceMesh.morphTargetInfluences?.length, 'visemes:', visemes);
+    }
+    if (visemes.length === 0 && faceMesh) {
+      // Indices theo nangtam.glb mesh.extras.targetNames:
+      //   0..1  Eye_Blink.L/R
+      //   2..13 Mouth_*(o_o), Mouth_O, Mouth_A,E,I, Mouth_C,D,N,S,T,X,Y,Z,
+      //          Mouth_TH, Mouth_L, Mouth_CH,J,SH, Mouth_U, Mouth_:), Mouth_:D,
+      //          Mouth_D:, Mouth_:
+      //   14..21 EyeBow_Up/Angry/Sad/Down .L/R
+      const MOUTH_INDICES = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+      const infl = faceMesh.morphTargetInfluences;
+      visemes = MOUTH_INDICES.filter((i) => !!infl && i < infl.length);
+    }
+
     rigRef.current = { head: head as THREE.Object3D | null, neck: neck as THREE.Object3D | null, face: face as THREE.Mesh | null, visemes };
   }, [scene]);
 
@@ -234,7 +262,7 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
     const { yaw, pitch } = headLookRef.current;
     applyLookOffset(rig, lookOffset.current, yaw, pitch);
 
-    const talking = animationTag === 'talking';
+    const talking = animationTagRef.current === 'talking';
 
     // ── Khẩu hình khi đang trả lời: đổi viseme ngẫu nhiên mỗi ~0.1s, chuyển mượt.
     const vis = visemeRef.current;

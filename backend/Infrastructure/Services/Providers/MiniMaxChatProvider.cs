@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Application.Interfaces.Services;
@@ -46,42 +47,7 @@ public class MiniMaxChatProvider : IChatProvider
 
     public async Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest req, CancellationToken ct = default)
     {
-        // Same wire format as OpenAI/Groq. If MiniMax uses a different format,
-        // customize here.
-        var messages = new List<object>
-        {
-            new { role = "system", content = req.SystemPrompt }
-        };
-        foreach (var msg in req.Messages)
-        {
-            if (msg.Role == "tool" && !string.IsNullOrEmpty(msg.ToolCallId))
-            {
-                messages.Add(new
-                {
-                    role = "tool",
-                    tool_call_id = msg.ToolCallId,
-                    name = msg.ToolName ?? "",
-                    content = msg.Content
-                });
-            }
-            else
-            {
-                messages.Add(new { role = msg.Role, content = msg.Content });
-            }
-        }
-
-        object body = new
-        {
-            model = _model,
-            messages,
-            temperature = req.Temperature,
-            max_tokens = req.MaxTokens,
-            // Model dòng M2.x luôn "suy nghĩ" và mặc định nhét phần suy nghĩ vào
-            // content dưới dạng <think>...</think>. reasoning_split=true tách phần đó
-            // sang reasoning_details để content chỉ còn câu trả lời cho người dùng.
-            reasoning_split = true
-        };
-
+        var body = BuildRequestBody(req, stream: false);
         var json = JsonSerializer.Serialize(body);
 
         // BaseAddress đã kết thúc bằng ".../v1/" (xem constructor), nên đường dẫn
@@ -105,8 +71,23 @@ public class MiniMaxChatProvider : IChatProvider
             ?? throw new InvalidOperationException("Empty MiniMax response");
         var choice = result.choices.First();
 
+        var message = choice.message;
+        var content = SanitizeContent(message?.content);
+
+        // Fallback: nếu content rỗng (model dùng hết token cho reasoning, không kịp sinh
+        // content thực), thử dùng reasoning_content làm nội dung cuối cùng để người dùng
+        // không thấy trả lời trống. Vẫn qua SanitizeContent để bỏ phần suy nghĩ nội bộ.
+        if (string.IsNullOrWhiteSpace(content) && !string.IsNullOrWhiteSpace(message?.reasoning_content))
+        {
+            _logger.LogWarning(
+                "MiniMax provider '{Name}': content rỗng, fallback sang reasoning_content " +
+                "(model có thể đã hết max_tokens cho reasoning)",
+                _name);
+            content = SanitizeContent(message.reasoning_content);
+        }
+
         return new ChatCompletionResult(
-            Content: StripThinking(choice.message?.content),
+            Content: content,
             ToolCalls: Array.Empty<ToolCall>(),
             ProviderName: _name,
             PromptTokens: result.usage?.prompt_tokens ?? 0,
@@ -115,17 +96,216 @@ public class MiniMaxChatProvider : IChatProvider
     }
 
     /// <summary>
-    /// Lưới an toàn: nếu API vẫn trả &lt;think&gt;...&lt;/think&gt; trong content
-    /// (ví dụ model/endpoint không tôn trọng reasoning_split), bỏ phần đó đi để
-    /// người dùng không thấy suy nghĩ nội bộ của model.
+    /// Streamed completion: gửi request với <c>stream: true</c>, đọc SSE từ MiniMax
+    /// và yield từng chunk. M3.x trả reasoning_content và content trong cùng chunk
+    /// (delta.reasoning_content + delta.content); M2.x trả content chứa <think>...</think>.
+    /// Caller (ChatProviderChain) xử lý tool-calling loop riêng nếu cần.
     /// </summary>
-    private static string StripThinking(string? content)
+    public async IAsyncEnumerable<ChatStreamChunk> CompleteStreamAsync(
+        ChatCompletionRequest req,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var body = BuildRequestBody(req, stream: true);
+        var json = JsonSerializer.Serialize(body);
+
+        HttpResponseMessage response;
+        string? postError = null;
+        try
+        {
+            response = await _http.PostAsync("chat/completions",
+                new StringContent(json, Encoding.UTF8, "application/json"), ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "MiniMax stream POST failed");
+            postError = ex.Message;
+            response = null!;
+        }
+
+        if (postError != null)
+        {
+            yield return new ChatStreamChunk(ChatStreamKind.Error, Delta: postError);
+            yield break;
+        }
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var err = await response.Content.ReadAsStringAsync(ct);
+            _logger.LogError("MiniMax API {Status} at {Uri}: {Error}",
+                (int)response.StatusCode, response.RequestMessage?.RequestUri, err);
+            yield return new ChatStreamChunk(
+                ChatStreamKind.Error,
+                Delta: $"HTTP {(int)response.StatusCode}: {err}",
+                ProviderName: _name);
+            yield break;
+        }
+
+        // Đọc từng dòng SSE: `data: {json}` hoặc `data: [DONE]`.
+        await using var stream = await response.Content.ReadAsStreamAsync(ct);
+        using var reader = new StreamReader(stream, Encoding.UTF8);
+
+        int totalPromptTokens = 0;
+        int totalCompletionTokens = 0;
+
+        while (!reader.EndOfStream)
+        {
+            ct.ThrowIfCancellationRequested();
+            var line = await reader.ReadLineAsync(ct);
+            if (line is null) break;
+            if (string.IsNullOrWhiteSpace(line)) continue;
+            if (!line.StartsWith("data:")) continue;
+
+            var data = line.Substring(5).Trim();
+            if (data == "[DONE]")
+            {
+                yield return new ChatStreamChunk(
+                    ChatStreamKind.Done,
+                    ProviderName: _name,
+                    PromptTokens: totalPromptTokens,
+                    CompletionTokens: totalCompletionTokens);
+                yield break;
+            }
+
+            MiniMaxStreamChunk? chunk;
+            try
+            {
+                chunk = JsonSerializer.Deserialize<MiniMaxStreamChunk>(data,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning(ex, "MiniMax stream: invalid JSON chunk {Data}", data);
+                continue;
+            }
+
+            if (chunk?.usage is { } usage)
+            {
+                // usage fields không nullable trong MiniMax; chỉ cập nhật khi > 0
+                // để tránh chunk usage rỗng ghi đè lên giá trị đã có.
+                if (usage.prompt_tokens > 0) totalPromptTokens = usage.prompt_tokens;
+                if (usage.completion_tokens > 0) totalCompletionTokens = usage.completion_tokens;
+            }
+
+            var delta = chunk?.choices?.FirstOrDefault()?.delta;
+            if (delta is null) continue;
+
+            // Reasoning: M3.x trả riêng, không cần StripThinking.
+            if (!string.IsNullOrEmpty(delta.reasoning_content))
+            {
+                yield return new ChatStreamChunk(
+                    ChatStreamKind.Reasoning,
+                    Delta: delta.reasoning_content);
+            }
+
+            // Content: sanitize khi yield để filter <think>...</think> (M2.x) và
+            // action markers như [WAVE], [POINT], [BOW]… mà MiniMax chèn để trigger
+            // avatar animation. Marker bị API leak vào content stream — strip ở đây
+            // để frontend không hiển thị token thô. Nếu sau sanitize rỗng thì skip
+            // (không yield chunk rỗng gây bubble trống).
+            if (!string.IsNullOrEmpty(delta.content))
+            {
+                var sanitized = SanitizeContent(delta.content);
+                if (!string.IsNullOrEmpty(sanitized))
+                {
+                    yield return new ChatStreamChunk(
+                        ChatStreamKind.Content,
+                        Delta: sanitized);
+                }
+            }
+        }
+
+        // Nếu server đóng stream mà không gửi [DONE] (không phổ biến nhưng defensive):
+        yield return new ChatStreamChunk(
+            ChatStreamKind.Done,
+            ProviderName: _name,
+            PromptTokens: totalPromptTokens,
+            CompletionTokens: totalCompletionTokens);
+    }
+
+    /// <summary>
+    /// Xây body request — dùng chung cho <see cref="CompleteAsync"/> và
+    /// <see cref="CompleteStreamAsync"/> để đảm bảo hai luồng nhất quán.
+    /// </summary>
+    private object BuildRequestBody(ChatCompletionRequest req, bool stream)
+    {
+        var messages = new List<object>
+        {
+            new { role = "system", content = req.SystemPrompt }
+        };
+        foreach (var msg in req.Messages)
+        {
+            if (msg.Role == "tool" && !string.IsNullOrEmpty(msg.ToolCallId))
+            {
+                messages.Add(new
+                {
+                    role = "tool",
+                    tool_call_id = msg.ToolCallId,
+                    name = msg.ToolName ?? "",
+                    content = msg.Content
+                });
+            }
+            else
+            {
+                messages.Add(new { role = msg.Role, content = msg.Content });
+            }
+        }
+
+        // Ép max_tokens tối thiểu 500: model dòng M3.x (M3, M3.1-Flash-Preview) dùng
+        // 100-170 token cho reasoning; budget thấp hơn sẽ không còn chỗ cho content.
+        int effectiveMaxTokens = Math.Max(req.MaxTokens, 500);
+
+        // Chỉ model M2.x cần reasoning_split=true. M3.x đã trả reasoning_content
+        // tách riêng khỏi content một cách tự nhiên — flag này thừa và không ảnh hưởng.
+        bool useLegacyReasoningSplit = _model.StartsWith("MiniMax-M2", StringComparison.Ordinal);
+
+        if (useLegacyReasoningSplit)
+        {
+            return new
+            {
+                model = _model,
+                messages,
+                temperature = req.Temperature,
+                max_tokens = effectiveMaxTokens,
+                reasoning_split = true,
+                stream
+            };
+        }
+
+        // M3.x dùng reasoning_content natively. Thử ép budget nhỏ với
+        // `reasoning_effort: "low"` để giảm thời gian suy nghĩ. Nếu server
+        // không hỗ trợ, param bị bỏ qua vô hại.
+        return new
+        {
+            model = _model,
+            messages,
+            temperature = req.Temperature,
+            max_tokens = effectiveMaxTokens,
+            stream,
+            reasoning_effort = "low"
+        };
+    }
+
+    /// <summary>
+    /// Lưới an toàn cho content chunk:
+    ///   1. Strip &lt;think&gt;...&lt;/think&gt; nếu model/endpoint không tôn trọng
+    ///      reasoning_split (M2.x fallback).
+    ///   2. Strip MiniMax action markers dạng <c>[WAVE]</c>, <c>[POINT]</c>,
+    ///      <c>[BOW]</c>, <c>[NOD]</c>… Model chèn các token này để trigger avatar
+    ///      animation, nhưng API không tách riêng khỏi content stream — phải lọc
+    ///      để người dùng không thấy chuỗi marker thô trong câu trả lời.
+    /// </summary>
+    private static string SanitizeContent(string? content)
     {
         if (string.IsNullOrEmpty(content)) return string.Empty;
-        return System.Text.RegularExpressions.Regex
+
+        var cleaned = System.Text.RegularExpressions.Regex
             .Replace(content, @"<think>[\s\S]*?</think>", string.Empty,
-                System.Text.RegularExpressions.RegexOptions.IgnoreCase)
-            .Trim();
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+        cleaned = System.Text.RegularExpressions.Regex
+            .Replace(cleaned, @"\[[A-Z_]+\]", string.Empty);
+
+        return cleaned.Trim();
     }
 
     private class MiniMaxResponse
@@ -140,10 +320,30 @@ public class MiniMaxChatProvider : IChatProvider
     private class MiniMaxMessage
     {
         public string? content { get; set; }
+        public string? reasoning_content { get; set; }
     }
     private class MiniMaxUsage
     {
         public int prompt_tokens { get; set; }
         public int completion_tokens { get; set; }
+    }
+
+    // ── Streaming response (SSE chunks) ────────────────────────────────────
+
+    private class MiniMaxStreamChunk
+    {
+        public List<MiniMaxStreamChoice>? choices { get; set; }
+        public MiniMaxUsage? usage { get; set; }
+    }
+
+    private class MiniMaxStreamChoice
+    {
+        public MiniMaxStreamDelta? delta { get; set; }
+    }
+
+    private class MiniMaxStreamDelta
+    {
+        public string? content { get; set; }
+        public string? reasoning_content { get; set; }
     }
 }

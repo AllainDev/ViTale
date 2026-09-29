@@ -29,6 +29,12 @@ public class ChatProviderChainTests
             if (OnCall != null) return Task.FromResult(OnCall(CallCount));
             return Task.FromResult(new ChatCompletionResult("ok", Array.Empty<ToolCall>(), Name, 0, 0));
         }
+
+        public IAsyncEnumerable<ChatStreamChunk> CompleteStreamAsync(ChatCompletionRequest req, CancellationToken ct = default)
+        {
+            // FakeProvider không dùng cho test streaming; nếu bị gọi thì fail rõ ràng.
+            throw new NotSupportedException("FakeProvider does not support streaming");
+        }
     }
 
     [Fact]
