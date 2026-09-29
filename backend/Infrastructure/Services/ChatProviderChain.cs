@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Application.Interfaces.Services;
 using Domain.Exceptions;
 using Microsoft.Extensions.Logging;
@@ -54,6 +55,73 @@ public class ChatProviderChain : IChatProvider
         var innerMessages = string.Join("; ", errors.Select(e => e.Message));
         _logger.LogError("All {Count} chat providers failed. Errors: {Errors}", _providers.Count, innerMessages);
         throw new AiServiceException($"All AI providers are currently unavailable. ({innerMessages})");
+    }
+
+    /// <summary>
+    /// Streaming delegation: thử từng provider; provider nào fail với lỗi retryable
+    /// (network/timeout) thì thử provider tiếp theo. Khi một provider đã bắt đầu
+    /// stream chunk, KHÔNG fallback nữa (đã gửi bytes rồi) — caller nhận chunks cho
+    /// đến khi provider hiện tại kết thúc hoặc lỗi non-retryable.
+    ///
+    /// Để hỗ trợ failover linh hoạt hơn, controller nên gọi trực tiếp
+    /// <see cref="IChatProvider.CompleteStreamAsync"/> trên provider chain được build
+    /// sẵn; implementation này fail-fast đơn giản cho failover cùng request.
+    /// </summary>
+    public async IAsyncEnumerable<ChatStreamChunk> CompleteStreamAsync(
+        ChatCompletionRequest request,
+        [EnumeratorCancellation] CancellationToken ct = default)
+    {
+        var errors = new List<Exception>();
+        foreach (var provider in _providers)
+        {
+            IAsyncEnumerator<ChatStreamChunk>? enumerator = null;
+            try
+            {
+                enumerator = provider.CompleteStreamAsync(request, ct).GetAsyncEnumerator(ct);
+                bool first = true;
+                while (true)
+                {
+                    bool hasMore;
+                    try
+                    {
+                        hasMore = await enumerator.MoveNextAsync();
+                    }
+                    catch (Exception ex) when (IsRetryable(ex) && first)
+                    {
+                        // Provider chưa gửi chunk nào + lỗi retryable → thử provider tiếp
+                        _logger.LogWarning(ex,
+                            "Provider {Name} failed before streaming any chunk (retryable), trying next.",
+                            provider.Name);
+                        errors.Add(ex);
+                        break;
+                    }
+
+                    if (!hasMore) yield break;
+                    first = false;
+                    yield return enumerator.Current;
+                }
+
+                if (first)
+                {
+                    // Provider chạy hết mà không gửi chunk nào (unusual) → thử tiếp
+                    _logger.LogWarning("Provider {Name} returned no chunks, trying next.", provider.Name);
+                    errors.Add(new InvalidOperationException("Empty stream"));
+                    continue;
+                }
+                yield break;
+            }
+            finally
+            {
+                if (enumerator != null) await enumerator.DisposeAsync();
+            }
+        }
+
+        var innerMessages = string.Join("; ", errors.Select(e => e.Message));
+        _logger.LogError("All {Count} chat providers failed to stream. Errors: {Errors}",
+            _providers.Count, innerMessages);
+        yield return new ChatStreamChunk(
+            ChatStreamKind.Error,
+            Delta: $"All providers failed: {innerMessages}");
     }
 
     /// <summary>

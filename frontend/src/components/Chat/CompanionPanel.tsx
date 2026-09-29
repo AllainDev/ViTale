@@ -14,13 +14,20 @@ interface CompanionPanelProps {
 }
 
 export function CompanionPanel(_props: CompanionPanelProps = {}) {
-  const { sendMessage, isStreaming } = useChat();
+  const { sendMessage, isSpeaking, isReasoning } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
-  // Derive avatar animation: idle unless streaming a response
-  const avatarAnim = isStreaming ? 'talking' : 'idle';
+  // Avatar lip-sync chỉ chạy khi model thực sự sinh content (isSpeaking).
+  // Khi đang reasoning (isReasoning), avatar giữ idle — tránh "mấp máy miệng"
+  // trong lúc model chưa có câu trả lời (fix bug F3).
+  const avatarAnim = isSpeaking ? 'talking' : 'idle';
+
+  // DEBUG tạm — bỏ sau khi xác nhận fix OK
+  // console.log('[CompanionPanel] render isSpeaking=', isSpeaking, 'avatarAnim=', avatarAnim);
+  // const debugProp = avatarAnim;
+  // console.log('[CompanionPanel] passing animTag=', debugProp, 'to AvatarStage');
 
   return (
     <div

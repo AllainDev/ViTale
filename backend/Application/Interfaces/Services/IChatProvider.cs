@@ -14,7 +14,51 @@ public interface IChatProvider
 
     Task<ChatCompletionResult> CompleteAsync(
         ChatCompletionRequest request, CancellationToken ct = default);
+
+    /// <summary>
+    /// Streams model output token-by-token. Emits chunks in this order:
+    ///   - One or more <see cref="ChatStreamKind.Reasoning"/> chunks (model thinking)
+    ///   - One or more <see cref="ChatStreamKind.Content"/> chunks (final answer)
+    ///   - Optional <see cref="ChatStreamKind.ToolCall"/> chunk(s)
+    ///   - Exactly one terminal <see cref="ChatStreamKind.Done"/> chunk
+    /// Providers that cannot stream should throw <see cref="NotSupportedException"/>;
+    /// the controller can then fall back to <see cref="CompleteAsync"/> + artificial chunks.
+    /// </summary>
+    IAsyncEnumerable<ChatStreamChunk> CompleteStreamAsync(
+        ChatCompletionRequest request, CancellationToken ct = default);
 }
+
+/// <summary>
+/// One chunk of a streamed chat completion. A stream is a sequence of chunks
+/// terminated by a single <see cref="ChatStreamKind.Done"/>.
+/// </summary>
+public enum ChatStreamKind
+{
+    /// <summary>Model's internal reasoning ("chain of thought"). UI should
+    /// show a "thinking" indicator, NOT trigger avatar mouth animation.</summary>
+    Reasoning,
+    /// <summary>Final answer text delta. UI should append and trigger
+    /// avatar 'talking' animation while receiving.</summary>
+    Content,
+    /// <summary>Model invoked a tool; controller will execute and feed result
+    /// back via a second CompleteStreamAsync call.</summary>
+    ToolCall,
+    /// <summary>Stream finished successfully. Carries ProviderName + token counts.</summary>
+    Done,
+    /// <summary>Stream aborted with an error. The <see cref="ChatStreamChunk.Delta"/>
+    /// field carries the error message.</summary>
+    Error,
+}
+
+public record ChatStreamChunk(
+    ChatStreamKind Kind,
+    string? Delta = null,
+    string? ToolCallId = null,
+    string? ToolCallName = null,
+    string? ToolCallArgsJson = null,
+    string? ProviderName = null,
+    int? PromptTokens = null,
+    int? CompletionTokens = null);
 
 public record ChatCompletionRequest(
     string SystemPrompt,

@@ -2,6 +2,7 @@
 import { tr } from '../lib/i18n';
 import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
 import {
   listSessions,
@@ -19,7 +20,12 @@ interface ChatContextValue {
   gps: { lat: number; lon: number } | null;
   requestGps: () => Promise<void>;
   messages: ChatMessage[];
+  /** True từ khi gọi sendMessage cho tới khi stream kết thúc (success/error). */
   isStreaming: boolean;
+  /** True trong khi model đang suy nghĩ (chỉ nhận reasoning events, chưa có content). */
+  isReasoning: boolean;
+  /** True khi model bắt đầu gửi content (deltas). Avatar nên 'talking'. */
+  isSpeaking: boolean;
   sessionId: string | null;
   sendMessage: (text: string) => Promise<void>;
   clearChat: () => void;
@@ -38,6 +44,8 @@ const ChatContext = createContext<ChatContextValue>({
   requestGps: async () => {},
   messages: [],
   isStreaming: false,
+  isReasoning: false,
+  isSpeaking: false,
   sessionId: null,
   sendMessage: async () => {},
   clearChat: () => {},
@@ -55,6 +63,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [isReasoning, setIsReasoning] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
 
   const refreshSessions = useCallback(() => {
@@ -136,11 +146,20 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       content: text,
       timestamp: Date.now(),
     };
-    setMessages((prev) => [...prev, userMsg]);
+    const assistantId = crypto.randomUUID();
+    setMessages((prev) => [
+      ...prev,
+      userMsg,
+      { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() },
+    ]);
     setIsStreaming(true);
+    setIsReasoning(true);  // bắt đầu: giả định model đang nghĩ
+    setIsSpeaking(false);
+
+    let accumulated = '';
 
     try {
-      const res = await fetch(`${API_BASE}/chat/message`, {
+      const res = await fetch(`${API_BASE}/chat/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -152,33 +171,108 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           gpsLon: gps?.lon,
         }),
       });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
 
-      const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'assistant',
-        content: data.message ?? data.content ?? '',
-        tags: data.action ? data.action.split(',') : (data.tags ?? []),
-        toolCalls: data.toolCalls,
-        timestamp: Date.now(),
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = '';
 
-      if (!sessionId && data.sessionId) {
-        setSessionId(data.sessionId);
-        localStorage.setItem(STORAGE_SESSION, data.sessionId);
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        // Tách SSE events (kết thúc bằng \n\n)
+        let boundary = buffer.indexOf('\n\n');
+        while (boundary !== -1) {
+          const raw = buffer.substring(0, boundary);
+          buffer = buffer.substring(boundary + 2);
+
+          const eventName = (raw.match(/^event:\s*(.+)$/m)?.[1] ?? 'message').trim();
+          const dataLine = raw.match(/^data:\s*(.+)$/m)?.[1];
+          if (!dataLine) {
+            boundary = buffer.indexOf('\n\n');
+            continue;
+          }
+
+          let payload: { delta?: string; message?: string; sessionId?: string;
+                          action?: string; toolCalls?: string[] } = {};
+          try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
+
+          if (eventName === 'reasoning') {
+            // Model đang suy nghĩ — không tích luỹ, không hiển thị trong chat.
+            // Avatar vẫn 'idle' (chỉ hiện "đang nghĩ..." label).
+          } else if (eventName === 'content') {
+            // React 18 batch tất cả setState trong async callback (SSE loop) →
+            // isSpeaking không commit cho đến khi stream kết thúc, nên avatar
+            // KHÔNG chuyển sang 'talking' trong lúc đang trả lời. flushSync ép
+            // React render ngay từng event content đầu tiên.
+            const wasFirstContent = !accumulated;
+            if (wasFirstContent) {
+              flushSync(() => {
+                setIsReasoning(false);
+                setIsSpeaking(true);
+              });
+            } else {
+              setIsReasoning(false);
+              setIsSpeaking(true);
+            }
+            if (payload.delta) accumulated += payload.delta;
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId ? { ...m, content: accumulated } : m,
+            ));
+          } else if (eventName === 'done') {
+            setIsReasoning(false);
+            setIsSpeaking(false);
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    tags: payload.action ? payload.action.split(',') : [],
+                    toolCalls: payload.toolCalls,
+                  }
+                : m,
+            ));
+            if (!sessionId && payload.sessionId) {
+              setSessionId(payload.sessionId);
+              localStorage.setItem(STORAGE_SESSION, payload.sessionId);
+            }
+          } else if (eventName === 'error') {
+            throw new Error(payload.message ?? 'Stream error');
+          }
+
+          boundary = buffer.indexOf('\n\n');
+        }
       }
     } catch (err) {
-      const errorMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: 'system',
-        content: tr(language).chat.connectionLost,
-        timestamp: Date.now(),
-      };
-      setMessages((prev) => [...prev, errorMsg]);
+      setIsReasoning(false);
+      setIsSpeaking(false);
+      // Append error message in place of empty assistant message if nothing streamed,
+      // else push a separate system message.
+      setMessages((prev) => {
+        const assistant = prev.find((m) => m.id === assistantId);
+        if (assistant && assistant.content === '') {
+          return prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, role: 'system' as const, content: tr(language).chat.connectionLost }
+              : m,
+          );
+        }
+        return [
+          ...prev,
+          {
+            id: crypto.randomUUID(),
+            role: 'system' as const,
+            content: tr(language).chat.connectionLost,
+            timestamp: Date.now(),
+          },
+        ];
+      });
+      console.warn('[ChatContext] sendMessage error:', err);
     } finally {
       setIsStreaming(false);
+      setIsReasoning(false);
+      setIsSpeaking(false);
     }
   }, [language, gps, sessionId, isStreaming]);
 
@@ -214,7 +308,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
-      messages, isStreaming, sessionId, sendMessage, clearChat,
+      messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat,
     }}>
       {children}

@@ -160,6 +160,12 @@ export function AvatarStage({
     ? tc.reactReplying
     : reactionLabel;
 
+  // DEBUG tạm — bỏ
+  // console.log('[AvatarStage] render animTag=', animTag);
+  // useEffect(() => {
+  //   console.log('[AvatarStage] useEffect animTag changed to', animTag);
+  // }, [animTag]);
+
   return (
     <div
       ref={stageRef}
