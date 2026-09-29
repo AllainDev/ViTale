@@ -472,7 +472,7 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 3: AI PASSPORT (Màn hình 4) — requires auth         */}
           {/* ========================================================= */}
-          {activeScreen === "passport" && !user && (
+          {activeScreen === "passport" && !user?.isRegistered && (
             <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
               <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
                 <Lock className="w-9 h-9 text-amber-700" />
@@ -490,7 +490,7 @@ export default function Canvas({
               </button>
             </div>
           )}
-          {activeScreen === "passport" && user && (
+          {activeScreen === "passport" && user?.isRegistered && (
             <PassportView />
           )}
 

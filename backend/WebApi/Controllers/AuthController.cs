@@ -363,8 +363,11 @@ public class AuthController : BaseController
         {
             // Persistent traveler found. Migrate any dolls/XP the user collected
             // on the current anonymous session (different traveler) before switching.
-            var currentTraveler = await GetCurrentTravelerAsync();
-            if (currentTraveler.IsAnonymous && currentTraveler.Id != existingTraveler.Id)
+            // Guard: cross-site request (Vercel -> api) may have no vitale_session cookie
+            // -> Items["CurrentTraveler"] is null -> GetCurrentTravelerAsync() would throw.
+            // In that case, skip migration (nothing to migrate from a cookieless session).
+            var currentTraveler = HttpContext.Items["CurrentTraveler"] as Traveler;
+            if (currentTraveler != null && currentTraveler.IsAnonymous && currentTraveler.Id != existingTraveler.Id)
             {
                 await MigrateAnonymousDataAsync(currentTraveler.Id, existingTraveler.Id, ct);
             }
@@ -372,7 +375,16 @@ public class AuthController : BaseController
         }
         else
         {
-            traveler = await GetCurrentTravelerAsync();
+            // Try to get current anonymous session; if none exists (cross-site, no cookie)
+            // create a brand-new traveler to link with this account.
+            var currentTraveler = HttpContext.Items["CurrentTraveler"] as Traveler;
+            if (currentTraveler == null)
+            {
+                var anonymousId = Guid.NewGuid().ToString("N")[..12];
+                currentTraveler = Domain.Entities.Traveler.CreateAnonymous(anonymousId);
+                await _travelers.CreateAsync(currentTraveler, ct);
+            }
+            traveler = currentTraveler;
             if (traveler.IsAnonymous)
             {
                 traveler.LinkAccount(account.Id);
