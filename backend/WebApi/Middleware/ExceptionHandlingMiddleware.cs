@@ -59,11 +59,16 @@ public class ExceptionHandlingMiddleware
         {
             var traceId = Activity.Current?.Id ?? context.TraceIdentifier;
             _logger.LogError(ex,
-                "Unhandled exception for {Method} {Path} | TraceId={TraceId}",
-                context.Request.Method, context.Request.Path, traceId);
+                "Unhandled exception for {Method} {Path} | TraceId={TraceId} | Type={ExType} | Message={ExMsg}",
+                context.Request.Method, context.Request.Path, traceId,
+                ex.GetType().FullName, ex.Message);
 
-            await WriteErrorAsync(context, 500, "INTERNAL_ERROR",
-                "An unexpected error occurred. Please try again later.");
+            // DEBUG_EXCEPTIONS=true: expose exception detail (disable after fixing!)
+            var msg = "An unexpected error occurred. Please try again later.";
+            if (string.Equals(Environment.GetEnvironmentVariable("DEBUG_EXCEPTIONS"), "true", StringComparison.OrdinalIgnoreCase))
+                msg = $"[DEBUG] {ex.GetType().Name}: {ex.Message}";
+
+            await WriteErrorAsync(context, 500, "INTERNAL_ERROR", msg);
         }
     }
 
