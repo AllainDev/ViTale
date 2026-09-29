@@ -63,15 +63,8 @@ public class ExceptionHandlingMiddleware
                 context.Request.Method, context.Request.Path, traceId,
                 ex.GetType().FullName, ex.Message);
 
-            // DEBUG_EXCEPTIONS=true: expose exception detail (disable after fixing!)
-            var msg = "An unexpected error occurred. Please try again later.";
-            if (string.Equals(Environment.GetEnvironmentVariable("DEBUG_EXCEPTIONS"), "true", StringComparison.OrdinalIgnoreCase))
-            {
-                var inner = ex.InnerException?.InnerException?.Message ?? ex.InnerException?.Message ?? "(no inner)";
-                msg = $"[DEBUG] {ex.GetType().Name}: {ex.Message} | Inner: {inner}";
-            }
-
-            await WriteErrorAsync(context, 500, "INTERNAL_ERROR", msg);
+            await WriteErrorAsync(context, 500, "INTERNAL_ERROR",
+                "An unexpected error occurred. Please try again later.");
         }
     }
 
