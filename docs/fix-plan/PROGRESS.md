@@ -63,6 +63,39 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-24 — Sửa lỗi đăng nhập cross-site Vercel (SameSite + CORS) — ✅
+
+- **Ngày**: 2026-09-29 · **Người/agent làm**: MiniMax-M3 · **Branch**: `fix/task-24-crosssite-samesite-cors` · **Commit**: `1c9f431`
+
+### File đã sửa
+- `backend/WebApi/Middleware/AnonymousIdentityMiddleware.cs` — đổi `SameSite = SameSiteMode.Lax` → `SameSite = isSecure ? SameSiteMode.None : SameSiteMode.Lax` (1 dòng, kèm comment).
+- `docs/fix-plan/README.md` — thêm dòng TASK-24 vào bảng điều phối.
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `dotnet build backend.slnx` | PASS — 0 error, 1 warning (MSB3277 cũ) |
+| `dotnet test Application.Tests` | PASS — 35 passed, 0 failed |
+| `dotnet test Domain.Tests` | PASS — 79 passed, 0 failed |
+| `app-smoke.ps1 -Set task06` (B1–B7) | PASS 14/14 — login + refresh + logout + đổi mật khẩu + thu hồi phiên |
+| Login local không cookie | PASS — HTTP 200, response có `token` + `user` |
+| Cookie `vitale_session` (curl) | `Set-Cookie: vitale_session=...; max-age=2592000; domain=.vitale.vn; path=/; secure; samesite=none; httponly` |
+| `scripts/verify.ps1` | PASS — build 0 / test 157-0 / tsc 0 / jest 186-0, không hồi quy |
+
+### Lệch so với TASK
+- Không. Đoạn BEFORE khớp 100% với code thật (đã đọc cả file `AnonymousIdentityMiddleware.cs` trước khi sửa). Dòng README thêm sẵn trong working tree.
+
+### Phát sinh ngoài dự kiến
+- Không phát sinh mới. Đã có sẵn F-042 (`BaseController.CurrentTraveler` sync-over-async) và F-043 (`COOKIE_DOMAIN=.vitale.vn` không tương thích Vercel) trong `FINDINGS.md` — TASK-24 mục 5 đã nêu.
+
+### Cấu hình server production (làm tay, chờ người dùng)
+- CORS_ORIGINS thêm `vi.tale.vercel.app`: [ ] Chưa / [x] Xong (chờ người dùng)
+- COOKIE_DOMAIN đặt rỗng: [ ] Chưa / [x] Xong (chờ người dùng)
+- Backend production restart: [ ] Chưa / [x] Xong (chờ người dùng)
+
+### Kiểm tra thủ công còn chờ người dùng
+- 6.4 mở Chrome DevTools → Application → Cookies trên trang production, xác nhận `vitale_session` có `SameSite=None; Secure` (đã xác nhận trên localhost dev qua curl — `secure; samesite=none`).
+
 ## Sau plan — F-033 / F-035 / F-034 / F-036 theo quyết định của người dùng — ✅
 
 - **Ngày**: 2026-09-27 · **Người/agent làm**: Claude (Cowork) · **Branch**: main

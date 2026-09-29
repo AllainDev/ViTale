@@ -101,7 +101,8 @@ public class AnonymousIdentityMiddleware
             {
                 HttpOnly = true,
                 Secure = isSecure,
-                SameSite = SameSiteMode.Lax,
+                // Cross-site: SameSite=None (yeu cau Secure=true). Local: Lax (HTTP ok).
+                SameSite = isSecure ? SameSiteMode.None : SameSiteMode.Lax,
                 MaxAge = TimeSpan.FromDays(30),
                 Path = "/"
             };
