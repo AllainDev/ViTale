@@ -92,10 +92,19 @@ public class PassportAccount
         if (EmailVerificationTokenExpiresAt == null || DateTime.UtcNow > EmailVerificationTokenExpiresAt)
             return false;
 
+        MarkEmailVerified();
+        return true;
+    }
+
+    /// <summary>
+    /// Đánh dấu user đã xác thực email mà không cần kiểm tra token.
+    /// Dùng khi admin kích hoạt hộ người dùng qua endpoint admin.
+    /// </summary>
+    public void MarkEmailVerified()
+    {
         IsEmailVerified = true;
         EmailVerificationToken = null;
         EmailVerificationTokenExpiresAt = null;
-        return true;
     }
 
     public void GeneratePasswordResetToken()

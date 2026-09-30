@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Users, Search, Lock, Unlock, ShieldAlert, CheckCircle } from 'lucide-react';
+import { Users, Search, Lock, Unlock, ShieldAlert, CheckCircle, XCircle, ShieldCheck } from 'lucide-react';
 
 type Account = {
   id: string;
@@ -9,6 +9,7 @@ type Account = {
   oAuthProvider: number | null; // 0 for Facebook, 1 for Google, null for Email/Password
   createdAt: string;
   isLocked: boolean;
+  emailVerified: boolean;
 };
 
 export default function AdminAccountsPage() {
@@ -18,6 +19,14 @@ export default function AdminAccountsPage() {
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
   const pageSize = 10;
+
+  // Lưu id tài khoản đang trong lúc chờ API verify-email (vô hiệu hoá nút).
+  const [verifyingId, setVerifyingId] = useState<string | null>(null);
+  const [toastMsg, setToastMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const showToast = (text: string, type: 'success' | 'error' = 'success') => {
+    setToastMsg({ text, type });
+    setTimeout(() => setToastMsg(null), 3000);
+  };
 
   const getHeaders = () => ({
     'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
@@ -64,6 +73,42 @@ export default function AdminAccountsPage() {
     });
   };
 
+  const handleVerifyUserEmail = async (account: Account) => {
+    setConfirmDialog({
+      isOpen: true,
+      title: `Xác thực email cho tài khoản ${account.email}? Người dùng sẽ đăng nhập được mà không cần bấm link xác thực.`,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        setVerifyingId(account.id);
+        try {
+          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/accounts/${account.id}/verify-email`, {
+            method: 'PATCH',
+            headers: getHeaders()
+          });
+          if (res.ok) {
+            const updated = await res.json();
+            // Cập nhật đúng dòng đó trong state — không reload trang.
+            setAccounts(prev => prev.map(a => a.id === account.id ? { ...a, emailVerified: updated.isEmailVerified } : a));
+            showToast(`Đã kích hoạt tài khoản ${account.email}`, 'success');
+          } else if (res.status === 409) {
+            // Server báo đã xác thực rồi — cập nhật dòng và thông báo.
+            setAccounts(prev => prev.map(a => a.id === account.id ? { ...a, emailVerified: true } : a));
+            const body = await res.json().catch(() => ({}));
+            showToast(body.message || 'Tài khoản đã được xác thực trước đó', 'success');
+          } else {
+            const body = await res.json().catch(() => ({}));
+            showToast(body.message || `Lỗi ${res.status}`, 'error');
+          }
+        } catch (e) {
+          console.error(e);
+          showToast('Lỗi kết nối', 'error');
+        } finally {
+          setVerifyingId(null);
+        }
+      }
+    });
+  };
+
   const getProviderName = (provider: number | null) => {
     if (provider === 0) return 'Facebook';
     if (provider === 1) return 'Google';
@@ -74,6 +119,11 @@ export default function AdminAccountsPage() {
 
   return (
     <div>
+      {toastMsg && (
+        <div className={`fixed top-4 right-4 text-white px-6 py-3 rounded shadow-lg z-50 animate-fadeIn ${toastMsg.type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`}>
+          {toastMsg.text}
+        </div>
+      )}
       {/* Header */}
       <div className="mb-6 flex justify-between items-center">
         <div>
@@ -114,6 +164,7 @@ export default function AdminAccountsPage() {
                 <tr className="bg-gray-100 text-gray-700 border-b border-gray-200">
                   <th className="p-3 font-semibold">Email</th>
                   <th className="p-3 font-semibold text-center">Nguồn</th>
+                  <th className="p-3 font-semibold text-center">Xác thực</th>
                   <th className="p-3 font-semibold text-center">Trạng thái</th>
                   <th className="p-3 font-semibold">Ngày đăng ký</th>
                   <th className="p-3 font-semibold text-right">Thao tác</th>
@@ -121,9 +172,9 @@ export default function AdminAccountsPage() {
               </thead>
               <tbody>
                 {loading ? (
-                  <tr><td colSpan={5} className="p-8 text-center text-gray-500">Đang tải...</td></tr>
+                  <tr><td colSpan={6} className="p-8 text-center text-gray-500">Đang tải...</td></tr>
                 ) : accounts.length === 0 ? (
-                  <tr><td colSpan={5} className="p-8 text-center text-gray-500">Không tìm thấy dữ liệu</td></tr>
+                  <tr><td colSpan={6} className="p-8 text-center text-gray-500">Không tìm thấy dữ liệu</td></tr>
                 ) : (
                   accounts.map(a => (
                     <tr key={a.id} className={`border-b border-gray-100 hover:bg-gray-50 transition-colors ${a.isLocked ? 'bg-red-50 hover:bg-red-50' : ''}`}>
@@ -137,6 +188,13 @@ export default function AdminAccountsPage() {
                         </span>
                       </td>
                       <td className="p-3 text-center">
+                        {a.emailVerified ? (
+                          <span className="inline-flex items-center gap-1 text-green-600 bg-green-100 px-2 py-0.5 rounded text-xs font-semibold"><CheckCircle size={12} className="lucide lucide-check-circle"/> Đã xác thực</span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-orange-600 bg-orange-100 px-2 py-0.5 rounded text-xs font-semibold"><XCircle size={12} className="lucide lucide-x-circle"/> Chưa xác thực</span>
+                        )}
+                      </td>
+                      <td className="p-3 text-center">
                         {a.isLocked ? (
                           <span className="inline-flex items-center gap-1 text-red-600 bg-red-100 px-2 py-0.5 rounded text-xs font-semibold"><Lock size={12}/> Đã khóa</span>
                         ) : (
@@ -145,15 +203,27 @@ export default function AdminAccountsPage() {
                       </td>
                       <td className="p-3 text-gray-600">{new Date(a.createdAt).toLocaleDateString('vi-VN')}</td>
                       <td className="p-3 text-right">
-                        {a.isLocked ? (
-                          <button onClick={() => handleToggleLock(a.id, a.isLocked)} className="p-1.5 text-green-600 hover:bg-green-100 rounded transition-colors mx-1 text-xs font-medium flex items-center gap-1 ml-auto" title="Mở khóa">
-                            <Unlock size={14} /> Mở khóa
-                          </button>
-                        ) : (
-                          <button onClick={() => handleToggleLock(a.id, a.isLocked)} className="p-1.5 text-red-600 hover:bg-red-100 rounded transition-colors mx-1 text-xs font-medium flex items-center gap-1 ml-auto" title="Khóa">
-                            <Lock size={14} /> Khóa
-                          </button>
-                        )}
+                        <div className="flex justify-end gap-1">
+                          {!a.emailVerified && (
+                            <button
+                              onClick={() => handleVerifyUserEmail(a)}
+                              disabled={verifyingId === a.id}
+                              className="p-1.5 text-blue-600 hover:bg-blue-100 rounded transition-colors mx-1 text-xs font-medium flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                              title="Kích hoạt"
+                            >
+                              <ShieldCheck size={14} /> {verifyingId === a.id ? 'Đang kích hoạt…' : 'Kích hoạt'}
+                            </button>
+                          )}
+                          {a.isLocked ? (
+                            <button onClick={() => handleToggleLock(a.id, a.isLocked)} className="p-1.5 text-green-600 hover:bg-green-100 rounded transition-colors mx-1 text-xs font-medium flex items-center gap-1 ml-auto" title="Mở khóa">
+                              <Unlock size={14} /> Mở khóa
+                            </button>
+                          ) : (
+                            <button onClick={() => handleToggleLock(a.id, a.isLocked)} className="p-1.5 text-red-600 hover:bg-red-100 rounded transition-colors mx-1 text-xs font-medium flex items-center gap-1 ml-auto" title="Khóa">
+                              <Lock size={14} /> Khóa
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))

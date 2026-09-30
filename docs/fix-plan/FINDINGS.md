@@ -371,3 +371,12 @@
   Lệnh đúng: `docker run --rm --entrypoint id vitale-api:verify` (kết quả thật: `uid=1001(appuser)` ✅).
 - **Mức độ**: 🟢 LOW (chỉ tài liệu)
 - **Trạng thái**: ghi nhận
+
+### F-044 — `AdminAuthFilter` không phân biệt 401 (thiếu/sai token) và 403 (sai role)
+- **Phát hiện khi làm**: TASK-25
+- **File**: `backend/WebApi/Middleware/AdminAuthFilter.cs:30-34`
+- **Mức độ đề xuất**: 🟡 MEDIUM
+- **Mô tả**: Khi JWT không phải admin (`result.Role != "Admin"`), filter trả `UnauthorizedObjectResult` (401) giống hệt trường hợp `result == null` (sai/chữ ký/hết hạn). Theo chuẩn REST, phải trả 403 Forbidden khi user đã xác thực nhưng không đủ quyền. TASK-25 Bước 5 viết test cho "user thường → 403", nhưng filter hiện trả 401.
+- **Vì sao không sửa ngay**: Sửa filter nằm ngoài phạm vi TASK-25 (R1). Tất cả các endpoint admin hiện có đều có cùng hành vi — thay đổi ảnh hưởng test cũ.
+- **Đề xuất**: TASK tương lai: thay `UnauthorizedObjectResult` → `Forbid()` (hoặc `StatusCode(403)`) khi `result != null && result.Role != "Admin"`. Cập nhật test cũ chấp nhận cả 401/403 tạm thời.
+- **Trạng thái**: 🆕

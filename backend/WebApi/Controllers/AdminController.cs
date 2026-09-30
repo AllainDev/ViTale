@@ -800,11 +800,50 @@ public class AdminController : ControllerBase
     {
         var account = await _uow.PassportAccounts.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
         if (account == null) return NotFound();
-        
+
         account.Lock(); // Soft delete for accounts is Lock
         await _uow.SaveChangesAsync(ct);
         return NoContent();
     }
+
+    /// <summary>
+    /// PATCH /api/v1/admin/accounts/{id}/verify-email — admin kích hoạt tài khoản
+    /// (xác thực email) hộ người dùng. Không gửi email, không tạo phiên.
+    /// </summary>
+    [HttpPatch("accounts/{id:guid}/verify-email")]
+    public async Task<IActionResult> VerifyUserEmail(Guid id, CancellationToken ct)
+    {
+        if (id == Guid.Empty)
+            return BadRequest(new { message = "Invalid user id." });
+
+        var account = await _uow.PassportAccounts.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (account == null)
+            return NotFound(new { message = "Không tìm thấy người dùng" });
+
+        if (account.IsEmailVerified)
+            return Conflict(new { message = "Tài khoản đã được xác thực trước đó" });
+
+        var adminId = User.FindFirst("tid")?.Value
+            ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+            ?? "unknown";
+        _logger.LogInformation(
+            "Admin {AdminId} force-verified user {UserId} at {Time}",
+            adminId, id, DateTime.UtcNow);
+
+        account.MarkEmailVerified();
+        await _uow.SaveChangesAsync(ct);
+
+        return Ok(MapAccount(account));
+    }
+
+    private static object MapAccount(PassportAccount a) => new
+    {
+        a.Id, a.Email, a.FullName,
+        a.OAuthProvider,
+        OAuthProviderName = a.OAuthProvider?.ToString(),
+        a.IsEmailVerified, a.IsLocked,
+        a.CreatedAt, a.LastLoginAt
+    };
 
     // \u2500\u2500 Checkpoint management \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
