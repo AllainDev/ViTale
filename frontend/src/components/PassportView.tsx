@@ -10,6 +10,7 @@ import { useGeolocation } from '../lib/geolocation';
 import CheckinResultModal from './CheckinResultModal';
 import { useLanguage } from '../context/LanguageContext';
 import { getTranslation, type Translations, tr } from '../lib/i18n';
+import { userMessage } from '../lib/userError';
 import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
 import AchievementsView from './AchievementsView';
 import VietnamMap from './VietnamMap';
@@ -178,7 +179,8 @@ export default function PassportView() {
       if (err.status === 401 || err.status === 403) {
         setFetchError('UNAUTHORIZED');
       } else {
-        setFetchError(err.message || dict.passportView.connectionError);
+        // V02: câu ngắn theo ngôn ngữ, không lộ err.message
+        setFetchError(userMessage(caught, dict));
       }
     } finally {
       setLoading(false);
@@ -247,13 +249,16 @@ export default function PassportView() {
       fetchData(); // Refresh stamps and total xp
     } catch (caught) {
       const err = caught as { status?: number; code?: string; message?: string };
-      let errorMsg = err.message || dict.passportView.connectionError;
+      // V02: ưu tiên câu đã Việt hoá theo mã lỗi; không dùng err.message (có thể lộ SQL/exception)
+      let errorMsg = dict.passportView.connectionError;
       if (err.code === 'OUT_OF_RANGE') {
         errorMsg = tr(language).passportUi.tooFar;
       } else if (err.code === 'ALREADY_COMPLETED') {
         errorMsg = tr(language).passportUi.alreadyCheckedIn;
       } else if (err.code === 'INVALID_COORDS') {
         errorMsg = tr(language).passportUi.noLocation;
+      } else {
+        errorMsg = userMessage(caught, dict);
       }
 
       setCheckinResult({

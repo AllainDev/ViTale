@@ -5,6 +5,7 @@ import { AuthProvider } from '../context/AuthContext';
 import { LanguageProvider } from '../context/LanguageContext';
 import { ChatProvider } from '../context/ChatContext';
 import { ThemeProvider } from '../context/ThemeContext';
+import ClientErrorReporter from '../components/site/ClientErrorReporter';
 
 // Redesign R01 — font theo docs/redesign/DESIGN-BRIEF.md mục 4.
 // Tiêu đề: Fraunces (variable, trục SOFT + opsz; WONK không tải ⇒ cố định = 0).
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Favicon/icon: Next tự sinh thẻ từ src/app/favicon.ico, icon.png, apple-icon.png (logo ViTale) */}
       </head>
       <body style={{ margin: 0, padding: 0, background: 'transparent', color: 'var(--color-muc)' }}>
+        <ClientErrorReporter />
         <LanguageProvider>
           <AuthProvider>
             <ThemeProvider>

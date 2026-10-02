@@ -1,4 +1,5 @@
 import React from 'react';
+import { reportClientError } from '../lib/clientLog';
 
 interface Props {
   children: React.ReactNode;
@@ -17,8 +18,15 @@ export class ErrorBoundary extends React.Component<Props, State> {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error) {
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    // V02: gửi log về /api/v1/client-logs trước khi gọi callback cũ.
+    reportClientError({
+      message: error.message,
+      stack: error.stack,
+      level: 'error',
+    });
     this.props.onError?.(error);
+    if (typeof console !== 'undefined') console.error('ErrorBoundary caught:', error, info);
   }
 
   render() {

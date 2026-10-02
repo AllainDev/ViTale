@@ -66,7 +66,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const data = await res.json();
+      let data = await res.json();
+
+      // F-039: trang web vừa vào, server trả 200 OK nhưng isRegistered = false ⇒ cookie
+      // vitale_jwt vừa hết hạn ở request khác và server chưa kịp xoay vòng. Thử refresh
+      // MỘT lần rồi gọi lại profile để tránh "đăng xuất giả" khi reload.
+      let triedRefresh = false;
+      if (data.isRegistered === false) {
+        triedRefresh = true;
+        if (await refreshSession()) {
+          const again = await fetchProfile();
+          if (again.ok) data = await again.json();
+        }
+      }
+
       const avatarSeed = data.email || data.fullName || data.id || 'anonymous';
       setUser({
         id: data.id ?? 'unknown_id',

@@ -5,11 +5,12 @@ import { useLanguage } from "../context/LanguageContext";
 import { useChat } from "@/context/ChatContext";
 import { getTranslation, type Language, tr, format } from "../lib/i18n";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
-import { getErrorMessage } from "../lib/errors";
+import { userMessage as userErrorMessage } from "../lib/userError";
+import { reportClientError } from "../lib/clientLog";
 import DollsScreen from "./dolls/DollsScreen";
 import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
 import { useRouter } from 'next/navigation';
-import { gamificationApi } from "../lib/api";
+import { gamificationApi, ApiError } from "../lib/api";
 import PassportView from './PassportView';
 import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
@@ -201,7 +202,7 @@ export default function Canvas({
       setUpdateProfileMessage({ text: t.profile_alt.infoUpdated, type: "success" });
       await refreshProfile();
     } catch (err) {
-      setUpdateProfileMessage({ text: getErrorMessage(err) || t.profile_alt.authError, type: "error" });
+      setUpdateProfileMessage({ text: userErrorMessage(err, t), type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -242,7 +243,7 @@ export default function Canvas({
       setProfileCurrentPassword("");
       setProfileNewPassword("");
     } catch (err) {
-      setChangePasswordMessage({ text: getErrorMessage(err) || t.profile_alt.authError, type: "error" });
+      setChangePasswordMessage({ text: userErrorMessage(err, t), type: "error" });
     } finally {
       setProfileLoading(false);
     }
@@ -990,7 +991,15 @@ export default function Canvas({
                   setChatBlocked(false);
                 }
               } catch (e) {
-                triggerToast(format(t.ui.errorWithMessage, { message: getErrorMessage(e) }));
+                triggerToast(userErrorMessage(e, t));
+                if (!(e instanceof ApiError) || e.status >= 500) {
+                  reportClientError({
+                    message: String((e as Error)?.message ?? e),
+                    stack: (e as Error)?.stack,
+                    traceId: (e as ApiError)?.traceId,
+                    errorCode: (e as ApiError)?.code,
+                  });
+                }
               } finally {
                 setShowQRScanner(false);
                 isProcessingQR.current = false;
