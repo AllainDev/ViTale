@@ -49,3 +49,11 @@
 - **Vì sao không sửa ngay**: thuộc phạm vi V07 (Búp bê ↔ Model 3D ↔ QR).
 - **Đề xuất**: V07 đổi seeder — chỉ set `model_url` nếu đang NULL.
 - **Trạng thái**: 🆕 mới (sẽ xử lý ở V07)
+### V-005 — `npm run lint` còn 4 lỗi ngoài phạm vi V06
+- **Phát hiện khi làm**: TASK-V06
+- **File / dòng**: `frontend/src/app/error.tsx:44`, `frontend/src/app/global-error.tsx:86`, `frontend/src/app/not-found.tsx:18` (`@next/next/no-html-link-for-pages` — dùng `<a href="/">` thay vì `<Link>`, do V02 tạo), `frontend/src/components/AvatarRenderer.tsx` (`Cannot access refs during render`, có từ trước đợt v2)
+- **Mức độ**: 🟡
+- **Mô tả**: Mục kiểm chứng V06 yêu cầu `npm run lint` PASS nhưng 4 lỗi trên nằm ở file không thuộc phạm vi V06. Code V06 không thêm lỗi lint nào. `verify.ps1` không chạy lint nên V02 không bắt được.
+- **Vì sao không sửa ngay**: luật "chỉ sửa file được liệt kê" của TASK.
+- **Đề xuất**: đổi 3 thẻ `<a href="/">` sang `<Link href="/">` (trong `global-error.tsx` có thể giữ `<a>` + eslint-disable có lý do vì layout gốc đã hỏng); AvatarRenderer xử lý khi V12/V23 đụng tới. Gộp vào V25 (kiểm tra tổng) nếu chưa ai sửa.
+- **Trạng thái**: 🆕 mới

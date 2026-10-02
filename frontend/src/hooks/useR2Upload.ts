@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getErrorMessage } from '../lib/errors';
+import { adminFetch, adminErrorText, AdminApiError } from '../lib/adminApi';
 
 export function useR2Upload() {
   const [uploading, setUploading] = useState(false);
@@ -11,23 +11,11 @@ export function useR2Upload() {
 
     try {
       // 1. Get presigned URL from backend
-      const token = localStorage.getItem('vitale_admin_token');
-      const presignedRes = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/upload-presigned-url?fileName=${encodeURIComponent(file.name)}&contentType=${encodeURIComponent(file.type)}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          }
-        }
+      const { presignedUrl, publicUrl } = await adminFetch<{ presignedUrl: string; publicUrl: string }>(
+        `/admin/upload-presigned-url?fileName=${encodeURIComponent(file.name)}&contentType=${encodeURIComponent(file.type)}`
       );
 
-      if (!presignedRes.ok) {
-        throw new Error('Failed to get presigned URL');
-      }
-
-      const { presignedUrl, publicUrl } = await presignedRes.json();
-
-      // 2. Upload directly to Cloudflare R2
+      // 2. Upload directly to Cloudflare R2 (fetch thường — KHÔNG gửi cookie/header admin sang R2)
       const uploadRes = await fetch(presignedUrl, {
         method: 'PUT',
         body: file,
@@ -43,7 +31,7 @@ export function useR2Upload() {
       return publicUrl;
     } catch (err) {
       console.error(err);
-      setError(getErrorMessage(err) || 'Upload failed');
+      setError(err instanceof AdminApiError ? adminErrorText(err) : (err instanceof Error ? err.message : 'Upload failed'));
       return null;
     } finally {
       setUploading(false);

@@ -5,6 +5,7 @@ import { Search, Edit2, Trash2, X, Plus, Image as ImageIcon, HelpCircle } from '
 import FileDropzone from '@/components/admin/FileDropzone';
 import ProductImagesManager from './ProductImagesManager';
 import { formatPrice } from '@/lib/utils';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
 
 const PRODUCT_TYPES = [
   { value: 'Doll', label: '🪆 Búp bê (Doll)' },
@@ -102,21 +103,12 @@ export default function AdminProductsPage() {
   const [toastMsg, setToastMsg] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const showToast = (text: string, type: 'success' | 'error' = 'success') => { setToastMsg({ text, type }); setTimeout(() => setToastMsg(null), 3000); };
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
-  });
-
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setProducts(data.data || []);
-        setTotal(data.total || 0);
-      }
+      const data = await adminFetch<{ data: Product[]; total: number }>(`/admin/products?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`);
+      setProducts(data.data || []);
+      setTotal(data.total || 0);
     } catch { /* non-critical */ }
     setLoading(false);
   };
@@ -124,13 +116,8 @@ export default function AdminProductsPage() {
   // Tải danh sách Character (model 3D) cho dropdown. Lấy page lớn (200) thay vì paginate.
   const fetchCharacters = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/characters?page=1&pageSize=200`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setCharacterOptions(data.data || []);
-      }
+      const data = await adminFetch<{ data: CharacterOption[] }>('/admin/characters?page=1&pageSize=200');
+      setCharacterOptions(data.data || []);
     } catch { /* non-critical */ }
   };
 
@@ -146,30 +133,20 @@ export default function AdminProductsPage() {
 
   const fetchFullProduct = async (id: string) => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${id}`, { headers: getHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setFullProduct(data);
-        setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
-      }
+      const data = await adminFetch<Product>(`/admin/products/${id}`);
+      setFullProduct(data);
+      setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
     } catch { /* ignore */ }
   };
 
   const confirmDelete = async () => {
     if (!deleteConfirmId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${deleteConfirmId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        showToast('Đã xóa sản phẩm', 'success');
-        fetchProducts();
-      } else {
-        showToast('Có lỗi xảy ra khi xóa', 'error');
-      }
-    } catch {
-      showToast('Có lỗi xảy ra khi xóa', 'error');
+      await adminFetch(`/admin/products/${deleteConfirmId}`, { method: 'DELETE' });
+      showToast('Đã xóa sản phẩm', 'success');
+      fetchProducts();
+    } catch (e) {
+      showToast(adminErrorText(e), 'error');
     }
     setDeleteConfirmId(null);
   };
@@ -197,8 +174,8 @@ export default function AdminProductsPage() {
 
     const isEditing = !!(editingProduct as Product).id;
     const url = isEditing
-      ? `${process.env.NEXT_PUBLIC_API_URL}/admin/products/${(editingProduct as Product).id}`
-      : `${process.env.NEXT_PUBLIC_API_URL}/admin/products`;
+      ? `/admin/products/${(editingProduct as Product).id}`
+      : '/admin/products';
 
     // Lọc bỏ các dòng outfit/accessories trống.
     const cleanOutfit = (rows: OutfitRow[] | undefined): OutfitRow[] | undefined =>
@@ -243,25 +220,15 @@ export default function AdminProductsPage() {
     }
 
     try {
-      const res = await fetch(url, {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        setEditingProduct(null);
-        setUploadedUrl('');
-        setFullProduct(null);
-        setSlugTouched(false);
-        showToast('Lưu sản phẩm thành công!', 'success');
-        fetchProducts();
-      } else {
-        const errBody = await res.json().catch(() => null);
-        showToast(errBody?.message || 'Có lỗi xảy yi khi lưu.', 'error');
-      }
+      await adminFetch(url, { method: isEditing ? 'PUT' : 'POST', json: payload });
+      setEditingProduct(null);
+      setUploadedUrl('');
+      setFullProduct(null);
+      setSlugTouched(false);
+      showToast('Lưu sản phẩm thành công!', 'success');
+      fetchProducts();
     } catch (e) {
-      console.error(e);
-      showToast('Có lỗi xảy yi khi lưu.', 'error');
+      showToast(adminErrorText(e), 'error');
     }
   };
 

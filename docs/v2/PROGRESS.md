@@ -13,6 +13,32 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V06 — Frontend admin: đăng nhập 2 bước + 2FA, phiên cookie, menu/trang theo role, trang tài khoản — ✅
+- Ngày: 2026-10-02
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `frontend/src/lib/adminApi.ts`, `context/StaffContext.tsx`, `components/admin/{AdminShell,RoleGate,RecoveryCodesView}.tsx`, `components/admin/adminNav.ts`, `app/admin/account/page.tsx`
+  - TẠO test: `lib/__tests__/adminApi.test.ts` (8), `components/admin/__tests__/adminNav.test.ts` (6)
+  - SỬA: `app/admin/layout.tsx` (server component + metadata noindex), `app/admin/login/page.tsx` (ghi đè), `app/admin/page.tsx`, `components/admin/{AdminGuard,AdminSidebar,AdminHeader,FileDropzone}.tsx`, `hooks/useR2Upload.ts`
+  - SỬA (chỉ cách gọi API → `adminFetch`): `admin/{accounts,characters,checkpoints,dashboard,products,regions,tokens}/page.tsx`, `admin/products/ProductImagesManager.tsx`
+  - XOÁ: `frontend/src/middleware.ts`
+- Kiểm chứng:
+  - `tsc --noEmit` 0 lỗi; `npm test -- adminApi adminNav` 14/14 PASS; jest toàn bộ 231 PASS; `npm run build` PASS
+  - `npm run lint`: 0 lỗi từ code V06; còn 4 lỗi ở file ngoài phạm vi → FINDINGS V-005
+  - `grep vitale_admin_token|admin_session|Authorization` trong `src/app/admin src/components/admin src/hooks` → rỗng; `src/middleware.ts` → DA_XOA
+  - HTML build `/admin/login` có `<meta name="robots" content="noindex, nofollow"/>`
+  - Thủ công (Playwright, API chạy với `STAFF_SECRET_KEY` tạm qua biến môi trường tiến trình, không đụng `.env`): `manager` / mật khẩu seed → bước enroll có QR + secret → nhập TOTP (tự gửi khi đủ 6 số) → 10 mã khôi phục → tick → `/admin/account?force=1` → mật khẩu chứa "manager" bị từ chối đúng câu → đổi mật khẩu khác → dashboard. Cookie `vitale_staff` HttpOnly ✓, Path `/api/v1/admin`, SameSite Lax; localStorage không có khoá admin. Manager mở `/admin/accounts` → màn "Bạn không có quyền xem trang này", Network không có `/admin/users`. Đăng xuất → đăng nhập lại bằng mã khôi phục → về `?next=` (/admin/products). Sau test đã xoá dòng `manager` khỏi DB dev (seed tạo lại khi khởi động).
+  - `verify.ps1` → đạt, không hồi quy
+- Lệch so với task + lý do:
+  - `adminFetch` lấy `message` của body khi không có `error` (endpoint cũ trước V01 trả `{ message }`), để giữ câu báo lỗi cụ thể (vd "Slug đã tồn tại").
+  - Tách `RecoveryCodesView.tsx` (file mới ngoài danh sách): Next.js không cho file page export thêm component; dùng chung cho login + trang tài khoản.
+  - `ROLE_LABEL` đặt trong `adminNav.ts` (dùng chung cho Sidebar/RoleGate).
+  - Trang tài khoản: đổi mật khẩu bắt buộc xong → chuyển về `HOME_BY_ROLE`.
+  - Chưa thử tài khoản `admin` (mật khẩu cũ chủ dự án giữ) — menu Admin được kiểm bằng test `adminNav`.
+- FINDINGS mới: V-005 (lint ngoài phạm vi)
+- Việc còn treo (CHỦ DỰ ÁN): thêm `STAFF_SECRET_KEY` vào `backend/WebApi/.env` trước khi chạy API; đăng nhập `admin` lần đầu sẽ phải quét QR 2FA và đổi mật khẩu.
+- Effort đề xuất cho task kế tiếp: V07 = **M**
+
 ## TASK-V05 — Tách AdminController theo role + ghi nhật ký thao tác — ✅
 - Ngày: 2026-10-02
 - Commit: 532c5c4
@@ -132,7 +158,7 @@
 | V03 | ✅ | 4d51a12 |
 | V04 | ✅ | 62897d7 |
 | V05 | ✅ | 532c5c4 |
-| V06 | ⬜ | |
+| V06 | ✅ | <pending> |
 | V07 | ⬜ | |
 | V08 | ⬜ | |
 | V09 | ⬜ | |

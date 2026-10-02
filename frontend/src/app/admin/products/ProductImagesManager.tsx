@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2, Image as ImageIcon, X, Upload } from 'lucide-react';
 import FileDropzone from '@/components/admin/FileDropzone';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
 
 type ProductImage = {
   id: string;
@@ -28,11 +29,6 @@ export default function ProductImagesManager({ productId, images, onChange, onUp
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [error, setError] = useState<string>('');
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`,
-    'Content-Type': 'application/json',
-  });
-
   // Sau khi FileDropzone upload xong → mở mini-form nhập alt/caption
   const handleUploadSuccess = (url: string) => {
     setPendingUpload({ url, altEn: '', altVi: '', captionEn: '', captionVi: '' });
@@ -49,27 +45,21 @@ export default function ProductImagesManager({ productId, images, onChange, onUp
     setSaving(true);
     setError('');
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${productId}/images`, {
+      const created = await adminFetch<ProductImage>(`/admin/products/${productId}/images`, {
         method: 'POST',
-        headers: getHeaders(),
-        body: JSON.stringify({
+        json: {
           url: pendingUpload.url,
           altEn: pendingUpload.altEn.trim(),
           altVi: pendingUpload.altVi.trim(),
           captionEn: pendingUpload.captionEn.trim() || null,
           captionVi: pendingUpload.captionVi.trim() || null,
-        }),
+        },
       });
-      if (!res.ok) {
-        const body = await res.text();
-        throw new Error(body || `HTTP ${res.status}`);
-      }
-      const created: ProductImage = await res.json();
       onChange([...images, created]);
       setPendingUpload(null);
       setShowAdd(false);
     } catch (err) {
-      setError((err as Error).message);
+      setError(adminErrorText(err));
     } finally {
       setSaving(false);
     }
@@ -88,17 +78,12 @@ export default function ProductImagesManager({ productId, images, onChange, onUp
     [next[index], next[j]] = [next[j], next[index]];
     onChange(next); // optimistic
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${productId}/images/order`, {
+      await adminFetch(`/admin/products/${productId}/images/order`, {
         method: 'PUT',
-        headers: getHeaders(),
-        body: JSON.stringify({ orderedIds: next.map((i) => i.id) }),
+        json: { orderedIds: next.map((i) => i.id) },
       });
-      if (!res.ok) {
-        // rollback
-        const reverted = [...images];
-        onChange(reverted);
-      }
     } catch {
+      // rollback
       onChange(images);
     }
   };
@@ -106,13 +91,10 @@ export default function ProductImagesManager({ productId, images, onChange, onUp
   const confirmDelete = async () => {
     if (!deletingId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${productId}/images/${deletingId}`, {
-        method: 'DELETE',
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}` },
-      });
-      if (res.ok || res.status === 204) {
-        onChange(images.filter((i) => i.id !== deletingId));
-      }
+      await adminFetch(`/admin/products/${productId}/images/${deletingId}`, { method: 'DELETE' });
+      onChange(images.filter((i) => i.id !== deletingId));
+    } catch (err) {
+      setError(adminErrorText(err));
     } finally {
       setDeletingId(null);
     }

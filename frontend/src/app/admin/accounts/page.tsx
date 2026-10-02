@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Users, Search, Lock, Unlock, ShieldAlert, CheckCircle, XCircle, ShieldCheck } from 'lucide-react';
+import { adminFetch, adminErrorText, AdminApiError } from '@/lib/adminApi';
 
 type Account = {
   id: string;
@@ -28,23 +29,14 @@ export default function AdminAccountsPage() {
     setTimeout(() => setToastMsg(null), 3000);
   };
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
-  });
-
   const [confirmDialog, setConfirmDialog] = useState<{ isOpen: boolean, title: string, onConfirm: () => void } | null>(null);
 
   const fetchAccounts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/accounts?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setAccounts(data.data || []);
-        setTotal(data.total || 0);
-      }
+      const data = await adminFetch<{ data: Account[]; total: number }>(`/admin/users?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`);
+      setAccounts(data.data || []);
+      setTotal(data.total || 0);
     } catch { /* non-critical */ }
     setLoading(false);
   };
@@ -61,13 +53,10 @@ export default function AdminAccountsPage() {
       onConfirm: async () => {
         setConfirmDialog(null);
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/accounts/${id}/toggle-lock`, {
-            method: 'PUT',
-            headers: getHeaders()
-          });
-          if (res.ok) fetchAccounts();
+          await adminFetch(`/admin/users/${id}/toggle-lock`, { method: 'PUT' });
+          fetchAccounts();
         } catch (e) {
-          console.error(e);
+          showToast(adminErrorText(e), 'error');
         }
       }
     });
@@ -81,27 +70,18 @@ export default function AdminAccountsPage() {
         setConfirmDialog(null);
         setVerifyingId(account.id);
         try {
-          const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/accounts/${account.id}/verify-email`, {
-            method: 'PATCH',
-            headers: getHeaders()
-          });
-          if (res.ok) {
-            const updated = await res.json();
-            // Cập nhật đúng dòng đó trong state — không reload trang.
-            setAccounts(prev => prev.map(a => a.id === account.id ? { ...a, emailVerified: updated.isEmailVerified } : a));
-            showToast(`Đã kích hoạt tài khoản ${account.email}`, 'success');
-          } else if (res.status === 409) {
+          const updated = await adminFetch<{ isEmailVerified: boolean }>(`/admin/users/${account.id}/verify-email`, { method: 'PATCH' });
+          // Cập nhật đúng dòng đó trong state — không reload trang.
+          setAccounts(prev => prev.map(a => a.id === account.id ? { ...a, emailVerified: updated.isEmailVerified } : a));
+          showToast(`Đã kích hoạt tài khoản ${account.email}`, 'success');
+        } catch (e) {
+          if (e instanceof AdminApiError && e.status === 409) {
             // Server báo đã xác thực rồi — cập nhật dòng và thông báo.
             setAccounts(prev => prev.map(a => a.id === account.id ? { ...a, emailVerified: true } : a));
-            const body = await res.json().catch(() => ({}));
-            showToast(body.message || 'Tài khoản đã được xác thực trước đó', 'success');
+            showToast('Tài khoản đã được xác thực trước đó', 'success');
           } else {
-            const body = await res.json().catch(() => ({}));
-            showToast(body.message || `Lỗi ${res.status}`, 'error');
+            showToast(adminErrorText(e), 'error');
           }
-        } catch (e) {
-          console.error(e);
-          showToast('Lỗi kết nối', 'error');
         } finally {
           setVerifyingId(null);
         }

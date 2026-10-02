@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Box, Search, Edit2, Trash2, X, Plus } from 'lucide-react';
 import FileDropzone from '@/components/admin/FileDropzone';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
 
 type Character = {
   id: string;
@@ -34,21 +35,12 @@ export default function AdminCharactersPage() {
   const [toastMsg, setToastMsg] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const showToast = (text: string, type: 'success' | 'error' = 'success') => { setToastMsg({ text, type }); setTimeout(() => setToastMsg(null), 3000); };
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
-  });
-
   const fetchCharacters = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/characters?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setCharacters(data.data || []);
-        setTotal(data.total || 0);
-      }
+      const data = await adminFetch<{ data: Character[]; total: number }>(`/admin/characters?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`);
+      setCharacters(data.data || []);
+      setTotal(data.total || 0);
     } catch { /* non-critical */ }
     setLoading(false);
   };
@@ -61,13 +53,8 @@ export default function AdminCharactersPage() {
   const fetchDollOptions = async () => {
     setLoadingDolls(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/doll-options`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setDollOptions(data.dolls || []);
-      }
+      const data = await adminFetch<{ dolls: DollOption[] }>('/admin/products/doll-options');
+      setDollOptions(data.dolls || []);
     } catch { /* non-critical */ }
     setLoadingDolls(false);
   };
@@ -75,19 +62,11 @@ export default function AdminCharactersPage() {
   const confirmDelete = async () => {
     if (!deleteConfirmId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/characters/${deleteConfirmId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        showToast('Đã xóa nhân vật', 'success');
-        fetchCharacters();
-      } else {
-        showToast('Có lỗi xảy ra khi xóa', 'error');
-      }
+      await adminFetch(`/admin/characters/${deleteConfirmId}`, { method: 'DELETE' });
+      showToast('Đã xóa nhân vật', 'success');
+      fetchCharacters();
     } catch (e) {
-      console.error(e);
-      showToast('Có lỗi xảy ra khi xóa', 'error');
+      showToast(adminErrorText(e), 'error');
     }
     setDeleteConfirmId(null);
   };
@@ -109,18 +88,13 @@ export default function AdminCharactersPage() {
         const formData = new FormData();
         formData.append('file', selectedFile);
         
-        const uploadRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/upload-character-model`, {
+        const uploadData = await adminFetch<{ url: string }>('/admin/upload-character-model', {
           method: 'POST',
-          headers: getHeaders(),
           body: formData
         });
-        
-        if (!uploadRes.ok) throw new Error('Upload failed');
-        const uploadData = await uploadRes.json();
         finalModelUrl = uploadData.url;
       } catch (err) {
-        console.error(err);
-        showToast('Có lỗi xảy ra khi upload file 3D.', 'error');
+        showToast(adminErrorText(err), 'error');
         setIsSaving(false);
         return;
       }
@@ -128,8 +102,8 @@ export default function AdminCharactersPage() {
 
     const isEditing = !!(editingCharacter as Character).id;
     const url = isEditing 
-      ? `${process.env.NEXT_PUBLIC_API_URL}/admin/characters/${(editingCharacter as Character).id}`
-      : `${process.env.NEXT_PUBLIC_API_URL}/admin/characters`;
+      ? `/admin/characters/${(editingCharacter as Character).id}`
+      : '/admin/characters';
       
     const payload = {
       name: editingCharacter.name || '',
@@ -140,23 +114,14 @@ export default function AdminCharactersPage() {
     };
 
     try {
-      const res = await fetch(url, {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        setEditingCharacter(null);
-        setUploadedUrl('');
-        setSelectedFile(null);
-        showToast('Lưu nhân vật thành công!', 'success');
-        fetchCharacters();
-      } else {
-        showToast('Có lỗi xảy ra khi lưu.', 'error');
-      }
+      await adminFetch(url, { method: isEditing ? 'PUT' : 'POST', json: payload });
+      setEditingCharacter(null);
+      setUploadedUrl('');
+      setSelectedFile(null);
+      showToast('Lưu nhân vật thành công!', 'success');
+      fetchCharacters();
     } catch (e) {
-      console.error(e);
-      showToast('Có lỗi xảy ra khi lưu.', 'error');
+      showToast(adminErrorText(e), 'error');
     } finally {
       setIsSaving(false);
     }

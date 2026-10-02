@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from 'react';
 import { QrCode, Search, ChevronRight, RefreshCw, KeyRound, CheckCircle, AlertCircle, Download, ChevronLeft } from 'lucide-react';
 import AvatarRenderer from '@/components/AvatarRenderer';
 import { QRCodeSVG } from 'qrcode.react';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
 
 type Doll = {
   id: string;
@@ -38,18 +39,11 @@ export default function AdminTokensPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
-  });
-
   const fetchDolls = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/dolls`, { headers: getHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setDolls(data.dolls || []);
-      }
+      const data = await adminFetch<{ dolls: Doll[] }>('/admin/dolls');
+      setDolls(data.dolls || []);
     } catch { /* ignore */ }
     setLoading(false);
   };
@@ -59,11 +53,8 @@ export default function AdminTokensPage() {
     setSearchTerm("");
     setCurrentPage(1);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/dolls/${dollId}/tokens`, { headers: getHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setTokens(data.tokens || []);
-      }
+      const data = await adminFetch<{ tokens: Token[] }>(`/admin/dolls/${dollId}/tokens`);
+      setTokens(data.tokens || []);
     } catch { /* ignore */ }
     setLoadingTokens(false);
   };
@@ -78,20 +69,12 @@ export default function AdminTokensPage() {
     if (!selectedDoll) return;
     setGenerating(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/dolls/${selectedDoll.id}/tokens`, {
-        method: 'POST',
-        headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ count: generateCount })
-      });
-      if (res.ok) {
-        showToast('Tạo Token thành công!');
-        fetchTokens(selectedDoll.id);
-        fetchDolls();
-      } else {
-        showToast('Có lỗi xảy ra khi tạo token');
-      }
+      await adminFetch(`/admin/dolls/${selectedDoll.id}/tokens`, { method: 'POST', json: { count: generateCount } });
+      showToast('Tạo Token thành công!');
+      fetchTokens(selectedDoll.id);
+      fetchDolls();
     } catch (e) {
-      console.error(e);
+      showToast(adminErrorText(e));
     }
     setGenerating(false);
   };

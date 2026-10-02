@@ -1,0 +1,63 @@
+const raw = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+const BASE = raw.endsWith('/api/v1') ? raw : `${raw}/api/v1`;
+
+export class AdminApiError extends Error {
+  constructor(public status: number, public code: string, message: string, public traceId?: string, public details?: Record<string, unknown>) {
+    super(message);
+    this.name = 'AdminApiError';
+  }
+}
+
+export type StaffRole = 'Admin' | 'Manager';
+export interface StaffMe {
+  id: string; username: string; displayName: string; email: string | null; role: StaffRole;
+  mustChangePassword: boolean; totpEnabled: boolean; sessionExpiresAt: string;
+}
+
+type Handlers = { onUnauthenticated?: () => void; onPasswordChangeRequired?: () => void };
+let handlers: Handlers = {};
+/** StaffContext đăng ký cách xử lý 401/403 toàn cục (chuyển trang). */
+export function setAdminApiHandlers(h: Handlers) { handlers = h; }
+
+/** Gọi API admin. path bắt đầu bằng "/admin/...". Body là object ⇒ tự JSON; FormData ⇒ để nguyên. */
+export async function adminFetch<T = unknown>(path: string, init: RequestInit & { json?: unknown; raw?: boolean } = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  headers.set('X-ViTale-Staff', '1');
+  let body = init.body;
+  if (init.json !== undefined) { headers.set('Content-Type', 'application/json'); body = JSON.stringify(init.json); }
+  const res = await fetch(`${BASE}${path}`, { ...init, body, headers, credentials: 'include', cache: 'no-store' });
+
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({} as Record<string, unknown>));
+    // Endpoint cũ (trước chuẩn lỗi V01) trả { message } — giữ câu đó cho tới khi V09/V16 làm lại.
+    const code = (err.errorCode as string) ?? 'UNKNOWN';
+    const isAuthStep = path.startsWith('/admin/auth/login') || path.startsWith('/admin/auth/totp') || path.startsWith('/admin/auth/enroll');
+    if (res.status === 401 && !isAuthStep) handlers.onUnauthenticated?.();
+    if (res.status === 403 && code === 'PASSWORD_CHANGE_REQUIRED') handlers.onPasswordChangeRequired?.();
+    throw new AdminApiError(res.status, code, (err.error as string) ?? (err.message as string) ?? res.statusText, err.traceId as string | undefined, err.details as Record<string, unknown> | undefined);
+  }
+  if (init.raw) return res as unknown as T;
+  if (res.status === 204) return undefined as T;
+  const ct = res.headers.get('content-type') ?? '';
+  return (ct.includes('application/json') ? await res.json() : await res.text()) as T;
+}
+
+/** Câu tiếng Việt cho nhân viên (admin chỉ tiếng Việt — D12). Có mã tra cứu khi lỗi máy chủ. */
+export function adminErrorText(err: unknown): string {
+  if (!(err instanceof AdminApiError)) return 'Không kết nối được máy chủ.';
+  const map: Record<string, string> = {
+    INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu.',
+    INVALID_2FA_CODE: 'Mã xác thực không đúng.',
+    CHALLENGE_EXPIRED: 'Phiên đăng nhập đã quá hạn. Vui lòng nhập lại mật khẩu.',
+    RATE_LIMIT_EXCEEDED: 'Thử quá nhiều lần. Vui lòng đợi một phút.',
+    FORBIDDEN_ROLE: 'Tài khoản của bạn không có quyền làm việc này.',
+    CSRF_HEADER_MISSING: 'Yêu cầu không hợp lệ. Hãy tải lại trang.',
+    PASSWORD_TOO_WEAK: 'Mật khẩu mới phải từ 12 ký tự, không chứa tên đăng nhập và khác mật khẩu cũ.',
+    WRONG_CURRENT_PASSWORD: 'Mật khẩu hiện tại không đúng.',
+    VALIDATION_ERROR: 'Dữ liệu chưa hợp lệ.',
+    NOT_FOUND: 'Không tìm thấy dữ liệu.',
+    STORAGE_NOT_CONFIGURED: 'Chưa cấu hình kho lưu trữ R2.',
+  };
+  if (map[err.code]) return map[err.code];
+  return err.status >= 500 ? `Lỗi máy chủ. Mã tra cứu: ${(err.traceId ?? '').replace(/^00-/, '').slice(0, 8).toUpperCase()}` : err.message || 'Có lỗi xảy ra.';
+}
