@@ -15,7 +15,7 @@
 
 ## TASK-V10 — API mở khoá búp bê bằng QR (`/me/dolls`), búp bê đang chọn, gỡ endpoint claim cũ — ✅
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: a5afd88
 - File đã sửa / tạo / xoá:
   - TẠO: `Application/DTOs/Dolls/OwnedDollDtos.cs`, `Application/Interfaces/Services/IDollOwnershipService.cs`, `Infrastructure/Services/DollOwnershipService.cs`, `WebApi/Controllers/MeController.cs`, `WebApi.IntegrationTests/DollClaimTests.cs` (12), migration `20261002174015_TravelerActiveDoll` (cột `active_doll_id` + FK SetNull + index; đã áp DB dev)
   - SỬA: `Domain/Entities/Traveler.cs` (+`ActiveDollId`, `SetActiveDoll`), `ApplicationDbContext.cs`, `ITokenService.cs` + `TokenService.cs` (+`HasValidSignature`), `GamificationController.cs` (xoá `ClaimDoll`, field `_tokenService`, `using WebApi.Middleware`), `ICheckinService.cs` + `CheckinService.cs` (xoá `ClaimDollAsync` + record), `CheckinServiceTests.cs` (xoá 2 test claim, fake +`HasValidSignature`), `Program.cs` (DI, `UseAuthentication` lên trước `UseRateLimiter`, khoá limiter theo `tid`, luật `/me/dolls/claim` 10/phút)
@@ -244,7 +244,7 @@
 | V07 | ✅ | 6bd4e7d |
 | V08 | ✅ | 92ca35c |
 | V09 | ✅ | 0234ec0 |
-| V10 | ✅ | <pending> |
+| V10 | ✅ | a5afd88 |
 | V11 | ⬜ | |
 | V12 | ⬜ | |
 | V13 | ⬜ | |
