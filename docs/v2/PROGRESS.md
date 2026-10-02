@@ -15,7 +15,7 @@
 
 ## TASK-V00 — Khảo sát, ghi mốc, kiểm R2 — ✅
 - Ngày: 2026-10-02
-- Commit: <hash set-after-commit>
+- Commit: cbffe39
 - File đã sửa / tạo / xoá:
   - TẠO `docs/v2/V00-REPORT.md` (báo cáo khảo sát đầy đủ 14 giả định + Baseline + R2 + công cụ)
   - TẠO `docs/v2/FINDINGS.md` (3 mục F-V001, F-V002, F-V004)
@@ -42,7 +42,7 @@
 
 | Task | Trạng thái | Commit |
 |---|---|---|
-| V00 | ✅ | <hash V00 |
+| V00 | ✅ | cbffe39 |
 | V01 | ⬜ | |
 | V02 | ⬜ | |
 | V03 | ⬜ | |
