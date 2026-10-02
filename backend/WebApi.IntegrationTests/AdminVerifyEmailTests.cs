@@ -21,7 +21,7 @@ public class AdminVerifyEmailTests
     private const string AdminUsername = "admin-verify";
     private const string AdminPassword = "AdminVerifyTest123!";
 
-    private static string? s_token;
+    private static HttpClient? s_client;
     private static readonly SemaphoreSlim s_initLock = new(1, 1);
 
     private async Task<HttpClient> GetAdminClientAsync()
@@ -29,35 +29,11 @@ public class AdminVerifyEmailTests
         await s_initLock.WaitAsync();
         try
         {
-            if (s_token == null)
+            if (s_client == null)
             {
-                await _factory.WithDbAsync(async db =>
-                {
-                    if (!await db.AdminUsers.AnyAsync(a => a.Username == AdminUsername))
-                    {
-                        db.AdminUsers.Add(Domain.Entities.AdminUser.Create(
-                            AdminUsername,
-                            AdminUsername,
-                            null,
-                            Domain.Enums.StaffRole.Admin,
-                            BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4),
-                            mustChangePassword: false));
-                        return await db.SaveChangesAsync();
-                    }
-                    return 0;
-                });
-
-                using var boot = _factory.CreateClient();
-                var login = await boot.PostAsJsonAsync("/api/v1/admin/login",
-                    new { username = AdminUsername, password = AdminPassword });
-                login.StatusCode.Should().Be(HttpStatusCode.OK, "admin phải đăng nhập được");
-                var body = await login.Content.ReadFromJsonAsync<JsonElement>();
-                s_token = body.GetProperty("token").GetString()!;
+                (s_client, _) = await StaffTestAuth.CreateClientAsync(_factory, Domain.Enums.StaffRole.Admin);
             }
-
-            var client = _factory.CreateClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", s_token);
-            return client;
+            return s_client!;
         }
         finally { s_initLock.Release(); }
     }
@@ -83,10 +59,10 @@ public class AdminVerifyEmailTests
     public async Task Unauthenticated_Returns401()
     {
         using var anon = _factory.CreateClient();
+        // V04: CSRF chặn trước → PATCH không header X-ViTale-Staff = 403 CSRF_HEADER_MISSING.
         var res = await anon.PatchAsync(
             $"/api/v1/admin/accounts/{Guid.NewGuid()}/verify-email", content: null);
-        res.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
-            "PATCH không có token → 401 trước khi vào controller");
+        res.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
     [Fact]

@@ -33,6 +33,9 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("DB_CONNECTION_STRING", _db.GetConnectionString());
         Environment.SetEnvironmentVariable("JWT_SECRET", "integration-test-jwt-secret-at-least-32-chars");
         Environment.SetEnvironmentVariable("DOLL_TOKEN_HMAC_SECRET", "integration-test-hmac-secret-at-least-32-chars");
+        // V04: STAFF_SECRET_KEY — 32 byte base64 cố định cho test.
+        Environment.SetEnvironmentVariable("STAFF_SECRET_KEY",
+            Convert.ToBase64String(Enumerable.Range(1, 32).Select(i => (byte)i).ToArray()));
         Environment.SetEnvironmentVariable("GROQ_API_KEYS", "dummy-key-not-called-in-tests");
         Environment.SetEnvironmentVariable("RUN_MIGRATIONS_ON_STARTUP", "true");
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");

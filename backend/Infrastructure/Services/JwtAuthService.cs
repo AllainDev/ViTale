@@ -81,30 +81,6 @@ public class JwtAuthService : IAuthenticationService
         return Convert.ToHexString(bytes); // 64 ký tự hex, in hoa
     }
 
-    public string GenerateAdminJwt(Guid adminId, string username)
-    {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
-        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-
-        var claims = new List<Claim>
-        {
-            new(TravelerIdClaim, adminId.ToString()), // Reusing for ID
-            new(RoleClaim, "Admin"),
-            new(JwtRegisteredClaimNames.Name, username),
-            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
-        };
-
-        var token = new JwtSecurityToken(
-            issuer: "vitale.vn",
-            audience: "app.vitale.vn",
-            claims: claims,
-            notBefore: DateTime.UtcNow,
-            expires: DateTime.UtcNow.AddHours(Domain.Common.Constants.AdminAccessTokenLifetimeHours),
-            signingCredentials: creds);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
-
     /// <summary>
     /// Xác thực access token cho request thông thường — LUÔN kiểm tra hạn.
     /// </summary>

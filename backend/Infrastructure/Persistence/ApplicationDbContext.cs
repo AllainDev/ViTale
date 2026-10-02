@@ -131,6 +131,17 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.Email).IsUnique()
              .HasDatabaseName("idx_admin_users_email")
              .HasFilter("email IS NOT NULL");
+
+            // V04: khai báo navigation sang StaffSession/StaffRecoveryCode dùng FK đã có sẵn
+            // (staff_id) + cascade như đã định nghĩa trong StaffAccountsAndRoles.
+            e.HasMany(x => x.StaffSessions)
+             .WithOne(s => s.Staff!)
+             .HasForeignKey(s => s.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.RecoveryCodes)
+             .WithOne(r => r.Staff!)
+             .HasForeignKey(r => r.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
         });
 
         // ── StaffSession (01-CONTRACTS B.4) ───────────────────────
@@ -153,10 +164,8 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_sessions_staff_id");
             e.HasIndex(x => x.ExpiresAt).HasDatabaseName("idx_staff_sessions_expires_at");
 
-            e.HasOne(x => x.Staff)
-             .WithMany()
-             .HasForeignKey(x => x.StaffId)
-             .OnDelete(DeleteBehavior.Cascade);
+            // V04: FK → AdminUser đã khai báo ở AdminUser block (HasMany x.StaffSessions).
+            // KHÔNG khai báo thêm HasOne ở đây (sẽ tạo shadow FK trùng).
         });
 
         // ── StaffRecoveryCode (01-CONTRACTS B.3) ─────────────────
@@ -170,10 +179,8 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.UsedAt).HasColumnName("used_at");
             e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
 
-            e.HasOne(x => x.Staff)
-             .WithMany()
-             .HasForeignKey(x => x.StaffId)
-             .OnDelete(DeleteBehavior.Cascade);
+            // V04: FK → AdminUser đã khai báo ở AdminUser block (HasMany x.RecoveryCodes).
+            // KHÔNG khai báo thêm HasOne ở đây (sẽ tạo shadow FK trùng).
         });
 
         // ── StaffAuditLog (01-CONTRACTS B.5) — KHÔNG FK ───────────

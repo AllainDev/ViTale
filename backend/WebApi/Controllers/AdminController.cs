@@ -3,6 +3,7 @@ using Application.Interfaces.Services;
 using Microsoft.AspNetCore.Mvc;
 using Domain.Common;
 using WebApi.Middleware;
+using WebApi.Security;
 using Application.Interfaces.Persistence;
 using Application.DTOs;
 using Domain.Entities;
@@ -14,14 +15,14 @@ namespace WebApi.Controllers;
 
 [ApiController]
 [Route("api/v1/[controller]")]
-[RequireAdminJwt]
+[Authorize(Policy = StaffPolicies.AnyStaff)]
+[RequirePasswordChanged]
 public class AdminController : ControllerBase
 {
     private readonly IStorageService _storage;
     private readonly ISecureRandomService _random;
     private readonly ILogger<AdminController> _logger;
     private readonly IUnitOfWork _uow;
-    private readonly IAuthenticationService _auth;
     private readonly ITokenService _tokenService;
     private readonly IProductRepository _products;
 
@@ -30,7 +31,6 @@ public class AdminController : ControllerBase
         ISecureRandomService random,
         ILogger<AdminController> logger,
         IUnitOfWork uow,
-        IAuthenticationService auth,
         ITokenService tokenService,
         IProductRepository products)
     {
@@ -38,30 +38,8 @@ public class AdminController : ControllerBase
         _random = random;
         _logger = logger;
         _uow = uow;
-        _auth = auth;
         _tokenService = tokenService;
         _products = products;
-    }
-
-    [HttpPost("login")]
-    [AllowAnonymous]
-    public async Task<IActionResult> Login([FromBody] AdminLoginRequest req, CancellationToken ct)
-    {
-        var admin = await _uow.AdminUsers.Query().FirstOrDefaultAsync(x => x.Username == req.Username, ct);
-        if (admin == null || !_auth.VerifyPassword(req.Password, admin.PasswordHash))
-        {
-            return Unauthorized(new { message = "Invalid username or password" });
-        }
-
-        // F-034: nâng cấp hash BCrypt cũ lên Argon2id sau lần đăng nhập thành công.
-        if (_auth.PasswordNeedsRehash(admin.PasswordHash))
-        {
-            admin.UpgradePasswordHash(_auth.HashPassword(req.Password));
-            await _uow.SaveChangesAsync(ct);
-        }
-
-        var token = _auth.GenerateAdminJwt(admin.Id, admin.Username);
-        return Ok(new { token });
     }
 
     /// <summary>POST /api/v1/admin/upload-character-model</summary>
@@ -823,7 +801,7 @@ public class AdminController : ControllerBase
         if (account.IsEmailVerified)
             return Conflict(new { message = "Tài khoản đã được xác thực trước đó" });
 
-        var adminId = User.FindFirst("tid")?.Value
+        var adminId = User.FindFirst(StaffClaims.StaffId)?.Value
             ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
             ?? "unknown";
         _logger.LogInformation(

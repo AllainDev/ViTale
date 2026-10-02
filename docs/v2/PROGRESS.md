@@ -13,6 +13,33 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V04 — Đăng nhập nhân viên: phiên server-side + 2FA TOTP, CSRF, khoá đăng nhập, nhật ký — ✅
+- Ngày: 2026-10-02
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `backend/Infrastructure/Security/{Base32,Totp,SecretProtector,StaffTokens}.cs`
+  - TẠO: `backend/Application/DTOs/Staff/StaffAuthDtos.cs`, `backend/Application/Interfaces/Services/{IStaffAuthService,IStaffAudit}.cs`
+  - TẠO: `backend/Infrastructure/Services/StaffAuthService.cs`
+  - TẠO: `backend/WebApi/Security/{StaffClaims,StaffSessionAuthHandler,RequirePasswordChangedAttribute,StaffAudit}.cs`
+  - TẠO: `backend/WebApi/Controllers/Admin/{StaffControllerBase,StaffAuthController}.cs`
+  - TẠO: tests `Domain.Tests/Services/{TotpTests,SecretProtectorTests}.cs`, `WebApi.IntegrationTests/{StaffTestAuth,StaffAuthTests}.cs`
+  - TẠO: migration `20261002140318_AdminStaffSessionsNavigation` + `20261002140652_AdminStaffSessionsNavigation2` (cả hai rỗng — chỉ đồng bộ snapshot sau khi khai báo navigation, không đổi schema)
+  - SỬA: `AdminUser.cs` (+navigation StaffSessions/RecoveryCodes), `ApplicationDbContext.cs` (quan hệ cấu hình 1 phía, cascade), `Program.cs` (STAFF_SECRET_KEY bắt buộc, scheme StaffSession, policies, CSRF middleware, rate rule admin/auth/login|totp|enroll), `AdminController.cs` (bỏ Login, dùng policy staff.any + RequirePasswordChanged), `IAuthenticationService`/`JwtAuthService` (bỏ GenerateAdminJwt), `Domain/Common/Constants.cs`, `.env.example`
+  - SỬA tests: `JwtAuthServiceTests`, `ViTaleApiFactory` (STAFF_SECRET_KEY test), `AdminVerifyEmailTests`, `AdminProductImagesTests`, `PasswordUpgradeTests`
+  - XOÁ: `WebApi/Middleware/AdminAuthFilter.cs`, `Application/DTOs/Auth/AdminLoginRequest.cs`
+- Kiểm chứng:
+  - `dotnet test backend.slnx` → 204 passed, 0 failed (Domain 102, Application 35, Integration 67)
+  - `grep GenerateAdminJwt|RequireAdminJwt|AdminLoginRequest|vitale_admin_token` (backend *.cs, trừ obj/bin) → rỗng
+  - `verify.ps1` → đạt công kiểm chứng nền (build 0 lỗi, tsc 0, jest 217)
+- Lệch so với task + lý do:
+  - Test cũ gọi PATCH/POST admin không kèm header CSRF nay nhận 403 `CSRF_HEADER_MISSING` (CSRF chạy trước auth) — đã cập nhật kỳ vọng 401→403 ở 2 test "Unauthenticated".
+  - Hai migration rỗng sinh ra khi sửa cấu hình navigation (lần đầu sinh FK bóng, đã sửa cấu hình). Giữ lại vì đã áp vào DB dev; chưa production nên có thể squash sau.
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN):
+  - Thêm `STAFF_SECRET_KEY` (32 byte base64) vào `backend/WebApi/.env` — API không khởi động nếu thiếu.
+  - Frontend admin cũ không gọi được API cho tới V06.
+- Effort đề xuất cho task kế tiếp: V05 = **M**
+
 ## TASK-V01 — Backend: chuẩn lỗi, nhật ký lỗi vào DB, khởi động an toàn — ✅
 - Ngày: 2026-10-02
 - Commit: <pending>
@@ -79,9 +106,9 @@
 |---|---|---|
 | V00 | ✅ | cbffe39 |
 | V01 | ✅ | acc2b52 |
-| V02 | ✅ | <pending> |
+| V02 | ✅ | 9518114 |
 | V03 | ✅ | 4d51a12 |
-| V04 | ⬜ | |
+| V04 | ✅ | <pending> |
 | V05 | ⬜ | |
 | V06 | ⬜ | |
 | V07 | ⬜ | |

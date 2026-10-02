@@ -32,6 +32,10 @@ public class AdminUser
     /// <summary>Tính toán — KHÔNG map xuống cột (01-CONTRACTS B.2: totp_secret_enc + totp_enabled_at là nguồn sự thật).</summary>
     public bool TotpEnabled => TotpEnabledAt.HasValue && TotpSecretEnc != null;
 
+    // Navigation (V04)
+    public ICollection<StaffSession> StaffSessions { get; private set; } = new List<StaffSession>();
+    public ICollection<StaffRecoveryCode> RecoveryCodes { get; private set; } = new List<StaffRecoveryCode>();
+
     protected AdminUser() { }
 
     public static AdminUser Create(string username, string displayName, string? email, StaffRole role,

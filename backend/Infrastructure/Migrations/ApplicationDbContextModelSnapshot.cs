@@ -1813,7 +1813,7 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.StaffRecoveryCode", b =>
                 {
                     b.HasOne("Domain.Entities.AdminUser", "Staff")
-                        .WithMany()
+                        .WithMany("RecoveryCodes")
                         .HasForeignKey("StaffId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1824,7 +1824,7 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.StaffSession", b =>
                 {
                     b.HasOne("Domain.Entities.AdminUser", "Staff")
-                        .WithMany()
+                        .WithMany("StaffSessions")
                         .HasForeignKey("StaffId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -1921,6 +1921,13 @@ namespace Infrastructure.Migrations
                         .HasPrincipalKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.AdminUser", b =>
+                {
+                    b.Navigation("RecoveryCodes");
+
+                    b.Navigation("StaffSessions");
                 });
 
             modelBuilder.Entity("Domain.Entities.Badge", b =>

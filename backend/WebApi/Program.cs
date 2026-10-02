@@ -34,6 +34,7 @@ try
     // ── Validate required environment variables ─────────────────────────────
     RequireEnvVar("DB_CONNECTION_STRING");
     RequireEnvVar("JWT_SECRET");
+    RequireEnvVar("STAFF_SECRET_KEY");  // V04: AES-GCM khoá bí mật TOTP của nhân viên
     // TASK-22: secret ký QR búp bê — kiểm tra NGAY lúc khởi động (fail-closed),
     // không đợi tới request đầu tiên tạo TokenService.
     Infrastructure.Services.DollTokenSecret.Resolve(builder.Configuration);
@@ -122,6 +123,13 @@ try
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
     builder.Services.AddScoped<ITokenService, TokenService>();
+
+    // V04: nhân viên — cookie HttpOnly `vitale_staff`, TOTP bắt buộc, CSRF, nhật ký
+    builder.Services.AddSingleton(_ =>
+        Infrastructure.Security.SecretProtector.FromBase64(Environment.GetEnvironmentVariable("STAFF_SECRET_KEY")));
+    builder.Services.AddScoped<Application.Interfaces.Services.IStaffAuthService, Infrastructure.Services.StaffAuthService>();
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<Application.Interfaces.Services.IStaffAudit, WebApi.Security.StaffAudit>();
 
     // ── Gamification Services (Scoped) ──────────────────────────────────────
     builder.Services.AddScoped<IGamificationService, GamificationService>();
@@ -262,7 +270,9 @@ try
                 ("/api/v1/auth/logout",              true,  30,  60),
                 ("/api/v1/gamification/status",      false, 200, 60),
                 ("/api/v1/gamification/checkpoints", false, 200, 60),
-                ("/api/v1/admin/login",              true,  5,   60),
+                ("/api/v1/admin/auth/login",         true,  5,   60),
+                ("/api/v1/admin/auth/totp",          true,  10,  60),
+                ("/api/v1/admin/auth/enroll",        true,  10,  60),
                 ("/api/v1/client-logs",              true,  20,  60),
             ];
 
@@ -355,6 +365,18 @@ try
         c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "ViTale API", Version = "v1" });
     });
 
+    // V04: chính sách ủy quyền nhân viên — scheme StaffSession duy nhất, JWT khách KHÔNG truy cập được admin.
+    builder.Services.AddAuthorization(o =>
+    {
+        var s = WebApi.Security.StaffSessionAuthHandler.Scheme;
+        o.AddPolicy(WebApi.Security.StaffPolicies.AnyStaff,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser());
+        o.AddPolicy(WebApi.Security.StaffPolicies.Admin,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser().RequireRole("Admin"));
+        o.AddPolicy(WebApi.Security.StaffPolicies.Manager,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser().RequireRole("Manager"));
+    });
+
     // ── CORS ────────────────────────────────────────────────────────────────
     var corsOrigins = (Environment.GetEnvironmentVariable("CORS_ORIGINS")
                        ?? builder.Configuration["CORS_ORIGINS"]
@@ -413,6 +435,8 @@ try
         };
     })
     .AddCookie()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, WebApi.Security.StaffSessionAuthHandler>(
+        WebApi.Security.StaffSessionAuthHandler.Scheme, _ => { })
     .AddGoogle(options =>
     {
         options.ClientId = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID"));
@@ -523,6 +547,32 @@ try
         ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
+        await next();
+    });
+
+    // 4b. V04: CSRF — mọi request KHÔNG PHẢI GET/HEAD/OPTIONS tới /api/v1/admin/* phải
+    // có header X-ViTale-Staff: 1 (thiếu ⇒ 403 CSRF_HEADER_MISSING). Cookie HttpOnly không
+    // đủ — attacker có thể gọi từ trang khác.
+    app.Use(async (ctx, next) =>
+    {
+        var m = ctx.Request.Method;
+        if (ctx.Request.Path.StartsWithSegments("/api/v1/admin")
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsGet(m)
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsHead(m)
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsOptions(m)
+            && ctx.Request.Headers["X-ViTale-Staff"] != "1")
+        {
+            ctx.Response.StatusCode = 403;
+            ctx.Response.ContentType = "application/json";
+            await ctx.Response.WriteAsJsonAsync(new
+            {
+                errorCode = "CSRF_HEADER_MISSING",
+                error = "Missing X-ViTale-Staff header.",
+                traceId = WebApi.Middleware.TraceIds.Current(ctx),
+                timestamp = DateTime.UtcNow.ToString("o")
+            });
+            return;
+        }
         await next();
     });
 

@@ -22,7 +22,7 @@ public class AdminProductImagesTests
     private const string AdminPassword = "AdminP03Test123!";
 
     // Share JWT giữa các test instance trong cùng class — xUnit chạy sequential trong class.
-    private static string? s_token;
+    private static HttpClient? s_client;
     private static readonly SemaphoreSlim s_initLock = new(1, 1);
 
     private async Task<HttpClient> GetClientAsync()
@@ -30,31 +30,11 @@ public class AdminProductImagesTests
         await s_initLock.WaitAsync();
         try
         {
-            if (s_token == null)
+            if (s_client == null)
             {
-                // Seed admin.
-                await _factory.WithDbAsync(async db =>
-                {
-                    if (!await db.AdminUsers.AnyAsync(a => a.Username == AdminUsername))
-                    {
-                        db.AdminUsers.Add(AdminUser.Create(AdminUsername, AdminUsername, null, Domain.Enums.StaffRole.Admin,
-                            BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4), mustChangePassword: false));
-                        return await db.SaveChangesAsync();
-                    }
-                    return 0;
-                });
-
-                // Login 1 lần.
-                using var boot = _factory.CreateClient();
-                var login = await boot.PostAsJsonAsync("/api/v1/admin/login", new { username = AdminUsername, password = AdminPassword });
-                login.StatusCode.Should().Be(HttpStatusCode.OK, "admin phải đăng nhập được");
-                var body = await login.Content.ReadFromJsonAsync<JsonElement>();
-                s_token = body.GetProperty("token").GetString()!;
+                (s_client, _) = await StaffTestAuth.CreateClientAsync(_factory, Domain.Enums.StaffRole.Admin);
             }
-
-            var client = _factory.CreateClient();
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", s_token);
-            return client;
+            return s_client!;
         }
         finally { s_initLock.Release(); }
     }
@@ -286,7 +266,10 @@ public class AdminProductImagesTests
             altEn = "x",
             altVi = "y"
         });
-        add.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        // V04: CSRF chặn trước khi kiểm tra auth → 403 CSRF_HEADER_MISSING.
+        add.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        var body = await add.Content.ReadFromJsonAsync<JsonElement>();
+        body.GetProperty("errorCode").GetString().Should().Be("CSRF_HEADER_MISSING");
 
         // Có token nhưng id không tồn tại → 404
         var authedClient = await GetClientAsync();
