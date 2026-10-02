@@ -232,7 +232,6 @@ public static class DatabaseSeeder
             VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
-                model_url = EXCLUDED.model_url,
                 description = EXCLUDED.description
             """,
             HanoiCharacterId,
@@ -249,7 +248,6 @@ public static class DatabaseSeeder
             VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
-                model_url = EXCLUDED.model_url,
                 description = EXCLUDED.description
             """,
             NangTamCharacterId,
@@ -611,19 +609,12 @@ public static class DatabaseSeeder
             }
         }
 
-        // P03a — link Nàng Tấm Product với Nàng Tấm Character qua `products.model_id`.
-        // Vẫn giữ `UPDATE characters SET product_id` ở dưới cho AdminController.GetDolls cũ
-        // (admin dashboard liệt kê Doll + Character, không cần đổi query ngay).
+        // P03a — link Nàng Tấm Product với Nàng Tấm Character qua `products.model_id`
+        // (V07: nguồn liên kết duy nhất; cột characters.product_id đã bỏ).
         await db.Database.ExecuteSqlRawAsync("""
             UPDATE products SET model_id = {0} WHERE id = {1} AND model_id IS NULL
             """,
             NangTamCharacterId, HanoiDollProductId);
-
-        // Legacy link (tương thích `AdminController.GetDolls` đang đọc `Character.ProductId`).
-        await db.Database.ExecuteSqlRawAsync("""
-            UPDATE characters SET product_id = {0} WHERE id = {1}
-            """,
-            HanoiDollProductId, HanoiCharacterId);
 
         // Seed additional catalog products (non-doll)
         var catalogItems = new[]

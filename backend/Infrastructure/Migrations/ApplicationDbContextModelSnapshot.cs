@@ -236,7 +236,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.Character", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -255,6 +254,30 @@ namespace Infrastructure.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("is_deleted");
 
+                    b.Property<string>("ModelKey")
+                        .HasColumnType("text")
+                        .HasColumnName("model_key");
+
+                    b.Property<double>("ModelPositionY")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(-1.2)
+                        .HasColumnName("model_position_y");
+
+                    b.Property<double>("ModelScale")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(2.0)
+                        .HasColumnName("model_scale");
+
+                    b.Property<long?>("ModelSizeBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("model_size_bytes");
+
+                    b.Property<DateTime?>("ModelUploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("model_uploaded_at");
+
                     b.Property<string>("ModelUrl")
                         .IsRequired()
                         .HasColumnType("text")
@@ -265,10 +288,6 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
-                    b.Property<Guid?>("ProductId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("product_id");
-
                     b.Property<string>("Region")
                         .IsRequired()
                         .HasColumnType("text")
@@ -278,9 +297,13 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("region_id");
 
-                    b.HasKey("Id");
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
 
-                    b.HasIndex("ProductId");
+                    b.HasKey("Id");
 
                     b.HasIndex("RegionId");
 
@@ -512,9 +535,17 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("BatchLabel")
+                        .HasColumnType("text")
+                        .HasColumnName("batch_label");
+
                     b.Property<DateTime?>("ClaimedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("claimed_at");
+
+                    b.Property<Guid?>("CreatedByStaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_staff_id");
 
                     b.Property<Guid>("DollId")
                         .HasColumnType("uuid")
@@ -533,6 +564,14 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_used");
+
+                    b.Property<string>("RevokeReason")
+                        .HasColumnType("text")
+                        .HasColumnName("revoke_reason");
+
+                    b.Property<DateTime?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
 
                     b.Property<byte[]>("RowVersion")
                         .IsConcurrencyToken()
@@ -564,6 +603,9 @@ namespace Infrastructure.Migrations
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("idx_doll_tokens_user_id");
+
+                    b.HasIndex("DollId", "BatchLabel")
+                        .HasDatabaseName("idx_doll_tokens_batch_label");
 
                     b.ToTable("doll_tokens", (string)null);
                 });
@@ -1682,17 +1724,10 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Character", b =>
                 {
-                    b.HasOne("Domain.Entities.Product", "Product")
-                        .WithMany("Characters")
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("Domain.Entities.Region", "RegionEntity")
                         .WithMany("Characters")
                         .HasForeignKey("RegionId")
                         .OnDelete(DeleteBehavior.SetNull);
-
-                    b.Navigation("Product");
 
                     b.Navigation("RegionEntity");
                 });
@@ -1959,8 +1994,6 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Product", b =>
                 {
-                    b.Navigation("Characters");
-
                     b.Navigation("DollTokens");
 
                     b.Navigation("Images");

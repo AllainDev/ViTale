@@ -1,3 +1,5 @@
+using Domain.Enums;
+
 namespace Domain.Entities;
 
 public class DollToken
@@ -11,6 +13,10 @@ public class DollToken
     public DateTime? ExpiresAt { get; private set; }
     public bool IsUsed { get; private set; }
     public DateTime? UsedAt { get; private set; }
+    public DateTime? RevokedAt { get; private set; }
+    public string? RevokeReason { get; private set; }
+    public string? BatchLabel { get; private set; }
+    public Guid? CreatedByStaffId { get; private set; }
     [System.ComponentModel.DataAnnotations.Timestamp]
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>(); // For optimistic concurrency
 
@@ -31,27 +37,52 @@ public class DollToken
         IsUsed = false;
     }
 
-    /// <summary>
-    /// Claims this token for the specified user.
-    /// Throws InvalidOperationException if already claimed.
-    /// </summary>
-    public void Claim(Guid userId)
-    {
-        if (UserId.HasValue)
-            throw new InvalidOperationException("Token already claimed");
+    public DollTokenStatus StatusAt(DateTime nowUtc) =>
+        RevokedAt.HasValue ? DollTokenStatus.Revoked
+        : UserId.HasValue ? DollTokenStatus.Claimed
+        : ExpiresAt.HasValue && ExpiresAt.Value <= nowUtc ? DollTokenStatus.Expired
+        : DollTokenStatus.Available;
 
-        UserId = userId;
-        ClaimedAt = DateTime.UtcNow;
+    public void SetOrigin(string? batchLabel, Guid? staffId)
+    {
+        BatchLabel = string.IsNullOrWhiteSpace(batchLabel) ? null : batchLabel.Trim()[..Math.Min(batchLabel.Trim().Length, 64)];
+        CreatedByStaffId = staffId;
+    }
+
+    /// <summary>Thu hồi mã (in lỗi, mất, hỗ trợ gỡ khỏi user). Không đảo ngược được.</summary>
+    public void Revoke(string reason, DateTime nowUtc)
+    {
+        if (RevokedAt.HasValue) throw new InvalidOperationException("Token already revoked");
+        if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Reason is required.", nameof(reason));
+        RevokedAt = nowUtc;
+        RevokeReason = reason.Trim()[..Math.Min(reason.Trim().Length, 300)];
     }
 
     /// <summary>
-    /// Marks this token as used (consumed during a check-in).
-    /// Throws InvalidOperationException if already used.
+    /// Claims this token for the specified user and marks it used (V07: nhận búp bê = dùng mã).
+    /// Throws InvalidOperationException if revoked or already claimed.
+    /// </summary>
+    public void Claim(Guid userId)
+    {
+        if (RevokedAt.HasValue)
+            throw new InvalidOperationException("Token revoked");
+        if (UserId.HasValue)
+            throw new InvalidOperationException("Token already claimed");
+
+        var now = DateTime.UtcNow;
+        UserId = userId;
+        ClaimedAt = now;
+        IsUsed = true;
+        UsedAt = now;
+    }
+
+    /// <summary>
+    /// Marks this token as used. V07: <see cref="Claim"/> đã đánh dấu dùng nên gọi lại là no-op
+    /// (giữ cho code cũ còn gọi Claim rồi MarkAsUsed — V10 viết lại luồng claim).
     /// </summary>
     public void MarkAsUsed()
     {
-        if (IsUsed)
-            throw new InvalidOperationException("Token already used");
+        if (IsUsed) return;
 
         IsUsed = true;
         UsedAt = DateTime.UtcNow;

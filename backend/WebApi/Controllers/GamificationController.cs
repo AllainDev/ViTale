@@ -295,7 +295,7 @@ public class GamificationController : BaseController
         // the public payload clean.
         var ownedDolls = await _uow.DollTokens.Query()
             .AsNoTracking()
-            .Where(t => t.UserId == travelerId && t.ClaimedAt != null)
+            .Where(t => t.UserId == travelerId && t.ClaimedAt != null && t.RevokedAt == null)
             .Join(
                 _uow.Products.Query(),
                 t => t.DollId,
@@ -349,7 +349,7 @@ public class GamificationController : BaseController
         // Join DollTokens (claimed by user) → Products (Doll only) → region.
         var regionsOwnedByDoll = await _uow.DollTokens.Query()
             .AsNoTracking()
-            .Where(t => t.UserId == travelerId)
+            .Where(t => t.UserId == travelerId && t.RevokedAt == null)
             .Join(
                 _uow.Products.Query().Where(p => p.ProductType == Domain.Enums.ProductType.Doll),
                 t => t.DollId,

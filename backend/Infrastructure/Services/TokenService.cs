@@ -58,36 +58,43 @@ public class TokenService : ITokenService
     // ════════════════════════════════════════════════════════════════════
 
     /// <summary>
-    /// Generates a new signed token string in the canonical "VID-..." format.
-    /// This is the value that should be printed on the doll's QR code.
-    /// Persists the token in the database as an UNCLAIMED DollToken record.
+    /// Generates <paramref name="count"/> new signed tokens in the canonical "VID-..." format
+    /// (the value printed on the doll's QR code) as UNCLAIMED DollToken records.
+    /// V07: một lô, ghi batchLabel + nhân viên tạo, SaveChanges một lần cuối.
     /// </summary>
-    public async Task<TokenGenerationResult> GenerateTokenForDollAsync(Guid dollId, CancellationToken ct = default)
+    public async Task<IReadOnlyList<DollToken>> GenerateTokensAsync(
+        Guid productId, int count, string? batchLabel, Guid? staffId, CancellationToken ct = default)
     {
         const int maxAttempts = 10;
+        var created = new List<DollToken>(count);
+        var seen = new HashSet<string>(StringComparer.Ordinal);
 
-        for (int attempt = 0; attempt < maxAttempts; attempt++)
+        for (int i = 0; i < count; i++)
         {
-            var token = GenerateSignedTokenString();
-            var exists = await _db.DollTokens.AnyAsync(t => t.Token == token, ct);
-            if (exists) continue;
-
-            var expiresAt = DateTime.UtcNow.Add(DefaultLifetime);
-            var dollToken = new DollToken(dollId, token, expiresAt);
-
-            _db.DollTokens.Add(dollToken);
-            await _db.SaveChangesAsync(ct);
-
-            return new TokenGenerationResult
+            DollToken? dollToken = null;
+            for (int attempt = 0; attempt < maxAttempts; attempt++)
             {
-                Token = token,
-                GeneratedAt = dollToken.GeneratedAt,
-                ExpiresAt = expiresAt
-            };
+                var token = GenerateSignedTokenString();
+                if (!seen.Add(token)) continue;
+                var exists = await _db.DollTokens.AnyAsync(t => t.Token == token, ct);
+                if (exists) continue;
+
+                var expiresAt = DateTime.UtcNow.Add(DefaultLifetime);
+                dollToken = new DollToken(productId, token, expiresAt);
+                break;
+            }
+
+            if (dollToken == null)
+                throw new InvalidOperationException(
+                    "Failed to generate a unique doll token after maximum attempts. This is astronomically unlikely.");
+
+            dollToken.SetOrigin(batchLabel, staffId);
+            _db.DollTokens.Add(dollToken);
+            created.Add(dollToken);
         }
 
-        throw new InvalidOperationException(
-            "Failed to generate a unique doll token after maximum attempts. This is astronomically unlikely.");
+        await _db.SaveChangesAsync(ct);
+        return created;
     }
 
     /// <summary>
@@ -134,9 +141,10 @@ public class TokenService : ITokenService
         var tokenEntity = await _db.DollTokens
             .FirstOrDefaultAsync(t => t.Token == token && t.UserId == userId, ct);
         if (tokenEntity == null) return false;
-        if (tokenEntity.IsUsed)  return false;
+        // V07: mã đã nhận luôn IsUsed = true (Claim gộp MarkAsUsed) ⇒ "không dùng được" = đã thu hồi.
+        if (tokenEntity.RevokedAt != null) return false;
 
-        tokenEntity.MarkAsUsed();
+        tokenEntity.Revoke("revoked by holder", DateTime.UtcNow);
         await _db.SaveChangesAsync(ct);
         return true;
     }
@@ -167,6 +175,9 @@ public class TokenService : ITokenService
 
         if (tokenEntity == null)
             return Invalid("Token does not exist.");
+
+        if (tokenEntity.RevokedAt != null)
+            return Invalid("Token revoked");
 
         if (tokenEntity.IsUsed)
             return Invalid("Token has already been used.");

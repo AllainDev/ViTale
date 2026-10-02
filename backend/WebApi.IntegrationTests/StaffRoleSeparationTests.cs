@@ -38,7 +38,7 @@ public class StaffRoleSeparationTests
     [Theory]
     [InlineData("GET", "/api/v1/admin/products")]
     [InlineData("GET", "/api/v1/admin/dolls")]
-    [InlineData("GET", "/api/v1/admin/characters")]
+    [InlineData("GET", "/api/v1/admin/models")]
     [InlineData("GET", "/api/v1/admin/regions")]
     [InlineData("GET", "/api/v1/admin/checkpoints")]
     [InlineData("POST", "/api/v1/admin/products")]

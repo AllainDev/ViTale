@@ -13,6 +13,32 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V07 — Liên kết chặt búp bê ↔ model 3D ↔ mã QR, trạng thái mã, API admin búp bê & model — ✅
+- Ngày: 2026-10-02
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `Domain/Enums/DollTokenStatus.cs`, `Application/DTOs/Admin/ModelDtos.cs`, `WebApi/Controllers/Admin/ModelsController.cs`, `WebApi/Security/QrUrls.cs`
+  - TẠO test: `Domain.Tests/Entities/{DollTokenStatusTests,CharacterTests}.cs` (9 + 5), `WebApi.IntegrationTests/DollAdminTests.cs` (13)
+  - TẠO migration: `20261002155037_LinkDollModelTokenV2` (chèn SQL chép `characters.product_id` → `products.model_id` TRƯỚC khi bỏ cột; mã `is_used AND user_id IS NULL` → `revoked_at`, `revoke_reason='legacy'`)
+  - SỬA: `Domain/Entities/{Character,DollToken,Product}.cs`, `ApplicationDbContext.cs`, `DatabaseSeeder.cs`, `TokenService.cs` + `ITokenService.cs`, `DollTokenRepository.cs` + `IDollTokenRepository.cs`, `CheckinService.cs` (1 dòng), `GamificationController.cs` (2 truy vấn), `AuthController.cs` (MigrateAnonymousData), `Admin/DollsController.cs` (ghi đè)
+  - XOÁ: `Application/DTOs/Admin/{CreateCharacterRequest,UpdateCharacterRequest,CreateDollRequest,GenerateDollTokensRequest}.cs` (đã grep, không còn ai dùng)
+  - SỬA test cũ: `Domain.Tests/Services/TokenServiceTests.cs`, `Application.Tests/Services/CheckinServiceTests.cs`, `WebApi.IntegrationTests/StaffRoleSeparationTests.cs`
+- Kiểm chứng:
+  - `dotnet build backend.slnx` → 0 lỗi; `dotnet test backend.slnx` → 243 PASS (Domain 116, Application 35, Integration 92), 0 fail
+  - `grep "\.ProductId" | grep -i charac` (trừ Migrations/obj) → rỗng
+  - `dotnet ef database update` → áp `LinkDollModelTokenV2`; `select … product_type='Doll'` → Nàng Tấm `has_model = t`; `\d characters` → không còn `product_id`, có `model_scale`, `model_position_y`, `model_key`, `updated_at`
+  - `verify.ps1` → đạt, không hồi quy
+- Lệch so với task + lý do:
+  - `DollToken.MarkAsUsed()` thành no-op khi đã dùng: `Claim()` nay gộp đánh dấu dùng, còn `GamificationController` (ngoài phạm vi sửa) vẫn gọi `Claim` rồi `MarkAsUsed` — nếu giữ ném lỗi thì luồng nhận búp bê hỏng. V10 viết lại luồng claim.
+  - `TokenService.RevokeTokenAsync` (thu hồi bởi người giữ): đổi kiểm `IsUsed` → `RevokedAt` và gọi `Revoke(...)`, vì mã đã nhận nay luôn `IsUsed = true`.
+  - `TokenServiceTests`: 14 chỗ `GenerateTokenForDollAsync(x)` → `GenerateTokensAsync(x, 1, null, null)[0]`; test "bound to another user" dựng trạng thái bằng `ReassignUser` (trạng thái "có chủ mà chưa dùng" không còn đạt được qua `Claim`) — assertion giữ nguyên.
+  - `StaffRoleSeparationTests`: route `characters` → `models` (V07 thay route).
+  - `ApplicationDbContext` dùng trực tiếp trong `DollsController`/`ModelsController` (cần bảng `travelers` để che email chủ mã — `IUnitOfWork` không có).
+  - Thêm 2 test ngoài danh sách: `GenerateTokens_CountOutOfRange_Returns400`, `LinkThenUnlinkModel_Works_WhenNoOwners`.
+- FINDINGS: V-004 → ✅ đã xử lý
+- Việc còn treo: trang admin cũ `/admin/characters`, `/admin/tokens` gọi API cũ → hỏng tới V09 (đúng dự kiến của task).
+- Effort đề xuất cho task kế tiếp: V08 = **M**
+
 ## TASK-V06 — Frontend admin: đăng nhập 2 bước + 2FA, phiên cookie, menu/trang theo role, trang tài khoản — ✅
 - Ngày: 2026-10-02
 - Commit: dd3a9a8
@@ -90,7 +116,7 @@
 
 ## TASK-V01 — Backend: chuẩn lỗi, nhật ký lỗi vào DB, khởi động an toàn — ✅
 - Ngày: 2026-10-02
-- Commit: <pending>
+- Commit: acc2b52
 - File đã sửa / tạo / xoá:
   - TẠO: `backend/Domain/Exceptions/AppException.cs`, `backend/Domain/Entities/AppErrorLog.cs`
   - TẠO: `backend/Application/Interfaces/Services/IErrorLogWriter.cs`, `backend/Application/DTOs/System/ClientLogRequest.cs`
@@ -159,7 +185,7 @@
 | V04 | ✅ | 62897d7 |
 | V05 | ✅ | 532c5c4 |
 | V06 | ✅ | dd3a9a8 |
-| V07 | ⬜ | |
+| V07 | ✅ | <pending> |
 | V08 | ⬜ | |
 | V09 | ⬜ | |
 | V10 | ⬜ | |

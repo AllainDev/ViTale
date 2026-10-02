@@ -32,7 +32,6 @@ public class Product
 
     // ── Navigation properties ────────────────────────────────────────────────
     public virtual ICollection<DollToken> DollTokens { get; private set; } = new List<DollToken>();
-    public virtual ICollection<Character> Characters { get; private set; } = new List<Character>();
     public virtual Region? RegionEntity { get; private set; }
 
     /// <summary>FK to the canonical Region entity. Nullable for backward compatibility.</summary>
@@ -67,6 +66,9 @@ public class Product
     /// <summary>FK tới Character (model 3D). Mỗi sản phẩm tối đa 1 model (P03a — D10).</summary>
     public Guid? ModelId { get; private set; }
     public virtual Character? Model { get; private set; }
+
+    /// <summary>V07: chỉ sinh mã QR khi búp bê chưa xoá và model đã có file (cần Include(Model)).</summary>
+    public bool CanMintTokens => !IsDeleted && ProductType == ProductType.Doll && Model is { IsDeleted: false, HasFile: true };
 
     protected Product() { }
 

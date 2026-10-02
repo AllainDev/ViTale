@@ -723,7 +723,7 @@ public class AuthController : BaseController
 
         // Migrate unclaimed / claimed-but-not-used doll tokens
         var orphanedDollTokens = await _db.DollTokens
-            .Where(t => t.UserId == fromTravelerId)
+            .Where(t => t.UserId == fromTravelerId && t.RevokedAt == null)
             .ToListAsync(ct);
 
         if (orphanedDollTokens.Count > 0)

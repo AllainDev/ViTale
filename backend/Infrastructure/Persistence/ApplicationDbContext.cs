@@ -275,11 +275,7 @@ public class ApplicationDbContext : DbContext
              .HasForeignKey(t => t.DollId)
              .OnDelete(DeleteBehavior.Restrict);
 
-            e.HasMany(x => x.Characters)
-             .WithOne(c => c.Product)
-             .HasForeignKey(c => c.ProductId)
-             .IsRequired(false)
-             .OnDelete(DeleteBehavior.SetNull);
+            e.Ignore(x => x.CanMintTokens);
 
             // P03a — mỗi Product có đúng 1 model 3D (Character). model_id NULL = chưa gán.
             e.Property(x => x.ModelId).HasColumnName("model_id").IsRequired(false);
@@ -354,15 +350,22 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("characters");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.RegionId).HasColumnName("region_id").IsRequired(false);
-            e.Property(x => x.ProductId).HasColumnName("product_id");
             e.Property(x => x.ModelUrl).HasColumnName("model_url");
             e.Property(x => x.AnimationClips).HasColumnName("animation_clips").HasColumnType("jsonb");
             e.Property(x => x.Description).HasColumnName("description");
             e.Property(x => x.IsDeleted).HasColumnName("is_deleted").HasDefaultValue(false);
+            // V07 — thông tin file model (R2) + tham số hiển thị
+            e.Property(x => x.ModelKey).HasColumnName("model_key").IsRequired(false);
+            e.Property(x => x.ModelSizeBytes).HasColumnName("model_size_bytes").IsRequired(false);
+            e.Property(x => x.ModelUploadedAt).HasColumnName("model_uploaded_at").IsRequired(false);
+            e.Property(x => x.ModelScale).HasColumnName("model_scale").HasDefaultValue(2.0);
+            e.Property(x => x.ModelPositionY).HasColumnName("model_position_y").HasDefaultValue(-1.2);
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+            e.Ignore(x => x.HasFile);
         });
 
         // ── StoryChapter ──────────────────────────────────────
@@ -596,11 +599,17 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
             e.Property(x => x.IsUsed).HasColumnName("is_used").HasDefaultValue(false);
             e.Property(x => x.UsedAt).HasColumnName("used_at");
+            // V07 — thu hồi + nguồn gốc lô mã
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at").IsRequired(false);
+            e.Property(x => x.RevokeReason).HasColumnName("revoke_reason").IsRequired(false);
+            e.Property(x => x.BatchLabel).HasColumnName("batch_label").IsRequired(false);
+            e.Property(x => x.CreatedByStaffId).HasColumnName("created_by_staff_id").IsRequired(false);
             e.Property(x => x.RowVersion).HasColumnName("row_version").IsConcurrencyToken().ValueGeneratedNever();
 
             e.HasIndex(x => x.Token).IsUnique().HasDatabaseName("idx_doll_tokens_token");
             e.HasIndex(x => x.DollId).HasDatabaseName("idx_doll_tokens_doll_id");
             e.HasIndex(x => x.UserId).HasDatabaseName("idx_doll_tokens_user_id");
+            e.HasIndex(x => new { x.DollId, x.BatchLabel }).HasDatabaseName("idx_doll_tokens_batch_label");
         });
 
         // ── XpTransaction ─────────────────────────────────────

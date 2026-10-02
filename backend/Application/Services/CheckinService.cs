@@ -108,7 +108,7 @@ public class CheckinService : ICheckinService
         bool isFirstCheckin = existingStamp == null;
         bool alreadyHasDollBonus = existingStamp?.HasDollBonus ?? false;
 
-        var ownsDollInRegion = await _dollTokens.OwnsDollInRegionAsync(travelerId, checkpoint.Region, ct);
+        var ownsDollInRegion = await _dollTokens.OwnsDollInRegionAsync(travelerId, checkpoint.RegionId, checkpoint.Region, ct);
 
         bool dollBonusEligible = ownsDollInRegion && !alreadyHasDollBonus;
 

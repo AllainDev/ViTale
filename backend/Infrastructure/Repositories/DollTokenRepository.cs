@@ -11,13 +11,13 @@ public class DollTokenRepository : IDollTokenRepository
 
     public DollTokenRepository(ApplicationDbContext db) => _db = db;
 
-    public Task<bool> OwnsDollInRegionAsync(Guid userId, string region, CancellationToken ct = default) =>
+    public Task<bool> OwnsDollInRegionAsync(Guid userId, Guid? regionId, string region, CancellationToken ct = default) =>
         _db.DollTokens
-            .Where(t => t.UserId == userId)
+            .Where(t => t.UserId == userId && t.RevokedAt == null)
             .Join(
                 _db.Products.Where(p => p.ProductType == ProductType.Doll),
                 t => t.DollId,
                 p => p.Id,
-                (t, p) => p.Region)
-            .AnyAsync(r => r == region, ct);
+                (t, p) => p)
+            .AnyAsync(p => (regionId != null && p.RegionId == regionId) || p.Region == region, ct);
 }

@@ -61,11 +61,11 @@ public class TokenServiceTests : IDisposable
     // ────────────────────────────────────────────────────────────────────
 
     [Fact]
-    public async Task GenerateTokenForDollAsync_ShouldProduceSignedVidToken()
+    public async Task GenerateTokensAsync_ShouldProduceSignedVidToken()
     {
         var dollId = await CreateDollAsync();
 
-        var result = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var result = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         Assert.NotNull(result);
         Assert.NotEmpty(result.Token);
@@ -76,13 +76,13 @@ public class TokenServiceTests : IDisposable
     }
 
     [Fact]
-    public async Task GenerateTokenForDollAsync_ShouldCreateUniqueTokens()
+    public async Task GenerateTokensAsync_ShouldCreateUniqueTokens()
     {
         var dollId1 = await CreateDollAsync();
         var dollId2 = await CreateDollAsync();
 
-        var result1 = await _tokenService.GenerateTokenForDollAsync(dollId1);
-        var result2 = await _tokenService.GenerateTokenForDollAsync(dollId2);
+        var result1 = (await _tokenService.GenerateTokensAsync(dollId1, 1, null, null))[0];
+        var result2 = (await _tokenService.GenerateTokensAsync(dollId2, 1, null, null))[0];
 
         Assert.NotEqual(result1.Token, result2.Token);
     }
@@ -96,7 +96,7 @@ public class TokenServiceTests : IDisposable
     {
         var dollId = await CreateDollAsync();
         var userId = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         var validationResult = await _tokenService.ValidateTokenAsync(tokenResult.Token, userId);
 
@@ -121,7 +121,7 @@ public class TokenServiceTests : IDisposable
     {
         var dollId = await CreateDollAsync();
         var userId = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         // Flip one char in the random payload to break the HMAC.
         var tampered = tokenResult.Token[..6]
@@ -152,7 +152,7 @@ public class TokenServiceTests : IDisposable
         var userId = Guid.NewGuid();
 
         // Generate a real token, then backdate its ExpiresAt to test expiry.
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
         var entity = await _context.DollTokens.FirstAsync(t => t.Token == tokenResult.Token);
 
         // Force expiry by reaching into the entity via reflection (ExpiresAt has private setter).
@@ -171,7 +171,7 @@ public class TokenServiceTests : IDisposable
     {
         var dollId = await CreateDollAsync();
         var userId = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         // Claim + mark used (the same steps the controller does under a transaction)
         await ClaimAsync(tokenResult.Token, userId);
@@ -189,11 +189,12 @@ public class TokenServiceTests : IDisposable
         var dollId = await CreateDollAsync();
         var userId1 = Guid.NewGuid();
         var userId2 = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
-        // Claim by user 1 (but don't mark as used, so the token is still "available")
+        // Bind to user 1 without marking used. V07: Claim() now also marks used, so the
+        // "bound but unused" state is only reachable via ReassignUser (anonymous → account merge).
         var entity = await _context.DollTokens.FirstAsync(t => t.Token == tokenResult.Token);
-        entity.Claim(userId1);
+        entity.ReassignUser(userId1);
         await _context.SaveChangesAsync();
 
         // User 2 should be rejected because the token is bound to user 1
@@ -214,7 +215,7 @@ public class TokenServiceTests : IDisposable
         //
         // Instead, validate the basic flow: any Doll token validates fine.
         var dollId = await CreateDollAsync();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         var validation = await _tokenService.ValidateTokenAsync(tokenResult.Token, Guid.NewGuid());
 
@@ -226,7 +227,7 @@ public class TokenServiceTests : IDisposable
     {
         // Doll is in "Hà Nội", checkpoint is in "Huế" → must fail
         var dollId = await CreateDollAsync(region: "Hà Nội");
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         var validation = await _tokenService.ValidateTokenForRegionAsync(
             tokenResult.Token, Guid.NewGuid(), checkpointRegion: "Huế");
@@ -239,7 +240,7 @@ public class TokenServiceTests : IDisposable
     public async Task ValidateTokenForRegionAsync_ShouldAcceptMatchingRegion()
     {
         var dollId = await CreateDollAsync(region: "Hà Nội");
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         var validation = await _tokenService.ValidateTokenForRegionAsync(
             tokenResult.Token, Guid.NewGuid(), checkpointRegion: "Hà Nội");
@@ -256,7 +257,7 @@ public class TokenServiceTests : IDisposable
     {
         var dollId = await CreateDollAsync();
         var userId = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
         await ClaimAsync(tokenResult.Token, userId);
 
         var inventory = await _tokenService.GetUserTokenInventoryAsync(userId);
@@ -272,7 +273,7 @@ public class TokenServiceTests : IDisposable
     {
         var dollId = await CreateDollAsync();
         var userId = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         // Bind to user (Revoke requires UserId match)
         var entity = await _context.DollTokens.FirstAsync(t => t.Token == tokenResult.Token);
@@ -292,7 +293,7 @@ public class TokenServiceTests : IDisposable
         var dollId = await CreateDollAsync();
         var userId1 = Guid.NewGuid();
         var userId2 = Guid.NewGuid();
-        var tokenResult = await _tokenService.GenerateTokenForDollAsync(dollId);
+        var tokenResult = (await _tokenService.GenerateTokensAsync(dollId, 1, null, null))[0];
 
         var entity = await _context.DollTokens.FirstAsync(t => t.Token == tokenResult.Token);
         entity.Claim(userId1);

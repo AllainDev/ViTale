@@ -1,358 +1,342 @@
-using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
-using Microsoft.AspNetCore.Mvc;
-using Domain.Common;
-using WebApi.Middleware;
-using WebApi.Security;
-using Application.Interfaces.Persistence;
+using System.Text;
 using Application.DTOs;
+using Application.Interfaces.Services;
+using Domain.Constants;
 using Domain.Entities;
 using Domain.Enums;
-using Microsoft.EntityFrameworkCore;
+using Domain.Exceptions;
+using Infrastructure.Persistence;
 using Microsoft.AspNetCore.Authorization;
-using Domain.Constants;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApi.Security;
 
 namespace WebApi.Controllers.Admin;
 
-[Route("api/v1/admin")]
+/// <summary>
+/// V07 — búp bê (Product loại Doll) ↔ model 3D ↔ mã QR (01-CONTRACTS C.3 "Búp bê").
+/// Búp bê mới tạo ở trang Sản phẩm (POST /admin/products với productType "Doll").
+/// </summary>
+[Route("api/v1/admin/dolls")]
 [Authorize(Policy = StaffPolicies.Manager)]
 public class DollsController : StaffControllerBase
 {
-    private readonly IStorageService _storage;
-    private readonly ISecureRandomService _random;
-    private readonly ILogger<DollsController> _logger;
-    private readonly IUnitOfWork _uow;
-    private readonly ITokenService _tokenService;
-    private readonly IProductRepository _products;
-    private readonly IStaffAudit _audit;
+    private const int MaxTokensPerBatch = 500;
+    private const int MaxPageSize = 100;
 
-    public DollsController(
-        IStorageService storage,
-        ISecureRandomService random,
-        ILogger<DollsController> logger,
-        IUnitOfWork uow,
-        ITokenService tokenService,
-        IProductRepository products,
-        IStaffAudit audit)
+    private readonly ApplicationDbContext _db;
+    private readonly ITokenService _tokenService;
+    private readonly IStaffAudit _audit;
+    private readonly IConfiguration _config;
+
+    public DollsController(ApplicationDbContext db, ITokenService tokenService, IStaffAudit audit, IConfiguration config)
     {
-        _storage = storage;
-        _random = random;
-        _logger = logger;
-        _uow = uow;
+        _db = db;
         _tokenService = tokenService;
-        _products = products;
         _audit = audit;
+        _config = config;
     }
 
-    /// <summary>POST /api/v1/admin/upload-character-model</summary>
-    [HttpPost("upload-character-model")]
-    [RequestSizeLimit(10 * 1024 * 1024)] // 10MB limit
-    public async Task<IActionResult> UploadCharacterModel(IFormFile file, CancellationToken ct)
+    // ── Búp bê ──────────────────────────────────────────────────────────────
+
+    /// <summary>GET /api/v1/admin/dolls — mọi búp bê (kể cả đã xoá, chưa có model) + đếm mã theo trạng thái.</summary>
+    [HttpGet("")]
+    public async Task<IActionResult> List(CancellationToken ct)
     {
-        if (file == null || file.Length == 0) return BadRequest(new { message = "No file provided." });
-        if (file.Length > 10 * 1024 * 1024) return BadRequest(new { message = "File exceeds 10MB limit." });
+        var dolls = await _db.Products.AsNoTracking()
+            .Where(p => p.ProductType == ProductType.Doll)
+            .Include(p => p.Model)
+            .Include(p => p.Images)
+            .ToListAsync(ct);
 
-        using var ms = new MemoryStream();
-        await file.CopyToAsync(ms, ct);
-        var fileBytes = ms.ToArray();
+        var counts = await CountTokensAsync(dolls.Select(d => d.Id).ToList(), ct);
 
-        var validationResult = FileValidator.Validate3DModel(fileBytes, file.FileName);
-        if (!validationResult.IsSuccess)
+        var result = dolls
+            .OrderBy(d => d.IsDeleted).ThenBy(d => d.Name)
+            .Select(d => ToSummary(d, counts.GetValueOrDefault(d.Id, EmptyCounts)))
+            .ToList();
+        return Ok(result);
+    }
+
+    /// <summary>GET /api/v1/admin/dolls/{productId} — summary + model đầy đủ.</summary>
+    [HttpGet("{productId:guid}")]
+    public async Task<IActionResult> Get(Guid productId, CancellationToken ct)
+    {
+        var doll = await LoadDollAsync(productId, tracking: false, ct);
+        var counts = await CountTokensAsync(new List<Guid> { doll.Id }, ct);
+        var c = counts.GetValueOrDefault(doll.Id, EmptyCounts);
+
+        return Ok(new DollAdminDetail(
+            doll.Id, doll.Name, doll.NameVi, doll.Slug, CoverImage(doll), doll.IsDeleted,
+            doll.Model == null ? null : ModelsController.ToDto(doll.Model, new LinkedDollRef(doll.Id, doll.Name)),
+            c));
+    }
+
+    /// <summary>PUT /api/v1/admin/dolls/{productId}/model — gắn / đổi / gỡ model 3D.</summary>
+    [HttpPut("{productId:guid}/model")]
+    public async Task<IActionResult> LinkModel(Guid productId, [FromBody] LinkModelRequest req, CancellationToken ct)
+    {
+        var doll = await LoadDollAsync(productId, tracking: true, ct);
+
+        if (req.ModelId == null)
         {
-            _logger.LogWarning("Blocked malicious/invalid 3D model upload: {Reason}", validationResult.Error);
-            return BadRequest(new { message = validationResult.Error });
+            var hasOwners = await _db.DollTokens.AnyAsync(
+                t => t.DollId == productId && t.RevokedAt == null && t.UserId != null, ct);
+            if (hasOwners)
+                throw new AppException("MODEL_IN_USE", 409,
+                    "Doll has owners; replace the model instead of removing it.", new { reason = "claimed-tokens" });
+        }
+        else
+        {
+            var modelExists = await _db.Characters.AnyAsync(c => c.Id == req.ModelId && !c.IsDeleted, ct);
+            if (!modelExists)
+                throw new AppException("NOT_FOUND", 404, "Model not found.");
+
+            var usedByOther = await _db.Products.AnyAsync(p => p.ModelId == req.ModelId && p.Id != productId, ct);
+            if (usedByOther)
+                throw new AppException("MODEL_IN_USE", 409, "Model is already linked to another doll.");
         }
 
-        var hash = _random.GenerateFileHash(Convert.ToBase64String(fileBytes));
-        var key = $"characters/model-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{hash[..8]}.glb";
+        doll.SetModel(req.ModelId);
+        await _db.SaveChangesAsync(ct);
+        await _audit.LogAsync(StaffAuditActions.DollModelLinked, "product", productId.ToString(),
+            req.ModelId?.ToString() ?? "unlinked", ct: ct);
 
-        var url = await _storage.UploadAsync(fileBytes, key, validationResult.Value!, ct);
-        if (url == null) return StatusCode(500, new { message = "Failed to upload to storage." });
-
-        await _audit.LogAsync(StaffAuditActions.ModelFileUploaded, "model", key, file.FileName, ct: ct);
-        return Ok(new { url });
+        var reloaded = await LoadDollAsync(productId, tracking: false, ct);
+        var counts = await CountTokensAsync(new List<Guid> { productId }, ct);
+        return Ok(ToSummary(reloaded, counts.GetValueOrDefault(productId, EmptyCounts)));
     }
 
-    // ── Character CRUD ───────────────────────────────────────────
-    [HttpGet("characters")]
-    public async Task<IActionResult> GetCharacters(
-        [FromQuery] string? search, [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
-    {
-        var query = _uow.Characters.Query().Where(x => !x.IsDeleted);
+    // ── Mã QR ───────────────────────────────────────────────────────────────
 
-        if (!string.IsNullOrEmpty(search))
+    /// <summary>GET /api/v1/admin/dolls/{productId}/tokens — lọc theo trạng thái / lô / chuỗi mã, phân trang.</summary>
+    [HttpGet("{productId:guid}/tokens")]
+    public async Task<IActionResult> ListTokens(
+        Guid productId,
+        [FromQuery] string? status,
+        [FromQuery] string? batch,
+        [FromQuery] string? search,
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 50,
+        CancellationToken ct = default)
+    {
+        await LoadDollAsync(productId, tracking: false, ct);
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
+        var now = DateTime.UtcNow;
+
+        var query = FilterByStatus(_db.DollTokens.AsNoTracking().Where(t => t.DollId == productId), status, now);
+        if (!string.IsNullOrWhiteSpace(batch))
+            query = query.Where(t => t.BatchLabel == batch);
+        if (!string.IsNullOrWhiteSpace(search))
         {
-            var s = search.ToLower();
-            query = query.Where(x => x.Name.ToLower().Contains(s) || x.Region.ToLower().Contains(s));
+            var s = search.Trim().ToUpper();
+            query = query.Where(t => t.Token.ToUpper().Contains(s));
         }
 
         var total = await query.CountAsync(ct);
-        var items = await query.OrderByDescending(x => x.Id)
-                               .Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-
-        return Ok(new { data = items, total, page, pageSize });
-    }
-
-    [HttpPost("characters")]
-    public async Task<IActionResult> CreateCharacter([FromBody] CreateCharacterRequest req, CancellationToken ct)
-    {
-        var character = Character.Create(req.Name, req.Region, req.ModelUrl, "{}", req.Description, req.ProductId);
-        _uow.Characters.Add(character);
-        await _uow.SaveChangesAsync(ct);
-        await _audit.LogAsync(StaffAuditActions.ModelCreated, "model", character.Id.ToString(), character.Name, ct: ct);
-        return Ok(character);
-    }
-
-    [HttpPut("characters/{id}")]
-    public async Task<IActionResult> UpdateCharacter(Guid id, [FromBody] UpdateCharacterRequest req, CancellationToken ct)
-    {
-        var character = await _uow.Characters.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (character == null) return NotFound();
-
-        character.Update(req.Name, req.Region, req.ModelUrl, req.Description);
-        await _uow.SaveChangesAsync(ct);
-        await _audit.LogAsync(StaffAuditActions.ModelUpdated, "model", character.Id.ToString(), character.Name, ct: ct);
-        return Ok(character);
-    }
-
-    [HttpDelete("characters/{id}")]
-    public async Task<IActionResult> DeleteCharacter(Guid id, CancellationToken ct)
-    {
-        var character = await _uow.Characters.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
-        if (character == null) return NotFound();
-        
-        character.SoftDelete();
-        await _uow.SaveChangesAsync(ct);
-        await _audit.LogAsync(StaffAuditActions.ModelDeleted, "model", character.Id.ToString(), character.Name, ct: ct);
-        return NoContent();
-    }
-
-    // ── Doll (Product) + Token management ─────────────────────────────────────────
-    // The "QR" string the user actually scans is the DollToken.Token (see TokenService).
-    // Admins use these endpoints to create a Doll MODEL and then mint any number of
-    // single-use QR tokens for that model. Each physical unit sold carries one token.
-
-    /// <summary>GET /api/v1/admin/dolls — list all Doll models with token stats.</summary>
-    [HttpGet("dolls")]
-    public async Task<IActionResult> GetDolls(CancellationToken ct)
-    {
-        var dolls = await _uow.Products.Query()
-            .AsNoTracking()
-            .Where(p => p.ProductType == ProductType.Doll && !p.IsDeleted && _uow.Characters.Query().Any(c => c.ProductId == p.Id && !c.IsDeleted))
-            .OrderBy(p => p.Region).ThenBy(p => p.Name)
-            .Select(p => new
-            {
-                p.Id,
-                p.Name,
-                p.Sku,
-                p.Region,
-                p.ImageUrl,
-                p.CreatedAt,
-                ModelUrl = _uow.Characters.Query()
-                    .Where(c => c.ProductId == p.Id && !c.IsDeleted)
-                    .Select(c => c.ModelUrl)
-                    .FirstOrDefault(),
-                Character = _uow.Characters.Query()
-                    .Where(c => c.ProductId == p.Id && !c.IsDeleted)
-                    .Select(c => new { c.Id, c.Name, c.ModelUrl })
-                    .FirstOrDefault()
-            })
+        var tokens = await query
+            .OrderByDescending(t => t.GeneratedAt)
+            .Skip((page - 1) * pageSize).Take(pageSize)
             .ToListAsync(ct);
 
-        // Count tokens per doll
-        var dollIds = dolls.Select(d => d.Id).ToList();
-        var tokenStats = await _uow.DollTokens.Query()
-            .AsNoTracking()
-            .Where(t => dollIds.Contains(t.DollId))
+        var emails = await OwnerEmailsAsync(tokens, ct);
+        var batches = await _db.DollTokens.AsNoTracking()
+            .Where(t => t.DollId == productId && t.BatchLabel != null)
+            .Select(t => t.BatchLabel!)
+            .Distinct()
+            .OrderByDescending(b => b)
+            .ToListAsync(ct);
+
+        return Ok(new
+        {
+            items = tokens.Select(t => ToTokenDto(t, now, emails)).ToList(),
+            total,
+            page,
+            pageSize,
+            batches
+        });
+    }
+
+    /// <summary>POST /api/v1/admin/dolls/{productId}/tokens — sinh 1 lô mã (chỉ khi búp bê có model đã có file).</summary>
+    [HttpPost("{productId:guid}/tokens")]
+    public async Task<IActionResult> GenerateTokens(Guid productId, [FromBody] GenerateTokensRequest req, CancellationToken ct)
+    {
+        if (req.Count < 1 || req.Count > MaxTokensPerBatch)
+            throw new AppException("VALIDATION_ERROR", 400, $"count must be between 1 and {MaxTokensPerBatch}.",
+                new { count = new[] { $"Must be between 1 and {MaxTokensPerBatch}." } });
+
+        var doll = await LoadDollAsync(productId, tracking: false, ct);
+        if (!doll.CanMintTokens)
+            throw new AppException("DOLL_HAS_NO_MODEL", 409,
+                "Link a 3D model with an uploaded file before generating QR codes.");
+
+        var batchLabel = string.IsNullOrWhiteSpace(req.BatchLabel) ? DefaultBatchLabel(DateTime.UtcNow) : req.BatchLabel.Trim();
+        var tokens = await _tokenService.GenerateTokensAsync(productId, req.Count, batchLabel, CurrentStaffId, ct);
+        var label = tokens.FirstOrDefault()?.BatchLabel ?? batchLabel;
+
+        await _audit.LogAsync(StaffAuditActions.TokensGenerated, "product", productId.ToString(),
+            $"{tokens.Count} in {label}", ct: ct);
+
+        var now = DateTime.UtcNow;
+        var empty = new Dictionary<Guid, string>();
+        return Ok(new
+        {
+            batchLabel = label,
+            tokens = tokens.Select(t => ToTokenDto(t, now, empty)).ToList()
+        });
+    }
+
+    /// <summary>POST /api/v1/admin/dolls/{productId}/tokens/{tokenId}/revoke — thu hồi mã (không đảo ngược).</summary>
+    [HttpPost("{productId:guid}/tokens/{tokenId:guid}/revoke")]
+    public async Task<IActionResult> RevokeToken(Guid productId, Guid tokenId, [FromBody] RevokeTokenRequest req, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(req.Reason) || req.Reason.Trim().Length > 300)
+            throw new AppException("VALIDATION_ERROR", 400, "reason is required (max 300 characters).",
+                new { reason = new[] { "Required, max 300 characters." } });
+
+        var token = await _db.DollTokens.FirstOrDefaultAsync(t => t.Id == tokenId && t.DollId == productId, ct)
+            ?? throw new AppException("NOT_FOUND", 404, "Token not found.");
+        if (token.RevokedAt != null)
+            throw new AppException("CONFLICT", 409, "Token is already revoked.");
+
+        var now = DateTime.UtcNow;
+        token.Revoke(req.Reason, now);
+        await _db.SaveChangesAsync(ct);
+
+        await _audit.LogAsync(StaffAuditActions.TokenRevoked, "token", tokenId.ToString(), token.RevokeReason, ct: ct);
+
+        var emails = await OwnerEmailsAsync(new List<DollToken> { token }, ct);
+        return Ok(ToTokenDto(token, now, emails));
+    }
+
+    /// <summary>GET /api/v1/admin/dolls/{productId}/tokens/export.csv?batch= — CSV UTF-8 có BOM để in QR.</summary>
+    [HttpGet("{productId:guid}/tokens/export.csv")]
+    public async Task<IActionResult> ExportCsv(Guid productId, [FromQuery] string? batch, CancellationToken ct)
+    {
+        var doll = await LoadDollAsync(productId, tracking: false, ct);
+        var query = _db.DollTokens.AsNoTracking().Where(t => t.DollId == productId);
+        if (!string.IsNullOrWhiteSpace(batch))
+            query = query.Where(t => t.BatchLabel == batch);
+        var tokens = await query.OrderBy(t => t.GeneratedAt).ToListAsync(ct);
+
+        var now = DateTime.UtcNow;
+        var sb = new StringBuilder();
+        sb.Append("token,qrUrl,status,batchLabel,generatedAt\n");
+        foreach (var t in tokens)
+        {
+            sb.Append(Csv(t.Token)).Append(',')
+              .Append(Csv(QrUrls.For(_config, t.Token))).Append(',')
+              .Append(Csv(t.StatusAt(now).ToString())).Append(',')
+              .Append(Csv(t.BatchLabel ?? string.Empty)).Append(',')
+              .Append(Csv(t.GeneratedAt.ToString("O"))).Append('\n');
+        }
+
+        var bytes = Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(sb.ToString())).ToArray();
+        var fileName = $"qr-{doll.Slug ?? productId.ToString()}-{(string.IsNullOrWhiteSpace(batch) ? "all" : batch)}.csv";
+        return File(bytes, "text/csv; charset=utf-8", fileName);
+    }
+
+    // ── Helpers ─────────────────────────────────────────────────────────────
+
+    private static readonly DollTokenCounts EmptyCounts = new(0, 0, 0, 0);
+
+    private async Task<Product> LoadDollAsync(Guid productId, bool tracking, CancellationToken ct)
+    {
+        var query = _db.Products.Include(p => p.Model).Include(p => p.Images).AsQueryable();
+        if (!tracking) query = query.AsNoTracking();
+        var doll = await query.FirstOrDefaultAsync(p => p.Id == productId, ct);
+        if (doll == null || doll.ProductType != ProductType.Doll)
+            throw new AppException("NOT_FOUND", 404, "Doll not found.");
+        return doll;
+    }
+
+    /// <summary>Đếm mã theo trạng thái bằng MỘT truy vấn GroupBy (không N+1).</summary>
+    private async Task<Dictionary<Guid, DollTokenCounts>> CountTokensAsync(List<Guid> productIds, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var rows = await _db.DollTokens.AsNoTracking()
+            .Where(t => productIds.Contains(t.DollId))
             .GroupBy(t => t.DollId)
             .Select(g => new
             {
                 DollId = g.Key,
-                Total = g.Count(),
-                Unused = g.Count(t => !t.IsUsed),
-                Used = g.Count(t => t.IsUsed)
-            })
-            .ToDictionaryAsync(x => x.DollId, ct);
-
-        var result = dolls.Select(d => new
-        {
-            d.Id, d.Name, d.Sku, d.Region, d.ImageUrl, d.CreatedAt,
-            modelUrl = d.ModelUrl,
-            character = d.Character,
-            tokens = tokenStats.GetValueOrDefault(d.Id)
-        }).ToList();
-
-        return Ok(new { dolls = result, total = result.Count });
-    }
-
-    /// <summary>
-    /// POST /api/v1/admin/dolls — upsert a Doll model by <c>region</c>.
-    /// <para>
-    /// If a Doll with the same region (case-insensitive, trimmed) already exists, the
-    /// existing one is returned with <c>reused=true</c> and no duplicate row is
-    /// inserted. This matches the requirement: "khi tạo mới model trong admin thì sẽ
-    /// lấy theo product có type=doll có sẵn".
-    /// </para>
-    /// </summary>
-    [HttpPost("dolls")]
-    public async Task<IActionResult> CreateDoll([FromBody] CreateDollRequest req, CancellationToken ct)
-    {
-        if (req == null || string.IsNullOrWhiteSpace(req.Region))
-            return BadRequest(new { success = false, message = "Region is required." });
-
-        var region = req.Region.Trim();
-
-        // Upsert: prefer the existing Doll for this region so we never duplicate.
-        var existing = await _products.GetDollByRegionAsync(region, ct);
-        if (existing != null)
-        {
-            // Optionally patch sku / image on the existing row when caller provided them.
-            bool dirty = false;
-            if (!string.IsNullOrWhiteSpace(req.Sku) && req.Sku != existing.Sku)
-            {
-                existing.Update(sku: req.Sku, region: null);
-                dirty = true;
-            }
-            if (!string.IsNullOrWhiteSpace(req.ImageUrl) && req.ImageUrl != existing.ImageUrl)
-            {
-                // SOLID fix: use the domain's own UpdateImageUrl method instead of reflection.
-                // Reflection bypasses all invariants, is brittle, slow, and unsafe.
-                existing.UpdateImageUrl(req.ImageUrl);
-                dirty = true;
-            }
-            if (dirty) await _products.UpdateAsync(existing, ct);
-
-            _logger.LogInformation(
-                "Admin reused Doll {Id} for region {Region} (sku={Sku})",
-                existing.Id, existing.Region, existing.Sku);
-
-            await _audit.LogAsync(StaffAuditActions.ProductCreated, "product", existing.Id.ToString(), "doll upsert", ct: ct);
-            return Ok(new
-            {
-                success = true,
-                reused = true,
-                doll = new
-                {
-                    existing.Id, existing.Sku, existing.Region,
-                    existing.ImageUrl, existing.CreatedAt
-                }
-            });
-        }
-
-        var doll = Product.Create(req.Sku ?? region, region, ProductType.Doll, sku: req.Sku, imageUrl: req.ImageUrl);
-        _uow.Products.Add(doll);
-        await _uow.SaveChangesAsync(ct);
-
-        _logger.LogInformation(
-            "Admin created Doll {Id} (region={Region}, sku={Sku})",
-            doll.Id, doll.Region, doll.Sku);
-
-        await _audit.LogAsync(StaffAuditActions.ProductCreated, "product", doll.Id.ToString(), "doll upsert", ct: ct);
-        return Ok(new
-        {
-            success = true,
-            reused = false,
-            doll = new
-            {
-                doll.Id, doll.Sku, doll.Region, doll.ImageUrl, doll.CreatedAt
-            }
-        });
-    }
-
-    /// <summary>GET /api/v1/admin/dolls/{dollId}/tokens — list tokens for a doll.</summary>
-    [HttpGet("dolls/{dollId}/tokens")]
-    public async Task<IActionResult> GetDollTokens(Guid dollId, CancellationToken ct)
-    {
-        var doll = await _uow.Products.Query().FirstOrDefaultAsync(x => x.Id == dollId, ct); if (doll == null || doll.ProductType != Domain.Enums.ProductType.Doll)
-            return NotFound(new { message = "Model 3D not found." });
-
-        var tokens = await _uow.DollTokens.Query()
-            .AsNoTracking()
-            .Where(t => t.DollId == dollId)
-            .OrderByDescending(t => t.GeneratedAt)
-            .Select(t => new
-            {
-                t.Id,
-                t.Token,
-                t.GeneratedAt,
-                t.ExpiresAt,
-                t.IsUsed,
-                t.UsedAt,
-                t.UserId,
-                t.ClaimedAt,
-                status = t.IsUsed ? "used" : (t.ExpiresAt <= DateTime.UtcNow ? "expired" : "available")
+                Revoked = g.Count(t => t.RevokedAt != null),
+                Claimed = g.Count(t => t.RevokedAt == null && t.UserId != null),
+                Expired = g.Count(t => t.RevokedAt == null && t.UserId == null && t.ExpiresAt <= now),
+                Total = g.Count()
             })
             .ToListAsync(ct);
 
-        return Ok(new
-        {
-            doll = new { doll.Id, Sku = doll.Sku, doll.Region },
-            tokens,
-            total = tokens.Count
-        });
+        return rows.ToDictionary(
+            r => r.DollId,
+            r => new DollTokenCounts(r.Total - r.Revoked - r.Claimed - r.Expired, r.Claimed, r.Revoked, r.Expired));
     }
 
-    /// <summary>
-    /// POST /api/v1/admin/dolls/{dollId}/tokens — generate <c>count</c> new single-use tokens.
-    /// Returns the raw token strings so the admin can print them as QRs.
-    /// </summary>
-    [HttpPost("dolls/{dollId}/tokens")]
-    public async Task<IActionResult> GenerateDollTokens(
-        Guid dollId,
-        [FromBody] GenerateDollTokensRequest? req,
-        CancellationToken ct)
+    private static IQueryable<DollToken> FilterByStatus(IQueryable<DollToken> q, string? status, DateTime now)
     {
-        req ??= new GenerateDollTokensRequest();
-        var count = Math.Clamp(req.Count ?? 1, 1, 1000);
-
-        var doll = await _uow.Products.Query().FirstOrDefaultAsync(x => x.Id == dollId, ct); if (doll == null || doll.ProductType != Domain.Enums.ProductType.Doll)
-            return NotFound(new { message = "Model 3D not found." });
-
-        var generated = new List<object>(count);
-        for (int i = 0; i < count; i++)
+        if (string.IsNullOrWhiteSpace(status)) return q;
+        return status.Trim().ToLowerInvariant() switch
         {
-            var result = await _tokenService.GenerateTokenForDollAsync(dollId, ct);
-            generated.Add(new
-            {
-                result.Token,
-                dollId,
-                dollRegion = doll.Region,
-                dollSku = doll.Sku,
-                result.GeneratedAt,
-                result.ExpiresAt
-            });
+            "revoked" => q.Where(t => t.RevokedAt != null),
+            "claimed" => q.Where(t => t.RevokedAt == null && t.UserId != null),
+            "expired" => q.Where(t => t.RevokedAt == null && t.UserId == null && t.ExpiresAt <= now),
+            "available" => q.Where(t => t.RevokedAt == null && t.UserId == null && (t.ExpiresAt == null || t.ExpiresAt > now)),
+            _ => throw new AppException("VALIDATION_ERROR", 400, "Unknown status filter.",
+                new { status = new[] { "available | claimed | revoked | expired" } })
+        };
+    }
+
+    /// <summary>tokenId → email đã che (traveler → passport account).</summary>
+    private async Task<Dictionary<Guid, string>> OwnerEmailsAsync(IReadOnlyCollection<DollToken> tokens, CancellationToken ct)
+    {
+        var userIds = tokens.Where(t => t.UserId != null).Select(t => t.UserId!.Value).Distinct().ToList();
+        if (userIds.Count == 0) return new Dictionary<Guid, string>();
+
+        var owners = await _db.Travelers.AsNoTracking()
+            .Where(tr => userIds.Contains(tr.Id) && tr.LinkedAccountId != null)
+            .Join(_db.PassportAccounts.AsNoTracking(), tr => tr.LinkedAccountId, a => (Guid?)a.Id,
+                (tr, a) => new { TravelerId = tr.Id, a.Email })
+            .ToListAsync(ct);
+        var byTraveler = owners.ToDictionary(o => o.TravelerId, o => o.Email);
+
+        return tokens
+            .Where(t => t.UserId != null && byTraveler.ContainsKey(t.UserId.Value))
+            .ToDictionary(t => t.Id, t => Mask(byTraveler[t.UserId!.Value]));
+    }
+
+    private TokenDto ToTokenDto(DollToken t, DateTime now, IReadOnlyDictionary<Guid, string> emails) => new(
+        t.Id, t.Token, QrUrls.For(_config, t.Token), t.StatusAt(now).ToString(), t.BatchLabel,
+        t.GeneratedAt, t.ExpiresAt, t.ClaimedAt, emails.GetValueOrDefault(t.Id), t.RevokedAt, t.RevokeReason);
+
+    private static DollAdminSummary ToSummary(Product d, DollTokenCounts counts) => new(
+        d.Id, d.Name, d.NameVi, d.Slug, CoverImage(d), d.IsDeleted,
+        d.Model == null ? null : new DollModelRef(d.Model.Id, d.Model.Name, d.Model.HasFile),
+        counts);
+
+    private static string? CoverImage(Product d) =>
+        d.Images.OrderBy(i => i.SortOrder).Select(i => i.Url).FirstOrDefault() ?? d.ImageUrl;
+
+    internal static string Mask(string email)
+    {
+        var at = email.IndexOf('@');
+        return at <= 1 ? "***" + email[Math.Max(at, 0)..] : email[0] + "***" + email[at..];
+    }
+
+    private static string DefaultBatchLabel(DateTime utcNow)
+    {
+        TimeZoneInfo tz;
+        try { tz = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh"); }
+        catch (TimeZoneNotFoundException)
+        {
+            try { tz = TimeZoneInfo.FindSystemTimeZoneById("SE Asia Standard Time"); }
+            catch (TimeZoneNotFoundException) { tz = TimeZoneInfo.CreateCustomTimeZone("ICT", TimeSpan.FromHours(7), "ICT", "ICT"); }
         }
-
-        _logger.LogInformation("Admin generated {Count} tokens for doll {DollId}", count, dollId);
-        await _audit.LogAsync(StaffAuditActions.TokensGenerated, "product", dollId.ToString(), $"{count} tokens", ct: ct);
-
-        return Ok(new
-        {
-            success = true,
-            dollId,
-            dollRegion = doll.Region,
-            count = generated.Count,
-            tokens = generated
-        });
+        return TimeZoneInfo.ConvertTimeFromUtc(utcNow, tz).ToString("yyyyMMdd-HHmm");
     }
 
-    /// <summary>
-    /// DELETE /api/v1/admin/dolls/{dollId}/tokens/{tokenId} — revoke (mark-as-used)
-    /// a single token. Use for misprinted QRs. This is irreversible.
-    /// </summary>
-    [HttpDelete("dolls/{dollId}/tokens/{tokenId}")]
-    public async Task<IActionResult> RevokeDollToken(Guid dollId, Guid tokenId, CancellationToken ct)
-    {
-        var token = await _uow.DollTokens.Query().FirstOrDefaultAsync(
-            t => t.Id == tokenId && t.DollId == dollId, ct);
-        if (token == null) return NotFound(new { message = "Token not found." });
-        if (token.IsUsed) return Conflict(new { message = "Token is already used." });
-
-        token.MarkAsUsed();
-        await _uow.SaveChangesAsync(ct);
-
-        _logger.LogWarning("Admin revoked token {TokenId} for doll {DollId}", tokenId, dollId);
-        await _audit.LogAsync(StaffAuditActions.TokenRevoked, "token", tokenId.ToString(), ct: ct);
-        return Ok(new { success = true, message = "Token revoked." });
-    }
+    private static string Csv(string value) =>
+        value.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0
+            ? "\"" + value.Replace("\"", "\"\"") + "\""
+            : value;
 }

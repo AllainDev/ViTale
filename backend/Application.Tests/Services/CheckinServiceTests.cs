@@ -67,7 +67,7 @@ public class CheckinServiceTests
     private sealed class FakeDollTokens : IDollTokenRepository
     {
         public string? OwnedRegion;
-        public Task<bool> OwnsDollInRegionAsync(Guid u, string region, CancellationToken ct = default) => Task.FromResult(OwnedRegion == region);
+        public Task<bool> OwnsDollInRegionAsync(Guid u, Guid? regionId, string region, CancellationToken ct = default) => Task.FromResult(OwnedRegion == region);
     }
 
     private sealed class FakeGamification : IGamificationService
@@ -105,7 +105,7 @@ public class CheckinServiceTests
         public string? Region = "Hà Nội";
         public Task<Application.Interfaces.Services.TokenValidationResult> ValidateTokenAsync(string token, Guid userId, CancellationToken ct = default) => Task.FromResult(Result);
         public Task<string?> GetDollRegionPublicAsync(Guid dollId, CancellationToken ct = default) => Task.FromResult(Region);
-        public Task<Application.Interfaces.Services.TokenGenerationResult> GenerateTokenForDollAsync(Guid dollId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<IReadOnlyList<DollToken>> GenerateTokensAsync(Guid productId, int count, string? batchLabel, Guid? staffId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<Application.Interfaces.Services.TokenInventory> GetUserTokenInventoryAsync(Guid userId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<Application.Interfaces.Services.TokenValidationResult> ValidateTokenForRegionAsync(string token, Guid userId, string? r, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> RevokeTokenAsync(string token, Guid userId, CancellationToken ct = default) => throw new NotSupportedException();

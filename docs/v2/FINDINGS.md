@@ -48,7 +48,7 @@
 - **Mô tả**: 2 block `INSERT INTO characters … ON CONFLICT (id) DO UPDATE SET model_url = EXCLUDED.model_url` chạy mỗi lần `SeedAsync` (gọi khi khởi động app). Bất kỳ lần nào Manager upload `nangtam.glb` lên R2 và set model_url mới ở DB, seeder sẽ ghi đè về URL cũ `/models/*.glb` (file local dự phòng).
 - **Vì sao không sửa ngay**: thuộc phạm vi V07 (Búp bê ↔ Model 3D ↔ QR).
 - **Đề xuất**: V07 đổi seeder — chỉ set `model_url` nếu đang NULL.
-- **Trạng thái**: 🆕 mới (sẽ xử lý ở V07)
+- **Trạng thái**: ✅ đã xử lý ở V07 (bỏ `model_url = EXCLUDED.model_url`; test `Seeder_DoesNotOverwriteUploadedModelUrl`)
 ### V-005 — `npm run lint` còn 4 lỗi ngoài phạm vi V06
 - **Phát hiện khi làm**: TASK-V06
 - **File / dòng**: `frontend/src/app/error.tsx:44`, `frontend/src/app/global-error.tsx:86`, `frontend/src/app/not-found.tsx:18` (`@next/next/no-html-link-for-pages` — dùng `<a href="/">` thay vì `<Link>`, do V02 tạo), `frontend/src/components/AvatarRenderer.tsx` (`Cannot access refs during render`, có từ trước đợt v2)
