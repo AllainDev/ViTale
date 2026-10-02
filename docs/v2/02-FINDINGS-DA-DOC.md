@@ -60,3 +60,4 @@ và lần rà code ngày 2026-10-02 (đánh dấu **N-xx** — phát hiện mớ
 | N-22 | Seed "Trường ĐH FPT" | Trùng toạ độ với checkpoint test "Nhà của bạn", bán kính 500 m | 🟢 | Ghi chú; V18 không đụng dữ liệu |
 | N-23 | `DatabaseSeeder` upsert `characters` | `ON CONFLICT … SET model_url = EXCLUDED.model_url` chạy mỗi lần khởi động ⇒ ghi đè URL model mà Manager đã upload lên R2 về `/models/*.glb` | 🟠 | **V07** |
 | N-24 | `Canvas.tsx` login thành công | Luôn chuyển sang màn Hồ sơ ⇒ phá luồng "đăng nhập xong tự mở khoá" | 🟡 | **V11** |
+| N-25 | `ChatController` | Server không kiểm sở hữu búp bê hay giới hạn khách — chỉ frontend chặn ⇒ gọi API trực tiếp là chat AI miễn phí không giới hạn | 🔴 | **V26** |

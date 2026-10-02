@@ -107,3 +107,16 @@ Task effort **X** (V04, V21): chia 2 phiên như ghi trong task, mỗi phiên k�
 | Trước V08 | Cloudflare R2: bật CORS cho bucket, kiểm lifecycle rule (xem V00 mục 3 và V08 mục 0). |
 | Sau V08 | Đăng nhập Manager, upload `nangtam.glb` cho búp bê Nàng Tấm qua trang admin. |
 | Sau V04 | Cài Google Authenticator / 1Password / Authy để quét mã 2FA. Cất 10 mã khôi phục ở nơi an toàn. |
+
+## 8. Đợt bổ sung (2026-10-02, lần 2) — chạy SAU V25, KHÔNG sửa task cũ
+Đọc thêm `03-BO-SUNG.md` (quyết định D14–D16 + hợp đồng mới; chỗ nào khác `00`/`01` thì `03` thắng vì chạy sau).
+
+| Task | Nội dung | Phụ thuộc | Effort |
+|---|---|---|---|
+| V26 | Dùng thử Trợ lý 3D không cần đăng nhập: 2 câu / IP, hết lượt phải quét QR; chặn ở server | V25 | H |
+| V27 | Backend quản lý QR chặt chẽ: lô, lịch sử từng mã, CRUD + hàng loạt, tải ZIP, chống dò mã | V26 | X |
+| V28 | Admin UI trang "Mã QR" toàn cục + dùng lại trong không gian búp bê | V27 | H |
+| V29 | Phân trang thống nhất mọi danh sách admin | V28 | M |
+
+Các task này được phép sửa CODE mà V00–V25 đã tạo (đó là mục đích của hàng đợi), nhưng KHÔNG sửa các file `TASK-V00…V25.md`.
+
