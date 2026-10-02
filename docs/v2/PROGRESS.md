@@ -15,7 +15,7 @@
 
 ## TASK-V12 — Trợ lý 3D: đổi giữa các búp bê đã sở hữu (model + tên nhân vật) — ✅ (còn bước kiểm tay với 2 búp bê)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: fa6f1b3
 - File đã sửa / tạo / xoá:
   - TẠO: `context/ActiveDollContext.tsx`, `components/Chat/DollSwitcher.tsx` (+ `__tests__/DollSwitcher.test.tsx`, 4)
   - SỬA: `Chat/CompanionPanel.tsx` (bọc `ActiveDollProvider` — chọn đặt ở đây, không ở Canvas), `Chat/CompanionTopBar.tsx` (DollSwitcher cạnh nút lịch sử), `Chat/AvatarStage.tsx` (model theo búp bê, `key` theo URL, lớp phủ "Đang gọi {name}…"), `Canvas.tsx` (CHỈ effect `chatBlocked` ⇒ `dollsApi.mine()`, bỏ `currentLanguage` khỏi deps), `context/ChatContext.tsx` (+`setDollProductId`, gửi `dollProductId` trong body `/chat/stream`), `locales/{vi,en}.ts` (nhóm `dollSwitcher`)
@@ -286,7 +286,7 @@
 | V09 | ✅ | 0234ec0 |
 | V10 | ✅ | a5afd88 |
 | V11 | ✅ | 0e13e8c |
-| V12 | ✅ | <pending> |
+| V12 | ✅ | fa6f1b3 |
 | V13 | ⬜ | |
 | V14 | ⬜ | |
 | V15 | ⬜ | |
