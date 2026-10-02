@@ -66,6 +66,15 @@ export const vi = {
     tryAgain: "Thử lại",
     crashTitle: "Trang gặp sự cố",
   },
+  // V12 — chọn búp bê trong Trợ lý 3D
+  dollSwitcher: {
+    label: "Chọn búp bê",
+    current: "Đang trò chuyện",
+    unlockMore: "Mở khoá thêm búp bê",
+    unlockedOn: "Mở khoá {date}",
+    loading: "Đang gọi {name}…",
+    busy: "Đợi nàng nói xong nhé",
+  },
   // V11 — trang /scan (quét QR mở khoá búp bê)
   scan: {
     claiming: "Đang mở khoá búp bê của bạn…",

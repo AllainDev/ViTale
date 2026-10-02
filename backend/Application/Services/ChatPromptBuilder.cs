@@ -10,7 +10,11 @@ public record ChatPromptContext(
     double? GpsLat,
     double? GpsLon,
     Guid? CurrentCheckpointId
-);
+)
+{
+    /// <summary>V12: tên nhân vật = tên búp bê đang chọn (đã kiểm sở hữu). Mặc định "Nàng Tấm".</summary>
+    public string PersonaName { get; init; } = ChatPromptBuilder.DefaultPersonaName;
+}
 
 /// <summary>
 /// Builds the system prompt for Nàng Tấm (the Hà Nội AI guide) by combining:
@@ -22,6 +26,9 @@ public record ChatPromptContext(
 /// </summary>
 public class ChatPromptBuilder
 {
+    public const string DefaultPersonaName = "Nàng Tấm";
+    private const int MaxPersonaNameLength = 40;
+
     private const string VietnamesePersona = """
         Bạn là Nàng Tấm — hướng dẫn viên Hà Nội nhiệt tình, am hiểu, và có khiếu kể chuyện.
         Bạn yêu Hà Nội, am hiểu 36 phố phường, ẩm thực vỉa hè, lịch sử nghìn năm, và những
@@ -218,7 +225,10 @@ public class ChatPromptBuilder
 
     public async Task<string> BuildSystemPromptAsync(ChatPromptContext ctx, CancellationToken ct)
     {
-        var basePersona = ctx.Language == "en" ? EnglishPersona : VietnamesePersona;
+        // V12: chỉ thay tên trong persona + safety rails — KHÔNG đụng nội dung KB.
+        var persona = SanitizePersonaName(ctx.PersonaName);
+        var basePersona = (ctx.Language == "en" ? EnglishPersona : VietnamesePersona).Replace(DefaultPersonaName, persona);
+        var safetyRails = SafetyRails.Replace(DefaultPersonaName, persona);
 
         var kbChunks = await _kb.SearchAsync(ctx.UserMessage, ctx.Language, topK: 5, ct: ct);
         var kbSection = BuildKbSection(kbChunks, ctx.Language);
@@ -230,7 +240,16 @@ public class ChatPromptBuilder
               "Bạn có thể dùng tool get_checkpoint_details để lấy thông tin chi tiết."
             : "";
 
-        return basePersona + kbSection + gpsSection + checkpointSection + SafetyRails;
+        return basePersona + kbSection + gpsSection + checkpointSection + safetyRails;
+    }
+
+    /// <summary>Tên do admin nhập ⇒ bỏ ký tự điều khiển/xuống dòng, cắt 40 ký tự (chống chèn prompt qua tên sản phẩm).</summary>
+    private static string SanitizePersonaName(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return DefaultPersonaName;
+        var clean = new string(name.Where(c => !char.IsControl(c)).ToArray()).Trim();
+        if (clean.Length > MaxPersonaNameLength) clean = clean[..MaxPersonaNameLength].Trim();
+        return clean.Length == 0 ? DefaultPersonaName : clean;
     }
 
     private static string BuildKbSection(IReadOnlyList<HanoiKnowledgeChunk> chunks, string lang)

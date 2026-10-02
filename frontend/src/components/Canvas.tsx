@@ -9,7 +9,7 @@ import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
 import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
 import { useRouter } from 'next/navigation';
-import { gamificationApi } from "../lib/api";
+import { dollsApi } from "../lib/api";
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
 import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
 import PassportView from './PassportView';
@@ -349,19 +349,11 @@ export default function Canvas({
     setTimeout(() => setToastMessage(null), 4000);
   };
 
+  // V12: chặn chat khi chưa sở hữu búp bê nào — nguồn sự thật là /me/dolls.
   useEffect(() => {
-    if (activeScreen === "assistant" && user) {
-      gamificationApi.getStatus().then(status => {
-        if (!status.ownedDolls || status.ownedDolls.length === 0) {
-          setChatBlocked(true);
-        } else {
-          setChatBlocked(false);
-        }
-      }).catch(() => {
-        setChatBlocked(true);
-      });
-    }
-  }, [activeScreen, user, currentLanguage]);
+    if (activeScreen !== "assistant" || !user) return;
+    dollsApi.mine().then(r => setChatBlocked(r.dolls.length === 0)).catch(() => setChatBlocked(true));
+  }, [activeScreen, user]);
 
   // V11: ?reason=claim / mã chờ ⇒ dải thông báo trên form đăng nhập; ?scan=1 ⇒ mở máy quét (nút của /scan).
   useEffect(() => {

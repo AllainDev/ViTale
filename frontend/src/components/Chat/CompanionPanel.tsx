@@ -8,13 +8,23 @@ import { CompanionChatOverlay } from './CompanionChatOverlay';
 import { CompanionControls } from './CompanionControls';
 import { CompanionInput } from './CompanionInput';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
+import { ActiveDollProvider } from '@/context/ActiveDollContext';
 
 interface CompanionPanelProps {
   onHistoryToggle?: () => void; // optional now — panel manages its own drawer
 }
 
-export function CompanionPanel(_props: CompanionPanelProps = {}) {
-  const { sendMessage, isSpeaking, isReasoning } = useChat();
+/** V12: búp bê đang chọn chỉ cần trong Trợ lý 3D ⇒ provider đặt ở đây (không ở Canvas). */
+export function CompanionPanel(props: CompanionPanelProps = {}) {
+  return (
+    <ActiveDollProvider>
+      <CompanionPanelInner {...props} />
+    </ActiveDollProvider>
+  );
+}
+
+function CompanionPanelInner(_props: CompanionPanelProps) {
+  const { sendMessage, isSpeaking } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);

@@ -3,6 +3,8 @@ import { Menu, Sun, Moon } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
 import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
+import { DollSwitcher } from './DollSwitcher';
+import { navigateTo } from '../dolls/PendingClaimRunner';
 
 interface CompanionTopBarProps {
   onHistoryClick: () => void;
@@ -26,14 +28,18 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
     <div className="absolute top-0 left-0 right-0 h-16 z-30 px-3 sm:px-5
                     flex items-center justify-between pointer-events-none
                     [&>*]:pointer-events-auto">
-      <button
-        onClick={onHistoryClick}
-        aria-label={tc.chatHistory}
-        data-testid="hamburger-button"
-        className={roundBtn}
-      >
-        <Menu className="w-5 h-5" />
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          onClick={onHistoryClick}
+          aria-label={tc.chatHistory}
+          data-testid="hamburger-button"
+          className={roundBtn}
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+        {/* V12: chọn búp bê; "mở khoá thêm" ⇒ máy quét (?scan=1, V11) */}
+        <DollSwitcher onScanMore={() => navigateTo('/?screen=assistant&scan=1')} />
+      </div>
 
       {/* Công tắc sáng/tối */}
       <button

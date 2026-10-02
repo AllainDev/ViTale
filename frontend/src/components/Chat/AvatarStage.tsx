@@ -3,6 +3,8 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import dynamic from 'next/dynamic';
 import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
+import { useActiveDoll } from '@/context/ActiveDollContext';
+import { format } from '../../lib/i18n';
 
 import type { AvatarGesture } from '../AvatarRenderer';
 
@@ -60,6 +62,17 @@ export function AvatarStage({
 }: AvatarStageProps) {
   const { language } = useChat();
   const tc = tr(language).chat;
+  // V12: model của búp bê đang chọn (undefined ⇒ AvatarRenderer dùng model mặc định).
+  const { active } = useActiveDoll();
+  const modelUrl = active?.model?.url;
+  const modelKey = modelUrl ?? 'default';
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const loadingModel = loadedKey !== modelKey;
+  const activeName = active ? (language === 'vi' ? (active.nameVi ?? active.nameEn) : active.nameEn) : '';
+  // Tỉ lệ / độ cao admin chỉnh (mặc định 2.0 / -1.2) áp TƯƠNG ĐỐI lên khung từng layout,
+  // để búp bê mặc định giữ đúng khung cũ.
+  const scaleFactor = (active?.model?.scale ?? 2.0) / 2.0;
+  const offsetY = (active?.model?.positionY ?? -1.2) - -1.2;
   const [look, setLook] = useState({ x: 0, y: 0 });
   const lookTimerRef = useRef<NodeJS.Timeout | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -127,9 +140,10 @@ export function AvatarStage({
 
   // Vẫy tay chào khi model vừa tải xong.
   const handleLoaded = useCallback(() => {
+    setLoadedKey(modelKey);
     onAvatarLoaded?.();
     setTimeout(() => playGesture('hello'), 450);
-  }, [onAvatarLoaded, playGesture]);
+  }, [modelKey, onAvatarLoaded, playGesture]);
 
   const handleTap = useCallback((e?: React.MouseEvent | React.TouchEvent) => {
     e?.stopPropagation?.();
@@ -194,6 +208,8 @@ export function AvatarStage({
       </div>
 
       <AvatarRenderer
+        key={modelKey}
+        modelUrl={modelUrl}
         lipsSyncEngine={null}
         animationTag={animTag}
         onAvatarLoaded={handleLoaded}
@@ -201,10 +217,20 @@ export function AvatarStage({
         lookX={look.x}
         lookY={look.y}
         /* nangtam.glb cao ~1.84 đơn vị, gốc ở chân — các số dưới đặt cả người trong khung. */
-        modelScale={compact ? 1.2 : position === 'fullscreen' ? 1.6 : 1.6}
-        modelPositionY={compact ? -1.15 : position === 'fullscreen' ? -1.25 : -1.5}
+        modelScale={(compact ? 1.2 : 1.6) * scaleFactor}
+        modelPositionY={(compact ? -1.15 : position === 'fullscreen' ? -1.25 : -1.5) + offsetY}
         cameraDistance={compact ? 3.2 : position === 'fullscreen' ? 4.8 : cameraDistance}
       />
+
+      {/* V12: đang tải model của búp bê vừa chọn */}
+      {loadingModel && active && (
+        <div role="status" className="absolute inset-0 z-[5] flex items-center justify-center bg-white/30 backdrop-blur-[2px] pointer-events-none dark:bg-black/20">
+          <span className="flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-sm text-muc shadow-sm dark:bg-[#2A2320]/85 dark:text-kem">
+            <span className="h-4 w-4 rounded-full border-2 border-hong-phan border-t-hong-sen animate-spin" aria-hidden="true" />
+            {format(tr(language).dollSwitcher.loading, { name: activeName })}
+          </span>
+        </div>
+      )}
 
       {/* Tap-reaction label (fades above avatar) */}
       {externalReaction && (

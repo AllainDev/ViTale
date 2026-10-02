@@ -13,7 +13,28 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V11 — Quét QR → mở thẳng model 3D; chưa đăng nhập thì đăng nhập xong TỰ mở khoá — ✅ (còn bước quét thiệp thật)
+## TASK-V12 — Trợ lý 3D: đổi giữa các búp bê đã sở hữu (model + tên nhân vật) — ✅ (còn bước kiểm tay với 2 búp bê)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `context/ActiveDollContext.tsx`, `components/Chat/DollSwitcher.tsx` (+ `__tests__/DollSwitcher.test.tsx`, 4)
+  - SỬA: `Chat/CompanionPanel.tsx` (bọc `ActiveDollProvider` — chọn đặt ở đây, không ở Canvas), `Chat/CompanionTopBar.tsx` (DollSwitcher cạnh nút lịch sử), `Chat/AvatarStage.tsx` (model theo búp bê, `key` theo URL, lớp phủ "Đang gọi {name}…"), `Canvas.tsx` (CHỈ effect `chatBlocked` ⇒ `dollsApi.mine()`, bỏ `currentLanguage` khỏi deps), `context/ChatContext.tsx` (+`setDollProductId`, gửi `dollProductId` trong body `/chat/stream`), `locales/{vi,en}.ts` (nhóm `dollSwitcher`)
+  - Backend: `SendChatMessageRequest.cs` (+`DollProductId`), `ChatPromptBuilder.cs` (`PersonaName` init-property trên `ChatPromptContext`, thay "Nàng Tấm" chỉ trong persona + safety rails, làm sạch tên: bỏ ký tự điều khiển, cắt 40), `ChatController.cs` (`ResolvePersonaNameAsync` — chỉ khi khách đã đăng ký & sở hữu, không thì mặc định, không báo lỗi), `ChatPromptBuilderTests.cs` (+2)
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; lint không lỗi mới (chỉ V-005); `npm test` 253/253; `npm run build` PASS
+  - `dotnet test` → Domain 116, Application 35 (+2 persona), Integration 112 — 0 fail; `verify.ps1` đạt
+  - Chạy thật (dev@vitale.vn, 1 búp bê): Trợ lý 3D gọi `GET /me/dolls`, nút hiện "Nàng Tấm" không có popup + link "Unlock another doll", model tải xong, không lỗi console.
+  - Kịch bản 2 búp bê / F5 giữ lựa chọn / hỏi "Bạn tên gì?": **chưa chạy tay** — cần búp bê thứ 2 có model + mã thật (V09, cần R2) và nhà cung cấp AI. Đã có test: DollSwitcher (listbox, bàn phím, ngôn ngữ), persona builder, `/me/active-doll` (V10).
+- Lệch so với task + lý do:
+  - `AvatarStage`: tỉ lệ/độ cao của model áp **tương đối** so với mặc định 2.0 / −1.2 lên khung từng layout (fullscreen 1.6 / −1.25 …) — nếu truyền thẳng 2.0 thì Nàng Tấm hiện tại to hơn khung cũ (camera trợ lý 4.8 khác camera xem trước admin 3).
+  - "Mở khoá thêm búp bê" điều hướng `/?screen=assistant&scan=1` (máy quét của V11) thay vì callback vào Canvas — Canvas chỉ được sửa effect `chatBlocked`.
+  - `ActiveDollContext` gọi `setDollProductId?.()` (tuỳ chọn) để test cũ `CompanionPanel.test.tsx` (mock `useChat` thiếu hàm mới) vẫn xanh mà không sửa file ngoài phạm vi.
+  - Không có `/chat/message` trong `ChatContext` (chỉ `/chat/stream`); backend nhận `DollProductId` ở cả hai action.
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN): sau khi có búp bê thứ 2 + R2, chạy mục 5 TASK-V12.
+- Effort đề xuất cho task kế tiếp: V13 = **M**
+
+## TASK-V11  — Quét QR → mở thẳng model 3D; chưa đăng nhập thì đăng nhập xong TỰ mở khoá — ✅ (còn bước quét thiệp thật)
 - Ngày: 2026-10-03
 - Commit: 0e13e8c
 - File đã sửa / tạo / xoá:
@@ -265,7 +286,7 @@
 | V09 | ✅ | 0234ec0 |
 | V10 | ✅ | a5afd88 |
 | V11 | ✅ | 0e13e8c |
-| V12 | ⬜ | |
+| V12 | ✅ | <pending> |
 | V13 | ⬜ | |
 | V14 | ⬜ | |
 | V15 | ⬜ | |

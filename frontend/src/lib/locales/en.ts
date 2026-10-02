@@ -63,6 +63,15 @@ export const en: Messages = {
     tryAgain: "Try again",
     crashTitle: "This page ran into a problem",
   },
+  // V12 — doll switcher in the 3D guide
+  dollSwitcher: {
+    label: "Choose your doll",
+    current: "Chatting now",
+    unlockMore: "Unlock another doll",
+    unlockedOn: "Unlocked {date}",
+    loading: "Calling {name}…",
+    busy: "Wait until she finishes",
+  },
   // V11 — /scan page (scan QR to unlock a doll)
   scan: {
     claiming: "Unlocking your doll…",

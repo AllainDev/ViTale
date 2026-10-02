@@ -25,6 +25,7 @@ public class ChatController : BaseController
     private readonly IChatProvider _provider;
     private readonly ChatPromptBuilder _promptBuilder;
     private readonly ChatToolExecutor _toolExecutor;
+    private readonly IDollOwnershipService _dolls;
     private readonly ILogger<ChatController> _logger;
 
     private static readonly Regex ActionTagRegex =
@@ -38,6 +39,7 @@ public class ChatController : BaseController
         IChatProvider provider,
         ChatPromptBuilder promptBuilder,
         ChatToolExecutor toolExecutor,
+        IDollOwnershipService dolls,
         ILogger<ChatController> logger)
     {
         _sessions = sessions;
@@ -46,7 +48,22 @@ public class ChatController : BaseController
         _provider = provider;
         _promptBuilder = promptBuilder;
         _toolExecutor = toolExecutor;
+        _dolls = dolls;
         _logger = logger;
+    }
+
+    /// <summary>
+    /// V12: tên nhân vật = tên búp bê đang chọn, CHỈ khi khách đã đăng ký và sở hữu búp bê đó;
+    /// ngược lại giữ mặc định — không báo lỗi để chat không gãy.
+    /// </summary>
+    private async Task<string> ResolvePersonaNameAsync(Guid? dollProductId, CancellationToken ct)
+    {
+        if (!dollProductId.HasValue) return ChatPromptBuilder.DefaultPersonaName;
+        var traveler = CurrentTraveler;
+        if (!traveler.IsRegistered) return ChatPromptBuilder.DefaultPersonaName;
+        var mine = await _dolls.GetMineAsync(traveler.Id, ct);
+        var doll = mine.Dolls.FirstOrDefault(d => d.ProductId == dollProductId.Value);
+        return doll is null ? ChatPromptBuilder.DefaultPersonaName : doll.NameVi ?? doll.NameEn;
     }
 
     [HttpPost("chat/message")]
@@ -78,7 +95,10 @@ public class ChatController : BaseController
             GpsLat: request.GpsLat,
             GpsLon: request.GpsLon,
             CurrentCheckpointId: request.CurrentCheckpointId
-        );
+        )
+        {
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+        };
 
         // 3. Build system prompt (retrieves KB, formats sections)
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
@@ -213,7 +233,10 @@ public class ChatController : BaseController
             Language: language,
             GpsLat: request.GpsLat,
             GpsLon: request.GpsLon,
-            CurrentCheckpointId: request.CurrentCheckpointId);
+            CurrentCheckpointId: request.CurrentCheckpointId)
+        {
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+        };
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);

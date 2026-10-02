@@ -1,7 +1,7 @@
 'use client';
 import { tr } from '../lib/i18n';
 import { useLanguage } from './LanguageContext';
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
 import {
@@ -35,6 +35,8 @@ interface ChatContextValue {
   loadSession: (id: string) => boolean;
   removeSessionById: (id: string) => void;
   startNewChat: () => void;
+  /** V12: búp bê đang chọn — gửi kèm mỗi tin để tên nhân vật theo búp bê (ActiveDollProvider đặt). */
+  setDollProductId: (productId: string | null) => void;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -54,6 +56,7 @@ const ChatContext = createContext<ChatContextValue>({
   loadSession: () => false,
   removeSessionById: () => {},
   startNewChat: () => {},
+  setDollProductId: () => {},
 });
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
@@ -66,6 +69,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
+  // Ref (không phải state) để sendMessage không phải tạo lại khi đổi búp bê.
+  const dollProductIdRef = useRef<string | null>(null);
+  const setDollProductId = useCallback((productId: string | null) => { dollProductIdRef.current = productId; }, []);
 
   const refreshSessions = useCallback(() => {
     setSessions(listSessions());
@@ -169,6 +175,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           language,
           gpsLat: gps?.lat,
           gpsLon: gps?.lon,
+          dollProductId: dollProductIdRef.current ?? undefined,
         }),
       });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
@@ -309,7 +316,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
-      sessions, refreshSessions, loadSession, removeSessionById, startNewChat,
+      sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
     }}>
       {children}
     </ChatContext.Provider>
