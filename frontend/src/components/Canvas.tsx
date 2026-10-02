@@ -6,11 +6,12 @@ import { useChat } from "@/context/ChatContext";
 import { getTranslation, type Language, tr, format } from "../lib/i18n";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
-import { reportClientError } from "../lib/clientLog";
 import DollsScreen from "./dolls/DollsScreen";
 import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
 import { useRouter } from 'next/navigation';
-import { gamificationApi, dollsApi, ApiError } from "../lib/api";
+import { gamificationApi } from "../lib/api";
+import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
+import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
 import PassportView from './PassportView';
 import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
@@ -133,6 +134,8 @@ export default function Canvas({
   const { user, logout, refreshProfile } = useAuth();
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
+  // V11: dải "đăng nhập để mở khoá" khi đến từ /scan (?reason=claim) hoặc còn mã chờ.
+  const [claimNotice, setClaimNotice] = useState(false);
 
   // Profile Edit States
   const [profileFullName, setProfileFullName] = useState("");
@@ -313,9 +316,10 @@ export default function Canvas({
         setAuthEmail("");
         setAuthPassword("");
         setAuthError("");
-        setActiveScreen('profile');
+        // V11: còn mã chờ ⇒ PendingClaimRunner chuyển sang /scan, không mở Hồ sơ.
+        if (!hasPendingClaim()) setActiveScreen('profile');
       } else if (authMode === 'register') {
-        setAuthSuccess(t.auth.registerSuccess);
+        setAuthSuccess(hasPendingClaim() ? `${t.auth.registerSuccess} ${t.scan.verifyThenLogin}` : t.auth.registerSuccess);
         setAuthMode("login");
         setAuthError("");
         setAuthEmail("");
@@ -358,6 +362,18 @@ export default function Canvas({
       });
     }
   }, [activeScreen, user, currentLanguage]);
+
+  // V11: ?reason=claim / mã chờ ⇒ dải thông báo trên form đăng nhập; ?scan=1 ⇒ mở máy quét (nút của /scan).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (activeScreen === "auth") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- query & localStorage chỉ đọc được sau khi mount
+      setClaimNotice(params.get("reason") === "claim" || hasPendingClaim());
+    }
+    if (activeScreen === "assistant" && params.get("scan") === "1") {
+      setShowQRScanner(true);
+    }
+  }, [activeScreen]);
 
   // Tiêu đề tab theo ngôn ngữ (D10-P09). Trang chi tiết búp bê tự đặt tên nàng — không ghi đè.
   // Màn Búp bê tự đặt tiêu đề (DollsScreen, nhận isActive) ⇒ ở đây chỉ lo các màn còn lại.
@@ -736,6 +752,12 @@ export default function Canvas({
                 <form onSubmit={handleEmailAuthSubmit} noValidate className="space-y-4">
                   
                   {/* Status Messages */}
+                  {claimNotice && (
+                    <div role="status" className="flex items-start gap-2 rounded border border-hong-sen/30 bg-hong-phan/40 p-2 text-[11px] text-muc">
+                      <span aria-hidden="true">🎁</span>
+                      <span>{t.scan.loginToUnlock}</span>
+                    </div>
+                  )}
                   {authError && (
                     <div className="bg-red-50 text-red-600 p-2 text-[10px] rounded border border-red-200">
                       {authError}
@@ -983,21 +1005,22 @@ export default function Canvas({
               if (isProcessingQR.current) return;
               isProcessingQR.current = true;
               try {
+                // V11: đọc cả QR dạng URL mới (…/scan#t=VID-…) lẫn chuỗi VID-… cũ.
+                const token = parseClaimInput(code);
+                if (!token) {
+                  triggerToast(t.errors.TOKEN_INVALID);
+                  return;
+                }
                 triggerToast(t.toasts.verifyingDoll);
-                const res = await dollsApi.claim(code);
-                const dollName = currentLanguage === "vi" ? (res.doll.nameVi ?? res.doll.nameEn) : res.doll.nameEn;
-                const bonusText = res.retroactiveBonusXp > 0 ? format(t.toasts.retroBonus, { xp: res.retroactiveBonusXp }) : "";
-                triggerToast(`🎉 ${format(t.toasts.dollCollected, { name: dollName })}${bonusText}`);
-                setChatBlocked(false);
-              } catch (e) {
-                triggerToast(userErrorMessage(e, t));
-                if (!(e instanceof ApiError) || e.status >= 500) {
-                  reportClientError({
-                    message: String((e as Error)?.message ?? e),
-                    stack: (e as Error)?.stack,
-                    traceId: (e as ApiError)?.traceId,
-                    errorCode: (e as ApiError)?.code,
-                  });
+                const outcome = await claimToken(token);
+                if (outcome.kind === "ok") {
+                  const dollName = currentLanguage === "vi" ? (outcome.doll.nameVi ?? outcome.doll.nameEn) : outcome.doll.nameEn;
+                  triggerToast(outcome.alreadyOwned ? t.scan.alreadyOwned : `🎉 ${format(t.toasts.dollCollected, { name: dollName })}`);
+                  goToAssistant(outcome.doll.productId);
+                } else if (outcome.kind === "login") {
+                  setActiveScreen("auth");
+                } else {
+                  triggerToast(userErrorMessage(outcome.err, t));
                 }
               } finally {
                 setShowQRScanner(false);

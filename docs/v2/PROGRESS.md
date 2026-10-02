@@ -13,7 +13,26 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V10 — API mở khoá búp bê bằng QR (`/me/dolls`), búp bê đang chọn, gỡ endpoint claim cũ — ✅
+## TASK-V11 — Quét QR → mở thẳng model 3D; chưa đăng nhập thì đăng nhập xong TỰ mở khoá — ✅ (còn bước quét thiệp thật)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `lib/pendingClaim.ts` (+ `lib/__tests__/pendingClaim.test.ts`, 9), `app/scan/page.tsx`, `app/scan/ScanClient.tsx` (+ `app/scan/__tests__/ScanClient.test.tsx`, 4), `components/dolls/PendingClaimRunner.tsx` (`claimToken`, `goToAssistant`, `navigateTo`, Runner), `components/dolls/UnlockCelebration.tsx`
+  - SỬA: `app/layout.tsx` (Runner trong `AuthProvider`), `app/auth/callback/page.tsx` (`/scan?resume=1` khi có mã chờ), `components/Canvas.tsx` (không mở Hồ sơ khi còn mã chờ; dải `scan.loginToUnlock`; câu `verifyThenLogin` sau đăng ký; máy quét dùng `parseClaimInput` + `claimToken`; `?scan=1` mở máy quét), `lib/locales/{vi,en}.ts` (nhóm `scan`)
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; `npm run lint` không lỗi mới (chỉ V-005); `npm test` 249/249 (pendingClaim 9, ScanClient 4); `npm run build` PASS (`/scan` tĩnh); `grep claim-doll frontend/src` rỗng; `verify.ps1` đạt
+  - Chạy thật (API + Next dev, Playwright): B — `/scan#t=VID-…` chưa đăng nhập ⇒ URL còn `/scan` (mã đã xoá khỏi thanh địa chỉ) ⇒ `/?screen=auth&reason=claim` có dải "Sign in or create an account to unlock your doll." ⇒ đăng nhập dev ⇒ Runner tự về `/scan?resume=1` ⇒ gọi claim ⇒ mã giả trả `TOKEN_INVALID` ⇒ trang lỗi có "Contact ViTale"/"Back to home", KHÔNG có "Thử lại", mã chờ đã xoá (F). `/scan` không mã ⇒ màn "No QR code found"; "Mở máy quét" (`/?screen=assistant&scan=1`) ⇒ máy quét tự mở (H).
+  - A/C/D/E (mở khoá thành công bằng mã thật, Google, xác minh email, quét lại mã của mình): **chưa chạy tay** — DB dev chỉ có mã demo `VID-DEV-…` không ký HMAC; cần mã thật từ lô QR 01 (chủ dự án nhập `noi-bo/nhap-vao-db.sql`) hoặc tạo qua `/admin/dolls` (V09). Nhánh thành công đã có test: integration `DollClaimTests` (V10) + jest `ScanClient` (hiệu ứng ⇒ `/?screen=assistant&unlocked=<id>`).
+- Lệch so với task + lý do:
+  - Mã đọc từ URL được `savePendingClaim` NGAY (không chỉ khi chưa đăng nhập) — để kịch bản G (mất mạng) giữ mã như yêu cầu và để StrictMode chạy effect lần 2 không mất mã.
+  - Trạng thái `claiming` hiện spinner + chữ `scan.claiming` trong khung kính; `BrandLoader` (toàn màn hình, chữ cố định, không có props) dùng cho trạng thái `reading`.
+  - Thêm `navigateTo(url)` trong `PendingClaimRunner` — jsdom không cho định nghĩa lại `window.location`, test mock hàm này thay vì cách ở mục 4.
+  - Giới hạn đã chấp nhận: xác minh email trên **thiết bị khác** ⇒ mã chờ không đi theo, khách quét lại thiệp.
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN): sau khi nhập lô QR 01, quét 1 thiệp thật bằng điện thoại (kịch bản A, E) trước khi bán.
+- Effort đề xuất cho task kế tiếp: V12 = **M**
+
+## TASK-V10  — API mở khoá búp bê bằng QR (`/me/dolls`), búp bê đang chọn, gỡ endpoint claim cũ — ✅
 - Ngày: 2026-10-03
 - Commit: a5afd88
 - File đã sửa / tạo / xoá:
@@ -245,7 +264,7 @@
 | V08 | ✅ | 92ca35c |
 | V09 | ✅ | 0234ec0 |
 | V10 | ✅ | a5afd88 |
-| V11 | ⬜ | |
+| V11 | ✅ | <pending> |
 | V12 | ⬜ | |
 | V13 | ⬜ | |
 | V14 | ⬜ | |

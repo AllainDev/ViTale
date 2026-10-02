@@ -6,6 +6,7 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { ChatProvider } from '../context/ChatContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import ClientErrorReporter from '../components/site/ClientErrorReporter';
+import PendingClaimRunner from '../components/dolls/PendingClaimRunner';
 
 // Redesign R01 — font theo docs/redesign/DESIGN-BRIEF.md mục 4.
 // Tiêu đề: Fraunces (variable, trục SOFT + opsz; WONK không tải ⇒ cố định = 0).
@@ -73,6 +74,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ClientErrorReporter />
         <LanguageProvider>
           <AuthProvider>
+            <PendingClaimRunner />
             <ThemeProvider>
               <ChatProvider>
                 {children}

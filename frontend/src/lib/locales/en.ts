@@ -63,6 +63,20 @@ export const en: Messages = {
     tryAgain: "Try again",
     crashTitle: "This page ran into a problem",
   },
+  // V11 — /scan page (scan QR to unlock a doll)
+  scan: {
+    claiming: "Unlocking your doll…",
+    unlocked: "Unlocked! Come and say hello.",
+    alreadyOwned: "This doll is already in your collection.",
+    meetNow: "Meet {name} now",
+    loginToUnlock: "Sign in or create an account to unlock your doll.",
+    verifyThenLogin: "Verify your email, then sign in on this browser — your doll will unlock automatically.",
+    errorTitle: "We couldn't unlock this doll",
+    emptyTitle: "No QR code found",
+    emptyBody: "Please scan the story card inside your doll's box again.",
+    openScanner: "Open scanner",
+    contact: "Contact ViTale",
+  },
   // Redesign R02 — new header / footer
   site: {
     homeLabel: "ViTale — go to home page",

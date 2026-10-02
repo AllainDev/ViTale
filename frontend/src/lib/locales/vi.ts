@@ -66,6 +66,20 @@ export const vi = {
     tryAgain: "Thử lại",
     crashTitle: "Trang gặp sự cố",
   },
+  // V11 — trang /scan (quét QR mở khoá búp bê)
+  scan: {
+    claiming: "Đang mở khoá búp bê của bạn…",
+    unlocked: "Đã mở khoá! Cùng trò chuyện với nàng nhé.",
+    alreadyOwned: "Búp bê này đã có trong bộ sưu tập của bạn.",
+    meetNow: "Gặp {name} ngay",
+    loginToUnlock: "Đăng nhập hoặc tạo tài khoản để mở khoá búp bê của bạn.",
+    verifyThenLogin: "Xác minh email rồi đăng nhập trên trình duyệt này — búp bê sẽ tự mở khoá.",
+    errorTitle: "Chưa mở khoá được",
+    emptyTitle: "Không tìm thấy mã QR",
+    emptyBody: "Hãy quét lại thẻ câu chuyện trong hộp búp bê.",
+    openScanner: "Mở máy quét",
+    contact: "Liên hệ ViTale",
+  },
   // Redesign R02 — header / footer mới
   site: {
     homeLabel: "ViTale — về trang chủ",
