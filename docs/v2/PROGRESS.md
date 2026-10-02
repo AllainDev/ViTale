@@ -78,7 +78,7 @@
 | Task | Trạng thái | Commit |
 |---|---|---|
 | V00 | ✅ | cbffe39 |
-| V01 | ✅ | <pending> |
+| V01 | ✅ | acc2b52 |
 | V02 | ⬜ | |
 | V03 | ⬜ | |
 | V04 | ⬜ | |
