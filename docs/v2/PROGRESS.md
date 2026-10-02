@@ -15,7 +15,7 @@
 
 ## TASK-V07 — Liên kết chặt búp bê ↔ model 3D ↔ mã QR, trạng thái mã, API admin búp bê & model — ✅
 - Ngày: 2026-10-02
-- Commit: <pending>
+- Commit: 6bd4e7d
 - File đã sửa / tạo / xoá:
   - TẠO: `Domain/Enums/DollTokenStatus.cs`, `Application/DTOs/Admin/ModelDtos.cs`, `WebApi/Controllers/Admin/ModelsController.cs`, `WebApi/Security/QrUrls.cs`
   - TẠO test: `Domain.Tests/Entities/{DollTokenStatusTests,CharacterTests}.cs` (9 + 5), `WebApi.IntegrationTests/DollAdminTests.cs` (13)
@@ -185,7 +185,7 @@
 | V04 | ✅ | 62897d7 |
 | V05 | ✅ | 532c5c4 |
 | V06 | ✅ | dd3a9a8 |
-| V07 | ✅ | <pending> |
+| V07 | ✅ | 6bd4e7d |
 | V08 | ⬜ | |
 | V09 | ⬜ | |
 | V10 | ⬜ | |
