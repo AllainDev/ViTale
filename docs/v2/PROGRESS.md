@@ -15,7 +15,7 @@
 
 ## TASK-V09 — Admin: không gian búp bê (model 3D + mã QR theo lô + in thiệp), thư viện model — ✅ (còn bước kiểm tay với R2 thật)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: 0234ec0
 - File đã sửa / tạo / xoá:
   - TẠO: `lib/adminDolls.ts`, `components/admin/dolls/{glbCheck.ts,StatusChip.tsx,RevokeDialog.tsx,ModelPreview.tsx,ModelUploader.tsx,DollModelTab.tsx,DollTokensTab.tsx}`, `components/admin/dolls/__tests__/glbCheck.test.ts` (5)
   - TẠO trang: `app/admin/dolls/page.tsx`, `app/admin/dolls/[id]/page.tsx` (tab Thông tin / Model 3D / Mã QR qua `?tab=`), `app/admin/dolls/[id]/print/page.tsx` (A4, 3×4 thiệp 60×80 mm, QR 40 mm = `qrUrl`), `app/admin/models/page.tsx`
@@ -223,7 +223,7 @@
 | V06 | ✅ | dd3a9a8 |
 | V07 | ✅ | 6bd4e7d |
 | V08 | ✅ | 92ca35c |
-| V09 | ✅ | <pending> |
+| V09 | ✅ | 0234ec0 |
 | V10 | ⬜ | |
 | V11 | ⬜ | |
 | V12 | ⬜ | |
