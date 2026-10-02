@@ -15,7 +15,7 @@
 
 ## TASK-V11 — Quét QR → mở thẳng model 3D; chưa đăng nhập thì đăng nhập xong TỰ mở khoá — ✅ (còn bước quét thiệp thật)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: 0e13e8c
 - File đã sửa / tạo / xoá:
   - TẠO: `lib/pendingClaim.ts` (+ `lib/__tests__/pendingClaim.test.ts`, 9), `app/scan/page.tsx`, `app/scan/ScanClient.tsx` (+ `app/scan/__tests__/ScanClient.test.tsx`, 4), `components/dolls/PendingClaimRunner.tsx` (`claimToken`, `goToAssistant`, `navigateTo`, Runner), `components/dolls/UnlockCelebration.tsx`
   - SỬA: `app/layout.tsx` (Runner trong `AuthProvider`), `app/auth/callback/page.tsx` (`/scan?resume=1` khi có mã chờ), `components/Canvas.tsx` (không mở Hồ sơ khi còn mã chờ; dải `scan.loginToUnlock`; câu `verifyThenLogin` sau đăng ký; máy quét dùng `parseClaimInput` + `claimToken`; `?scan=1` mở máy quét), `lib/locales/{vi,en}.ts` (nhóm `scan`)
@@ -264,7 +264,7 @@
 | V08 | ✅ | 92ca35c |
 | V09 | ✅ | 0234ec0 |
 | V10 | ✅ | a5afd88 |
-| V11 | ✅ | <pending> |
+| V11 | ✅ | 0e13e8c |
 | V12 | ⬜ | |
 | V13 | ⬜ | |
 | V14 | ⬜ | |
