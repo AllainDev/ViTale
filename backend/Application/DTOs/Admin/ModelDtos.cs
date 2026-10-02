@@ -35,3 +35,10 @@ public sealed record GenerateTokensRequest(int Count, string? BatchLabel);
 public sealed record RevokeTokenRequest(string Reason);
 
 public sealed record LinkModelRequest(Guid? ModelId);
+
+// V08 — upload file .glb thẳng lên R2 bằng URL ký sẵn.
+public sealed record ModelUploadUrlRequest(string FileName, long SizeBytes);
+
+public sealed record ModelUploadUrlResponse(string UploadUrl, string Key, string ContentType, DateTime ExpiresAt);
+
+public sealed record ConfirmModelUploadRequest(string Key);

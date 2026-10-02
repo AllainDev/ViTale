@@ -144,6 +144,35 @@ public class R2StorageService : IStorageService
         return s3.GetPreSignedURL(request);
     }
 
+    /// <inheritdoc />
+    public async Task<StorageObjectInfo?> GetObjectInfoAsync(string key, CancellationToken ct = default)
+    {
+        ValidateKey(key);
+        try
+        {
+            var meta = await S3.GetObjectMetadataAsync(new GetObjectMetadataRequest { BucketName = _bucket, Key = key }, ct);
+            return new StorageObjectInfo(meta.ContentLength, meta.Headers.ContentType);
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { return null; }
+    }
+
+    /// <inheritdoc />
+    public async Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default)
+    {
+        ValidateKey(key);
+        // ByteRange là inclusive ⇒ (0, length - 1) = length byte.
+        using var res = await S3.GetObjectAsync(new GetObjectRequest { BucketName = _bucket, Key = key, ByteRange = new ByteRange(0, length - 1) }, ct);
+        var buf = new byte[length];
+        var read = 0;
+        while (read < length)
+        {
+            var n = await res.ResponseStream.ReadAsync(buf.AsMemory(read, length - read), ct);
+            if (n == 0) break;
+            read += n;
+        }
+        return buf[..read];
+    }
+
     private static void ValidateKey(string key)
     {
         if (string.IsNullOrWhiteSpace(key))

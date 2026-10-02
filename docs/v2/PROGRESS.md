@@ -13,6 +13,24 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V08 — Upload model .glb thẳng lên R2 (presigned PUT) + xác minh phía server — ✅ (còn bước kiểm tay với R2 thật)
+- Ngày: 2026-10-02
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - SỬA: `Application/Interfaces/Services/IStorageService.cs` (+`GetObjectInfoAsync`, `ReadHeadAsync`, record `StorageObjectInfo`), `Infrastructure/Services/R2StorageService.cs`
+  - SỬA: `WebApi/Controllers/Admin/ModelsController.cs` (+`upload-url`, `confirm-upload`; xoá `upload-character-model`), `CatalogController.cs` (bỏ `.glb/.gltf` + MIME model, luôn thư mục `images`)
+  - SỬA: `Application/DTOs/Admin/ModelDtos.cs` (+3 record), `.env.example` (`R2_MODEL_MAX_BYTES`)
+  - TẠO: `WebApi.IntegrationTests/FakeStorage.cs`, `ModelUploadTests.cs` (8); SỬA `StaffTestAuth.cs` (+overload nhận factory con)
+- Kiểm chứng:
+  - `dotnet build` 0 lỗi; `dotnet test WebApi.IntegrationTests` → 100/100 PASS
+  - `grep upload-character-model` → chỉ còn `frontend/src/app/admin/characters/page.tsx` (V09 xoá)
+  - `verify.ps1` → đạt, không hồi quy
+  - Kiểm tay với R2 thật (PUT file + confirm + mở `modelUrl` trên trình duyệt): **CHƯA chạy** — chờ chủ dự án làm mục 0 (CORS bucket, giới hạn lifecycle TTS vào prefix `tts/`). Không tự ghi file lên bucket thật khi rule lifecycle chưa được xác nhận.
+- Lệch so với task + lý do: không có (FakeStorage thêm `Contains(key)` để test kiểm object bị xoá).
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN): cấu hình CORS + lifecycle R2 theo mục 0 TASK-V08, rồi báo để chạy bước kiểm tay.
+- Effort đề xuất cho task kế tiếp: V09 = **H**
+
 ## TASK-V07 — Liên kết chặt búp bê ↔ model 3D ↔ mã QR, trạng thái mã, API admin búp bê & model — ✅
 - Ngày: 2026-10-02
 - Commit: 6bd4e7d
@@ -186,7 +204,7 @@
 | V05 | ✅ | 532c5c4 |
 | V06 | ✅ | dd3a9a8 |
 | V07 | ✅ | 6bd4e7d |
-| V08 | ⬜ | |
+| V08 | ✅ | <pending> |
 | V09 | ⬜ | |
 | V10 | ⬜ | |
 | V11 | ⬜ | |

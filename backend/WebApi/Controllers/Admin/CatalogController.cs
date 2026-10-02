@@ -68,16 +68,15 @@ public class CatalogController : StaffControllerBase
     }
 
     // H-3: Allowed file types for presigned uploads. Extension + MIME must both match.
+    // V08: model 3D upload qua POST /admin/models/{id}/upload-url — endpoint này chỉ còn ảnh.
     private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".jpg", ".jpeg", ".png", ".webp", // product images
-        ".glb", ".gltf"                   // 3D models
+        ".jpg", ".jpeg", ".png", ".webp" // product images
     };
 
     private static readonly HashSet<string> AllowedMimeTypes = new(StringComparer.OrdinalIgnoreCase)
     {
-        "image/jpeg", "image/png", "image/webp",
-        "model/gltf-binary", "model/gltf+json"
+        "image/jpeg", "image/png", "image/webp"
     };
 
     /// <summary>GET /api/v1/admin/upload-presigned-url</summary>
@@ -98,7 +97,7 @@ public class CatalogController : StaffControllerBase
 
         // H-3: Sanitize filename — prevent directory traversal by ignoring the original name entirely.
         var hash = _random.GenerateFileHash(fileName + DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
-        string folder = contentType.StartsWith("image/") ? "images" : "models";
+        const string folder = "images";
         var key = $"{folder}/{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{hash[..8]}{ext.ToLowerInvariant()}";
 
         var presignedUrl = _storage.GeneratePreSignedUrl(key, contentType, TimeSpan.FromMinutes(15));

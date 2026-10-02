@@ -3,6 +3,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Infrastructure.Security;
 using Infrastructure.Services;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace WebApi.IntegrationTests;
 
@@ -10,8 +11,13 @@ namespace WebApi.IntegrationTests;
 /// admin không phải gọi POST /auth/login (giới hạn 5/60s/IP). Trả HttpClient đã gắn cookie + CSRF.</summary>
 public static class StaffTestAuth
 {
-    public static async Task<(HttpClient Client, Guid StaffId)> CreateClientAsync(
+    public static Task<(HttpClient Client, Guid StaffId)> CreateClientAsync(
         ViTaleApiFactory f, StaffRole role, bool mustChangePassword = false, string? username = null)
+        => CreateClientAsync(f, f, role, mustChangePassword, username);
+
+    /// <summary>V08: tạo client từ factory con (vd thay IStorageService bằng FakeStorage); dữ liệu vẫn ghi qua <paramref name="f"/>.</summary>
+    public static async Task<(HttpClient Client, Guid StaffId)> CreateClientAsync(
+        ViTaleApiFactory f, WebApplicationFactory<Program> host, StaffRole role, bool mustChangePassword = false, string? username = null)
     {
         username ??= $"{role.ToString().ToLowerInvariant()}-{Guid.NewGuid():N}"[..20];
         var raw = StaffTokens.NewSessionToken();
@@ -26,7 +32,7 @@ public static class StaffTestAuth
             await db.SaveChangesAsync();
             return s.Id;
         });
-        var client = f.CreateClient();
+        var client = host.CreateClient();
         client.DefaultRequestHeaders.Add("Cookie", $"vitale_staff={raw}");
         client.DefaultRequestHeaders.Add("X-ViTale-Staff", "1");
         return (client, staffId);

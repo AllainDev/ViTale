@@ -20,4 +20,12 @@ public interface IStorageService
 
     /// <summary>Generates a pre-signed URL for direct client uploads.</summary>
     string GeneratePreSignedUrl(string key, string contentType, TimeSpan expiresIn);
+
+    /// <summary>Metadata object; null nếu không tồn tại.</summary>
+    Task<StorageObjectInfo?> GetObjectInfoAsync(string key, CancellationToken ct = default);
+
+    /// <summary>Đọc tối đa <paramref name="length"/> byte đầu của object.</summary>
+    Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default);
 }
+
+public sealed record StorageObjectInfo(long SizeBytes, string? ContentType);

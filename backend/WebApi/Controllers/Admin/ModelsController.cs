@@ -1,6 +1,6 @@
+using System.Security.Cryptography;
 using Application.DTOs;
 using Application.Interfaces.Services;
-using Domain.Common;
 using Domain.Constants;
 using Domain.Entities;
 using Domain.Exceptions;
@@ -18,24 +18,20 @@ namespace WebApi.Controllers.Admin;
 public class ModelsController : StaffControllerBase
 {
     private const int MaxPageSize = 100;
+    private const string GlbContentType = "model/gltf-binary";
+    private static readonly byte[] GlbMagic = "glTF"u8.ToArray();
+
+    private static long MaxModelBytes =>
+        long.TryParse(Environment.GetEnvironmentVariable("R2_MODEL_MAX_BYTES"), out var v) && v > 0 ? v : 50L * 1024 * 1024;
 
     private readonly ApplicationDbContext _db;
     private readonly IStorageService _storage;
-    private readonly ISecureRandomService _random;
-    private readonly ILogger<ModelsController> _logger;
     private readonly IStaffAudit _audit;
 
-    public ModelsController(
-        ApplicationDbContext db,
-        IStorageService storage,
-        ISecureRandomService random,
-        ILogger<ModelsController> logger,
-        IStaffAudit audit)
+    public ModelsController(ApplicationDbContext db, IStorageService storage, IStaffAudit audit)
     {
         _db = db;
         _storage = storage;
-        _random = random;
-        _logger = logger;
         _audit = audit;
     }
 
@@ -135,33 +131,60 @@ public class ModelsController : StaffControllerBase
         return NoContent();
     }
 
-    /// <summary>POST /api/v1/admin/upload-character-model (giữ tạm cho trang cũ — V08 xoá).</summary>
-    [HttpPost("/api/v1/admin/upload-character-model")]
-    [RequestSizeLimit(10 * 1024 * 1024)] // 10MB limit
-    public async Task<IActionResult> UploadCharacterModel(IFormFile file, CancellationToken ct)
+    /// <summary>POST /api/v1/admin/models/{id}/upload-url — URL ký sẵn 15 phút để trình duyệt PUT file .glb lên R2.</summary>
+    [HttpPost("{id:guid}/upload-url")]
+    public async Task<IActionResult> CreateUploadUrl(Guid id, [FromBody] ModelUploadUrlRequest req, CancellationToken ct)
     {
-        if (file == null || file.Length == 0) return BadRequest(new { message = "No file provided." });
-        if (file.Length > 10 * 1024 * 1024) return BadRequest(new { message = "File exceeds 10MB limit." });
+        var model = await LoadAsync(id, tracking: false, ct);
+        if (!string.Equals(Path.GetExtension(req.FileName), ".glb", StringComparison.OrdinalIgnoreCase))
+            throw new AppException("MODEL_FILE_INVALID", 400, "Only .glb files are allowed.");
+        if (req.SizeBytes <= 0 || req.SizeBytes > MaxModelBytes)
+            throw new AppException("MODEL_FILE_TOO_LARGE", 400, "Model file is too large.", new { maxBytes = MaxModelBytes });
 
-        using var ms = new MemoryStream();
-        await file.CopyToAsync(ms, ct);
-        var fileBytes = ms.ToArray();
+        var key = $"models/{model.Id}/{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Convert.ToHexString(RandomNumberGenerator.GetBytes(4)).ToLowerInvariant()}.glb";
+        var expiresAt = DateTime.UtcNow.AddMinutes(15);
+        var url = _storage.GeneratePreSignedUrl(key, GlbContentType, TimeSpan.FromMinutes(15)); // ném STORAGE_NOT_CONFIGURED nếu thiếu R2
+        return Ok(new ModelUploadUrlResponse(url, key, GlbContentType, expiresAt));
+    }
 
-        var validationResult = FileValidator.Validate3DModel(fileBytes, file.FileName);
-        if (!validationResult.IsSuccess)
+    /// <summary>
+    /// POST /api/v1/admin/models/{id}/confirm-upload — server tự kiểm object trên R2 (kích thước, chữ ký glTF 2.0)
+    /// rồi mới gắn vào model; sai thì xoá object.
+    /// </summary>
+    [HttpPost("{id:guid}/confirm-upload")]
+    public async Task<IActionResult> ConfirmUpload(Guid id, [FromBody] ConfirmModelUploadRequest req, CancellationToken ct)
+    {
+        var model = await LoadAsync(id, tracking: true, ct);
+        var prefix = $"models/{model.Id}/";
+        if (string.IsNullOrWhiteSpace(req.Key) || !req.Key.StartsWith(prefix, StringComparison.Ordinal) || req.Key.Contains(".."))
+            throw new AppException("VALIDATION_ERROR", 400, "Invalid key.");
+
+        var info = await _storage.GetObjectInfoAsync(req.Key, ct)
+            ?? throw new AppException("MODEL_FILE_INVALID", 400, "Uploaded file not found.");
+        if (info.SizeBytes > MaxModelBytes)
         {
-            _logger.LogWarning("Blocked malicious/invalid 3D model upload: {Reason}", validationResult.Error);
-            return BadRequest(new { message = validationResult.Error });
+            await _storage.DeleteAsync(req.Key, ct);
+            throw new AppException("MODEL_FILE_TOO_LARGE", 400, "Model file is too large.", new { maxBytes = MaxModelBytes });
         }
 
-        var hash = _random.GenerateFileHash(Convert.ToBase64String(fileBytes));
-        var key = $"characters/model-{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{hash[..8]}.glb";
+        // GLB: 4 byte "glTF" + uint32 little-endian version = 2.
+        var head = await _storage.ReadHeadAsync(req.Key, 12, ct);
+        if (head.Length < 12 || !head.AsSpan(0, 4).SequenceEqual(GlbMagic) || BitConverter.ToUInt32(head, 4) != 2)
+        {
+            await _storage.DeleteAsync(req.Key, ct);
+            throw new AppException("MODEL_FILE_INVALID", 400, "File is not a valid glTF 2.0 binary.");
+        }
 
-        var url = await _storage.UploadAsync(fileBytes, key, validationResult.Value!, ct);
-        if (url == null) return StatusCode(500, new { message = "Failed to upload to storage." });
+        var oldKey = model.ModelKey;
+        model.AttachFile(_storage.GetPublicUrl(req.Key), req.Key, info.SizeBytes, DateTime.UtcNow);
+        await _db.SaveChangesAsync(ct);
 
-        await _audit.LogAsync(StaffAuditActions.ModelFileUploaded, "model", key, file.FileName, ct: ct);
-        return Ok(new { url });
+        // Chỉ xoá file cũ do luồng này tạo (prefix models/) — KHÔNG đụng /models/nangtam.glb hay key characters/… cũ.
+        if (!string.IsNullOrEmpty(oldKey) && oldKey != req.Key && oldKey.StartsWith("models/", StringComparison.Ordinal))
+            await _storage.DeleteAsync(oldKey, ct); // best-effort; DeleteAsync tự log lỗi
+
+        await _audit.LogAsync(StaffAuditActions.ModelFileUploaded, "model", model.Id.ToString(), $"{info.SizeBytes} bytes", ct: ct);
+        return Ok(ToDto(model, LinkedDoll(model)));
     }
 
     // ── Helpers ─────────────────────────────────────────────────────────────
