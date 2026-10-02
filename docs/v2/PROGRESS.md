@@ -15,7 +15,7 @@
 
 ## TASK-V04 — Đăng nhập nhân viên: phiên server-side + 2FA TOTP, CSRF, khoá đăng nhập, nhật ký — ✅
 - Ngày: 2026-10-02
-- Commit: <pending>
+- Commit: 62897d7
 - File đã sửa / tạo / xoá:
   - TẠO: `backend/Infrastructure/Security/{Base32,Totp,SecretProtector,StaffTokens}.cs`
   - TẠO: `backend/Application/DTOs/Staff/StaffAuthDtos.cs`, `backend/Application/Interfaces/Services/{IStaffAuthService,IStaffAudit}.cs`
@@ -108,7 +108,7 @@
 | V01 | ✅ | acc2b52 |
 | V02 | ✅ | 9518114 |
 | V03 | ✅ | 4d51a12 |
-| V04 | ✅ | <pending> |
+| V04 | ✅ | 62897d7 |
 | V05 | ⬜ | |
 | V06 | ⬜ | |
 | V07 | ⬜ | |
