@@ -15,7 +15,7 @@
 
 ## TASK-V06 — Frontend admin: đăng nhập 2 bước + 2FA, phiên cookie, menu/trang theo role, trang tài khoản — ✅
 - Ngày: 2026-10-02
-- Commit: <pending>
+- Commit: dd3a9a8
 - File đã sửa / tạo / xoá:
   - TẠO: `frontend/src/lib/adminApi.ts`, `context/StaffContext.tsx`, `components/admin/{AdminShell,RoleGate,RecoveryCodesView}.tsx`, `components/admin/adminNav.ts`, `app/admin/account/page.tsx`
   - TẠO test: `lib/__tests__/adminApi.test.ts` (8), `components/admin/__tests__/adminNav.test.ts` (6)
@@ -158,7 +158,7 @@
 | V03 | ✅ | 4d51a12 |
 | V04 | ✅ | 62897d7 |
 | V05 | ✅ | 532c5c4 |
-| V06 | ✅ | <pending> |
+| V06 | ✅ | dd3a9a8 |
 | V07 | ⬜ | |
 | V08 | ⬜ | |
 | V09 | ⬜ | |
