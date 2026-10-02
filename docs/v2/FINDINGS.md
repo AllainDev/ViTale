@@ -1,0 +1,51 @@
+# FINDINGS — v2 (agent ghi khi phát hiện vấn đề NGOÀI phạm vi task đang làm; KHÔNG tự sửa)
+
+## Mẫu
+```markdown
+### V-NNN — <tiêu đề ngắn>
+- **Phát hiện khi làm**: TASK-Vxx
+- **File / dòng**: path/to/file:123
+- **Mức độ**: 🔴 / 🟠 / 🟡 / 🟢
+- **Mô tả**: <chuyện gì sai, bằng chứng (lệnh + output)>
+- **Vì sao không sửa ngay**: <ngoài phạm vi / cần quyết định>
+- **Đề xuất**: <nên làm gì>
+- **Trạng thái**: 🆕 mới / 👀 đã báo / ✅ đã xử lý ở TASK-Vxx / 🗑️ bỏ qua
+```
+
+## Danh sách
+
+### V-001 — MSB3277 conflict EF Core Relational 9.0.1 vs 9.0.6
+- **Phát hiện khi làm**: TASK-V00
+- **File / dòng**: `backend/WebApi.IntegrationTests/WebApi.IntegrationTests.csproj` (transitive `Microsoft.EntityFrameworkCore.Relational`)
+- **Mức độ**: 🟡
+- **Mô tả**: `dotnet build` cảnh báo `MSB3277: Found conflicts between different versions of "Microsoft.EntityFrameworkCore.Relational" that could not be resolved`. Có 2 bản 9.0.1 và 9.0.6; SDK chọn 9.0.1 do là primary. Không chặn build/test (đã PASS), nhưng có thể khiến `WebApi.IntegrationTests` chạy với bản EF cũ hơn runtime (9.0.6).
+- **Vì sao không sửa ngay**: ngoài phạm vi V00 (chỉ đọc). Có thể là transitive dep từ testhost cũ.
+- **Đề xuất**: xem trong V01 (khi đụng theo DbContext), nếu không ảnh hưởng test thì bỏ qua; nếu ảnh hưởng thì khoá version bằng `Directory.Build.props`.
+- **Trạng thái**: 🆕 mới
+
+### V-002 — AI provider Groq chạy trước MiniMax
+- **Phát hiện khi làm**: TASK-V00
+- **File / dòng**: `backend/WebApi/appsettings*.json` (provider list) + `backend/WebApi/.env`
+- **Mức độ**: 🟠
+- **Mô tả**: `scripts/check-env.ps1` cảnh báo: "có CẢ Groq lẫn MiniMax — Groq được thử TRƯỚC, MiniMax chỉ dự phòng". V0 task quyết định dùng MiniMax (`MINIMAX_BASE_URL=https://api.minimax.io/v1`), nhưng provider list không khớp.
+- **Vì sao không sửa ngay**: cần chủ dự án xác nhận provider chính (Groq-first có chủ đích hay chỉ là sót lại từ đợt cũ?).
+- **Đề xuất**: chủ dự án xác nhận. Nếu MiniMax-first: comment 3 dòng `GROQ_*` trong `backend/WebApi/.env` (đề xuất `check-env.ps1`).
+- **Trạng thái**: 🆕 mới
+
+### V-003 — 3 secret đã lộ vẫn còn trong `.env`
+- **Phát hiện khi làm**: TASK-V00
+- **File / dòng**: `backend/WebApi/.env` (không đọc nội dung, theo AGENTS.md)
+- **Mức độ**: 🔴
+- **Mô tả**: `check-env.ps1` phát hiện 3 secret cũ đã từng công khai: SMTP App Password cũ + GROQ key cũ + 1 secret khác. File `.env` không bị git track (đã gitignore) nhưng vẫn đang nằm trong máy dev. Nguy cơ lộ nếu máy dev bị compromise / backup.
+- **Vì sao không sửa ngay**: F-001 thuộc trách nhiệm chủ dự án. Tôi không được đọc/sửa `.env` (AGENTS.md "Không đọc secret").
+- **Đề xuất**: chủ dự án thu hồi App Password Gmail cũ + GROQ key cũ ở console tương ứng, tạo mới, cập nhật `.env` (file này đã gitignore).
+- **Trạng thái**: 🆕 mới
+
+### V-004 — `DatabaseSeeder` ghi đè `model_url` mỗi lần khởi động (N-23)
+- **Phát hiện khi làm**: TASK-V00
+- **File / dòng**: `backend/Infrastructure/Persistence/DatabaseSeeder.cs:179-200`
+- **Mức độ**: 🟠
+- **Mô tả**: 2 block `INSERT INTO characters … ON CONFLICT (id) DO UPDATE SET model_url = EXCLUDED.model_url` chạy mỗi lần `SeedAsync` (gọi khi khởi động app). Bất kỳ lần nào Manager upload `nangtam.glb` lên R2 và set model_url mới ở DB, seeder sẽ ghi đè về URL cũ `/models/*.glb` (file local dự phòng).
+- **Vì sao không sửa ngay**: thuộc phạm vi V07 (Búp bê ↔ Model 3D ↔ QR).
+- **Đề xuất**: V07 đổi seeder — chỉ set `model_url` nếu đang NULL.
+- **Trạng thái**: 🆕 mới (sẽ xử lý ở V07)
