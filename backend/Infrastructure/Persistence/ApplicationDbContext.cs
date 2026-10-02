@@ -40,6 +40,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AppErrorLog> AppErrorLogs => Set<AppErrorLog>();
+    public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
+    public DbSet<StaffRecoveryCode> StaffRecoveryCodes => Set<StaffRecoveryCode>();
+    public DbSet<StaffAuditLog> StaffAuditLogs => Set<StaffAuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -95,16 +98,104 @@ public class ApplicationDbContext : DbContext
         });
 
         // ── AdminUser ─────────────────────────────────────────
+        // V03: mở rộng đủ cột theo 01-CONTRACTS B.2 (role, 2FA, khoá đăng nhập…).
         modelBuilder.Entity<AdminUser>(e =>
         {
-            e.ToTable("admin_users");
+            e.ToTable("admin_users", t => t.HasCheckConstraint(
+                "ck_admin_users_role", "role in ('Admin','Manager')"));
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Username).HasColumnName("username");
-            e.Property(x => x.PasswordHash).HasColumnName("password_hash");
-            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Username).HasColumnName("username").IsRequired();
+            e.Property(x => x.DisplayName).HasColumnName("display_name").IsRequired();
+            e.Property(x => x.Email).HasColumnName("email");
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash").IsRequired();
+            e.Property(x => x.Role).HasColumnName("role").IsRequired()
+             .HasConversion(v => v.ToString(), v => Enum.Parse<StaffRole>(v))
+             .HasDefaultValue(StaffRole.Admin);
+            e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
+            e.Property(x => x.MustChangePassword).HasColumnName("must_change_password").HasDefaultValue(false);
+            e.Property(x => x.FailedLoginCount).HasColumnName("failed_login_count").HasDefaultValue(0);
+            e.Property(x => x.LockoutUntil).HasColumnName("lockout_until");
+            e.Property(x => x.TotpSecretEnc).HasColumnName("totp_secret_enc");
+            e.Property(x => x.TotpEnabledAt).HasColumnName("totp_enabled_at");
+            e.Property(x => x.TotpLastStep).HasColumnName("totp_last_step");
+            e.Property(x => x.LastLoginAt).HasColumnName("last_login_at");
+            e.Property(x => x.PasswordChangedAt).HasColumnName("password_changed_at");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired()
+             .HasDefaultValueSql("now()");
+
+            e.Ignore(x => x.TotpEnabled);  // computed property — không map cột
 
             e.HasIndex(x => x.Username).IsUnique().HasDatabaseName("idx_admin_users_username");
+            e.HasIndex(x => x.Email).IsUnique()
+             .HasDatabaseName("idx_admin_users_email")
+             .HasFilter("email IS NOT NULL");
+        });
+
+        // ── StaffSession (01-CONTRACTS B.4) ───────────────────────
+        modelBuilder.Entity<StaffSession>(e =>
+        {
+            e.ToTable("staff_sessions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id").IsRequired();
+            e.Property(x => x.TokenHash).HasColumnName("token_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.LastSeenAt).HasColumnName("last_seen_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.Ip).HasColumnName("ip").HasMaxLength(64);
+            e.Property(x => x.UserAgent).HasColumnName("user_agent").HasMaxLength(512);
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at");
+            e.Property(x => x.RevokeReason).HasColumnName("revoke_reason");
+
+            e.HasIndex(x => x.TokenHash).IsUnique().HasDatabaseName("idx_staff_sessions_token_hash");
+            e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_sessions_staff_id");
+            e.HasIndex(x => x.ExpiresAt).HasDatabaseName("idx_staff_sessions_expires_at");
+
+            e.HasOne(x => x.Staff)
+             .WithMany()
+             .HasForeignKey(x => x.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── StaffRecoveryCode (01-CONTRACTS B.3) ─────────────────
+        modelBuilder.Entity<StaffRecoveryCode>(e =>
+        {
+            e.ToTable("staff_recovery_codes");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id").IsRequired();
+            e.Property(x => x.CodeHash).HasColumnName("code_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.UsedAt).HasColumnName("used_at");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            e.HasOne(x => x.Staff)
+             .WithMany()
+             .HasForeignKey(x => x.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── StaffAuditLog (01-CONTRACTS B.5) — KHÔNG FK ───────────
+        modelBuilder.Entity<StaffAuditLog>(e =>
+        {
+            e.ToTable("staff_audit_logs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id");
+            e.Property(x => x.StaffUsername).HasColumnName("staff_username");
+            e.Property(x => x.Action).HasColumnName("action").IsRequired();
+            e.Property(x => x.EntityType).HasColumnName("entity_type");
+            e.Property(x => x.EntityId).HasColumnName("entity_id");
+            e.Property(x => x.Summary).HasColumnName("summary");
+            e.Property(x => x.Success).HasColumnName("success").IsRequired();
+            e.Property(x => x.Ip).HasColumnName("ip").HasMaxLength(64);
+            e.Property(x => x.UserAgent).HasColumnName("user_agent").HasMaxLength(512);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            e.HasIndex(x => x.CreatedAt).IsDescending().HasDatabaseName("idx_staff_audit_logs_created_at");
+            e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_audit_logs_staff_id");
+            e.HasIndex(x => x.Action).HasDatabaseName("idx_staff_audit_logs_action");
         });
 
         // ── Product ───────────────────────────────────────────

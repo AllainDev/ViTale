@@ -37,7 +37,8 @@ public class AdminProductImagesTests
                 {
                     if (!await db.AdminUsers.AnyAsync(a => a.Username == AdminUsername))
                     {
-                        db.AdminUsers.Add(AdminUser.Create(AdminUsername, BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4)));
+                        db.AdminUsers.Add(AdminUser.Create(AdminUsername, AdminUsername, null, Domain.Enums.StaffRole.Admin,
+                            BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4), mustChangePassword: false));
                         return await db.SaveChangesAsync();
                     }
                     return 0;

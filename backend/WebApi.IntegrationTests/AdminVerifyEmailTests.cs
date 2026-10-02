@@ -37,7 +37,11 @@ public class AdminVerifyEmailTests
                     {
                         db.AdminUsers.Add(Domain.Entities.AdminUser.Create(
                             AdminUsername,
-                            BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4)));
+                            AdminUsername,
+                            null,
+                            Domain.Enums.StaffRole.Admin,
+                            BCrypt.Net.BCrypt.HashPassword(AdminPassword, 4),
+                            mustChangePassword: false));
                         return await db.SaveChangesAsync();
                     }
                     return 0;

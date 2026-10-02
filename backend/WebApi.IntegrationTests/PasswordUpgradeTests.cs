@@ -48,7 +48,8 @@ public class PasswordUpgradeTests
 
         await _factory.WithDbAsync(async db =>
         {
-            db.AdminUsers.Add(AdminUser.Create(username, BCrypt.Net.BCrypt.HashPassword(password, 4)));
+            db.AdminUsers.Add(AdminUser.Create(username, username, null, Domain.Enums.StaffRole.Admin,
+                BCrypt.Net.BCrypt.HashPassword(password, 4), mustChangePassword: false));
             return await db.SaveChangesAsync();
         });
 

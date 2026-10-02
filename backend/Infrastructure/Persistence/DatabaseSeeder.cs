@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities;
 using System.Text.Json;
+using Serilog;
 
 namespace Infrastructure.Persistence;
 
@@ -73,7 +74,8 @@ public static class DatabaseSeeder
         await SeedBadgesAsync(db);
         await SeedPartnersAsync(db);
         await SeedProductsAsync(db);
-        await SeedAdminUserAsync(db);
+        await SeedStaffBootstrapAsync(db, isDevelopment);
+        if (isDevelopment) await SeedDevManagerAsync(db);
 
         // CỐ Ý seed tài khoản demo dev@vitale.vn ở MỌI môi trường (kể cả bản deploy) để demo.
         // Yêu cầu: tài khoản này phải có sẵn búp bê (mở khóa chat 3D) — khóa bằng test
@@ -148,16 +150,66 @@ public static class DatabaseSeeder
             DevTravelerId, now, Guid.NewGuid().ToByteArray());
     }
 
-    private static async Task SeedAdminUserAsync(ApplicationDbContext db)
-    {
-        if (await db.AdminUsers.AnyAsync()) return;
+    // V03 — tạo Admin đầu tiên từ biến môi trường (KHÔNG còn seed "admin/123456" cứng — F-038).
+    private const string DevDefaultStaffPassword = "ChangeMe-Dev-2026!";
 
-        var passwordHash = Infrastructure.Services.PasswordHasher.Hash("123456");
-        var admin = AdminUser.Create("admin", passwordHash);
-        
-        await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO admin_users (id, username, password_hash, created_at) VALUES ({0}, {1}, {2}, {3})",
-            admin.Id, admin.Username, admin.PasswordHash, admin.CreatedAt);
+    private static async Task SeedStaffBootstrapAsync(ApplicationDbContext db, bool isDevelopment)
+    {
+        if (await db.AdminUsers.AnyAsync(a => a.Role == Domain.Enums.StaffRole.Admin && a.IsActive)) return;
+
+        var username = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_USERNAME");
+        var password = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_PASSWORD");
+        var email    = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_EMAIL");
+
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            if (!isDevelopment)
+            {
+                Log.Warning(
+                    "No active Admin staff and ADMIN_BOOTSTRAP_USERNAME/PASSWORD not set — admin area has no account.");
+                return;
+            }
+            username = "admin";
+            password = DevDefaultStaffPassword;
+        }
+
+        var policyError = AdminUser.ValidatePassword(password, username);
+        if (policyError != null)
+        {
+            Log.Error("ADMIN_BOOTSTRAP_PASSWORD rejected: {Reason}", policyError);
+            return;
+        }
+
+        var normalizedUsername = username.Trim().ToLowerInvariant();
+        var existing = await db.AdminUsers.FirstOrDefaultAsync(a => a.Username == normalizedUsername);
+        if (existing != null)
+        {
+            existing.SetActive(true);
+            existing.SetRole(Domain.Enums.StaffRole.Admin);
+            await db.SaveChangesAsync();
+            return;
+        }
+
+        var admin = AdminUser.Create(
+            username, "Quản trị hệ thống", email,
+            Domain.Enums.StaffRole.Admin,
+            Infrastructure.Services.PasswordHasher.Hash(password),
+            mustChangePassword: true);
+        db.AdminUsers.Add(admin);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedDevManagerAsync(ApplicationDbContext db)
+    {
+        if (await db.AdminUsers.AnyAsync(a => a.Role == Domain.Enums.StaffRole.Manager)) return;
+
+        var manager = AdminUser.Create(
+            "manager", "Quản lý kinh doanh", null,
+            Domain.Enums.StaffRole.Manager,
+            Infrastructure.Services.PasswordHasher.Hash(DevDefaultStaffPassword),
+            mustChangePassword: true);
+        db.AdminUsers.Add(manager);
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedCharactersAsync(ApplicationDbContext db)

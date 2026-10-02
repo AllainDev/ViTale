@@ -47,9 +47,13 @@ public sealed class MaintenanceCleanupService : BackgroundService
             .Where(x => x.CreatedAt < now.AddDays(-30))
             .ExecuteDeleteAsync(ct);
         var tokens = await refresh.DeleteExpiredBeforeAsync(now.AddDays(-7), ct);
+        // V03: staff_sessions hết hạn > 30 ngày
+        var sessions = await db.StaffSessions
+            .Where(s => s.ExpiresAt < now.AddDays(-30))
+            .ExecuteDeleteAsync(ct);
 
         _logger.LogInformation(
-            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens removed",
-            logs, tokens);
+            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions removed",
+            logs, tokens, sessions);
     }
 }
