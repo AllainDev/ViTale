@@ -113,11 +113,11 @@ export default function AdminProductsPage() {
     setLoading(false);
   };
 
-  // Tải danh sách Character (model 3D) cho dropdown. Lấy page lớn (200) thay vì paginate.
+  // Tải tên model 3D để hiện ở cột "Model 3D" (V09: gắn model làm ở trang Búp bê, không còn dropdown ở đây).
   const fetchCharacters = async () => {
     try {
-      const data = await adminFetch<{ data: CharacterOption[] }>('/admin/characters?page=1&pageSize=200');
-      setCharacterOptions(data.data || []);
+      const data = await adminFetch<{ items: CharacterOption[] }>('/admin/models?page=1&pageSize=100');
+      setCharacterOptions(data.items || []);
     } catch { /* non-critical */ }
   };
 
@@ -127,7 +127,7 @@ export default function AdminProductsPage() {
   }, [page, search]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy 1 lần khi mount để populate dropdown Model 3D
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy 1 lần khi mount để lấy tên model 3D
     fetchCharacters();
   }, []);
 
@@ -138,6 +138,24 @@ export default function AdminProductsPage() {
       setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
     } catch { /* ignore */ }
   };
+
+  // V09: ?edit=<id> mở modal sửa sản phẩm đó; ?new=doll mở modal tạo búp bê (từ trang Búp bê).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('edit');
+    if (editId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc query 1 lần khi mount để mở modal
+      setEditingProduct({ id: editId } as Product);
+      setSlugTouched(true);
+      setFullProduct(null);
+      fetchFullProduct(editId);
+    } else if (params.get('new') === 'doll') {
+      setEditingProduct({ productType: 'Doll' });
+      setUploadedUrl('');
+      setSlugTouched(false);
+      setFullProduct(null);
+    }
+  }, []);
 
   const confirmDelete = async () => {
     if (!deleteConfirmId) return;
@@ -544,25 +562,14 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
 
-                    {/* P03a — Model 3D: 1 Product ↔ 1 Character (1 model). */}
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Model 3D (Character)
-                        <span className="ml-2 text-xs text-gray-400 font-normal">dùng cho chat assistant 3D</span>
-                      </label>
-                      <select
-                        value={editingProduct.modelId || ''}
-                        onChange={e => setEditingProduct({ ...editingProduct, modelId: e.target.value || null })}
-                        className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                      >
-                        <option value="">— Chưa gán model —</option>
-                        {characterOptions.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}{c.modelUrl ? ` (${c.modelUrl})` : ''}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="text-[11px] text-gray-400 mt-0.5">Quản lý / tạo mới Character ở menu <a href="/admin/characters" className="text-blue-600 hover:underline">Characters</a>.</p>
+                    {/* V09 — gắn model 3D làm ở trang Búp bê; form này giữ nguyên modelId hiện có khi lưu. */}
+                    <div className="rounded border border-blue-100 bg-blue-50/50 px-3 py-2 text-sm text-gray-700">
+                      Model 3D: {editingProduct.modelId
+                        ? (characterOptions.find((c) => c.id === editingProduct.modelId)?.name ?? 'đã gắn')
+                        : 'chưa gắn'}
+                      {(editingProduct as Product).id && (
+                        <a href={`/admin/dolls/${(editingProduct as Product).id}?tab=model`} className="ml-2 text-blue-600 hover:underline">Quản lý ở trang Búp bê</a>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">

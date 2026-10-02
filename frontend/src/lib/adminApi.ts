@@ -57,6 +57,10 @@ export function adminErrorText(err: unknown): string {
     VALIDATION_ERROR: 'Dữ liệu chưa hợp lệ.',
     NOT_FOUND: 'Không tìm thấy dữ liệu.',
     STORAGE_NOT_CONFIGURED: 'Chưa cấu hình kho lưu trữ R2.',
+    DOLL_HAS_NO_MODEL: 'Búp bê chưa có model 3D đã upload file — không thể tạo mã QR.',
+    MODEL_IN_USE: 'Model đang gắn với búp bê (hoặc búp bê đã có người sở hữu).',
+    MODEL_FILE_INVALID: 'File không phải model .glb hợp lệ.',
+    MODEL_FILE_TOO_LARGE: 'File vượt quá 50 MB.',
   };
   if (map[err.code]) return map[err.code];
   return err.status >= 500 ? `Lỗi máy chủ. Mã tra cứu: ${(err.traceId ?? '').replace(/^00-/, '').slice(0, 8).toUpperCase()}` : err.message || 'Có lỗi xảy ra.';

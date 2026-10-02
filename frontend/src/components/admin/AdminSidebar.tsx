@@ -21,7 +21,7 @@ import { useStaff } from '@/context/StaffContext';
 import { ADMIN_NAV, ROLE_LABEL } from './adminNav';
 
 const ICONS: Record<string, LucideIcon> = {
-  LayoutDashboard, Package, Users, Box, QrCode, MapPin, Map, UserCog,
+  LayoutDashboard, Package, Users, Box, QrCode, MapPin, Map, UserCog, Sparkles,
 };
 
 function initials(name: string): string {

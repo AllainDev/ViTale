@@ -13,7 +13,25 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V08 — Upload model .glb thẳng lên R2 (presigned PUT) + xác minh phía server — ✅ (còn bước kiểm tay với R2 thật)
+## TASK-V09 — Admin: không gian búp bê (model 3D + mã QR theo lô + in thiệp), thư viện model — ✅ (còn bước kiểm tay với R2 thật)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `lib/adminDolls.ts`, `components/admin/dolls/{glbCheck.ts,StatusChip.tsx,RevokeDialog.tsx,ModelPreview.tsx,ModelUploader.tsx,DollModelTab.tsx,DollTokensTab.tsx}`, `components/admin/dolls/__tests__/glbCheck.test.ts` (5)
+  - TẠO trang: `app/admin/dolls/page.tsx`, `app/admin/dolls/[id]/page.tsx` (tab Thông tin / Model 3D / Mã QR qua `?tab=`), `app/admin/dolls/[id]/print/page.tsx` (A4, 3×4 thiệp 60×80 mm, QR 40 mm = `qrUrl`), `app/admin/models/page.tsx`
+  - SỬA: `adminNav.ts` (Búp bê + Model 3D thay Characters/Tokens), `AdminSidebar.tsx` (icon Sparkles), `adminApi.ts` (+4 mã lỗi), `app/admin/products/page.tsx` (bỏ dropdown model — giữ `modelId` khi lưu; `?edit=<id>`, `?new=doll`; đọc tên model từ `/admin/models`)
+  - THAY: `app/admin/characters/page.tsx` → redirect `/admin/models`; `app/admin/tokens/page.tsx` → redirect `/admin/dolls`
+  - XOÁ: `hooks/useR2Upload.ts` (không còn nơi dùng)
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; `npm run lint` chỉ còn 5 lỗi có sẵn (V-005), không lỗi mới; `npm test` 236/236 (glbCheck 5, adminNav 6); `npm run build` PASS (có `/admin/dolls`, `/admin/dolls/[id]`, `/admin/dolls/[id]/print`, `/admin/models`)
+  - `verify.ps1` → đạt, không hồi quy
+  - Kiểm tay (upload .glb lên R2, in lô, quét QR, MODEL_IN_USE, Admin bị chặn): **CHƯA chạy** — upload cần R2 đã cấu hình CORS/lifecycle (việc treo V08). API tương ứng đã có test tích hợp ở V07/V08.
+- Lệch so với task + lý do: không có. Không tạo mã thử trên DB dev để giữ nguyên lô QR 01 (D17).
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN): sau khi cấu hình R2, chạy các bước kiểm tay ở mục 6 TASK-V09.
+- Effort đề xuất cho task kế tiếp: V10 = **M**
+
+## TASK-V08  — Upload model .glb thẳng lên R2 (presigned PUT) + xác minh phía server — ✅ (còn bước kiểm tay với R2 thật)
 - Ngày: 2026-10-02
 - Commit: 92ca35c
 - File đã sửa / tạo / xoá:
@@ -205,7 +223,7 @@
 | V06 | ✅ | dd3a9a8 |
 | V07 | ✅ | 6bd4e7d |
 | V08 | ✅ | 92ca35c |
-| V09 | ⬜ | |
+| V09 | ✅ | <pending> |
 | V10 | ⬜ | |
 | V11 | ⬜ | |
 | V12 | ⬜ | |

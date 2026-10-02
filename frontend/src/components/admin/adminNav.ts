@@ -5,8 +5,8 @@ export interface AdminNavItem { href: string; label: string; icon: string; roles
 export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/dashboard',   label: 'Tổng quan',          icon: 'LayoutDashboard', roles: ['Admin', 'Manager'] },
   { href: '/admin/products',    label: 'Sản phẩm',           icon: 'Package',         roles: ['Manager'] },
-  { href: '/admin/characters',  label: 'Model 3D',           icon: 'Box',             roles: ['Manager'] },
-  { href: '/admin/tokens',      label: 'Mã QR búp bê',       icon: 'QrCode',          roles: ['Manager'] },
+  { href: '/admin/dolls',       label: 'Búp bê',             icon: 'Sparkles',        roles: ['Manager'] },
+  { href: '/admin/models',      label: 'Model 3D',           icon: 'Box',             roles: ['Manager'] },
   { href: '/admin/regions',     label: 'Khu vực',            icon: 'Map',             roles: ['Manager'] },
   { href: '/admin/checkpoints', label: 'Điểm check-in',      icon: 'MapPin',          roles: ['Manager'] },
   { href: '/admin/accounts',    label: 'Người dùng',         icon: 'Users',           roles: ['Admin'] },
