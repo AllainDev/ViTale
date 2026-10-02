@@ -13,7 +13,27 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V09 — Admin: không gian búp bê (model 3D + mã QR theo lô + in thiệp), thư viện model — ✅ (còn bước kiểm tay với R2 thật)
+## TASK-V10 — API mở khoá búp bê bằng QR (`/me/dolls`), búp bê đang chọn, gỡ endpoint claim cũ — ✅
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `Application/DTOs/Dolls/OwnedDollDtos.cs`, `Application/Interfaces/Services/IDollOwnershipService.cs`, `Infrastructure/Services/DollOwnershipService.cs`, `WebApi/Controllers/MeController.cs`, `WebApi.IntegrationTests/DollClaimTests.cs` (12), migration `20261002174015_TravelerActiveDoll` (cột `active_doll_id` + FK SetNull + index; đã áp DB dev)
+  - SỬA: `Domain/Entities/Traveler.cs` (+`ActiveDollId`, `SetActiveDoll`), `ApplicationDbContext.cs`, `ITokenService.cs` + `TokenService.cs` (+`HasValidSignature`), `GamificationController.cs` (xoá `ClaimDoll`, field `_tokenService`, `using WebApi.Middleware`), `ICheckinService.cs` + `CheckinService.cs` (xoá `ClaimDollAsync` + record), `CheckinServiceTests.cs` (xoá 2 test claim, fake +`HasValidSignature`), `Program.cs` (DI, `UseAuthentication` lên trước `UseRateLimiter`, khoá limiter theo `tid`, luật `/me/dolls/claim` 10/phút)
+  - XOÁ: `Application/DTOs/Gamification/GamificationClaimDollRequest.cs`, `Application/DTOs/Checkins/GamificationClaimDollResult.cs`
+  - Frontend: `lib/api.ts` (`dollsApi`, kiểu `OwnedDoll`/`ClaimDollResponse`, `request` trả `undefined` khi 204; xoá `claimDoll`/`ClaimDollResult`), `components/Canvas.tsx` (chỉ khối `onScanSuccess`)
+- Kiểm chứng:
+  - `dotnet build` 0 lỗi; `dotnet test` → Domain 116, Application 33 (−2 test claim cũ), Integration 112 (+12) — 0 fail
+  - `grep claim-doll|ClaimDollAsync` → chỉ còn `DollClaimTests.OldEndpoint_IsGone` (test bắt buộc ở mục 4.11 gọi đúng đường dẫn cũ để kiểm 404)
+  - `npx tsc --noEmit` 0 lỗi; `npm test` 236/236; `verify.ps1` đạt, không hồi quy
+- Lệch so với task + lý do:
+  - Limiter: claim `tid` bị `JwtSecurityTokenHandler` đổi tên thành `…/identity/claims/tenantid` khi đọc (BaseController đã xử lý cả hai) ⇒ `Program.cs` đọc cả hai tên; chỉ `FindFirst("tid")` thì khách đăng nhập vẫn rơi về khoá IP (test bắt được: 429).
+  - `DollOwnershipService` gán `RowVersion` mới khi claim — nếu không, khoá lạc quan không hoạt động (FINDINGS V-006).
+  - Test dùng JWT ký bằng `IAuthenticationService` + tài khoản tạo thẳng trong DB thay vì `/auth/login` (giới hạn 5 lần/phút/IP dùng chung cả bộ test). Thêm test `SetActive_Owned_Returns204`.
+- FINDINGS mới: V-006 (row_version không bao giờ đổi)
+- Việc còn treo: không
+- Effort đề xuất cho task kế tiếp: V11 = **M**
+
+## TASK-V09  — Admin: không gian búp bê (model 3D + mã QR theo lô + in thiệp), thư viện model — ✅ (còn bước kiểm tay với R2 thật)
 - Ngày: 2026-10-03
 - Commit: 0234ec0
 - File đã sửa / tạo / xoá:
@@ -224,7 +244,7 @@
 | V07 | ✅ | 6bd4e7d |
 | V08 | ✅ | 92ca35c |
 | V09 | ✅ | 0234ec0 |
-| V10 | ⬜ | |
+| V10 | ✅ | <pending> |
 | V11 | ⬜ | |
 | V12 | ⬜ | |
 | V13 | ⬜ | |

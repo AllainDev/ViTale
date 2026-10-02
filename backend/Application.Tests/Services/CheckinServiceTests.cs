@@ -109,6 +109,7 @@ public class CheckinServiceTests
         public Task<Application.Interfaces.Services.TokenInventory> GetUserTokenInventoryAsync(Guid userId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<Application.Interfaces.Services.TokenValidationResult> ValidateTokenForRegionAsync(string token, Guid userId, string? r, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> RevokeTokenAsync(string token, Guid userId, CancellationToken ct = default) => throw new NotSupportedException();
+        public bool HasValidSignature(string token) => throw new NotSupportedException();
     }
 
     // ── Harness ──────────────────────────────────────────────────────────────
@@ -218,28 +219,5 @@ public class CheckinServiceTests
 
         r.Success.Should().BeFalse();
         r.ErrorCode.Should().Be("ALREADY_COMPLETED");
-    }
-
-    [Fact]
-    public async Task ClaimDoll_ReturnsInvalidToken_WhenTokenServiceFails()
-    {
-        var r = await Sut().ClaimDollAsync(_user, "not-a-token");
-
-        r.Success.Should().BeFalse();
-        r.ErrorCode.Should().Be("INVALID_TOKEN");
-    }
-
-    [Fact]
-    public async Task ClaimDoll_AwardsRetroactiveBonus_WhenStampWithoutBonusExists()
-    {
-        _tokens.Result = new() { IsValid = true, DollId = Guid.NewGuid(), DollName = "Búp bê Hà Nội" };
-        _profiles.StampsInRegion = new() { UserStamp.Create(_user, _cp.Id, hasDollBonus: false) };
-
-        var r = await Sut().ClaimDollAsync(_user, "valid-token");
-
-        r.Success.Should().BeTrue();
-        r.RetroactiveBonusAwarded.Should().BeTrue();
-        r.XpAwarded.Should().Be(100);
-        r.Region.Should().Be("Hà Nội");
     }
 }

@@ -58,9 +58,12 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.LinkedAccountId).HasColumnName("linked_account_id");
             e.Property(x => x.Preferences).HasColumnName("preferences").HasColumnType("jsonb");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.ActiveDollId).HasColumnName("active_doll_id");
 
             e.HasIndex(x => x.AnonymousId).IsUnique().HasDatabaseName("idx_travelers_anonymous_id");
             e.HasOne<PassportAccount>().WithMany().HasForeignKey(x => x.LinkedAccountId)
+             .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ActiveDollId)
              .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
         });
 

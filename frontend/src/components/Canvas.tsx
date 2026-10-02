@@ -10,7 +10,7 @@ import { reportClientError } from "../lib/clientLog";
 import DollsScreen from "./dolls/DollsScreen";
 import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
 import { useRouter } from 'next/navigation';
-import { gamificationApi, ApiError } from "../lib/api";
+import { gamificationApi, dollsApi, ApiError } from "../lib/api";
 import PassportView from './PassportView';
 import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
@@ -984,12 +984,11 @@ export default function Canvas({
               isProcessingQR.current = true;
               try {
                 triggerToast(t.toasts.verifyingDoll);
-                const res = await gamificationApi.claimDoll(code);
-                if (res.success) {
-                  const bonusText = res.retroactiveBonusAwarded ? format(t.toasts.retroBonus, { xp: res.xpAwarded }) : "";
-                  triggerToast(`🎉 ${format(t.toasts.dollCollected, { name: res.dollName })}${bonusText}`);
-                  setChatBlocked(false);
-                }
+                const res = await dollsApi.claim(code);
+                const dollName = currentLanguage === "vi" ? (res.doll.nameVi ?? res.doll.nameEn) : res.doll.nameEn;
+                const bonusText = res.retroactiveBonusXp > 0 ? format(t.toasts.retroBonus, { xp: res.retroactiveBonusXp }) : "";
+                triggerToast(`🎉 ${format(t.toasts.dollCollected, { name: dollName })}${bonusText}`);
+                setChatBlocked(false);
               } catch (e) {
                 triggerToast(userErrorMessage(e, t));
                 if (!(e instanceof ApiError) || e.status >= 500) {

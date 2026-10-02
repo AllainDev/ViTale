@@ -1423,6 +1423,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("ActiveDollId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("active_doll_id");
+
                     b.Property<string>("AnonymousId")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1444,6 +1448,8 @@ namespace Infrastructure.Migrations
                         .HasColumnName("preferences");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ActiveDollId");
 
                     b.HasIndex("AnonymousId")
                         .IsUnique()
@@ -1880,6 +1886,11 @@ namespace Infrastructure.Migrations
 
             modelBuilder.Entity("Domain.Entities.Traveler", b =>
                 {
+                    b.HasOne("Domain.Entities.Product", null)
+                        .WithMany()
+                        .HasForeignKey("ActiveDollId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("Domain.Entities.PassportAccount", null)
                         .WithMany()
                         .HasForeignKey("LinkedAccountId")

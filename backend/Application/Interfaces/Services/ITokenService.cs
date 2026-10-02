@@ -37,6 +37,9 @@ public interface ITokenService
     /// </summary>
     Task<string?> GetDollRegionPublicAsync(Guid dollId, CancellationToken ct = default);
 
+    /// <summary>V10: chỉ kiểm định dạng VID + chữ ký HMAC (không chạm DB). Token phải đã chuẩn hoá chữ hoa.</summary>
+    bool HasValidSignature(string token);
+
     /// <summary>
     /// Revokes a token so it can no longer be used. The requesting user must
     /// be the current holder of the token.

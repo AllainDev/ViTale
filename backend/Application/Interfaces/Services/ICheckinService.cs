@@ -25,15 +25,6 @@ public interface ICheckinService
         double? accuracyMeters,
         Guid? checkpointId = null,
         CancellationToken ct = default);
-
-    /// <summary>
-    /// Validates a doll token and claims it for the user.
-    /// If the user already has a stamp in the doll's region, retroactively awards 100 XP.
-    /// </summary>
-    Task<GamificationClaimDollResult> ClaimDollAsync(
-        Guid travelerId,
-        string dollToken,
-        CancellationToken ct = default);
 }
 
 // ── Supporting records ────────────────────────────────────────
@@ -66,22 +57,5 @@ public record GamificationCheckinResult
     // Error (when Success = false)
     public string? ErrorMessage { get; init; }
     public string? ErrorCode { get; init; }
-}
-
-public record GamificationClaimDollResult
-{
-    public bool Success { get; init; }
-    public string? ErrorMessage { get; init; }
-    public string? ErrorCode { get; init; }
-
-    public Guid? DollId { get; init; }
-    public string? DollName { get; init; }
-    public string? Region { get; init; }
-
-    public bool RetroactiveBonusAwarded { get; init; }
-    public int XpAwarded { get; init; }
-    public int TotalXp { get; init; }
-    public int CurrentLevel { get; init; }
-    public bool LeveledUp { get; init; }
 }
 

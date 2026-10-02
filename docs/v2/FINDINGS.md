@@ -57,3 +57,13 @@
 - **Vì sao không sửa ngay**: luật "chỉ sửa file được liệt kê" của TASK.
 - **Đề xuất**: đổi 3 thẻ `<a href="/">` sang `<Link href="/">` (trong `global-error.tsx` có thể giữ `<a>` + eslint-disable có lý do vì layout gốc đã hỏng); AvatarRenderer xử lý khi V12/V23 đụng tới. Gộp vào V25 (kiểm tra tổng) nếu chưa ai sửa.
 - **Trạng thái**: 🆕 mới
+
+### V-006 — `row_version` không bao giờ đổi ⇒ khoá lạc quan của `doll_tokens` / `user_gamification_profiles` vô tác dụng
+- **Phát hiện khi làm**: TASK-V10
+- **File / dòng**: `backend/Infrastructure/Persistence/ApplicationDbContext.cs:610,651` (`IsConcurrencyToken().ValueGeneratedNever()`), `Domain/Entities/DollToken.cs`, `Domain/Entities/UserGamificationProfile.cs`
+- **Mức độ**: 🟠
+- **Mô tả**: `RowVersion` (bytea) là concurrency token nhưng không có trigger DB lẫn code nào gán giá trị mới, nên `UPDATE … WHERE row_version = <cũ>` luôn khớp — hai ghi song song không bao giờ ném `DbUpdateConcurrencyException`, ghi sau đè ghi trước.
+- **Đã xử lý một phần**: V10 — `DollOwnershipService.ClaimAsync` gán `RowVersion = Guid.NewGuid().ToByteArray()` khi claim (test `Claim_Parallel_NoServerError`).
+- **Vì sao không sửa hết**: `UserGamificationProfile` (cộng XP song song) ngoài phạm vi V10.
+- **Đề xuất**: task về gamification (V18) bump `RowVersion` trong các method thay đổi của `UserGamificationProfile` (hoặc chuyển sang `xmin` của Npgsql bằng `IsRowVersion()` + migration).
+- **Trạng thái**: 🆕 mới (một phần đã xử lý)

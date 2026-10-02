@@ -5,7 +5,6 @@ using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
-using WebApi.Middleware;
 
 namespace WebApi.Controllers;
 
@@ -20,20 +19,17 @@ public class GamificationController : BaseController
     private readonly ICheckinService _checkinService;
     private readonly IGamificationService _gamificationService;
     private readonly Application.Interfaces.Services.IGeolocationService _geo;
-    private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _uow;
 
     public GamificationController(
         ICheckinService checkinService,
         IGamificationService gamificationService,
         Application.Interfaces.Services.IGeolocationService geo,
-        ITokenService tokenService,
         IUnitOfWork uow)
     {
         _checkinService = checkinService;
         _gamificationService = gamificationService;
         _geo = geo;
-        _tokenService = tokenService;
         _uow = uow;
     }
 
@@ -105,123 +101,6 @@ public class GamificationController : BaseController
             DollName = result.DollName,
             DollRegion = result.DollRegion
         });
-    }
-
-    // ── POST /api/v1/gamification/claim-doll ──────────────────────────────────
-    /// <summary>
-    /// Claims a doll by scanning its QR code (a DollToken.Token).
-    /// The QR is validated via TokenService (HMAC signature + DB checks).
-    /// On success, the doll is bound to the current traveler.
-    /// </summary>
-    [HttpPost("gamification/claim-doll")]
-    public async Task<IActionResult> ClaimDoll(
-        [FromBody] GamificationClaimDollRequest request,
-        CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(request.DollToken))
-            return BadRequest(new { success = false, errorCode = "INVALID_TOKEN", errorMessage = "Mã QR không hợp lệ." });
-
-        var travelerId = (await GetCurrentTravelerAsync()).Id;
-
-        // ── 1. Validate via TokenService (HMAC + format + region/type) ──
-        var tokenResult = await _tokenService.ValidateTokenAsync(request.DollToken, travelerId, ct);
-        if (!tokenResult.IsValid)
-        {
-            return BadRequest(new
-            {
-                success = false,
-                errorCode = "INVALID_TOKEN",
-                errorMessage = tokenResult.ErrorMessage ?? "Mã QR không hợp lệ."
-            });
-        }
-
-        // ── 2. Atomic claim + mark-used in a transaction ──────────────────
-        var result = await _uow.ExecuteInTransactionAsync<IActionResult>(async () => {
-            try
-            {
-                var tokenEntity = await _uow.DollTokens.Query()
-                    .FirstOrDefaultAsync(t => t.Token == request.DollToken, ct);
-
-                if (tokenEntity == null)
-                {
-                    return BadRequest(new { success = false, errorCode = "INVALID_TOKEN", errorMessage = "Mã QR không hợp lệ hoặc không tồn tại." });
-                }
-
-                if (tokenEntity.IsUsed)
-                {
-                    return Conflict(new { success = false, errorCode = "TOKEN_USED", errorMessage = "Mã QR này đã được sử dụng." });
-                }
-
-                // Bind to user (if not yet) and mark as used in one shot
-                if (!tokenEntity.UserId.HasValue)
-                    tokenEntity.Claim(travelerId);
-                tokenEntity.MarkAsUsed();
-
-                try
-                {
-                    await _uow.SaveChangesAsync(ct);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    return Conflict(new { success = false, errorCode = "TOKEN_RACE", errorMessage = "Mã QR đang được xử lý đồng thời. Vui lòng thử lại." });
-                }
-
-                // ── 3. Retroactive bonus if the user already has a stamp in that region ──
-                bool retroactiveBonusAwarded = false;
-                int xpAwarded = 0;
-                int prevLevel = 0;
-                int newLevel = 0;
-                int totalXp = 0;
-
-                var dollRegion = await _tokenService.GetDollRegionPublicAsync(tokenEntity.DollId, ct);
-                if (!string.IsNullOrEmpty(dollRegion))
-                {
-                    var profile = await _uow.UserGamificationProfiles.Query()
-                        .FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
-                    prevLevel = profile?.CurrentLevel ?? 0;
-
-                    var stampToReward = await _uow.UserStamps.Query()
-                        .Where(s => s.UserId == travelerId)
-                        .Join(_uow.Checkpoints.Query(), s => s.CheckpointId, c => c.Id, (s, c) => new { Stamp = s, c.Region })
-                        .Where(x => x.Region == dollRegion && !x.Stamp.HasDollBonus)
-                        .Select(x => x.Stamp)
-                        .FirstOrDefaultAsync(ct);
-
-                    if (stampToReward != null)
-                    {
-                        xpAwarded = await _gamificationService.AwardDollBonusXpAsync(travelerId, stampToReward.CheckpointId, ct);
-                        retroactiveBonusAwarded = xpAwarded > 0;
-                    }
-
-                    profile = await _uow.UserGamificationProfiles.Query()
-                        .FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
-                    totalXp = profile?.TotalXp ?? 0;
-                    newLevel = profile?.CurrentLevel ?? 0;
-                }
-
-                
-
-                return Ok(new
-                {
-                    success = true,
-                    dollId = tokenEntity.DollId.ToString(),
-                    dollName = tokenResult.DollName,
-                    region = dollRegion,
-                    retroactiveBonusAwarded,
-                    xpAwarded,
-                    totalXp,
-                    currentLevel = newLevel,
-                    leveledUp = newLevel > prevLevel
-                });
-            }
-            catch
-            {
-                
-                throw;
-            }
-        });
-
-        return result;
     }
 
     // ── POST /api/v1/gamification/create-test-checkpoint ─────────────────────────

@@ -134,6 +134,7 @@ try
     // ── Gamification Services (Scoped) ──────────────────────────────────────
     builder.Services.AddScoped<IGamificationService, GamificationService>();
     builder.Services.AddScoped<ICheckinService, CheckinService>();
+    builder.Services.AddScoped<IDollOwnershipService, DollOwnershipService>();
 
     // ── Internal Services (Singleton — stateless) ───────────────────────────
     builder.Services.AddSingleton<IGeolocationService, GeolocationService>();
@@ -254,7 +255,11 @@ try
             var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
             var traveler = ctx.Items["CurrentTraveler"] as Domain.Entities.Traveler;
-            var travelerKey = traveler?.Id.ToString();
+            // F-019: khách đăng nhập (JWT) không có CurrentTraveler ⇒ dùng claim tid để vẫn phân vùng theo người.
+            // JwtSecurityTokenHandler đổi tên "tid" thành claim tenantid khi đọc (giống BaseController).
+            var tidClaim = ctx.User.FindFirst("tid")?.Value
+                ?? ctx.User.FindFirst("http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
+            var travelerKey = tidClaim ?? traveler?.Id.ToString();
 
             // (prefix, theo IP?, limit, cửa sổ giây) — giữ nguyên bảng luật cũ
             (string Prefix, bool ByIp, int Limit, int Window)[] rules =
@@ -274,6 +279,7 @@ try
                 ("/api/v1/admin/auth/totp",          true,  10,  60),
                 ("/api/v1/admin/auth/enroll",        true,  10,  60),
                 ("/api/v1/client-logs",              true,  20,  60),
+                ("/api/v1/me/dolls/claim",           false, 10,  60),
             ];
 
             foreach (var rule in rules)
@@ -284,7 +290,7 @@ try
                 var limit = rule.Limit;
 
                 // Người dùng đã đăng ký được chat nhiều hơn
-                if (rule.Prefix == "/api/v1/chat/message" && traveler?.IsRegistered == true)
+                if (rule.Prefix == "/api/v1/chat/message" && (traveler?.IsRegistered == true || tidClaim != null))
                     limit = 30;
 
                 string partitionKey;
@@ -580,7 +586,8 @@ try
     //    PHẢI đứng TRƯỚC rate limiter vì limiter phân vùng theo traveler.
     app.UseMiddleware<AnonymousIdentityMiddleware>();
 
-    // 6. Rate limiting (built-in, thread-safe)
+    // 6. Rate limiting (built-in, thread-safe). F-019: xác thực TRƯỚC limiter để phân vùng theo tid.
+    app.UseAuthentication();
     app.UseRateLimiter();
 
     // 7. Swagger in dev
@@ -590,7 +597,6 @@ try
         app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ViTale API v1"));
     }
 
-    app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();

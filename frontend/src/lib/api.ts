@@ -76,6 +76,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       (err.details as Record<string, unknown>) ?? undefined,
     );
   }
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
@@ -195,19 +196,14 @@ export interface GamificationCheckpoint {
   regionDollOwned: boolean;
 }
 
-export interface ClaimDollResult {
-  success: boolean;
-  dollId: string | null;
-  dollName: string | null;
-  region: string | null;
-  retroactiveBonusAwarded: boolean;
-  xpAwarded: number;
-  totalXp: number;
-  currentLevel: number;
-  leveledUp: boolean;
-  errorCode?: string;
-  errorMessage?: string;
-}
+// V10: búp bê khách sở hữu (01-CONTRACTS mục D — OwnedDoll).
+export interface OwnedDoll { productId: string; slug: string | null; nameEn: string; nameVi: string | null; coverImageUrl: string | null; claimedAt: string; model: { url: string; scale: number; positionY: number } | null }
+export interface ClaimDollResponse { alreadyOwned: boolean; doll: OwnedDoll; retroactiveBonusXp: number }
+export const dollsApi = {
+  claim: (token: string) => request<ClaimDollResponse>('/me/dolls/claim', { method: 'POST', body: JSON.stringify({ token }) }),
+  mine: () => request<{ activeDollId: string | null; dolls: OwnedDoll[] }>('/me/dolls', { cache: 'no-store' }),
+  setActive: (productId: string) => request<void>('/me/active-doll', { method: 'PUT', body: JSON.stringify({ productId }) }),
+};
 
 export const gamificationApi = {
   getStatus: async () => request<GamificationStatus>('/gamification/status', { cache: 'no-store' }),
@@ -221,12 +217,6 @@ export const gamificationApi = {
     request<CheckinResult>('/gamification/checkin', {
       method: 'POST',
       body: JSON.stringify(params),
-    }),
-
-  claimDoll: (dollToken: string) =>
-    request<ClaimDollResult>('/gamification/claim-doll', {
-      method: 'POST',
-      body: JSON.stringify({ dollToken }),
     }),
 
   getNearbyCheckpoints: (lat: number, lng: number) =>

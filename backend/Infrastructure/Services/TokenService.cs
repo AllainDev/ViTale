@@ -98,7 +98,7 @@ public class TokenService : ITokenService
     }
 
     /// <summary>
-    /// Validates a doll token WITHOUT a region check. Use this for the claim-doll flow
+    /// Validates a doll token WITHOUT a region check. Use this for the doll claim flow
     /// where the user can claim a doll from any region.
     /// </summary>
     public Task<TokenValidationResult> ValidateTokenAsync(string token, Guid userId, CancellationToken ct = default)
@@ -282,6 +282,8 @@ public class TokenService : ITokenService
         }
         return sb.ToString();
     }
+
+    public bool HasValidSignature(string token) => TryVerifySignature(token, out _);
 
     private bool TryVerifySignature(string token, out string payloadPart)
     {

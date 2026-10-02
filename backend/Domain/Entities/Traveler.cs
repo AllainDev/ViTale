@@ -11,6 +11,9 @@ public class Traveler
     public bool IsAnonymous { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
+    /// <summary>V10: búp bê đang chọn cho trợ lý 3D (null ⇒ búp bê mở khoá gần nhất).</summary>
+    public Guid? ActiveDollId { get; private set; }
+
     // Computed
     public bool IsRegistered => !IsAnonymous;
 
@@ -41,4 +44,6 @@ public class Traveler
     {
         Preferences = preferences;
     }
+
+    public void SetActiveDoll(Guid? productId) => ActiveDollId = productId;
 }

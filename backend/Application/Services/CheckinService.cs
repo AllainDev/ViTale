@@ -184,68 +184,6 @@ public class CheckinService : ICheckinService
         };
     }
 
-    public async Task<GamificationClaimDollResult> ClaimDollAsync(
-        Guid travelerId,
-        string dollToken,
-        CancellationToken ct = default)
-    {
-        var tokenResult = await _tokenService.ValidateTokenAsync(dollToken, travelerId, ct);
-        if (!tokenResult.IsValid)
-        {
-            return new GamificationClaimDollResult
-            {
-                Success = false,
-                ErrorMessage = tokenResult.ErrorMessage ?? "Invalid token",
-                ErrorCode = "INVALID_TOKEN"
-            };
-        }
-
-        var dollRegion = await _tokenService.GetDollRegionPublicAsync(tokenResult.DollId ?? Guid.Empty, ct);
-        if (dollRegion == null)
-        {
-            return new GamificationClaimDollResult
-            {
-                Success = false,
-                ErrorMessage = "Could not resolve region for this doll.",
-                ErrorCode = "REGION_NOT_FOUND"
-            };
-        }
-
-        var stampsInRegion = await _profiles.GetStampsInRegionAsync(travelerId, dollRegion, ct);
-
-        bool retroactiveBonusAwarded = false;
-        int xpAwarded = 0;
-
-        var profile = await _profiles.GetByUserIdAsync(travelerId, ct);
-        int prevLevel = profile?.CurrentLevel ?? 0;
-
-        if (stampsInRegion.Any())
-        {
-            var stampToReward = stampsInRegion.FirstOrDefault(s => !s.HasDollBonus);
-
-            if (stampToReward != null)
-            {
-                xpAwarded = await _gamification.AwardDollBonusXpAsync(travelerId, stampToReward.CheckpointId, ct);
-                retroactiveBonusAwarded = xpAwarded > 0;
-            }
-        }
-
-        profile = await _profiles.GetByUserIdAsync(travelerId, ct);
-
-        return new GamificationClaimDollResult
-        {
-            Success = true,
-            DollId = tokenResult.DollId,
-            DollName = tokenResult.DollName,
-            Region = dollRegion,
-            RetroactiveBonusAwarded = retroactiveBonusAwarded,
-            XpAwarded = xpAwarded,
-            TotalXp = profile?.TotalXp ?? 0,
-            CurrentLevel = profile?.CurrentLevel ?? 0,
-            LeveledUp = profile?.CurrentLevel > prevLevel
-        };
-    }
-
     // ── Helpers ───────────────────────────────────────────────────────────────
 
     private static GamificationCheckinResult Error(string message, string code) =>
