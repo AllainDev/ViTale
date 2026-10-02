@@ -42,3 +42,9 @@ docs/fix-plan/_*
 # =========================
 .fuse_hidden*
 .claude/.cache/
+
+# Test artifacts (trx, coverage) — sinh ra bởi mỗi lần `dotnet test`
+**/TestResults/
+
+# Memory của Claude Code theo project — local only, không lên với repo
+.claude/projects/

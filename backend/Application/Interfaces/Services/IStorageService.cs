@@ -5,6 +5,10 @@ namespace Application.Interfaces.Services;
 /// </summary>
 public interface IStorageService
 {
+    /// <summary>True khi cấu hình R2 đủ để gọi S3 (access key, secret, endpoint). Cho phép
+    /// API khởi động khi thiếu R2 — gọi method mới ném AppException STORAGE_NOT_CONFIGURED.</summary>
+    bool IsConfigured { get; }
+
     /// <summary>Uploads raw bytes and returns the public URL, or null if not configured.</summary>
     Task<string?> UploadAsync(byte[] data, string key, string contentType, CancellationToken ct = default);
 

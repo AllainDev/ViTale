@@ -47,14 +47,14 @@ try
             .Enrich.WithMachineName()
             .Enrich.WithEnvironmentName()
             .WriteTo.Console(outputTemplate:
-                "[{Timestamp:HH:mm:ss} {Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}")
+                "[{Timestamp:HH:mm:ss} {Level:u3}] [{TraceId}] [{SourceContext}] {Message:lj}{NewLine}{Exception}")
             .WriteTo.File(
                 path: "/var/log/vitale/api-.log",
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 30,
                 fileSizeLimitBytes: 100 * 1024 * 1024,  // 100MB
                 outputTemplate:
-                    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}");
+                    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{TraceId}] {Message:lj}{NewLine}{Exception}");
 
         // Suppress verbose framework logs in production
         if (!ctx.HostingEnvironment.IsDevelopment())
@@ -131,6 +131,8 @@ try
     builder.Services.AddSingleton<IGeolocationService, GeolocationService>();
     builder.Services.AddSingleton<ISecureRandomService, SecureRandomService>();
     builder.Services.AddSingleton<IStorageService, R2StorageService>();
+    builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
+    builder.Services.AddHostedService<MaintenanceCleanupService>();
 
     // ── HTTP Clients ────────────────────────────────────────────────────────
     builder.Services.AddHttpClient("Groq", c =>
@@ -261,6 +263,7 @@ try
                 ("/api/v1/gamification/status",      false, 200, 60),
                 ("/api/v1/gamification/checkpoints", false, 200, 60),
                 ("/api/v1/admin/login",              true,  5,   60),
+                ("/api/v1/client-logs",              true,  20,  60),
             ];
 
             foreach (var rule in rules)
@@ -319,6 +322,26 @@ try
 
     // ── MVC Controllers ─────────────────────────────────────────────────────
     builder.Services.AddControllers()
+        .ConfigureApiBehaviorOptions(o =>
+        {
+            // V01: lỗi ModelState tự động → JSON shape mục A của 01-CONTRACTS.md.
+            o.InvalidModelStateResponseFactory = ctx =>
+            {
+                var fields = ctx.ModelState
+                    .Where(kv => kv.Value?.Errors.Count > 0)
+                    .ToDictionary(
+                        kv => kv.Key,
+                        kv => kv.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+                return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+                {
+                    errorCode = "VALIDATION_ERROR",
+                    error = "Invalid request.",
+                    traceId = WebApi.Middleware.TraceIds.Current(ctx.HttpContext),
+                    timestamp = DateTime.UtcNow.ToString("o"),
+                    details = new { fields }
+                });
+            };
+        })
         .AddJsonOptions(opts =>
         {
             opts.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
@@ -345,9 +368,14 @@ try
             policy.WithOrigins(corsOrigins)
                   .AllowAnyMethod()
                   .AllowAnyHeader()
+                  .WithExposedHeaders("X-Trace-Id")
                   .AllowCredentials();  // required for HTTP-Only cookie
         });
     });
+
+    // F-040: thiếu OAuth client id/secret KHÔNG được làm sập request. Dùng "dummy"
+    // cho cả null + chuỗi rỗng/whitespace thay vì chỉ null như code cũ.
+    static string OrDummy(string? v) => string.IsNullOrWhiteSpace(v) ? "dummy" : v;
 
     // ── Authentication & Authorization ─────────────────────────────────────────
     builder.Services.AddAuthentication(options =>
@@ -387,8 +415,8 @@ try
     .AddCookie()
     .AddGoogle(options =>
     {
-        options.ClientId = builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID") ?? "dummy";
-        options.ClientSecret = builder.Configuration["OAUTH_GOOGLE_CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_SECRET") ?? "dummy";
+        options.ClientId = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID"));
+        options.ClientSecret = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
@@ -402,8 +430,8 @@ try
     })
     .AddFacebook(options =>
     {
-        options.AppId = builder.Configuration["OAUTH_FACEBOOK_APP_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_ID") ?? "dummy";
-        options.AppSecret = builder.Configuration["OAUTH_FACEBOOK_APP_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_SECRET") ?? "dummy";
+        options.AppId = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_ID"));
+        options.AppSecret = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
         options.Fields.Add("name");
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
@@ -471,6 +499,13 @@ try
     // 1. Exception handling — bắt mọi thứ bên dưới
     app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+    // 1b. Push TraceId vào Serilog LogContext cho mọi log trong request này.
+    app.Use(async (ctx, next) =>
+    {
+        using (Serilog.Context.LogContext.PushProperty("TraceId", WebApi.Middleware.TraceIds.Current(ctx)))
+            await next();
+    });
+
     // 2. Serilog request logging
     app.UseSerilogRequestLogging(opts =>
     {
@@ -487,6 +522,7 @@ try
         ctx.Response.Headers["X-Frame-Options"] = "DENY";
         ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
         await next();
     });
 

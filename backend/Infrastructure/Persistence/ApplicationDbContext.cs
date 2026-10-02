@@ -39,6 +39,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<AppErrorLog> AppErrorLogs => Set<AppErrorLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -671,6 +672,33 @@ public class ApplicationDbContext : DbContext
              .WithMany()
              .HasForeignKey(x => x.TravelerId)
              .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── AppErrorLog (V01) ────────────────────────────────────────
+        // Nhật ký lỗi server (5xx) + client gửi về POST /api/v1/client-logs.
+        // Giữ 30 ngày — MaintenanceCleanupService dọn.
+        modelBuilder.Entity<AppErrorLog>(e =>
+        {
+            e.ToTable("app_error_logs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TraceId).HasColumnName("trace_id").IsRequired();
+            e.Property(x => x.Source).HasColumnName("source").IsRequired();
+            e.Property(x => x.Level).HasColumnName("level").IsRequired();
+            e.Property(x => x.Method).HasColumnName("method");
+            e.Property(x => x.Path).HasColumnName("path");
+            e.Property(x => x.StatusCode).HasColumnName("status_code");
+            e.Property(x => x.ErrorCode).HasColumnName("error_code");
+            e.Property(x => x.ExceptionType).HasColumnName("exception_type");
+            e.Property(x => x.Message).HasColumnName("message").IsRequired();
+            e.Property(x => x.Stack).HasColumnName("stack");
+            e.Property(x => x.Actor).HasColumnName("actor");
+            e.Property(x => x.UserAgent).HasColumnName("user_agent");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.TraceId).HasDatabaseName("idx_app_error_logs_trace_id");
+            e.HasIndex(x => x.CreatedAt).IsDescending()
+             .HasDatabaseName("idx_app_error_logs_created_at");
         });
     }
 

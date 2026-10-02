@@ -603,14 +603,6 @@ public class AuthController : BaseController
         return Ok(new { success = true, message = "Mật khẩu đã được cập nhật thành công." });
     }
 
-    [HttpGet("debug-jwt")]
-    [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)]
-    public IActionResult DebugJwt()
-    {
-        var claims = HttpContext.User.Claims.Select(c => new { c.Type, c.Value }).ToList();
-        return Ok(new { claims });
-    }
-
     /// <summary>GET /api/v1/auth/profile - Get profile info</summary>
     [HttpGet("auth/profile")]
     public async Task<IActionResult> GetProfile(CancellationToken ct)
