@@ -13,6 +13,28 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V05 — Tách AdminController theo role + ghi nhật ký thao tác — ✅
+- Ngày: 2026-10-02
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `backend/WebApi/Controllers/Admin/{Catalog,Dolls,Content,Users}Controller.cs` (cắt nguyên văn từ AdminController; Catalog/Dolls/Content = `staff.manager`, Users = `staff.admin`, route `api/v1/admin/users`)
+  - TẠO: `backend/WebApi.IntegrationTests/StaffRoleSeparationTests.cs` (13 test case)
+  - XOÁ: `backend/WebApi/Controllers/AdminController.cs`
+  - SỬA tests: `AdminVerifyEmailTests.cs` (accounts → users), `AdminProductImagesTests.cs` (role Manager), `StaffAuthTests.cs` (MustChangePassword dùng Manager)
+- Kiểm chứng:
+  - `test -e AdminController.cs` → DA_XOA
+  - `grep -c "[Http"` 4 file mới = 11+10+10+4 = **35** = N gốc
+  - `diff` route gốc ↔ mới: chỉ khác 4 route accounts→users + route `auth/*` của StaffAuthController
+  - `dotnet test WebApi.IntegrationTests` → 79/79 PASS; toàn bộ 216 PASS
+  - `verify.ps1` → đạt, không hồi quy
+- Lệch so với task + lý do:
+  - N = 35 (task dự kiến 39) — đếm thật trên file sau V04; 35/35 action đã chuyển.
+  - Sửa thêm `StaffAuthTests.cs` (ngoài danh sách): test MustChangePassword dùng Admin gọi `/products` nay nhận FORBIDDEN_ROLE trước → đổi sang Manager, giữ nguyên ý định test.
+  - Audit `regions/sync-from-legacy` dùng hằng RegionCreated, entityId null, summary `sync: created=…, linked=…`.
+- FINDINGS mới: không
+- Việc còn treo: frontend admin cũ còn gọi `/admin/accounts` → V06/V16 sửa.
+- Effort đề xuất cho task kế tiếp: V06 = **H**
+
 ## TASK-V04 — Đăng nhập nhân viên: phiên server-side + 2FA TOTP, CSRF, khoá đăng nhập, nhật ký — ✅
 - Ngày: 2026-10-02
 - Commit: 62897d7
@@ -109,7 +131,7 @@
 | V02 | ✅ | 9518114 |
 | V03 | ✅ | 4d51a12 |
 | V04 | ✅ | 62897d7 |
-| V05 | ⬜ | |
+| V05 | ✅ | <pending> |
 | V06 | ⬜ | |
 | V07 | ⬜ | |
 | V08 | ⬜ | |

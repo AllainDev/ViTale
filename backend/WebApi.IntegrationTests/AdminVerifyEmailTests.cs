@@ -9,7 +9,7 @@ namespace WebApi.IntegrationTests;
 
 /// <summary>
 /// TASK-25: admin kích hoạt tài khoản (xác thực email) hộ người dùng qua
-/// PATCH /api/v1/admin/accounts/{id}/verify-email.
+/// PATCH /api/v1/admin/users/{id}/verify-email.
 /// Đăng nhập admin 1 lần qua static lazy, tránh rate-limit /admin/login = 5/60s.
 /// </summary>
 [Collection("api")]
@@ -61,7 +61,7 @@ public class AdminVerifyEmailTests
         using var anon = _factory.CreateClient();
         // V04: CSRF chặn trước → PATCH không header X-ViTale-Staff = 403 CSRF_HEADER_MISSING.
         var res = await anon.PatchAsync(
-            $"/api/v1/admin/accounts/{Guid.NewGuid()}/verify-email", content: null);
+            $"/api/v1/admin/users/{Guid.NewGuid()}/verify-email", content: null);
         res.StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
@@ -88,7 +88,7 @@ public class AdminVerifyEmailTests
         using var userAuthed = _factory.CreateClient();
         userAuthed.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", userJwt);
         var res = await userAuthed.PatchAsync(
-            $"/api/v1/admin/accounts/{Guid.NewGuid()}/verify-email", content: null);
+            $"/api/v1/admin/users/{Guid.NewGuid()}/verify-email", content: null);
         // AdminAuthFilter hiện không phân biệt 401 (thiếu/sai token) và 403 (sai role) —
         // cả hai đều trả 401 "Unauthorized Admin." (xem FINDINGS-F44).
         // Test chấp nhận cả hai: ý nghĩa bảo mật giống nhau — endpoint bị từ chối.
@@ -101,7 +101,7 @@ public class AdminVerifyEmailTests
     {
         var client = await GetAdminClientAsync();
         var res = await client.PatchAsync(
-            $"/api/v1/admin/accounts/{Guid.NewGuid()}/verify-email", content: null);
+            $"/api/v1/admin/users/{Guid.NewGuid()}/verify-email", content: null);
         res.StatusCode.Should().Be(HttpStatusCode.NotFound,
             "user không tồn tại → 404");
     }
@@ -124,7 +124,7 @@ public class AdminVerifyEmailTests
 
         var client = await GetAdminClientAsync();
         var res = await client.PatchAsync(
-            $"/api/v1/admin/accounts/{userId}/verify-email", content: null);
+            $"/api/v1/admin/users/{userId}/verify-email", content: null);
         res.StatusCode.Should().Be(HttpStatusCode.Conflict,
             "user đã được xác thực trước đó → 409");
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();
@@ -152,7 +152,7 @@ public class AdminVerifyEmailTests
 
         var client = await GetAdminClientAsync();
         var res = await client.PatchAsync(
-            $"/api/v1/admin/accounts/{userId}/verify-email", content: null);
+            $"/api/v1/admin/users/{userId}/verify-email", content: null);
         res.StatusCode.Should().Be(HttpStatusCode.OK,
             "admin verify user chưa xác thực → 200");
         var body = await res.Content.ReadFromJsonAsync<JsonElement>();

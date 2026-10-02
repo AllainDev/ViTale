@@ -232,7 +232,8 @@ public class StaffAuthTests
     [Fact]
     public async Task MustChangePassword_BlocksOtherEndpoints()
     {
-        var (client, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Admin,
+        // V05: /products thuộc Manager → dùng Manager để lỗi trả về là PASSWORD_CHANGE_REQUIRED, không phải FORBIDDEN_ROLE.
+        var (client, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Manager,
             mustChangePassword: true);
 
         // GET me → 200 (cho phép khi đổi MK)

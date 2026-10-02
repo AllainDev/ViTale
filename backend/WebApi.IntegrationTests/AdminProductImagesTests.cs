@@ -32,7 +32,7 @@ public class AdminProductImagesTests
         {
             if (s_client == null)
             {
-                (s_client, _) = await StaffTestAuth.CreateClientAsync(_factory, Domain.Enums.StaffRole.Admin);
+                (s_client, _) = await StaffTestAuth.CreateClientAsync(_factory, Domain.Enums.StaffRole.Manager);
             }
             return s_client!;
         }
