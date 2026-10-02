@@ -15,7 +15,7 @@
 
 ## TASK-V05 — Tách AdminController theo role + ghi nhật ký thao tác — ✅
 - Ngày: 2026-10-02
-- Commit: <pending>
+- Commit: 532c5c4
 - File đã sửa / tạo / xoá:
   - TẠO: `backend/WebApi/Controllers/Admin/{Catalog,Dolls,Content,Users}Controller.cs` (cắt nguyên văn từ AdminController; Catalog/Dolls/Content = `staff.manager`, Users = `staff.admin`, route `api/v1/admin/users`)
   - TẠO: `backend/WebApi.IntegrationTests/StaffRoleSeparationTests.cs` (13 test case)
@@ -131,7 +131,7 @@
 | V02 | ✅ | 9518114 |
 | V03 | ✅ | 4d51a12 |
 | V04 | ✅ | 62897d7 |
-| V05 | ✅ | <pending> |
+| V05 | ✅ | 532c5c4 |
 | V06 | ⬜ | |
 | V07 | ⬜ | |
 | V08 | ⬜ | |
