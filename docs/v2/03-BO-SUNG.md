@@ -79,3 +79,15 @@
 
 ### Biến môi trường mới
 `GUEST_CHAT_LIMIT` (mặc định 2) · `GUEST_CHAT_WINDOW_HOURS` (mặc định 720) · `GUEST_IP_HASH_KEY` (tuỳ chọn, 32 byte base64) · `NEXT_PUBLIC_DEFAULT_MODEL_URL` (URL R2 của model Nàng Tấm cho khách thử).
+
+---
+
+## D17. Lô QR 01 đã sinh TRƯỚC để in (2026-10-02) — ràng buộc cho mọi task sau
+- 50 mã cho búp bê Nàng Tấm (`doll_id = 44444444-0000-0000-0000-000000000001`) + 1 mã kiểm thử, ký bằng `DOLL_TOKEN_HMAC_SECRET` hiện tại.
+  File (KHÔNG commit — thư mục bị git bỏ qua): `Claude outputs/qr-lo-01-nang-tam/` (`gui-designer/` gửi designer, `noi-bo/` gồm CSV, SQL, mã kiểm thử).
+- Nội dung QR: `https://vitale.com.vn/scan#t=VID-…` ⇒ BẮT BUỘC:
+  1. Production `FrontendUrl` = `https://vitale.com.vn` và tên miền gốc (không `www`) phải phục vụ trang `/scan` (nếu chuyển hướng sang `www`, phần `#t=` vẫn được trình duyệt giữ).
+  2. Trang `/scan` (V11) phải chạy TRƯỚC khi bán hộp đầu tiên.
+  3. `DOLL_TOKEN_HMAC_SECRET` trên server = giá trị hiện tại, KHÔNG được đổi.
+  4. Chạy `noi-bo/nhap-vao-db.sql` trên DB dev VÀ DB production (an toàn khi chạy lại).
+  5. Không task nào được đổi định dạng token, thuật toán ký, hay xoá các mã này. V27 sẽ gom chúng vào lô `legacy` — Manager đổi tên lô thành "Lô 01 — Nàng Tấm".

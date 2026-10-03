@@ -33,33 +33,8 @@ import { useAuth } from "../context/AuthContext";
 import GoogleLoginButton from "./auth/GoogleLoginButton";
 import FacebookLoginButton from "./auth/FacebookLoginButton";
 import { CompanionPanel } from "./Chat/CompanionPanel";
-
-const translateAuthError = (err: string, lang: string) => {
-  if (lang !== 'vi' || !err) return err;
-  const map: Record<string, string> = {
-    "Email is required": "Vui lòng nhập địa chỉ email.",
-    "Invalid email format": "Định dạng email không hợp lệ.",
-    "Email is too long": "Địa chỉ email quá dài.",
-    "Password is required": "Vui lòng nhập mật khẩu.",
-    "Password must be at least 10 characters": "Mật khẩu phải có ít nhất 10 ký tự.",
-    "Password must not exceed 128 characters": "Mật khẩu không được vượt quá 128 ký tự.",
-    "Password must contain at least one uppercase letter": "Mật khẩu phải chứa ít nhất 1 chữ in hoa.",
-    "Password must contain at least one lowercase letter": "Mật khẩu phải chứa ít nhất 1 chữ thường.",
-    "Password must contain at least one number": "Mật khẩu phải chứa ít nhất 1 chữ số.",
-    "Password must contain at least one special character (!@#$%^&*(),.?\":{}|<>)": "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
-    "Password must contain at least one special character": "Mật khẩu phải chứa ít nhất 1 ký tự đặc biệt.",
-    "Full name is required": "Vui lòng nhập họ và tên.",
-    "Full name must be at least 2 characters": "Họ và tên phải có ít nhất 2 ký tự.",
-    "Full name is too long": "Họ và tên quá dài.",
-    "Invalid email format or disposable email not allowed": "Email không hợp lệ hoặc không được dùng email ảo.",
-    "Email domain does not exist": "Tên miền email không tồn tại.",
-    "Email already registered": "Email này đã được đăng ký từ trước.",
-    "Invalid email or password": "Email hoặc mật khẩu không chính xác.",
-    "Account is locked. Please contact support.": "Tài khoản đang bị khóa. Vui lòng liên hệ CSKH.",
-    "Please verify your email before logging in": "Vui lòng xác thực email trước khi đăng nhập."
-  };
-  return map[err] || err;
-};
+import AuthScreen from "./auth/AuthScreen";
+import ProfileScreen from "./auth/ProfileScreen";
 
 interface CanvasProps {
   activeScreen: ActiveScreen;
@@ -82,239 +57,18 @@ export default function Canvas({
   brandTheme,
   onSimulateQrScan
 }: CanvasProps) {
-  const router = useRouter();
   // Local active states for filters inside Collections screen
   const [selectedRegion, setSelectedRegion] = useState<string>("All");
   const [selectedMaterial, setSelectedMaterial] = useState<string>("All");
 
-  // Local state for contact form
-
-  // P07 — khi user điều hướng từ DollDetail bằng nút "Ask about this doll",
-
-  // Local state for auth screen toggling (Login vs Register)
-  const [authMode, setAuthMode] = useState<"login" | "register">("login");
-  
-  // Email Auth Form States
-  const [authEmail, setAuthEmail] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authFullName, setAuthFullName] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
-  const [authSuccess, setAuthSuccess] = useState("");
-  
-  // User Authentication State
-  const { user, logout, refreshProfile } = useAuth();
+  const { language: currentLanguage, setLanguage: setCurrentLanguage } = useLanguage();
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const { user, logout } = useAuth();
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
-  // V11: dải "đăng nhập để mở khoá" khi đến từ /scan (?reason=claim) hoặc còn mã chờ.
+  const [chatBlocked, setChatBlocked] = useState(true);
   const [claimNotice, setClaimNotice] = useState(false);
-
-  // Profile Edit States
-  const [profileFullName, setProfileFullName] = useState("");
-  const [profileCurrentPassword, setProfileCurrentPassword] = useState("");
-  const [profileNewPassword, setProfileNewPassword] = useState("");
-  const [profileHasPassword, setProfileHasPassword] = useState(true);
-  const [updateProfileMessage, setUpdateProfileMessage] = useState({ text: "", type: "" });
-  const [changePasswordMessage, setChangePasswordMessage] = useState({ text: "", type: "" });
-  const [profileLoading, setProfileLoading] = useState(false);
-
-  // Initialize Profile data
-  useEffect(() => {
-    if (activeScreen === "profile" && user) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- tải hồ sơ khi mở màn hình profile — xoá tên cũ trước để không nháy dữ liệu cũ
-      setProfileFullName(""); // reset to prevent flash of old name
-      const fetchProfile = async () => {
-        try {
-          const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-          const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-          const res = await fetch(`${baseUrl}/auth/profile`, {
-            credentials: 'include',
-          });
-          const data = await res.json().catch(() => ({}));
-          if (res.ok) {
-            setProfileFullName(data.fullName || user.email.split('@')[0]);
-            setProfileHasPassword(data.hasPassword !== false);
-          } else if (res.status === 401) {
-            // Backend cookie expired or invalid, auto logout to clear bad state
-            logout();
-            setAuthError(t.authMsg.sessionExpired);
-            setActiveScreen("auth");
-            setAuthMode("login");
-          }
-        } catch (e) {
-          setProfileFullName(user.email.split('@')[0]);
-        }
-      };
-      fetchProfile();
-    }
-  }, [activeScreen, user]);
-
-  const handleUpdateProfile = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setProfileLoading(true);
-    setUpdateProfileMessage({ text: "", type: "" });
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-      const res = await fetch(`${baseUrl}/auth/profile`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ fullName: profileFullName })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        let errorMessage = data.error;
-        if (!errorMessage && data.errors && typeof data.errors === 'object') {
-          const firstKey = Object.keys(data.errors)[0];
-          if (firstKey && Array.isArray(data.errors[firstKey]) && data.errors[firstKey].length > 0) {
-            errorMessage = data.errors[firstKey][0];
-          }
-        }
-        const finalError = translateAuthError(errorMessage, currentLanguage);
-        throw new Error(finalError || t.profile_alt.authError);
-      }
-      setUpdateProfileMessage({ text: t.profile_alt.infoUpdated, type: "success" });
-      await refreshProfile();
-    } catch (err) {
-      setUpdateProfileMessage({ text: userErrorMessage(err, t), type: "error" });
-    } finally {
-      setProfileLoading(false);
-    }
-  };
-
-  const handleChangePassword = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!profileCurrentPassword || !profileNewPassword) {
-      setChangePasswordMessage({ text: t.profile_alt.passwordRequired, type: "error" });
-      return;
-    }
-    setProfileLoading(true);
-    setChangePasswordMessage({ text: "", type: "" });
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-      const res = await fetch(`${baseUrl}/auth/change-password`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ currentPassword: profileCurrentPassword, newPassword: profileNewPassword })
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        let errorMessage = data.error;
-        if (!errorMessage && data.errors && typeof data.errors === 'object') {
-          const firstKey = Object.keys(data.errors)[0];
-          if (firstKey && Array.isArray(data.errors[firstKey]) && data.errors[firstKey].length > 0) {
-            errorMessage = data.errors[firstKey][0];
-          }
-        }
-        const finalError = translateAuthError(errorMessage, currentLanguage);
-        throw new Error(finalError || t.profile_alt.authError);
-      }
-      setChangePasswordMessage({ text: t.profile_alt.passwordUpdated, type: "success" });
-      setProfileCurrentPassword("");
-      setProfileNewPassword("");
-    } catch (err) {
-      setChangePasswordMessage({ text: userErrorMessage(err, t), type: "error" });
-    } finally {
-      setProfileLoading(false);
-    }
-  };
-
-  // Email Auth Handler
-  const handleEmailAuthSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (authMode === 'register' && !authFullName.trim()) {
-      setAuthError(tr(currentLanguage).authMsg.nameRequired);
-      return;
-    }
-    if (!authEmail) {
-      setAuthError(tr(currentLanguage).authMsg.emailRequired);
-      return;
-    }
-    if (!authPassword) {
-      setAuthError(tr(currentLanguage).authMsg.passwordRequired);
-      return;
-    }
-
-    setAuthLoading(true);
-
-    try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
-      const endpoint = authMode === 'login' ? '/auth/login' : '/auth/register';
-      const body = authMode === 'login' 
-        ? { email: authEmail.trim(), password: authPassword }
-        : { email: authEmail.trim(), password: authPassword, fullName: authFullName.trim() };
-
-      const res = await fetch(`${baseUrl}${endpoint}`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-
-      const data = await res.json().catch(() => ({}));
-
-      if (!res.ok) {
-        let errorMessage = data.error;
-        // Extract FluentValidation errors if data.error is empty
-        if (!errorMessage && data.errors && typeof data.errors === 'object') {
-          const firstKey = Object.keys(data.errors)[0];
-          if (firstKey && Array.isArray(data.errors[firstKey]) && data.errors[firstKey].length > 0) {
-            errorMessage = data.errors[firstKey][0];
-          }
-        }
-
-        const finalError = translateAuthError(errorMessage, currentLanguage) || (authMode === 'login' ? t.auth.loginError : t.auth.registerError);
-        setAuthError(finalError);
-        setAuthLoading(false);
-        return;
-      }
-
-      if (authMode === 'login') {
-        // Cookie HttpOnly đã được server set trong chính response này.
-        // Không lưu token vào JS — chỉ nạp lại profile.
-        await refreshProfile();
-        if (data.user) {
-          setProfileFullName(data.user.fullName ?? '');
-          setProfileHasPassword(data.user.hasPassword ?? true);
-        }
-        setAuthSuccess(t.authMsg.loginSuccess);
-        setAuthEmail("");
-        setAuthPassword("");
-        setAuthError("");
-        // V11: còn mã chờ ⇒ PendingClaimRunner chuyển sang /scan, không mở Hồ sơ.
-        if (!hasPendingClaim()) setActiveScreen('profile');
-      } else if (authMode === 'register') {
-        setAuthSuccess(hasPendingClaim() ? `${t.auth.registerSuccess} ${t.scan.verifyThenLogin}` : t.auth.registerSuccess);
-        setAuthMode("login");
-        setAuthError("");
-        setAuthEmail("");
-        setAuthPassword("");
-        setAuthFullName("");
-      }
-    } catch (err) {
-      setAuthError(t.auth.networkError);
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
-  // Collections đã được tách sang DollsScreen (P04).
-
-  const { language: currentLanguage, setLanguage: setCurrentLanguage } = useLanguage();
   const { setLanguage: setChatLanguage } = useChat();
-  
-  // Local state for chat message list
-  const [chatBlocked, setChatBlocked] = useState(false);
-
-  // Toast feedback state
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -397,9 +151,6 @@ export default function Canvas({
         }}
         user={user}
         onSignIn={() => {
-          setAuthMode("login");
-          setAuthError("");
-          setAuthSuccess("");
           setActiveScreen("auth");
         }}
         onOpenProfile={() => setActiveScreen("profile")}
@@ -447,7 +198,7 @@ export default function Canvas({
                 <p className="text-stone-500 text-sm leading-relaxed">{t.gates.passportDesc}</p>
               </div>
               <button
-                onClick={() => { setAuthMode("login"); setAuthError(""); setAuthSuccess(""); setActiveScreen("auth"); }}
+                onClick={() => { setActiveScreen("auth"); }}
                 className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
                 style={{ backgroundColor: brandTheme.primaryColor }}
               >
@@ -478,8 +229,7 @@ export default function Canvas({
               </div>
               <button
                 onClick={() => { 
-                  if (!user?.isRegistered) {
-                    setAuthMode("login"); setActiveScreen("auth");
+                  if (!user?.isRegistered) { setActiveScreen("auth");
                   } else {
                     setShowQRScanner(true);
                   }
@@ -503,305 +253,19 @@ export default function Canvas({
           {/* SCREEN 5: CONTACT PAGE — V14: dùng component ContactScreen */}
           {activeScreen === "contact" && <ContactScreen />}
           {/* ========================================================= */}
-          {/* SCREEN 6: AUTHENTICATION PAGE (Màn hình 5)                  */}
-          {/* ========================================================= */}
           {activeScreen === "auth" && (
-            <div className="min-h-[480px] flex items-center justify-center p-6 relative">
-              
-              {/* Subtle stationery overlay background */}
-              <div 
-                className="absolute inset-0 bg-cover bg-center opacity-10"
-                style={{ 
-                  backgroundImage: "url('https://lh3.googleusercontent.com/aida-public/AB6AXuArR9QwkuswMHklXS9n8-WJ1AQv0c94IkOPyayApl-YSNbz29fX4c01Ta_K-hK4D1ffFz0kH6I6zOkflvdUF_ouqnwlaOE3YvDN5S5G6n_EB3yStIEd9nRc38-K5SyXkxwvA2dIGCnuw6S-RmXbgTJTGxO8itgGOCFIT5-VP6ZRzEDqBLu19Uk0yQ0V2uAvQ4fZQ1ysS7ls0DeB8MCdCkaiCRshzJ0QtWDCMIUZFJp3VsehH-Jh3xhvBA')" 
-                }}
-              />
-
-              <div className="bg-white rounded-2xl border border-stone-200/80 p-8 max-w-sm w-full shadow-2xl relative z-10 transition-all text-xs text-stone-600 space-y-6">
-                
-                {/* Auth Mode Tabs */}
-                <div className="flex border-b border-stone-100 pb-2">
-                  <button 
-                    onClick={() => { 
-                      setAuthMode("login"); 
-                      setAuthError(""); 
-                      setAuthSuccess(""); 
-                      setAuthEmail(""); 
-                      setAuthPassword(""); 
-                      setAuthFullName(""); 
-                    }}
-                    className={`flex-1 text-center font-bold pb-2 transition-colors ${
-                      authMode === "login" ? "text-amber-800 border-b-2 border-amber-800" : "text-stone-400"
-                    }`}
-                    style={{ color: authMode === "login" ? brandTheme.secondaryColor : "#9ca3af", borderColor: brandTheme.secondaryColor }}
-                  >
-                    {t.auth.loginBtn}
-                  </button>
-                  <button 
-                    onClick={() => { 
-                      setAuthMode("register"); 
-                      setAuthError(""); 
-                      setAuthSuccess(""); 
-                      setAuthEmail(""); 
-                      setAuthPassword(""); 
-                      setAuthFullName(""); 
-                    }}
-                    className={`flex-1 text-center font-bold pb-2 transition-colors ${
-                      authMode === "register" ? "text-amber-800 border-b-2 border-amber-800" : "text-stone-400"
-                    }`}
-                    style={{ color: authMode === "register" ? brandTheme.secondaryColor : "#9ca3af", borderColor: brandTheme.secondaryColor }}
-                  >
-                    {t.auth.registerBtn}
-                  </button>
-                </div>
-
-                <div className="text-center">
-                  <h2 className="font-serif text-xl font-bold text-stone-800">
-                    {authMode === "login" ? t.auth.welcomeBack : t.auth.joinJourney}
-                  </h2>
-                  <p className="text-stone-400 mt-1 text-[11px]">
-                    {authMode === "login" ? t.auth.loginSubtitle : t.auth.registerSubtitle}
-                  </p>
-                </div>
-
-                <form onSubmit={handleEmailAuthSubmit} noValidate className="space-y-4">
-                  
-                  {/* Status Messages */}
-                  {claimNotice && (
-                    <div role="status" className="flex items-start gap-2 rounded border border-hong-sen/30 bg-hong-phan/40 p-2 text-[11px] text-muc">
-                      <span aria-hidden="true">🎁</span>
-                      <span>{t.scan.loginToUnlock}</span>
-                    </div>
-                  )}
-                  {authError && (
-                    <div className="bg-red-50 text-red-600 p-2 text-[10px] rounded border border-red-200">
-                      {authError}
-                    </div>
-                  )}
-                  {authSuccess && (
-                    <div className="bg-emerald-50 text-emerald-600 p-2 text-[10px] rounded border border-emerald-200">
-                      {authSuccess}
-                    </div>
-                  )}
-
-                  {/* Social Login Buttons */}
-                  <div className="grid grid-cols-2 gap-3 mb-6">
-                    <GoogleLoginButton label="Google" />
-                    <FacebookLoginButton label="Facebook" />
-                  </div>
-                  
-                  <div className="relative flex items-center py-2 mb-4">
-                    <div className="flex-grow border-t border-stone-200"></div>
-                    <span className="flex-shrink-0 mx-4 text-stone-400 text-[10px] uppercase font-bold">{t.auth.orUseEmail}</span>
-                    <div className="flex-grow border-t border-stone-200"></div>
-                  </div>
-                  {authMode === "register" && (
-                    <div className="space-y-1">
-                      <label className="font-bold text-stone-700 block">{t.auth.fullNameLabel}</label>
-                      <input 
-                        type="text" 
-                        required 
-                        value={authFullName}
-                        onChange={(e) => { setAuthFullName(e.target.value); setAuthError(""); }}
-                        placeholder={t.auth.fullNamePlaceholder} 
-                        className="w-full bg-stone-50 border-0 border-b-2 border-stone-200 focus:border-amber-600 px-3 py-2 rounded focus:outline-none focus:bg-white text-xs"
-                      />
-                    </div>
-                  )}
-
-                  <div className="space-y-1">
-                    <label className="font-bold text-stone-700 block">{t.auth.emailLabel}</label>
-                    <input 
-                      type="email" 
-                      required 
-                      value={authEmail}
-                      onChange={(e) => { setAuthEmail(e.target.value); setAuthError(""); }}
-                      placeholder={t.auth.emailPlaceholder} 
-                      className="w-full bg-stone-50 border-0 border-b-2 border-stone-200 focus:border-amber-600 px-3 py-2 rounded focus:outline-none focus:bg-white text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="flex justify-between items-center">
-                      <label className="font-bold text-stone-700 block">{t.auth.passwordLabel}</label>
-                      {authMode === "login" && (
-                        <button 
-                          type="button" 
-                          onClick={() => router.push('/auth/forgot-password')} 
-                          className="text-[10px] text-stone-500 hover:text-amber-700 hover:underline"
-                        >
-                          {t.auth.forgotPasswordText}
-                        </button>
-                      )}
-                    </div>
-                    <input 
-                      type="password" 
-                      required 
-                      value={authPassword}
-                      onChange={(e) => { setAuthPassword(e.target.value); setAuthError(""); }}
-                      placeholder={t.auth.passwordPlaceholder} 
-                      className="w-full bg-stone-50 border-0 border-b-2 border-stone-200 focus:border-amber-600 px-3 py-2 rounded focus:outline-none focus:bg-white text-xs"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={authLoading}
-                    className="w-full text-white font-bold py-3 mt-4 rounded-full transition-all hover:scale-102 active:scale-98 shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
-                    style={{ backgroundColor: brandTheme.primaryColor }}
-                  >
-                    {authLoading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}
-                    {authMode === "login" ? t.auth.loginBtn : t.auth.registerBtn}
-                  </button>
-                </form>
-
-                <div className="text-center pt-2">
-                  <span className="text-[10px] text-stone-400">
-                    {authMode === "login" ? t.auth.noAccount + " " : t.auth.hasAccount + " "}
-                    <button 
-                      onClick={() => { 
-                        setAuthMode(authMode === "login" ? "register" : "login"); 
-                        setAuthError(""); 
-                        setAuthSuccess(""); 
-                        setAuthEmail(""); 
-                        setAuthPassword(""); 
-                        setAuthFullName(""); 
-                      }}
-                      className="font-bold hover:underline"
-                      style={{ color: brandTheme.secondaryColor }}
-                    >
-                      {authMode === "login" ? t.auth.registerBtn : t.auth.loginBtn}
-                    </button>
-                  </span>
-                </div>
-
-              </div>
-
-            </div>
+            <AuthScreen
+              brandTheme={brandTheme}
+              setActiveScreen={setActiveScreen}
+              claimNotice={claimNotice}
+            />
           )}
 
-          {/* ========================================================= */}
-          {/* SCREEN: USER PROFILE                                        */}
-          {/* ========================================================= */}
           {activeScreen === ("profile" as ActiveScreen) && user && (
-            <div className="p-6 md:p-10 screen-enter max-w-2xl mx-auto w-full">
-              {/* Profile hero */}
-              <div className="bg-gradient-to-br from-amber-50 via-stone-50 to-stone-100 rounded-3xl border border-stone-200 p-8 mb-6 flex flex-col items-center gap-4 shadow-sm">
-                {user.avatar ? (
-                  <img src={user.avatar} alt={t.profilePage.avatarAlt} className="w-24 h-24 rounded-full object-cover ring-4 ring-amber-200 shadow-lg" />
-                ) : (
-                  <div className="w-24 h-24 rounded-full bg-amber-700 flex items-center justify-center text-white font-serif font-black text-3xl shadow-lg">
-                    {user.email[0].toUpperCase()}
-                  </div>
-                )}
-                <div className="text-center">
-                  <h1 className="font-serif text-2xl font-black text-stone-800">{profileFullName || user.email.split('@')[0]}</h1>
-                  <p className="text-stone-500 text-sm mt-0.5">{user.email}</p>
-                </div>
-              </div>
-
-              
-              {/* Profile Edit Forms */}
-              <div className="space-y-6">
-                <div className="bg-white rounded-3xl border border-stone-200 p-6 md:p-8 shadow-sm">
-                  <h2 className="text-lg font-serif font-black text-stone-800 mb-4">{t.profile_alt.accountInfo}</h2>
-                  
-                  {!user.isRegistered ? (
-                    <div className="bg-amber-50 rounded-2xl p-6 text-center">
-                      <p className="text-stone-700 font-medium mb-4">
-                        {t.profilePage.guestNotice}
-                      </p>
-                      <button
-                        onClick={() => { setActiveScreen("auth"); setAuthMode("register"); }}
-                        className="px-6 py-2 bg-amber-600 text-white rounded-full font-bold hover:bg-amber-700 transition-colors"
-                      >
-                        {t.profilePage.signUpOrIn}
-                      </button>
-                    </div>
-                  ) : (
-                    <>
-                      <form onSubmit={handleUpdateProfile} noValidate className="space-y-4 mb-8">
-                    {updateProfileMessage.text && (
-                      <div className={`p-3 rounded-xl mb-4 text-sm font-medium ${updateProfileMessage.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
-                        {updateProfileMessage.text}
-                      </div>
-                    )}
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.fullName}</label>
-                      <input 
-                        type="text" 
-                        value={profileFullName}
-                        onChange={(e) => setProfileFullName(e.target.value)}
-                        className="w-full px-4 py-3 bg-white border border-stone-300 rounded-xl text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all shadow-sm"
-                        placeholder={t.profilePage.namePlaceholder}
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.auth?.emailLabel || "Email"}</label>
-                      <input 
-                        type="text" 
-                        value={user.email}
-                        disabled
-                        className="w-full px-4 py-3 bg-stone-100 border border-stone-200 rounded-xl text-sm text-stone-500 cursor-not-allowed"
-                      />
-                    </div>
-                    <button 
-                      type="submit" 
-                      disabled={profileLoading}
-                      className="px-6 py-2.5 bg-stone-800 text-white text-sm font-bold rounded-full hover:bg-stone-900 transition-colors disabled:opacity-50"
-                    >
-                      {profileLoading ? "..." : t.profile_alt.updateInfo}
-                    </button>
-                  </form>
-
-                  {profileHasPassword && (
-                    <>
-                      <div className="h-px bg-stone-100 mb-6"></div>
-
-                      <form onSubmit={handleChangePassword} noValidate className="space-y-4">
-                        <h3 className="text-sm font-bold text-stone-800 mb-2">{t.profile_alt.changePassword}</h3>
-                        
-                        {changePasswordMessage.text && (
-                          <div className={`p-3 rounded-xl mb-4 text-sm font-medium ${changePasswordMessage.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-600'}`}>
-                            {changePasswordMessage.text}
-                          </div>
-                        )}
-                        <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.currentPassword}</label>
-                          <input 
-                            type="password" 
-                            value={profileCurrentPassword}
-                            onChange={(e) => setProfileCurrentPassword(e.target.value)}
-                            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
-                            placeholder="••••••••"
-                          />
-                        </div>
-                        <div>
-                          <label className="block text-xs font-bold uppercase tracking-wider text-stone-500 mb-1.5">{t.profile_alt.newPassword}</label>
-                          <input 
-                            type="password" 
-                            value={profileNewPassword}
-                            onChange={(e) => setProfileNewPassword(e.target.value)}
-                            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white transition-all"
-                            placeholder="••••••••"
-                          />
-                          <p className="text-xs text-stone-500 mt-2">{t.profilePage.passwordHint}</p>
-                        </div>
-                        <button 
-                          type="submit" 
-                          disabled={profileLoading}
-                          className="px-6 py-2.5 bg-amber-600 text-white text-sm font-bold rounded-full hover:bg-amber-700 transition-colors disabled:opacity-50"
-                        >
-                          {profileLoading ? "..." : t.profile_alt.changePassword}
-                        </button>
-                      </form>
-                    </>
-                  )}
-                  </>
-                  )}
-                </div>
-              </div>
-            </div>
+            <ProfileScreen setActiveScreen={setActiveScreen} />
           )}
+
+          {/* ========================================================= */}
 
         </div>
 
@@ -847,9 +311,4 @@ export default function Canvas({
       </div>
     );
   }
-
-
-
-
-
 
