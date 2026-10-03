@@ -48,6 +48,7 @@ export function adminErrorText(err: unknown): string {
   const map: Record<string, string> = {
     INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu.',
     INVALID_2FA_CODE: 'Mã xác thực không đúng.',
+    REQUEST_INVALID_TRANSITION: 'Không thể chuyển sang trạng thái này.',
     CHALLENGE_EXPIRED: 'Phiên đăng nhập đã quá hạn. Vui lòng nhập lại mật khẩu.',
     RATE_LIMIT_EXCEEDED: 'Thử quá nhiều lần. Vui lòng đợi một phút.',
     FORBIDDEN_ROLE: 'Tài khoản của bạn không có quyền làm việc này.',

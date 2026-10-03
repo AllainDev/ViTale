@@ -7,7 +7,7 @@ import { getTranslation, type Language, tr, format } from "../lib/i18n";
 import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
-import { applyAskAutoFill, ASK_DOLL_STORAGE_KEY } from "./contactAutoFill";
+import ContactScreen from "./contact/ContactScreen";
 import { useRouter } from 'next/navigation';
 import { dollsApi } from "../lib/api";
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
@@ -88,36 +88,8 @@ export default function Canvas({
   const [selectedMaterial, setSelectedMaterial] = useState<string>("All");
 
   // Local state for contact form
-  const [contactForm, setContactForm] = useState({ name: "", email: "", type: "general", message: "" });
-  const [contactSubmitted, setContactSubmitted] = useState(false);
 
   // P07 — khi user điều hướng từ DollDetail bằng nút "Ask about this doll",
-  // DollsScreen.goToAsk() set ?topic=product&doll=<slug> + sessionStorage('vitale:askDoll').
-  // Khi vào màn contact, tự động chọn type=product + điền message mẫu nếu user chưa gõ.
-  useEffect(() => {
-    if (activeScreen !== 'contact') return;
-    if (typeof window === 'undefined') return;
-
-    const params = new URLSearchParams(window.location.search);
-    const topic = params.get('topic');
-
-    let dollSlug: string | null = null;
-    try {
-      dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY);
-    } catch { /* SSR / private mode */ }
-
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- điền sẵn form một lần khi vào màn Liên hệ từ nút "Ask about this doll" (đọc URL/sessionStorage chỉ có ở trình duyệt)
-    setContactForm((prev) => applyAskAutoFill(prev, topic, dollSlug, t.dolls.askMessage));
-
-    // Focus vào ô Họ tên (nếu user chưa nhập).
-    if (!contactForm.name) {
-      requestAnimationFrame(() => {
-        const nameInput = document.getElementById('contact-name');
-        nameInput?.focus({ preventScroll: true });
-      });
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi vào contact; dùng prev message trong setContactForm để không reset nếu user đã gõ.
-  }, [activeScreen]);
 
   // Local state for auth screen toggling (Login vs Register)
   const [authMode, setAuthMode] = useState<"login" | "register">("login");
@@ -397,22 +369,6 @@ export default function Canvas({
     triggerToast(`✨ ${format(t.toasts.passportActivated, { item: itemName, place: nodeId.toUpperCase() })}`);
   };
 
-  // Contact form submission
-  const handleContactSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!contactForm.name || !contactForm.email) {
-      triggerToast(t.contactPage.fillRequired);
-      return;
-    }
-    setContactSubmitted(true);
-    triggerToast(`📬 ${format(t.contactPage.sent, { name: contactForm.name })}`);
-    try { sessionStorage.removeItem('vitale:askDoll'); } catch { /* ignore */ }
-    setTimeout(() => {
-      setContactForm({ name: "", email: "", type: "general", message: "" });
-      setContactSubmitted(false);
-    }, 5000);
-  };
-
   const t = getTranslation(currentLanguage as Language);
 
   const unlockedCount = nodes.filter(n => n.status === "unlocked").length;
@@ -544,142 +500,8 @@ export default function Canvas({
           )}
 
           {/* ========================================================= */}
-          {/* SCREEN 5: CONTACT PAGE (Màn hình 1)                        */}
-          {/* ========================================================= */}
-          {activeScreen === "contact" && (
-            <div className="p-6 md:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 screen-enter">
-              
-              {/* Left Column: Contact details and map */}
-              <div className="md:col-span-5 space-y-6">
-                <div className="space-y-3">
-                  <h1 className="font-serif text-3xl font-black text-stone-800 leading-tight">
-                    {t.contactTitle}
-                  </h1>
-                  <p className="text-stone-500 text-xs md:text-sm leading-relaxed">
-                    {t.contactPage.intro}
-                  </p>
-                </div>
-
-                <div className="space-y-4 bg-white p-5 rounded-xl border border-stone-200/80 shadow-sm text-xs text-stone-600">
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-bold text-stone-800">{t.contactPage.emailUs}</h4>
-                      <a href="mailto:vitale.vietnam@gmail.com" className="hover:underline text-stone-500">vitale.vietnam@gmail.com</a>
-                    </div>
-                  </div>
-                  {/* Số điện thoại / địa chỉ chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn cả khối (không lộ placeholder cho khách). */}
-                  {t.contactPage.phone && (
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-bold text-stone-800">{t.contactPage.callUs}</h4>
-                      <p className="text-stone-500">{t.contactPage.phone}</p>
-                    </div>
-                  </div>
-                  )}
-                  {t.contactPage.address && (
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-bold text-stone-800">{t.contactPage.visitUs}</h4>
-                      <p className="text-stone-500">{t.contactPage.address}</p>
-                    </div>
-                  </div>
-                  )}
-                </div>
-
-                {/* Minimalist Map placeholder with image URL */}
-                <div className="rounded-xl overflow-hidden border border-stone-200/80 aspect-[16/10] relative bg-stone-100 shadow-sm">
-                  <img 
-                    src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwJPCe7b2NUrzKQA06077SFvEoidCMaE8JueIH24Nc7iFA83TbNIOOAZhHXy7tZWGcqwLPjmUtEn3pA1_E9jBGa1FkqyMrV4GoFHrORQlzF75D70I4rJLmKEJun_ZLMpnrG_Q0PKIiXgr46PB6_wVsbUjM7srbtvNACyA3GLH-XojA1PzaC-q96QLjqV_qCCEJCgxwhf0WGBard2eaV8YSGcVeXjtU86LOwM68kNPYIU-orzx8w45Erw" 
-                    alt={t.contactPage.mapAlt} 
-                    className="w-full h-full object-cover opacity-90"
-                  />
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="bg-white rounded-full p-2.5 shadow-lg border border-stone-200 animate-bounce">
-                      <MapPin className="w-5 h-5 text-red-600 fill-red-100" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Inquiry Form card */}
-              <div className="md:col-span-7">
-                <div className="bg-white rounded-xl border border-stone-200 p-6 md:p-8 shadow-md">
-                  <h2 className="font-serif text-lg font-bold text-stone-800 mb-6 border-b pb-2">
-                    {t.inquiryTitle}
-                  </h2>
-                  
-                  <form onSubmit={handleContactSubmit} noValidate className="space-y-4 text-xs text-stone-600">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1">
-                        <label className="font-bold text-stone-700 block">{t.fullname}</label>
-                        <input
-                          id="contact-name"
-                          type="text"
-                          required
-                          value={contactForm.name}
-                          onChange={(e) => setContactForm({ ...contactForm, name: e.target.value })}
-                          placeholder={t.contactPage.namePlaceholder}
-                          className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent transition-all"
-                        />
-                      </div>
-                      <div className="space-y-1">
-                        <label className="font-bold text-stone-700 block">{t.emailAddr}</label>
-                        <input
-                          type="email"
-                          required
-                          value={contactForm.email}
-                          onChange={(e) => setContactForm({ ...contactForm, email: e.target.value })}
-                          placeholder={t.contactPage.emailPlaceholder}
-                          className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent transition-all"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="font-bold text-stone-700 block">{t.contactPage.inquiryType}</label>
-                      <select
-                        value={contactForm.type}
-                        onChange={(e) => setContactForm({ ...contactForm, type: e.target.value })}
-                        className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent"
-                      >
-                        <option value="product">{t.contactPage.types.product}</option>
-                        <option value="general">{t.contactPage.types.general}</option>
-                        <option value="press">{t.contactPage.types.press}</option>
-                        <option value="support">{t.contactPage.types.support}</option>
-                      </select>
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="font-bold text-stone-700 block">{t.message}</label>
-                      <textarea
-                        required
-                        value={contactForm.message}
-                        onChange={(e) => setContactForm({ ...contactForm, message: e.target.value })}
-                        placeholder={t.contactPage.messagePlaceholder}
-                        rows={3}
-                        className="w-full border-b-2 border-stone-200 focus:border-amber-600 py-2 focus:outline-none bg-transparent resize-none leading-relaxed"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      disabled={contactSubmitted}
-                      className="px-6 py-3 rounded-full text-white font-bold tracking-wider transition-all hover:scale-103 active:scale-97 shadow-md flex items-center justify-center gap-1.5 self-start"
-                      style={{ backgroundColor: brandTheme.primaryColor }}
-                    >
-                      <span>{t.sendBtn}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </button>
-                  </form>
-                </div>
-              </div>
-
-            </div>
-          )}
-
+          {/* SCREEN 5: CONTACT PAGE — V14: dùng component ContactScreen */}
+          {activeScreen === "contact" && <ContactScreen />}
           {/* ========================================================= */}
           {/* SCREEN 6: AUTHENTICATION PAGE (Màn hình 5)                  */}
           {/* ========================================================= */}

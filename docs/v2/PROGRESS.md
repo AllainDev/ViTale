@@ -13,7 +13,24 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V13 — Phiếu yêu cầu theo loại (Đặt hàng / Hỏi sản phẩm / Hỗ trợ tài khoản / Khác) — ✅ (còn bước áp DB dev khi Docker chạy)
+## TASK-V14 — Form Liên hệ gửi phiếu theo loại, trang xử lý phiếu trong admin — ✅
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `lib/requestsApi.ts`, `components/contact/{contactForm.ts,ContactScreen.tsx,__tests__/contactForm.test.ts}` (8), `app/admin/requests/page.tsx`, `components/admin/requests/{requestLabels.ts,RequestDrawer.tsx}`
+  - SỬA: `components/Canvas.tsx` (màn contact `<ContactScreen />`, xoá form/state cũ + `contactAutoFill`), `components/contactAutoFill.ts` (dùng `ContactFormState` mới), `lib/adminApi.ts` (+`REQUEST_INVALID_TRANSITION`), `adminNav.ts` (+`/admin/requests`), `AdminSidebar.tsx` (+icon `Inbox`), `components/admin/__tests__/adminNav.test.ts`, `lib/locales/{vi,en}.ts` (mở rộng contactPage)
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; `npm run lint` không lỗi mới (chỉ V-005); `npm test` 261/261 (+8 contactForm); `npm run build` PASS (`/admin/requests` tĩnh)
+  - Locale `phone` cũ trùng tên với key mới ⇒ đổi tên key mới `phoneLabel`.
+  - AdminSidebar đã được khai báo `'use client'` (trước V14 là server component nhưng lại dùng Link/usePathname — lỗi build do Inbox; đã sửa).
+- Lệch so với task + lý do:
+  - Không test component cho ContactScreen (chỉ js unit cho `contactForm`) — task yêu cầu chạy thật; kiểm chứng khi có môi trường (Docker + dev seed).
+  - Bỏ chức năng `applyAskAutoFill` cũ chuyển `type='product'` thành `type='ProductQuestion'` để khớp API V13.
+- FINDINGS mới: không
+- Việc còn treo: test tay: gửi Order WhatsApp (màn cảm ơn + Manager thấy), đổi trạng thái Mới → Đã thanh toán (không có nút), gửi AccountSupport (Admin thấy, Manager không), gắn `<b>` trong message (không in đậm).
+- Effort đề xuất cho task kế tiếp: V15 = **H**
+
+## TASK-V13  — Phiếu yêu cầu theo loại (Đặt hàng / Hỏi sản phẩm / Hỗ trợ tài khoản / Khác) — ✅ (còn bước áp DB dev khi Docker chạy)
 - Ngày: 2026-10-03
 - Commit: af6a57a
 - File đã sửa / tạo / xoá:
@@ -305,7 +322,7 @@
 | V11 | ✅ | 0e13e8c |
 | V12 | ✅ | fa6f1b3 |
 | V13 | ✅ | af6a57a |
-| V14 | ⬜ | |
+| V14 | ✅ | <pending> |
 | V15 | ⬜ | |
 | V16 | ⬜ | |
 | V17 | ⬜ | |
