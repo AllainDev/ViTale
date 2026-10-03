@@ -399,6 +399,6 @@
 | V25 | ✅ | 2ed1423 |
 | P10 | ✅ | 121890c |
 | V26 | ✅ | 58853a7 (frontend) + eb7948c (backend) |
-| V27 | ✅ | ab7da58 |
+| V27 | ✅ | (latest) + ab7da58 (entities) |
 | V28 | ✅ | f7b2cce |
 | V29 | ✅ | 4b5475b (wire) + b16a8a3 (foundation) |
