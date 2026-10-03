@@ -100,4 +100,48 @@ public class DollToken
     {
         UserId = newUserId;
     }
+
+    /// <summary>V27: mã in vật lý — Used cho in ZIP/PDF. Đánh dấu để sau không xoá.</summary>
+    public void MarkPrinted(DateTime nowUtc)
+    {
+        PrintedAt = nowUtc;
+    }
+
+    /// <summary>V27: mã đã xuất ZIP — không thể xoá cứng (TOKEN_NOT_DELETABLE).</summary>
+    public void MarkExported(DateTime nowUtc)
+    {
+        ExportedAt = nowUtc;
+    }
+
+    /// <summary>V27: đã có in/xuất hoặc chủ ⇒ KHÔNG thể xoá cứng.</summary>
+    public bool CanHardDelete => !ExportedAt.HasValue && !PrintedAt.HasValue && !UserId.HasValue && !RevokedAt.HasValue;
+
+    /// <summary>V27: gia hạn hạn dùng. Chỉ nhận ngày >= hiện tại.</summary>
+    public void ExtendExpiry(DateTime newExpiresAtUtc)
+    {
+        if (ExpiresAt.HasValue && newExpiresAtUtc <= ExpiresAt.Value)
+            throw new InvalidOperationException("New expiry must be later than current expiry.");
+        ExpiresAt = newExpiresAtUtc;
+    }
+
+    /// <summary>V27: chuyển chủ. Ném nếu chưa từng có chủ (chỉ mã đã claim mới chuyển được).</summary>
+    public void TransferTo(Guid newUserId)
+    {
+        if (!UserId.HasValue)
+            throw new InvalidOperationException("Token has no owner yet.");
+        if (RevokedAt.HasValue)
+            throw new InvalidOperationException("Token revoked.");
+        UserId = newUserId;
+        ClaimedAt ??= DateTime.UtcNow;
+    }
+
+    /// <summary>V27: khôi phục mã đã thu hồi (chỉ khi chưa từng có chủ).</summary>
+    public void Restore()
+    {
+        if (!RevokedAt.HasValue) throw new InvalidOperationException("Token not revoked.");
+        if (UserId.HasValue)
+            throw new InvalidOperationException("Cannot restore token that has been claimed.");
+        RevokedAt = null;
+        RevokeReason = null;
+    }
 }

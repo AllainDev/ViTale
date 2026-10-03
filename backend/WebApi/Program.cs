@@ -106,6 +106,7 @@ try
     builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
+    builder.Services.AddScoped<IQrTokenAdminService, QrTokenAdminService>();
     builder.Services.AddScoped<Application.Interfaces.Persistence.IUnitOfWork, Infrastructure.Persistence.UnitOfWork>();
 
     // ── Chat Provider Chain (with multi-provider failover) ──
