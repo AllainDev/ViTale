@@ -73,6 +73,7 @@ public static class DatabaseSeeder
         await SeedCheckpointsAsync(db);
         await SeedBadgesAsync(db);
         await SeedPartnersAsync(db);
+        await SeedBilingualPassportAsync(db);
         await SeedProductsAsync(db);
         await SeedStaffBootstrapAsync(db, isDevelopment);
         if (isDevelopment) await SeedDevManagerAsync(db);
@@ -476,6 +477,35 @@ public static class DatabaseSeeder
                 "Present this code to the staff. Valid for all menu items.",
                 from, until);
         }
+    }
+
+    /// <summary>P10: bổ sung title_vi / description_vi cho chương truyện + voucher hiện có (khi đang NULL).</summary>
+    private static async Task SeedBilingualPassportAsync(ApplicationDbContext db)
+    {
+        // Chương truyện — 3 EN chương Hà Nội đã seed; đặt title_vi khi NULL.
+        var storyTitles = new Dictionary<string, string>
+        {
+            ["story.hanoi.sword_lake"] = "Sự tích Hồ Gươm",
+            ["story.hanoi.old_quarter"] = "Bí mật Phố cổ",
+            ["story.hanoi.temple_literature"] = "Văn Miếu – Quốc Tử Giám",
+        };
+        foreach (var (key, vi) in storyTitles)
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                UPDATE story_chapters SET title_vi = {0}
+                WHERE content_key = {1} AND title_vi IS NULL
+                """, vi, key);
+        }
+
+        // Voucher — đặt title_vi / description_vi khi NULL theo mẫu cố định.
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE vouchers SET title_vi = 'Giảm 15%'
+            WHERE title LIKE '15% off at %' AND title_vi IS NULL
+            """);
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE vouchers SET description_vi = 'Đưa mã này cho nhân viên. Áp dụng cho toàn bộ thực đơn.'
+            WHERE description = 'Present this code to the staff. Valid for all menu items.' AND description_vi IS NULL
+            """);
     }
     private static async Task SeedProductsAsync(ApplicationDbContext db)
     {
