@@ -71,7 +71,7 @@ export const PassportMap = memo(function PassportMap({
   return (
     <svg
       role="img"
-      aria-label="Bản đồ Việt Nam 34 tỉnh/thành"
+      aria-label="Việt Nam map"
       viewBox={typed.viewBox}
       className="w-full h-auto"
     >
