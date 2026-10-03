@@ -44,6 +44,7 @@ export const vi = {
     VALIDATION_ERROR: "Thông tin chưa hợp lệ, vui lòng kiểm tra lại.",
     UNAUTHORIZED: "Vui lòng đăng nhập để tiếp tục.",
     LOGIN_REQUIRED: "Vui lòng đăng nhập để mở khoá búp bê.",
+    GUEST_LIMIT_REACHED: "Bạn đã dùng hết câu hỏi miễn phí. Hãy quét mã QR búp bê để tiếp tục trò chuyện.",
     RATE_LIMIT_EXCEEDED: "Bạn thao tác hơi nhanh. Đợi một chút rồi thử lại nhé.",
     NOT_FOUND: "Không tìm thấy nội dung này.",
     TOKEN_INVALID: "Mã QR không hợp lệ.",
@@ -156,6 +157,12 @@ export const vi = {
     timeout: "Lấy vị trí quá lâu. Hãy ra chỗ thoáng và thử lại.",
     unsupported: "Thiết bị không hỗ trợ định vị.",
     retry: "Thử lại",
+  },
+  guest: {
+    quotaBanner: "Còn {n}/{total} câu hỏi miễn phí",
+    lockTitle: "Bạn đã dùng hết câu hỏi miễn phí",
+    lockBody: "Quét mã QR trên thiệp búp bê để tiếp tục trò chuyện với Nàng Tấm.",
+    lockAction: "Quét QR",
   },
   auth: {
     loginTitle: "Đăng nhập ViTale",

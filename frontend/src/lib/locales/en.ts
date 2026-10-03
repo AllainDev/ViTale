@@ -41,6 +41,7 @@ export const en: Messages = {
     VALIDATION_ERROR: "Some details aren't valid. Please check and try again.",
     UNAUTHORIZED: "Please sign in to continue.",
     LOGIN_REQUIRED: "Please sign in to unlock your doll.",
+    GUEST_LIMIT_REACHED: "You've used all your free questions. Scan a doll card to keep chatting.",
     RATE_LIMIT_EXCEEDED: "You're going a bit fast. Wait a moment and try again.",
     NOT_FOUND: "We couldn't find that.",
     TOKEN_INVALID: "This QR code isn't valid.",
@@ -153,6 +154,12 @@ export const en: Messages = {
     timeout: "Locating took too long. Step outside and try again.",
     unsupported: "This device doesn't support location.",
     retry: "Try again",
+  },
+  guest: {
+    quotaBanner: "{n}/{total} free questions left",
+    lockTitle: "You've used all your free questions",
+    lockBody: "Scan a QR code on a doll card to keep chatting with Nàng Tấm.",
+    lockAction: "Scan QR",
   },
   auth: {
     loginTitle: "Sign in to ViTale",

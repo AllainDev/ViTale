@@ -37,7 +37,7 @@ const ALLOW: RegExp[] = [
   /^[\d\s.,:%+×\-–—/|•·()]+$/,
   /^Nàng Tấm$/,
   /^[A-Z0-9-]{2,}$/,
-  /^Đóng thông báo$/, // aria-label cố định cho nút đóng (toast có thể bổ sung i18n sau).
+  /^Đóng thông báo$/, // aria-label cố định cho nút đóng (toast + GuestQu banner cùng pattern).
   // TODO V24: VoiceRecorder error/fallback strings — nên đưa vào t.auth.voice.*
   /^Quyền microphone bị từ chối\.?$/,
   /^Trình duyệt của bạn không hỗ trợ ghi âm\./,

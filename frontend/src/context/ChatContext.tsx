@@ -19,6 +19,9 @@ interface ChatContextValue {
   setLanguage: (lang: Language) => void;
   gps: { lat: number; lon: number } | null;
   requestGps: () => Promise<void>;
+  /** V26: quota chat của khách (theo IP). null = chưa load. */
+  quota: ChatQuota | null;
+  refreshQuota: () => Promise<void>;
   messages: ChatMessage[];
   /** True từ khi gọi sendMessage cho tới khi stream kết thúc (success/error). */
   isStreaming: boolean;
@@ -44,6 +47,8 @@ const ChatContext = createContext<ChatContextValue>({
   setLanguage: () => {},
   gps: null,
   requestGps: async () => {},
+  quota: null,
+  refreshQuota: async () => {},
   messages: [],
   isStreaming: false,
   isReasoning: false,
@@ -58,6 +63,17 @@ const ChatContext = createContext<ChatContextValue>({
   startNewChat: () => {},
   setDollProductId: () => {},
 });
+
+/** V26: quota chat (đếm theo IP cho khách chưa sở hữu búp bê). */
+export interface ChatQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+  windowHours: number;
+  isOwner: boolean;
+  /** true khi backend trả 423 GUEST_LIMIT_REACHED. */
+  locked: boolean;
+}
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   // Ngôn ngữ chat = ngôn ngữ của site (một nguồn sự thật: LanguageContext).
@@ -312,11 +328,36 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
+  /** V26: quota state + refresh — load từ /chat/quota. */
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
+
+  const refreshQuota = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
+      if (!res.ok) {
+        setQuota(null);
+        return;
+      }
+      const data = await res.json() as { limit: number; used: number; remaining: number; windowHours: number; isOwner: boolean };
+      setQuota({
+        limit: data.limit,
+        used: data.used,
+        remaining: data.remaining,
+        windowHours: data.windowHours,
+        isOwner: data.isOwner,
+        locked: data.remaining === 0,
+      });
+    } catch {
+      setQuota(null);
+    }
+  }, []);
+
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
+      quota, refreshQuota,
     }}>
       {children}
     </ChatContext.Provider>
