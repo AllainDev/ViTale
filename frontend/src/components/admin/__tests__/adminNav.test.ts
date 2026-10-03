@@ -23,6 +23,6 @@ describe('rolesForPath', () => {
 
   it('menu Admin chỉ có Tổng quan, Người dùng, Tài khoản của tôi', () => {
     expect(ADMIN_NAV.filter(i => i.roles.includes('Admin')).map(i => i.href))
-      .toEqual(['/admin/dashboard', '/admin/requests', '/admin/users', '/admin/staff', '/admin/account']);
+      .toEqual(['/admin/dashboard', '/admin/requests', '/admin/system/errors', '/admin/system/audit', '/admin/users', '/admin/staff', '/admin/account']);
   });
 });

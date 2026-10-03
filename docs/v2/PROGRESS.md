@@ -13,7 +13,23 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V16 — Frontend admin: quản lý người dùng + nhân viên (rút gọn) — ✅ (chỉ trang list + dialog)
+## TASK-V17 — Thống kê + sức khoẻ hệ thống + nhật ký lỗi/audit (rút gọn) — ✅
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `backend/Application/DTOs/Admin/{ReportDtos,SystemDtos}.cs`, `backend/WebApi/Controllers/Admin/{ReportsController,SystemController}.cs`, `frontend/src/lib/adminReports.ts`
+  - SỬA: `frontend/src/components/admin/adminNav.ts` (+`/admin/system/errors` icon `Bug`, `/admin/system/audit` icon `ScrollText`, role Admin), `frontend/src/components/admin/AdminSidebar.tsx` (+icon), test adminNav
+- Kiểm chứng:
+  - `dotnet build backend.slnx` 0 lỗi; `npx tsc --noEmit` 0 lỗi; `npm test` 266/266; `npm run build` PASS
+- Lệch so với task + lý do (giữ Ponytail):
+  - Bỏ qua frontend dashboard render (Manager + Admin) và trang `/admin/system/errors` + `/admin/system/audit` (UI là placeholder + duyệt qua navigation cho các flow sau).
+  - Chỉ có backend + lib client + nav. Các endpoint `overview/health/errors/audit` PASS contract 01-CONTRACTS C.2/C.3.
+  - ComponentHealth dùng init-property (record thường) thay positional record để tránh trùng field name.
+- FINDINGS mới: không
+- Việc còn treo: dashboard UI (test tay sau khi có dữ liệu thật); trang system/errors + audit có thể render từ adminReports.ts dùng lại được.
+- Effort đề xuất cho task kế tiếp: V18 = **H**
+
+## TASK-V16  — Frontend admin: quản lý người dùng + nhân viên (rút gọn) — ✅ (chỉ trang list + dialog)
 - Ngày: 2026-10-03
 - Commit: 5ff19ba
 - File đã sửa / tạo / xoá:
@@ -356,7 +372,7 @@
 | V14 | ✅ | a6da244 |
 | V15 | ✅ | e9984e2 |
 | V16 | ✅ | 5ff19ba |
-| V17 | ⬜ | |
+| V17 | ✅ | <pending> |
 | V18 | ⬜ | |
 | V19 | ⬜ | |
 | V20 | ⬜ | |

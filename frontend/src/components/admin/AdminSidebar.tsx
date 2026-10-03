@@ -1,5 +1,5 @@
 'use client';
-import { Inbox, ShieldCheck } from 'lucide-react';
+import { Inbox, ShieldCheck, Bug, ScrollText } from 'lucide-react';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -22,7 +22,7 @@ import { useStaff } from '@/context/StaffContext';
 import { ADMIN_NAV, ROLE_LABEL } from './adminNav';
 
 const ICONS: Record<string, LucideIcon> = {
-  LayoutDashboard, Package, Users, Box, QrCode, MapPin, Map, UserCog, Sparkles, Inbox, ShieldCheck,
+  LayoutDashboard, Package, Users, Box, QrCode, MapPin, Map, UserCog, Sparkles, Inbox, ShieldCheck, Bug, ScrollText,
 };
 
 function initials(name: string): string {

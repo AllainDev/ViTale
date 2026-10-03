@@ -8,6 +8,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/dolls',       label: 'Búp bê',             icon: 'Sparkles',        roles: ['Manager'] },
   { href: '/admin/models',      label: 'Model 3D',           icon: 'Box',             roles: ['Manager'] },
   { href: '/admin/requests',    label: 'Phiếu yêu cầu',     icon: 'Inbox',           roles: ['Admin', 'Manager'] },
+  { href: '/admin/system/errors',label: 'Nhật ký lỗi',       icon: 'Bug',             roles: ['Admin'] },
+  { href: '/admin/system/audit',label: 'Nhật ký thao tác',   icon: 'ScrollText',      roles: ['Admin'] },
   { href: '/admin/regions',     label: 'Khu vực',            icon: 'Map',             roles: ['Manager'] },
   { href: '/admin/checkpoints', label: 'Điểm check-in',      icon: 'MapPin',          roles: ['Manager'] },
   { href: '/admin/users',       label: 'Người dùng',         icon: 'Users',           roles: ['Admin'] },
