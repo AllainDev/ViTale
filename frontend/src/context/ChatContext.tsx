@@ -292,6 +292,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         ];
       });
       console.warn('[ChatContext] sendMessage error:', err);
+      // V26: bắt GUEST_LIMIT_REACHED → khoá input + refresh.
+      if (typeof err === 'object' && err && 'code' in err && (err as { code?: string }).code === 'GUEST_LIMIT_REACHED') {
+        setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+        void refreshQuota();
+      }
     } finally {
       setIsStreaming(false);
       setIsReasoning(false);

@@ -8,6 +8,8 @@ import { CompanionChatOverlay } from './CompanionChatOverlay';
 import { CompanionControls } from './CompanionControls';
 import { CompanionInput } from './CompanionInput';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
+import { GuestQuotaBanner } from './GuestQuotaBanner';
+import { GuestLockOverlay } from './GuestLockOverlay';
 import { ActiveDollProvider } from '@/context/ActiveDollContext';
 
 interface CompanionPanelProps {
@@ -24,7 +26,7 @@ export function CompanionPanel(props: CompanionPanelProps = {}) {
 }
 
 function CompanionPanelInner(_props: CompanionPanelProps) {
-  const { sendMessage, isSpeaking } = useChat();
+  const { sendMessage, isSpeaking, quota } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -76,6 +78,10 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       </div>
 
       {/* Chat history drawer (Gemini/GPT style) */}
+      <GuestQuotaBanner />
+
+      <GuestLockOverlay onUnlock={() => { /* TODO V26: route tới máy quét QR */ }} />
+
       <ChatHistoryDrawer
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}

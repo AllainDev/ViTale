@@ -69,7 +69,7 @@ export default function Canvas({
   const isProcessingQR = useRef(false);
   const [chatBlocked, setChatBlocked] = useState(true);
   const [claimNotice, setClaimNotice] = useState(false);
-  const { setLanguage: setChatLanguage } = useChat();
+  const { setLanguage: setChatLanguage, refreshQuota } = useChat();
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -81,6 +81,12 @@ export default function Canvas({
     if (activeScreen !== "assistant" || !user) return;
     dollsApi.mine().then(r => setChatBlocked(r.dolls.length === 0)).catch(() => setChatBlocked(true));
   }, [activeScreen, user]);
+
+  // V26: refresh quota chat khi mở màn Trợ lý.
+  const { quota: chatQuota } = useChat();
+  useEffect(() => {
+    if (activeScreen === "assistant") void refreshQuota();
+  }, [activeScreen, refreshQuota]);
 
   // V11: ?reason=claim / mã chờ ⇒ dải thông báo trên form đăng nhập; ?scan=1 ⇒ mở máy quét (nút của /scan).
   useEffect(() => {
@@ -209,6 +215,8 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
+          {/* V26: chỉ chặn khi KHÔNG đăng nhập HOẶC chặn sở hữu búp bê (V12).
+              Khách đã đăng nhập nhưng chưa có búp bê vẫn được dùng thử miễn phí (quota IP). */}
           {activeScreen === "assistant" && (!user?.isRegistered || chatBlocked) && (
             <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
               <div className="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">

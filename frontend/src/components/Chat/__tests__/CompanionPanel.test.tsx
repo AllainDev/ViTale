@@ -13,6 +13,8 @@ const useChatMock = jest.fn(() => ({
   loadSession: jest.fn(() => false),
   removeSessionById: jest.fn(),
   startNewChat: jest.fn(),
+  quota: null,
+  refreshQuota: jest.fn(),
 }));
 
 jest.mock('../../../context/ChatContext', () => ({
@@ -63,6 +65,8 @@ describe('CompanionPanel', () => {
       loadSession: jest.fn(() => false),
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
+      quota: null,
+      refreshQuota: jest.fn(),
     });
   });
 
@@ -92,6 +96,8 @@ describe('CompanionPanel', () => {
       loadSession: jest.fn(() => false),
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
+      quota: null,
+      refreshQuota: jest.fn(),
     });
     render(<CompanionPanel />);
     const input = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i);
