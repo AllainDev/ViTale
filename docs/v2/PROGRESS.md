@@ -15,7 +15,7 @@
 
 ## TASK-V13 — Phiếu yêu cầu theo loại (Đặt hàng / Hỏi sản phẩm / Hỗ trợ tài khoản / Khác) — ✅ (còn bước áp DB dev khi Docker chạy)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: af6a57a
 - File đã sửa / tạo / xoá:
   - TẠO: `Domain/Enums/{RequestType,RequestStatus}.cs`, `Domain/Entities/{CustomerRequest,CustomerRequestEvent}.cs`, `Application/DTOs/Requests/RequestDtos.cs`, `WebApi/Controllers/RequestsController.cs` (công khai), `WebApi/Controllers/Admin/AdminRequestsController.cs`, `Infrastructure/Templates/Emails/{RequestReceived.en,RequestReceived.vi,RequestStaffNotify}.html`, migration `20261002191338_CustomerRequests`
   - SỬA: `ApplicationDbContext.cs` (+2 DbSet + mapping B.10/B.11), `Program.cs` (rate limit `/api/v1/requests` 5/600s/IP), `IEmailService.cs` + `SmtpEmailService.cs` (+`SendRequestReceivedAsync`, `SendStaffRequestNotificationAsync`; `SendEmailAsync` virtual để test bắt), `.env.example` (+REQUESTS_NOTIFY_EMAIL)
@@ -304,7 +304,7 @@
 | V10 | ✅ | a5afd88 |
 | V11 | ✅ | 0e13e8c |
 | V12 | ✅ | fa6f1b3 |
-| V13 | ✅ | <pending> |
+| V13 | ✅ | af6a57a |
 | V14 | ⬜ | |
 | V15 | ⬜ | |
 | V16 | ⬜ | |
