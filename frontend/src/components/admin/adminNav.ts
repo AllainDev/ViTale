@@ -10,7 +10,8 @@ export const ADMIN_NAV: AdminNavItem[] = [
   { href: '/admin/requests',    label: 'Phiếu yêu cầu',     icon: 'Inbox',           roles: ['Admin', 'Manager'] },
   { href: '/admin/regions',     label: 'Khu vực',            icon: 'Map',             roles: ['Manager'] },
   { href: '/admin/checkpoints', label: 'Điểm check-in',      icon: 'MapPin',          roles: ['Manager'] },
-  { href: '/admin/accounts',    label: 'Người dùng',         icon: 'Users',           roles: ['Admin'] },
+  { href: '/admin/users',       label: 'Người dùng',         icon: 'Users',           roles: ['Admin'] },
+  { href: '/admin/staff',       label: 'Nhân viên',          icon: 'ShieldCheck',     roles: ['Admin'] },
   { href: '/admin/account',     label: 'Tài khoản của tôi',  icon: 'UserCog',         roles: ['Admin', 'Manager'] },
 ];
 

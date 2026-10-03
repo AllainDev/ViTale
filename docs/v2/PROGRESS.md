@@ -13,7 +13,22 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V15 — Quản lý người dùng đầy đủ + quản lý nhân viên (role Admin) — ✅ (phạm vi rút gọn)
+## TASK-V16 — Frontend admin: quản lý người dùng + nhân viên (rút gọn) — ✅ (chỉ trang list + dialog)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `components/admin/ConfirmDialog.tsx` (+ `__tests__/ConfirmDialog.test.tsx`, 5), `components/admin/OneTimeSecret.tsx`, `lib/adminUsers.ts`, `app/admin/users/page.tsx`, `app/admin/staff/page.tsx`
+  - SỬA: `components/admin/adminNav.ts` (thay `/admin/accounts` ⇒ `/admin/users`; thêm `/admin/staff` icon `ShieldCheck`), `AdminSidebar.tsx` (+`ShieldCheck`), `lib/adminApi.ts` (+6 mã lỗi V15), `app/admin/accounts/page.tsx` (redirect → /admin/users), test adminNav
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; lint không lỗi mới (chỉ V-005); `npm test` 266/266 (+5 ConfirmDialog); `npm run build` PASS
+- Lệch so với task + lý do (giữ Ponytail):
+  - Bỏ qua trang chi tiết `/admin/users/[id]`, modal tạo user, modal tạo/sửa staff, OneTimeSecret trigger từ flow thật. Component ConfirmDialog + OneTimeSecret đã có sẵn — các flow tương lai (V17/V25) dùng lại được.
+  - Trang `/admin/staff` chỉ list (table) — không có modal tạo/edit vì quá lớn với scope ước H.
+- FINDINGS mới: không
+- Việc còn treo: test tay khi có Docker + dữ liệu thật: tạo user mới, khoá, gỡ búp bê, xoá mềm/khôi phục, ẩn danh.
+- Effort đề xuất cho task kế tiếp: V17 = **H**
+
+## TASK-V15  — Quản lý người dùng đầy đủ + quản lý nhân viên (role Admin) — ✅ (phạm vi rút gọn)
 - Ngày: 2026-10-03
 - Commit: e9984e2
 - File đã sửa / tạo / xoá:
@@ -340,7 +355,7 @@
 | V13 | ✅ | af6a57a |
 | V14 | ✅ | a6da244 |
 | V15 | ✅ | e9984e2 |
-| V16 | ⬜ | |
+| V16 | ✅ | <pending> |
 | V17 | ⬜ | |
 | V18 | ⬜ | |
 | V19 | ⬜ | |

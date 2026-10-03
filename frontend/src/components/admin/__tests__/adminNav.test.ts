@@ -2,10 +2,10 @@ import { ADMIN_NAV, rolesForPath } from '../adminNav';
 
 describe('rolesForPath', () => {
   it('/admin/accounts chỉ Admin', () => {
-    expect(rolesForPath('/admin/accounts')).toEqual(['Admin']);
+    expect(rolesForPath('/admin/users')).toEqual(['Admin']);
   });
 
-  it('/admin/account (không s) cho cả hai role — không nhầm với /admin/accounts', () => {
+  it('/admin/account (không s) cho cả hai role — không nhầm với /admin/users', () => {
     expect(rolesForPath('/admin/account')).toEqual(['Admin', 'Manager']);
   });
 
@@ -23,6 +23,6 @@ describe('rolesForPath', () => {
 
   it('menu Admin chỉ có Tổng quan, Người dùng, Tài khoản của tôi', () => {
     expect(ADMIN_NAV.filter(i => i.roles.includes('Admin')).map(i => i.href))
-      .toEqual(['/admin/dashboard', '/admin/requests', '/admin/accounts', '/admin/account']);
+      .toEqual(['/admin/dashboard', '/admin/requests', '/admin/users', '/admin/staff', '/admin/account']);
   });
 });
