@@ -245,7 +245,8 @@ public class GamificationController : BaseController
             StoryAssetUrl = c.StoryAssetUrl,
             IsVisited = visitedIds.ContainsKey(c.Id),
             HasDollBonus = visitedIds.GetValueOrDefault(c.Id),
-            RegionDollOwned = regionsOwnedByDoll.Contains(c.Region)
+            RegionDollOwned = regionsOwnedByDoll.Contains(c.Region),
+            ProvinceCode = c.RegionEntity?.ProvinceCode
         }).ToList();
 
         return Ok(new { checkpoints = result, count = result.Count });

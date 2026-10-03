@@ -380,6 +380,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Slug).HasColumnName("slug").IsRequired();
             e.Property(x => x.Description).HasColumnName("description").IsRequired(false);
             e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
+            e.Property(x => x.ProvinceCode).HasColumnName("province_code").IsRequired(false).HasMaxLength(5);
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 

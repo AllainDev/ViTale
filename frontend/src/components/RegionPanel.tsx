@@ -10,7 +10,7 @@ import { X, MapPin, CheckCircle2, Circle, Star, ChevronRight } from 'lucide-reac
 import type { GamificationCheckpoint } from '../lib/api';
 import { tr, format } from '../lib/i18n';
 import { useLanguage } from '../context/LanguageContext';
-import { displayProvinceName } from './VietnamMap';
+import { displayProvinceName } from '../lib/provinceName';
 
 interface Province {
   id: string;

@@ -194,6 +194,8 @@ export interface GamificationCheckpoint {
   isVisited: boolean;
   hasDollBonus: boolean;
   regionDollOwned: boolean;
+  /** V21: mã tỉnh 34 đơn vị (HN/HCM/DN/KH/…) để ghim điểm đúng tỉnh trên bản đồ. */
+  provinceCode?: string | null;
 }
 
 // V10: búp bê khách sở hữu (01-CONTRACTS mục D — OwnedDoll).

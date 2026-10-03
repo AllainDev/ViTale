@@ -1299,6 +1299,11 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
+                    b.Property<string>("ProvinceCode")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("province_code");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasColumnType("text")

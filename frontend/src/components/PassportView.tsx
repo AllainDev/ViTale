@@ -13,7 +13,11 @@ import { getTranslation, type Translations, tr } from '../lib/i18n';
 import { userMessage } from '../lib/userError';
 import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
 import AchievementsView from './AchievementsView';
-import VietnamMap from './VietnamMap';
+import { PassportMap } from './passport/PassportMap';
+import mapData from '../data/vnMap34.json';
+
+type ProvinceShape = { id: string; name: string; nameEn: string; region: string };
+const typedProvinces = (mapData as unknown as { provinces: ProvinceShape[] }).provinces;
 import RegionPanel from './RegionPanel';
 
 // ── Region display mapping ──────────────────────────────────────────────────
@@ -413,21 +417,27 @@ export default function PassportView() {
       {/* ══ TAB: HỘ CHIẾU (MAP) ══ */}
       {activeTab === 'passport' && (
         <div className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          {/* Map container */}
+          {/* Map container — V21: 34 tỉnh, Hoàng Sa + Trường Sa, ghim điểm theo provinceCode */}
           <div className="passport-map-container">
-            <VietnamMap
-              checkpoints={checkpoints}
+            <PassportMap
+              checkpoints={checkpoints.map((c) => ({
+                ...c,
+                isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
+              }))}
               selectedProvinceId={selectedProvinceId}
-              onProvinceClick={(province, cps) => {
+              language={language}
+              onSelectProvince={(id) => {
+                const province = typedProvinces.find((p) => p.id === id);
+                if (!province) return;
+                const cps = checkpoints.filter((c) => c.provinceCode === id);
                 setSelectedProvinceId(province.id);
                 setRegionPanelProvince(province);
-                setRegionPanelCheckpoints(cps.map(c => ({
+                setRegionPanelCheckpoints(cps.map((c) => ({
                   ...c,
-                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id)
+                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
                 })));
               }}
-              primaryColor="#0f3a2c"
-              secondaryColor="#c9a76d"
+              onSelectCheckpoint={() => { /* no-op — RegionPanel mở qua onSelectProvince */ }}
             />
           </div>
         </div>
