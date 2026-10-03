@@ -110,25 +110,92 @@ public class QrTokenAdminService : IQrTokenAdminService
         return new QrTokenListDto(dtos, total, page, pageSize);
     }
 
-    public Task<QrTokenDetailDto?> GetTokenAsync(Guid tokenId, CancellationToken ct) => throw new NotImplementedException();
+    public async Task<QrTokenDetailDto?> GetTokenAsync(Guid tokenId, CancellationToken ct)
+    {
+        var t = await _db.DollTokens.AsNoTracking().FirstOrDefaultAsync(x => x.Id == tokenId, ct);
+        if (t == null) return null;
+        var dollName = await _db.Products.AsNoTracking().Where(p => p.Id == t.DollId).Select(p => p.Name).FirstOrDefaultAsync(ct) ?? "";
+        var events = await _db.DollTokenEvents.AsNoTracking().Where(e => e.TokenId == tokenId).OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
+        var eventDtos = events.Select(e => new QrTokenEventDto(e.Id, e.Kind, null, e.Note, e.CreatedAt)).ToList();
+        return new QrTokenDetailDto(ToTokenSummary(t, dollName), eventDtos);
+    }
 
-    public Task<QrTokenDetailDto> UpdateTokenAsync(Guid tokenId, string? note, DateTime? expiresAt, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<QrTokenDetailDto> UpdateTokenAsync(Guid tokenId, string? note, DateTime? expiresAt, CancellationToken ct)
+    {
+        var t = await _db.DollTokens.FirstOrDefaultAsync(x => x.Id == tokenId, ct)
+            ?? throw new InvalidOperationException("NOT_FOUND");
+        if (note != null) t.SetNote(string.IsNullOrEmpty(note) ? null : note.Trim());
+        if (expiresAt.HasValue) t.ExtendExpiry(expiresAt.Value);
+        await _db.SaveChangesAsync(ct);
+        return (await GetTokenAsync(tokenId, ct))!;
+    }
 
-    public Task<QrTokenDetailDto> RevokeAsync(Guid tokenId, string reason, Guid staffId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<QrTokenDetailDto> RevokeAsync(Guid tokenId, string reason, Guid staffId, CancellationToken ct)
+    {
+        var t = await _db.DollTokens.FirstOrDefaultAsync(x => x.Id == tokenId, ct)
+            ?? throw new InvalidOperationException("NOT_FOUND");
+        t.Revoke(reason, DateTime.UtcNow);
+        _db.DollTokenEvents.Add(DollTokenEvent.Create(tokenId, "revoked", staffId, null, reason));
+        await _db.SaveChangesAsync(ct);
+        return (await GetTokenAsync(tokenId, ct))!;
+    }
 
-    public Task<QrTokenDetailDto> RestoreAsync(Guid tokenId, Guid staffId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<QrTokenDetailDto> RestoreAsync(Guid tokenId, Guid staffId, CancellationToken ct)
+    {
+        var t = await _db.DollTokens.FirstOrDefaultAsync(x => x.Id == tokenId, ct)
+            ?? throw new InvalidOperationException("NOT_FOUND");
+        try { t.Restore(); }
+        catch (InvalidOperationException) { throw new InvalidOperationException("TOKEN_NOT_RESTORABLE"); }
+        _db.DollTokenEvents.Add(DollTokenEvent.Create(tokenId, "restored", staffId));
+        await _db.SaveChangesAsync(ct);
+        return (await GetTokenAsync(tokenId, ct))!;
+    }
 
-    public Task DeleteAsync(Guid tokenId, Guid staffId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task DeleteAsync(Guid tokenId, Guid staffId, CancellationToken ct)
+    {
+        var t = await _db.DollTokens.FirstOrDefaultAsync(x => x.Id == tokenId, ct)
+            ?? throw new InvalidOperationException("NOT_FOUND");
+        if (!t.CanHardDelete) throw new InvalidOperationException("TOKEN_NOT_DELETABLE");
+        var events = _db.DollTokenEvents.Where(e => e.TokenId == tokenId);
+        _db.DollTokenEvents.RemoveRange(events);
+        _db.DollTokens.Remove(t);
+        await _db.SaveChangesAsync(ct);
+    }
 
-    public Task<QrBulkResultDto> BulkRevokeAsync(IReadOnlyList<Guid> tokenIds, string reason, Guid staffId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<QrBulkResultDto> BulkRevokeAsync(IReadOnlyList<Guid> tokenIds, string reason, Guid staffId, CancellationToken ct)
+    {
+        if (tokenIds.Count > 1000) throw new InvalidOperationException("EXPORT_TOO_LARGE");
+        var tokens = await _db.DollTokens.Where(t => tokenIds.Contains(t.Id)).ToListAsync(ct);
+        var skipped = new List<QrBulkSkipDto>();
+        int succeeded = 0;
+        foreach (var t in tokens)
+        {
+            if (t.RevokedAt.HasValue) { skipped.Add(new QrBulkSkipDto(t.Id, "already-revoked")); continue; }
+            t.Revoke(reason, DateTime.UtcNow);
+            _db.DollTokenEvents.Add(DollTokenEvent.Create(t.Id, "revoked", staffId, null, reason));
+            succeeded++;
+        }
+        await _db.SaveChangesAsync(ct);
+        return new QrBulkResultDto(tokenIds.Count, succeeded, skipped.Count, skipped);
+    }
 
-    public Task<QrBulkResultDto> BulkMarkPrintedAsync(IReadOnlyList<Guid> tokenIds, Guid staffId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<QrBulkResultDto> BulkMarkPrintedAsync(IReadOnlyList<Guid> tokenIds, Guid staffId, CancellationToken ct)
+    {
+        if (tokenIds.Count > 1000) throw new InvalidOperationException("EXPORT_TOO_LARGE");
+        var tokens = await _db.DollTokens.Where(t => tokenIds.Contains(t.Id)).ToListAsync(ct);
+        var skipped = new List<QrBulkSkipDto>();
+        int succeeded = 0;
+        foreach (var t in tokens)
+        {
+            if (t.RevokedAt.HasValue) { skipped.Add(new QrBulkSkipDto(t.Id, "already-revoked")); continue; }
+            if (t.ExportedAt.HasValue) { skipped.Add(new QrBulkSkipDto(t.Id, "exported-or-printed")); continue; }
+            t.MarkPrinted(DateTime.UtcNow);
+            _db.DollTokenEvents.Add(DollTokenEvent.Create(t.Id, "printed", staffId));
+            succeeded++;
+        }
+        await _db.SaveChangesAsync(ct);
+        return new QrBulkResultDto(tokenIds.Count, succeeded, skipped.Count, skipped);
+    }
 
     private static QrBatchSummaryDto ToBatchSummary(DollTokenBatch b, string dollName, string? staffName) =>
         new(b.Id, b.Label, b.DollId, dollName, b.TotalCount, 0, 0, 0, b.CreatedAt, staffName, b.Note, null, null);

@@ -2,6 +2,7 @@ using Application.DTOs.Dolls;
 using Application.Interfaces.Services;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using WebApi.Security;
 
 namespace WebApi.Controllers;
 
@@ -13,8 +14,13 @@ namespace WebApi.Controllers;
 public class MeController : BaseController
 {
     private readonly IDollOwnershipService _svc;
+    private readonly IConfiguration _config;
 
-    public MeController(IDollOwnershipService svc) => _svc = svc;
+    public MeController(IDollOwnershipService svc, IConfiguration config)
+    {
+        _svc = svc;
+        _config = config;
+    }
 
     /// <summary>Khách ẩn danh (hoặc không có phiên) ⇒ 401 LOGIN_REQUIRED — không mở khoá vào phiên ẩn danh.</summary>
     private async Task<Guid> RequireRegisteredTravelerAsync()
@@ -38,7 +44,8 @@ public class MeController : BaseController
     public async Task<IActionResult> Claim([FromBody] ClaimDollRequest req, CancellationToken ct)
     {
         var id = await RequireRegisteredTravelerAsync();
-        return Ok(await _svc.ClaimAsync(id, req.Token, ct));
+        var ipHash = ClientIpHasher.HashOrNull(HttpContext.Connection.RemoteIpAddress?.ToString(), _config);
+        return Ok(await _svc.ClaimAsync(id, req.Token, ipHash, ct));
     }
 
     [HttpGet("dolls")]

@@ -8,7 +8,7 @@ namespace Application.Interfaces.Services;
 /// </summary>
 public interface IDollOwnershipService
 {
-    Task<ClaimDollResponse> ClaimAsync(Guid travelerId, string rawToken, CancellationToken ct);
+    Task<ClaimDollResponse> ClaimAsync(Guid travelerId, string rawToken, string? clientIp, CancellationToken ct);
     Task<MyDollsResponse> GetMineAsync(Guid travelerId, CancellationToken ct);
     Task SetActiveAsync(Guid travelerId, Guid productId, CancellationToken ct);
 }

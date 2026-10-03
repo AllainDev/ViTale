@@ -16,6 +16,8 @@ namespace Infrastructure.Services;
 public class DollOwnershipService : IDollOwnershipService
 {
     private const int MaxTokenLength = 128;
+    private const int FailureWindowHours = 1;
+    private const int FailureLimit = 10;
 
     private readonly ApplicationDbContext _db;
     private readonly ITokenService _tokens;
@@ -34,17 +36,35 @@ public class DollOwnershipService : IDollOwnershipService
         _logger = logger;
     }
 
-    public async Task<ClaimDollResponse> ClaimAsync(Guid travelerId, string rawToken, CancellationToken ct)
+    public async Task<ClaimDollResponse> ClaimAsync(Guid travelerId, string rawToken, string? clientIp, CancellationToken ct)
     {
+        // V27 §7: chống dò mã — đếm fail gần đây theo IP đã hash.
+        if (!string.IsNullOrEmpty(clientIp))
+        {
+            var fails = await _db.ClaimFailures
+                .Where(c => c.IpHash == clientIp && c.CreatedAt > DateTime.UtcNow.AddHours(-FailureWindowHours))
+                .CountAsync(ct);
+            if (fails >= FailureLimit)
+            {
+                throw new AppException(
+                    "CLAIM_TEMPORARILY_BLOCKED",
+                    429,
+                    "Too many failed attempts. Try again later.",
+                    new Dictionary<string, object> { ["retryAfterSeconds"] = FailureWindowHours * 3600 });
+            }
+        }
         // 1. Chuẩn hoá + kiểm chữ ký trước khi chạm DB.
         var token = (rawToken ?? string.Empty).Trim().ToUpperInvariant();
+        if (token.Length == 0 || token.Length > MaxTokenLength || !_tokens.HasValidSignature(token))
+            await RecordFailureAsync(clientIp, "invalid_format", ct);
         if (token.Length == 0 || token.Length > MaxTokenLength || !_tokens.HasValidSignature(token))
             throw InvalidToken();
 
         // 2. Không phân biệt "không tồn tại" với "sai" — chống dò mã.
         var entity = await TokensWithDoll()
-            .FirstOrDefaultAsync(t => t.Token == token, ct)
-            ?? throw InvalidToken();
+            .FirstOrDefaultAsync(t => t.Token == token, ct);
+        if (entity is null) await RecordFailureAsync(clientIp, "not_found", ct);
+        if (entity is null) throw InvalidToken();
 
         var traveler = await _db.Travelers.FirstAsync(t => t.Id == travelerId, ct);
 
@@ -146,6 +166,14 @@ public class DollOwnershipService : IDollOwnershipService
         _db.DollTokens
             .Include(t => t.Doll).ThenInclude(p => p!.Model)
             .Include(t => t.Doll).ThenInclude(p => p!.Images);
+
+    private async Task RecordFailureAsync(string? ipHash, string reason, CancellationToken ct)
+    {
+        if (string.IsNullOrEmpty(ipHash)) return;
+        _db.ClaimFailures.Add(ClaimFailure.Create(ipHash, reason));
+        // Đợi save để đếm lần sau phản ánh đúng — race tối đa = 1 hit nhưng chấp nhận được.
+        await _db.SaveChangesAsync(ct);
+    }
 
     private static OwnedDollDto Map(DollToken token)
     {

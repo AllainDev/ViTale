@@ -144,4 +144,7 @@ public class DollToken
         RevokedAt = null;
         RevokeReason = null;
     }
+
+    /// <summary>V27: ghi chú admin; truyền null để giữ nguyên, "" để xoá.</summary>
+    public void SetNote(string? note) => Note = string.IsNullOrEmpty(note) ? null : note.Trim()[..Math.Min(note.Trim().Length, 500)];
 }

@@ -82,6 +82,85 @@ public class QrController : ControllerBase
         }
     }
 
+    [HttpGet("tokens/{tokenId:guid}")]
+    public async Task<IActionResult> GetToken(Guid tokenId, CancellationToken ct)
+    {
+        var result = await _service.GetTokenAsync(tokenId, ct);
+        return result is null ? NotFound() : Ok(result);
+    }
+
+    public record UpdateTokenBody(string? Note, DateTime? ExpiresAt);
+
+    [HttpPatch("tokens/{tokenId:guid}")]
+    public async Task<IActionResult> UpdateToken(Guid tokenId, [FromBody] UpdateTokenBody body, CancellationToken ct)
+    {
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.UpdateTokenAsync(tokenId, body.Note, body.ExpiresAt, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_FOUND") { return NotFound(); }
+    }
+
+    public record RevokeBody(string Reason);
+
+    [HttpPost("tokens/{tokenId:guid}/revoke")]
+    public async Task<IActionResult> Revoke(Guid tokenId, [FromBody] RevokeBody body, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(body.Reason)) throw new ValidationException("Reason required.");
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.RevokeAsync(tokenId, body.Reason, staffId, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_FOUND") { return NotFound(); }
+    }
+
+    [HttpPost("tokens/{tokenId:guid}/restore")]
+    public async Task<IActionResult> Restore(Guid tokenId, CancellationToken ct)
+    {
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.RestoreAsync(tokenId, staffId, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_FOUND") { return NotFound(); }
+        catch (InvalidOperationException ex) when (ex.Message == "TOKEN_NOT_RESTORABLE")
+        {
+            throw new AppException("TOKEN_NOT_RESTORABLE", 409, "Chỉ khôi phục được mã chưa từng có chủ.");
+        }
+    }
+
+    [HttpDelete("tokens/{tokenId:guid}")]
+    public async Task<IActionResult> Delete(Guid tokenId, CancellationToken ct)
+    {
+        var staffId = GetCurrentStaffId();
+        try { await _service.DeleteAsync(tokenId, staffId, ct); return NoContent(); }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_FOUND") { return NotFound(); }
+        catch (InvalidOperationException ex) when (ex.Message == "TOKEN_NOT_DELETABLE")
+        {
+            throw new AppException("TOKEN_NOT_DELETABLE", 409, "Mã đã xuất/in hoặc đã có chủ — chỉ có thể thu hồi.");
+        }
+    }
+
+    public record BulkRevokeBody(IReadOnlyList<Guid> TokenIds, string Reason);
+
+    [HttpPost("tokens/bulk-revoke")]
+    public async Task<IActionResult> BulkRevoke([FromBody] BulkRevokeBody body, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(body.Reason)) throw new ValidationException("Reason required.");
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.BulkRevokeAsync(body.TokenIds, body.Reason, staffId, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "EXPORT_TOO_LARGE")
+        {
+            throw new AppException("EXPORT_TOO_LARGE", 400, "Tối đa 1000 mã mỗi lần.");
+        }
+    }
+
+    public record BulkPrintBody(IReadOnlyList<Guid> TokenIds);
+
+    [HttpPost("tokens/bulk-print")]
+    public async Task<IActionResult> BulkPrint([FromBody] BulkPrintBody body, CancellationToken ct)
+    {
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.BulkMarkPrintedAsync(body.TokenIds, staffId, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "EXPORT_TOO_LARGE")
+        {
+            throw new AppException("EXPORT_TOO_LARGE", 400, "Tối đa 1000 mã mỗi lần.");
+        }
+    }
+
     private Guid GetCurrentStaffId()
     {
         var claim = User.FindFirst("tid")?.Value ?? User.FindFirst("tenantid")?.Value;
