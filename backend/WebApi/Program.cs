@@ -84,6 +84,7 @@ try
     });
 
     // ── Repositories (Scoped) ───────────────────────────────────────────────
+    builder.Services.AddScoped<WebApi.Controllers.Admin.AccountSessionRevoker>();
     builder.Services.AddScoped<ITravelerRepository, TravelerRepository>();
     builder.Services.AddScoped<IPassportAccountRepository, PassportAccountRepository>();
     builder.Services.AddScoped<IProductRepository, ProductRepository>();

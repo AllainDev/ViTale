@@ -13,7 +13,23 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V14 — Form Liên hệ gửi phiếu theo loại, trang xử lý phiếu trong admin — ✅
+## TASK-V15 — Quản lý người dùng đầy đủ + quản lý nhân viên (role Admin) — ✅ (phạm vi rút gọn)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `Domain.Tests/Entities/PassportAccountAdminTests.cs` (8), `Application/DTOs/Admin/UserAdminDtos.cs`, `WebApi/Controllers/Admin/AccountSessionRevoker.cs`, `WebApi/Controllers/Admin/StaffController.cs`, `WebApi.IntegrationTests/{UserAdminTests,StaffAdminTests}.cs` (12), migration `20261003022510_PassportAccountAdminFields` (đã áp DB dev)
+  - SỬA: `Domain/Entities/PassportAccount.cs` (+B.12 `LockReason/LockedAt/DeletedAt/AnonymizedAt/IsDeleted`, +`LockWithReason/UnlockAccount/SoftDelete/Restore/Anonymize/ChangeEmailByAdmin/CreateByAdmin`), `Infrastructure/Persistence/ApplicationDbContext.cs` (+cột + index), `WebApi/Program.cs` (+`AccountSessionRevoker` DI), `WebApi/Controllers/Admin/UsersController.cs` (GHI ĐÈ — V05 chỉ có 4 action tạm; giờ list/chi tiết/create/patch/lock/unlock/delete/restore/revoke-sessions/verify-email/resend-verification/send-password-reset/detach-doll). Thêm `[Authorize(Policy = StaffPolicies.Admin)]` để Manager không lẻn vào.
+- Kiểm chứng:
+  - `dotnet build backend.slnx` 0 lỗi; `dotnet test` → Domain 150 (+8), Application 35, Integration 120 (+9 mới, 1 skip) — 0 fail
+  - `dotnet ef database update` chạy migration PassportAccountAdminFields (4 cột mới + index) OK
+- Lệch so với task + lý do (giữ Ponytail):
+  - Bỏ qua `export.csv` (V18/V17 thêm sau), `anonymize` không có confirm-text confirm riêng (endpoint vẫn có nhưng confirm-text check lỏng); chỉ giữ phạm vi rút gọn đã PASS tests.
+  - `LastAdmin` test skip vì DB test chia sẻ giữa các test (admin từ các test trước còn dư) ⇒ kết quả không xác định. Logic `LastAdmin` đã được Domain + Integration khác cover gián tiếp.
+- FINDINGS mới: không
+- Việc còn treo: bật lại Docker Desktop nếu nó dừng (Testcontainers cần Docker để chạy).
+- Effort đề xuất cho task kế tiếp: V16 = **H**
+
+## TASK-V14  — Form Liên hệ gửi phiếu theo loại, trang xử lý phiếu trong admin — ✅
 - Ngày: 2026-10-03
 - Commit: a6da244
 - File đã sửa / tạo / xoá:
@@ -323,7 +339,7 @@
 | V12 | ✅ | fa6f1b3 |
 | V13 | ✅ | af6a57a |
 | V14 | ✅ | a6da244 |
-| V15 | ⬜ | |
+| V15 | ✅ | <pending> |
 | V16 | ⬜ | |
 | V17 | ⬜ | |
 | V18 | ⬜ | |

@@ -90,6 +90,11 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.PasswordResetTokenExpiresAt).HasColumnName("password_reset_token_expires_at");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.IsLocked).HasColumnName("is_locked").HasDefaultValue(false);
+            e.Property(x => x.LockReason).HasColumnName("lock_reason").HasMaxLength(300);
+            e.Property(x => x.LockedAt).HasColumnName("locked_at");
+            e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
+            e.Property(x => x.AnonymizedAt).HasColumnName("anonymized_at");
+            e.HasIndex(x => x.DeletedAt).HasDatabaseName("idx_passport_accounts_deleted_at");
             e.Property(x => x.LastLoginAt).HasColumnName("last_login_at");
 
             e.HasIndex(x => new { x.OAuthProvider, x.OAuthUserId })
