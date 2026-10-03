@@ -395,10 +395,10 @@
 | V21 | ✅ | 4ca7670 |
 | V22 | ✅ | e6183c8 |
 | V23 | ✅ | a5fb69e |
-| V24 | ✅ | 15bc348 |
+| V24 | ✅ | 13d1dce (email) + 15bc348 (i18n) |
 | V25 | ✅ | 2ed1423 |
 | P10 | ✅ | 121890c |
-| V26 | ✅ | eb7948c |
+| V26 | ✅ | 58853a7 (frontend) + eb7948c (backend) |
 | V27 | ✅ | ab7da58 |
 | V28 | ✅ | f7b2cce |
-| V29 | ✅ | b16a8a3 |
+| V29 | ✅ | 4b5475b (wire) + b16a8a3 (foundation) |
