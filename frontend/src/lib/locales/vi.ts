@@ -579,8 +579,9 @@ export const vi = {
       north: "Miền Bắc",
       central: "Miền Trung",
       south: "Miền Nam",
-      hoangsa: "Hoàng Sa (Việt Nam)",
-      truongsa: "Trường Sa (Việt Nam)",
+      hoangsa: "QĐ. Hoàng Sa",
+      truongsa: "QĐ. Trường Sa",
+      sea: "Biển Đông",
       places: {
         sapa: { name: "Sa Pa", note: "Ruộng bậc thang và sương sớm" },
         ninhbinh: { name: "Ninh Bình", note: "Núi đá vôi và sông lặng" },

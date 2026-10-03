@@ -576,8 +576,9 @@ export const en: Messages = {
       north: "North",
       central: "Central",
       south: "South",
-      hoangsa: "Hoang Sa (Viet Nam)",
-      truongsa: "Truong Sa (Viet Nam)",
+      hoangsa: "Hoang Sa Archipelago",
+      truongsa: "Truong Sa Archipelago",
+      sea: "East Sea",
       places: {
         sapa: { name: "Sa Pa", note: "Terraces and morning mist" },
         ninhbinh: { name: "Ninh Binh", note: "Limestone and quiet rivers" },
