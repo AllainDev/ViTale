@@ -149,6 +149,14 @@ export const vi = {
     error: "Đã xảy ra lỗi",
     success: "Thành công",
   },
+  geo: {
+    locating: "Đang xác định vị trí… ±{acc} m",
+    denied: "Bạn đã chặn quyền vị trí. Hãy bật lại trong cài đặt trình duyệt.",
+    unavailable: "Không lấy được vị trí. Bật GPS/Wi-Fi rồi thử lại.",
+    timeout: "Lấy vị trí quá lâu. Hãy ra chỗ thoáng và thử lại.",
+    unsupported: "Thiết bị không hỗ trợ định vị.",
+    retry: "Thử lại",
+  },
   auth: {
     loginTitle: "Đăng nhập ViTale",
     registerTitle: "Đăng ký tài khoản",

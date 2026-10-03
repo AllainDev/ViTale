@@ -5,6 +5,7 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Domain.ValueObjects;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Application.Tests.Services;
 
@@ -57,11 +58,13 @@ public class CheckinServiceTests
     private sealed class FakeCheckinRecords : ICheckinRecordRepository
     {
         public readonly List<CheckinRecord> Added = new();
+        public CheckinRecord? LastGps;
         public void Add(CheckinRecord record) => Added.Add(record);
         public Task<bool> ExistsAsync(Guid t, Guid c, Guid g, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<CheckinRecord> CreateAsync(CheckinRecord r, CancellationToken ct = default) => throw new NotSupportedException("CheckinService phải dùng Add, không CreateAsync");
         public Task<IReadOnlyList<CheckinRecord>> GetByTravelerIdAsync(Guid t, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<IReadOnlyList<Guid>> GetVisitedCheckpointIdsAsync(Guid t, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<CheckinRecord?> GetLastGpsCheckinAsync(Guid t, CancellationToken ct = default) => Task.FromResult(LastGps);
     }
 
     private sealed class FakeDollTokens : IDollTokenRepository
@@ -99,6 +102,28 @@ public class CheckinServiceTests
             => CalculateDistanceMeters(lat, lon, cLat, cLon) <= r;
     }
 
+    /// <summary>Haversine thật, dùng cho test V18 cần khoảng cách chính xác.</summary>
+    private sealed class RealGeo : IGeolocationService
+    {
+        public double CalculateDistanceMeters(decimal lat1, decimal lon1, decimal lat2, decimal lon2)
+        {
+            const double R = 6_371_000;
+            var dLat = Deg2rad((double)lat2 - (double)lat1);
+            var dLon = Deg2rad((double)lon2 - (double)lon1);
+            var a = Math.Sin(dLat / 2) * Math.Sin(dLat / 2)
+                  + Math.Cos(Deg2rad((double)lat1)) * Math.Cos(Deg2rad((double)lat2))
+                  * Math.Sin(dLon / 2) * Math.Sin(dLon / 2);
+            return 2 * R * Math.Asin(Math.Min(1, Math.Sqrt(a)));
+        }
+        public bool IsWithinRadius(decimal lat, decimal lon, decimal cLat, decimal cLon, int r)
+            => CalculateDistanceMeters(lat, lon, cLat, cLon) <= r;
+        private static double Deg2rad(double d) => d * Math.PI / 180;
+    }
+
+    /// <summary>Dịch điểm theo mét về phía bắc (khớp Haversine).</summary>
+    private static decimal OffsetNorth(decimal lat, double meters)
+        => lat + (decimal)(meters / 111_194.93);
+
     private sealed class FakeTokens : ITokenService
     {
         public Application.Interfaces.Services.TokenValidationResult Result = new() { IsValid = false, ErrorMessage = "bad token" };
@@ -130,7 +155,7 @@ public class CheckinServiceTests
     }
 
     private CheckinService Sut() =>
-        new(_profiles, _checkpoints, _records, _dolls, _gamification, new FakeGeo(), _tokens);
+        new(_profiles, _checkpoints, _records, _dolls, _gamification, new FakeGeo(), _tokens, NullLogger<CheckinService>.Instance);
 
     private Task<GamificationCheckinResult> CheckinHere() =>
         Sut().ProcessGamificationCheckinAsync(_user, Lat, Lng, 10, null);
@@ -157,8 +182,11 @@ public class CheckinServiceTests
     {
         var r = await Sut().ProcessGamificationCheckinAsync(_user, 10.7769m, 106.7009m, 10);
         r.ErrorCode.Should().Be("OUT_OF_RANGE");
-        r.ErrorMessage.Should().Contain("5000m");
-        r.ErrorMessage.Should().Contain("Hồ Gươm");
+        // V18: details mang số liệu (khoảng cách + bán kính); chuỗi thông báo
+        // do frontend dịch qua userMessage(err) theo ErrorCode.
+        r.ErrorDetails.Should().NotBeNull();
+        r.ErrorDetails!["distanceMeters"].Should().Be(5000.0);
+        r.ErrorDetails["radiusMeters"].Should().Be(100.0);
         _records.Added.Should().BeEmpty();
     }
 
@@ -219,5 +247,164 @@ public class CheckinServiceTests
 
         r.Success.Should().BeFalse();
         r.ErrorCode.Should().Be("ALREADY_COMPLETED");
+    }
+
+    // ── V18: GPS hardening ────────────────────────────────────────────────
+
+    private CheckinService SutRealGeo() =>
+        new(_profiles, _checkpoints, _records, _dolls, _gamification, new RealGeo(), _tokens, NullLogger<CheckinService>.Instance);
+
+    [Fact]
+    public async Task HugeAccuracy_IsRejected_NotAccepted()
+    {
+        var userAt = OffsetNorth(Lat, 900); // ~900 m về phía bắc
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 100000);
+        r.ErrorCode.Should().Be("GPS_INACCURATE");
+        r.ErrorDetails!["accuracyMeters"].Should().Be(100000.0);
+    }
+
+    [Fact]
+    public async Task NullAccuracy_Invalid()
+    {
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, Lat, Lng, null);
+        r.ErrorCode.Should().Be("INVALID_COORDS");
+    }
+
+    [Fact]
+    public async Task NegativeAccuracy_Invalid()
+    {
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, Lat, Lng, -5);
+        r.ErrorCode.Should().Be("INVALID_COORDS");
+    }
+
+    [Fact]
+    public async Task ZeroZero_Invalid()
+    {
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, 0m, 0m, 10);
+        r.ErrorCode.Should().Be("INVALID_COORDS");
+    }
+
+    [Fact]
+    public async Task WithinRadiusPlusBuffer_Succeeds()
+    {
+        var userAt = OffsetNorth(Lat, 139);
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 40);
+        r.Success.Should().BeTrue();
+        r.CheckpointId.Should().Be(_cp.Id);
+    }
+
+    [Fact]
+    public async Task JustOutside_OutOfRange_WithDetails()
+    {
+        var userAt = OffsetNorth(Lat, 141);
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 40);
+        r.ErrorCode.Should().Be("OUT_OF_RANGE");
+        var dist = (double)r.ErrorDetails!["distanceMeters"];
+        dist.Should().BeInRange(140.0, 142.0);
+        r.ErrorDetails["radiusMeters"].Should().Be(100.0);
+    }
+
+    [Fact]
+    public async Task BufferIsCapped()
+    {
+        // accuracy 120 ⇒ đệm = min(120, 50) = 50 ⇒ 155 m > 100+50 ⇒ ngoài.
+        var userAt = OffsetNorth(Lat, 155);
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 120);
+        r.ErrorCode.Should().Be("OUT_OF_RANGE");
+    }
+
+    [Fact]
+    public async Task OnBoundary_Succeeds()
+    {
+        // 149.5 m + đệm 50 = 199.5; cp.Radius 100; 199.5 > 100 ⇒ ngoài.
+        // Thực ra 100 + 50 = 150; 149.5 ≤ 150 ⇒ TRONG.
+        var userAt = OffsetNorth(Lat, 149.5);
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 50);
+        r.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ChosenCheckpoint_IsUsed()
+    {
+        // Checkpoint xa hơn (300 m về bắc) vẫn trong bán kính + đệm 200 m.
+        var cpFar = Checkpoint.Create("Xa hơn", OffsetNorth(Lat, 300), Lng, 100, "Hà Nội");
+        _checkpoints.All.Add(cpFar);
+
+        // Checkpoint gần (150 m) nhưng đã thăm + có doll bonus rồi.
+        var visited = Checkpoint.Create("Đã thăm", OffsetNorth(Lat, 150), Lng, 100, "Hà Nội");
+        _checkpoints.All.Add(visited);
+        _profiles.Stamps.Add(UserStamp.Create(_user, visited.Id, hasDollBonus: true));
+
+        var userAt = OffsetNorth(Lat, 250); // gần cpFar hơn visited
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 10, cpFar.Id);
+
+        r.Success.Should().BeTrue();
+        r.CheckpointId.Should().Be(cpFar.Id);
+    }
+
+    [Fact]
+    public async Task NearestWins_WhenNoneChosen()
+    {
+        // 2 điểm cùng vùng bán kính, điểm gần hơn phải thắng.
+        var cpNear = Checkpoint.Create("Gần", OffsetNorth(Lat, 30), Lng, 100, "Hà Nội");
+        var cpFar = Checkpoint.Create("Xa", OffsetNorth(Lat, 120), Lng, 100, "Hà Nội");
+        _checkpoints.All.Add(cpNear);
+        _checkpoints.All.Add(cpFar);
+        // Lưu ý: _cp (Lat,Lng) cũng nằm trong danh sách, với bán kính 100.
+        // Khi user ở đúng (Lat,Lng), _cp sẽ thắng vì khoảng cách = 0.
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, OffsetNorth(Lat, 50), Lng, 10);
+        r.Success.Should().BeTrue();
+        // _cp ở (Lat,Lng) cách 50 m; cpNear ở Lat+30 cách 20 m ⇒ cpNear thắng.
+        r.CheckpointId.Should().Be(cpNear.Id);
+    }
+
+    [Fact]
+    public async Task TeleportFar_Rejected()
+    {
+        // Lần trước 100 km về bắc, 600 s trước ⇒ 100 km / 600 s ≈ 167 m/s > 83 m/s.
+        _records.LastGps = CheckinRecord.CreateGamificationCheckin(
+            _user, _cp.Id,
+            latitude: (double)OffsetNorth(Lat, 100_000),
+            longitude: (double)Lng,
+            accuracy: 10, xpAwarded: 0, dollTokenId: null);
+        // ép thời điểm về 600 s trước: checkin record mặc định DateTime.UtcNow.
+        typeof(CheckinRecord).GetProperty("CheckinAt")!
+            .SetValue(_records.LastGps, DateTime.UtcNow.AddSeconds(-600));
+
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, Lat, Lng, 10);
+        r.ErrorCode.Should().Be("MOVING_TOO_FAST");
+    }
+
+    [Fact]
+    public async Task ShortJitter_Allowed()
+    {
+        // Lần trước cách 500 m, 1 s trước ⇒ dưới 1 km không xét tốc độ.
+        _records.LastGps = CheckinRecord.CreateGamificationCheckin(
+            _user, _cp.Id,
+            latitude: (double)OffsetNorth(Lat, 500),
+            longitude: (double)Lng,
+            accuracy: 10, xpAwarded: 0, dollTokenId: null);
+        typeof(CheckinRecord).GetProperty("CheckinAt")!
+            .SetValue(_records.LastGps, DateTime.UtcNow.AddSeconds(-1));
+
+        var userAt = OffsetNorth(Lat, 50);
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, userAt, Lng, 10);
+        r.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task NormalTravel_Allowed()
+    {
+        // 30 phút đi được 5 km ⇒ 5 km / 1800 s ≈ 2.8 m/s ≪ 83 m/s.
+        _records.LastGps = CheckinRecord.CreateGamificationCheckin(
+            _user, _cp.Id,
+            latitude: (double)OffsetNorth(Lat, 5_000),
+            longitude: (double)Lng,
+            accuracy: 10, xpAwarded: 0, dollTokenId: null);
+        typeof(CheckinRecord).GetProperty("CheckinAt")!
+            .SetValue(_records.LastGps, DateTime.UtcNow.AddMinutes(-30));
+
+        var r = await SutRealGeo().ProcessGamificationCheckinAsync(_user, Lat, Lng, 10);
+        r.Success.Should().BeTrue();
     }
 }

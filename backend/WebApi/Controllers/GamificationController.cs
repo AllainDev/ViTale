@@ -68,20 +68,17 @@ public class GamificationController : BaseController
             var statusCode = result.ErrorCode switch
             {
                 "INVALID_COORDS" => 400,
-                "INVALID_TOKEN"  => 400,
+                "GPS_INACCURATE" => 422,
                 "OUT_OF_RANGE"   => 404,
+                "MOVING_TOO_FAST" => 422,
+                "INVALID_TOKEN"  => 400,
                 "ALREADY_COMPLETED"    => 409,
                 "BONUS_ALREADY_AWARDED" => 409,
                 "NO_XP_AVAILABLE"      => 409,
                 _ => 500
             };
 
-            return StatusCode(statusCode, new
-            {
-                success = false,
-                errorCode = result.ErrorCode,
-                errorMessage = result.ErrorMessage
-            });
+            throw new AppException(result.ErrorCode ?? "CHECKIN_FAILED", statusCode, result.ErrorMessage, result.ErrorDetails);
         }
 
         return Ok(new CheckinResponse
@@ -257,20 +254,23 @@ public class GamificationController : BaseController
     // ── GET /api/v1/gamification/checkpoints/nearby ───────────────────────────
 
     /// <summary>
-    /// Returns active checkpoints within 100 metres of the provided GPS coordinates.
+    /// Returns active checkpoints within the per-checkpoint radius + GPS accuracy buffer.
     /// </summary>
     [HttpGet("gamification/checkpoints/nearby")]
     public async Task<IActionResult> GetNearbyCheckpoints(
         [FromQuery] decimal lat,
         [FromQuery] decimal lng,
-        CancellationToken ct)
+        [FromQuery] double? accuracy = null,
+        CancellationToken ct = default)
     {
         if (lat < -90 || lat > 90)
             throw new ValidationException("Invalid latitude.");
         if (lng < -180 || lng > 180)
             throw new ValidationException("Invalid longitude.");
 
-        const int gamificationRadius = 100; // metres
+        var buffer = Math.Min(
+            accuracy.GetValueOrDefault(50),
+            Domain.Constants.GamificationConstants.MaxAccuracyBufferMeters);
 
         var travelerId = (await GetCurrentTravelerAsync()).Id;
 
@@ -292,7 +292,7 @@ public class GamificationController : BaseController
                 Checkpoint = c,
                 DistanceMeters = _geo.CalculateDistanceMeters(lat, lng, c.Latitude, c.Longitude)
             })
-            .Where(x => x.DistanceMeters <= gamificationRadius)
+            .Where(x => x.DistanceMeters <= x.Checkpoint.Radius + buffer)
             .OrderBy(x => x.DistanceMeters)
             .Select(x => new NearbyGamificationCheckpointDto
             {

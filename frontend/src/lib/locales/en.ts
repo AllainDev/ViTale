@@ -146,6 +146,14 @@ export const en: Messages = {
     error: "An error occurred",
     success: "Success",
   },
+  geo: {
+    locating: "Finding your location… ±{acc} m",
+    denied: "Location access is blocked. Please allow it in your browser settings.",
+    unavailable: "Can't get your location. Turn on GPS/Wi-Fi and try again.",
+    timeout: "Locating took too long. Step outside and try again.",
+    unsupported: "This device doesn't support location.",
+    retry: "Try again",
+  },
   auth: {
     loginTitle: "Sign in to ViTale",
     registerTitle: "Create account",

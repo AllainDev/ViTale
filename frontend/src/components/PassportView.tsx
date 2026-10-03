@@ -6,7 +6,7 @@ import {
   type GamificationCheckpoint,
   type CheckinResult
 } from '../lib/api';
-import { useGeolocation } from '../lib/geolocation';
+import { useGeolocation, getBestPosition, type GeoFix } from '../lib/geolocation';
 import CheckinResultModal from './CheckinResultModal';
 import { useLanguage } from '../context/LanguageContext';
 import { getTranslation, type Translations, tr } from '../lib/i18n';
@@ -147,6 +147,7 @@ export default function PassportView() {
   const [storyPopup, setStoryPopup] = useState<{name: string, contentUrl: string | null} | null>(null);
   const [mapCheckpoint, setMapCheckpoint] = useState<GamificationCheckpoint | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [bestFix, setBestFix] = useState<GeoFix | null>(null);
 
   // Map-specific state
   const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
@@ -198,28 +199,46 @@ export default function PassportView() {
     setCheckinLoading(true);
     setCheckinResult(null);
     try {
-      // Yêu cầu GPS trước khi checkin (bấm nút mới lấy).
-      // Dùng highAccuracy=false để tránh timeout trên thiết bị GPS yếu; timeout 20s để đủ thời gian
-      // cho tín hiệu Wi-Fi/cell-based khi user ở trong nhà.
-      const currentGeo = await geo.requestPosition({ highAccuracy: false, timeoutMs: 20000 });
+      // V18: dùng getBestPosition — bám sát bản đo chính xác cao (≤ 30 m) trong 12s;
+      // KHÔNG dùng vị trí cache.
+      const resultGeo = await getBestPosition({
+        timeoutMs: 12000,
+        targetAccuracy: 30,
+        onProgress: (fix: GeoFix) => setBestFix(fix),
+      });
+      void geo; // useGeolocation còn được dùng ở UI khác; giữ lại tương thích.
 
-      if (currentGeo.error || !currentGeo.latitude || !currentGeo.longitude) {
-        let friendlyMessage: string;
-        const errLower = (currentGeo.error || '').toLowerCase();
-        if (errLower.includes('user denied') || errLower.includes('permission')) {
-          friendlyMessage = tr(language).passportUi.gpsDenied;
-        } else if (errLower.includes('timed out') || errLower.includes('timeout')) {
-          friendlyMessage = tr(language).passportUi.gpsTimeout;
-        } else if (errLower.includes('unavailable') || errLower.includes('not supported')) {
-          friendlyMessage = tr(language).passportUi.gpsUnsupported;
-        } else {
-          friendlyMessage = currentGeo.error || tr(language).passportUi.gpsUnknown;
-        }
-
+      if (!resultGeo.ok) {
+        const friendly = tr(language).geo[resultGeo.code];
         setCheckinResult({
           success: false,
-          errorMessage: friendlyMessage,
-          errorCode: 'INVALID_COORDS',
+          errorMessage: friendly,
+          errorCode: resultGeo.code.toUpperCase(),
+          checkpointId,
+          checkpointName: '',
+          checkpointRegion: '',
+          storyAssetUrl: null,
+          xpAwarded: 0,
+          totalXp: 0,
+          currentLevel: 0,
+          nextLevelXp: 0,
+          leveledUp: false,
+          isNewStamp: false,
+          hasDollBonus: false,
+          dollName: null,
+          dollRegion: null
+        });
+        setCheckinLoading(false);
+        setActiveCheckpointId(null);
+        return;
+      }
+
+      const fix = resultGeo.fix;
+      if (fix.accuracy > 150) {
+        setCheckinResult({
+          success: false,
+          errorMessage: tr(language).errors.GPS_INACCURATE,
+          errorCode: 'GPS_INACCURATE',
           checkpointId,
           checkpointName: '',
           checkpointRegion: '',
@@ -240,9 +259,9 @@ export default function PassportView() {
       }
 
       const result = await gamificationApi.checkin({
-        latitude: currentGeo.latitude,
-        longitude: currentGeo.longitude,
-        accuracyMeters: currentGeo.accuracy ?? undefined,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        accuracyMeters: Math.round(fix.accuracy),
         checkpointId
       });
       setCheckinResult(result);

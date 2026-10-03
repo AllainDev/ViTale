@@ -37,4 +37,10 @@ public class CheckinRecordRepository : ICheckinRecordRepository
             .ToListAsync(ct);
 
     public void Add(CheckinRecord record) => _db.CheckinRecords.Add(record);
+
+    public async Task<CheckinRecord?> GetLastGpsCheckinAsync(Guid travelerId, CancellationToken ct = default) =>
+        await _db.CheckinRecords
+            .Where(r => r.TravelerId == travelerId && r.Latitude != 0 && r.Longitude != 0)
+            .OrderByDescending(r => r.CheckinAt)
+            .FirstOrDefaultAsync(ct);
 }

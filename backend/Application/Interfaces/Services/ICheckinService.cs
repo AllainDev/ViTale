@@ -57,5 +57,6 @@ public record GamificationCheckinResult
     // Error (when Success = false)
     public string? ErrorMessage { get; init; }
     public string? ErrorCode { get; init; }
+    public IReadOnlyDictionary<string, object>? ErrorDetails { get; init; }
 }
 

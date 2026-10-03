@@ -9,67 +9,102 @@ export interface GeoState {
   loading: boolean;
 }
 
+/**
+ * Theo dõi GPS độ chính xác cao trong tối đa `timeoutMs`, trả ngay khi accuracy ≤
+ * `targetAccuracy`, hết giờ thì trả bản đo tốt nhất đã có. Không có bản đo nào
+ * ⇒ thử 1 lần độ chính xác thường (10 s). KHÔNG dùng vị trí cache (maximumAge 0).
+ */
+export type GeoErrorCode = 'denied' | 'unavailable' | 'timeout' | 'unsupported';
+export interface GeoFix { latitude: number; longitude: number; accuracy: number; timestamp: number }
+export type GeoResult = { ok: true; fix: GeoFix } | { ok: false; code: GeoErrorCode };
+
+export function getBestPosition(
+  opts: { timeoutMs?: number; targetAccuracy?: number; onProgress?: (fix: GeoFix) => void } = {}
+): Promise<GeoResult> {
+  const { timeoutMs = 12000, targetAccuracy = 30, onProgress } = opts;
+  if (typeof navigator === 'undefined' || !navigator.geolocation) {
+    return Promise.resolve({ ok: false, code: 'unsupported' });
+  }
+
+  return new Promise((resolve) => {
+    let done = false;
+    let best: GeoFix | null = null;
+    let watchId = 0;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+
+    const finish = (result: GeoResult) => {
+      if (done) return;
+      done = true;
+      if (watchId) navigator.geolocation.clearWatch(watchId);
+      if (timer) clearTimeout(timer);
+      resolve(result);
+    };
+
+    const onFix = (pos: GeolocationPosition) => {
+      const fix: GeoFix = {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+        timestamp: pos.timestamp,
+      };
+      if (!best || fix.accuracy < best.accuracy) best = fix;
+      onProgress?.(fix);
+      if (best && best.accuracy <= targetAccuracy) finish({ ok: true, fix: best });
+    };
+
+    const onErr = (err: GeolocationPositionError) => {
+      if (err.code === 1) finish({ ok: false, code: 'denied' });
+      else if (err.code === 2) finish({ ok: false, code: 'unavailable' });
+      else finish({ ok: false, code: 'timeout' });
+    };
+
+    watchId = navigator.geolocation.watchPosition(onFix, onErr, {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: timeoutMs,
+    });
+
+    timer = setTimeout(() => {
+      if (best) finish({ ok: true, fix: best });
+      else {
+        // Fallback: 1 lần độ chính xác thường.
+        navigator.geolocation.getCurrentPosition(
+          (pos) => finish({
+            ok: true,
+            fix: {
+              latitude: pos.coords.latitude,
+              longitude: pos.coords.longitude,
+              accuracy: pos.coords.accuracy,
+              timestamp: pos.timestamp,
+            },
+          }),
+          () => finish({ ok: false, code: 'timeout' }),
+          { enableHighAccuracy: false, maximumAge: 0, timeout: 10000 }
+        );
+      }
+    }, timeoutMs);
+  });
+}
+
 export function useGeolocation() {
   const [state, setState] = useState<GeoState>({
     latitude: null, longitude: null, accuracy: null, error: null, loading: false,
   });
 
-  const requestPosition = useCallback((opts?: { highAccuracy?: boolean; timeoutMs?: number }): Promise<GeoState> => {
-    return new Promise((resolve) => {
-      if (typeof window === 'undefined' || !navigator.geolocation) {
-        const errState = { latitude: null, longitude: null, accuracy: null, error: 'Geolocation not supported', loading: false };
-        setState(errState);
-        resolve(errState);
-        return;
-      }
-
-      const highAccuracy = opts?.highAccuracy ?? false;
-      const timeoutMs = opts?.timeoutMs ?? 20000;
-
-      setState(s => ({ ...s, loading: true, error: null }));
-
-      let settled = false;
-      const settle = (s: GeoState) => {
-        if (settled) return;
-        settled = true;
-        setState(s);
-        resolve(s);
-      };
-
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          settle({
-            latitude: pos.coords.latitude,
-            longitude: pos.coords.longitude,
-            accuracy: pos.coords.accuracy,
-            error: null,
-            loading: false,
-          });
-        },
-        err => {
-          // Friendly error messages per common GeolocationPositionError codes.
-          let friendly = err.message || 'Unable to retrieve location.';
-          if (err.code === 1) friendly = 'User denied Geolocation';
-          else if (err.code === 2) friendly = 'Location unavailable — please enable GPS / Wi-Fi positioning and try again.';
-          else if (err.code === 3) friendly = 'GPS request timed out — please try again outdoors or near a window.';
-
-          settle({
-            latitude: null,
-            longitude: null,
-            accuracy: null,
-            error: friendly,
-            loading: false,
-          });
-        },
-        {
-          enableHighAccuracy: highAccuracy,
-          timeout: timeoutMs,
-          // Allow a 30s cached fix to speed up repeat taps; falls back to a fresh fix if needed.
-          maximumAge: 30000,
-        }
-      );
-    });
+  const requestPosition = useCallback(async (opts?: { highAccuracy?: boolean; timeoutMs?: number }): Promise<GeoState> => {
+    setState(s => ({ ...s, loading: true, error: null }));
+    const r = await getBestPosition({ timeoutMs: opts?.timeoutMs });
+    if (r.ok) {
+      const next = { latitude: r.fix.latitude, longitude: r.fix.longitude, accuracy: r.fix.accuracy, error: null, loading: false };
+      setState(next);
+      return next;
+    }
+    const next = { latitude: null, longitude: null, accuracy: null, error: r.code, loading: false };
+    setState(next);
+    return next;
   }, []);
+
+  useEffect(() => () => { /* nothing to clean */ }, []);
 
   return { ...state, requestPosition };
 }

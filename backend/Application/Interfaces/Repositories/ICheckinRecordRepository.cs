@@ -14,4 +14,10 @@ public interface ICheckinRecordRepository
     /// Dùng khi cần gộp nhiều thay đổi vào một lần SaveChanges duy nhất.
     /// </summary>
     void Add(CheckinRecord record);
+
+    /// <summary>
+    /// Bản ghi check-in GPS gần nhất của traveler có toạ độ khác 0 (dùng để
+    /// phát hiện di chuyển bất khả thi).
+    /// </summary>
+    Task<CheckinRecord?> GetLastGpsCheckinAsync(Guid travelerId, CancellationToken ct = default);
 }
