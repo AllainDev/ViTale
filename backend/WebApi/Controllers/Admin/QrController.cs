@@ -16,11 +16,13 @@ namespace WebApi.Controllers.Admin;
 public class QrController : ControllerBase
 {
     private readonly IQrTokenAdminService _service;
+    private readonly IQrExportService _export;
     private readonly IUnitOfWork _uow;
 
-    public QrController(IQrTokenAdminService service, IUnitOfWork uow)
+    public QrController(IQrTokenAdminService service, IQrExportService export, IUnitOfWork uow)
     {
         _service = service;
+        _export = export;
         _uow = uow;
     }
 
@@ -61,6 +63,23 @@ public class QrController : ControllerBase
         var staffId = GetCurrentStaffId();
         var result = await _service.CreateBatchAsync(request.ProductId, request.Count, request.Label, request.Note, staffId, ct);
         return Ok(result);
+    }
+
+    /// <summary>V27: xuất ZIP — body chỉ định tokenIds HOẶC batchId + includeRevoked.</summary>
+    [HttpPost("export")]
+    public async Task<IActionResult> Export([FromBody] QrExportRequest request, CancellationToken ct)
+    {
+        if (!ModelState.IsValid) throw new ValidationException("Invalid request body.");
+        var staffId = GetCurrentStaffId();
+        try
+        {
+            var (zip, fileName) = await _export.ExportAsync(request.TokenIds, request.BatchId, request.IncludeRevoked, staffId, ct);
+            return File(zip, "application/zip", fileName);
+        }
+        catch (InvalidOperationException ex) when (ex.Message.StartsWith("EXPORT_TOO_LARGE"))
+        {
+            throw new AppException("EXPORT_TOO_LARGE", 400, "Tối đa 1000 mã mỗi lần tải.");
+        }
     }
 
     private Guid GetCurrentStaffId()
