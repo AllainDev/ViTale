@@ -35,6 +35,7 @@ import FacebookLoginButton from "./auth/FacebookLoginButton";
 import { CompanionPanel } from "./Chat/CompanionPanel";
 import AuthScreen from "./auth/AuthScreen";
 import ProfileScreen from "./auth/ProfileScreen";
+import { Toast } from "./ui/Toast";
 
 interface CanvasProps {
   activeScreen: ActiveScreen;
@@ -120,7 +121,7 @@ export default function Canvas({
       return edge;
     }));
 
-    triggerToast(`✨ ${format(t.toasts.passportActivated, { item: itemName, place: nodeId.toUpperCase() })}`);
+    triggerToast(format(t.toasts.passportActivated, { item: itemName, place: nodeId.toUpperCase() }));
   };
 
   const t = getTranslation(currentLanguage as Language);
@@ -132,13 +133,8 @@ export default function Canvas({
       className="w-full min-h-screen flex flex-col relative"
     >
       
-      {/* Dynamic Toast Feedback Notification */}
-      {toastMessage && (
-        <div className="fixed top-24 right-6 bg-emerald-900 border border-emerald-500 text-emerald-100 px-4 py-3 rounded-xl shadow-2xl z-50 max-w-sm animate-bounce flex items-center gap-2">
-          <CheckCircle className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-          <span className="text-xs font-semibold leading-normal">{toastMessage}</span>
-        </div>
-      )}
+      {/* Dynamic Toast Feedback Notification — V23: glass-strong, góc dưới phải/giữa */}
+      <Toast message={toastMessage} onDismiss={() => setToastMessage(null)} />
 
       <RevealObserver />
       <SiteHeader
@@ -293,7 +289,7 @@ export default function Canvas({
                 const outcome = await claimToken(token);
                 if (outcome.kind === "ok") {
                   const dollName = currentLanguage === "vi" ? (outcome.doll.nameVi ?? outcome.doll.nameEn) : outcome.doll.nameEn;
-                  triggerToast(outcome.alreadyOwned ? t.scan.alreadyOwned : `🎉 ${format(t.toasts.dollCollected, { name: dollName })}`);
+                  triggerToast(outcome.alreadyOwned ? t.scan.alreadyOwned : format(t.toasts.dollCollected, { name: dollName }));
                   goToAssistant(outcome.doll.productId);
                 } else if (outcome.kind === "login") {
                   setActiveScreen("auth");
