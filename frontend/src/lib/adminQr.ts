@@ -45,6 +45,26 @@ export interface QrTokenListDto {
   pageSize: number;
 }
 
+export interface QrTokenEventDto {
+  id: string;
+  kind: string;
+  staffName?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
+export interface QrTokenDetailDto {
+  summary: QrTokenSummaryDto;
+  events: QrTokenEventDto[];
+}
+
+export interface QrBulkResultDto {
+  total: number;
+  succeeded: number;
+  skipped: number;
+  skippedReasons: { tokenId: string; reason: string }[];
+}
+
 import { request } from './api';
 
 export const adminQrApi = {
@@ -52,9 +72,35 @@ export const adminQrApi = {
     const qs = productId ? `?productId=${productId}` : '';
     return request<QrBatchListDto>(`/admin/qr/batches${qs}`);
   },
-  listTokens: async (filters: { productId?: string; batchId?: string; status?: string; search?: string } = {}) => {
+  listTokens: async (filters: { productId?: string; batchId?: string; status?: string; search?: string; ownerEmail?: string; printed?: boolean } = {}) => {
     const qs = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => v && qs.set(k, v));
+    Object.entries(filters).forEach(([k, v]) => v !== undefined && v !== '' && qs.set(k, String(v)));
     return request<QrTokenListDto>(`/admin/qr/tokens${qs.toString() ? '?' + qs : ''}`);
+  },
+  getToken: (tokenId: string) => request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`),
+  updateToken: (tokenId: string, body: { note?: string | null; expiresAt?: string | null }) =>
+    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`, { method: 'PATCH', body: JSON.stringify(body) }),
+  revokeToken: (tokenId: string, reason: string) =>
+    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/revoke`, { method: 'POST', body: JSON.stringify({ reason }) }),
+  restoreToken: (tokenId: string) =>
+    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/restore`, { method: 'POST' }),
+  deleteToken: (tokenId: string) =>
+    request<void>(`/admin/qr/tokens/${tokenId}`, { method: 'DELETE' }),
+  bulkRevoke: (tokenIds: string[], reason: string) =>
+    request<QrBulkResultDto>(`/admin/qr/tokens/bulk-revoke`, { method: 'POST', body: JSON.stringify({ tokenIds, reason }) }),
+  bulkPrint: (tokenIds: string[]) =>
+    request<QrBulkResultDto>(`/admin/qr/tokens/bulk-print`, { method: 'POST', body: JSON.stringify({ tokenIds }) }),
+  createBatch: (productId: string, count: number, label?: string, note?: string) =>
+    request<QrBatchSummaryDto>(`/admin/qr/batches`, { method: 'POST', body: JSON.stringify({ productId, count, label, note }) }),
+  exportZip: async (body: { tokenIds?: string[]; batchId?: string; includeRevoked?: boolean }) => {
+    const res = await fetch('/api/v1/admin/qr/export', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`Export failed: ${res.status}`);
+    const blob = await res.blob();
+    return blob;
   },
 };
