@@ -43,6 +43,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
     public DbSet<StaffRecoveryCode> StaffRecoveryCodes => Set<StaffRecoveryCode>();
     public DbSet<StaffAuditLog> StaffAuditLogs => Set<StaffAuditLog>();
+    public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
+    public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -206,6 +208,58 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.CreatedAt).IsDescending().HasDatabaseName("idx_staff_audit_logs_created_at");
             e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_audit_logs_staff_id");
             e.HasIndex(x => x.Action).HasDatabaseName("idx_staff_audit_logs_action");
+        });
+
+        // ── CustomerRequest (01-CONTRACTS B.10, V13) ──────────
+        modelBuilder.Entity<CustomerRequest>(e =>
+        {
+            e.ToTable("customer_requests");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Code).HasColumnName("code").IsRequired();
+            e.Property(x => x.Type).HasColumnName("type").IsRequired().HasConversion<string>();
+            e.Property(x => x.Status).HasColumnName("status").IsRequired().HasConversion<string>();
+            e.Property(x => x.Name).HasColumnName("name").IsRequired().HasMaxLength(100);
+            e.Property(x => x.Email).HasColumnName("email").IsRequired().HasMaxLength(254);
+            e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(32);
+            e.Property(x => x.ContactChannel).HasColumnName("contact_channel").IsRequired();
+            e.Property(x => x.Language).HasColumnName("language").IsRequired();
+            e.Property(x => x.Message).HasColumnName("message").IsRequired().HasMaxLength(4000);
+            e.Property(x => x.ProductId).HasColumnName("product_id");
+            e.Property(x => x.Quantity).HasColumnName("quantity");
+            e.Property(x => x.DeliveryPlace).HasColumnName("delivery_place").HasMaxLength(300);
+            e.Property(x => x.DesiredDate).HasColumnName("desired_date");
+            e.Property(x => x.AccountEmail).HasColumnName("account_email").HasMaxLength(254);
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.AssigneeStaffId).HasColumnName("assignee_staff_id");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
+            e.Property(x => x.ClosedAt).HasColumnName("closed_at");
+
+            e.HasIndex(x => x.Code).IsUnique().HasDatabaseName("idx_customer_requests_code");
+            e.HasIndex(x => new { x.Type, x.Status, x.CreatedAt })
+             .IsDescending(false, false, true).HasDatabaseName("idx_customer_requests_type_status_created");
+            e.HasIndex(x => x.AssigneeStaffId).HasDatabaseName("idx_customer_requests_assignee");
+            e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId)
+             .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ── CustomerRequestEvent (01-CONTRACTS B.11, V13) ─────
+        modelBuilder.Entity<CustomerRequestEvent>(e =>
+        {
+            e.ToTable("customer_request_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.RequestId).HasColumnName("request_id").IsRequired();
+            e.Property(x => x.StaffId).HasColumnName("staff_id");
+            e.Property(x => x.Kind).HasColumnName("kind").IsRequired();
+            e.Property(x => x.FromStatus).HasColumnName("from_status");
+            e.Property(x => x.ToStatus).HasColumnName("to_status");
+            e.Property(x => x.Body).HasColumnName("body").HasMaxLength(4000);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            e.HasIndex(x => new { x.RequestId, x.CreatedAt }).HasDatabaseName("idx_customer_request_events_request_created");
+            e.HasOne<CustomerRequest>().WithMany().HasForeignKey(x => x.RequestId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ── Product ───────────────────────────────────────────

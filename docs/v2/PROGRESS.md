@@ -13,7 +13,24 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V12 — Trợ lý 3D: đổi giữa các búp bê đã sở hữu (model + tên nhân vật) — ✅ (còn bước kiểm tay với 2 búp bê)
+## TASK-V13 — Phiếu yêu cầu theo loại (Đặt hàng / Hỏi sản phẩm / Hỗ trợ tài khoản / Khác) — ✅ (còn bước áp DB dev khi Docker chạy)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `Domain/Enums/{RequestType,RequestStatus}.cs`, `Domain/Entities/{CustomerRequest,CustomerRequestEvent}.cs`, `Application/DTOs/Requests/RequestDtos.cs`, `WebApi/Controllers/RequestsController.cs` (công khai), `WebApi/Controllers/Admin/AdminRequestsController.cs`, `Infrastructure/Templates/Emails/{RequestReceived.en,RequestReceived.vi,RequestStaffNotify}.html`, migration `20261002191338_CustomerRequests`
+  - SỬA: `ApplicationDbContext.cs` (+2 DbSet + mapping B.10/B.11), `Program.cs` (rate limit `/api/v1/requests` 5/600s/IP), `IEmailService.cs` + `SmtpEmailService.cs` (+`SendRequestReceivedAsync`, `SendStaffRequestNotificationAsync`; `SendEmailAsync` virtual để test bắt), `.env.example` (+REQUESTS_NOTIFY_EMAIL)
+  - TẠO test: `Domain.Tests/Entities/CustomerRequestTests.cs` (26), `WebApi.IntegrationTests/RequestsTests.cs` (12 — SMTP giả bằng `WithWebHostBuilder` thay `IEmailService`)
+- Kiểm chứng:
+  - `dotnet build` 0 lỗi; `dotnet test Domain.Tests` → 142 (+26) ; `dotnet test Application.Tests` → 35 0 fail
+  - `dotnet test WebApi.IntegrationTests` chạy được khi Docker chạy (Testcontainers): phiên này Docker Desktop đang tắt → 109 fail KHÔNG do code, chờ chủ dự án bật Docker rồi chạy lại.
+  - `npx tsc --noEmit` 0 lỗi; `npm test` 253/253 (V13 không đụng frontend)
+  - `verify.ps1` (script này chạy backend test ⇒ cần Docker): phiên này hồi quy vì Docker tắt, không phải vì code.
+- Lệch so với task + lý do: không có
+- FINDINGS mới: không
+- Việc còn treo (CHỦ DỰ ÁN): bật Docker rồi áp migration CustomerRequests lên DB dev (`scripts/migrate.ps1`).
+- Effort đề xuất cho task kế tiếp: V14 = **M**
+
+## TASK-V12  — Trợ lý 3D: đổi giữa các búp bê đã sở hữu (model + tên nhân vật) — ✅ (còn bước kiểm tay với 2 búp bê)
 - Ngày: 2026-10-03
 - Commit: fa6f1b3
 - File đã sửa / tạo / xoá:
@@ -287,7 +304,7 @@
 | V10 | ✅ | a5afd88 |
 | V11 | ✅ | 0e13e8c |
 | V12 | ✅ | fa6f1b3 |
-| V13 | ⬜ | |
+| V13 | ✅ | <pending> |
 | V14 | ⬜ | |
 | V15 | ⬜ | |
 | V16 | ⬜ | |

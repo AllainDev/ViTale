@@ -82,7 +82,65 @@ public class SmtpEmailService : IEmailService
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    private async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken ct)
+    // ── V13: phiếu yêu cầu ─────────────────────────────────────────────
+    private static readonly Dictionary<string, (string En, string Vi)> RequestTypeNames = new()
+    {
+        ["Order"] = ("Order", "Đặt hàng"),
+        ["ProductQuestion"] = ("Product question", "Hỏi về sản phẩm"),
+        ["AccountSupport"] = ("Account support", "Hỗ trợ tài khoản"),
+        ["Other"] = ("Other", "Khác"),
+    };
+
+    private static readonly Dictionary<string, (string En, string Vi)> ChannelNames = new()
+    {
+        ["email"] = ("email", "email"),
+        ["phone"] = ("phone", "điện thoại"),
+        ["whatsapp"] = ("WhatsApp", "WhatsApp"),
+        ["zalo"] = ("Zalo", "Zalo"),
+    };
+
+    private static string Enc(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
+
+    public async Task<bool> SendRequestReceivedAsync(string toEmail, string name, string code, string language, string type, string contactChannel, CancellationToken ct = default)
+    {
+        var vi = language == "vi";
+        var subject = vi ? $"ViTale đã nhận yêu cầu {code}" : $"We've received your request {code}";
+        var typeName = RequestTypeNames.TryGetValue(type, out var tn) ? (vi ? tn.Vi : tn.En) : type;
+        var channel = ChannelNames.TryGetValue(contactChannel, out var cn) ? (vi ? cn.Vi : cn.En) : contactChannel;
+
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "RequestReceived.vi.html" : "RequestReceived.en.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        // Mọi giá trị khách nhập đều HtmlEncode trước khi ghép vào template (chống chèn HTML vào email).
+        body = body.Replace("{{Name}}", Enc(name))
+                   .Replace("{{Code}}", Enc(code))
+                   .Replace("{{Type}}", Enc(typeName))
+                   .Replace("{{Channel}}", Enc(channel));
+
+        return await SendEmailAsync(toEmail, subject, body, ct);
+    }
+
+    public async Task<bool> SendStaffRequestNotificationAsync(string code, string type, string name, string email, string messagePreview, CancellationToken ct = default)
+    {
+        var to = _config["REQUESTS_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("REQUESTS_NOTIFY_EMAIL") ?? "vitale.vietnam@gmail.com";
+        var typeName = RequestTypeNames.TryGetValue(type, out var tn) ? tn.Vi : type;
+        var subject = $"[ViTale] Phiếu mới {code} ({typeName})";
+        var adminUrl = (_config["FrontendUrl"] ?? _frontendUrl).TrimEnd('/');
+
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "RequestStaffNotify.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        body = body.Replace("{{Code}}", Enc(code))
+                   .Replace("{{CodeUrl}}", Uri.EscapeDataString(code))
+                   .Replace("{{Type}}", Enc(typeName))
+                   .Replace("{{Name}}", Enc(name))
+                   .Replace("{{Email}}", Enc(email))
+                   .Replace("{{Preview}}", Enc(messagePreview))
+                   .Replace("{{AdminUrl}}", Enc(adminUrl));
+
+        return await SendEmailAsync(to, subject, body, ct);
+    }
+
+    /// <summary>Gửi thật qua SMTP (hoặc giả lập khi chưa cấu hình). virtual để test bắt nội dung đã dựng.</summary>
+    protected virtual async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken ct)
     {
         if (!_isConfigured)
         {

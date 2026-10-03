@@ -280,6 +280,7 @@ try
                 ("/api/v1/admin/auth/enroll",        true,  10,  60),
                 ("/api/v1/client-logs",              true,  20,  60),
                 ("/api/v1/me/dolls/claim",           false, 10,  60),
+                ("/api/v1/requests",                 true,  5,   600),
             ];
 
             foreach (var rule in rules)
