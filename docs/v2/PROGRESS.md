@@ -15,7 +15,7 @@
 
 ## TASK-V19 — Design system glass + neu (D9) — ✅ (token + 2 component chính)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: ba77404
 - File đã sửa / tạo / xoá:
   - TẠO: `components/ui/GlassCard.tsx`, `components/ui/NeuInput.tsx` (gồm NeuTextarea, NeuSelect), `components/ui/__tests__/surfaces.test.tsx` (6)
   - SỬA: `app/globals.css` (+khối "V19 SURFACES" ở CUỐI file: `--glass-bg`, `--glass-bg-strong`, `.glass-card`, `.glass-card-strong`, `.neu-surface`, `.neu-input`, `.btn-glass`, có fallback `@supports not (backdrop-filter)` + `@media (prefers-reduced-transparency)` cho WCAG)
@@ -390,7 +390,7 @@
 | V16 | ✅ | 5ff19ba |
 | V17 | ✅ | 7263423 |
 | V18 | ⬜ | |
-| V19 | ✅ | <pending> |
+| V19 | ✅ | ba77404 |
 | V20 | ⬜ | |
 | V21 | ⬜ | |
 | V22 | ⬜ | |
