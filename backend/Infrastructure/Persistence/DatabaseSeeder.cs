@@ -303,43 +303,44 @@ public static class DatabaseSeeder
         // 15 real Hanoi tourist checkpoints — unchanged IDs to keep migrations stable.
         var checkpoints = new[]
         {
-            (CheckpointIds[0],  "Hoan Kiem Lake",             21.0285m, 105.8542m, 100, Story1Id, "Hà Nội"),
-            (CheckpointIds[1],  "Dong Xuan Market",           21.0367m, 105.8497m, 150, Story2Id, "Hà Nội"),
-            (CheckpointIds[2],  "St. Joseph's Cathedral",     21.0275m, 105.8488m, 100, Story2Id, "Hà Nội"),
-            (CheckpointIds[3],  "Temple of Literature",       21.0236m, 105.8357m, 120, Story3Id, "Hà Nội"),
-            (CheckpointIds[4],  "Ho Chi Minh Mausoleum",     21.0370m, 105.8345m, 200, Story3Id, "Hà Nội"),
-            (CheckpointIds[5],  "One Pillar Pagoda",          21.0357m, 105.8347m, 80,  Story3Id, "Hà Nội"),
-            (CheckpointIds[6],  "Hoa Lo Prison Museum",       21.0289m, 105.8453m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[7],  "National Museum of History", 21.0229m, 105.8597m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[8],  "Vietnam Museum of Ethnology",21.0338m, 105.8094m, 150, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[9],  "Long Bien Bridge",           21.0450m, 105.8573m, 300, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[10], "Bach Ma Temple",             21.0352m, 105.8507m, 80,  (Guid?)null, "Hà Nội"),
-            (CheckpointIds[11], "Quan Thanh Temple",          21.0427m, 105.8378m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[12], "Tran Quoc Pagoda",           21.0456m, 105.8305m, 80,  (Guid?)null, "Hà Nội"),
-            (CheckpointIds[13], "West Lake (Tay Ho)",         21.0545m, 105.8240m, 500, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[14], "Hanoi Opera House",          21.0241m, 105.8573m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[0],  "Hoan Kiem Lake",             "Hồ Hoàn Kiếm",                       21.0285m, 105.8542m, 100, Story1Id, "Hà Nội"),
+            (CheckpointIds[1],  "Dong Xuan Market",           "Chợ Đồng Xuân",                       21.0367m, 105.8497m, 150, Story2Id, "Hà Nội"),
+            (CheckpointIds[2],  "St. Joseph's Cathedral",     "Nhà thờ Lớn Hà Nội",                   21.0275m, 105.8488m, 100, Story2Id, "Hà Nội"),
+            (CheckpointIds[3],  "Temple of Literature",       "Văn Miếu – Quốc Tử Giám",              21.0236m, 105.8357m, 120, Story3Id, "Hà Nội"),
+            (CheckpointIds[4],  "Ho Chi Minh Mausoleum",      "Lăng Chủ tịch Hồ Chí Minh",            21.0370m, 105.8345m, 200, Story3Id, "Hà Nội"),
+            (CheckpointIds[5],  "One Pillar Pagoda",          "Chùa Một Cột",                         21.0357m, 105.8347m, 80,  Story3Id, "Hà Nội"),
+            (CheckpointIds[6],  "Hoa Lo Prison Museum",       "Di tích Nhà tù Hỏa Lò",                 21.0289m, 105.8453m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[7],  "National Museum of History", "Bảo tàng Lịch sử Quốc gia",             21.0229m, 105.8597m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[8],  "Vietnam Museum of Ethnology","Bảo tàng Dân tộc học Việt Nam",          21.0338m, 105.8094m, 150, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[9],  "Long Bien Bridge",           "Cầu Long Biên",                        21.0450m, 105.8573m, 300, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[10], "Bach Ma Temple",             "Đền Bạch Mã",                          21.0352m, 105.8507m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[11], "Quan Thanh Temple",          "Đền Quán Thánh",                       21.0427m, 105.8378m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[12], "Tran Quoc Pagoda",           "Chùa Trấn Quốc",                        21.0456m, 105.8305m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[13], "West Lake",                  "Hồ Tây",                                21.0545m, 105.8240m, 500, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[14], "Hanoi Opera House",          "Nhà hát Lớn Hà Nội",                    21.0241m, 105.8573m, 80,  (Guid?)null, "Hà Nội"),
 
             // School location (Trường ĐH FPT) — moved into "Hà Nội" region per bug #4.
             // Coordinates taken from the previous "School"-region location (FPT University Hanoi).
             // Id 44444444-...-002 preserved so any printed QR codes keep resolving (TASK-16).
-            (Guid.Parse("44444444-0000-0000-0000-000000000002"), "Trường ĐH FPT", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
+            (Guid.Parse("44444444-0000-0000-0000-000000000002"), "FPT University Hanoi", "Trường Đại học FPT Hà Nội", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
         };
 
 
 
-        foreach (var (id, name, lat, lon, radius, storyId, regionName) in checkpoints)
+        foreach (var (id, name, nameVi, lat, lon, radius, storyId, regionName) in checkpoints)
         {
             await db.Database.ExecuteSqlRawAsync("""
-                INSERT INTO checkpoints (id, name, latitude, longitude, radius, story_chapter_id, region, is_active, created_at)
-                VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, true, NOW())
+                INSERT INTO checkpoints (id, name, name_vi, latitude, longitude, radius, story_chapter_id, region, is_active, created_at)
+                VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, true, NOW())
                 ON CONFLICT (id) DO UPDATE SET
                     name = EXCLUDED.name,
+                    name_vi = COALESCE(EXCLUDED.name_vi, checkpoints.name_vi),
                     latitude = EXCLUDED.latitude,
                     longitude = EXCLUDED.longitude,
                     radius = EXCLUDED.radius,
                     region = EXCLUDED.region
                 """,
-                id, name, lat, lon, radius, (object?)storyId, regionName);
+                id, name, nameVi, lat, lon, radius, (object?)storyId, regionName);
         }
 
         // ── Hồ Chí Minh City checkpoints ─────────────────────────────────────
