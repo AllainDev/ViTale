@@ -5,6 +5,8 @@ import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { QrCode } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
+import { useAdminPaging } from '@/hooks/useAdminPaging';
 
 interface QrBatchSummary {
   id: string;
@@ -37,6 +39,7 @@ type Tab = 'batches' | 'tokens';
 function PageInner() {
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) === 'tokens' ? 'tokens' : 'batches');
+  const { page, pageSize, setPage } = useAdminPaging();
   const [batches, setBatches] = useState<QrBatchSummary[]>([]);
   const [tokens, setTokens] = useState<QrTokenItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -145,6 +148,14 @@ function PageInner() {
       {tab === 'tokens' && tokens.length > 0 && (
         <p className="text-sm text-chu-phu">{tokens.length} mã (TODO: render bảng).</p>
       )}
+
+      {/* V29: phân trang thống nhất cho cả 2 tab. */}
+      <AdminPagination
+        page={page}
+        pageSize={pageSize}
+        total={tab === 'batches' ? batches.length : tokens.length}
+        onChange={setPage}
+      />
     </section>
   );
 }
