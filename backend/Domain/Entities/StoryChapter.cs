@@ -6,6 +6,10 @@ public class StoryChapter
 {
     public Guid Id { get; private set; }
     public string Title { get; private set; } = string.Empty;
+
+    /// <summary>P10: bản tiếng Việt của tiêu đề (nullable; thiếu dùng bản EN).</summary>
+    public string? TitleVi { get; private set; }
+
     public string ContentKey { get; private set; } = string.Empty;
     public string Region { get; private set; } = string.Empty;
     public string UnlockCondition { get; private set; } = "{}";
@@ -40,12 +44,13 @@ public class StoryChapter
     /// <param name="region">The region this chapter belongs to (e.g., 'hoan-kiem').</param>
     /// <param name="unlockCondition">JSON representing how this chapter is unlocked (e.g., '{ "requiredXp": 100 }').</param>
     /// <param name="sortOrder">The order of this chapter in the overarching story.</param>
-    public static StoryChapter Create(string title, string contentKey, string region, string unlockCondition, int sortOrder)
+    public static StoryChapter Create(string title, string contentKey, string region, string unlockCondition, int sortOrder, string? titleVi = null)
     {
         return new StoryChapter
         {
             Id = Guid.CreateVersion7(),
             Title = title,
+            TitleVi = string.IsNullOrWhiteSpace(titleVi) ? null : titleVi.Trim(),
             ContentKey = contentKey,
             Region = region,
             UnlockCondition = unlockCondition,

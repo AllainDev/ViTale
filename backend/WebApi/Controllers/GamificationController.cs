@@ -238,6 +238,7 @@ public class GamificationController : BaseController
         {
             Id = c.Id,
             Name = c.Name,
+            NameVi = c.NameVi,
             Region = c.Region,
             Latitude = c.Latitude,
             Longitude = c.Longitude,
@@ -299,6 +300,7 @@ public class GamificationController : BaseController
             {
                 Id = x.Checkpoint.Id,
                 Name = x.Checkpoint.Name,
+                NameVi = x.Checkpoint.NameVi,
                 Region = x.Checkpoint.Region,
                 Latitude = x.Checkpoint.Latitude,
                 Longitude = x.Checkpoint.Longitude,

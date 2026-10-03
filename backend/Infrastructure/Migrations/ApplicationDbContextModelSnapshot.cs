@@ -496,6 +496,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name");
 
+                    b.Property<string>("NameVi")
+                        .HasColumnType("text")
+                        .HasColumnName("name_vi");
+
                     b.Property<int>("Radius")
                         .HasColumnType("integer")
                         .HasColumnName("radius");
@@ -1558,6 +1562,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("title");
 
+                    b.Property<string>("TitleVi")
+                        .HasColumnType("text")
+                        .HasColumnName("title_vi");
+
                     b.Property<string>("UnlockCondition")
                         .IsRequired()
                         .HasColumnType("jsonb")
@@ -1834,6 +1842,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("description");
 
+                    b.Property<string>("DescriptionVi")
+                        .HasColumnType("text")
+                        .HasColumnName("description_vi");
+
                     b.Property<string>("DiscountType")
                         .IsRequired()
                         .HasColumnType("text")
@@ -1863,6 +1875,10 @@ namespace Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("title");
+
+                    b.Property<string>("TitleVi")
+                        .HasColumnType("text")
+                        .HasColumnName("title_vi");
 
                     b.Property<DateTime>("ValidFrom")
                         .HasColumnType("timestamp with time zone")

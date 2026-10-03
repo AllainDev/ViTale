@@ -438,6 +438,7 @@ public class ApplicationDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.TitleVi).HasColumnName("title_vi").IsRequired(false);
             e.Property(x => x.ContentKey).HasColumnName("content_key");
             e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.UnlockCondition).HasColumnName("unlock_condition").HasColumnType("jsonb");
@@ -452,6 +453,7 @@ public class ApplicationDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.NameVi).HasColumnName("name_vi").IsRequired(false);
             e.Property(x => x.Latitude).HasColumnName("latitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Longitude).HasColumnName("longitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Radius).HasColumnName("radius");
@@ -567,7 +569,9 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.PartnerId).HasColumnName("partner_id");
             e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.TitleVi).HasColumnName("title_vi").IsRequired(false);
             e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.DescriptionVi).HasColumnName("description_vi").IsRequired(false);
             e.Property(x => x.DiscountType).HasColumnName("discount_type")
              .HasConversion(v => v.ToString(), v => Enum.Parse<DiscountType>(v));
             e.Property(x => x.DiscountValue).HasColumnName("discount_value").HasColumnType("decimal(10,2)");
