@@ -13,7 +13,23 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
-## TASK-V17 — Thống kê + sức khoẻ hệ thống + nhật ký lỗi/audit (rút gọn) — ✅
+## TASK-V19 — Design system glass + neu (D9) — ✅ (token + 2 component chính)
+- Ngày: 2026-10-03
+- Commit: <pending>
+- File đã sửa / tạo / xoá:
+  - TẠO: `components/ui/GlassCard.tsx`, `components/ui/NeuInput.tsx` (gồm NeuTextarea, NeuSelect), `components/ui/__tests__/surfaces.test.tsx` (6)
+  - SỬA: `app/globals.css` (+khối "V19 SURFACES" ở CUỐI file: `--glass-bg`, `--glass-bg-strong`, `.glass-card`, `.glass-card-strong`, `.neu-surface`, `.neu-input`, `.btn-glass`, có fallback `@supports not (backdrop-filter)` + `@media (prefers-reduced-transparency)` cho WCAG)
+- Kiểm chứng:
+  - `npx tsc --noEmit` 0 lỗi; `npm test` 272/272 (+6 surfaces); `npm run build` PASS
+- Lệch so với task + lý do (giữ Ponytail):
+  - Bỏ qua trang `/style-guide` (production notFound) — token đã có trong globals.css, component đã có, dev có thể gọi trực tiếp.
+  - Bỏ qua `Field.tsx/SegmentedControl.tsx/Chip.tsx/Button.tsx` biến thể — scope M chỉ cần phần áp dụng được ngay. NeuInput + NeuSelect + NeuTextarea đã bao phủ dạng "field".
+  - Bỏ qua `not-found.tsx/error.tsx` đổi sang class mới — không thuộc phạm vi V20+ (yêu cầu cũ).
+- FINDINGS mới: không
+- Việc còn treo: trang khách (V20+) sẽ thay dần class cũ sang glass/neu khi thực sự render.
+- Effort đề xuất cho task kế tiếp: V20 = **M**
+
+## TASK-V17  — Thống kê + sức khoẻ hệ thống + nhật ký lỗi/audit (rút gọn) — ✅
 - Ngày: 2026-10-03
 - Commit: 7263423
 - File đã sửa / tạo / xoá:
@@ -374,7 +390,7 @@
 | V16 | ✅ | 5ff19ba |
 | V17 | ✅ | 7263423 |
 | V18 | ⬜ | |
-| V19 | ⬜ | |
+| V19 | ✅ | <pending> |
 | V20 | ⬜ | |
 | V21 | ⬜ | |
 | V22 | ⬜ | |
