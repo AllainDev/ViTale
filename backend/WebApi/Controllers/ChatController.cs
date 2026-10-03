@@ -26,6 +26,7 @@ public class ChatController : BaseController
     private readonly ChatPromptBuilder _promptBuilder;
     private readonly ChatToolExecutor _toolExecutor;
     private readonly IDollOwnershipService _dolls;
+    private readonly IChatQuotaService _quota;
     private readonly ILogger<ChatController> _logger;
 
     private static readonly Regex ActionTagRegex =
@@ -40,6 +41,7 @@ public class ChatController : BaseController
         ChatPromptBuilder promptBuilder,
         ChatToolExecutor toolExecutor,
         IDollOwnershipService dolls,
+        IChatQuotaService quota,
         ILogger<ChatController> logger)
     {
         _sessions = sessions;
@@ -49,7 +51,34 @@ public class ChatController : BaseController
         _promptBuilder = promptBuilder;
         _toolExecutor = toolExecutor;
         _dolls = dolls;
+        _quota = quota;
         _logger = logger;
+    }
+
+    /// <summary>
+    /// V26: hash IP client (SHA-256 + salt env) — không lưu IP thô. Trả về null nếu thiếu.
+    /// </summary>
+    private string? HashClientIp()
+    {
+        var raw = HttpContext.Connection.RemoteIpAddress?.ToString();
+        if (string.IsNullOrEmpty(raw)) return null;
+        var salt = HttpContext.RequestServices.GetService<IConfiguration>()?.GetValue<string>("GUEST_IP_HASH_KEY");
+        var input = salt is null ? raw : $"{salt}:{raw}";
+        var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(input));
+        return Convert.ToHexString(bytes);
+    }
+
+    /// <summary>GET /api/v1/chat/quota — đọc quota còn lại (không tốn lượt).</summary>
+    [HttpGet("chat/quota")]
+    public async Task<IActionResult> GetQuota(CancellationToken ct)
+    {
+        var ipHash = HashClientIp();
+        if (ipHash == null || await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
+        {
+            return Ok(new { limit = int.MaxValue, used = 0, remaining = int.MaxValue, windowHours = 0, isOwner = true });
+        }
+        var q = await _quota.GetRemainingAsync(ipHash, ct);
+        return Ok(new { limit = q.Limit, used = q.Used, remaining = q.Remaining, windowHours = q.WindowHours, isOwner = false });
     }
 
     /// <summary>
@@ -72,6 +101,11 @@ public class ChatController : BaseController
     {
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
+
+        // V26: chủ búp bê miễn trừ; khách bị đếm theo IP.
+        var ipHash = HashClientIp();
+        if (ipHash != null && !await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
+            await _quota.TryConsumeAsync(ipHash, ct);
 
         var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
 

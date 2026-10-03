@@ -45,6 +45,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<StaffAuditLog> StaffAuditLogs => Set<StaffAuditLog>();
     public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
     public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
+    public DbSet<GuestChatUsage> GuestChatUsages => Set<GuestChatUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -583,6 +584,21 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
             e.HasIndex(x => x.PartnerId).HasDatabaseName("idx_vouchers_partner_id");
+        });
+
+        // ── GuestChatUsage ──────────────────────────────────────────
+        modelBuilder.Entity<GuestChatUsage>(e =>
+        {
+            e.ToTable("guest_chat_usages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.IpHash).HasColumnName("ip_hash").IsRequired();
+            e.Property(x => x.Count).HasColumnName("count").HasDefaultValue(0);
+            e.Property(x => x.FirstAt).HasColumnName("first_at");
+            e.Property(x => x.LastAt).HasColumnName("last_at");
+
+            e.HasIndex(x => x.IpHash).IsUnique().HasDatabaseName("idx_guest_chat_usages_ip_hash");
+            e.HasIndex(x => x.LastAt).HasDatabaseName("idx_guest_chat_usages_last_at");
         });
 
         // ── TravelerVoucher ───────────────────────────────────

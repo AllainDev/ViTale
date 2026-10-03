@@ -772,6 +772,44 @@ namespace Infrastructure.Migrations
                     b.ToTable("doll_tokens", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.GuestChatUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Count")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("count");
+
+                    b.Property<DateTime>("FirstAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_at");
+
+                    b.Property<string>("IpHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ip_hash");
+
+                    b.Property<DateTime>("LastAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IpHash")
+                        .IsUnique()
+                        .HasDatabaseName("idx_guest_chat_usages_ip_hash");
+
+                    b.HasIndex("LastAt")
+                        .HasDatabaseName("idx_guest_chat_usages_last_at");
+
+                    b.ToTable("guest_chat_usages", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.HanoiKnowledge", b =>
                 {
                     b.Property<Guid>("Id")
