@@ -186,6 +186,8 @@ export interface CheckinResult {
 export interface GamificationCheckpoint {
   id: string;
   name: string;
+  /** P10: bản tiếng Việt của tên điểm. */
+  nameVi?: string | null;
   region: string;
   latitude: number;
   longitude: number;
