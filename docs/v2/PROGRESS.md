@@ -15,7 +15,7 @@
 
 ## TASK-V16 — Frontend admin: quản lý người dùng + nhân viên (rút gọn) — ✅ (chỉ trang list + dialog)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: 5ff19ba
 - File đã sửa / tạo / xoá:
   - TẠO: `components/admin/ConfirmDialog.tsx` (+ `__tests__/ConfirmDialog.test.tsx`, 5), `components/admin/OneTimeSecret.tsx`, `lib/adminUsers.ts`, `app/admin/users/page.tsx`, `app/admin/staff/page.tsx`
   - SỬA: `components/admin/adminNav.ts` (thay `/admin/accounts` ⇒ `/admin/users`; thêm `/admin/staff` icon `ShieldCheck`), `AdminSidebar.tsx` (+`ShieldCheck`), `lib/adminApi.ts` (+6 mã lỗi V15), `app/admin/accounts/page.tsx` (redirect → /admin/users), test adminNav
@@ -355,7 +355,7 @@
 | V13 | ✅ | af6a57a |
 | V14 | ✅ | a6da244 |
 | V15 | ✅ | e9984e2 |
-| V16 | ✅ | <pending> |
+| V16 | ✅ | 5ff19ba |
 | V17 | ⬜ | |
 | V18 | ⬜ | |
 | V19 | ⬜ | |
