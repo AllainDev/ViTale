@@ -310,6 +310,7 @@ public class AuthController : BaseController
             request.Email,
             request.FullName,
             account.EmailVerificationToken!,
+            NormalizeLanguage(request.Language),
             ct);
 
         if (!emailSent)
@@ -429,7 +430,7 @@ public class AuthController : BaseController
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send welcome email
-        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", ct);
+        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", NormalizeLanguage(null), ct);
 
         _logger.LogInformation("Email verified: {Email}", account.Email);
 
@@ -467,6 +468,7 @@ public class AuthController : BaseController
             account.Email,
             account.FullName ?? "User",
             account.PasswordResetToken!,
+            NormalizeLanguage(null),
             ct);
 
         if (!emailSent)
@@ -541,6 +543,7 @@ public class AuthController : BaseController
             account.Email,
             account.FullName ?? "User",
             account.EmailVerificationToken!,
+            NormalizeLanguage(null),
             ct);
 
         return Ok(new { success = true, message = "Verification email sent." });
@@ -636,6 +639,9 @@ public class AuthController : BaseController
         _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
 
     private string? GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    private static string NormalizeLanguage(string? lang) =>
+        string.Equals(lang, "vi", StringComparison.OrdinalIgnoreCase) ? "vi" : "en";
 
     /// <summary>
     /// Cấp một phiên đăng nhập mới: sinh refresh token, LƯU HASH vào DB, rồi ghi 2 cookie.

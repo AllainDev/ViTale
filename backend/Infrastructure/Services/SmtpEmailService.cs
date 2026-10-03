@@ -42,45 +42,51 @@ public class SmtpEmailService : IEmailService
         }
     }
 
-    public async Task<bool> SendEmailVerificationAsync(string toEmail, string fullName, string verificationToken, CancellationToken ct = default)
+    public async Task<bool> SendEmailVerificationAsync(string toEmail, string fullName, string verificationToken, string language = "en", CancellationToken ct = default)
     {
+        var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(verificationToken);
         var verificationUrl = $"{_frontendUrl}/auth/verify-email?token={escapedToken}";
-        var subject = "Verify your email address - ViTale";
-        
-        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "Verification.html");
+        var subject = vi ? "Xác minh email ViTale của bạn" : "Verify your ViTale email";
+
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Verification.vi.html" : "Verification.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", fullName)
+        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
                    .Replace("{{VerificationUrl}}", verificationUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendPasswordResetAsync(string toEmail, string fullName, string resetToken, CancellationToken ct = default)
+    public async Task<bool> SendPasswordResetAsync(string toEmail, string fullName, string resetToken, string language = "en", CancellationToken ct = default)
     {
+        var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(resetToken);
         var resetUrl = $"{_frontendUrl}/auth/reset-password?token={escapedToken}";
-        var subject = "Reset your password - ViTale";
-        
-        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "PasswordReset.html");
+        var subject = vi ? "Đặt lại mật khẩu ViTale" : "Reset your ViTale password";
+
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "PasswordReset.vi.html" : "PasswordReset.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", fullName)
+        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
                    .Replace("{{ResetUrl}}", resetUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string fullName, CancellationToken ct = default)
+    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string fullName, string language = "en", CancellationToken ct = default)
     {
-        var subject = "Welcome to ViTale!";
-        
-        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "Welcome.html");
+        var vi = NormalizeLanguage(language);
+        var subject = vi ? "Chào mừng bạn đến với ViTale" : "Welcome to ViTale";
+
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Welcome.vi.html" : "Welcome.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", fullName)
+        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
                    .Replace("{{FrontendUrl}}", _frontendUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
+
+    private static bool NormalizeLanguage(string? lang) =>
+        string.Equals(lang, "vi", StringComparison.OrdinalIgnoreCase);
 
     // ── V13: phiếu yêu cầu ─────────────────────────────────────────────
     private static readonly Dictionary<string, (string En, string Vi)> RequestTypeNames = new()
