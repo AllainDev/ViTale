@@ -15,7 +15,7 @@
 
 ## TASK-V14 — Form Liên hệ gửi phiếu theo loại, trang xử lý phiếu trong admin — ✅
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: a6da244
 - File đã sửa / tạo / xoá:
   - TẠO: `lib/requestsApi.ts`, `components/contact/{contactForm.ts,ContactScreen.tsx,__tests__/contactForm.test.ts}` (8), `app/admin/requests/page.tsx`, `components/admin/requests/{requestLabels.ts,RequestDrawer.tsx}`
   - SỬA: `components/Canvas.tsx` (màn contact `<ContactScreen />`, xoá form/state cũ + `contactAutoFill`), `components/contactAutoFill.ts` (dùng `ContactFormState` mới), `lib/adminApi.ts` (+`REQUEST_INVALID_TRANSITION`), `adminNav.ts` (+`/admin/requests`), `AdminSidebar.tsx` (+icon `Inbox`), `components/admin/__tests__/adminNav.test.ts`, `lib/locales/{vi,en}.ts` (mở rộng contactPage)
@@ -322,7 +322,7 @@
 | V11 | ✅ | 0e13e8c |
 | V12 | ✅ | fa6f1b3 |
 | V13 | ✅ | af6a57a |
-| V14 | ✅ | <pending> |
+| V14 | ✅ | a6da244 |
 | V15 | ⬜ | |
 | V16 | ⬜ | |
 | V17 | ⬜ | |
