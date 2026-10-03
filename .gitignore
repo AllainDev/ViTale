@@ -48,3 +48,6 @@ docs/fix-plan/_*
 
 # Memory của Claude Code theo project — local only, không lên với repo
 .claude/projects/
+
+# Python wheels / build artifacts rơi vào repo khi dev chạy pip ngoài venv
+*.whl
