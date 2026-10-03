@@ -15,7 +15,7 @@
 
 ## TASK-V15 — Quản lý người dùng đầy đủ + quản lý nhân viên (role Admin) — ✅ (phạm vi rút gọn)
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: e9984e2
 - File đã sửa / tạo / xoá:
   - TẠO: `Domain.Tests/Entities/PassportAccountAdminTests.cs` (8), `Application/DTOs/Admin/UserAdminDtos.cs`, `WebApi/Controllers/Admin/AccountSessionRevoker.cs`, `WebApi/Controllers/Admin/StaffController.cs`, `WebApi.IntegrationTests/{UserAdminTests,StaffAdminTests}.cs` (12), migration `20261003022510_PassportAccountAdminFields` (đã áp DB dev)
   - SỬA: `Domain/Entities/PassportAccount.cs` (+B.12 `LockReason/LockedAt/DeletedAt/AnonymizedAt/IsDeleted`, +`LockWithReason/UnlockAccount/SoftDelete/Restore/Anonymize/ChangeEmailByAdmin/CreateByAdmin`), `Infrastructure/Persistence/ApplicationDbContext.cs` (+cột + index), `WebApi/Program.cs` (+`AccountSessionRevoker` DI), `WebApi/Controllers/Admin/UsersController.cs` (GHI ĐÈ — V05 chỉ có 4 action tạm; giờ list/chi tiết/create/patch/lock/unlock/delete/restore/revoke-sessions/verify-email/resend-verification/send-password-reset/detach-doll). Thêm `[Authorize(Policy = StaffPolicies.Admin)]` để Manager không lẻn vào.
@@ -339,7 +339,7 @@
 | V12 | ✅ | fa6f1b3 |
 | V13 | ✅ | af6a57a |
 | V14 | ✅ | a6da244 |
-| V15 | ✅ | <pending> |
+| V15 | ✅ | e9984e2 |
 | V16 | ⬜ | |
 | V17 | ⬜ | |
 | V18 | ⬜ | |
