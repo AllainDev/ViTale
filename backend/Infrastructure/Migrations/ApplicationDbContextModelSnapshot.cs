@@ -532,6 +532,41 @@ namespace Infrastructure.Migrations
                     b.ToTable("checkpoints", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.ClaimFailure", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("IpHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ip_hash");
+
+                    b.Property<string>("ReasonCode")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason_code");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("idx_claim_failures_created_at");
+
+                    b.HasIndex("IpHash")
+                        .HasDatabaseName("idx_claim_failures_ip_hash");
+
+                    b.HasIndex("IpHash", "CreatedAt")
+                        .HasDatabaseName("idx_claim_failures_ip_time");
+
+                    b.ToTable("claim_failures", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.CustomerRequest", b =>
                 {
                     b.Property<Guid>("Id")
@@ -697,6 +732,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("batch_id");
+
                     b.Property<string>("BatchLabel")
                         .HasColumnType("text")
                         .HasColumnName("batch_label");
@@ -717,6 +756,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
 
+                    b.Property<DateTime?>("ExportedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("exported_at");
+
                     b.Property<DateTime>("GeneratedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("generated_at");
@@ -726,6 +769,15 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasDefaultValue(false)
                         .HasColumnName("is_used");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTime?>("PrintedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("printed_at");
 
                     b.Property<string>("RevokeReason")
                         .HasColumnType("text")
@@ -756,6 +808,9 @@ namespace Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("BatchId")
+                        .HasDatabaseName("idx_doll_tokens_batch_id");
+
                     b.HasIndex("DollId")
                         .HasDatabaseName("idx_doll_tokens_doll_id");
 
@@ -770,6 +825,104 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_doll_tokens_batch_label");
 
                     b.ToTable("doll_tokens", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.DollTokenBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedByStaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_staff_id");
+
+                    b.Property<Guid>("DollId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doll_id");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("label");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<int>("TotalCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("total_count");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("idx_doll_token_batches_created_at");
+
+                    b.HasIndex("DollId", "Label")
+                        .IsUnique()
+                        .HasDatabaseName("idx_doll_token_batches_doll_label");
+
+                    b.ToTable("doll_token_batches", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.DollTokenEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("ActorStaffId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_staff_id");
+
+                    b.Property<Guid?>("ActorTravelerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("actor_traveler_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("TokenId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("token_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("idx_doll_token_events_created_at");
+
+                    b.HasIndex("TokenId")
+                        .HasDatabaseName("idx_doll_token_events_token_id");
+
+                    b.HasIndex("TokenId", "CreatedAt")
+                        .HasDatabaseName("idx_doll_token_events_token_time");
+
+                    b.ToTable("doll_token_events", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.GuestChatUsage", b =>

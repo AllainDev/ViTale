@@ -16,6 +16,10 @@ public class DollToken
     public DateTime? RevokedAt { get; private set; }
     public string? RevokeReason { get; private set; }
     public string? BatchLabel { get; private set; }
+    public Guid? BatchId { get; private set; }
+    public string? Note { get; private set; }
+    public DateTime? PrintedAt { get; private set; }
+    public DateTime? ExportedAt { get; private set; }
     public Guid? CreatedByStaffId { get; private set; }
     [System.ComponentModel.DataAnnotations.Timestamp]
     public byte[] RowVersion { get; private set; } = Array.Empty<byte>(); // For optimistic concurrency

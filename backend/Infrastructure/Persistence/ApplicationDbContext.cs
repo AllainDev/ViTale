@@ -46,6 +46,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
     public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
     public DbSet<GuestChatUsage> GuestChatUsages => Set<GuestChatUsage>();
+    public DbSet<DollTokenBatch> DollTokenBatches => Set<DollTokenBatch>();
+    public DbSet<DollTokenEvent> DollTokenEvents => Set<DollTokenEvent>();
+    public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -686,6 +689,11 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.RevokedAt).HasColumnName("revoked_at").IsRequired(false);
             e.Property(x => x.RevokeReason).HasColumnName("revoke_reason").IsRequired(false);
             e.Property(x => x.BatchLabel).HasColumnName("batch_label").IsRequired(false);
+            // V27 — lô chính, ghi chú, lịch sử in/xuất
+            e.Property(x => x.BatchId).HasColumnName("batch_id").IsRequired(false);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.PrintedAt).HasColumnName("printed_at").IsRequired(false);
+            e.Property(x => x.ExportedAt).HasColumnName("exported_at").IsRequired(false);
             e.Property(x => x.CreatedByStaffId).HasColumnName("created_by_staff_id").IsRequired(false);
             e.Property(x => x.RowVersion).HasColumnName("row_version").IsConcurrencyToken().ValueGeneratedNever();
 
@@ -693,6 +701,58 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.DollId).HasDatabaseName("idx_doll_tokens_doll_id");
             e.HasIndex(x => x.UserId).HasDatabaseName("idx_doll_tokens_user_id");
             e.HasIndex(x => new { x.DollId, x.BatchLabel }).HasDatabaseName("idx_doll_tokens_batch_label");
+            e.HasIndex(x => x.BatchId).HasDatabaseName("idx_doll_tokens_batch_id");
+        });
+
+        // ── DollTokenBatch ──────────────────────────────────────
+        modelBuilder.Entity<DollTokenBatch>(e =>
+        {
+            e.ToTable("doll_token_batches");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.DollId).HasColumnName("doll_id");
+            e.Property(x => x.Label).HasColumnName("label").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.CreatedByStaffId).HasColumnName("created_by_staff_id").IsRequired(false);
+            e.Property(x => x.TotalCount).HasColumnName("total_count").HasDefaultValue(0);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.ArchivedAt).HasColumnName("archived_at").IsRequired(false);
+
+            e.HasIndex(x => new { x.DollId, x.Label }).IsUnique().HasDatabaseName("idx_doll_token_batches_doll_label");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_doll_token_batches_created_at");
+        });
+
+        // ── DollTokenEvent ──────────────────────────────────────
+        modelBuilder.Entity<DollTokenEvent>(e =>
+        {
+            e.ToTable("doll_token_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.TokenId).HasColumnName("token_id");
+            e.Property(x => x.Kind).HasColumnName("kind").IsRequired();
+            e.Property(x => x.ActorStaffId).HasColumnName("actor_staff_id").IsRequired(false);
+            e.Property(x => x.ActorTravelerId).HasColumnName("actor_traveler_id").IsRequired(false);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.TokenId).HasDatabaseName("idx_doll_token_events_token_id");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_doll_token_events_created_at");
+            e.HasIndex(x => new { x.TokenId, x.CreatedAt }).HasDatabaseName("idx_doll_token_events_token_time");
+        });
+
+        // ── ClaimFailure ────────────────────────────────────────
+        modelBuilder.Entity<ClaimFailure>(e =>
+        {
+            e.ToTable("claim_failures");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.IpHash).HasColumnName("ip_hash").IsRequired();
+            e.Property(x => x.ReasonCode).HasColumnName("reason_code").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.IpHash).HasDatabaseName("idx_claim_failures_ip_hash");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_claim_failures_created_at");
+            e.HasIndex(x => new { x.IpHash, x.CreatedAt }).HasDatabaseName("idx_claim_failures_ip_time");
         });
 
         // ── XpTransaction ─────────────────────────────────────
