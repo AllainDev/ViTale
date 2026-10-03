@@ -399,6 +399,6 @@
 | V25 | ✅ | 2ed1423 |
 | P10 | ✅ | 121890c |
 | V26 | ✅ | eb7948c |
-| V27 | ✅ | (partial: domain + migration) |
+| V27 | ✅ | ab7da58 |
 | V28 | ⬜ | |
 | V29 | ⬜ | |
