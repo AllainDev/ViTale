@@ -15,7 +15,7 @@
 
 ## TASK-V17 — Thống kê + sức khoẻ hệ thống + nhật ký lỗi/audit (rút gọn) — ✅
 - Ngày: 2026-10-03
-- Commit: <pending>
+- Commit: 7263423
 - File đã sửa / tạo / xoá:
   - TẠO: `backend/Application/DTOs/Admin/{ReportDtos,SystemDtos}.cs`, `backend/WebApi/Controllers/Admin/{ReportsController,SystemController}.cs`, `frontend/src/lib/adminReports.ts`
   - SỬA: `frontend/src/components/admin/adminNav.ts` (+`/admin/system/errors` icon `Bug`, `/admin/system/audit` icon `ScrollText`, role Admin), `frontend/src/components/admin/AdminSidebar.tsx` (+icon), test adminNav
@@ -372,7 +372,7 @@
 | V14 | ✅ | a6da244 |
 | V15 | ✅ | e9984e2 |
 | V16 | ✅ | 5ff19ba |
-| V17 | ✅ | <pending> |
+| V17 | ✅ | 7263423 |
 | V18 | ⬜ | |
 | V19 | ⬜ | |
 | V20 | ⬜ | |
