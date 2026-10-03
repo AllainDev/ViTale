@@ -6,33 +6,11 @@ import { useSearchParams } from 'next/navigation';
 import { QrCode } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
 import { AdminPagination } from '@/components/admin/AdminPagination';
+import { BatchTable } from '@/components/admin/qr/BatchTable';
+import { TokenTable, type QrTokenRow } from '@/components/admin/qr/TokenTable';
+import { adminQrApi, type QrBatchSummaryDto, type QrTokenSummaryDto } from '@/lib/adminQr';
 import { useAdminPaging } from '@/hooks/useAdminPaging';
-
-interface QrBatchSummary {
-  id: string;
-  dollId: string;
-  dollName: string;
-  label: string;
-  totalCount: number;
-  available: number;
-  claimed: number;
-  revoked: number;
-  createdAt: string;
-}
-
-interface QrTokenItem {
-  id: string;
-  tokenLast6: string;
-  dollId: string;
-  dollName: string;
-  batchId: string | null;
-  batchLabel: string | null;
-  status: 'available' | 'claimed' | 'expired' | 'revoked';
-  printedAt: string | null;
-  ownerEmailMasked: string | null;
-  generatedAt: string;
-  expiresAt: string | null;
-}
+import { request } from '@/lib/api';
 
 type Tab = 'batches' | 'tokens';
 
@@ -40,8 +18,8 @@ function PageInner() {
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) === 'tokens' ? 'tokens' : 'batches');
   const { page, pageSize, setPage } = useAdminPaging();
-  const [batches, setBatches] = useState<QrBatchSummary[]>([]);
-  const [tokens, setTokens] = useState<QrTokenItem[]>([]);
+  const [batches, setBatches] = useState<QrBatchSummaryDto[]>([]);
+  const [tokens, setTokens] = useState<QrTokenSummaryDto[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -51,10 +29,13 @@ function PageInner() {
     setLoading(true);
     setError('');
     try {
-      // TODO(V28): gọi /api/v1/admin/qr/batches và /api/v1/admin/qr/tokens khi service có.
-      // Tạm thời để mảng rỗng — UI vẫn render được cấu trúc để designer xem trước.
-      if (which === 'batches') setBatches([]);
-      else setTokens([]);
+      if (which === 'batches') {
+        const res = await adminQrApi.listBatches();
+        setBatches(res.items);
+      } else {
+        const res = await adminQrApi.listTokens();
+        setTokens(res.items);
+      }
     } catch (err) {
       setError(adminErrorText(err));
     } finally {
@@ -134,7 +115,7 @@ function PageInner() {
           <tbody>
             {batches.map((b) => (
               <tr key={b.id} className="border-t border-muc/10">
-                <td className="py-2">{b.dollName}</td>
+                <td className="py-2">{b.productName}</td>
                 <td>{b.label}</td>
                 <td className="text-right">{b.totalCount}</td>
                 <td className="text-right">{b.available} / {b.claimed} / {b.revoked}</td>
@@ -166,4 +147,20 @@ export default function QrPage() {
       <PageInner />
     </Suspense>
   );
+}
+
+/** Map DTO backend → row cho TokenTable (bỏ field không dùng ở bảng). */
+function toRow(t: QrTokenSummaryDto): QrTokenRow {
+  const status = (['available', 'expired', 'revoked'].includes(t.status) ? t.status : 'claimed') as QrTokenRow['status'];
+  return {
+    id: t.id,
+    tokenLast6: t.tokenLast6,
+    productName: t.productName,
+    batchLabel: t.batchLabel,
+    status,
+    isPrinted: t.isPrinted,
+    isExported: t.isExported,
+    ownerEmailMasked: t.ownerEmailMasked,
+    generatedAt: t.generatedAt,
+  };
 }

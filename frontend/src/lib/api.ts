@@ -53,7 +53,7 @@ async function rawRequest(path: string, init?: RequestInit): Promise<Response> {
   });
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res = await rawRequest(path, init);
 
   // Access token hết hạn → thử refresh đúng MỘT lần rồi gọi lại.
