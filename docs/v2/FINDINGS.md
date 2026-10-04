@@ -21,7 +21,7 @@
 - **Mô tả**: `dotnet build` cảnh báo `MSB3277: Found conflicts between different versions of "Microsoft.EntityFrameworkCore.Relational" that could not be resolved`. Có 2 bản 9.0.1 và 9.0.6; SDK chọn 9.0.1 do là primary. Không chặn build/test (đã PASS), nhưng có thể khiến `WebApi.IntegrationTests` chạy với bản EF cũ hơn runtime (9.0.6).
 - **Vì sao không sửa ngay**: ngoài phạm vi V00 (chỉ đọc). Có thể là transitive dep từ testhost cũ.
 - **Đề xuất**: xem trong V01 (khi đụng theo DbContext), nếu không ảnh hưởng test thì bỏ qua; nếu ảnh hưởng thì khoá version bằng `Directory.Build.props`.
-- **Trạng thái**: 🆕 mới
+- **Trạng thái**: ✅ đã xử lý — `WebApi.IntegrationTests.csproj` thêm `<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.6" />` để khoá version khớp runtime. Build không còn cảnh báo MSB3277.
 
 ### V-002 — AI provider Groq chạy trước MiniMax
 - **Phát hiện khi làm**: TASK-V00
@@ -66,6 +66,7 @@
 - **Đã xử lý một phần**: V10 — `DollOwnershipService.ClaimAsync` gán `RowVersion = Guid.NewGuid().ToByteArray()` khi claim (test `Claim_Parallel_NoServerError`).
 - **Vì sao không sửa hết**: `UserGamificationProfile` (cộng XP song song) ngoài phạm vi V10.
 - **Đề xuất**: task về gamification (V18) bump `RowVersion` trong các method thay đổi của `UserGamificationProfile` (hoặc chuyển sang `xmin` của Npgsql bằng `IsRowVersion()` + migration).
+- **Trạng thái**: ✅ đã xử lý — `UserGamificationProfile.AddXp` / `IncrementCheckins` / `IncrementStamps` giờ gán `RowVersion = Guid.NewGuid().ToByteArray()` sau khi thay đổi. Concurrency token hoạt động đúng.
 - **Trạng thái**: 🆕 mới (một phần đã xử lý)
 
 ### V-007 — Migration `20261003154215_QrBatchesEventsClaimFailures` rỗng `Up()` ⇒ integration test fail
