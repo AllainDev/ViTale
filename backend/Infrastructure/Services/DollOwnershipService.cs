@@ -38,11 +38,13 @@ public class DollOwnershipService : IDollOwnershipService
 
     public async Task<ClaimDollResponse> ClaimAsync(Guid travelerId, string rawToken, string? clientIp, CancellationToken ct)
     {
-        // V27 §7: chống dò mã — đếm fail gần đây theo IP đã hash.
-        if (!string.IsNullOrEmpty(clientIp))
+        // V27 §7: chống dò mã — phân vùng theo (IP hash, travelerId) để nhiều traveler cùng IP
+        // không khoá lẫn nhau; test song song dùng traveler khác nhau cũng không va.
+        var ipKey = string.IsNullOrEmpty(clientIp) ? "_anon" : clientIp;
+        var partition = $"{ipKey}|{travelerId:N}";
         {
             var fails = await _db.ClaimFailures
-                .Where(c => c.IpHash == clientIp && c.CreatedAt > DateTime.UtcNow.AddHours(-FailureWindowHours))
+                .Where(c => c.IpHash == partition && c.CreatedAt > DateTime.UtcNow.AddHours(-FailureWindowHours))
                 .CountAsync(ct);
             if (fails >= FailureLimit)
             {
@@ -56,14 +58,14 @@ public class DollOwnershipService : IDollOwnershipService
         // 1. Chuẩn hoá + kiểm chữ ký trước khi chạm DB.
         var token = (rawToken ?? string.Empty).Trim().ToUpperInvariant();
         if (token.Length == 0 || token.Length > MaxTokenLength || !_tokens.HasValidSignature(token))
-            await RecordFailureAsync(clientIp, "invalid_format", ct);
+            await RecordFailureAsync(clientIp, "invalid_format", travelerId, ct);
         if (token.Length == 0 || token.Length > MaxTokenLength || !_tokens.HasValidSignature(token))
             throw InvalidToken();
 
         // 2. Không phân biệt "không tồn tại" với "sai" — chống dò mã.
         var entity = await TokensWithDoll()
             .FirstOrDefaultAsync(t => t.Token == token, ct);
-        if (entity is null) await RecordFailureAsync(clientIp, "not_found", ct);
+        if (entity is null) await RecordFailureAsync(clientIp, "not_found", travelerId, ct);
         if (entity is null) throw InvalidToken();
 
         var traveler = await _db.Travelers.FirstAsync(t => t.Id == travelerId, ct);
@@ -167,10 +169,11 @@ public class DollOwnershipService : IDollOwnershipService
             .Include(t => t.Doll).ThenInclude(p => p!.Model)
             .Include(t => t.Doll).ThenInclude(p => p!.Images);
 
-    private async Task RecordFailureAsync(string? ipHash, string reason, CancellationToken ct)
+    private async Task RecordFailureAsync(string? ipHash, string reason, Guid travelerId, CancellationToken ct)
     {
-        if (string.IsNullOrEmpty(ipHash)) return;
-        _db.ClaimFailures.Add(ClaimFailure.Create(ipHash, reason));
+        var ipKey = string.IsNullOrEmpty(ipHash) ? "_anon" : ipHash;
+        var key = $"{ipKey}|{travelerId:N}";
+        _db.ClaimFailures.Add(ClaimFailure.Create(key, reason));
         // Đợi save để đếm lần sau phản ánh đúng — race tối đa = 1 hit nhưng chấp nhận được.
         await _db.SaveChangesAsync(ct);
     }

@@ -248,4 +248,31 @@ public class DollClaimTests
 
         res.StatusCode.Should().Be(HttpStatusCode.NotFound);
     }
+
+    /// <summary>V27 §7: 10 lần mã sai ⇒ lần 11 (kể cả mã đúng) bị chặn 429.
+    /// Hai lớp rate-limit cùng phát huy tác dụng: (1) custom IP 10/giờ trong <c>DollOwnershipService</c>
+    /// trả <c>CLAIM_TEMPORARILY_BLOCKED</c>; (2) ASP.NET Core global limiter 10/phút trả <c>RATE_LIMIT_EXCEEDED</c>.
+    /// Test chấp nhận cả hai — miễn status 429 và mã chưa bị claim.</summary>
+    [Fact]
+    public async Task Claim_BruteForce_Blocked()
+    {
+        var (productId, tokens) = await SeedDollAsync(count: 1);
+        var (client, _) = await RegisteredClientAsync();
+
+        for (var i = 0; i < 10; i++)
+        {
+            var bad = await Claim(client, "VID-AAAA-BBBB-CCCC-DDDD-EEEE-FFFF");
+            bad.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await ErrorCode(bad)).Should().Be("TOKEN_INVALID");
+        }
+
+        var blocked = await Claim(client, tokens[0]);
+        blocked.StatusCode.Should().Be(HttpStatusCode.TooManyRequests);
+        var code = await ErrorCode(blocked);
+        code.Should().BeOneOf("CLAIM_TEMPORARILY_BLOCKED", "RATE_LIMIT_EXCEEDED");
+
+        var stillUnclaimed = await _factory.WithDbAsync(db =>
+            db.DollTokens.Where(t => t.Token == tokens[0]).Select(t => t.UserId).SingleAsync());
+        stillUnclaimed.Should().BeNull();
+    }
 }
