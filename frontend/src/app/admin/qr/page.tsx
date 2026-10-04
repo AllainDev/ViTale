@@ -20,7 +20,9 @@ type Tab = 'batches' | 'tokens';
 
 function PageInner() {
   const params = useSearchParams();
+  const initialProductId = params.get('productId') ?? undefined;
   const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) === 'tokens' ? 'tokens' : 'batches');
+  const [productFilter, setProductFilter] = useState<string | undefined>(initialProductId);
   const { page, pageSize, setPage } = useAdminPaging();
   const [batches, setBatches] = useState<QrBatchSummaryDto[]>([]);
   const [tokens, setTokens] = useState<QrTokenSummaryDto[]>([]);
@@ -40,10 +42,10 @@ function PageInner() {
     setError('');
     try {
       if (which === 'batches') {
-        const res = await adminQrApi.listBatches();
+        const res = await adminQrApi.listBatches(productFilter);
         setBatches(res.items);
       } else {
-        const res = await adminQrApi.listTokens();
+        const res = await adminQrApi.listTokens({ productId: productFilter });
         setTokens(res.items);
       }
     } catch (err) {
@@ -51,9 +53,9 @@ function PageInner() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [productFilter]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount + đổi tab
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount + đổi tab / productFilter
   useEffect(() => {
     void load(tab);
   }, [tab, load]);
@@ -93,6 +95,13 @@ function PageInner() {
         <QrCode className="h-6 w-6 text-hong-sen" aria-hidden="true" />
         <h1 className="jn-h1 font-heading text-muc">Mã QR</h1>
         <span className="jn-meta text-chu-phu ml-2">D15</span>
+        {productFilter && (
+          <span className="ml-2 inline-flex items-center gap-2 rounded-md bg-hong-phan/40 px-2 py-1 text-xs text-muc">
+            Lọc: {products.find((p) => p.id === productFilter)?.name ?? productFilter.slice(0, 8)}
+            <button type="button" onClick={() => setProductFilter(undefined)}
+              aria-label="Bỏ lọc búp bê" className="text-chu-phu hover:text-muc">×</button>
+          </span>
+        )}
         <div className="ml-auto">
           {products.length > 0 && (
             <select

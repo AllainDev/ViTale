@@ -149,6 +149,14 @@ export default function DollTokensTab({ doll, onGoToModel, onCountsChanged }: Pr
 
   return (
     <div className="space-y-4">
+      <div className="flex items-center justify-between gap-3 rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+        <span>Quản lý mã theo lô + thu hồi/khôi phục/xoá/xuất ZIP — sang trang mới.</span>
+        <Link href={`/admin/qr?productId=${doll.productId}&tab=tokens`}
+          className="rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold text-white">
+          Mở Quản lý mã
+        </Link>
+      </div>
+
       {toast && (
         <div role="status" className="flex flex-wrap items-center gap-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
           {toast}
