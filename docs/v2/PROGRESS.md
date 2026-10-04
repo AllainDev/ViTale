@@ -399,6 +399,6 @@
 | V25 | ✅ | 2ed1423 |
 | P10 | ✅ | 5256aad (frontend display) + 61ede30 (seeder NameVi) + 121890c (entity+migration) |
 | V26 | ✅ | 58853a7 (frontend) + eb7948c (backend) |
-| V27 | ✅ | 41034b4 (rate-limit + CRUD + bulk) + 66c3487 (ZIP) + 5aeaaee (admin svc) + ab7da58 (entities) |
-| V28 | ✅ | 589bf13 (drawer + bulk bar + create dialog) + 8573ac7 (tables) |
+| V27 | ✅ | bf82427 (cleanup) + 2cb3683 (tests + sửa migration) + 41034b4 (rate-limit + CRUD + bulk) + 66c3487 (ZIP) + 5aeaaee (admin svc) + ab7da58 (entities) |
+| V28 | ✅ | 9949459 (TransferDialog) + 589bf13 (drawer + bulk bar + create dialog) + 8573ac7 (tables) |
 | V29 | ✅ | 4b5475b (wire) + b16a8a3 (foundation) |
