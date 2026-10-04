@@ -67,3 +67,16 @@
 - **Vì sao không sửa hết**: `UserGamificationProfile` (cộng XP song song) ngoài phạm vi V10.
 - **Đề xuất**: task về gamification (V18) bump `RowVersion` trong các method thay đổi của `UserGamificationProfile` (hoặc chuyển sang `xmin` của Npgsql bằng `IsRowVersion()` + migration).
 - **Trạng thái**: 🆕 mới (một phần đã xử lý)
+
+### V-007 — Migration `20261003154215_QrBatchesEventsClaimFailures` rỗng `Up()` ⇒ integration test fail
+- **Phát hiện khi định viết V27 §8 test `Claim_BruteForce_Blocked`**
+- **File / dòng**: `backend/Infrastructure/Migrations/20261003154215_QrBatchesEventsClaimFailures.cs` (toàn bộ file — `Up()` không có `AddColumn` nào)
+- **Mức độ**: 🟠 (chặn 25 test integration đang fail)
+- **Mô tả**: Migration được commit ở `ab7da58` có model snapshot đầy đủ (`batch_id`, `printed_at`, `exported_at`, `note` trên `doll_tokens`; bảng `doll_token_batches`, `doll_token_events`, `claim_failures`…) nhưng `Up()` rỗng. Khi chạy trên DB MỚI (testcontainer `vitale_integration`) `MigrateAsync` thấy migration đã "áp dụng" trong `__EFMigrationsHistory` nên không sinh lại cột ⇒ mọi `INSERT INTO doll_tokens (..., batch_id, ...)` fail với `42703 column batch_id does not exist`. DB dev `vitale_db` không sao vì migration trước đó có thể đã chạy qua pipeline khác (hoặc schema được tạo bằng tay).
+- **Tại sao `vitale_db` chạy OK**: DB dev áp migration qua `migrate.ps1` → `dotnet ef database update` — vẫn skip vì history đánh dấu applied nhưng schema đã có sẵn? Cần verify thật.
+- **Vì sao không sửa ngay**: luật "Không sửa file migration đã sinh" + migration này nằm ngoài scope TASK-V27 §7.
+- **Đề xuất**:
+  1. Mở file migration, sinh lại nội dung `Up()` bằng `dotnet ef migrations add ...` rồi so sánh.
+  2. Hoặc: xoá migration khỏi `__EFMigrationsHistory` của `vitale_integration` rồi re-run.
+  3. Hoặc: thêm 1 migration mới `FixV27QrSchema` thực hiện các `AddColumn` còn thiếu.
+- **Trạng thái**: 🆕 mới — chặn viết test V27 §8, và 25 test integration baseline fail vì cùng nguyên nhân.
