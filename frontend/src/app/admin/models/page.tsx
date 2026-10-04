@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Box, Check, Pencil, Plus, Search, Trash2, Upload, X } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 import {
   createModel, deleteModel, formatDateTime, formatMb, listModels, listRegionOptions, updateModel,
   type ModelDto, type RegionOption,
@@ -118,6 +119,8 @@ export default function AdminModelsPage() {
     listRegionOptions().then(setRegions).catch(() => { /* dropdown vùng trống vẫn dùng được */ });
   }, []);
 
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+
   const remove = async (m: ModelDto) => {
     if (!window.confirm(`Xoá model "${m.name}"?`)) return;
     try {
@@ -127,8 +130,6 @@ export default function AdminModelsPage() {
       setError(adminErrorText(err));
     }
   };
-
-  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <div className="space-y-6">
@@ -194,11 +195,12 @@ export default function AdminModelsPage() {
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-sm">
-          <button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="rounded border border-gray-300 px-2 py-1 disabled:opacity-50">Trước</button>
-          <span>Trang {page}/{totalPages}</span>
-          <button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="rounded border border-gray-300 px-2 py-1 disabled:opacity-50">Sau</button>
-        </div>
+        <AdminPagination
+          page={page}
+          pageSize={PAGE_SIZE}
+          total={total}
+          onChange={(p) => setPage(p)}
+        />
       )}
 
       {dialog?.kind === 'create' && (

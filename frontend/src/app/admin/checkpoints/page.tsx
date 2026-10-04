@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { MapPin, Search, Edit2, Trash2, X, Plus, Navigation, ToggleLeft, ToggleRight } from 'lucide-react';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 
 type Checkpoint = {
   id: string;
@@ -322,24 +323,10 @@ export default function AdminCheckpointsPage() {
               </tbody>
             </table>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">
-                <span className="text-xs text-gray-500">
-                  Hiển thị {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} / {total}
-                </span>
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-                  >← Trước</button>
-                  <button
-                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-                  >Sau →</button>
-                </div>
+            {/* Pagination — V29 */}
+            {total > 0 && (
+              <div className="border-t border-gray-100 px-4 py-2">
+                <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />
               </div>
             )}
           </>

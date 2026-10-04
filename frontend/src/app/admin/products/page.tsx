@@ -6,6 +6,7 @@ import FileDropzone from '@/components/admin/FileDropzone';
 import ProductImagesManager from './ProductImagesManager';
 import { formatPrice } from '@/lib/utils';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 
 const PRODUCT_TYPES = [
   { value: 'Doll', label: '🪆 Búp bê (Doll)' },
@@ -365,16 +366,8 @@ export default function AdminProductsPage() {
             </table>
           </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
-              <div>Đang xem {(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)} / {total}</div>
-              <div className="flex">
-                <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 border border-gray-300 rounded-l hover:bg-gray-50 disabled:opacity-50 disabled:bg-gray-100 transition-colors">Trước</button>
-                <button disabled={page === totalPages} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 border border-gray-300 border-l-0 rounded-r hover:bg-gray-50 disabled:opacity-50 disabled:bg-gray-100 transition-colors">Sau</button>
-              </div>
-            </div>
-          )}
+          {/* Pagination — V29 */}
+          {total > 0 && <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />}
         </div>
       </div>
 

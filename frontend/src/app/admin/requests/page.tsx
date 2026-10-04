@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 import RequestDrawer from '@/components/admin/requests/RequestDrawer';
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL, formatAgeHours, statusChipClass } from '@/components/admin/requests/requestLabels';
 import { useStaff } from '@/context/StaffContext';
@@ -173,6 +174,13 @@ function PageInner() {
       {openId && me && (
         <RequestDrawer id={openId} currentStaffId={me.id} onClose={closeDrawer} onChanged={load} />
       )}
+
+      <AdminPagination
+        page={page}
+        pageSize={20}
+        total={total}
+        onChange={setPage}
+      />
     </div>
   );
 }
