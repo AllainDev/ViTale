@@ -8,7 +8,7 @@
  * Requirements: 1 (3D Canvas), 13 (3D Model Rendering)
  */
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OrbitControls, useGLTF } from '@react-three/drei';
@@ -91,10 +91,10 @@ function AvatarMesh({ modelUrl, lipsSyncEngine, animationTag, onLoaded, onError,
   });
   const visemeRef = useRef({ weights: new Map<number, number>(), target: -1, nextAt: 0, blend: 0 });
   // useFrame trong R3F cache callback qua ref, nhưng ref's `.current` được update
-  // đồng bộ trong mỗi render (không qua useEffect) để useFrame LUÔN đọc prop mới nhất.
+  // ngay sau mỗi lần commit (useLayoutEffect, trước frame kế) để useFrame LUÔN đọc prop mới nhất.
   // Tránh được stale closure khi animationTag đổi liên tục (idle↔talking).
   const animationTagRef = useRef(animationTag);
-  animationTagRef.current = animationTag;
+  useLayoutEffect(() => { animationTagRef.current = animationTag; }, [animationTag]);
 
   // Xương đầu (nhìn theo chuột) và lưới có shape key (khẩu hình khi nói).
   const rigRef = useRef<Rig>({ head: null, neck: null, face: null, visemes: [] });

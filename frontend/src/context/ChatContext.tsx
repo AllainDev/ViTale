@@ -159,6 +159,30 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  /** V26: quota state + refresh — load từ /chat/quota. */
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
+
+  const refreshQuota = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
+      if (!res.ok) {
+        setQuota(null);
+        return;
+      }
+      const data = await res.json() as { limit: number; used: number; remaining: number; windowHours: number; isOwner: boolean };
+      setQuota({
+        limit: data.limit,
+        used: data.used,
+        remaining: data.remaining,
+        windowHours: data.windowHours,
+        isOwner: data.isOwner,
+        locked: data.remaining === 0,
+      });
+    } catch {
+      setQuota(null);
+    }
+  }, []);
+
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isStreaming) return;
 
@@ -302,7 +326,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsReasoning(false);
       setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming]);
+  }, [language, gps, sessionId, isStreaming, refreshQuota]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
@@ -333,29 +357,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
-  /** V26: quota state + refresh — load từ /chat/quota. */
-  const [quota, setQuota] = useState<ChatQuota | null>(null);
-
-  const refreshQuota = useCallback(async () => {
-    try {
-      const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
-      if (!res.ok) {
-        setQuota(null);
-        return;
-      }
-      const data = await res.json() as { limit: number; used: number; remaining: number; windowHours: number; isOwner: boolean };
-      setQuota({
-        limit: data.limit,
-        used: data.used,
-        remaining: data.remaining,
-        windowHours: data.windowHours,
-        isOwner: data.isOwner,
-        locked: data.remaining === 0,
-      });
-    } catch {
-      setQuota(null);
-    }
-  }, []);
 
   return (
     <ChatContext.Provider value={{

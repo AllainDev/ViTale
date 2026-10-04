@@ -55,12 +55,11 @@ function PageInner() {
     }
   }, [productFilter]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount + đổi tab / productFilter
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải khi mount + đổi tab / productFilter
     void load(tab);
   }, [tab, load]);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- lấy danh sách búp bê cho nút "Tạo lô"
   useEffect(() => {
     request<{ items: { id: string; name: string }[] }>('/admin/products?page=1&pageSize=100')
       .then((r) => setProducts(r.items ?? []))

@@ -55,6 +55,8 @@ export default function RequestDrawer({ id, currentStaffId, onClose, onChanged }
   const [busy, setBusy] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [note, setNote] = useState('');
+  // Mốc 'bây giờ' cho cột "cách đây" — cố định lúc mở ngăn kéo (không gọi Date.now() khi render).
+  const [ageNow] = useState(() => Date.now());
 
   const load = useCallback(async () => {
     try {
@@ -89,7 +91,6 @@ export default function RequestDrawer({ id, currentStaffId, onClose, onChanged }
       </div>
     );
   }
-  const ageNow = Date.now();
   if (!detail) {
     return (
       <div className="fixed inset-0 z-50 flex justify-end bg-black/50" onClick={onClose}>

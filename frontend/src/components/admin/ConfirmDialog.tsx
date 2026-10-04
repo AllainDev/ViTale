@@ -22,6 +22,7 @@ export default function ConfirmDialog({ open, title, message, reasonLabel, requi
   const cancelRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset ô nhập mỗi lần mở hộp thoại
     if (open) { setReason(''); setTyped(''); cancelRef.current?.focus(); }
   }, [open]);
 

@@ -19,8 +19,8 @@ export function TokenDrawer({ tokenId, onClose, onChanged, onTransfer }: TokenDr
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mở
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải chi tiết mã khi mở
     if (!tokenId) { setDetail(null); return; }
     setError('');
     setNote('');

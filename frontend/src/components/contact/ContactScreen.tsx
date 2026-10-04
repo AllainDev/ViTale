@@ -51,7 +51,7 @@ export default function ContactScreen() {
   const { user } = useAuth();
   const { language } = useLanguage();
   const t = tr(language);
-  const today = useMemo(todayIsoVN, []);
+  const today = useMemo(() => todayIsoVN(), []);
   const [form, setForm] = useState<ContactFormState>(emptyContactForm);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dolls, setDolls] = useState<DollSummary[]>([]);
@@ -66,6 +66,7 @@ export default function ContactScreen() {
     const topic = params.get('topic');
     let dollSlug: string | null = null;
     try { dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY); } catch { /* SSR */ }
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tự điền từ URL/sessionStorage — chỉ đọc được sau khi mount
     setForm(prev => {
       const base = user ? { ...prev, name: user.fullName?.trim() || prev.name, email: user.email?.trim() || prev.email } : prev;
       const typed = topicToType(topic);
@@ -75,6 +76,8 @@ export default function ContactScreen() {
 
   useEffect(() => { fetchDolls().then(setDolls).catch(() => { /* fallback đã có */ }); }, []);
 
+  // Chỉ búp bê có slug mới chọn được (phiếu gửi productSlug).
+  const dollOptions = dolls.filter(d => d.productType === 'Doll' && d.slug);
   const labelId = useId();
   const fieldErr = (key: keyof ContactFormState) => errors[key]
     ? <p id={`contact-err-${key}`} role="alert" className="text-xs text-do-son">{t.contactPage.fieldRequired}</p>
@@ -244,6 +247,7 @@ export default function ContactScreen() {
                     <select id="contact-productSlug" value={form.productSlug}
                       onChange={e => setForm(prev => ({ ...prev, productSlug: e.target.value }))} className={inputCls('productSlug')}>
                       <option value="">—</option>
+                      {dollOptions.map(d => <option key={d.slug} value={d.slug!}>{language === 'vi' ? d.vietnameseTitle || d.title : d.title}</option>)}
                     </select>
                     {fieldErr('productSlug')}
                   </div>
@@ -286,6 +290,7 @@ export default function ContactScreen() {
                   <select id="contact-productSlug-q" value={form.productSlug}
                     onChange={e => setForm(prev => ({ ...prev, productSlug: e.target.value }))} className={inputCls('productSlug')}>
                     <option value="">{t.contactPage.generalQuestion}</option>
+                    {dollOptions.map(d => <option key={d.slug} value={d.slug!}>{language === 'vi' ? d.vietnameseTitle || d.title : d.title}</option>)}
                   </select>
                 </div>
               )}

@@ -22,9 +22,9 @@ export function CreateBatchDialog({ open, productId, productName, onClose, onCre
   const [busy, setBusy] = useState(false);
   const submitRef = useRef<HTMLButtonElement>(null);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- reset khi mở
   useEffect(() => {
     if (open) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- reset form khi mở
       setCount(50);
       setLabel('');
       setNote('');

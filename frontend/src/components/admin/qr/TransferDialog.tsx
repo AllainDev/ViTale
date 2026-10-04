@@ -21,8 +21,8 @@ export function TransferDialog({ open, tokenId, tokenLast6, onClose, onTransferr
   const [busy, setBusy] = useState(false);
   const submitRef = useRef<HTMLButtonElement>(null);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- reset khi mở
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reset form khi mở
     if (open) { setEmail(''); setReason(''); setError(''); submitRef.current?.focus(); }
   }, [open]);
 

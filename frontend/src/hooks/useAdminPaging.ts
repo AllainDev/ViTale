@@ -24,6 +24,7 @@ export function useAdminPaging(defaultPageSize: number = 20): UseAdminPagingRetu
   const [urlPage, setUrlPage] = useState(page);
   const [urlSize, setUrlSize] = useState(pageSize);
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ khi URL đổi (back/forward)
     setUrlPage(page);
     setUrlSize(pageSize);
   }, [page, pageSize]);
