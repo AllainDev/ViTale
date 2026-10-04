@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import Link from 'next/link';
 import { useLanguage } from '../context/LanguageContext';
 import { getTranslation, format } from '../lib/i18n';
 import { reportClientError } from '../lib/clientLog';
@@ -41,9 +42,9 @@ export default function ErrorPage({ error, reset }: Props) {
           <button className="btn btn-primary" onClick={() => reset()}>
             {t.errors.tryAgain}
           </button>
-          <a className="btn btn-outline" href="/">
+          <Link className="btn btn-outline" href="/">
             {t.errors.backHome}
-          </a>
+          </Link>
         </div>
       </div>
     </main>

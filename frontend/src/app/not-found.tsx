@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useLanguage } from '../context/LanguageContext';
 import { getTranslation } from '../lib/i18n';
 
@@ -15,9 +16,9 @@ export default function NotFound() {
         <p style={{ color: 'var(--text-secondary)', margin: '0.75rem 0 1.5rem' }}>
           {t.errors.notFoundBody}
         </p>
-        <a className="btn btn-primary" href="/">
+        <Link className="btn btn-primary" href="/">
           {t.errors.backHome}
-        </a>
+        </Link>
       </div>
     </main>
   );

@@ -83,6 +83,7 @@ export default function GlobalError({
             >
               {t.tryAgain}
             </button>
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- root error boundary, layout gốc đã hỏng */}
             <a
               href="/"
               style={{

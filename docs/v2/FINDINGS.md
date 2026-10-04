@@ -56,7 +56,7 @@
 - **Mô tả**: Mục kiểm chứng V06 yêu cầu `npm run lint` PASS nhưng 4 lỗi trên nằm ở file không thuộc phạm vi V06. Code V06 không thêm lỗi lint nào. `verify.ps1` không chạy lint nên V02 không bắt được.
 - **Vì sao không sửa ngay**: luật "chỉ sửa file được liệt kê" của TASK.
 - **Đề xuất**: đổi 3 thẻ `<a href="/">` sang `<Link href="/">` (trong `global-error.tsx` có thể giữ `<a>` + eslint-disable có lý do vì layout gốc đã hỏng); AvatarRenderer xử lý khi V12/V23 đụng tới. Gộp vào V25 (kiểm tra tổng) nếu chưa ai sửa.
-- **Trạng thái**: 🆕 mới
+- **Trạng thái**: 🟡 một phần — `error.tsx`/`not-found.tsx` đổi `<a>` → `<Link>`, `global-error.tsx` giữ `<a>` + eslint-disable theo đề xuất (3/4 lỗi `no-html-link-for-pages` sửa). Còn `AvatarRenderer` (Cannot access refs during render) chờ V12/V23.
 
 ### V-006 — `row_version` không bao giờ đổi ⇒ khoá lạc quan của `doll_tokens` / `user_gamification_profiles` vô tác dụng
 - **Phát hiện khi làm**: TASK-V10
