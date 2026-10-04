@@ -79,4 +79,4 @@
   1. Mở file migration, sinh lại nội dung `Up()` bằng `dotnet ef migrations add ...` rồi so sánh.
   2. Hoặc: xoá migration khỏi `__EFMigrationsHistory` của `vitale_integration` rồi re-run.
   3. Hoặc: thêm 1 migration mới `FixV27QrSchema` thực hiện các `AddColumn` còn thiếu.
-- **Trạng thái**: 🆕 mới — chặn viết test V27 §8, và 25 test integration baseline fail vì cùng nguyên nhân.
+- **Trạng thái**: ✅ đã xử lý — commit `30b9ac7` bổ sung `Up()` (IF NOT EXISTS) + commit `2cb3683` sửa tên cột `actor_staff_id` + thêm index `token_time`. Test baseline 25→7 fails (còn 7 pre-existing không liên quan).

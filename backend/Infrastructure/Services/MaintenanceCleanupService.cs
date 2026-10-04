@@ -51,9 +51,13 @@ public sealed class MaintenanceCleanupService : BackgroundService
         var sessions = await db.StaffSessions
             .Where(s => s.ExpiresAt < now.AddDays(-30))
             .ExecuteDeleteAsync(ct);
+        // V27 §3.3: claim_failures cũ > 1 ngày (rate-limit đếm trong 1h, không cần giữ quá 1 ngày)
+        var claimFails = await db.ClaimFailures
+            .Where(c => c.CreatedAt < now.AddDays(-1))
+            .ExecuteDeleteAsync(ct);
 
         _logger.LogInformation(
-            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions removed",
-            logs, tokens, sessions);
+            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures removed",
+            logs, tokens, sessions, claimFails);
     }
 }
