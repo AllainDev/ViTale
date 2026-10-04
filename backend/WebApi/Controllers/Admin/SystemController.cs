@@ -12,6 +12,7 @@ namespace WebApi.Controllers.Admin;
 
 /// <summary>V17: sức khoẻ hệ thống + nhật ký lỗi + nhật ký thao tác (chỉ Admin).</summary>
 [Route("api/v1/admin/system")]
+[Microsoft.AspNetCore.Authorization.Authorize(Policy = StaffPolicies.Admin)]
 public class SystemController : StaffControllerBase
 {
     private readonly ApplicationDbContext _db;
@@ -48,7 +49,7 @@ public class SystemController : StaffControllerBase
         var smtpHost = _config["SMTP_HOST"] ?? Environment.GetEnvironmentVariable("SMTP_HOST");
         var emailHealth = string.IsNullOrWhiteSpace(smtpHost)
             ? new ComponentHealth { Status = "skipped", Detail = "Chưa cấu hình SMTP." }
-            : new ComponentHealth { Status = "ok", Detail = $"SMTP host = {smtpHost}" };
+            : new ComponentHealth { Status = "ok", Detail = "SMTP configured" };
 
         // AI
         var aiKey = Environment.GetEnvironmentVariable("MINIMAX_API_KEY") ?? _config["AI:Provider:ApiKey"] ?? _config["MINIMAX_API_KEY"];

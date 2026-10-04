@@ -65,32 +65,15 @@ public class StaffAdminTests
         tfa.StatusCode.Should().Be(HttpStatusCode.Conflict);
     }
 
-    [Fact(Skip = "DB test chia sẻ giữa các test, còn admin cũ từ các test trước làm LAST_ADMIN không xác định.")]
-    public async Task LastAdmin_CannotBeRemoved()
+    /// <summary>Qua API, Admin đang gọi luôn là một Admin active và không được tự hạ/tắt mình ⇒ luôn còn ≥ 1 Admin.
+    /// (Trước đây là test LAST_ADMIN bị Skip vì DB dùng chung; bất biến được kiểm bằng nhánh CANNOT_MODIFY_SELF.)</summary>
+    [Fact]
+    public async Task LastAdmin_CannotDeactivateSelf()
     {
-        // Đảm bảo chỉ còn 1 Admin active. Seed tạo nhiều Admin ⇒ cần xoá bớt (set IsActive=false).
-        _ = _factory.CreateClient();
-        await _factory.WithDbAsync(async db =>
-        {
-            // Tắt mọi Admin khác (giữ lại 1 Admin đang active — chính là admin mà StaffTestAuth vừa tạo).
-            var admins = await db.AdminUsers.Where(s => s.Role == StaffRole.Admin).ToListAsync();
-            // Giữ admin cuối cùng trong danh sách active — test chọn đúng cái đó để patch.
-            // Để đảm bảo chỉ còn duy nhất 1, ta tắt tất cả trừ cái được yêu cầu giữ (sẽ chọn sau).
-            foreach (var a in admins.Take(admins.Count - 1)) a.SetActive(false);
-            await db.SaveChangesAsync();
-            return 0;
-        });
-
-        // Lấy admin còn lại.
-        var lastId = await _factory.WithDbAsync<Guid>(db => db.AdminUsers.Where(s => s.Role == StaffRole.Admin && s.IsActive).OrderBy(s => s.CreatedAt).Select(s => s.Id).FirstAsync());
-        var (client, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Admin);
-
-        var demote = await client.PatchAsJsonAsync($"/api/v1/admin/staff/{lastId}", new { role = "Manager" });
-        demote.StatusCode.Should().Be(HttpStatusCode.Conflict);
-        (await Json(demote)).GetProperty("errorCode").GetString().Should().Be("LAST_ADMIN");
-
-        var deactivate = await client.PatchAsJsonAsync($"/api/v1/admin/staff/{lastId}", new { isActive = false });
-        deactivate.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        var (client, staffId) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Admin);
+        var res = await client.PatchAsJsonAsync($"/api/v1/admin/staff/{staffId}", new { isActive = false });
+        res.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await Json(res)).GetProperty("errorCode").GetString().Should().Be("CANNOT_MODIFY_SELF");
     }
 
     [Fact]

@@ -35,15 +35,8 @@ public class UsersController : StaffControllerBase
     private static AppException Invalid(string field) => new("VALIDATION_ERROR", 400, "Invalid request.", new { field });
     private static AppException NotFound() => new("NOT_FOUND", 404, "User not found.");
 
-    [HttpGet]
-    public async Task<IActionResult> List(
-        [FromQuery] string? search, [FromQuery] string? status, [FromQuery] string? provider, [FromQuery] bool? hasDoll,
-        [FromQuery] DateTime? from, [FromQuery] DateTime? to,
-        [FromQuery] string? sort = "createdAt", [FromQuery] string? dir = "desc",
-        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+    private IQueryable<PassportAccount> Filter(string? search, string? status, string? provider, bool? hasDoll, DateTime? from, DateTime? to)
     {
-        page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 1, 100);
         var q = _db.PassportAccounts.AsQueryable();
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -72,13 +65,25 @@ public class UsersController : StaffControllerBase
         if (to is { } t) q = q.Where(a => a.CreatedAt < t.AddDays(1));
 
         // dollCount: chỉ áp dụng khi có filter hasDoll để tránh N+1; ngược lại giữ 0 (list view có thể bỏ qua).
-        if (hasDoll == true)
+        if (hasDoll is { } hd)
         {
-            q = q.Where(a => _db.DollTokens
-                .Where(t => t.UserId != null && t.RevokedAt == null && _db.Travelers.Any(tr => tr.LinkedAccountId == a.Id && tr.Id == t.UserId!.Value))
-                .Any());
+            q = q.Where(a => _db.DollTokens.Any(t => t.RevokedAt == null &&
+                _db.Travelers.Any(tr => tr.LinkedAccountId == a.Id && tr.Id == t.UserId)) == hd);
         }
 
+        return q;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> List(
+        [FromQuery] string? search, [FromQuery] string? status, [FromQuery] string? provider, [FromQuery] bool? hasDoll,
+        [FromQuery] DateTime? from, [FromQuery] DateTime? to,
+        [FromQuery] string? sort = "createdAt", [FromQuery] string? dir = "desc",
+        [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
+    {
+        page = Math.Max(1, page);
+        pageSize = Math.Clamp(pageSize, 1, 100);
+        var q = Filter(search, status, provider, hasDoll, from, to);
         q = (sort?.ToLowerInvariant(), dir?.ToLowerInvariant()) switch
         {
             ("email", "asc") => q.OrderBy(a => a.Email),
@@ -106,7 +111,7 @@ public class UsersController : StaffControllerBase
             .ToDictionaryAsync(x => x.TravelerId, x => x.Count, ct);
         var items = page0.Select(a => new UserListItem(
             a.Id, a.Email, a.FullName, a.OAuthProvider?.ToString(), a.IsEmailVerified, a.IsLocked, a.DeletedAt != null, null,
-            dollCounts.GetValueOrDefault(a.Id, 0), a.CreatedAt, a.LastLoginAt)).ToList();
+            accountTravelers.Where(t => t.LinkedAccountId == a.Id).Sum(t => dollCounts.GetValueOrDefault(t.Id)), a.CreatedAt, a.LastLoginAt)).ToList();
         return Ok(new { items, total, page, pageSize, data = items });
     }
 
@@ -264,6 +269,48 @@ public class UsersController : StaffControllerBase
         return Ok(new { id = acc.Id });
     }
 
+    [HttpPost("{id:guid}/anonymize")]
+    public async Task<IActionResult> Anonymize(Guid id, [FromBody] AnonymizeUserBody body, CancellationToken ct)
+    {
+        if (body.Confirm != "XOA VINH VIEN") throw Invalid("confirm");
+        var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
+        if (!acc.IsDeleted) throw new AppException("CONFLICT", 409, "Soft-delete the account before anonymizing.");
+        if (acc.AnonymizedAt is not null) return Ok(new { id = acc.Id });
+        acc.Anonymize(DateTime.UtcNow);
+        await _db.SaveChangesAsync(ct);
+        await _sessionRevoker.RevokeAllAsync(acc.Id, ct);
+        await _audit.LogAsync(StaffAuditActions.UserAnonymized, "user", acc.Id.ToString(), string.Empty, ct: ct);
+        return Ok(new { id = acc.Id });
+    }
+
+    [HttpGet("export.csv")]
+    public async Task<IActionResult> ExportCsv(
+        [FromQuery] string? search, [FromQuery] string? status, [FromQuery] string? provider, [FromQuery] bool? hasDoll,
+        [FromQuery] DateTime? from, [FromQuery] DateTime? to, CancellationToken ct)
+    {
+        // ponytail: xuất tối đa 10.000 dòng một lần — đủ cho giai đoạn đầu; cần hơn thì stream theo trang.
+        var rows = await Filter(search, status, provider, hasDoll, from, to).OrderByDescending(a => a.CreatedAt).Take(10_000)
+            .Select(a => new { a.Email, a.FullName, a.OAuthProvider, a.IsEmailVerified, a.IsLocked, a.DeletedAt, a.CreatedAt, a.LastLoginAt })
+            .ToListAsync(ct);
+        var sb = new System.Text.StringBuilder("\uFEFFemail,fullName,provider,isEmailVerified,status,createdAt,lastLoginAt\n");
+        foreach (var a in rows)
+        {
+            var st = a.DeletedAt != null ? "deleted" : a.IsLocked ? "locked" : "active";
+            sb.Append(Csv(a.Email)).Append(',').Append(Csv(a.FullName)).Append(',')
+              .Append(a.OAuthProvider?.ToString().ToLowerInvariant() ?? "email").Append(',')
+              .Append(a.IsEmailVerified ? "true" : "false").Append(',').Append(st).Append(',')
+              .Append(a.CreatedAt.ToString("o")).Append(',').Append(a.LastLoginAt?.ToString("o") ?? "").Append('\n');
+        }
+        return File(System.Text.Encoding.UTF8.GetBytes(sb.ToString()), "text/csv", $"users-{DateTime.UtcNow:yyyyMMdd}.csv");
+    }
+
+    private static string Csv(string? v)
+    {
+        v ??= string.Empty;
+        if (v.Length > 0 && "=+-@".Contains(v[0])) v = "'" + v;
+        return v.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
+    }
+
     [HttpDelete("{id:guid}/dolls/{tokenId:guid}")]
     public async Task<IActionResult> DetachDoll(Guid id, Guid tokenId, [FromBody] DetachDollBody body, CancellationToken ct)
     {
@@ -327,7 +374,7 @@ public class UsersController : StaffControllerBase
             acc.Id, acc.Email, acc.FullName, acc.OAuthProvider?.ToString(),
             acc.IsEmailVerified, acc.IsLocked, acc.LockReason, acc.LockedAt,
             acc.IsDeleted, acc.DeletedAt, acc.AnonymizedAt,
-            0, acc.CreatedAt, acc.LastLoginAt,
+            dolls.Count, acc.CreatedAt, acc.LastLoginAt,
             traveler?.Id, profile?.TotalXp ?? 0, profile?.CurrentLevel ?? 0, stamps, checkins, sessions,
             dolls, requests1);
     }

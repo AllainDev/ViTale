@@ -44,7 +44,7 @@ public class StaffController : StaffControllerBase
     {
         var now = DateTime.UtcNow;
         var rows = await _db.AdminUsers.OrderBy(s => s.Role).ThenBy(s => s.Username)
-            .Select(s => new StaffListItem(s.Id, s.Username, s.DisplayName, s.Email, s.Role.ToString(), s.IsActive, s.IsLockedOut(now), s.CreatedAt, s.LastLoginAt))
+            .Select(s => new StaffListItem(s.Id, s.Username, s.DisplayName, s.Email, s.Role.ToString(), s.IsActive, s.IsLockedOut(now), s.CreatedAt, s.LastLoginAt, s.TotpEnabledAt != null, s.MustChangePassword))
             .ToListAsync(ct);
         return Ok(new { items = rows, total = rows.Count });
     }
@@ -129,6 +129,28 @@ public class StaffController : StaffControllerBase
         await _staffAuth.RevokeAllSessionsAsync(s.Id, "2fa_reset", exceptSessionId: null, ct);
         await _audit.LogAsync(StaffAuditActions.StaffTwoFactorReset, "staff", s.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = s.Id });
+    }
+
+    [HttpGet("{id:guid}/sessions")]
+    public async Task<IActionResult> Sessions(Guid id, CancellationToken ct)
+    {
+        if (!await _db.AdminUsers.AnyAsync(x => x.Id == id, ct)) throw NotFound();
+        var now = DateTime.UtcNow;
+        var items = await _db.StaffSessions.Where(x => x.StaffId == id && x.RevokedAt == null && x.ExpiresAt > now)
+            .OrderByDescending(x => x.LastSeenAt)
+            .Select(x => new StaffSessionItem(x.Id, x.CreatedAt, x.LastSeenAt, x.ExpiresAt, x.Ip, x.UserAgent))
+            .ToListAsync(ct);
+        return Ok(new { items, total = items.Count });
+    }
+
+    [HttpPost("{id:guid}/revoke-sessions")]
+    public async Task<IActionResult> RevokeSessions(Guid id, CancellationToken ct)
+    {
+        if (id == CurrentStaffId) throw Self();
+        if (!await _db.AdminUsers.AnyAsync(x => x.Id == id, ct)) throw NotFound();
+        var revoked = await _staffAuth.RevokeAllSessionsAsync(id, "admin_revoked", exceptSessionId: null, ct);
+        await _audit.LogAsync(StaffAuditActions.SessionRevoked, "staff", id.ToString(), $"revoked={revoked}", ct: ct);
+        return Ok(new { id, revoked });
     }
 
     [HttpPost("{id:guid}/unlock")]

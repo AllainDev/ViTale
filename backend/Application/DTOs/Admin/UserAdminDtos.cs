@@ -27,10 +27,15 @@ public sealed record LockUserBody(string? Reason);
 
 public sealed record DetachDollBody(string? Reason);
 
+public sealed record AnonymizeUserBody(string? Confirm);
+
 public sealed record CreateStaffBody(string? Username, string? DisplayName, string? Email, string? Role);
 
 public sealed record StaffCreatedResponse(Guid Id, string Username, string TemporaryPassword);
 
 public sealed record UpdateStaffBody(string? DisplayName, string? Email, string? Role, bool? IsActive);
 
-public sealed record StaffListItem(Guid Id, string Username, string DisplayName, string? Email, string Role, bool IsActive, bool IsLockedOut, DateTime CreatedAt, DateTime? LastLoginAt);
+public sealed record StaffListItem(Guid Id, string Username, string DisplayName, string? Email, string Role, bool IsActive, bool IsLockedOut, DateTime CreatedAt, DateTime? LastLoginAt,
+    bool TotpEnabled, bool MustChangePassword);
+
+public sealed record StaffSessionItem(Guid Id, DateTime CreatedAt, DateTime LastSeenAt, DateTime ExpiresAt, string? Ip, string? UserAgent);
