@@ -30,7 +30,7 @@
 - **Mô tả**: `scripts/check-env.ps1` cảnh báo: "có CẢ Groq lẫn MiniMax — Groq được thử TRƯỚC, MiniMax chỉ dự phòng". V0 task quyết định dùng MiniMax (`MINIMAX_BASE_URL=https://api.minimax.io/v1`), nhưng provider list không khớp.
 - **Vì sao không sửa ngay**: cần chủ dự án xác nhận provider chính (Groq-first có chủ đích hay chỉ là sót lại từ đợt cũ?).
 - **Đề xuất**: chủ dự án xác nhận. Nếu MiniMax-first: comment 3 dòng `GROQ_*` trong `backend/WebApi/.env` (đề xuất `check-env.ps1`).
-- **Trạng thái**: 🆕 mới
+- **Trạng thái**: 👀 đã báo — chủ dự án đã chọn MiniMax; còn việc tắt `GROQ_*` trong `.env` (agent không được sửa `.env`).
 
 ### V-003 — 3 secret đã lộ vẫn còn trong `.env`
 - **Phát hiện khi làm**: TASK-V00
@@ -39,7 +39,7 @@
 - **Mô tả**: `check-env.ps1` phát hiện 3 secret cũ đã từng công khai: SMTP App Password cũ + GROQ key cũ + 1 secret khác. File `.env` không bị git track (đã gitignore) nhưng vẫn đang nằm trong máy dev. Nguy cơ lộ nếu máy dev bị compromise / backup.
 - **Vì sao không sửa ngay**: F-001 thuộc trách nhiệm chủ dự án. Tôi không được đọc/sửa `.env` (AGENTS.md "Không đọc secret").
 - **Đề xuất**: chủ dự án thu hồi App Password Gmail cũ + GROQ key cũ ở console tương ứng, tạo mới, cập nhật `.env` (file này đã gitignore).
-- **Trạng thái**: 🆕 mới
+- **Trạng thái**: 👀 đã báo lại 2026-10-04 — vẫn chờ chủ dự án.
 
 ### V-004 — `DatabaseSeeder` ghi đè `model_url` mỗi lần khởi động (N-23)
 - **Phát hiện khi làm**: TASK-V00
@@ -56,7 +56,7 @@
 - **Mô tả**: Mục kiểm chứng V06 yêu cầu `npm run lint` PASS nhưng 4 lỗi trên nằm ở file không thuộc phạm vi V06. Code V06 không thêm lỗi lint nào. `verify.ps1` không chạy lint nên V02 không bắt được.
 - **Vì sao không sửa ngay**: luật "chỉ sửa file được liệt kê" của TASK.
 - **Đề xuất**: đổi 3 thẻ `<a href="/">` sang `<Link href="/">` (trong `global-error.tsx` có thể giữ `<a>` + eslint-disable có lý do vì layout gốc đã hỏng); AvatarRenderer xử lý khi V12/V23 đụng tới. Gộp vào V25 (kiểm tra tổng) nếu chưa ai sửa.
-- **Trạng thái**: 🟡 một phần — `error.tsx`/`not-found.tsx` đổi `<a>` → `<Link>`, `global-error.tsx` giữ `<a>` + eslint-disable theo đề xuất (3/4 lỗi `no-html-link-for-pages` sửa). Còn `AvatarRenderer` (Cannot access refs during render) chờ V12/V23.
+- **Trạng thái**: ✅ đã xử lý ở V30 — `npm run lint` 0 lỗi (AvatarRenderer dùng useLayoutEffect; 12 lỗi react-hooks khác cũng dọn).
 
 ### V-006 — `row_version` không bao giờ đổi ⇒ khoá lạc quan của `doll_tokens` / `user_gamification_profiles` vô tác dụng
 - **Phát hiện khi làm**: TASK-V10
@@ -67,7 +67,6 @@
 - **Vì sao không sửa hết**: `UserGamificationProfile` (cộng XP song song) ngoài phạm vi V10.
 - **Đề xuất**: task về gamification (V18) bump `RowVersion` trong các method thay đổi của `UserGamificationProfile` (hoặc chuyển sang `xmin` của Npgsql bằng `IsRowVersion()` + migration).
 - **Trạng thái**: ✅ đã xử lý — `UserGamificationProfile.AddXp` / `IncrementCheckins` / `IncrementStamps` giờ gán `RowVersion = Guid.NewGuid().ToByteArray()` sau khi thay đổi. Concurrency token hoạt động đúng.
-- **Trạng thái**: 🆕 mới (một phần đã xử lý)
 
 ### V-007 — Migration `20261003154215_QrBatchesEventsClaimFailures` rỗng `Up()` ⇒ integration test fail
 - **Phát hiện khi định viết V27 §8 test `Claim_BruteForce_Blocked`**
@@ -81,3 +80,21 @@
   2. Hoặc: xoá migration khỏi `__EFMigrationsHistory` của `vitale_integration` rồi re-run.
   3. Hoặc: thêm 1 migration mới `FixV27QrSchema` thực hiện các `AddColumn` còn thiếu.
 - **Trạng thái**: ✅ đã xử lý — commit `30b9ac7` bổ sung `Up()` (IF NOT EXISTS) + commit `2cb3683` sửa tên cột `actor_staff_id` + thêm index `token_time`. Test baseline 25→7 fails (còn 7 pre-existing không liên quan).
+
+### V-008 — V15/V16/V17 đánh ✅ nhưng thiếu phần lớn phạm vi; Reports/System không phân quyền
+- **Phát hiện khi làm**: TASK-V30 (rà soát)
+- **File / dòng**: `WebApi/Controllers/Admin/{ReportsController,SystemController}.cs` (chỉ `staff.any`), `ReportsController.Overview` (500), `UsersController.List` (dollCount luôn 0), frontend thiếu `/admin/system/*`, `/admin/users/[id]`
+- **Mức độ**: 🔴 (Manager đọc được nhật ký lỗi/stack + thao tác nhân viên; trang Admin 404)
+- **Trạng thái**: ✅ đã xử lý ở V30
+
+### V-009 — Form Liên hệ: chọn "Đặt hàng" không gửi được phiếu
+- **Phát hiện khi làm**: TASK-V30 (chạy lint/e2e) — `ContactScreen.tsx` tải danh sách búp bê nhưng không render vào `<select>`; validate bắt buộc `productSlug` ⇒ luôn báo lỗi
+- **Mức độ**: 🔴 (luồng bán hàng chính)
+- **Trạng thái**: ✅ đã xử lý ở V30 + e2e `contact-request.spec.ts` (đặt hàng)
+
+### V-010 — Next.js 16.2.9 có lỗ hổng critical (RCE trong Image Optimization / next/og, RCE khi host Windows) + high
+- **Phát hiện khi làm**: TASK-V30 (`npm audit --omit=dev`) — kéo theo `sharp`, `postcss`, `nanoid`
+- **Mức độ**: 🔴 trước khi lên production
+- **Vì sao không sửa ngay**: AGENTS.md "Không tự nâng phiên bản package".
+- **Đề xuất**: nâng `next` + `eslint-config-next` lên **16.3.8** (ghim chính xác). Đã thử trên bản sao: tsc 0, lint 0 lỗi, jest 321/321, build PASS (cần xoá `.next` cũ), e2e 15/15, audit còn 2 moderate (dev tooling).
+- **Trạng thái**: 👀 chờ chủ dự án duyệt

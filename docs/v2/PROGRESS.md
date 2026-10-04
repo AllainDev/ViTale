@@ -13,6 +13,38 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V30 — Rà soát & hoàn thiện các task "rút gọn" (V15–V17, V25) — ✅
+- Ngày: 2026-10-04 · Người làm: Claude (Cowork), chạy kiểm chứng thật trên Linux (Postgres 16 + PostGIS trong Docker, .NET 10, Node 22, Chromium)
+- Commit: xem `git log` — 5 commit sau `8d28e7b` (backend, frontend admin, e2e, contact/lint, docs)
+- Lý do: rà `docs/v2` thấy V15/V16/V17 đánh ✅ nhưng chỉ làm bản rút gọn; menu Admin trỏ tới 2 trang 404; V25 e2e chưa từng chạy.
+- Backend:
+  - `ReportsController` chỉ Manager, `SystemController` chỉ Admin (trước đây MỌI nhân viên xem được cả hai).
+  - `reports/overview` trả 500 (EF không dịch `GroupBy(UtcDate(...))`) ⇒ gom theo ngày VN trong bộ nhớ; trung vị phản hồi theo event status ĐẦU TIÊN; CSV `requests.firstResponseAt` trước luôn sai, `checkins` gom theo ngày; chặn công thức Excel.
+  - `users`: `dollCount` trước luôn 0 (tra theo accountId thay vì travelerId); `hasDoll=false`; `POST {id}/anonymize` (confirm `XOA VINH VIEN`); `GET export.csv`.
+  - `staff`: `totpEnabled`, `mustChangePassword` trong danh sách; `GET {id}/sessions`, `POST {id}/revoke-sessions`.
+  - Test mới: `ReportsAndSystemTests` (14), `AdminUserStaffExtrasTests` (4); bỏ `[Fact(Skip)]` LAST_ADMIN, thay bằng test bất biến.
+- Frontend admin: dashboard theo role (Manager 7 ô + 4 biểu đồ + CSV; Admin sức khoẻ/lỗi/thao tác, tự làm mới 60 s); `/admin/system/errors`, `/admin/system/audit`;
+  `/admin/users` (lọc đồng bộ URL, sắp cột, phân trang, tạo, CSV); `/admin/users/[id]` (mọi thao tác V15); `/admin/staff` đầy đủ (tạo + mật khẩu tạm 1 lần, sửa/đổi vai trò, tắt/bật, đặt lại mật khẩu/2FA, mở khoá, phiên).
+  `verifyEmail` gửi POST trong khi API là PATCH ⇒ 405 — đã sửa.
+- Lỗi khách hàng tìm thấy khi chạy e2e: **form Liên hệ → Đặt hàng không gửi được** (ô chọn búp bê không có lựa chọn nào nhưng bắt buộc) — đã sửa + e2e.
+- A11y: AuthScreen label gắn ô nhập; PassportMap tỉnh có điểm dùng được bằng bàn phím (svg `role=img` từng giấu nút với trình đọc màn hình).
+- E2E: 7 spec V25 viết khi chưa chạy (sai endpoint/selector) ⇒ viết lại, thêm spec đặt hàng.
+- Kiểm chứng (chạy thật):
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet test backend.slnx` | Domain 150, Application 48, Integration 167 — 0 fail, 0 skip |
+  | `npx tsc --noEmit` | 0 lỗi |
+  | `npm run lint` | 0 lỗi (trước 13), còn cảnh báo |
+  | `npm test` | 321/321 |
+  | `npm run build` | PASS |
+  | `npx playwright test --project=chromium` (API + Postgres thật, Next production) | 15/15 |
+  | `dotnet list package --vulnerable` | không có |
+  | `npm audit --omit=dev` | 1 critical + 3 high (Next 16.2.9) ⇒ V-010, chờ chủ dự án duyệt nâng 16.3.8 |
+  | Smoke Playwright với phiên Admin/Manager thật | dashboard, errors, audit, users (lọc + F5, khoá có lý do, mở khoá), staff (tạo, phiên) — không có request 4xx/5xx |
+- Chưa chạy được ở đây: `scripts/verify.ps1` (PowerShell trên Windows) — chủ dự án chạy lại trên máy.
+- FINDINGS mới: V-008, V-009, V-010
+- Việc còn treo (CHỦ DỰ ÁN): V-002, V-003, V-010; R2 (CORS + lifecycle) rồi kiểm tay upload model / quét thiệp thật (V08/V09/V11/V12).
+
 ## TASK-V19 — Design system glass + neu (D9) — ✅ (token + 2 component chính)
 - Ngày: 2026-10-03
 - Commit: ba77404
@@ -402,3 +434,4 @@
 | V27 | ✅ | bf82427 (cleanup) + 2cb3683 (tests + sửa migration) + 41034b4 (rate-limit + CRUD + bulk) + 66c3487 (ZIP) + 5aeaaee (admin svc) + ab7da58 (entities) |
 | V28 | ✅ | 9949459 (TransferDialog) + 589bf13 (drawer + bulk bar + create dialog) + 8573ac7 (tables) |
 | V29 | ✅ | d41824e (DollTokensTab link) + acb5e84 (wire 4 trang) + 3923f8f (DollTokensTab AdminPagination) + 4b5475b (wire /admin/qr) + b16a8a3 (foundation) |
+| V30 | ✅ | hoàn thiện V15–V17, V25 e2e, sửa form Đặt hàng (5 commit sau `8d28e7b`) |

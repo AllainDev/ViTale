@@ -117,6 +117,7 @@ Task effort **X** (V04, V21): chia 2 phiên như ghi trong task, mỗi phiên k�
 | V27 | Backend quản lý QR chặt chẽ: lô, lịch sử từng mã, CRUD + hàng loạt, tải ZIP, chống dò mã | V26 | X |
 | V28 | Admin UI trang "Mã QR" toàn cục + dùng lại trong không gian búp bê | V27 | H |
 | V29 | Phân trang thống nhất mọi danh sách admin | V28 | M |
+| V30 | Rà soát: hoàn thiện phần rút gọn của V15–V17, chạy & sửa e2e V25, sửa form Đặt hàng (làm bởi Claude, ghi ở PROGRESS) | V29 | — |
 
 Các task này được phép sửa CODE mà V00–V25 đã tạo (đó là mục đích của hàng đợi), nhưng KHÔNG sửa các file `TASK-V00…V25.md`.
 
