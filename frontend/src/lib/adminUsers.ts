@@ -47,17 +47,28 @@ export interface StaffListItem {
   role: 'Admin' | 'Manager';
   isActive: boolean;
   isLockedOut: boolean;
+  totpEnabled: boolean;
+  mustChangePassword: boolean;
   createdAt: string;
   lastLoginAt: string | null;
 }
+
+export interface StaffSessionItem { id: string; createdAt: string; lastSeenAt: string; expiresAt: string; ip: string | null; userAgent: string | null }
+
+export type UserListParams = { search?: string; status?: UserStatus; provider?: UserProvider; hasDoll?: boolean; from?: string; to?: string; sort?: string; dir?: 'asc' | 'desc'; page?: number; pageSize?: number };
 
 const toQS = (o: Record<string, unknown>) =>
   Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(String(v))}`).join('&');
 
 export const adminUsersApi = {
-  list(params: { search?: string; status?: UserStatus; provider?: UserProvider; hasDoll?: boolean; from?: string; to?: string; sort?: string; dir?: 'asc' | 'desc'; page?: number; pageSize?: number } = {}) {
+  list(params: UserListParams = {}) {
     const qs = toQS(params);
     return adminFetch<UserListResponse>(`/admin/users${qs ? '?' + qs : ''}`);
+  },
+  exportPath(params: UserListParams = {}) {
+    const { search, status, provider, hasDoll, from, to } = params;
+    const qs = toQS({ search, status, provider, hasDoll, from, to });
+    return `/admin/users/export.csv${qs ? '?' + qs : ''}`;
   },
   detail(id: string) { return adminFetch<UserDetail>(`/admin/users/${id}`); },
   create(body: { email: string; fullName?: string; sendInvite?: boolean }) {
@@ -73,7 +84,8 @@ export const adminUsersApi = {
   delete(id: string) { return adminFetch<{ id: string; revoked: number }>(`/admin/users/${id}`, { method: 'DELETE' }); },
   restore(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/restore`, { method: 'POST' }); },
   revokeSessions(id: string) { return adminFetch<{ id: string; revoked: number }>(`/admin/users/${id}/revoke-sessions`, { method: 'POST' }); },
-  verifyEmail(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/verify-email`, { method: 'POST' }); },
+  verifyEmail(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/verify-email`, { method: 'PATCH' }); },
+  anonymize(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/anonymize`, { method: 'POST', json: { confirm: 'XOA VINH VIEN' } }); },
   resendVerification(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/resend-verification`, { method: 'POST' }); },
   sendReset(id: string) { return adminFetch<{ id: string }>(`/admin/users/${id}/send-password-reset`, { method: 'POST' }); },
   detachDoll(id: string, tokenId: string, reason: string) {
@@ -92,4 +104,6 @@ export const adminUsersApi = {
   },
   resetStaffTotp(id: string) { return adminFetch<{ id: string }>(`/admin/staff/${id}/reset-2fa`, { method: 'POST' }); },
   unlockStaff(id: string) { return adminFetch<{ id: string }>(`/admin/staff/${id}/unlock`, { method: 'POST' }); },
+  staffSessions(id: string) { return adminFetch<{ items: StaffSessionItem[]; total: number }>(`/admin/staff/${id}/sessions`); },
+  revokeStaffSessions(id: string) { return adminFetch<{ id: string; revoked: number }>(`/admin/staff/${id}/revoke-sessions`, { method: 'POST' }); },
 };

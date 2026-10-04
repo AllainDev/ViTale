@@ -50,16 +50,8 @@ export const adminReportsApi = {
   overview(params: { from?: string; to?: string } = {}) {
     return adminFetch<OverviewResponse>('/admin/reports/overview' + buildQS(params));
   },
-  exportCsvUrl(params: { dataset: 'claims' | 'requests' | 'checkins'; from?: string; to?: string }) {
-    const sp = new URLSearchParams();
-    sp.set('dataset', params.dataset);
-    if (params.from) sp.set('from', params.from);
-    if (params.to) sp.set('to', params.to);
-    const path = '/admin/reports/export.csv?' + sp.toString();
-    // Đường dẫn tuyệt đối để tab mới tải đúng file (adminFetch đính cookie staff).
-    const base = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1').replace(/\/+$/, '');
-    const origin = base.replace(/\/api\/v1$/, '');
-    return origin + path;
+  exportPath(params: { dataset: 'claims' | 'requests' | 'checkins'; from?: string; to?: string }) {
+    return '/admin/reports/export.csv' + buildQS(params);
   },
 };
 
@@ -68,7 +60,7 @@ export const adminSystemApi = {
   errors(params: { traceId?: string; source?: string; from?: string; to?: string; page?: number; pageSize?: number } = {}) {
     return adminFetch<{ items: ErrorLogItem[]; total: number }>('/admin/system/errors' + buildQS(params));
   },
-  error(id: string) { return adminFetch<{ item: ErrorLogItem; stack: string | null; userAgent: string | null }>(`/admin/system/errors/${id}`); },
+  error(id: string) { return adminFetch<{ item: ErrorLogItem; stack: string | null; userAgent: string | null; exceptionType: { fullName: string } | null }>(`/admin/system/errors/${id}`); },
   audit(params: { staffId?: string; action?: string; from?: string; to?: string; page?: number; pageSize?: number } = {}) {
     return adminFetch<{ items: AuditLogItem[]; total: number }>('/admin/system/audit' + buildQS(params));
   },

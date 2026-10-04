@@ -42,6 +42,16 @@ export async function adminFetch<T = unknown>(path: string, init: RequestInit & 
   return (ct.includes('application/json') ? await res.json() : await res.text()) as T;
 }
 
+/** Tải file (CSV…) từ API admin bằng cookie phiên rồi lưu về máy. */
+export async function downloadAdminFile(path: string, fallbackName: string): Promise<void> {
+  const res = await adminFetch<Response>(path, { raw: true });
+  const name = /filename="?([^";]+)"?/.exec(res.headers.get('content-disposition') ?? '')?.[1] ?? fallbackName;
+  const url = URL.createObjectURL(await res.blob());
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 /** Câu tiếng Việt cho nhân viên (admin chỉ tiếng Việt — D12). Có mã tra cứu khi lỗi máy chủ. */
 export function adminErrorText(err: unknown): string {
   if (!(err instanceof AdminApiError)) return 'Không kết nối được máy chủ.';
@@ -62,6 +72,7 @@ export function adminErrorText(err: unknown): string {
     PASSWORD_TOO_WEAK: 'Mật khẩu mới phải từ 12 ký tự, không chứa tên đăng nhập và khác mật khẩu cũ.',
     WRONG_CURRENT_PASSWORD: 'Mật khẩu hiện tại không đúng.',
     VALIDATION_ERROR: 'Dữ liệu chưa hợp lệ.',
+    CONFLICT: 'Thao tác không hợp lệ với trạng thái hiện tại.',
     NOT_FOUND: 'Không tìm thấy dữ liệu.',
     STORAGE_NOT_CONFIGURED: 'Chưa cấu hình kho lưu trữ R2.',
     DOLL_HAS_NO_MODEL: 'Búp bê chưa có model 3D đã upload file — không thể tạo mã QR.',
