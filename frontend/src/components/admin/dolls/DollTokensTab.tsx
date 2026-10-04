@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { QRCodeSVG } from 'qrcode.react';
 import { Copy, Download, Printer, Search, X } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 import {
   exportTokensCsv, formatDateTime, generateTokens, listTokens,
   type DollAdminDetail, type TokenDto, type TokenQuery,
@@ -269,11 +270,12 @@ export default function DollTokensTab({ doll, onGoToModel, onCountsChanged }: Pr
         </div>
 
         {totalPages > 1 && (
-          <div className="flex items-center justify-end gap-2 text-sm">
-            <button type="button" disabled={page <= 1} onClick={() => setPage(p => p - 1)} className="rounded border border-gray-300 px-2 py-1 disabled:opacity-50">Trước</button>
-            <span>Trang {page}/{totalPages}</span>
-            <button type="button" disabled={page >= totalPages} onClick={() => setPage(p => p + 1)} className="rounded border border-gray-300 px-2 py-1 disabled:opacity-50">Sau</button>
-          </div>
+          <AdminPagination
+            page={page}
+            pageSize={PAGE_SIZE}
+            total={total}
+            onChange={(p) => setPage(p)}
+          />
         )}
       </div>
 
