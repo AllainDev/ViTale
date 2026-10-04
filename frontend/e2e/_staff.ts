@@ -10,6 +10,7 @@ export const staffMe = (role: Role, extra: Record<string, unknown> = {}) => ({
 /** Chặn MỌI API admin (không cần backend thật). Route đăng ký sau sẽ thắng route này. */
 export async function mockAdminApi(page: Page, me: ReturnType<typeof staffMe> | null) {
   await page.route('**/api/v1/admin/**', (route) => route.fulfill({ status: 200, json: { items: [], total: 0 } }));
+  await page.route('**/api/v1/admin/auth/sessions', (route) => route.fulfill({ status: 200, json: [] }));
   await page.route('**/api/v1/admin/auth/me', (route) =>
     me ? route.fulfill({ status: 200, json: me }) : route.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
 }

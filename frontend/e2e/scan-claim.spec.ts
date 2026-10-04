@@ -15,7 +15,7 @@ test.describe('Scan → claim flow (mock API)', () => {
   test('chưa đăng nhập: /scan#t=… ⇒ màn đăng nhập reason=claim, mã lưu local, xoá khỏi URL', async ({ page }) => {
     await mockGuest(page, { registered: false });
     await page.goto(`/scan#t=${TOKEN}`);
-    await page.waitForURL(/\?screen=auth&reason=claim/);
+    await page.waitForURL(/\?screen=auth&reason=claim/, { waitUntil: 'commit' });
     expect(page.url()).not.toMatch(/#t=/);
     const stored = await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'));
     expect(stored).toContain(TOKEN);
@@ -32,11 +32,11 @@ test.describe('Scan → claim flow (mock API)', () => {
     });
 
     await page.goto(`/scan#t=${TOKEN}`);
-    await page.waitForURL(/screen=auth/);
+    await page.waitForURL(/screen=auth/, { waitUntil: 'commit' });
     await page.getByLabel(/email address/i).fill('a@b.c');
     await page.getByLabel('Password', { exact: true }).fill('Pass123!');
     await page.locator('form button[type="submit"]').click();
-    await page.waitForURL(/screen=assistant/, { timeout: 20_000 });
+    await page.waitForURL(/screen=assistant/, { timeout: 20_000, waitUntil: 'commit' });
     expect(claimBody?.token).toBe(TOKEN);
     expect(await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'))).toBeNull();
   });
