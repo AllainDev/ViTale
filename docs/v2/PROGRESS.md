@@ -401,4 +401,4 @@
 | V26 | ✅ | 58853a7 (frontend) + eb7948c (backend) |
 | V27 | ✅ | bf82427 (cleanup) + 2cb3683 (tests + sửa migration) + 41034b4 (rate-limit + CRUD + bulk) + 66c3487 (ZIP) + 5aeaaee (admin svc) + ab7da58 (entities) |
 | V28 | ✅ | 9949459 (TransferDialog) + 589bf13 (drawer + bulk bar + create dialog) + 8573ac7 (tables) |
-| V29 | ✅ | 4b5475b (wire) + b16a8a3 (foundation) |
+| V29 | ✅ | d41824e (DollTokensTab link) + acb5e84 (wire 4 trang) + 3923f8f (DollTokensTab AdminPagination) + 4b5475b (wire /admin/qr) + b16a8a3 (foundation) |
