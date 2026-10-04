@@ -9,10 +9,11 @@ interface TokenDrawerProps {
   tokenId: string | null;
   onClose: () => void;
   onChanged: () => void;
+  onTransfer?: (id: string, last6: string) => void;
 }
 
 /** V28: drawer chi tiết mã — lịch sử event, sửa note, thu hồi/khôi phục, xoá. */
-export function TokenDrawer({ tokenId, onClose, onChanged }: TokenDrawerProps) {
+export function TokenDrawer({ tokenId, onClose, onChanged, onTransfer }: TokenDrawerProps) {
   const [detail, setDetail] = useState<QrTokenDetailDto | null>(null);
   const [error, setError] = useState('');
   const [note, setNote] = useState('');
@@ -48,6 +49,7 @@ export function TokenDrawer({ tokenId, onClose, onChanged }: TokenDrawerProps) {
   const isRevoked = s.status === 'revoked';
   const canRestore = isRevoked;
   const canDelete = !s.isExported && !s.isPrinted && !s.claimedByTravelerId && !isRevoked;
+  const canTransfer = !isRevoked && !!s.claimedByTravelerId;
 
   const callAction = async (label: string, action: () => Promise<unknown>) => {
     if (!confirm(`${label} mã này?`)) return;
@@ -142,6 +144,13 @@ export function TokenDrawer({ tokenId, onClose, onChanged }: TokenDrawerProps) {
           <button type="button" onClick={onDelete} disabled={busy}
             className="rounded-md border border-do-son text-do-son px-3 py-1.5 text-xs disabled:opacity-60">
             Xoá
+          </button>
+        )}
+        {canTransfer && onTransfer && (
+          <button type="button" disabled={busy}
+            onClick={() => onTransfer(tokenId, s.tokenLast6)}
+            className="rounded-md border border-muc/30 px-3 py-1.5 text-xs disabled:opacity-60">
+            Chuyển chủ
           </button>
         )}
       </div>

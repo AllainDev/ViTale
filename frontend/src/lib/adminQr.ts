@@ -90,6 +90,10 @@ export const adminQrApi = {
     request<QrBulkResultDto>(`/admin/qr/tokens/bulk-revoke`, { method: 'POST', body: JSON.stringify({ tokenIds, reason }) }),
   bulkPrint: (tokenIds: string[]) =>
     request<QrBulkResultDto>(`/admin/qr/tokens/bulk-print`, { method: 'POST', body: JSON.stringify({ tokenIds }) }),
+  transferToken: (tokenId: string, email: string, reason: string) =>
+    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/transfer`, {
+      method: 'POST', body: JSON.stringify({ email, reason }),
+    }),
   createBatch: (productId: string, count: number, label?: string, note?: string) =>
     request<QrBatchSummaryDto>(`/admin/qr/batches`, { method: 'POST', body: JSON.stringify({ productId, count, label, note }) }),
   exportZip: async (body: { tokenIds?: string[]; batchId?: string; includeRevoked?: boolean }) => {

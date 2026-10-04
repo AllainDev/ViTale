@@ -197,6 +197,47 @@ public class QrTokenAdminService : IQrTokenAdminService
         return new QrBulkResultDto(tokenIds.Count, succeeded, skipped.Count, skipped);
     }
 
+    public async Task<QrTokenDetailDto> TransferAsync(Guid tokenId, string email, string reason, Guid staffId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(email)) throw new InvalidOperationException("EMAIL_REQUIRED");
+        var normalized = email.Trim().ToLowerInvariant();
+        var t = await _db.DollTokens.FirstOrDefaultAsync(x => x.Id == tokenId, ct)
+            ?? throw new InvalidOperationException("NOT_FOUND");
+        if (!t.UserId.HasValue) throw new InvalidOperationException("TOKEN_NOT_CLAIMED");
+        if (t.RevokedAt.HasValue) throw new InvalidOperationException("TOKEN_REVOKED");
+
+        // Tìm tài khoản đăng ký chưa xoá.
+        var account = await _db.PassportAccounts
+            .Where(a => a.Email == normalized && a.DeletedAt == null)
+            .Select(a => new { a.Id })
+            .FirstOrDefaultAsync(ct)
+            ?? throw new InvalidOperationException("TRANSFER_TARGET_NOT_FOUND");
+        var targetTraveler = await _db.Travelers.FirstOrDefaultAsync(x => x.LinkedAccountId == account.Id, ct)
+            ?? throw new InvalidOperationException("TRANSFER_TARGET_NOT_FOUND");
+
+        var oldOwner = t.UserId.Value;
+        try { t.TransferTo(targetTraveler.Id); }
+        catch (InvalidOperationException ex) { throw new InvalidOperationException(ex.Message); }
+
+        // Cập nhật ActiveDollId: chủ mới chưa có thì đặt; chủ cũ nếu đang chọn búp bê này và không còn mã khác của búp bê thì đặt null.
+        var newOwner = await _db.Travelers.FirstAsync(x => x.Id == targetTraveler.Id, ct);
+        if (!newOwner.ActiveDollId.HasValue) newOwner.SetActiveDoll(t.DollId);
+
+        var oldOwnerEntity = await _db.Travelers.FirstOrDefaultAsync(x => x.Id == oldOwner, ct);
+        if (oldOwnerEntity?.ActiveDollId == t.DollId)
+        {
+            var hasOtherToken = await _db.DollTokens.AnyAsync(x =>
+                x.UserId == oldOwner && x.DollId == t.DollId && x.Id != t.Id && x.RevokedAt == null, ct);
+            if (!hasOtherToken) oldOwnerEntity.SetActiveDoll(null);
+        }
+
+        _db.DollTokenEvents.Add(DollTokenEvent.Create(
+            tokenId, "transferred", staffId, null,
+            $"from {oldOwner.ToString()[..8]}→{targetTraveler.Id.ToString()[..8]}: {reason}"));
+        await _db.SaveChangesAsync(ct);
+        return (await GetTokenAsync(tokenId, ct))!;
+    }
+
     private static QrBatchSummaryDto ToBatchSummary(DollTokenBatch b, string dollName, string? staffName) =>
         new(b.Id, b.Label, b.DollId, dollName, b.TotalCount, 0, 0, 0, b.CreatedAt, staffName, b.Note, null, null);
 

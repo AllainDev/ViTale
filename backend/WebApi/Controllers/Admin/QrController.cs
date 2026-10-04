@@ -161,6 +161,30 @@ public class QrController : ControllerBase
         }
     }
 
+    public record TransferBody(string Email, string Reason);
+
+    [HttpPost("tokens/{tokenId:guid}/transfer")]
+    public async Task<IActionResult> Transfer(Guid tokenId, [FromBody] TransferBody body, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(body.Email)) throw new ValidationException("Email required.");
+        if (string.IsNullOrWhiteSpace(body.Reason)) throw new ValidationException("Reason required.");
+        var staffId = GetCurrentStaffId();
+        try { return Ok(await _service.TransferAsync(tokenId, body.Email, body.Reason, staffId, ct)); }
+        catch (InvalidOperationException ex) when (ex.Message == "NOT_FOUND") { return NotFound(); }
+        catch (InvalidOperationException ex) when (ex.Message == "TRANSFER_TARGET_NOT_FOUND")
+        {
+            throw new AppException("TRANSFER_TARGET_NOT_FOUND", 404, "Không tìm thấy tài khoản với email này.");
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "TOKEN_NOT_CLAIMED")
+        {
+            throw new AppException("TOKEN_NOT_CLAIMED", 409, "Mã chưa được nhận — không thể chuyển.");
+        }
+        catch (InvalidOperationException ex) when (ex.Message == "TOKEN_REVOKED")
+        {
+            throw new AppException("TOKEN_REVOKED", 409, "Mã đã thu hồi — không thể chuyển.");
+        }
+    }
+
     private Guid GetCurrentStaffId()
     {
         var claim = User.FindFirst("tid")?.Value ?? User.FindFirst("tenantid")?.Value;

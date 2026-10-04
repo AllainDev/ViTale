@@ -11,6 +11,7 @@ import { TokenTable, type QrTokenRow } from '@/components/admin/qr/TokenTable';
 import { TokenDrawer } from '@/components/admin/qr/TokenDrawer';
 import { BulkBar } from '@/components/admin/qr/BulkBar';
 import { CreateBatchDialog } from '@/components/admin/qr/CreateBatchDialog';
+import { TransferDialog } from '@/components/admin/qr/TransferDialog';
 import { adminQrApi, type QrBatchSummaryDto, type QrTokenSummaryDto } from '@/lib/adminQr';
 import { useAdminPaging } from '@/hooks/useAdminPaging';
 import { request } from '@/lib/api';
@@ -27,6 +28,7 @@ function PageInner() {
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [drawerId, setDrawerId] = useState<string | null>(null);
+  const [transferTarget, setTransferTarget] = useState<{ id: string; last6: string } | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [createBatchFor, setCreateBatchFor] = useState<{ id: string; name: string } | null>(null);
   const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
@@ -190,6 +192,7 @@ function PageInner() {
         tokenId={drawerId}
         onClose={() => setDrawerId(null)}
         onChanged={() => void load(tab)}
+        onTransfer={(id, last6) => setTransferTarget({ id, last6 })}
       />
 
       {createBatchFor && (
@@ -199,6 +202,16 @@ function PageInner() {
           productName={createBatchFor.name}
           onClose={() => setCreateBatchFor(null)}
           onCreated={() => { setNotice('Đã tạo lô mới.'); void load(tab); }}
+        />
+      )}
+
+      {transferTarget && (
+        <TransferDialog
+          open={!!transferTarget}
+          tokenId={transferTarget.id}
+          tokenLast6={transferTarget.last6}
+          onClose={() => setTransferTarget(null)}
+          onTransferred={() => { setNotice('Đã chuyển mã.'); void load(tab); }}
         />
       )}
     </section>

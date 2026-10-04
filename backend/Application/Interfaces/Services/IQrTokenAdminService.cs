@@ -19,4 +19,7 @@ public interface IQrTokenAdminService
 
     Task<QrBulkResultDto> BulkRevokeAsync(IReadOnlyList<Guid> tokenIds, string reason, Guid staffId, CancellationToken ct);
     Task<QrBulkResultDto> BulkMarkPrintedAsync(IReadOnlyList<Guid> tokenIds, Guid staffId, CancellationToken ct);
+
+    /// <summary>V27 §4: chuyển mã đã claim sang tài khoản khác (theo email).</summary>
+    Task<QrTokenDetailDto> TransferAsync(Guid tokenId, string email, string reason, Guid staffId, CancellationToken ct);
 }

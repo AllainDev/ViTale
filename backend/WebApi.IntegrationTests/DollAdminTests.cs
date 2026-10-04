@@ -347,4 +347,63 @@ public class DollAdminTests
         blocked.StatusCode.Should().Be(HttpStatusCode.Conflict);
         (await ErrorCode(blocked)).Should().Be("TOKEN_NOT_DELETABLE");
     }
+
+    [Fact]
+    public async Task QrTransfer_ToRegisteredEmail_Ok_SetsActiveDoll()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        // Chuẩn bị: token đã claim bởi 1 traveler, có account mới đăng ký.
+        var oldOwner = Guid.NewGuid();
+        var token = await SeedTokenAsync(dollId, claimedBy: oldOwner);
+        var targetEmail = $"transfer-target-{Guid.NewGuid():N}@example.com";
+        var (newOwnerTravelerId, _) = await SeedRegisteredAccountAsync(targetEmail);
+
+        var (client, _) = await ManagerAsync();
+        var res = await client.PostAsJsonAsync(
+            $"/api/v1/admin/qr/tokens/{token.Id}/transfer",
+            new { email = targetEmail, reason = "support: user yêu cầu" });
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        // Token đã đổi chủ, mã mới lưu UserId.
+        var currentOwner = await _factory.WithDbAsync(db =>
+            db.DollTokens.Where(t => t.Id == token.Id).Select(t => t.UserId).SingleAsync());
+        currentOwner.Should().Be(newOwnerTravelerId);
+
+        // Chủ mới được set ActiveDollId = búp bê này.
+        var active = await _factory.WithDbAsync(db =>
+            db.Travelers.Where(t => t.Id == newOwnerTravelerId).Select(t => t.ActiveDollId).SingleAsync());
+        active.Should().Be(dollId);
+    }
+
+    [Fact]
+    public async Task QrTransfer_UnknownEmail_Returns404()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        var oldOwner = Guid.NewGuid();
+        var token = await SeedTokenAsync(dollId, claimedBy: oldOwner);
+
+        var (client, _) = await ManagerAsync();
+        var res = await client.PostAsJsonAsync(
+            $"/api/v1/admin/qr/tokens/{token.Id}/transfer",
+            new { email = "nobody@nowhere.invalid", reason = "test" });
+        res.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ErrorCode(res)).Should().Be("TRANSFER_TARGET_NOT_FOUND");
+    }
+
+    /// <summary>Helper: tạo PassportAccount + Traveler đã email-verified.</summary>
+    private async Task<(Guid TravelerId, string Email)> SeedRegisteredAccountAsync(string email)
+    {
+        return await _factory.WithDbAsync(async db =>
+        {
+            var acc = PassportAccount.CreateWithEmailPassword(email,
+                BCrypt.Net.BCrypt.HashPassword("IntegrationTest123!", 4), "Transfer Target");
+            acc.MarkEmailVerified();
+            db.PassportAccounts.Add(acc);
+            var t = Traveler.CreateAnonymous($"itest-{Guid.NewGuid():N}");
+            t.LinkAccount(acc.Id);
+            db.Travelers.Add(t);
+            await db.SaveChangesAsync();
+            return (t.Id, email);
+        });
+    }
 }
