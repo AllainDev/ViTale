@@ -174,7 +174,7 @@ export function VietnamInkMap({ t }: { t: Translations }) {
             </text>
 
             {/* điểm đến — nhãn tự flip nếu sắp ra ngoài viewBox */}
-            {placeLabels(VN_POINTS, active).map(({ key, x, y, anchor, fontSize: fs }, i) => (
+            {placeLabels(VN_POINTS, active).filter(({ key }) => !!m.places[key]).map(({ key, x, y, anchor, fontSize: fs }, i) => (
               <g
                 key={key}
                 data-map-fade=""

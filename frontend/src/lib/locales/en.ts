@@ -590,6 +590,7 @@ export const en: Messages = {
         sapa: { name: "Sa Pa", note: "Terraces and morning mist" },
         ninhbinh: { name: "Ninh Binh", note: "Limestone and quiet rivers" },
         halong: { name: "Ha Long Bay", note: "Islands on a calm sea" },
+        hanoi: { name: "Hanoi", note: "A thousand-year capital" },
         phongnha: { name: "Phong Nha", note: "Caves inside the mountains" },
         hue: { name: "Hue", note: "The old capital" },
         danang: { name: "Da Nang", note: "Long beaches and the Marble Mountains" },

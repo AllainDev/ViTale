@@ -593,6 +593,7 @@ export const vi = {
         sapa: { name: "Sa Pa", note: "Ruộng bậc thang và sương sớm" },
         ninhbinh: { name: "Ninh Bình", note: "Núi đá vôi và sông lặng" },
         halong: { name: "Vịnh Hạ Long", note: "Đảo đá trên biển êm" },
+        hanoi: { name: "Hà Nội", note: "Thủ đô ngàn năm văn hiến" },
         phongnha: { name: "Phong Nha", note: "Hang động trong lòng núi" },
         hue: { name: "Huế", note: "Cố đô" },
         danang: { name: "Đà Nẵng", note: "Biển dài và Ngũ Hành Sơn" },
