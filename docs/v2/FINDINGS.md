@@ -97,4 +97,4 @@
 - **Mức độ**: 🔴 trước khi lên production
 - **Vì sao không sửa ngay**: AGENTS.md "Không tự nâng phiên bản package".
 - **Đề xuất**: nâng `next` + `eslint-config-next` lên **16.3.8** (ghim chính xác). Đã thử trên bản sao: tsc 0, lint 0 lỗi, jest 321/321, build PASS (cần xoá `.next` cũ), e2e 15/15, audit còn 2 moderate (dev tooling).
-- **Trạng thái**: 👀 chờ chủ dự án duyệt
+- **Trạng thái**: ✅ đã xử lý — chủ dự án duyệt 2026-10-04, nâng `next`/`eslint-config-next` 16.3.8 (ghim chính xác). Sau khi kéo về: `npm ci` + xoá `frontend/.next`.
