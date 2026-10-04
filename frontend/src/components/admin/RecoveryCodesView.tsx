@@ -36,7 +36,7 @@ export default function RecoveryCodesView({ codes, onDone, doneLabel = 'Tiếp t
       </p>
       <ul className="grid grid-cols-2 gap-2 font-mono text-sm text-muc">
         {codes.map(c => (
-          <li key={c} className="rounded-lg bg-giay-do px-3 py-2 text-center">{c}</li>
+          <li key={c} data-testid="recovery-code" className="rounded-lg bg-giay-do px-3 py-2 text-center">{c}</li>
         ))}
       </ul>
       <div className="flex gap-2">

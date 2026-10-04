@@ -1,32 +1,25 @@
 import { test, expect } from '@playwright/test';
 
-test.describe('Contact request — happy + validation + honeypot', () => {
-  test('submit valid form ⇒ màn cảm ơn hiện mã', async ({ page }) => {
-    let codeSent: string | undefined;
-    await page.route('**/api/v1/contact-requests', async (route) => {
-      const body = route.request().postDataJSON();
-      expect(body.topic).toBe('doll-order');
-      expect(body.recipientName).toBeTruthy();
-      expect(body.body).toBeTruthy();
-      codeSent = 'VT-7K2M9Q';
-      await route.fulfill({ status: 201, json: { code: codeSent } });
+test.describe('Contact request — happy + honeypot', () => {
+  test('gửi form hợp lệ ⇒ màn cảm ơn hiện mã phiếu', async ({ page }) => {
+    let body: Record<string, unknown> | undefined;
+    await page.route('**/api/v1/requests', async (route) => {
+      body = route.request().postDataJSON();
+      await route.fulfill({ status: 201, json: { code: 'VT-7K2M9Q' } });
     });
     await page.goto('/?screen=contact');
-    await page.getByLabel(/Đặtặt|Đặt mua búp bê|Buy doll/i).first().click().catch(() => {});
-    await page.getByLabel(/Tên|Name/i).first().fill('Nguyễn Văn A');
-    await page.getByLabel(/Email/i).first().fill('a@example.com');
-    await page.getByLabel(/Nội dung|Message/i).first().fill('Tôi muốn mua búp bê Hà Nội.');
-    const submit = page.getByRole('button', { name: /Gửi|Submit/i }).first();
-    await submit.click();
-    await expect(page.getByText(codeSent!)).toBeVisible({ timeout: 10_000 });
+    await page.locator('#contact-name').fill('Nguyen Van A');
+    await page.locator('#contact-email').fill('a@example.com');
+    await page.locator('#contact-message').fill('I would like to ask about the dolls, thank you.');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.getByText('VT-7K2M9Q')).toBeVisible();
+    expect(body).toMatchObject({ type: 'Other', name: 'Nguyen Van A', email: 'a@example.com', website: '' });
   });
 
-  test('honeypot input không thể focus bằng Tab', async ({ page }) => {
+  test('ô bẫy honeypot không nhận focus bằng Tab và bị ẩn với trình đọc màn hình', async ({ page }) => {
     await page.goto('/?screen=contact');
-    const honeypots = await page.locator('input[name="website"], input[aria-hidden="true"][tabindex="-1"]').all();
-    for (const h of honeypots) {
-      const tabindex = await h.getAttribute('tabindex');
-      expect(tabindex === '-1' || (await h.evaluate((el: HTMLElement) => el.offsetParent === null)).valueOf()).toBeTruthy();
-    }
+    const hp = page.locator('input[name="website"]');
+    await expect(hp).toHaveAttribute('tabindex', '-1');
+    await expect(hp).toHaveAttribute('aria-hidden', 'true');
   });
 });

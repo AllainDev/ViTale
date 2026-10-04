@@ -174,8 +174,9 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
 
           {mode === 'register' && (
             <div className="space-y-1">
-              <label className="font-bold text-stone-700 block">{t.auth.fullNameLabel}</label>
+              <label htmlFor="auth-fullname" className="font-bold text-stone-700 block">{t.auth.fullNameLabel}</label>
               <input
+                id="auth-fullname"
                 type="text"
                 required
                 value={fullName}
@@ -187,9 +188,11 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
           )}
 
           <div className="space-y-1">
-            <label className="font-bold text-stone-700 block">{t.auth.emailLabel}</label>
+            <label htmlFor="auth-email" className="font-bold text-stone-700 block">{t.auth.emailLabel}</label>
             <input
+              id="auth-email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => { setEmail(e.target.value); setError(''); }}
@@ -200,7 +203,7 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
 
           <div className="space-y-1">
             <div className="flex justify-between items-center">
-              <label className="font-bold text-stone-700 block">{t.auth.passwordLabel}</label>
+              <label htmlFor="auth-password" className="font-bold text-stone-700 block">{t.auth.passwordLabel}</label>
               {mode === 'login' && (
                 <button
                   type="button"
@@ -212,7 +215,9 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
               )}
             </div>
             <input
+              id="auth-password"
               type="password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               required
               value={password}
               onChange={(e) => { setPassword(e.target.value); setError(''); }}

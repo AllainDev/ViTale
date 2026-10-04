@@ -70,7 +70,7 @@ export const PassportMap = memo(function PassportMap({
 
   return (
     <svg
-      role="img"
+      role="group"
       aria-label="Việt Nam map"
       viewBox={typed.viewBox}
       className="w-full h-auto"
@@ -103,6 +103,11 @@ export const PassportMap = memo(function PassportMap({
                 data-province={p.id}
                 data-state={visited ? 'visited' : hasPins ? 'has-pins' : 'none'}
                 onClick={() => hasPins && onSelectProvince(p.id)}
+                // a11y: tỉnh có điểm check-in bấm được bằng bàn phím (Tab + Enter/Space).
+                role={hasPins ? 'button' : undefined}
+                tabIndex={hasPins ? 0 : undefined}
+                aria-label={hasPins ? `${language === 'vi' ? p.name : p.nameEn} (${pins.length})` : undefined}
+                onKeyDown={hasPins ? (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelectProvince(p.id); } } : undefined}
                 style={{ cursor: hasPins ? 'pointer' : 'default' }}
               />
               <text

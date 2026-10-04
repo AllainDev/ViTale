@@ -1,63 +1,53 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
+
+const TOKEN = 'VID-ABCDE-FGHJK-MNPQR-STUVW-XYZ23-45678';
+const DOLL = { productId: 'p1', slug: 'nang-tam', nameEn: 'Nang Tam', nameVi: 'Nàng Tấm', coverImageUrl: null, claimedAt: new Date().toISOString(), model: null };
+
+/** Khách: chưa đăng nhập cho tới khi `state.registered = true`. */
+async function mockGuest(page: Page, state: { registered: boolean }) {
+  await page.route('**/api/v1/auth/refresh', (route) => route.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
+  await page.route('**/api/v1/auth/profile', (route) => route.fulfill(state.registered
+    ? { status: 200, json: { id: 't1', email: 'a@b.c', fullName: 'A', isRegistered: true, hasPassword: true } }
+    : { status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
+}
 
 test.describe('Scan → claim flow (mock API)', () => {
-  test('chưa đăng nhập: /scan#t=… ⇒ /?screen=auth&reason=claim + pendingClaim lưu local', async ({ page }) => {
-    const TOKEN = 'VID-ABCD-EFGH-JKMN';
+  test('chưa đăng nhập: /scan#t=… ⇒ màn đăng nhập reason=claim, mã lưu local, xoá khỏi URL', async ({ page }) => {
+    await mockGuest(page, { registered: false });
     await page.goto(`/scan#t=${TOKEN}`);
     await page.waitForURL(/\?screen=auth&reason=claim/);
-    await expect(page.locator('html')).toHaveAttribute('lang', /en|vi/);
+    expect(page.url()).not.toMatch(/#t=/);
     const stored = await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'));
     expect(stored).toContain(TOKEN);
-    const url = page.url();
-    expect(url).not.toMatch(/#t=/);
   });
 
-  test('mock login → claim 200 ⇒ tới /?screen=assistant', async ({ page }) => {
-    const TOKEN = 'VID-ABCD-EFGH-JKMN';
-    await page.route('**/api/v1/auth/login', (route) =>
-      route.fulfill({ status: 200, json: { ok: true } })
-    );
-    await page.route('**/api/v1/auth/profile', (route) =>
-      route.fulfill({
-        status: 200,
-        json: { id: 't1', isRegistered: true, email: 'a@b.c' },
-      })
-    );
-    let claimBody: unknown;
+  test('đăng nhập xong ⇒ tự mở khoá với đúng mã ⇒ vào Trợ lý 3D', async ({ page }) => {
+    const state = { registered: false };
+    await mockGuest(page, state);
+    await page.route('**/api/v1/auth/login', (route) => { state.registered = true; return route.fulfill({ status: 200, json: { user: { fullName: 'A', hasPassword: true } } }); });
+    let claimBody: { token?: string } | undefined;
     await page.route('**/api/v1/me/dolls/claim', (route) => {
       claimBody = route.request().postDataJSON();
-      return route.fulfill({
-        status: 200,
-        json: { unlocked: true, doll: { productId: 'p1', slug: 'ha-noi', name: 'Ha Noi' }, bonusXp: 0 },
-      });
+      return route.fulfill({ status: 200, json: { alreadyOwned: false, doll: DOLL, retroactiveBonusXp: 0 } });
     });
+
     await page.goto(`/scan#t=${TOKEN}`);
-    await page.evaluate((t) => localStorage.setItem('vitale:pendingClaim', t), TOKEN);
-    await page.reload();
-    await page.getByLabel(/Email/i).first().fill('a@b.c');
-    await page.getByLabel(/Mật khẩu|Password/i).first().fill('Pass123!');
-    await page.getByRole('button', { name: /Sign in|Đăng nhập/i }).first().click();
-    await page.waitForURL(/screen=assistant/);
-    expect((claimBody as { token: string } | undefined)?.token).toBe(TOKEN);
+    await page.waitForURL(/screen=auth/);
+    await page.getByLabel(/email address/i).fill('a@b.c');
+    await page.getByLabel('Password', { exact: true }).fill('Pass123!');
+    await page.locator('form button[type="submit"]').click();
+    await page.waitForURL(/screen=assistant/, { timeout: 20_000 });
+    expect(claimBody?.token).toBe(TOKEN);
+    expect(await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'))).toBeNull();
   });
 
-  test('mock 409 TOKEN_CLAIMED_BY_OTHER ⇒ thông báo EN, không nút Thử lại, xoá pendingClaim', async ({ page }) => {
-    const TOKEN = 'VID-ABCD-EFGH-JKMN';
-    await page.evaluate((t) => localStorage.setItem('vitale:pendingClaim', t), TOKEN);
+  test('409 TOKEN_CLAIMED_BY_OTHER ⇒ câu EN, không có nút Thử lại, xoá mã chờ', async ({ page }) => {
+    await mockGuest(page, { registered: true });
     await page.route('**/api/v1/me/dolls/claim', (route) =>
-      route.fulfill({
-        status: 409,
-        json: { errorCode: 'TOKEN_CLAIMED_BY_OTHER', message: 'belongs to another' },
-      })
-    );
-    await page.route('**/api/v1/auth/profile', (route) =>
-      route.fulfill({ status: 200, json: { id: 't1', isRegistered: true } })
-    );
-    await page.goto('/?screen=auth&reason=claim');
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByText(/belongs to another/i)).toBeVisible({ timeout: 10_000 });
+      route.fulfill({ status: 409, json: { errorCode: 'TOKEN_CLAIMED_BY_OTHER', message: 'Token belongs to another account.' } }));
+    await page.goto(`/scan#t=${TOKEN}`);
+    await expect(page.getByText('This QR code is already linked to another account.')).toBeVisible();
     await expect(page.getByRole('button', { name: /Try again|Thử lại/i })).toHaveCount(0);
-    const stored = await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'));
-    expect(stored).toBeNull();
+    expect(await page.evaluate(() => localStorage.getItem('vitale:pendingClaim'))).toBeNull();
   });
 });

@@ -4,7 +4,7 @@ test.describe('i18n + lang persistence + 375px no horizontal scroll', () => {
   test('default lang is English and persists after reload', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    const langButton = page.getByRole('button', { name: /VI/i }).first();
+    const langButton = page.getByRole('button', { name: 'Switch to Vietnamese' });
     await langButton.click();
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
     await page.reload();

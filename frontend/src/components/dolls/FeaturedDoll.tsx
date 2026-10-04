@@ -60,7 +60,7 @@ export default function FeaturedDoll({ doll, t, language, onOpen, onAsk }: Props
         {subtitle && (
           <p className="text-sm md:text-base text-chu-phu leading-relaxed">{subtitle}</p>
         )}
-        <div className="text-sm font-bold text-muc">{price}</div>
+        <div data-testid="product-price" className="text-sm font-bold text-muc">{price}</div>
 
         <div className="flex flex-wrap gap-3 pt-2">
           <button
