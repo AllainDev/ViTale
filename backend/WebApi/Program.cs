@@ -226,6 +226,13 @@ try
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+        // F-RATELIMIT-TEST: integration test dùng 1 IP cho cả collection ⇒ 5 phút/login
+        // vượt rate-limit 5/phút ⇒ test flakey. Tắt QUA ENV chỉ các path auth/claim test hay đụng;
+        // các test nghiệp vụ khác (vd RequestsTests.RateLimit_SixthRequestWithinTenMinutes) vẫn cần bật.
+        var rateLimitDisabledPaths = (Environment.GetEnvironmentVariable("RATE_LIMIT_DISABLED") ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         options.OnRejected = async (context, ct) =>
         {
             var window = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
@@ -254,6 +261,10 @@ try
         options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
         {
             var path = ctx.Request.Path.Value?.ToLowerInvariant() ?? string.Empty;
+
+            // F-RATELIMIT-TEST: tắt cho path nằm trong RATE_LIMIT_DISABLED env (csv).
+            if (rateLimitDisabledPaths.Contains(path))
+                return RateLimitPartition.GetNoLimiter("disabled:" + path);
 
             // IP thật — sau UseForwardedHeaders, RemoteIpAddress đã là IP client
             // nếu (và chỉ nếu) request đến từ proxy đã khai báo trong TRUSTED_PROXIES.

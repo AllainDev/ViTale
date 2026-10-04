@@ -40,6 +40,9 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("RUN_MIGRATIONS_ON_STARTUP", "true");
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
         Environment.SetEnvironmentVariable("TRUSTED_PROXIES", "");
+        // F-RATELIMIT-TEST: test container dùng 1 IP cho cả collection ⇒ >5 login/phút ⇒ 429.
+        // Tắt chỉ path auth/claim; RequestsTests.RateLimit_SixthRequestWithinTenMinutes vẫn cần bật.
+        Environment.SetEnvironmentVariable("RATE_LIMIT_DISABLED", "/api/v1/auth/login,/api/v1/auth/register,/api/v1/me/dolls/claim");
         // R2StorageService (singleton của AdminController) ném lỗi nếu thiếu key ⇒ mọi endpoint
         // admin trả 500 (F-037). Giá trị giả — không bao giờ gọi R2 thật trong test.
         Environment.SetEnvironmentVariable("CLOUDFLARE_R2_ACCESS_KEY", "integration-test-dummy");

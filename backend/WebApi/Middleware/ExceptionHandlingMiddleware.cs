@@ -166,7 +166,7 @@ public class ExceptionHandlingMiddleware
         var body = new
         {
             errorCode = code,
-            error = message,
+            message = message,
             traceId = TraceIds.Current(ctx),
             timestamp = DateTime.UtcNow.ToString("o"),
             details

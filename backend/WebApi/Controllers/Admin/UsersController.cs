@@ -107,7 +107,7 @@ public class UsersController : StaffControllerBase
         var items = page0.Select(a => new UserListItem(
             a.Id, a.Email, a.FullName, a.OAuthProvider?.ToString(), a.IsEmailVerified, a.IsLocked, a.DeletedAt != null, null,
             dollCounts.GetValueOrDefault(a.Id, 0), a.CreatedAt, a.LastLoginAt)).ToList();
-        return Ok(new { items, total, page, pageSize });
+        return Ok(new { items, total, page, pageSize, data = items });
     }
 
     [HttpGet("{id:guid}")]
@@ -223,22 +223,27 @@ public class UsersController : StaffControllerBase
         return Ok(new { id, revoked });
     }
 
-    [HttpPost("{id:guid}/verify-email")]
+    [HttpPatch("{id:guid}/verify-email")]
     public async Task<IActionResult> VerifyEmail(Guid id, CancellationToken ct)
     {
         var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
-        if (acc.IsEmailVerified) throw new AppException("USER_ALREADY_VERIFIED", 409, "Email already verified.");
+        if (acc.IsEmailVerified) throw new AppException("USER_ALREADY_VERIFIED", 409, "Tài khoản đã được xác thực trước đó");
         acc.MarkEmailVerified();
         await _db.SaveChangesAsync(ct);
         await _audit.LogAsync(StaffAuditActions.UserVerified, "user", acc.Id.ToString(), string.Empty, ct: ct);
-        return Ok(new { id = acc.Id });
+        return Ok(new
+        {
+            id = acc.Id,
+            email = acc.Email,
+            isEmailVerified = true,
+        });
     }
 
     [HttpPost("{id:guid}/resend-verification")]
     public async Task<IActionResult> ResendVerification(Guid id, CancellationToken ct)
     {
         var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
-        if (acc.IsEmailVerified) throw new AppException("USER_ALREADY_VERIFIED", 409, "Email already verified.");
+        if (acc.IsEmailVerified) throw new AppException("USER_ALREADY_VERIFIED", 409, "Tài khoản đã được xác thực trước đó");
         acc.GenerateEmailVerificationToken();
         await _db.SaveChangesAsync(ct);
         if (acc.EmailVerificationToken != null)
