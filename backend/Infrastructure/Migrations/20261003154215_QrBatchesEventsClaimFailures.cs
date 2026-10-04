@@ -59,9 +59,9 @@ namespace Infrastructure.Migrations
                     id uuid PRIMARY KEY,
                     token_id uuid NOT NULL,
                     kind character varying(32) NOT NULL,
-                    staff_id uuid NULL,
-                    traveler_id uuid NULL,
-                    detail text NULL,
+                    actor_staff_id uuid NULL,
+                    actor_traveler_id uuid NULL,
+                    note text NULL,
                     created_at timestamp with time zone NOT NULL,
                     CONSTRAINT fk_doll_token_events_token
                         FOREIGN KEY (token_id) REFERENCES doll_tokens(id) ON DELETE CASCADE
@@ -72,6 +72,8 @@ namespace Infrastructure.Migrations
                     ON doll_token_events (token_id);
                 CREATE INDEX IF NOT EXISTS idx_doll_token_events_created_at
                     ON doll_token_events (created_at DESC);
+                CREATE INDEX IF NOT EXISTS idx_doll_token_events_token_time
+                    ON doll_token_events (token_id, created_at DESC);
             """);
 
             // ── claim_failures ──

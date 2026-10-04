@@ -276,4 +276,75 @@ public class DollAdminTests
         });
         after.Should().Be(uploaded);
     }
+
+    // ── V27 §8: bulk + restore + delete (Q19–Q20) ──
+
+    [Fact]
+    public async Task QrBulkRevoke_ReportsSkipped()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        var a = await SeedTokenAsync(dollId);
+        var b = await SeedTokenAsync(dollId);
+        await _factory.WithDbAsync(async db =>
+        {
+            var tracked = await db.DollTokens.FindAsync(b.Id);
+            tracked!.Revoke("sẵn", DateTime.UtcNow);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var (client, _) = await ManagerAsync();
+        var res = await client.PostAsJsonAsync("/api/v1/admin/qr/tokens/bulk-revoke",
+            new { tokenIds = new[] { a.Id, b.Id }, reason = "lô in lỗi" });
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+        var dto = await res.Content.ReadFromJsonAsync<JsonElement>();
+        dto.GetProperty("totalRequested").GetInt32().Should().Be(2);
+        dto.GetProperty("succeeded").GetInt32().Should().Be(1);
+        dto.GetProperty("skipped").GetInt32().Should().Be(1);
+    }
+
+    [Fact]
+    public async Task QrRestore_RevokedNeverOwned_Ok()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        var t = await SeedTokenAsync(dollId);
+        await _factory.WithDbAsync(async db =>
+        {
+            var tracked = await db.DollTokens.FindAsync(t.Id);
+            tracked!.Revoke("test", DateTime.UtcNow);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var (client, _) = await ManagerAsync();
+        var res = await client.PostAsync($"/api/v1/admin/qr/tokens/{t.Id}/restore", null);
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+        var dto = await res.Content.ReadFromJsonAsync<JsonElement>();
+        var token = dto.GetProperty("token");
+        token.GetProperty("status").GetString().Should().Be("available");
+    }
+
+    [Fact]
+    public async Task QrDelete_Fresh_Ok_AndExported_409()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        var fresh = await SeedTokenAsync(dollId);
+        var exported = await SeedTokenAsync(dollId);
+        await _factory.WithDbAsync(async db =>
+        {
+            var tracked = await db.DollTokens.FindAsync(exported.Id);
+            tracked!.MarkExported(DateTime.UtcNow);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var (client, _) = await ManagerAsync();
+
+        var ok = await client.DeleteAsync($"/api/v1/admin/qr/tokens/{fresh.Id}");
+        ok.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+        var blocked = await client.DeleteAsync($"/api/v1/admin/qr/tokens/{exported.Id}");
+        blocked.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await ErrorCode(blocked)).Should().Be("TOKEN_NOT_DELETABLE");
+    }
 }
