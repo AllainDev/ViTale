@@ -14,6 +14,7 @@ const SKIP = [
   /vnMapData\.ts$/,
   /dollsFallback\.ts$/,
   /style-guide/,
+  /app[\\/](privacy|terms|data-deletion)[\\/]/, // trang pháp lý tĩnh song ngữ EN/VI cho Facebook/Google; tách i18n khi có bản dịch pháp lý chính thức
   /Toast\.tsx$/, // Toast.tsx chứa aria-label chuỗi cứng "Đóng thông báo" — chấp nhận vì text này đi qua i18n chưa có.
 ];
 

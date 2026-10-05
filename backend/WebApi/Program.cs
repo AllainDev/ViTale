@@ -546,6 +546,11 @@ try
     // 0. Forwarded headers PHẢI đứng đầu — mọi thứ phía sau mới thấy IP client đúng
     app.UseForwardedHeaders();
 
+    // Cloud Run luôn terminate TLS; container chỉ thấy http → OAuth tạo redirect_uri http:// bị Google từ chối.
+    // Bật FORCE_HTTPS_SCHEME=true trên Cloud Run. ponytail: thay bằng TRUSTED_PROXIES khi có dải IP proxy cố định (TASK-V32).
+    if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")
+        app.Use((ctx, next) => { ctx.Request.Scheme = "https"; return next(); });
+
     // 1. Exception handling — bắt mọi thứ bên dưới
     app.UseMiddleware<ExceptionHandlingMiddleware>();
 
