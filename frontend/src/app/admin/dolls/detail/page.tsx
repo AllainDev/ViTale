@@ -2,7 +2,7 @@
 
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft, ImageOff, Pencil } from 'lucide-react';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
 import { getDoll, type DollAdminDetail } from '@/lib/adminDolls';
@@ -71,10 +71,10 @@ function InfoTab({ productId }: { productId: string }) {
 }
 
 function DollDetail() {
-  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const id = params.get('id') ?? '';
   const tabParam = params.get('tab');
   const tab: Tab = tabParam === 'model' || tabParam === 'qr' ? tabParam : 'info';
 
@@ -93,7 +93,7 @@ function DollDetail() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- tải búp bê khi mount
   useEffect(() => { void reload(); }, [reload]);
 
-  const setTab = (t: Tab) => router.replace(`${pathname}?tab=${t}`, { scroll: false });
+  const setTab = (t: Tab) => router.replace(`${pathname}?id=${encodeURIComponent(id)}&tab=${t}`, { scroll: false });
 
   if (error && !doll) {
     return <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>;

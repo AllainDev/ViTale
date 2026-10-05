@@ -172,7 +172,7 @@ export default function AdminModelsPage() {
                 <td className="max-w-[240px] truncate px-4 py-2.5 text-gray-600" title={m.description ?? ''}>{m.description || '—'}</td>
                 <td className="px-4 py-2.5">
                   {m.linkedDoll
-                    ? <Link href={`/admin/dolls/${m.linkedDoll.productId}?tab=model`} className="text-blue-700 hover:underline">{m.linkedDoll.name}</Link>
+                    ? <Link href={`/admin/dolls/detail?id=${m.linkedDoll.productId}&tab=model`} className="text-blue-700 hover:underline">{m.linkedDoll.name}</Link>
                     : <span className="text-gray-400">—</span>}
                 </td>
                 <td className="px-4 py-2.5">

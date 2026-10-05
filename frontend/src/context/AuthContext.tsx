@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { refreshSession } from '../lib/api';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 export interface User {
   id: string;
@@ -31,8 +32,7 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => useContext(AuthContext);
 
 function apiBase(): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-  return apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  return API_BASE_URL;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

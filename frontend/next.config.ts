@@ -2,31 +2,15 @@ import type { NextConfig } from 'next';
 import { REMOTE_IMAGE_HOSTS } from './src/lib/imageHosts';
 
 const nextConfig: NextConfig = {
+  // V31: static export cho Cloudflare Pages (không có server Node). Header bảo mật
+  // + cache manifest đặt ở public/_headers (Pages đọc file này), không dùng headers().
+  output: 'export',
   // Allow phone to access dev server
   allowedDevOrigins: ['192.168.1.3'],
-  // Allow images from API server
   images: {
+    // Static export không có máy chủ tối ưu ảnh.
+    unoptimized: true,
     remotePatterns: REMOTE_IMAGE_HOSTS.map(({ protocol, hostname }) => ({ protocol, hostname })),
-  },
-  // Enable gzip compression
-  compress: true,
-  // PWA headers
-  async headers() {
-    return [
-      {
-        source: '/manifest.json',
-        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400' }],
-      },
-      {
-        source: '/(.*)',
-        headers: [
-          { key: 'X-Content-Type-Options', value: 'nosniff' },
-          { key: 'X-Frame-Options', value: 'DENY' },
-          { key: 'X-XSS-Protection', value: '1; mode=block' },
-          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-        ],
-      },
-    ];
   },
 };
 

@@ -149,7 +149,7 @@ export default function RequestDrawer({ id, currentStaffId, onClose, onChanged }
               <p className="text-xs font-semibold text-chu-phu">Hỗ trợ tài khoản</p>
               <p>Email tài khoản: {detail.accountEmail ?? '—'}</p>
               {detail.accountUserId && (
-                <Link href={`/admin/users/${detail.accountUserId}`} className="text-blue-700 hover:underline">Mở hồ sơ người dùng →</Link>
+                <Link href={`/admin/users/detail?id=${detail.accountUserId}`} className="text-blue-700 hover:underline">Mở hồ sơ người dùng →</Link>
               )}
             </div>
           )}

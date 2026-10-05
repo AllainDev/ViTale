@@ -180,7 +180,7 @@ function PageInner() {
             {loading ? <tr><td colSpan={7} className="px-3 py-6 text-center text-chu-phu">Đang tải…</td></tr>
               : items.length === 0 ? <tr><td colSpan={7} className="px-3 py-6 text-center text-chu-phu">Không có người dùng nào khớp bộ lọc.</td></tr>
               : items.map(u => (
-                <tr key={u.id} tabIndex={0} onClick={() => router.push(`/admin/users/${u.id}`)} onKeyDown={e => { if (e.key === 'Enter') router.push(`/admin/users/${u.id}`); }}
+                <tr key={u.id} tabIndex={0} onClick={() => router.push(`/admin/users/detail?id=${u.id}`)} onKeyDown={e => { if (e.key === 'Enter') router.push(`/admin/users/detail?id=${u.id}`); }}
                   className="cursor-pointer border-b border-stone-100 last:border-0 hover:bg-stone-50 focus:bg-stone-50 focus:outline-none">
                   <td className="px-3 py-2 text-muc">{u.email}<br /><span className="text-xs text-chu-phu">{u.fullName ?? '—'}</span></td>
                   <td className="px-3 py-2"><ProviderBadge provider={u.provider} /></td>
@@ -197,7 +197,7 @@ function PageInner() {
       <AdminPagination page={page} pageSize={pageSize} total={total} onChange={(p, s) => { setPage(p); setPageSize(s); }}
         labels={{ showing: 'Trang ' + page + ' / ' + Math.max(1, Math.ceil(total / pageSize)) + ' · {total} người dùng' }} />
 
-      {creating && <CreateUserDialog onClose={() => setCreating(false)} onCreated={id => router.push(`/admin/users/${id}`)} />}
+      {creating && <CreateUserDialog onClose={() => setCreating(false)} onCreated={id => router.push(`/admin/users/detail?id=${id}`)} />}
     </div>
   );
 }

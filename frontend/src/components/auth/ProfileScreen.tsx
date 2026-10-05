@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { tr } from '../../lib/i18n';
 import { useAuth } from '../../context/AuthContext';
 import type { ActiveScreen } from '../../types';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 const extractCode = (data: Record<string, unknown>): string | undefined =>
   typeof data.code === 'string' ? data.code : undefined;
@@ -41,8 +42,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
     setFullName('');
     const fetchProfile = async () => {
       try {
-        const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-        const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+        const baseUrl = API_BASE_URL;
         const res = await fetch(`${baseUrl}/auth/profile`, { credentials: 'include' });
         const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
         if (res.ok) {
@@ -64,8 +64,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
     setLoading(true);
     setUpdateMsg({ text: '', type: '' });
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+      const baseUrl = API_BASE_URL;
       const res = await fetch(`${baseUrl}/auth/profile`, {
         method: 'POST',
         credentials: 'include',
@@ -97,8 +96,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
     setLoading(true);
     setPwMsg({ text: '', type: '' });
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+      const baseUrl = API_BASE_URL;
       const res = await fetch(`${baseUrl}/auth/change-password`, {
         method: 'POST',
         credentials: 'include',

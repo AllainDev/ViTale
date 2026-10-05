@@ -9,6 +9,7 @@ import GoogleLoginButton from './GoogleLoginButton';
 import FacebookLoginButton from './FacebookLoginButton';
 import { hasPendingClaim } from '../../lib/pendingClaim';
 import type { ActiveScreen, BrandTheme } from '../../types';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 /** V20: map backend mã lỗi sang câu tiếng Việt; ngôn ngữ khác giữ message gốc. */
 const mapAuthCode = (code: string | undefined, lang: string): string | null => {
@@ -70,8 +71,7 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
 
     setLoading(true);
     try {
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+      const baseUrl = API_BASE_URL;
       const endpoint = mode === 'login' ? '/auth/login' : '/auth/register';
       const body = mode === 'login'
         ? { email: email.trim(), password }

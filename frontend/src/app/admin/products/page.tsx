@@ -561,7 +561,7 @@ export default function AdminProductsPage() {
                         ? (characterOptions.find((c) => c.id === editingProduct.modelId)?.name ?? 'đã gắn')
                         : 'chưa gắn'}
                       {(editingProduct as Product).id && (
-                        <a href={`/admin/dolls/${(editingProduct as Product).id}?tab=model`} className="ml-2 text-blue-600 hover:underline">Quản lý ở trang Búp bê</a>
+                        <a href={`/admin/dolls/detail?id=${(editingProduct as Product).id}&tab=model`} className="ml-2 text-blue-600 hover:underline">Quản lý ở trang Búp bê</a>
                       )}
                     </div>
 

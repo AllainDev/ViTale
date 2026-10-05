@@ -78,10 +78,9 @@ public static class DatabaseSeeder
         await SeedStaffBootstrapAsync(db, isDevelopment);
         if (isDevelopment) await SeedDevManagerAsync(db);
 
-        // CỐ Ý seed tài khoản demo dev@vitale.vn ở MỌI môi trường (kể cả bản deploy) để demo.
-        // Yêu cầu: tài khoản này phải có sẵn búp bê (mở khóa chat 3D) — khóa bằng test
-        // DemoAccountTests. Rủi ro: mật khẩu nằm trong repo công khai (FINDINGS F-033).
-        await SeedDevUserAsync(db);
+        // Tài khoản demo dev@vitale.vn (có sẵn búp bê — DemoAccountTests) CHỈ seed ở Development:
+        // mật khẩu nằm trong repo (F-033), lên production ai cũng đăng nhập được (V31).
+        if (isDevelopment) await SeedDevUserAsync(db);
 
         await db.SaveChangesAsync();
     }
@@ -89,7 +88,7 @@ public static class DatabaseSeeder
     /// <summary>
     /// Seeds a pre-verified dev user with one pre-owned doll so the developer can
     /// land directly on the 3D Assistant screen via <c>?screen=assistant&amp;dev=1</c>
-    /// without scanning a QR code. Runs in EVERY environment on purpose (demo account, F-033).
+    /// without scanning a QR code. Development only (V31).
     /// </summary>
     private static async Task SeedDevUserAsync(ApplicationDbContext db)
     {

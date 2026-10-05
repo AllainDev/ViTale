@@ -98,3 +98,12 @@
 - **Vì sao không sửa ngay**: AGENTS.md "Không tự nâng phiên bản package".
 - **Đề xuất**: nâng `next` + `eslint-config-next` lên **16.3.8** (ghim chính xác). Đã thử trên bản sao: tsc 0, lint 0 lỗi, jest 321/321, build PASS (cần xoá `.next` cũ), e2e 15/15, audit còn 2 moderate (dev tooling).
 - **Trạng thái**: ✅ đã xử lý — chủ dự án duyệt 2026-10-04, nâng `next`/`eslint-config-next` 16.3.8 (ghim chính xác). Sau khi kéo về: `npm ci` + xoá `frontend/.next`.
+
+### V-011 — e2e `showcase.spec.ts` "danh sách sản phẩm" fail trên Windows (next dev)
+- **Phát hiện khi làm**: TASK-V31
+- **File / dòng**: `frontend/e2e/showcase.spec.ts:18` (`await response.json()`)
+- **Mức độ**: 🟡 (lỗi của test, không phải của sản phẩm)
+- **Mô tả**: `Protocol error (Network.getResponseBody): No data found for resource` — Chromium bỏ body response `/collections` trước khi test đọc (trang gọi lại API / re-render). Đã `git stash` và chạy trên code gốc: fail giống hệt ⇒ có từ trước V31. V30 pass trên Linux + Next production.
+- **Vì sao không sửa ngay**: ngoài phạm vi V31.
+- **Đề xuất**: đọc danh sách bằng `request.get('/api/v1/collections')` của Playwright thay vì `response.json()` của trang.
+- **Trạng thái**: 🆕 mới

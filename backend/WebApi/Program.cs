@@ -48,8 +48,11 @@ try
             .Enrich.WithMachineName()
             .Enrich.WithEnvironmentName()
             .WriteTo.Console(outputTemplate:
-                "[{Timestamp:HH:mm:ss} {Level:u3}] [{TraceId}] [{SourceContext}] {Message:lj}{NewLine}{Exception}")
-            .WriteTo.File(
+                "[{Timestamp:HH:mm:ss} {Level:u3}] [{TraceId}] [{SourceContext}] {Message:lj}{NewLine}{Exception}");
+
+        // V31: Cloud Run (có K_SERVICE) lấy log từ console; file ở đó nằm trong RAM.
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("K_SERVICE")))
+            cfg.WriteTo.File(
                 path: "/var/log/vitale/api-.log",
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 30,

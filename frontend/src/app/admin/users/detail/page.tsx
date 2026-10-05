@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
 import { adminUsersApi, type UserDetail } from '@/lib/adminUsers';
@@ -19,8 +19,8 @@ type Pending = {
   run: (reason: string) => Promise<unknown>; done: string;
 };
 
-export default function AdminUserDetailPage() {
-  const { id } = useParams<{ id: string }>();
+function UserDetailView() {
+  const id = useSearchParams().get('id') ?? '';
   const [user, setUser] = useState<UserDetail | null>(null);
   const [error, setError] = useState('');
   const [fullName, setFullName] = useState('');
@@ -214,5 +214,13 @@ export default function AdminUserDetailPage() {
         danger={pending?.danger} reasonLabel={pending?.reasonLabel} requireReason={pending?.requireReason} requireText={pending?.requireText}
         onCancel={() => setPending(null)} onConfirm={r => void confirm(r)} />
     </div>
+  );
+}
+
+export default function AdminUserDetailPage() {
+  return (
+    <Suspense fallback={<p className="text-gray-500">Đang tải…</p>}>
+      <UserDetailView />
+    </Suspense>
   );
 }

@@ -10,8 +10,9 @@ import {
   deleteSession as removeSession,
   type StoredSession,
 } from '@/components/Chat/chatHistory';
+import { API_BASE_URL } from '@/lib/apiBase';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
 
 interface ChatContextValue {

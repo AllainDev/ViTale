@@ -6,8 +6,9 @@ import { BackToTop } from './site/BackToTop';
 import { ActiveScreen, HeritageNode, HeritageEdge, BrandTheme } from '../types';
 import { INITIAL_NODES, INITIAL_EDGES } from '../data';
 import { useAuth } from '../context/AuthContext';
+import { API_BASE_URL } from '@/lib/apiBase';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+const API_BASE = API_BASE_URL;
 
 const DEFAULT_THEME: BrandTheme = {
   // Tạm dùng token mới cho các màn chưa redesign (R03–R05 sẽ bỏ hẳn brandTheme)

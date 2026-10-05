@@ -13,6 +13,30 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V31 — Chuẩn bị deploy (Cloudflare Pages + Cloud Run + Neon + R2) — ✅ (phần code; mục 6 là việc chủ dự án)
+- Ngày: 2026-10-05 · Người làm: Claude Code (Windows)
+- Commit: xem `git log` (commit `chore(deploy): V31 …`)
+- File:
+  - Frontend: `next.config.ts` (`output: 'export'`, ảnh `unoptimized`, bỏ `headers()`), TẠO `public/_headers`; 3 route động → query: `admin/dolls/[id]` → `admin/dolls/detail?id=`, `admin/dolls/[id]/print` → `admin/dolls/print?id=`, `admin/users/[id]` → `admin/users/detail?id=` (+ link ở `dolls`, `models`, `products`, `users`, `DollTokensTab`, `RequestDrawer`)
+  - TẠO `lib/apiBase.ts` (+ test 5 ca): 14 chỗ tự đọc `NEXT_PUBLIC_API_URL` giờ dùng chung. **Lỗi thật đã sửa:** `ChatContext.tsx`, `CanvasWrapper.tsx` không thêm `/api/v1` ⇒ env `https://api.x` làm chat 404
+  - `imageHosts.ts`: `*.vitale.app` → `*.vitale.com.vn`
+  - Backend: `DatabaseSeeder` chỉ seed `dev@vitale.vn` ở Development; `Program.cs` không ghi log file khi có `K_SERVICE` (Cloud Run)
+  - `.env.example`: tên miền `vitale.com.vn`, `NEXT_PUBLIC_API_URL` có `/api/v1`, bỏ email cá nhân
+  - XOÁ: `ApplyFix.cs`, `apply_fix.js`, `merge.sql`, `.github/workflows/deploy-render.yml`, `frontend/src/lib/audioUploader.ts` (code chết: không ai import, gọi endpoint `/api/chat/upload-audio` backend không có)
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `scripts/verify.ps1` | đạt — build 0 lỗi, backend 365/365 (Domain 150, Application 48, Integration 167), tsc 0, jest 326/326 |
+  | `npm run lint` | 0 lỗi (82 cảnh báo có sẵn) |
+  | `NEXT_PUBLIC_API_URL=https://api.vitale.com.vn npm run build` | PASS, 31 route đều `○` static; `out/` có `_headers`, `admin/users/detail.html`, `admin/dolls/detail.html`, `404.html`; bundle không còn `localhost:5000` |
+  | `npx playwright test --project=chromium --workers=2` (API thật + Postgres) | 14/15 — `showcase.spec.ts` "danh sách sản phẩm" fail **cả trên code gốc** (đã stash kiểm) ⇒ V-011 |
+- Lệch so với task:
+  - Không thêm test "seed với isDevelopment=false thì không có dev@vitale.vn": DB test dùng chung, tài khoản demo đã có từ các test khác ⇒ không kiểm được nếu không dựng DB riêng. Thay đổi chỉ là 1 điều kiện `if`; `DemoAccountTests` (Development) vẫn xanh.
+  - Chạy Playwright mặc định (15 worker) trên Windows ⇒ `page.goto` timeout vì dev server quá tải ⇒ dùng `--workers=2`.
+  - API chạy e2e cần `STAFF_SECRET_KEY` tạm qua biến môi trường tiến trình (`backend/WebApi/.env` của chủ dự án chưa có khoá này — không đọc/sửa `.env`).
+- FINDINGS mới: V-011
+- Việc còn treo (CHỦ DỰ ÁN): toàn bộ mục 6 của TASK-V31 (tên miền, Neon, Cloud Run, Pages, R2, OAuth, seed lần đầu, kiểm IP, kiểm tay). Thêm `STAFF_SECRET_KEY` vào `backend/WebApi/.env` để chạy API dev.
+
 ## TASK-V30 — Rà soát & hoàn thiện các task "rút gọn" (V15–V17, V25) — ✅
 - Ngày: 2026-10-04 · Người làm: Claude (Cowork), chạy kiểm chứng thật trên Linux (Postgres 16 + PostGIS trong Docker, .NET 10, Node 22, Chromium)
 - Commit: xem `git log` — 5 commit sau `8d28e7b` (backend, frontend admin, e2e, contact/lint, docs)

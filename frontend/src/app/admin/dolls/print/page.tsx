@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useParams, usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { QRCodeSVG } from 'qrcode.react';
 import { ArrowLeft, Printer } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
@@ -35,10 +35,10 @@ async function loadAllAvailable(productId: string, batch: string): Promise<{ tok
 }
 
 function PrintSheet() {
-  const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const id = params.get('id') ?? '';
   const batch = params.get('batch') ?? '';
 
   const [doll, setDoll] = useState<DollAdminDetail | null>(null);
@@ -66,12 +66,12 @@ function PrintSheet() {
       <style>{PRINT_CSS}</style>
 
       <div className="no-print flex flex-wrap items-center gap-3 rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-        <Link href={`/admin/dolls/${id}?tab=qr`} className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
+        <Link href={`/admin/dolls/detail?id=${id}&tab=qr`} className="inline-flex items-center gap-1 text-sm text-gray-600 hover:text-gray-900">
           <ArrowLeft size={14} /> Quay lại
         </Link>
         <label htmlFor="print-batch" className="ml-4 text-sm text-gray-700">Lô</label>
         <select id="print-batch" value={batch}
-          onChange={e => router.replace(e.target.value ? `${pathname}?batch=${encodeURIComponent(e.target.value)}` : pathname)}
+          onChange={e => router.replace(`${pathname}?id=${encodeURIComponent(id)}${e.target.value ? `&batch=${encodeURIComponent(e.target.value)}` : ''}`)}
           className="h-9 rounded-md border border-gray-300 px-2 text-sm">
           <option value="">Tất cả lô</option>
           {batches.map(b => <option key={b} value={b}>{b}</option>)}

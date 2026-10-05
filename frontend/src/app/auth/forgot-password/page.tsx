@@ -7,6 +7,7 @@ import { Mail, Loader2, ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { getTranslation } from '../../../lib/i18n';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
@@ -25,8 +26,7 @@ export default function ForgotPasswordPage() {
     setLoading(true);
 
     try {
-      let apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-      if (!apiUrl.endsWith('/api/v1')) apiUrl += '/api/v1';
+      const apiUrl = API_BASE_URL;
       const res = await fetch(`${apiUrl}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

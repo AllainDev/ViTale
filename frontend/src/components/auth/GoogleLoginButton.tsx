@@ -1,8 +1,8 @@
 import React from 'react';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 export default function GoogleLoginButton({ label }: { label: string }) {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-  const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  const baseUrl = API_BASE_URL;
   
   const loginUrl = `${baseUrl}/auth/login/Google`;
 

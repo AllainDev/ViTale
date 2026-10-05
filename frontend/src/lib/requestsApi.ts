@@ -1,3 +1,5 @@
+import { API_BASE_URL } from './apiBase';
+
 export interface CreateRequestInput {
   type: 'Order' | 'ProductQuestion' | 'AccountSupport' | 'Other';
   name: string;
@@ -18,8 +20,7 @@ export interface CreateRequestResponse {
   code: string;
 }
 
-const RAW = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-const BASE = RAW.endsWith('/api/v1') ? RAW : `${RAW}/api/v1`;
+const BASE = API_BASE_URL;
 
 export class RequestApiError extends Error {
   constructor(public status: number, public code: string, message: string, public details?: Record<string, unknown>) {

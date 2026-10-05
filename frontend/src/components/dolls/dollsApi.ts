@@ -4,13 +4,9 @@
 
 import { FALLBACK_NANG_TAM_DETAIL, FALLBACK_NANG_TAM_SUMMARY } from './dollsFallback';
 import type { DollDetail, DollSummary } from './types';
+import { API_BASE_URL } from '@/lib/apiBase';
 
-// Canvas.tsx cũ dùng: process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000'
-// rồi tự append '/api/v1'. Giữ nguyên cùng cơ chế để không phá vỡ env đang có.
-// .env có thể đặt `http://localhost:5000` HOẶC `http://localhost:5000/api/v1` (docker-compose, .env.local).
-// Chuẩn hoá để không bị `/api/v1/api/v1/...` (404 ⇒ trang luôn rơi về dữ liệu dự phòng).
-const RAW_API = (process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000').replace(/\/+$/, '');
-const API_ROOT = RAW_API.endsWith('/api/v1') ? RAW_API : `${RAW_API}/api/v1`;
+const API_ROOT = API_BASE_URL;
 
 async function safeFetch(path: string, signal?: AbortSignal, init?: RequestInit): Promise<Response> {
   return fetch(`${API_ROOT}${path}`, { signal, ...init });

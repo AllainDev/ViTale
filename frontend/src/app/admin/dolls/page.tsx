@@ -39,7 +39,7 @@ export default function AdminDollsPage() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {dolls.map(d => (
-            <Link key={d.productId} href={`/admin/dolls/${d.productId}`}
+            <Link key={d.productId} href={`/admin/dolls/detail?id=${d.productId}`}
               className="group overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-md">
               <div className="aspect-[4/3] w-full bg-gray-100">
                 {d.coverImageUrl ? (

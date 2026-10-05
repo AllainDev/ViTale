@@ -1,6 +1,5 @@
 // Central API client — calls ViTale REST API
-const _baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-const BASE_URL = _baseUrl.endsWith('/api/v1') ? _baseUrl : `${_baseUrl}/api/v1`;
+import { API_BASE_URL as BASE_URL } from './apiBase';
 // Re-export cho clientLog và nơi khác cần URL gốc.
 export { BASE_URL as API_BASE_URL };
 

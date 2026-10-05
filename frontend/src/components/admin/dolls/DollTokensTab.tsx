@@ -136,7 +136,7 @@ export default function DollTokensTab({ doll, onGoToModel, onCountsChanged }: Pr
     try { await navigator.clipboard.writeText(text); } catch { /* clipboard bị chặn */ }
   };
 
-  const printHref = (b: string) => `/admin/dolls/${doll.productId}/print${b ? `?batch=${encodeURIComponent(b)}` : ''}`;
+  const printHref = (b: string) => `/admin/dolls/print?id=${doll.productId}${b ? `&batch=${encodeURIComponent(b)}` : ''}`;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const statusTabs: { value: StatusFilter; label: string; n: number }[] = [
