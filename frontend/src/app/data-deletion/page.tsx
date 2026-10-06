@@ -1,20 +1,32 @@
-export const metadata = { title: "Data Deletion | ViTale" };
+import { LegalPage } from '@/components/site/LegalPage';
+import { CONTACT_EMAIL } from '@/lib/contactInfo';
+
+export const metadata = { title: 'Data Deletion' };
+
+const SUBJECT = 'Delete my ViTale data';
+const mail = <a href={`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(SUBJECT)}`}>{CONTACT_EMAIL}</a>;
 
 export default function DataDeletion() {
   return (
-    <main style={{ maxWidth: 720, margin: "0 auto", padding: "48px 20px", lineHeight: 1.7 }}>
-      <h1>Data Deletion / Xoá dữ liệu</h1>
-      <p>
-        To delete your ViTale account and all data linked to it (including data received from Facebook or Google), email{" "}
-        <a href="mailto:vitale.vietnam@gmail.com?subject=Delete%20my%20ViTale%20data">vitale.vietnam@gmail.com</a> from the
-        email address of your account with the subject &quot;Delete my ViTale data&quot;. We will delete it within 30 days and confirm by email.
-      </p>
-      <p>
-        Để xoá tài khoản ViTale và toàn bộ dữ liệu liên quan (kể cả dữ liệu nhận từ Facebook/Google), hãy gửi email tới{" "}
-        <a href="mailto:vitale.vietnam@gmail.com?subject=Delete%20my%20ViTale%20data">vitale.vietnam@gmail.com</a> từ email của tài khoản,
-        tiêu đề &quot;Delete my ViTale data&quot;. Chúng tôi sẽ xoá trong vòng 30 ngày và xác nhận qua email.
-      </p>
-      <p>You can also remove ViTale from Facebook: Settings → Apps and Websites → remove ViTale.</p>
-    </main>
+    <LegalPage current="/data-deletion" updated="05/10/2026"
+      en={{
+        title: 'Data Deletion',
+        intro: <p>You can delete your ViTale account and all data linked to it, including data received from Facebook or Google.</p>,
+        sections: [
+          { heading: 'Send us an email', body: <p>Email {mail} from your account&apos;s email address with the subject &quot;{SUBJECT}&quot;.</p> },
+          { heading: 'We delete within 30 days', body: <p>We delete your account and related data within 30 days and confirm by email.</p> },
+          { heading: 'Remove ViTale from Facebook', body: <p>On Facebook: Settings → Apps and Websites → remove ViTale.</p> },
+        ],
+      }}
+      vi={{
+        title: 'Xoá dữ liệu',
+        intro: <p>Bạn có thể xoá tài khoản ViTale và toàn bộ dữ liệu liên quan, kể cả dữ liệu nhận từ Facebook hoặc Google.</p>,
+        sections: [
+          { heading: 'Gửi email cho chúng tôi', body: <p>Gửi email tới {mail} từ địa chỉ email của tài khoản, tiêu đề &quot;{SUBJECT}&quot;.</p> },
+          { heading: 'Xoá trong vòng 30 ngày', body: <p>Chúng tôi xoá tài khoản và dữ liệu liên quan trong vòng 30 ngày và xác nhận qua email.</p> },
+          { heading: 'Gỡ ViTale khỏi Facebook', body: <p>Trên Facebook: Cài đặt → Ứng dụng và trang web → gỡ ViTale.</p> },
+        ],
+      }}
+    />
   );
 }

@@ -1,4 +1,5 @@
 'use client';
+import Image from 'next/image';
 import { Inbox, ShieldCheck, Bug, ScrollText } from 'lucide-react';
 
 import Link from 'next/link';
@@ -41,8 +42,8 @@ export default function AdminSidebar() {
     <aside className="fixed inset-y-0 left-0 w-64 flex flex-col bg-[#343a40] shadow-xl z-40 text-[#c2c7d0]">
       {/* Logo */}
       <div className="px-4 py-3.5 border-b border-white/10 flex items-center gap-3">
-        <div className="w-8 h-8 rounded bg-white flex items-center justify-center shadow-sm">
-          <Sparkles className="w-5 h-5 text-blue-600" />
+        <div className="w-9 h-9 rounded-lg bg-white flex items-center justify-center shadow-sm overflow-hidden">
+          <Image src="/brand/vitale-mark.png" alt="" width={32} height={32} className="h-8 w-8 object-contain" />
         </div>
         <span className="text-white font-semibold text-lg tracking-wide">ViTale Admin</span>
       </div>

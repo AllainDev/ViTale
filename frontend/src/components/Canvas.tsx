@@ -276,8 +276,7 @@ export default function Canvas({
         {activeScreen !== "assistant" && (
           <SiteFooter
             t={t}
-            onContact={() => setActiveScreen("contact")}
-            onInfo={(label) => triggerToast(`ViTale: ${label}`)}
+            onNavigate={(screen) => { setActiveScreen(screen); window.scrollTo({ top: 0 }); }}
           />
         )}
 

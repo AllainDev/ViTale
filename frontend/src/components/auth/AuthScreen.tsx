@@ -88,7 +88,10 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
       if (!res.ok) {
         const code = extractCode(data);
         const mapped = mapAuthCode(code, currentLanguage);
-        setError(mapped || (typeof data.error === 'string' ? data.error : '') || (mode === 'login' ? t.auth.loginError : t.auth.registerError));
+        // Lỗi validate: hiện thông báo cụ thể của trường đầu tiên (vd. "Password must contain at least one number")
+        const fields = (data.details as { fields?: Record<string, string[]> } | undefined)?.fields;
+        const firstField = fields ? Object.values(fields).flat()[0] : undefined;
+        setError(mapped || firstField || (typeof data.error === 'string' ? data.error : '') || (mode === 'login' ? t.auth.loginError : t.auth.registerError));
         setLoading(false);
         return;
       }

@@ -116,11 +116,14 @@ export const vi = {
     footer: {
       scriptLine: "Hành trình văn hoá Việt",
       mission: "Búp bê thủ công mang trang phục và câu chuyện của các dân tộc Việt Nam.",
-      linksLabel: "Liên kết",
-      about: "Về chúng tôi",
+      linksLabel: "Khám phá",
+      legalLabel: "Pháp lý",
       privacy: "Chính sách bảo mật",
       terms: "Điều khoản dịch vụ",
-      contact: "Liên hệ",
+      dataDeletion: "Xoá dữ liệu",
+      contactLabel: "Liên hệ",
+      rights: "Bảo lưu mọi quyền.",
+      madeIn: "Làm thủ công tại Hà Nội",
       findUs: "Ghé cửa hàng ở Hà Nội",
       // CẦN XÁC NHẬN: địa chỉ + giờ mở cửa. Để trống = không hiển thị.
       address: "",

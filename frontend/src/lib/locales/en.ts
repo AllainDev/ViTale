@@ -113,11 +113,14 @@ export const en: Messages = {
     footer: {
       scriptLine: "A journey through Vietnamese culture",
       mission: "Handmade dolls that carry the dress and stories of Vietnam's peoples.",
-      linksLabel: "Links",
-      about: "About us",
+      linksLabel: "Explore",
+      legalLabel: "Legal",
       privacy: "Privacy policy",
       terms: "Terms of service",
-      contact: "Contact",
+      dataDeletion: "Data deletion",
+      contactLabel: "Contact",
+      rights: "All rights reserved.",
+      madeIn: "Handmade with love in Hanoi",
       findUs: "Find us in Hanoi",
       // CẦN XÁC NHẬN: địa chỉ + giờ mở cửa. Để trống = không hiển thị.
       address: "",

@@ -1,6 +1,7 @@
 'use client';
 
 import { Check, Copy, Mail, MapPin, Minus, Phone, Plus } from 'lucide-react';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../../lib/contactInfo';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -161,25 +162,23 @@ export default function ContactScreen() {
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
               <div>
-                <h2 className="font-bold text-muc">{t.contactPage.emailUs}</h2>
-                <a href="mailto:vitale.vietnam@gmail.com" className="text-chu-phu hover:underline">vitale.vietnam@gmail.com</a>
+                <h2 className="text-sm font-bold text-muc">{t.contactPage.emailUs}</h2>
+                <a href={`mailto:${CONTACT_EMAIL}`} className="text-sm text-chu-phu hover:underline">{CONTACT_EMAIL}</a>
               </div>
             </div>
-            {t.contactPage.phoneLabel && (
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
-                <div>
-                  <h2 className="font-bold text-muc">{t.contactPage.callUs}</h2>
-                  <p className="text-chu-phu">{t.contactPage.phoneLabel}</p>
-                </div>
+            <div className="flex items-start gap-3">
+              <Phone className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
+              <div>
+                <h2 className="text-sm font-bold text-muc">{t.contactPage.callUs}</h2>
+                <a href={CONTACT_PHONE_TEL} className="text-sm text-chu-phu hover:underline">{CONTACT_PHONE}</a>
               </div>
-            )}
+            </div>
             {t.contactPage.address && (
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
                 <div>
-                  <h2 className="font-bold text-muc">{t.contactPage.visitUs}</h2>
-                  <p className="text-chu-phu">{t.contactPage.address}</p>
+                  <h2 className="text-sm font-bold text-muc">{t.contactPage.visitUs}</h2>
+                  <p className="text-sm text-chu-phu">{t.contactPage.address}</p>
                 </div>
               </div>
             )}

@@ -33,7 +33,7 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
-  title: { default: "ViTale — Handmade dolls of Vietnam's peoples", template: '%s | ViTale' },
+  title: { default: 'ViTale — Handmade dolls of Vietnam’s peoples', template: '%s | ViTale' },
   description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
   keywords: ['ViTale', 'Vietnamese dolls', 'handmade gifts Hanoi', 'ethnic costume dolls', 'búp bê dân tộc', 'quà lưu niệm Hà Nội'],
   manifest: '/manifest.json',
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
     title: 'ViTale',
   },
   openGraph: {
-    title: "ViTale — Handmade dolls of Vietnam's peoples",
+    title: 'ViTale — Handmade dolls of Vietnam’s peoples',
     description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
     type: 'website',
     locale: 'en_US',

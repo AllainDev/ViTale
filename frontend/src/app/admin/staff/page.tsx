@@ -10,8 +10,21 @@ import ConfirmDialog from '@/components/admin/ConfirmDialog';
 import Drawer from '@/components/admin/Drawer';
 import OneTimeSecret from '@/components/admin/OneTimeSecret';
 import { useAdminToast } from '@/components/admin/useAdminToast';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 
 type Role = 'Admin' | 'Manager';
+/** Menu thao tác dùng position:fixed để không bị bảng (overflow-x-auto) cắt; tự lật lên khi sát đáy màn hình. */
+function placeMenu(d: HTMLDetailsElement) {
+  if (!d.open) return;
+  document.querySelectorAll<HTMLDetailsElement>('details[data-row-menu][open]').forEach(o => { if (o !== d) o.open = false; });
+  const r = d.querySelector('summary')!.getBoundingClientRect();
+  const m = d.querySelector<HTMLElement>('[data-menu]')!;
+  const below = r.bottom + 4 + m.offsetHeight <= window.innerHeight;
+  m.style.top = `${below ? r.bottom + 4 : Math.max(8, r.top - 4 - m.offsetHeight)}px`;
+  m.style.left = `${Math.max(8, r.right - m.offsetWidth)}px`;
+}
+const closeMenus = () => document.querySelectorAll<HTMLDetailsElement>('details[data-row-menu][open]').forEach(d => { d.open = false; });
+
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN') : '—');
 const FIRST_LOGIN_HINT = 'Gửi mật khẩu này cho nhân viên qua kênh riêng. Lần đăng nhập đầu sẽ bắt đổi mật khẩu và đăng ký 2FA. Đóng hộp thoại = không xem lại được.';
 
@@ -103,6 +116,17 @@ function PageInner() {
   const [pending, setPending] = useState<Pending | null>(null);
   const [sessionsOf, setSessionsOf] = useState<StaffListItem | null>(null);
   const [sessions, setSessions] = useState<StaffSessionItem[]>([]);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+
+  // Đóng menu thao tác khi bấm ra ngoài, cuộn hoặc đổi kích thước cửa sổ.
+  useEffect(() => {
+    const down = (e: MouseEvent) => { if (!(e.target as Element).closest('details[data-row-menu]')) closeMenus(); };
+    window.addEventListener('mousedown', down);
+    window.addEventListener('scroll', closeMenus, true);
+    window.addEventListener('resize', closeMenus);
+    return () => { window.removeEventListener('mousedown', down); window.removeEventListener('scroll', closeMenus, true); window.removeEventListener('resize', closeMenus); };
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -133,7 +157,8 @@ function PageInner() {
     ? <span className="text-stone-500">Đã tắt</span>
     : s.isLockedOut ? <span className="text-do-son">Đang bị khoá đăng nhập</span> : <span className="text-emerald-700">Hoạt động</span>;
 
-  const item = 'block w-full px-3 py-1.5 text-left text-sm hover:bg-stone-50';
+  const item = 'block w-full px-4 py-2.5 text-left text-sm hover:bg-stone-100 focus:bg-stone-100 focus:outline-none';
+  const pageItems = items.slice((page - 1) * pageSize, page * pageSize);
 
   return (
     <div className="space-y-4">
@@ -163,7 +188,7 @@ function PageInner() {
           <tbody>
             {loading ? <tr><td colSpan={7} className="px-3 py-6 text-center text-chu-phu">Đang tải…</td></tr>
               : items.length === 0 ? <tr><td colSpan={7} className="px-3 py-6 text-center text-chu-phu">Chưa có nhân viên nào.</td></tr>
-              : items.map(s => {
+              : pageItems.map(s => {
                 const self = me?.id === s.id;
                 return (
                   <tr key={s.id} className="border-b border-stone-100 last:border-0">
@@ -177,12 +202,12 @@ function PageInner() {
                     <td className="px-3 py-2 text-xs">{s.mustChangePassword ? 'Có' : '—'}</td>
                     <td className="px-3 py-2 text-xs text-chu-phu">{fmt(s.lastLoginAt)}</td>
                     <td className="px-3 py-2 text-right">
-                      <details className="relative inline-block text-left [&[open]>summary]:bg-stone-100">
-                        <summary aria-label={`Thao tác cho ${s.username}`} className="cursor-pointer list-none rounded-md p-1.5 hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
-                          <MoreHorizontal size={16} aria-hidden="true" />
+                      <details data-row-menu="" onToggle={e => placeMenu(e.currentTarget)} className="inline-block text-left [&[open]>summary]:bg-stone-200">
+                        <summary aria-label={`Thao tác cho ${s.username}`} className="inline-flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-md border border-stone-200 hover:bg-stone-100 [&::-webkit-details-marker]:hidden">
+                          <MoreHorizontal size={18} aria-hidden="true" />
                         </summary>
-                        <div className="absolute right-0 z-20 mt-1 w-52 overflow-hidden rounded-lg border border-stone-200 bg-white py-1 shadow-lg"
-                          onClick={e => (e.currentTarget.parentElement as HTMLDetailsElement).open = false}>
+                        <div data-menu="" className="fixed z-50 w-56 overflow-hidden rounded-lg border border-stone-200 bg-white py-1 shadow-xl"
+                          onClick={closeMenus}>
                           <button type="button" className={item} onClick={() => setForm({ staff: s })}>{self ? 'Sửa tên / email' : 'Sửa / đổi vai trò'}</button>
                           {!self && (
                             <button type="button" className={item} onClick={() => setPending({
@@ -218,6 +243,9 @@ function PageInner() {
           </tbody>
         </table>
       </div>
+      {items.length > 0 && (
+        <AdminPagination page={page} pageSize={pageSize} total={items.length} onChange={(p, sz) => { setPage(p); setPageSize(sz); }} />
+      )}
 
       {form && (
         <Modal title={form.staff ? `Sửa ${form.staff.username}` : 'Tạo nhân viên'} onClose={() => setForm(null)}>
