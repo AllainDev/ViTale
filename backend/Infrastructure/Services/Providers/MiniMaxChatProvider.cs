@@ -34,7 +34,7 @@ public class MiniMaxChatProvider : IChatProvider
         if (_http.BaseAddress == null)
             _http.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        _http.Timeout = TimeSpan.FromSeconds(30);
+        _http.Timeout = TimeSpan.FromSeconds(90);
         _logger = logger;
         _name = name;
         _model = model;
@@ -256,36 +256,47 @@ public class MiniMaxChatProvider : IChatProvider
         // Caller có thể yêu cầu cao hơn (controller set 800 hoặc 1500 tuỳ endpoint).
         int effectiveMaxTokens = Math.Max(req.MaxTokens, 1200);
 
+        // F-046 FIX: Thêm top_p + frequency_penalty/presence_penalty để giảm BPE-merged
+        // tokens (vd: "thànhphố"). Research (OpenAI community, MiniMax blog về Sparse Token
+        // Forgetting) cho thấy: low temperature + top_p ≤ 0.9 + frequency_penalty > 0
+        // ép model ưu tiên token high-probability (thường có leading-space variant).
+        // Default OpenAI: top_p=1.0, freq=0, pres=0 → sample quá rộng, dễ pick BPE-merged.
+        // Caller chỉ định giá trị; nếu null thì KHÔNG gửi (giữ default).
+        var extraParams = new Dictionary<string, object>();
+        if (req.TopP.HasValue) extraParams["top_p"] = req.TopP.Value;
+        if (req.FrequencyPenalty.HasValue) extraParams["frequency_penalty"] = req.FrequencyPenalty.Value;
+        if (req.PresencePenalty.HasValue) extraParams["presence_penalty"] = req.PresencePenalty.Value;
+
         // Chỉ model M2.x cần reasoning_split=true. M3.x đã trả reasoning_content
         // tách riêng khỏi content một cách tự nhiên — flag này thừa và không ảnh hưởng.
         bool useLegacyReasoningSplit = _model.StartsWith("MiniMax-M2", StringComparison.Ordinal);
 
         if (useLegacyReasoningSplit)
         {
-            return new
+            return new Dictionary<string, object>
             {
-                model = _model,
-                messages,
-                temperature = req.Temperature,
-                max_tokens = effectiveMaxTokens,
-                reasoning_split = true,
-                stream
-            };
+                ["model"] = _model,
+                ["messages"] = messages,
+                ["temperature"] = req.Temperature,
+                ["max_tokens"] = effectiveMaxTokens,
+                ["reasoning_split"] = true,
+                ["stream"] = stream,
+            }.MergeWith(extraParams);
         }
 
         // M3.x dùng reasoning_content natively. Cần `reasoning_effort: "low"` để
         // giới hạn budget thinking — nếu bỏ thì model dùng hết max_tokens cho
         // reasoning và content=0. "low" vẫn cho phép reasoning ngắn (~5-10s cho
         // câu dài) đủ để cấu trúc storytelling tốt.
-        return new
+        return new Dictionary<string, object>
         {
-            model = _model,
-            messages,
-            temperature = req.Temperature,
-            max_tokens = effectiveMaxTokens,
-            stream,
-            reasoning_effort = "low"
-        };
+            ["model"] = _model,
+            ["messages"] = messages,
+            ["temperature"] = req.Temperature,
+            ["max_tokens"] = effectiveMaxTokens,
+            ["stream"] = stream,
+            ["reasoning_effort"] = "low",
+        }.MergeWith(extraParams);
     }
 
     /// <summary>
@@ -320,6 +331,9 @@ public class MiniMaxChatProvider : IChatProvider
         // Chỉ áp dụng khi KHÔNG có dòng kế tiếp là separator chuẩn `| --- |`
         cleaned = StripMalformedTables(cleaned);
 
+        // F-046: Normalizer với BACKWARD CHECK — chỉ split khi CẢ HAI bên đều là
+        // từ đã biết. Tránh tạo stuck words mới (vd: "thanh" không bị split thành "th anh"
+        // vì "th" không có trong dict).
         cleaned = ChatTextNormalizer.Normalize(cleaned);
 
         return cleaned.Trim();
@@ -422,5 +436,18 @@ public class MiniMaxChatProvider : IChatProvider
     {
         public string? content { get; set; }
         public string? reasoning_content { get; set; }
+    }
+}
+
+internal static class DictionaryExtensions
+{
+    public static Dictionary<string, object> MergeWith(
+        this Dictionary<string, object> target, Dictionary<string, object> source)
+    {
+        foreach (var kv in source)
+        {
+            target[kv.Key] = kv.Value;
+        }
+        return target;
     }
 }

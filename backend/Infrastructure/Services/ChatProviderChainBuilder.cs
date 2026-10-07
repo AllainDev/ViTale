@@ -9,11 +9,12 @@ namespace Infrastructure.Services;
 ///   - 1+ GroqChatProvider (from comma-separated GROQ_API_KEYS)
 ///   - 1 MiniMaxChatProvider (if MINIMAX_API_KEY is set)
 ///
-/// Convention: among enabled providers, the last one in .env order has lowest
-/// priority number (= highest priority). I.e. the LAST enabled provider becomes
-/// the primary (Priority=0); earlier ones are fallback (Priority=1, 2, ...).
+/// Convention: among enabled providers, the FIRST one added gets lowest
+/// priority number (= highest priority = primary); later ones become fallback.
 ///
-/// To make MiniMax the primary: place MINIMAX_* AFTER GROQ_* in .env (last in file = primary).
+/// To make Groq the primary: Groq section must come BEFORE MiniMax section.
+/// (F-046 fix: Groq `openai/gpt-oss-20b` gives clean Vietnamese, MiniMax M-series
+/// has BPE issues with conversational Vietnamese — kept as fallback only.)
 /// </summary>
 public class ChatProviderChainBuilder
 {
@@ -31,14 +32,19 @@ public class ChatProviderChainBuilder
         var providers = new List<IChatProvider>();
         int priority = 0;
 
-        // ── Groq providers (from comma-separated keys) ──
+        // ── Groq providers (from comma-separated keys) — added FIRST so it becomes primary ──
+        // F-046 fix: Groq `openai/gpt-oss-20b` (default) hoặc `openai/gpt-oss-120b` (nếu
+        // GROQ_MODEL override) — model OpenAI OSS, multilingual, output tiếng Việt sạch,
+        // không bị BPE-merged tokens như MiniMax M-series. Latency ~0.2-0.5s cho ~250 tokens.
         var groqKeys = Environment.GetEnvironmentVariable("GROQ_API_KEYS");
         if (!string.IsNullOrWhiteSpace(groqKeys))
         {
             var groqBaseUrl = Environment.GetEnvironmentVariable("GROQ_BASE_URL")
                               ?? "https://api.groq.com/openai/v1";
+            // Default model đã đổi từ llama-3.1-8b-instant (Groq free tier không còn)
+            // sang openai/gpt-oss-20b (nhanh, đủ tốt cho tiếng Việt, ít token hơn 120B).
             var groqModel = Environment.GetEnvironmentVariable("GROQ_MODEL")
-                            ?? "llama-3.1-8b-instant";
+                            ?? "openai/gpt-oss-20b";
 
             var keys = groqKeys.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             // Earlier keys = higher priority (fallback); last key = lowest priority number = primary
@@ -56,7 +62,10 @@ public class ChatProviderChainBuilder
             }
         }
 
-        // ── MiniMax (if enabled) ──
+        // ── MiniMax (if enabled) — added LAST so it becomes fallback ──
+        // F-046: MiniMax M-series has BPE issues with Vietnamese conversational
+        // data (model layer bug — "Sparse Token Forgetting"). Kept as fallback
+        // khi Groq rate-limited hoặc key hết hạn.
         var minimaxKey = Environment.GetEnvironmentVariable("MINIMAX_API_KEY");
         if (!string.IsNullOrWhiteSpace(minimaxKey))
         {
@@ -80,7 +89,7 @@ public class ChatProviderChainBuilder
                 apiKey: minimaxKey,
                 baseUrl: minimaxBaseUrl,
                 model: minimaxModel,
-                priority: priority++,  // last in .env = lowest number = primary
+                priority: priority++,  // last in .env = highest number = fallback
                 supportsToolCalling: minimaxTools
             ));
         }

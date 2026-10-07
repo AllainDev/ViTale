@@ -66,7 +66,10 @@ services:
       DOLL_TOKEN_HMAC_SECRET: ${DOLL_TOKEN_HMAC_SECRET}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       GROQ_API_KEYS: ${GROQ_API_KEYS:-}
-      GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
+      # F-046: default đổi từ llama-3.1-8b-instant (Groq free tier không còn) sang
+      # openai/gpt-oss-20b (OpenAI OSS, multilingual, output tiếng Việt sạch).
+      # Override bằng GROQ_MODEL=openai/gpt-oss-120b nếu muốn model lớn hơn.
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
       MINIMAX_BASE_URL: ${MINIMAX_BASE_URL:-https://api.minimax.io/v1}
       MINIMAX_MODEL: ${MINIMAX_MODEL:-MiniMax-M2.5}

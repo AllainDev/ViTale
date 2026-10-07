@@ -233,7 +233,7 @@ public class ChatPromptBuilder
     {
         var basePersona = ctx.Language == "en" ? EnglishPersona : VietnamesePersona;
 
-        var kbChunks = await _kb.SearchAsync(ctx.UserMessage, ctx.Language, topK: 5, ct: ct);
+        var kbChunks = await _kb.SearchAsync(ctx.UserMessage, ctx.Language, topK: 3, ct: ct);
         var kbSection = BuildKbSection(kbChunks, ctx.Language);
 
         var gpsSection = BuildGpsSection(ctx);

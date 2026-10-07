@@ -305,14 +305,21 @@ public class ChatController : BaseController
         try
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
-            // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
+            // F-046 attempt: temperature/top_p/frequency_penalty đều KHÔNG fix được
+            // BPE-merged tokens. Test cả temp=0 (greedy) vẫn 365 stuck boundaries.
+            // Model output BPE-merged tokens regardless of sampling strategy.
+            // → Cần escalate sang PolyNorm fixer LLM hoặc switch model.
+            // Tạm thời giữ 0.5 (giống trước fix) cho primary call.
             await foreach (var chunk in _provider.CompleteStreamAsync(new ChatCompletionRequest(
                 SystemPrompt: systemPrompt,
                 Messages: messagesForStream,
                 Tools: null,
                 Model: "",
-                MaxTokens: 1500,
-                Temperature: 0.5
+                MaxTokens: 800,
+                Temperature: 0.5,
+                TopP: 0.9,
+                FrequencyPenalty: 0.1,
+                PresencePenalty: 0.0
             ), ct))
             {
                 switch (chunk.Kind)
@@ -373,29 +380,44 @@ public class ChatController : BaseController
         // 5c. F-046 retry-on-stuck: Nếu response vẫn còn nhiều stuck words sau segmenter,
         // gọi LLM LẦN NỮA (non-streaming) với temperature cao hơn. Sample lại có thể
         // tránh được BPE bug ở lần sinh trước. Tối đa 1 retry, chỉ khi stuck >= 3.
+        // CRITICAL: retry phải NON-FATAL — nếu thất bại (timeout, network), vẫn dùng
+        // response gốc và emit corrected_content bình thường. Trước đây retry throw làm
+        // controller ném 500, user mất hết content đã stream.
         var stuckCount = CountStuckWords(finalContent);
         if (stuckCount >= 3)
         {
             _logger.LogWarning("F-046 retry: response has {N} stuck words, regenerating", stuckCount);
             var retryTemp = Math.Min(0.9, language == "en" ? 0.7 : 0.6);
-            var retryResp = await _provider.CompleteAsync(new Application.Interfaces.Services.ChatCompletionRequest(
-                SystemPrompt: systemPrompt,
-                Messages: messagesForStream,
-                Tools: null,
-                Model: "",
-                MaxTokens: 1500,
-                Temperature: retryTemp
-            ), ct);
-            var retrySegmented = await _segmenter.SegmentAsync(
-                StripHtmlTags(retryResp.Content), ct);
-            var retryStuck = CountStuckWords(retrySegmented);
-            _logger.LogInformation("F-046 retry: first={A} stuck → retry={B} stuck",
-                stuckCount, retryStuck);
-            if (retryStuck < stuckCount)
+            try
             {
-                finalContent = retrySegmented;
-                wasSegmented = true;
-                stuckCount = retryStuck;
+                var retryResp = await _provider.CompleteAsync(new Application.Interfaces.Services.ChatCompletionRequest(
+                    SystemPrompt: systemPrompt,
+                    Messages: messagesForStream,
+                    Tools: null,
+                    Model: "",
+                    MaxTokens: 1500,
+                    Temperature: retryTemp,
+                    TopP: 0.9,
+                    FrequencyPenalty: 0.1,
+                    PresencePenalty: 0.0
+                ), ct);
+                var retrySegmented = await _segmenter.SegmentAsync(
+                    StripHtmlTags(retryResp.Content), ct);
+                var retryStuck = CountStuckWords(retrySegmented);
+                _logger.LogInformation("F-046 retry: first={A} stuck → retry={B} stuck",
+                    stuckCount, retryStuck);
+                if (retryStuck < stuckCount)
+                {
+                    finalContent = retrySegmented;
+                    wasSegmented = true;
+                    stuckCount = retryStuck;
+                }
+            }
+            catch (Exception retryEx)
+            {
+                // Non-fatal: log + dùng response gốc. Đã verify stream content vẫn hữu ích
+                // (segmenter đã xử lý camelCase + Vietnamese syllable boundary).
+                _logger.LogWarning(retryEx, "F-046 retry failed (non-fatal), keeping original response");
             }
         }
 

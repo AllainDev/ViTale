@@ -42,3 +42,16 @@ docs/fix-plan/_*
 # =========================
 .fuse_hidden*
 .claude/.cache/
+
+# Test artifacts (chat_*.txt, req_*.json from curl tests)
+/chat_*.txt
+/chat2.txt
+/req*.json
+/req2.json
+/req3.json
+/req_*.json
+/frontend/dbg2.mjs
+/frontend/debug-avatar.mjs
+/frontend/screenshot-*.mjs
+/frontend/frontend/
+/frontend/e2e/_artifacts/
