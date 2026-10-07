@@ -14,6 +14,9 @@ describe('API_BASE_URL', () => {
     ['https://api.vitale.com.vn/api/v1', 'https://api.vitale.com.vn/api/v1'],
     ['https://api.vitale.com.vn/api/v1/', 'https://api.vitale.com.vn/api/v1'],
     [undefined, 'http://localhost:5000/api/v1'],
+    // V3-04: production sau proxy Cloudflare dùng đường dẫn tương đối.
+    ['/api/v1', '/api/v1'],
+    ['/api/v1/', '/api/v1'],
   ])('%s ⇒ %s', async (env, expected) => {
     expect(await load(env)).toBe(expected);
   });
