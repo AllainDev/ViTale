@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HN",
+  "slug": "van-mieu-quoc-tu-giam",
+  "placeType": "spot",
+  "nameVi": "Văn Miếu – Quốc Tử Giám",
+  "nameEn": "Temple of Literature",
+  "latitude": 21.0286,
+  "longitude": 105.8356,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chính, số 58 phố Quốc Tử Giám",
+  "summaryVi": "Trường đại học đầu tiên của Việt Nam, nơi 82 tấm bia tiến sĩ đứng lặng giữa năm lớp sân rợp bóng cây.",
+  "summaryEn": "Vietnam's first national university, where 82 stone stelae carry the names of doctors across five quiet, tree-shaded courtyards.",
+  "storyVi": "Bước qua cổng Văn Miếu vào buổi sáng sớm, tiếng xe máy ngoài phố Quốc Tử Giám nhỏ dần sau lưng, chỉ còn tiếng chim trên những tán cây già và tiếng chổi tre quét sân.\n\nVăn Miếu được dựng năm 1070, thời vua Lý Thánh Tông, để thờ Khổng Tử. Năm 1076, vua Lý Nhân Tông lập Quốc Tử Giám ngay bên cạnh — nơi được xem là trường đại học đầu tiên của Việt Nam, dạy học liên tục đến năm 1779.\n\nKhu di tích chia thành năm lớp sân nối tiếp nhau. Ở sân thứ hai là **Khuê Văn Các**, gác nhỏ mái đỏ có ô cửa tròn, xây năm 1805 và nay là biểu tượng của Hà Nội. Sân thứ ba có giếng Thiên Quang, hai bên là 82 tấm bia đá đặt trên lưng rùa, ghi tên 1.307 người đỗ đạt qua 82 khoa thi từ năm 1442 đến năm 1779. Năm 2011, hệ thống bia này được UNESCO ghi vào danh mục Di sản Tư liệu Thế giới.\n\nĐừng đi vội. Hãy đọc vài dòng chữ khắc trên bia, rồi ngồi một lúc bên giếng Thiên Quang — góc yên nhất của cả khu. Sân thứ năm là khu Thái Học, dựng lại năm 2000, dành để tưởng nhớ ngôi trường xưa.\n\n**Mẹo nhỏ:** đến sớm, ngay sau giờ mở cửa, để tránh đoàn khách đông; ăn mặc lịch sự, che vai và gối vì đây vẫn là nơi thờ tự.",
+  "storyEn": "Step through the gate early in the morning and the traffic on Quoc Tu Giam Street fades behind you. What is left is birdsong in the old trees and the scratch of a bamboo broom on stone.\n\nThe Temple of Literature was founded in 1070 under Emperor Lý Thánh Tông to honour Confucius. In 1076 Emperor Lý Nhân Tông opened the Imperial Academy beside it. It is regarded as Vietnam's first national university, and it went on teaching until 1779.\n\nThe site unfolds as five courtyards. In the second stands **Khuê Văn Các**, the Constellation of Literature pavilion: a small red-roofed tower built in 1805 and now a symbol of Hanoi. The third courtyard frames the Well of Heavenly Clarity, lined by 82 stone stelae resting on the backs of turtles. Together they record 1,307 graduates of 82 royal examinations held between 1442 and 1779, and in 2011 UNESCO added them to its Memory of the World Register.\n\nTake it slowly. Read a few of the carved characters, then sit by the well, the calmest corner of the complex. The fifth courtyard, rebuilt in 2000, is dedicated to the academy itself.\n\n**A tip:** arrive soon after opening to stay ahead of the tour groups, and dress respectfully, with shoulders and knees covered, as this is still a place of worship.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+    "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_%E2%80%93_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m"
+  ],
+  "images": [
+    { "file": "_images/van-mieu-quoc-tu-giam-1.jpg", "altVi": "Cổng chính Văn Miếu nhìn từ phố Quốc Tử Giám", "altEn": "Main gate of the Temple of Literature from Quoc Tu Giam Street",
+      "credit": "Daderot", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Main_gate_-_Temple_of_Literature,_Hanoi_-_DSC04519.JPG" },
+    { "file": "_images/van-mieu-quoc-tu-giam-2.jpg", "altVi": "Cổng Đại Trung dẫn vào sân thứ hai", "altEn": "Dai Trung gate leading to the second courtyard",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dai_Trung_gate,_Temple_of_Literature,_Hanoi,_Vietnam,_20240123_0928_3065.jpg" },
+    { "file": "_images/van-mieu-quoc-tu-giam-3.jpg", "altVi": "Sân thứ ba với giếng Thiên Quang và hai dãy bia tiến sĩ", "altEn": "Third courtyard with the Well of Heavenly Clarity and rows of stelae",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Third_Courtyard,_Temple_of_Literature,_Hanoi,_Vietnam,_20240123_0947_3141.jpg" }
+  ]
+}

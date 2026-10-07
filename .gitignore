@@ -51,3 +51,6 @@ docs/fix-plan/_*
 
 # Python wheels / build artifacts rơi vào repo khi dev chạy pip ngoài venv
 *.whl
+
+# V3-11: anh goc diem den (upload thang len R2, khong commit)
+content/destinations/_images/

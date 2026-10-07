@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HUE",
+  "slug": "dai-noi-hue",
+  "placeType": "complex",
+  "nameVi": "Đại Nội Huế",
+  "nameEn": "Imperial City of Huế",
+  "latitude": 16.4697,
+  "longitude": 107.5778,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng Ngọ Môn (cổng chính phía nam)",
+  "summaryVi": "Hoàng thành của nhà Nguyễn: cổng Ngọ Môn, điện Thái Hòa và những khoảng sân lặng còn lại sau chiến tranh.",
+  "summaryEn": "The walled imperial city of the Nguyen emperors: the Meridian Gate, the Throne Hall and quiet courtyards that survived the war.",
+  "storyVi": "Đứng trước Ngọ Môn lúc nắng chiều, bức tường đá xám ngả sang màu vàng, mái lầu phía trên đổ bóng dài xuống sân. Đây là cổng chính phía nam của Hoàng thành, xây năm 1833 dưới thời vua Minh Mạng.\n\nHoàng thành Huế được khởi công năm 1804, thời vua Gia Long, khi Huế được chọn làm kinh đô mới, rồi được sửa sang, mở rộng đến quy mô hiện nay vào năm 1833. **Điện Thái Hòa**, nơi đặt ngai vàng và cử hành các đại lễ, dựng năm 1805 và được dời về vị trí hiện tại năm 1833. Sâu bên trong là Tử Cấm Thành, khu vực chỉ dành riêng cho hoàng gia.\n\nChiến sự năm 1968 tàn phá nặng nề nơi đây: trong khoảng 160 công trình, chỉ chừng 10 công trình chính còn đứng vững, trong đó có điện Thái Hòa, Thế Miếu và Hiển Lâm Các. Năm 1993, Quần thể di tích Cố đô Huế trở thành Di sản Văn hóa Thế giới đầu tiên của Việt Nam.\n\nHãy dành ít nhất nửa ngày. Đi chậm dọc những dãy hành lang, ngước nhìn các mảng khảm sành sứ trên mái và bờ nóc — mỗi mảnh vỡ được ghép lại thành hoa lá, rồng phượng.\n\n**Mẹo nhỏ:** mùa hè ở Huế nắng gắt, cuối năm lại mưa nhiều, nên mang theo nón và áo mưa mỏng; đi vào buổi sáng hoặc cuối chiều sẽ dễ chịu hơn.",
+  "storyEn": "Late in the afternoon the grey stone of the Meridian Gate turns gold, and the pavilion roofs above it throw long shadows across the square. This is the main southern entrance to the Imperial City, built in 1833 under Emperor Minh Mạng.\n\nWork on the citadel began in 1804 under Emperor Gia Long, who made Huế his new capital, and it was remodelled and enlarged to its present scale in 1833. The **Hall of Supreme Harmony**, where the throne stood and the great ceremonies took place, went up in 1805 and was moved to its current site in 1833. Deeper inside lay the Purple Forbidden City, open only to the imperial family.\n\nThe fighting of 1968 hit the complex hard. Of some 160 buildings, only about ten major ones survived, among them the Hall of Supreme Harmony, the Thế Miếu temple and the Hiển Lâm pavilion. In 1993 the Complex of Huế Monuments became Vietnam's first World Heritage Site.\n\nGive it at least half a day. Walk the long corridors slowly and look up at the roof ridges, decorated with mosaics made from broken porcelain.\n\n**A tip:** Huế summers are fierce and the end of the year is wet, so carry a hat and a light raincoat, and go in the morning or late afternoon.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Imperial_City_of_Hu%E1%BA%BF",
+    "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_di_t%C3%ADch_C%E1%BB%91_%C4%91%C3%B4_Hu%E1%BA%BF"
+  ],
+  "images": [
+    { "file": "_images/dai-noi-hue-1.jpg", "altVi": "Cổng Ngọ Môn của Hoàng thành Huế", "altEn": "The Meridian Gate of the Imperial City",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam,_Hue,_Imperial_City_of_Hue,_Meridian_Gate.jpg" },
+    { "file": "_images/dai-noi-hue-2.jpg", "altVi": "Mảng khảm sành sứ trên mái một công trình trong Hoàng thành", "altEn": "Porcelain mosaic decoration on a roof in the Imperial City",
+      "credit": "P. Hughes", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hue_-_Porcelain_mosaic_roof_art,_Hue_Imperial_City.jpg" },
+    { "file": "_images/dai-noi-hue-3.jpg", "altVi": "Thế Miếu trong Hoàng thành Huế", "altEn": "The Thế Miếu temple inside the Imperial City",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam,_Hue,_Imperial_City_of_Hue,_Th%E1%BA%BF_Mi%E1%BA%BFu.jpg" }
+  ]
+}

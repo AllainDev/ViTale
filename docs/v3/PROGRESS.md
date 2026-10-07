@@ -22,6 +22,22 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-11 — Nội dung điểm đến EN/VI — ⏸️ chờ duyệt 5 điểm mẫu
+- Ngày: 2026-10-07
+- Commit: xem `git log --grep "V3-11"`
+- File: tạo `content/destinations/{HN,QN,HUE,DN,LCAI}/*.json` (Văn Miếu, Vịnh Hạ Long, Đại Nội Huế, Phố cổ Hội An, Sa Pa), `content/destinations/CREDITS.md` (sinh tự động), `scripts/lint-destinations.mjs`; `.gitignore` thêm `content/destinations/_images/`.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `node scripts/lint-destinations.mjs` | PASS — 5 điểm, 14 ảnh (đủ trường, độ dài, nguồn, giấy phép, toạ độ ≤ 250 km tâm tỉnh, không từ cấm/emoji); thử bán kính 9000 ⇒ FAIL đúng |
+  | verify.ps1 | PASS |
+- Cách làm / quyết định:
+  - Mọi năm, con số, truyền thuyết lấy từ nguồn ghi trong `sources` (Wikipedia EN/VI, văn bản sáp nhập 2025). UNESCO chặn tải trang tự động nên chưa dẫn trực tiếp. Chi tiết nguồn mâu thuẫn ⇒ bỏ (năm xây nhà thờ đá Sa Pa: 1925 hay 1934; độ cao Fansipan).
+  - Toạ độ: theo toạ độ Wikipedia và trung vị geotag ảnh Commons (Nominatim/OSM chặn truy vấn tự động) — chủ dự án nên mở bản đồ kiểm 5 điểm.
+  - Ảnh: chỉ Wikimedia Commons, CC0 / CC BY / CC BY-SA, ngang, ≥ 1600 px; chưa xem bằng mắt từng ảnh để loại mặt người rõ.
+  - Script nhập (idempotent theo `slug`, `is_published=false`, tải ảnh Commons lên R2) **làm sau khi chủ dự án duyệt giọng văn** — tránh làm lại nếu mẫu JSON đổi.
+- Việc chủ dự án: đọc 5 bài (EN + VI) và duyệt giọng văn; xem 14 ảnh qua link trong `CREDITS.md`.
+
 ## TASK-V3-08.1 — Hợp nhất freemium của Dương (origin/main) với giới hạn chat V3-08 — ✅
 - Ngày: 2026-10-07
 - Commit: merge commit "merge: hợp nhất freemium (Dương) với giới hạn chat V3-08"

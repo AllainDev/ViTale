@@ -1,0 +1,27 @@
+{
+  "provinceCode": "QN",
+  "slug": "vinh-ha-long",
+  "placeType": "vast",
+  "nameVi": "Vịnh Hạ Long",
+  "nameEn": "Ha Long Bay",
+  "latitude": 20.9233,
+  "longitude": 106.9899,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Cảng tàu khách quốc tế Tuần Châu (đảo Tuần Châu)",
+  "summaryVi": "Gần hai nghìn hòn đảo đá vôi nhô lên từ mặt nước xanh, nơi truyền thuyết kể rồng mẹ đã hạ xuống.",
+  "summaryEn": "Nearly two thousand limestone islets rise from green water where, legend says, a mother dragon came down to defend the land.",
+  "storyVi": "Tàu rời bến Tuần Châu, và chẳng bao lâu những khối đá vôi đầu tiên hiện ra trong làn sương mỏng, khối này nối khối kia, như thể có ai rải chúng xuống mặt nước rồi quên nhặt lại.\n\nHạ Long nghĩa là “rồng hạ xuống”. Truyền thuyết kể rằng khi giặc ngoại xâm kéo đến, trời sai một đàn rồng xuống giúp người Việt giữ nước. Ngọc rồng nhả ra biến thành muôn hòn đảo, và nơi rồng mẹ hạ xuống được gọi là Hạ Long.\n\nVịnh có khoảng 1.969 hòn đảo, phần lớn là đá vôi, trải trên diện tích chừng 1.553 km². UNESCO công nhận Hạ Long là Di sản Thiên nhiên Thế giới năm 1994 vì vẻ đẹp cảnh quan, năm 2000 công nhận thêm giá trị địa chất, và năm 2023 mở rộng di sản sang quần đảo Cát Bà.\n\nTrong các hang động, hang Sửng Sốt rộng nhất với ba khoang lớn, đầy nhũ đá và măng đá. Muốn nghe được sự yên tĩnh của vịnh, hãy chèo kayak vào những vũng nước lặng giữa các vách đá, nơi tiếng máy tàu cuối cùng cũng lùi xa.\n\n**Mẹo nhỏ:** chọn tàu được cấp phép, luôn mặc áo phao khi chèo kayak. Mùa hè có thể có bão, nên xem dự báo thời tiết trước khi đặt chuyến ngủ đêm trên vịnh.",
+  "storyEn": "The boat pulls away from Tuan Chau harbour, and before long the first limestone towers appear through the haze, one behind another, as if someone had scattered them across the water and forgotten to pick them up.\n\nHa Long means “descending dragon”. The legend goes that when invaders threatened the country, the gods sent a family of dragons to protect it. The jewels they spat out became the islands, and the place where the mother dragon came down was named Ha Long.\n\nThe bay holds around 1,969 islets, most of them limestone, spread over roughly 1,553 square kilometres. UNESCO listed it as a World Heritage Site in 1994 for its scenery, recognised its geological value in 2000, and in 2023 extended the site to take in the Cat Ba archipelago.\n\nSung Sot Cave is the big one: three large chambers hung with stalactites and stalagmites. For the quiet side of the bay, paddle a kayak into the still lagoons between the cliffs, where the engine noise finally drops away.\n\n**A tip:** book a licensed boat and wear the life jacket when kayaking. Summer can bring storms, so check the forecast before committing to an overnight cruise.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%E1%BA%A1_Long_Bay",
+    "https://vi.wikipedia.org/wiki/V%E1%BB%8Bnh_H%E1%BA%A1_Long"
+  ],
+  "images": [
+    { "file": "_images/vinh-ha-long-1.jpg", "altVi": "Những tháp đá vôi trên vịnh Hạ Long", "altEn": "Limestone towers rising from Ha Long Bay",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay,_Tower_karsts.jpg" },
+    { "file": "_images/vinh-ha-long-2.jpg", "altVi": "Vịnh Hạ Long nhìn từ trên cao", "altEn": "Ha Long Bay seen from above",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ha_Long_Bay,_Vietnam,_View_from_above.jpg" },
+    { "file": "_images/vinh-ha-long-3.jpg", "altVi": "Mặt vịnh nhìn từ đảo Ti Tốp", "altEn": "The bay seen from Titov Island",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg" }
+  ]
+}

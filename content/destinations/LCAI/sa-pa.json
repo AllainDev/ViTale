@@ -1,0 +1,29 @@
+{
+  "provinceCode": "LCAI",
+  "slug": "sa-pa",
+  "placeType": "town",
+  "nameVi": "Sa Pa",
+  "nameEn": "Sa Pa",
+  "latitude": 22.336,
+  "longitude": 103.844,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Quảng trường trung tâm, cạnh nhà thờ đá",
+  "summaryVi": "Phố núi trên dãy Hoàng Liên Sơn, cửa ngõ lên Fansipan và những thung lũng ruộng bậc thang của người H'Mông, Dao Đỏ.",
+  "summaryEn": "A mountain town in the Hoang Lien Son range, gateway to Fansipan and to valleys of rice terraces farmed by Hmong and Red Dao families.",
+  "storyVi": "Sáng sớm ở Sa Pa, mây trôi ngang lưng núi rồi tan dần, để lộ những thửa ruộng bậc thang xếp lớp xuống thung lũng Mường Hoa.\n\nSa Pa nằm trên một cao nguyên giữa dãy Hoàng Liên Sơn. Khoảng năm 1905, người Pháp tìm đến vùng đất này và dần xây dựng chừng 300 biệt thự, biến nơi đây thành điểm nghỉ mát mùa hè. Ngôi **nhà thờ đá** ở trung tâm, xây theo lối Gothic bằng vật liệu địa phương, đến nay vẫn là chỗ hẹn hò quen thuộc của cả phố núi. Khí hậu mát quanh năm, nhiệt độ trung bình chừng 15–16°C, và thỉnh thoảng có tuyết rơi vào mùa đông.\n\nĐây là quê hương của nhiều dân tộc: người H'Mông đông nhất, hơn một nửa dân số, cùng người Dao Đỏ, Tày, Giáy, Xá Phó, Phù Lá, Hoa và Kinh. Đi bộ xuống các bản Cát Cát, Tả Van, Lao Chải, bạn sẽ đi qua ruộng lúa, nương ngô và những ngôi nhà truyền thống.\n\nCách trung tâm chừng 9 km về phía tây nam là đỉnh **Fansipan**, “nóc nhà Đông Dương”; từ tháng 2 năm 2016 đã có cáp treo đưa khách lên đỉnh.\n\n**Mẹo nhỏ:** mang áo ấm kể cả vào mùa hè vì đêm xuống lạnh nhanh; hỏi trước khi chụp ảnh người dân. Từ năm 2025, Sa Pa là một phường của tỉnh Lào Cai.",
+  "storyEn": "Early in the morning, cloud drifts across the mountainsides above Sa Pa and slowly burns off, uncovering rice terraces that step down into the Muong Hoa valley.\n\nSa Pa sits on a plateau in the Hoang Lien Son range. Around 1905 the French found their way up here and gradually built some 300 villas, turning it into a summer retreat. The **stone church** in the centre, built in Gothic style from local materials, is still where the whole town meets. The air stays cool all year, averaging around 15–16°C, and now and then it snows in winter.\n\nThis is home to many peoples. The Hmong are the largest group, more than half the population, alongside Red Dao, Tay, Giay, Xa Pho, Phu La, Hoa and Kinh families. Walk down to the villages of Cat Cat, Ta Van and Lao Chai and the path takes you past paddies, maize fields and traditional houses.\n\nAbout nine kilometres southwest stands **Fansipan**, the “Roof of Indochina”; since February 2016 a cable car has carried visitors to the summit.\n\n**A tip:** bring a warm layer even in summer, as nights turn cold quickly, and ask before photographing people. Since 2025 Sa Pa has been a ward of Lào Cai province.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Sa_Pa_(th%E1%BB%8B_x%C3%A3)",
+    "https://vi.wikipedia.org/wiki/Sa_Pa_(ph%C6%B0%E1%BB%9Dng)",
+    "https://en.wikipedia.org/wiki/Sa_Pa",
+    "https://en.wikipedia.org/wiki/Fansipan"
+  ],
+  "images": [
+    { "file": "_images/sa-pa-1.jpg", "altVi": "Ruộng bậc thang ở Sa Pa", "altEn": "Rice terraces near Sa Pa",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paddy_fields_in_L%C3%A0o_Cai,_Sa_Pa,_Vietnam,_20240125_1049_3420.jpg" },
+    { "file": "_images/sa-pa-2.jpg", "altVi": "Thung lũng Mường Hoa nhìn từ Tả Van", "altEn": "The Muong Hoa valley seen from Ta Van",
+      "credit": "Andre Hospers", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ta_Van_Muong_Ha_vallei_(56941).jpg" },
+    { "file": "_images/sa-pa-3.jpg", "altVi": "Ruộng lúa trên sườn núi Sa Pa", "altEn": "Paddy fields on the slopes around Sa Pa",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paddy_fields_in_L%C3%A0o_Cai,_Sa_Pa,_Vietnam,_20240125_1051_3423.jpg" }
+  ]
+}

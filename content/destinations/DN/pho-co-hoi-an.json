@@ -1,0 +1,25 @@
+{
+  "provinceCode": "DN",
+  "slug": "pho-co-hoi-an",
+  "placeType": "complex",
+  "nameVi": "Phố cổ Hội An",
+  "nameEn": "Hội An Ancient Town",
+  "latitude": 15.877,
+  "longitude": 108.3285,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chùa Cầu (Cầu Nhật Bản), đầu đường Trần Phú",
+  "summaryVi": "Thương cảng xưa bên sông Thu Bồn, với Chùa Cầu bằng gỗ, các hội quán người Hoa và những dãy nhà cổ còn nguyên nếp.",
+  "summaryEn": "An old trading port on the Thu Bon River, with a wooden covered bridge, Chinese assembly halls and streets of preserved merchant houses.",
+  "storyVi": "Buổi sáng ở Hội An bắt đầu sớm: tiếng xe đạp lách cách trên đường Trần Phú, những cánh cửa gỗ lần lượt mở ra, và mặt sông Thu Bồn còn phẳng lặng.\n\nTừ thế kỷ 15 đến thế kỷ 19, nơi đây là một thương cảng sầm uất, nơi thương nhân nước ngoài ghé lại buôn bán. Người Hoa đến lập nghiệp và dựng năm hội quán theo lối kiến trúc truyền thống của quê nhà. Vào đầu thế kỷ 17, một cây cầu gỗ có mái dài chừng 10 mét được dựng lên — **Chùa Cầu**, hay Cầu Nhật Bản, đến nay vẫn là hình ảnh quen thuộc nhất của phố.\n\nNăm 1999, Đô thị cổ Hội An được UNESCO ghi danh là Di sản Văn hóa Thế giới. Từ năm 2025, sau khi tỉnh Quảng Nam hợp nhất với Đà Nẵng, Hội An trở thành một phường của thành phố Đà Nẵng.\n\nPhố cổ đẹp nhất khi đi bộ. Rẽ vào một hội quán, ngồi một lúc ở hiên một ngôi nhà cổ, rồi ra bờ sông khi chiều xuống và những chiếc đèn lồng bắt đầu sáng.\n\n**Mẹo nhỏ:** đến trước 8 giờ sáng để có những con phố vắng; ăn mặc kín vai và gối khi vào hội quán, đền chùa.",
+  "storyEn": "Mornings in Hội An start early: bicycles rattle along Trần Phú Street, wooden shopfronts fold open one after another, and the Thu Bồn River is still flat and quiet.\n\nFrom the 15th to the 19th century this was a busy trading port where foreign merchants came to do business. Chinese settlers built five assembly halls in the traditional style of their home regions. In the early 17th century a ten-metre wooden bridge with a roof went up here. Known as the **Japanese Covered Bridge**, it is still the town's best-known image.\n\nUNESCO inscribed Hội An Ancient Town as a World Heritage Site in 1999. Since 2025, when Quảng Nam province merged into Đà Nẵng, the town has been a ward of Đà Nẵng city.\n\nThe old town is best on foot. Step into an assembly hall, sit for a while on the porch of an old house, then walk down to the river as the light fades and the lanterns come on.\n\n**A tip:** come before 8 a.m. for empty streets, and cover shoulders and knees when entering assembly halls and temples.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%E1%BB%99i_An_Old_Town",
+    "https://thuvienphapluat.vn/phap-luat-nha-dat/pho-co-hoi-an-thuoc-phuong-nao-sau-sap-nhap-tu-ngay-0172025-hoi-an-o-dau-sau-sap-nhap-9546.html"
+  ],
+  "images": [
+    { "file": "_images/pho-co-hoi-an-1.jpg", "altVi": "Một góc phố cổ Hội An", "altEn": "A street in Hội An Ancient Town",
+      "credit": "Andre Hospers", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hoi_An_Ancient_Town.jpg" },
+    { "file": "_images/pho-co-hoi-an-2.jpg", "altVi": "Nhà cổ ven sông Thu Bồn", "altEn": "Old houses along the Thu Bồn River",
+      "credit": "Steffen Schmitz", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%99i_An,_Ancient_Town,_2020-01_CN-06.jpg" }
+  ]
+}
