@@ -540,6 +540,8 @@ html.reveal-ready [data-reveal].is-visible { opacity: 1; transform: none; }
 }
 .nav-link:hover::after { transform: scaleX(1); }
 .nav-link[aria-current="page"]::after { transform: scaleX(1); background: var(--color-hong-sen); }
+html { scroll-padding-top: calc(3.5rem + env(safe-area-inset-top)); }
+@media (min-width: 1024px) { html { scroll-padding-top: calc(4rem + env(safe-area-inset-top)); } }
 .site-header { transition: box-shadow 300ms var(--ease-out-soft), background-color 300ms; }
 .site-header .site-header-row { transition: height 300ms var(--ease-out-soft); }
 .site-header[data-scrolled="true"] { box-shadow: 0 6px 24px -12px rgba(184, 58, 114, 0.28); }

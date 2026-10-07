@@ -67,7 +67,7 @@
 - **File / dòng**: `frontend/src/lib/locales/en.ts` (dòng 13, 19, 33, 96, 172, 352, 353, 378, 379, 434, 624…), `vi.ts` tương ứng
 - **Mức độ**: 🟡
 - **Đề xuất**: V3-07.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ V3-07 (đổi thành Digital Passport / Hộ chiếu số; bỏ chữ "AI" ở các câu khách khác; xoá `src/dictionaries/` không ai dùng).
 
 ### V3-010 — Bán kính check-in bị chặn 10–1000 m
 - **File / dòng**: `backend/Domain/Entities/Checkpoint.cs` (`Create`, `UpdateRadius`)

@@ -85,10 +85,10 @@ export function AccountMenu({ user, labels, onOpenProfile, onScanDoll, onLogout 
         aria-controls={menuId}
         aria-label={`${labels.accountMenu}: ${displayName(user)}`}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-hong-phan py-0.5 pl-0.5 pr-3 text-hong-sen transition-colors duration-200 hover:bg-hong-nhat"
+        className="flex min-h-11 items-center gap-2 rounded-full border-[1.5px] border-hong-phan py-0.5 pl-0.5 pr-0.5 text-hong-sen xl:pr-3 transition-colors duration-200 hover:bg-hong-nhat"
       >
         <AccountAvatar user={user} />
-        <span className="max-w-[9rem] truncate text-sm font-bold">{displayName(user)}</span>
+        <span className="hidden max-w-[14ch] truncate text-sm font-bold xl:inline">{displayName(user)}</span>
         <ChevronDown size={16} aria-hidden="true" />
       </button>
       {open && (

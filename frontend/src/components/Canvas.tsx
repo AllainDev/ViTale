@@ -193,7 +193,7 @@ export default function Canvas({
           </div>
 
           {/* ========================================================= */}
-          {/* SCREEN 3: AI PASSPORT (Màn hình 4) — requires auth         */}
+          {/* SCREEN 3: DIGITAL PASSPORT (Màn hình 4) — requires auth         */}
           {/* ========================================================= */}
           {activeScreen === "passport" && !user?.isRegistered && (
             <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">

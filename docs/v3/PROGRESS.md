@@ -22,6 +22,28 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-07 — Header + đổi tên Hộ chiếu số — ✅
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-07"`
+- File: tạo `src/hooks/useNavOverflow.ts`, `src/components/site/__tests__/SiteHeader.test.tsx` (3), `e2e/header.spec.ts`; sửa `SiteHeader.tsx`, `AccountMenu.tsx`, `locales/en.ts`, `locales/vi.ts`, `globals.css` (`scroll-padding-top`), `Canvas.tsx` + `DollList.tsx` (comment); xoá `src/dictionaries/` (bản từ điển cũ, không file nào import).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `grep -rnE "AI Passport\|Hộ chiếu AI\|AI PASSPORT" frontend/src` | rỗng |
+  | verify.ps1 | PASS — build 0 lỗi; BE 389/389; tsc 0; jest 348/348 |
+  | `npx playwright test e2e/header.spec.ts --project=chromium` | 8/8 PASS (320…1920 × EN/VI, ảnh ở `frontend/test-results/header/`) |
+- Câu đã viết lại bỏ chữ "AI": subSlogan (EN "a digital passport on your phone" / VI "hộ chiếu số trên điện thoại"), `guideTitle` ("3D guide" / "Hướng dẫn viên 3D"), `guideSignInDesc` ("your guide to…" / "hướng dẫn viên về…"), mọi "AI Passport"/"Hộ chiếu AI" ⇒ "Digital Passport"/"Hộ chiếu số". Nhãn nav: Nàng Tấm · Khám phá · Búp bê · Hộ chiếu số · Liên hệ (EN: Nang Tam · Discover · Dolls · Digital Passport · Contact); Trợ lý bỏ khoá.
+- Lệch so với task + lý do (tự quyết):
+  - `LanguageSwitch` không sửa — đã có 2 ô cố định `w-9`.
+  - Thu gọn: nav luôn được dựng (để đo) và `invisible` + `aria-hidden` + `tabIndex=-1` khi không vừa; trước khi đo dùng fallback `lg`. Không cần độ trễ riêng: khi thu gọn, nút menu chiếm chỗ nên cột giữa hẹp hơn ⇒ không nhấp nháy ở mép.
+  - Cụm EN/VI + Đăng nhập hiện từ 768 px (`md`) cùng nút menu; < 768 px chỉ logo + menu.
+  - Header không còn co lại khi cuộn (cố định 56/64 px theo mục 6) — vẫn đổ bóng khi cuộn.
+  - `scroll-padding-top` đặt ở `globals.css` (file ngoài danh sách, 2 dòng).
+- STYLE-CHECKLIST: ✅ không gradient/glow · ✅ icon lucide · ✅ không chữ "AI" phía khách · ➖ ảnh (không đổi) · ✅ điểm nhấn (mục active) · ✅ bóng mềm · ✅ font giữ nguyên · ➖ chữ hướng dẫn · ✅ tương phản (giữ màu cũ) · ✅ vùng bấm ≥ 44 px (`min-h-11`) · ✅ animation transform/opacity (giữ cũ) · ✅ 320–1920 × EN/VI không tràn.
+- FINDINGS: V3-009 ✅.
+- Việc chủ dự án: xem ảnh `frontend/test-results/header/*.png` hoặc mở site sau deploy ở 1024 px tiếng Việt.
+- Effort task kế: V3-08 = H.
+
 ## TASK-V3-06 — Route và điều hướng — ✅
 - Ngày: 2026-10-07
 - Commit: `git log --grep "V3-06"`

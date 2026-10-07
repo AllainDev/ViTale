@@ -18,7 +18,7 @@ type Props = {
   onOpen: (slug: string) => void;
   /** Click "Ask about her" / "Contact us" → điều hướng màn Contact (topic=product[&doll=slug]). */
   onAsk: (slug?: string) => void;
-  /** Click "Open AI Passport" trong HowSheTalks. */
+  /** Click "Open Digital Passport" trong HowSheTalks. */
   onOpenPassport?: () => void;
 };
 

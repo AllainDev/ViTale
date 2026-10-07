@@ -10,6 +10,7 @@ import type { Translations } from '../../lib/i18n';
 import { Button } from '../ui/Button';
 import { AccountAvatar, AccountMenu, displayName } from './AccountMenu';
 import { LanguageSwitch, type SiteLanguage } from './LanguageSwitch';
+import { useNavOverflow } from '../../hooks/useNavOverflow';
 
 /**
  * SiteHeader — TASK-R02 bước 5, chỉnh theo phản hồi 2026-09-27 (D8):
@@ -77,13 +78,20 @@ export function SiteHeader({
   }, [overlay]);
   const transparent = overlay && overStage;
 
+  // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Búp bê · Hộ chiếu số · Liên hệ.
   const items: NavItem[] = [
+    { id: 'assistant', label: s.nav.guide, locked: false },
     { id: 'home', label: s.nav.home, locked: false },
     { id: 'collections', label: s.nav.dolls, locked: false },
     { id: 'passport', label: s.nav.passport, locked: !registered },
-    { id: 'assistant', label: s.nav.guide, locked: !registered },
     { id: 'contact', label: s.nav.contact, locked: false },
   ];
+
+  // Thu gọn theo độ dài chữ thật; null (chưa đo) ⇒ dự phòng CSS `lg`.
+  const navBoxRef = useRef<HTMLDivElement>(null);
+  const collapsed = useNavOverflow(navBoxRef, [language, registered, user?.fullName]);
+  const navVis = collapsed === null ? 'invisible lg:visible' : collapsed ? 'invisible' : '';
+  const burgerVis = collapsed === null ? 'flex lg:hidden' : collapsed ? 'flex' : 'hidden';
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
@@ -106,14 +114,11 @@ export function SiteHeader({
     };
   }, [menuOpen, closeMenu]);
 
-  // Lên màn hình lớn thì đóng tấm phủ.
+  // Nav đã vừa lại (màn rộng ra) thì đóng tấm phủ.
   useEffect(() => {
-    if (!menuOpen) return;
-    const mq = window.matchMedia('(min-width: 1024px)');
-    const onChange = () => { if (mq.matches) setMenuOpen(false); };
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [menuOpen]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đóng tấm phủ khi kết quả đo nav đổi
+    if (collapsed === false) setMenuOpen(false);
+  }, [collapsed]);
 
   // V3-06: điều hướng bằng <Link> (URL thật, prefetch, mở tab mới được); onNavigate giữ cho nơi khác gọi.
   void onNavigate;
@@ -137,7 +142,7 @@ export function SiteHeader({
       href={href('home')}
       onClick={() => setMenuOpen(false)}
       aria-label={s.homeLabel}
-      className="flex min-h-11 items-center font-heading text-[22px] font-bold uppercase leading-none tracking-[0.22em] text-muc transition-colors duration-300 hover:text-hong-sen lg:text-[26px]"
+      className="flex min-h-11 items-center whitespace-nowrap font-heading text-[22px] font-bold uppercase leading-none tracking-[0.22em] text-muc transition-colors duration-300 hover:text-hong-sen lg:text-[26px]"
     >
       {t.brandName}
     </Link>
@@ -147,7 +152,7 @@ export function SiteHeader({
     <header
       data-scrolled={scrolled && !transparent ? 'true' : 'false'}
       data-transparent={transparent ? 'true' : 'false'}
-      className={`site-header sticky top-0 z-30 border-b ${
+      className={`site-header sticky top-0 z-30 border-b pt-[env(safe-area-inset-top)] ${
         transparent
           ? 'border-transparent bg-transparent'
           : overlay
@@ -155,24 +160,23 @@ export function SiteHeader({
             : 'border-hong-phan/40 bg-white'
       }`}
     >
-      <div
-        className={`site-header-row mx-auto flex max-w-[1280px] items-center justify-between gap-4 px-5 lg:px-10 ${
-          scrolled ? 'h-14 lg:h-16' : 'h-16 lg:h-[72px]'
-        }`}
-      >
+      {/* V3-07: chiều cao cố định 56/64px; lưới auto|1fr|auto — nav giữa co theo chỗ trống, không đẩy 2 bên. */}
+      <div className="site-header-row mx-auto grid h-14 max-w-[1280px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 lg:h-16 lg:px-10">
         {logo}
 
-        {/* Desktop */}
-        <nav aria-label={s.mainNav} className="hidden lg:block">
-          <ul className="m-0 flex list-none items-center gap-8 p-0 xl:gap-10">
+        {/* Desktop — luôn dựng để đo; không vừa thì ẩn (invisible) và dùng nút menu. */}
+        <div ref={navBoxRef} className="flex min-w-0 justify-center overflow-hidden">
+        <nav aria-label={s.mainNav} aria-hidden={collapsed ? true : undefined} className={navVis}>
+          <ul className="m-0 flex list-none items-center gap-6 whitespace-nowrap p-0 xl:gap-9">
             {items.map((item) => {
               const active = activeScreen === item.id;
               return (
                 <li key={item.id}>
                   <Link
                     href={href(item.id)}
+                    tabIndex={collapsed ? -1 : undefined}
                     aria-current={active ? 'page' : undefined}
-                    className={`nav-link flex min-h-11 items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.12em] transition-colors duration-300 ${
+                    className={`nav-link flex min-h-11 items-center gap-1.5 whitespace-nowrap text-[clamp(12px,0.7rem+0.25vw,14px)] font-extrabold uppercase tracking-[0.08em] transition-colors duration-300 ${
                       active ? 'text-hong-sen' : 'text-muc hover:text-hong-sen'
                     }`}
                   >
@@ -189,8 +193,10 @@ export function SiteHeader({
             })}
           </ul>
         </nav>
+        </div>
 
-        <div className="hidden items-center gap-4 lg:flex">
+        <div className="flex items-center justify-end gap-3">
+        <div className="hidden items-center gap-4 md:flex">
           {langSwitch}
           {registered && user ? (
             <AccountMenu
@@ -201,7 +207,7 @@ export function SiteHeader({
               onLogout={onLogout}
             />
           ) : (
-            <Button onClick={onSignIn} className="min-h-10 px-7 text-[13px] uppercase tracking-[0.12em]">
+            <Button onClick={onSignIn} className="min-h-10 whitespace-nowrap px-6 text-[13px] uppercase tracking-[0.08em]">
               {s.signIn}
             </Button>
           )}
@@ -215,10 +221,11 @@ export function SiteHeader({
           aria-expanded={menuOpen}
           aria-controls={panelId}
           aria-label={s.openMenu}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-muc transition-colors duration-200 hover:bg-hong-nhat hover:text-hong-sen lg:hidden"
+          className={`h-11 w-11 shrink-0 items-center justify-center rounded-full text-muc transition-colors duration-200 hover:bg-hong-nhat hover:text-hong-sen ${burgerVis}`}
         >
           <Menu size={26} aria-hidden="true" />
         </button>
+        </div>
       </div>
 
       {menuOpen && (
@@ -227,7 +234,7 @@ export function SiteHeader({
           role="dialog"
           aria-modal="true"
           aria-label={s.menu}
-          className="overlay-in fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white lg:hidden"
+          className="overlay-in fixed inset-0 z-50 flex flex-col overflow-y-auto bg-white"
         >
           <div className="flex h-16 shrink-0 items-center justify-between border-b border-hong-phan/50 px-5">
             {logo}
