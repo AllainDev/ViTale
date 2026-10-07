@@ -8,6 +8,7 @@ import { useAuth } from '../../context/AuthContext';
 import GoogleLoginButton from './GoogleLoginButton';
 import FacebookLoginButton from './FacebookLoginButton';
 import { hasPendingClaim } from '../../lib/pendingClaim';
+import { safeReturnTo } from '../../lib/routes';
 import type { ActiveScreen, BrandTheme } from '../../types';
 import { API_BASE_URL } from '@/lib/apiBase';
 
@@ -105,7 +106,11 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
         setEmail('');
         setPassword('');
         setError('');
-        if (!hasPendingClaim()) setActiveScreen('profile');
+        // V3-06 (E1): quay lại trang trước khi đăng nhập (returnTo nội bộ), không có ⇒ Trợ lý 3D.
+        if (!hasPendingClaim()) {
+          const back = safeReturnTo(new URLSearchParams(window.location.search).get('returnTo'));
+          if (back) router.push(back); else setActiveScreen('assistant');
+        }
       } else {
         setSuccess(hasPendingClaim() ? `${t.auth.registerSuccess} ${t.scan.verifyThenLogin}` : t.auth.registerSuccess);
         reset('login');

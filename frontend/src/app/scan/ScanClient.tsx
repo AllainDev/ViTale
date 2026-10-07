@@ -13,6 +13,7 @@ import { claimToken, goToAssistant, navigateTo } from '../../components/dolls/Pe
 import { getPendingClaim, parseClaimInput, savePendingClaim } from '../../lib/pendingClaim';
 import { format, tr } from '../../lib/i18n';
 import { userMessage } from '../../lib/userError';
+import { pathFor } from '../../lib/routes';
 import type { OwnedDoll } from '../../lib/api';
 
 type State = 'reading' | 'claiming' | 'success' | 'error' | 'empty';
@@ -58,7 +59,7 @@ export default function ScanClient() {
     setState('claiming');
     const outcome = await claimToken(tk);
     if (outcome.kind === 'login') {
-      navigateTo('/?screen=auth&reason=claim');
+      navigateTo(`${pathFor(lang, 'auth')}?reason=claim`);
       return;
     }
     if (outcome.kind === 'error') {
@@ -70,7 +71,7 @@ export default function ScanClient() {
     setDoll(outcome.doll);
     setAlreadyOwned(outcome.alreadyOwned);
     setState('success');
-  }, [t]);
+  }, [t, lang]);
 
   // 2. Có mã + biết trạng thái đăng nhập ⇒ chuyển đăng nhập hoặc mở khoá (đúng một lần).
   useEffect(() => {
@@ -78,12 +79,12 @@ export default function ScanClient() {
     started.current = true;
     if (!isAuthenticated) {
       savePendingClaim(token);
-      navigateTo('/?screen=auth&reason=claim');
+      navigateTo(`${pathFor(lang, 'auth')}?reason=claim`);
       return;
     }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- bắt đầu mở khoá đúng một lần khi đã biết trạng thái đăng nhập
     void run(token);
-  }, [token, isLoading, isAuthenticated, run]);
+  }, [token, isLoading, isAuthenticated, run, lang]);
 
   // 3. Mở khoá xong ⇒ hiệu ứng rồi vào Trợ lý 3D.
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function ScanClient() {
                 {canRetry && token && (
                   <button type="button" className={btnPrimary} onClick={() => void run(token)}>{t.errors.tryAgain}</button>
                 )}
-                <Link href="/?screen=contact&topic=account" className={btnGhost}>{t.scan.contact}</Link>
+                <Link href={`${pathFor(lang, 'contact')}?topic=account`} className={btnGhost}>{t.scan.contact}</Link>
                 <Link href="/" className="text-sm text-chu-phu underline-offset-4 hover:underline">{t.errors.backHome}</Link>
               </div>
             </div>
@@ -138,7 +139,7 @@ export default function ScanClient() {
               <h1 className="font-heading text-2xl text-muc">{t.scan.emptyTitle}</h1>
               <p className="text-sm text-chu-phu">{t.scan.emptyBody}</p>
               <div className="flex flex-col items-center gap-2 pt-2">
-                <Link href="/?screen=assistant&scan=1" className={btnPrimary}>{t.scan.openScanner}</Link>
+                <Link href={`${pathFor(lang, 'assistant')}?scan=1`} className={btnPrimary}>{t.scan.openScanner}</Link>
                 <Link href="/" className="text-sm text-chu-phu underline-offset-4 hover:underline">{t.errors.backHome}</Link>
               </div>
             </div>

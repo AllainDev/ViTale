@@ -22,6 +22,28 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-06 — Route và điều hướng — ✅
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-06"`
+- File: tạo `src/lib/routes.ts` (+ test 5 ca), `src/app/[lang]/layout.tsx` (+`meta.ts`), `[lang]/page.tsx`, `discover|dolls|passport|contact|login|account/page.tsx`, `components/site/RootRedirect.tsx`, `e2e/routing.spec.ts`; sửa `app/page.tsx`, `CanvasWrapper.tsx`, `Canvas.tsx` (đăng xuất), `SiteHeader.tsx` (`<Link>`), `LanguageContext.tsx`, `PendingClaimRunner.tsx`, `ScanClient.tsx` (chỉ đích chuyển hướng), `AuthScreen.tsx` (`returnTo`), `CompanionTopBar.tsx`, `CompanionControls.tsx` (link chia sẻ), `DollCard.tsx`, `LegalPage.tsx`, 3 trang `auth/*`; 2 test jest + 5 spec e2e cũ đổi `?screen=` sang URL mới; xoá `public/sw.js`.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi/11 cảnh báo; BE 389/389; tsc 0; jest 345/345 |
+  | `npm run build` | PASS — `out/en.html`, `out/vi.html`, `out/vi/discover.html`, `out/en/dolls.html`, `out/en/login.html`, `out/en/account.html` |
+  | `npx playwright test routing scan-claim i18n passport-map contact-request --project=chromium` | 21/21 PASS (routing+scan-claim chạy lại 3 lần liên tiếp đều PASS) |
+  | `grep -rn "screen=" src` | chỉ còn trong `routes.ts` (đọc link cũ) và comment |
+- Lệch so với task + lý do (tự quyết):
+  - `trailingSlash: false` giữ nguyên ⇒ file là `out/en.html`, `out/en/dolls.html` (không phải `out/en/index.html` như mục 6 ghi); Cloudflare Pages phục vụ `/en` và `/en/dolls` đúng file này. URL không có `/` cuối.
+  - Không tạo `public/_redirects` — không cần dòng nào (gốc `/` do `RootRedirect` phía client xử lý để đọc `?screen=` + ngôn ngữ đã lưu).
+  - Không sửa `AccountMenu.tsx`, `AuthContext.tsx`, `useDollRoute.ts`: AccountMenu không tự điều hướng; đăng xuất nằm ở `Canvas.onLogout` (gọi `logout()` rồi `location.replace('/{lang}/discover')` — tải lại hẳn để Back không thấy dữ liệu cũ); `useDollRoute` dùng `history.pushState` mà App Router đồng bộ được.
+  - Test "model không tải lại": headless không tải `.glb` (0 request) ⇒ test kiểm thêm cửa sổ không tải lại + node `<canvas>` giữ nguyên, và `.glb ≤ 1`.
+  - Gõ `/en` trước khi hydrate: `[lang]/layout` bọc `CanvasWrapper` trong `Suspense` (do `useSearchParams`).
+- FINDINGS: V3-012 ✅; mới V3-020 (e2e + `.next` dùng chung).
+- LESSONS: L-006 (heredoc/sed gộp `\`) — 2 lần.
+- Việc chủ dự án: deploy FE; mở `vitale.com.vn/` ⇒ tới `/en`; F5 ở `/en/dolls`; đăng xuất ⇒ `/en/discover`.
+- Effort task kế: V3-07 = M.
+
 ## TASK-V3-05 — Dọn model 3D — ✅
 - Ngày: 2026-10-07
 - Commit: `git log --grep "V3-05"`

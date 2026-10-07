@@ -18,6 +18,7 @@ import { SiteFooter } from './site/SiteFooter';
 import { RevealObserver } from './site/RevealObserver';
 import { JourneyLanding } from './journey/JourneyLanding';
 import type { SiteLanguage } from './site/LanguageSwitch';
+import { pathFor } from '../lib/routes';
 
 import {
   Mail,
@@ -157,7 +158,11 @@ export default function Canvas({
         }}
         onOpenProfile={() => setActiveScreen("profile")}
         onScanDoll={() => setShowQRScanner(true)}
-        onLogout={() => { logout(); }}
+        onLogout={async () => {
+          // V3-06 (E1): đăng xuất ⇒ Khám phá; replace + tải lại để Back không còn thấy dữ liệu cá nhân trong bộ nhớ.
+          await logout();
+          window.location.replace(pathFor(currentLanguage, 'home'));
+        }}
         t={t}
         overlay={activeScreen === 'home'}
       />

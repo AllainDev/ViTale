@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
+import Link from 'next/link';
+import { pathFor } from '../../lib/routes';
 import { Lock, LogOut, Menu, QrCode, User as UserIcon, X } from 'lucide-react';
 import type { ActiveScreen } from '../../types';
 import type { User } from '../../context/AuthContext';
@@ -113,10 +115,9 @@ export function SiteHeader({
     return () => mq.removeEventListener('change', onChange);
   }, [menuOpen]);
 
-  const go = (screen: ActiveScreen) => {
-    setMenuOpen(false);
-    onNavigate(screen);
-  };
+  // V3-06: điều hướng bằng <Link> (URL thật, prefetch, mở tab mới được); onNavigate giữ cho nơi khác gọi.
+  void onNavigate;
+  const href = (screen: ActiveScreen) => pathFor(language, screen);
   const act = (fn: () => void) => () => {
     setMenuOpen(false);
     fn();
@@ -132,14 +133,14 @@ export function SiteHeader({
   );
 
   const logo = (
-    <button
-      type="button"
-      onClick={() => go('home')}
+    <Link
+      href={href('home')}
+      onClick={() => setMenuOpen(false)}
       aria-label={s.homeLabel}
       className="flex min-h-11 items-center font-heading text-[22px] font-bold uppercase leading-none tracking-[0.22em] text-muc transition-colors duration-300 hover:text-hong-sen lg:text-[26px]"
     >
       {t.brandName}
-    </button>
+    </Link>
   );
 
   return (
@@ -168,9 +169,8 @@ export function SiteHeader({
               const active = activeScreen === item.id;
               return (
                 <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => go(item.id)}
+                  <Link
+                    href={href(item.id)}
                     aria-current={active ? 'page' : undefined}
                     className={`nav-link flex min-h-11 items-center gap-1.5 text-[13px] font-extrabold uppercase tracking-[0.12em] transition-colors duration-300 ${
                       active ? 'text-hong-sen' : 'text-muc hover:text-hong-sen'
@@ -183,7 +183,7 @@ export function SiteHeader({
                         <span className="sr-only">({s.signInRequired})</span>
                       </>
                     )}
-                  </button>
+                  </Link>
                 </li>
               );
             })}
@@ -252,9 +252,9 @@ export function SiteHeader({
                     className="item-in border-b border-hong-phan/50"
                     style={{ '--item-delay': `${80 + i * 60}ms` } as CSSProperties}
                   >
-                    <button
-                      type="button"
-                      onClick={() => go(item.id)}
+                    <Link
+                      href={href(item.id)}
+                      onClick={() => setMenuOpen(false)}
                       aria-current={active ? 'page' : undefined}
                       className={`flex min-h-14 w-full items-center gap-2 text-left font-heading text-[28px] font-semibold ${
                         active ? 'text-hong-sen' : 'text-muc'
@@ -267,7 +267,7 @@ export function SiteHeader({
                           <span className="sr-only">({s.signInRequired})</span>
                         </>
                       )}
-                    </button>
+                    </Link>
                   </li>
                 );
               })}

@@ -1,8 +1,7 @@
 import { test, expect } from '@playwright/test';
 
-// Màn hình sản phẩm là một ActiveScreen trên trang chủ (CanvasWrapper đọc ?screen=),
-// không phải route riêng — xem TASK-20 Bước 3.2, phương án B.
-const PRODUCTS_URL = '/?screen=collections';
+// V3-06: màn sản phẩm có URL thật /{lang}/dolls (layout [lang] giữ canvas 3D).
+const PRODUCTS_URL = '/en/dolls';
 
 test.describe('ViTale Showcase E2E Integration', () => {
   test('hiển thị danh sách sản phẩm lấy từ backend', async ({ page }) => {

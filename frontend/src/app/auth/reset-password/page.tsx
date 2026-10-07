@@ -4,6 +4,7 @@ import { useState, Suspense, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Lock, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { pathFor } from '../../../lib/routes';
 import { getTranslation } from '../../../lib/i18n';
 import { checkPassword } from '../../../lib/passwordPolicy';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
@@ -98,7 +99,7 @@ function ResetPasswordContent() {
 
       setSuccess(true);
       setTimeout(() => {
-        router.push('/?screen=auth');
+        router.push(pathFor(language, 'auth'));
       }, 3000);
     } catch (err) {
       setError(t.auth.networkError);
@@ -115,7 +116,7 @@ function ResetPasswordContent() {
           {t.auth.invalidTokenDesc}
         </p>
         <button
-          onClick={() => router.push('/?screen=auth')}
+          onClick={() => router.push(pathFor(language, 'auth'))}
           className="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700"
         >
           {t.auth.requestNewLink}

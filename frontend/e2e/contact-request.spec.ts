@@ -7,7 +7,7 @@ test.describe('Contact request — happy + honeypot', () => {
       body = route.request().postDataJSON();
       await route.fulfill({ status: 201, json: { code: 'VT-7K2M9Q' } });
     });
-    await page.goto('/?screen=contact');
+    await page.goto('/en/contact');
     await page.locator('#contact-name').fill('Nguyen Van A');
     await page.locator('#contact-email').fill('a@example.com');
     await page.locator('#contact-message').fill('I would like to ask about the dolls, thank you.');
@@ -28,7 +28,7 @@ test.describe('Contact request — happy + honeypot', () => {
       body = route.request().postDataJSON();
       await route.fulfill({ status: 201, json: { code: 'VT-ORDER1' } });
     });
-    await page.goto('/?screen=contact');
+    await page.goto('/en/contact');
     await page.getByRole('radio', { name: /Order a doll/ }).click();
     const doll = page.locator('#contact-productSlug');
     await expect(doll.locator('option')).toHaveCount(2); // "—" + Nàng Tấm (không có set quà)
@@ -43,7 +43,7 @@ test.describe('Contact request — happy + honeypot', () => {
   });
 
   test('ô bẫy honeypot không nhận focus bằng Tab và bị ẩn với trình đọc màn hình', async ({ page }) => {
-    await page.goto('/?screen=contact');
+    await page.goto('/en/contact');
     const hp = page.locator('input[name="website"]');
     await expect(hp).toHaveAttribute('tabindex', '-1');
     await expect(hp).toHaveAttribute('aria-hidden', 'true');

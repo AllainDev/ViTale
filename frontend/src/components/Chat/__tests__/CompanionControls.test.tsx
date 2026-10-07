@@ -70,7 +70,7 @@ describe('CompanionControls', () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId('share-button'));
     });
-    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('screen=assistant'));
+    expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/\/vi$/));
     if (origShare) nav.share = origShare;
   });
 });

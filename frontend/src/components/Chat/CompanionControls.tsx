@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { Mic, MicOff, Camera, Share2 } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
 import { captureScreenshot } from './captureScreenshot';
+import { pathFor } from '../../lib/routes';
 
 interface CompanionControlsProps {
   onTranscript: (text: string) => void;
@@ -87,8 +88,8 @@ export function CompanionControls({ onTranscript, targetRef }: CompanionControls
       title: 'ViTale',
       text: tr(language).chat.talkWithMai,
       url: typeof window !== 'undefined'
-        ? `${window.location.origin}/?screen=assistant`
-        : '/?screen=assistant',
+        ? `${window.location.origin}${pathFor(language, 'assistant')}`
+        : pathFor(language, 'assistant'),
     };
     if (typeof navigator !== 'undefined' && 'share' in navigator) {
       try {

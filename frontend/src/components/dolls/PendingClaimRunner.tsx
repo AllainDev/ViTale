@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { ApiError, dollsApi, type OwnedDoll } from '../../lib/api';
 import { reportClientError } from '../../lib/clientLog';
 import { TERMINAL_CLAIM_ERRORS, clearPendingClaim, getPendingClaim, savePendingClaim } from '../../lib/pendingClaim';
+import { pathFor, preferredLang } from '../../lib/routes';
 
 export type ClaimOutcome =
   | { kind: 'ok'; alreadyOwned: boolean; doll: OwnedDoll; bonusXp: number }
@@ -32,14 +33,14 @@ export async function claimToken(token: string): Promise<ClaimOutcome> {
   }
 }
 
-/** Full navigation (CanvasWrapper chỉ đọc ?screen= khi mount). Tách hàm để test mock được. */
+/** Full navigation (tải lại trang — dùng khi rời /scan hoặc cần mở máy quét). Tách hàm để test mock được. */
 export function navigateTo(url: string): void {
   window.location.assign(url);
 }
 
 /** Vào Trợ lý 3D với búp bê vừa mở khoá. */
 export function goToAssistant(productId: string): void {
-  navigateTo('/?screen=assistant&unlocked=' + encodeURIComponent(productId));
+  navigateTo(`${pathFor(preferredLang(), 'assistant')}?unlocked=${encodeURIComponent(productId)}`);
 }
 
 /**

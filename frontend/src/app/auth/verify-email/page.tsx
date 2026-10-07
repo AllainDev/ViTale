@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
+import { pathFor } from '../../../lib/routes';
 import { getTranslation } from '../../../lib/i18n';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { API_BASE_URL } from '@/lib/apiBase';
@@ -39,7 +40,7 @@ function VerifyEmailContent() {
           setStatus('success');
           // Redirect to login after 3 seconds
           setTimeout(() => {
-            router.push('/?screen=auth');
+            router.push(pathFor(language, 'auth'));
           }, 3000);
         } else {
           const data = await res.json().catch(() => ({}));
@@ -74,7 +75,7 @@ function VerifyEmailContent() {
         <h2 className="text-2xl font-bold text-stone-900">{t.auth.verifyFailTitle}</h2>
         <p className="text-stone-600 max-w-sm">{errorKey ? t.auth[errorKey] : ''}</p>
         <button
-          onClick={() => router.push('/?screen=auth')}
+          onClick={() => router.push(pathFor(language, 'auth'))}
           className="mt-6 flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700"
         >
           {t.auth.backToLogin}
@@ -95,7 +96,7 @@ function VerifyEmailContent() {
         <span>{t.auth.redirectingLogin}</span>
       </div>
       <button
-        onClick={() => router.push('/?screen=auth')}
+        onClick={() => router.push(pathFor(language, 'auth'))}
         className="mt-2 flex items-center justify-center px-4 py-2 border border-stone-300 rounded-md shadow-sm text-sm font-medium text-stone-700 bg-white hover:bg-stone-50"
       >
         {t.auth.goToLogin} <ArrowRight className="ml-2 w-4 h-4" />

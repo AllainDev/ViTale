@@ -85,7 +85,7 @@
 - **File / dòng**: `frontend/public/sw.js`
 - **Mức độ**: 🟢
 - **Đề xuất**: V3-06 kiểm sw.js cache gì; đổi route xong phải đảm bảo người đã vào site trước đó không kẹt bản cũ.
-- **Trạng thái**: 👀 V3-00: `sw.js` không được đăng ký ở đâu (và viết cú pháp TS, trình duyệt không chạy được) ⇒ không có rủi ro kẹt cache; V3-06 xoá file.
+- **Trạng thái**: ✅ V3-06 đã xoá `public/sw.js` (V3-00: không được đăng ký ở đâu, viết cú pháp TS ⇒ không ai từng cài).
 
 ### V3-013 — `loadtest.js` ở gốc repo đặt ngưỡng không thực tế
 - **File / dòng**: `loadtest.js` (k6, `p(95)<200`, bắn 50 VU vào đâu chưa rõ)
@@ -134,4 +134,12 @@
 - **Mức độ**: 🟠 — E8 coi "ZIP PNG/SVG + manifest" là đủ để gửi bên thiết kế, nhưng thực tế ZIP chưa có ảnh QR nào; `isExported` không bao giờ bật ⇒ luật "đã xuất thì không xoá cứng" không có hiệu lực
 - **Vì sao không sửa ngay**: sinh SVG QR ở server cần thư viện QR (backend chưa có, không được tự thêm package)
 - **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
+- **Trạng thái**: 🆕
+
+### V3-020 — `npm run build` và `next dev` dùng chung `.next` ⇒ dev server hỏng manifest
+- **File / dòng**: `frontend/playwright.config.ts` (`webServer: npm run dev`)
+- **Mức độ**: 🟢 — chỉ ảnh hưởng chạy e2e trên máy dev
+- **Triệu chứng**: chạy `npm run build` rồi `npx playwright test` ⇒ `SyntaxError: Unexpected non-whitespace character after JSON` từ dev server, trang trả 500 ngẫu nhiên. Lần biên dịch đầu của `next dev` khi nhiều worker gọi song song cũng thỉnh thoảng trả 500.
+- **Cách tránh**: xoá `frontend/.next` trước khi chạy e2e sau một lần build; lần chạy đầu có thể lỗi, chạy lại PASS.
+- **Đề xuất**: e2e chạy trên bản static (`out/`) giống production — cần một static server hiểu `/en` ⇒ `en.html` (chưa có trong package; không tự thêm).
 - **Trạng thái**: 🆕

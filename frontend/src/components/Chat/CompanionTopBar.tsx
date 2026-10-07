@@ -5,6 +5,7 @@ import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
 import { DollSwitcher } from './DollSwitcher';
 import { navigateTo } from '../dolls/PendingClaimRunner';
+import { pathFor } from '../../lib/routes';
 
 interface CompanionTopBarProps {
   onHistoryClick: () => void;
@@ -38,7 +39,7 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
           <Menu className="w-5 h-5" />
         </button>
         {/* V12: chọn búp bê; "mở khoá thêm" ⇒ máy quét (?scan=1, V11) */}
-        <DollSwitcher onScanMore={() => navigateTo('/?screen=assistant&scan=1')} />
+        <DollSwitcher onScanMore={() => navigateTo(`${pathFor(language, 'assistant')}?scan=1`)} />
       </div>
 
       {/* Công tắc sáng/tối */}

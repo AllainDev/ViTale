@@ -1,7 +1,5 @@
 import type { Metadata } from 'next';
-import { Suspense } from 'react';
-import CanvasWrapper from '../components/CanvasWrapper';
-import { SceneFallback } from '../components/site/SceneFallback';
+import RootRedirect from '../components/site/RootRedirect';
 
 export const metadata: Metadata = {
   // Metadata tĩnh theo ngôn ngữ mặc định (tiếng Anh) — DESIGN-BRIEF / TASK-R06
@@ -9,12 +7,7 @@ export const metadata: Metadata = {
   description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
 };
 
+/** V3-06: gốc chỉ chuyển hướng sang /{lang} — site khách nằm ở app/[lang]. */
 export default function Home() {
-  return (
-    <main>
-      <Suspense fallback={<SceneFallback />}>
-        <CanvasWrapper />
-      </Suspense>
-    </main>
-  );
+  return <RootRedirect />;
 }

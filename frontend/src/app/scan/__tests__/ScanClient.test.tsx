@@ -22,7 +22,7 @@ jest.mock('../../../components/dolls/PendingClaimRunner', () => {
   return {
     ...actual,
     navigateTo: (url: string) => assign(url),
-    goToAssistant: (id: string) => assign('/?screen=assistant&unlocked=' + id),
+    goToAssistant: (id: string) => assign('/vi?unlocked=' + id),
   };
 });
 jest.mock('../../../components/AppBackground', () => ({ AppBackground: () => null }));
@@ -50,7 +50,7 @@ describe('ScanClient', () => {
     mockAuth = { isAuthenticated: false, isLoading: false };
     render(<ScanClient />);
 
-    await waitFor(() => expect(assign).toHaveBeenCalledWith('/?screen=auth&reason=claim'));
+    await waitFor(() => expect(assign).toHaveBeenCalledWith('/vi/login?reason=claim'));
     expect(getPendingClaim()).toBe(TOKEN);
     expect(mockClaim).not.toHaveBeenCalled();
     expect(replaceState).toHaveBeenCalledWith(null, '', '/scan');
@@ -63,7 +63,7 @@ describe('ScanClient', () => {
     expect(await screen.findByText('Mã QR này đã được tài khoản khác sử dụng.')).toBeInTheDocument();
     expect(getPendingClaim()).toBeNull();
     expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Liên hệ ViTale' })).toHaveAttribute('href', '/?screen=contact&topic=account');
+    expect(screen.getByRole('link', { name: 'Liên hệ ViTale' })).toHaveAttribute('href', '/vi/contact?topic=account');
   });
 
   it('lỗi mạng ⇒ có nút Thử lại, mã chờ còn', async () => {
@@ -88,7 +88,7 @@ describe('ScanClient', () => {
       expect(await screen.findByText('Đã mở khoá! Cùng trò chuyện với nàng nhé.')).toBeInTheDocument();
       expect(getPendingClaim()).toBeNull();
       act(() => { jest.advanceTimersByTime(1600); });
-      expect(assign).toHaveBeenCalledWith('/?screen=assistant&unlocked=p1');
+      expect(assign).toHaveBeenCalledWith('/vi?unlocked=p1');
     } finally {
       jest.useRealTimers();
     }

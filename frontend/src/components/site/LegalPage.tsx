@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { getTranslation } from '../../lib/i18n';
+import { pathFor } from '../../lib/routes';
 import { AppBackground } from '../AppBackground';
 import { LanguageSwitch } from './LanguageSwitch';
 import { SiteFooter } from './SiteFooter';
@@ -85,7 +86,7 @@ export function LegalPage({ current, updated, en, vi }: {
       </main>
 
       <div className="relative z-10">
-        <SiteFooter t={t} onNavigate={screen => router.push(screen === 'home' ? '/' : `/?screen=${screen}`)} />
+        <SiteFooter t={t} onNavigate={screen => router.push(pathFor(language, screen))} />
       </div>
     </div>
   );

@@ -11,10 +11,10 @@ test.describe('i18n + lang persistence + 375px no horizontal scroll', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   });
 
-  for (const screen of ['collections', 'assistant']) {
+  for (const screen of ['dolls', '']) {
     test(`375px: ${screen} không cuộn ngang`, async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 });
-      await page.goto(`/?screen=${screen}`);
+      await page.goto(screen ? `/en/${screen}` : '/en');
       await page.waitForLoadState('networkidle');
       const overflow = await page.evaluate(() =>
         document.documentElement.scrollWidth <= 375

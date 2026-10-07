@@ -1,5 +1,6 @@
 'use client';
 import React, { useState } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import Canvas from './Canvas';
 import { AppBackground } from './AppBackground';
 import { BackToTop } from './site/BackToTop';
@@ -7,6 +8,7 @@ import { ActiveScreen, HeritageNode, HeritageEdge, BrandTheme } from '../types';
 import { INITIAL_NODES, INITIAL_EDGES } from '../data';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { pathFor, screenFromPath } from '@/lib/routes';
 
 const API_BASE = API_BASE_URL;
 
@@ -19,41 +21,27 @@ const DEFAULT_THEME: BrandTheme = {
   fontFamilyBody: "Outfit",
 };
 
+/**
+ * V3-06 (E1): màn hiện tại lấy từ URL `/{lang}/{màn}` (lib/routes). Wrapper nằm trong `app/[lang]/layout.tsx`
+ * nên đổi trang con KHÔNG unmount ⇒ model 3D không tải lại. Đổi màn = router.push (Back/Forward hoạt động).
+ */
 export default function CanvasWrapper() {
-  const [activeScreen, setActiveScreen] = useState<ActiveScreen>("home");
+  const pathname = usePathname();
+  const router = useRouter();
+  const { lang, screen: activeScreen } = screenFromPath(pathname);
   const [nodes, setNodes] = useState<HeritageNode[]>(INITIAL_NODES);
   const [edges, setEdges] = useState<HeritageEdge[]>(INITIAL_EDGES);
   const { refreshProfile } = useAuth();
 
-  // Sync screen state with URL
-  React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const screen = params.get('screen') as ActiveScreen;
-    if (screen) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc ?screen= từ URL sau khi mount; đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
-      setActiveScreen(screen);
+  const setActiveScreen = React.useCallback((screen: ActiveScreen) => {
+    let target = pathFor(lang, screen);
+    // Đăng nhập từ trang X ⇒ quay lại X (AuthScreen đọc returnTo, kiểm bằng safeReturnTo).
+    if (screen === 'auth' && activeScreen !== 'auth' && activeScreen !== 'profile') {
+      const here = window.location.pathname + window.location.search;
+      target += `?returnTo=${encodeURIComponent(here)}`;
     }
-  }, []);
-
-  React.useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get('screen') !== activeScreen) {
-      // Preserve other query params (e.g. ?dev=1) when rewriting the URL.
-      const next = new URLSearchParams(params);
-      if (activeScreen === 'home') {
-        next.delete('screen');
-      } else {
-        next.set('screen', activeScreen);
-      }
-      // P04 — khi rời màn Búp bê, xoá ?doll=... khỏi URL (DOLLS-BRIEF mục 3).
-      if (activeScreen !== 'collections') {
-        next.delete('doll');
-      }
-      const queryString = next.toString();
-      const newUrl = window.location.pathname + (queryString ? `?${queryString}` : '');
-      window.history.replaceState(null, '', newUrl);
-    }
-  }, [activeScreen]);
+    router.push(target);
+  }, [lang, activeScreen, router]);
 
   // Dev bypass: auto-login as the seeded dev user when ?dev=1 is present.
   // Lets a developer reach the 3D Assistant without scanning a QR code.

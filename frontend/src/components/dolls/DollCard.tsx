@@ -44,7 +44,7 @@ export default function DollCard({ doll, t, language, onOpen, revealIndex = 0, s
       className="card-lift bg-white border border-hong-phan/40 rounded-2xl overflow-hidden shadow-sm flex flex-col"
     >
       <a
-        href={doll.slug ? `?screen=collections&doll=${encodeURIComponent(doll.slug)}` : '#'}
+        href={doll.slug ? `?doll=${encodeURIComponent(doll.slug)}` : '#'}
         onClick={handleClick}
         className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded-2xl"
         aria-label={format(t.dolls.meetHer, { name })}

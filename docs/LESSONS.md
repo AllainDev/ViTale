@@ -1,0 +1,63 @@
+# LESSONS — lỗi agent đã mắc, KHÔNG được lặp lại
+
+> Đọc file này **trước mỗi task** (mọi plan, mọi agent: Claude Code, Claude Cowork, MiniMax…).
+> Mỗi khi phát hiện **chính mình** làm sai (lệnh sai, đoán sai hiện trạng, phá file, quên bước…), sửa xong thì **thêm 1 mục** theo mẫu dưới, cùng commit với task đang làm.
+> Lỗi trùng mục đã có ⇒ không thêm mục mới, tăng "Số lần" + ghi ngày, và làm cho cách phòng tránh chặt hơn.
+
+## Mẫu
+```markdown
+### L-NNN — <tóm tắt 1 dòng>
+- **Ngày / task**: 2026-10-07 / TASK-V3-xx (hoặc "ad-hoc")
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: <triệu chứng>
+- **Nguyên nhân gốc**: <vì sao>
+- **Cách phòng tránh (BẮT BUỘC làm)**: <lệnh/quy tắc cụ thể>
+```
+
+## Danh sách
+
+### L-001 — Kẹt `.git/index.lock`
+- **Ngày / task**: 2026-10-07 / ad-hoc (Claude Cowork) — chủ dự án báo đã xảy ra nhiều lần trước đó
+- **Số lần**: nhiều
+- **Chuyện gì xảy ra**: git báo `Unable to create '.git/index.lock': File exists`, mọi lệnh git sau đó lỗi.
+- **Nguyên nhân gốc**: một tiến trình git bị ngắt giữa chừng (timeout, bị huỷ, chạy song song với VS Code/agent khác) hoặc môi trường không có quyền xoá file để lại file khoá rỗng. Ngay cả `git status` cũng có thể tạo khoá (nó làm mới index).
+- **Cách phòng tránh (BẮT BUỘC làm)**:
+  1. Lệnh chỉ đọc luôn dùng `git --no-optional-locks status|diff|log` (không tạo khoá).
+  2. Không chạy 2 lệnh git cùng lúc; không huỷ lệnh git đang chạy.
+  3. Trước `git add/commit/pull`: nếu có `.git/index.lock` ⇒ kiểm không còn git nào chạy (Windows: `tasklist | findstr /i git.exe`; Git Bash: `ps -W | grep -i git`). Không còn ⇒ xoá file khoá rồi chạy tiếp. Còn ⇒ chờ, không xoá.
+  4. Môi trường không xoá được file (shell Cowork chưa được cấp quyền xoá): **không chạy lệnh git ghi index** ở đó.
+
+### L-002 — Shell Cowork thấy ~700 file "modified" dù repo sạch
+- **Ngày / task**: 2026-10-07 / ad-hoc (Claude Cowork)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `git status` trong shell Linux của Cowork liệt kê hầu hết file là `M`.
+- **Nguyên nhân gốc**: file trên Windows dùng CRLF, Windows bật `core.autocrlf=true`, còn git trong shell Linux không có cấu hình đó ⇒ chỉ khác xuống dòng.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trong shell Cowork luôn dùng `git -c core.autocrlf=true --no-optional-locks status`. Đừng kết luận "working tree bẩn" khi chưa kiểm `git diff --ignore-cr-at-eol --stat`.
+
+### L-003 — Ghi lại file làm đổi kiểu xuống dòng
+- **Ngày / task**: 2026-10-07 / ad-hoc (Claude Cowork sửa `AGENTS.md`)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: sửa file bằng script Python ở chế độ text ⇒ file CRLF thành LF.
+- **Nguyên nhân gốc**: `open(..., 'w')` mặc định đổi xuống dòng.
+- **Cách phòng tránh (BẮT BUỘC làm)**: sửa file có sẵn bằng công cụ Edit, hoặc Python `open(p, newline='')` đọc–ghi giữ nguyên `\r\n`. File `.ps1` vẫn phải ASCII (xem `AGENTS.md`).
+
+### L-004 — Viết kế hoạch khi chưa đọc repo
+- **Ngày / task**: 2026-10-06 / lập plan v3 lần đầu (Claude Cowork)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: plan đoán stack là Vite + React Router, đề xuất làm lại design system / thuật toán GPS / bản đồ 34 tỉnh — những thứ `docs/v2` đã làm xong; phải viết lại toàn bộ.
+- **Nguyên nhân gốc**: không mở repo, không đọc `docs/<plan trước>/PROGRESS.md` trước khi lập plan.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trước khi lập plan hoặc làm task: đọc `AGENTS.md`, plan gần nhất + `PROGRESS.md`, `package.json`/`*.csproj`, và `grep` file thật cho mọi đường dẫn sẽ ghi vào plan.
+
+### L-005 — Kết luận "không ghi được file" vì `ls` không hiện file bắt đầu bằng dấu chấm
+- **Ngày / task**: 2026-10-07 / ad-hoc (Claude Cowork)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: thử `touch .claude/commands/.probe` rồi `ls` không thấy ⇒ tưởng thư mục bị khoá, suýt bắt chủ dự án tự chép file; thực ra file đã tạo, còn sót lại trong repo.
+- **Nguyên nhân gốc**: `ls` mặc định ẩn dotfile; kiểm thử bằng file tạm rồi không dọn.
+- **Cách phòng tránh (BẮT BUỘC làm)**: kiểm sự tồn tại bằng `test -e <file> && echo yes`, hoặc `ls -a`; file thử nghiệm đặt tên không chấm và xoá ngay sau khi kiểm.
+
+### L-006 — Viết file bằng heredoc trong công cụ Bash làm mất dấu `\`
+- **Ngày / task**: 2026-10-07 / TASK-V3-06 (Claude Code)
+- **Số lần**: 2 (lần 2: 2026-10-07 / V3-06 — sửa regex trong e2e bằng `sed -e "s#\\\\/en…#"` cũng bị gộp ⇒ regex `//en/login/` hỏng)
+- **Chuyện gì xảy ra**: tạo `routes.ts` bằng `cat > file <<'EOF'` — chuỗi JS `'/\\'` (hai dấu gạch chéo ngược) bị ghi thành một dấu ⇒ lỗi cú pháp "Unterminated string constant". Ghi chính bài học này bằng heredoc/python cũng bị gộp y như vậy.
+- **Nguyên nhân gốc**: lệnh đi qua lớp chuyển chuỗi của công cụ trước khi tới bash; hai gạch chéo ngược liền nhau bị gộp thành một dù heredoc có nháy đơn.
+- **Cách phòng tránh (BẮT BUỘC làm)**: nội dung có dấu gạch chéo ngược (regex, chuỗi escape, đường dẫn Windows) ⇒ tạo/sửa bằng công cụ **Write/Edit**, không dùng heredoc, `sed` hay script python viết trong lệnh Bash.

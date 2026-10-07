@@ -11,7 +11,7 @@ test.describe('Passport map — 34 tỉnh + Hoàng Sa / Trường Sa', () => {
         isVisited: false, hasDollBonus: false, regionDollOwned: false, provinceCode: 'HN' },
     ] } }));
 
-    await page.goto('/?screen=passport');
+    await page.goto('/en/passport');
     await expect(page.locator('[data-province]')).toHaveCount(34);
     await expect(page.getByText(/Hoang Sa/).first()).toBeVisible();
     await expect(page.getByText(/Truong Sa/).first()).toBeVisible();
