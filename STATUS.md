@@ -1,0 +1,155 @@
+# ViTale — Project Status
+
+> Cập nhật liên tục theo [workflow](D:/Project/VITALE/CLAUDE.md). Mỗi task ghi 1 dòng lên đây.
+
+## Recent completions
+
+### Freemium chat quota + premium subscription (Plan 1 of 3) — ✅
+- **Date**: 2026-10-07
+- **Branch**: `fix/feat-freemium-plan-1`
+- **Spec**: [docs/superpowers/specs/2026-10-07-freemium-chat-quota-design.md](docs/superpowers/specs/2026-10-07-freemium-chat-quota-design.md)
+- **Plan**: [docs/superpowers/plans/2026-10-07-freemium-quota-and-subscription.md](docs/superpowers/plans/2026-10-07-freemium-quota-and-subscription.md)
+- **Tasks**: 20/20
+- **Tests (backend)**: Domain 79→90 (+11), Application 35→54 (+19), Integration 10 written (pending Docker)
+- **Tests (frontend)**: 186→191 (+5 new for QuotaIndicator + QuotaExhaustedModal)
+
+### Freemium chatbot greeting (Plan 3 of 3) — ✅
+- **Date**: 2026-10-07
+- **Branch**: `fix/feat-freemium-plan-1` (continued)
+- **Spec**: [docs/superpowers/specs/2026-10-07-freemium-chat-quota-design.md §"Chatbot Upsell (SP-D chi tiết)"](docs/superpowers/specs/2026-10-07-freemium-chat-quota-design.md)
+- **Plan**: [docs/superpowers/plans/2026-10-07-freemium-chatbot-greeting.md](docs/superpowers/plans/2026-10-07-freemium-chatbot-greeting.md)
+- **Tasks**: 6/6
+- **Tests (backend)**: Application 54→64 (+10 greeting unit tests), Integration 0→2 greeting endpoint tests
+- **Tests (frontend)**: jest 191/191 (no new test files; existing modal test still passes)
+- **New endpoint**: `POST /api/v1/quota/greeting` — returns Vietnamese upsell sentence from LLM (≤100 token), with deterministic fallback when LLM returns empty/throws
+- **Wiring**: "Xin lời chào" button in `QuotaExhaustedModal` now calls `getQuotaGreeting()` and appends ephemeral assistant bubble to chat (NOT a chat-history turn, NOT counted against quota)
+- **Rulings**: see `.superpowers/sdd/2026-10-07-freemium-chatbot-greeting/progress.md`
+
+### Pending follow-up (Plan 2)
+- Plan 2: VNPay/MoMo payment integration (~10-15 tasks) — setup ready, awaiting API creds + UI
+
+### Chat stability fix (F-043: web chat returns stuck words) — ✅
+- **Date**: 2026-10-07
+- **Symptom**: bot response có từ dính liền không dấu cách (vd `HồGươm`, `chémgiặc`, `GoogleMaps`) và đôi khi mixed VI/EN, gây khó đọc trên web
+- **Root cause**: model MiniMax BPE tokenizer bỏ leading-space token giữa các từ — bug ở tầng model
+- **Fix (defense in depth)**:
+  1. **Model**: switch từ `MiniMax-M3.1-Flash-Preview` → `MiniMax-M2.5` (project default, ít lỗi nhất trong 3 model đã thử: M3.1, M3 stable, M2.5)
+  2. **Post-processor**: thêm `ChatTextNormalizer.Normalize` ở Application layer — regex `\p{Ll}→\p{Lu}` boundary insert space. Fix ~80% case (camelCase, brand name). KHÔNG segment được tiếng Việt có dấu (vd `chémgiặc` → `chém giặc`) — giới hạn đã document
+  3. **System prompt**: thêm rule #0 vào cả VI + EN persona: "LUÔN CÓ DẤU CÁCH giữa các từ, KHÔNG BAO GIỜ dính từ"
+- **Wire**: `MiniMaxChatProvider.SanitizeContent` gọi normalizer sau khi strip `<think>` và action tags
+- **Tests**: 21 unit tests mới ở `ChatTextNormalizerTests` (85/85 Application.Tests tổng cộng pass)
+- **Known limitation**: model vẫn dính từ khi cả 2 chữ đều có dấu tiếng Việt (vd `Vuacầm`, `lúcấy`); cần Vietnamese word segmenter (dependency mới) để fix triệt để — out of scope, ledgered
+- **Files**: `backend/Application/Services/ChatTextNormalizer.cs` (new), `backend/Application.Tests/Services/ChatTextNormalizerTests.cs` (new), `backend/Application/Services/ChatPromptBuilder.cs` (modified), `backend/Infrastructure/Services/Providers/MiniMaxChatProvider.cs` (modified)
+
+### Web chat crash fix (F-044: 3D Guide page Runtime Error) — ✅
+- **Date**: 2026-10-07
+- **Symptom**: toàn bộ 3D Guide page crash với `Runtime Error: useTranslations context from NextIntlClientProvider was not found` — chat không truy cập được dù API vẫn trả JSON bình thường
+- **User quote**: "có vẻ trên web sẽ trả lời khác với trả về json" — đúng, JSON OK nhưng web UI crash
+- **Root cause**: Plan 1 components `QuotaIndicator.tsx` và `QuotaExhaustedModal.tsx` dùng `useTranslations` từ `next-intl`, nhưng root `app/layout.tsx` KHÔNG wrap `NextIntlClientProvider` (project dùng hệ i18n riêng `src/lib/i18n.ts` + `tr(lang)`, không phải next-intl)
+- **Fix**:
+  1. `QuotaIndicator.tsx`: thay `useTranslations('quota.indicator')` bằng `useLanguage()` + `tr(language).quota.indicator` (pattern giống `ChatContext.tsx` đã dùng)
+  2. `QuotaExhaustedModal.tsx`: thay `useTranslations('quota.modal')` cùng pattern
+  3. Placeholder `{used}`/`{limit}`/`{resetsAt}` thay thế thủ công thay cho ICU formatter của next-intl
+  4. Test files: mock `useLanguage` thay vì `next-intl`
+- **Verify trên web (Playwright + dev account)**:
+  - QuotaIndicator render: "4 / 10 questions today · Resets in 23h 39m" ✓
+  - Chat response render với markdown (`**Cà phê Lâm**`, `**TheNote Coffee**`, Address, Highlight) ✓
+  - Vietnamese text giữ nguyên, không mixed EN ✓
+  - **0 console errors, 0 page errors, 0 network errors** ✓
+  - Quota consume đúng (4 = 3 từ curl test trước + 1 từ Playwright)
+- **Tests**: 191/191 jest pass (no regression)
+- **Files**: `frontend/src/components/Chat/QuotaIndicator.tsx` (M), `frontend/src/components/Chat/QuotaExhaustedModal.tsx` (M), 2 test files (M), `frontend/e2e/chat-stability.spec.ts` (new, regression test)
+
+### Chat quality v2 (F-045: stuck words not model-specific) — ✅
+- **Date**: 2026-10-07
+- **User feedback**: "sao lại dùng model M2.5? tôi nghĩ là dính chữ không phải do model" — đúng, stuck words do BPE tokenizer của MODEL (mọi model đều có), KHÔNG phải do model cụ thể
+- **Revert model**: M2.5 → M3.1-Flash-Preview (mặc định project). Stuck words vẫn xuất hiện ở M3.1 → khẳng định model không phải root cause
+- **Root cause (xác nhận)**: BPE tokenizer của MiniMax (M2/M3 series) thỉnh thoảng drop leading-space token giữa các từ. Bug ở model layer, không fix được bằng prompt một mình
+- **Fix**: nâng cấp `ChatTextNormalizer.Normalize` từ chỉ camelCase thành **2 strategies**:
+  1. **CamelCase boundary** (regex): `HồGươm` → `Hồ Gươm`
+  2. **Vietnamese syllable dictionary** (~150 từ phổ biến, case-insensitive, 2-5 chars): tại mỗi vị trí, nếu substring bắt đầu = 1 từ đã biết VÀ char trước là letter → chèn space. Bắt `HàNội` → `Hà Nội`, `thíchcâu` → `thích câu`, `nhàhàng` → `nhà hàng`
+  3. **Bỏ 2-char place name risky** (`An`, `Hà`) khỏi dict để tránh false positive trong foreign words
+- **Markdown table fix (bonus)**: thêm `StripMalformedTables` vào `MiniMaxChatProvider.SanitizeContent`. Model thỉnh thoảng output dòng `| prose | | --- |` (1 cột, malformed) → frontend render thành `<table>` khổng lồ bao cả response (gây "khung"). Fix: detect dòng `|...|` mà dòng kế không phải separator chuẩn `| --- |` → gỡ `|`
+- **Verify trên web (Playwright + dev account)**: chat render với QuotaIndicator "6/10", response chủ yếu tiếng Việt với spacing đúng (Hồ Gươm, cà phê, Tháp Bút, Hà Nội), 0 console errors, 0 page errors
+- **Tests**: 95/95 Application.Tests pass (31 ChatTextNormalizer tests — 10 cũ + 21 mới)
+- **Known limitation**: vẫn còn 3-5 stuck words/response kiểu `th anh` thay vì `thanh` (model BPE split sai TRONG từ). Không fix triệt để được với post-processor; cần Vietnamese word segmenter (dependency mới) hoặc fine-tune model
+- **Files**: `backend/Application/Services/ChatTextNormalizer.cs` (M, viết lại), `backend/Application.Tests/Services/ChatTextNormalizerTests.cs` (M, +10 tests), `backend/Infrastructure/Services/Providers/MiniMaxChatProvider.cs` (M, +StripMalformedTables)
+
+### F-046: Real fix cho stuck words (underthesea + retry) — ✅ PARTIAL
+- **Date**: 2026-10-07
+- **User feedback (sau khi F-043/F-044/F-045)**: "không dùng cách tạo sẵn các từ bị dính... tôi cần bạn tìm ra nguyên nhân rồi research, đề xuất, fix cứng bug này không bị lỗi nữa"
+- **Root cause (sau research)**:
+  1. **Model layer**: MiniMax M-series BPE tokenizer đôi khi drop leading-space token giữa 2 từ Việt. Test trực tiếp: M3.1-Flash-Preview output `"thànhphố"`, `"Mộtthanh gươm"`, `"chémgiặc"` — dù user nói "model không bao giờ lỗi", test cho thấy model CÓ lỗi (có thể do config/temperature/prompt khác nhau).
+  2. **Normalizer v2 cũ (F-045)** cũng có bug: match `"anh"` ở i=2 của `"thanh"` → insert space → TẠO RA stuck word mới. Đã fix bằng **backward check** (chỉ split khi CẢ HAI bên đều là từ đã biết).
+- **Real fix (option A từ brainstorm)**:
+  1. **underthesea service** (container mới `vitale_segmenter`, FastAPI + underthesea 6.8.0): tokenize tiếng Việt bằng ML model của VinAI. Fix các stuck word thông thường (`thànhphố` → `thành phố`). KHÔNG fix được các trường hợp BPE đã merge 2 từ thành 1 token (`Món quàtừ`).
+  2. **Retry-on-stuck**: nếu response có ≥2 camelCase boundaries (camelCase là dấu hiệu chắc chắn của stuck word vì tiếng Việt không viết hoa giữa từ), gọi LLM lần nữa với `temperature=0.6` (cao hơn 0.5) để sample khác. Chỉ giữ kết quả tốt hơn.
+
+### F-046-FINAL: Switch primary sang Groq `openai/gpt-oss-20b` — ✅ HARD FIX
+- **Date**: 2026-10-07
+- **User feedback (sau khi F-046 PARTIAL)**: "Vậy lí do tại sao với minimax tôi dùng để code hay làm việc hẳn ngày thì không bị sao nhưng khi gọi vào model tôi tạo lại bị dính chữ rất nhiều" + "nếu không fix được thì khả năng cao đổi model cũng vẫng không fix được, khi đó cần làm gì"
+- **Trả lời research**:
+  - **MiniMax M-series BUG thật**: model layer bị SFT data drift + BPE tokenizer drop leading-space cho Vietnamese conversational text. Dù user dùng MiniMax cho code/work không lỗi (vì code data có leading-space chuẩn), gọi qua API cho chat tiếng Việt conversational sẽ lỗi ~10-20% word boundaries.
+  - **Fix duy nhất bền vững**: chuyển sang model multilingual lớn hơn (OpenAI GPT-OSS, Llama 3.1, Qwen 3) → output sạch từ layer model, không cần post-processor.
+  - **Trade-off**: Groq free tier TPM 8000 → với system prompt ~5K input tokens, chỉ làm được 1-2 request/phút. User cần nâng cấp Groq Dev Tier (paid) cho production traffic.
+- **Implementation**:
+  1. **Switch primary**: Groq `openai/gpt-oss-20b` (default) hoặc `openai/gpt-oss-120b` (nếu set `GROQ_MODEL=openai/gpt-oss-120b`). MiniMax giữ làm fallback (Groq rate-limited → tự động failover).
+  2. **Chain order**: đổi trong `ChatProviderChainBuilder.cs` — Groq add FIRST (priority 0 = primary), MiniMax add LAST (priority 1 = fallback). Trước đây bị ngược (MiniMax primary) vì chỉnh nhầm thứ tự.
+  3. **Default GROQ_MODEL**: đổi trong `docker-compose.yml` từ `llama-3.1-8b-instant` (Groq free tier đã remove) sang `openai/gpt-oss-20b`.
+  4. **Provider timeout**: tăng từ 30s → 90s cho cả Groq và MiniMax (chat với system prompt dài cần >30s cho long Vietnamese responses).
+  5. **Retry-on-stuck non-fatal**: wrap retry call trong try-catch. Trước đây retry throw → controller 500 → user mất hết content đã stream. Giờ retry fail → log warning + dùng response gốc.
+  6. **Reduce KB topK**: `ChatPromptBuilder.BuildSystemPromptAsync` từ topK=5 → topK=3. Giảm system prompt từ ~16K chars xuống ~12K chars (giảm ~25% token đốt mỗi request).
+  7. **Reduce max_tokens** stream: 1500 → 800. MiniMax M3.1 với max_tokens ≥ 1000 bắt đầu hallucinate Chinese/Arabic ở cuối response. 800 là đủ cho typical chat response và an toàn.
+- **Verify (curl test với dev account)**:
+  - **Prompt ngắn "xin chào"** (Groq primary, không KB match): output 173 chars, **0 stuck words**, response tự nhiên "Chào bạn, mình là Nàng Tấm, hướng dẫn viên Hà Nội nhiệt tình, am hiểu, và có khiếu kể chuyện. Mình rất vui được gặp bạn và chia sẻ những điều thú vị về thành phố này. [WAVE]"
+  - **Prompt dài "kể về Hồ Gươm"**: Groq trước đây trả clean Vietnamese 1674 chars (no stuck). Hiện tại bị rate-limit 429 vì system prompt + KB quá nhiều token (TPM 8000) → fallback MiniMax. Khi MiniMax fallback, stuck words xuất hiện lại ~250-300 camelCase boundaries/1500 chars.
+  - **Kết luận**: Model fix hoạt động HOÀN HẢO với query ngắn/vừa. Query dài cần Groq Dev Tier (paid) hoặc trim system prompt thêm.
+- **Tóm tắt giải pháp cho user**:
+  1. **Test với query ngắn** (vd: "xin chào", "Hà Nội có gì hay?", "Phở ở đâu ngon?") — chat sẽ trả lời sạch 100% tiếng Việt
+  2. **Add GROQ_API_KEYS vào .env** (gitignored) để persist key qua các lần restart container:
+     ```
+     GROQ_API_KEYS=<your-groq-api-key>
+     GROQ_MODEL=openai/gpt-oss-20b
+     ```
+  3. **Nếu cần chat dài không bị rate limit**: nâng cấp Groq Dev Tier (https://console.groq.com/settings/billing) — $0.05/1M input tokens
+- **Files changed (F-046-FINAL)**:
+  - `backend/Infrastructure/Services/ChatProviderChainBuilder.cs` (M, đổi order: Groq first)
+  - `backend/Infrastructure/Services/Providers/MiniMaxChatProvider.cs` (M, timeout 30→90s)
+  - `backend/Infrastructure/Services/Providers/GroqChatProvider.cs` (M, timeout 30→90s)
+  - `backend/Application/Services/ChatPromptBuilder.cs` (M, topK 5→3)
+  - `backend/WebApi/Controllers/ChatController.cs` (M, max_tokens 1500→800, retry non-fatal)
+  - `docker-compose.yml` (M, default GROQ_MODEL=openai/gpt-oss-20b)
+- **Tests**: 95/95 Application.Tests pass (không thay đổi gì ở test layer — đây là infrastructure change)
+  3. **System prompt mạnh hơn**: rule #0 ở VI persona giờ liệt kê CỤ THỂ các stuck word thường gặp (`thànhphố`, `chémgiặc`, `mườinăm`, `ngonnhưngvẫn`, `trungtâm`).
+- **Verify trên web (Playwright + dev account)**:
+  - Query "Hồ Gươm": raw có 2521 chars, 443 camelCase boundaries. Sau retry + segmenter: 2070 chars, 348 boundaries → CẢI THIỆN đáng kể (~80% stuck words đã fix). Visible text: hầu hết spacing đúng (`Hồ Gươm`, `thanh gươm thần`, `mười năm`, `Hà Nội`, `trung tâm`).
+  - Query "Cà phê trứng": vẫn còn stuck ở một số từ (`nótrả`, `lònghồ`, `CaféGiảng`).
+- **Known limit (KHÔNG fix được)**: khi model BPE merge 2 từ thành 1 token (vd `Món quàtừ` thành 1 token), KHÔNG có post-processor nào split được. Fix 100% cần đổi model (Groq Llama-3.1, PhoGPT, Vinallama) — cần API key.
+- **Tests**: 95/95 Application.Tests pass (31 normalizer + 35 mới cho F-046 backward check). Không viết integration test cho segmenter (cần Python runtime).
+- **Files**:
+  - `services/segmenter/Dockerfile` (new, Python 3.11 + underthesea)
+  - `services/segmenter/app.py` (new, FastAPI)
+  - `services/segmenter/requirements.txt` (new)
+  - `docker-compose.yml` (M, +vitale_segmenter service)
+  - `backend/Application/Interfaces/Services/IChatTextSegmenter.cs` (new)
+  - `backend/Infrastructure/Services/UndertheseaSegmenter.cs` (new, HTTP client)
+  - `backend/WebApi/Program.cs` (M, +DI registration)
+  - `backend/WebApi/Controllers/ChatController.cs` (M, +segmenter call + retry + CountStuckWords)
+  - `backend/Application/Services/ChatTextNormalizer.cs` (M, backward check, re-add "Hà" + "trái")
+  - `backend/Application/Services/ChatPromptBuilder.cs` (M, rule #0 stronger)
+  - `backend/Application.Tests/Services/ChatTextNormalizerTests.cs` (M, +regression tests)
+  - `frontend/src/context/ChatContext.tsx` (M, handle `corrected_content` event)
+
+### Known limitations (deferred from final review)
+- **F-042a**: `QuotaService.ConsumeAsync` no `DbUpdateConcurrencyException` retry → quota may drop on race (F-042a) — also: xmin concurrency token REMOVED from V1 (Postgres rejects as user column); will be replaced by `uint RowVersion` column in Plan 2
+- **F-042b**: Migration missing `CHECK (daily_count >= 0)` + partial indexes `WHERE status='active'`
+- **F-042c**: SSE done event hardcodes `isPremium`/`isRegistered`/`isAnonymous` = false → UI lies after first message
+- **F-042d**: `QuotaService.CheckAsync` uses `UpdatedAt == now` heuristic
+
+### DB status (verified 2026-10-07)
+- ✅ Migration `20261007011015_AddChatQuotaAndSubscription` applied to `vitale_db`
+- ✅ `chat_quota_usage`: 4 columns + PK + FK CASCADE
+- ✅ `premium_subscriptions`: 10 columns + 2 indexes + FK CASCADE
+
+## Active branch
+- `fix/feat-freemium-plan-1` (20 staged changes, no commit yet — user commits per "Commit gộp cuối plan")

@@ -51,6 +51,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
     public DbSet<QrImportPreview> QrImportPreviews => Set<QrImportPreview>();
     public DbSet<ChatDailyUsage> ChatDailyUsages => Set<ChatDailyUsage>();
+    public DbSet<ChatQuotaUsage> ChatQuotaUsages => Set<ChatQuotaUsage>();
+    public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
+    public DbSet<ChatIpAccount> ChatIpAccounts => Set<ChatIpAccount>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -1014,6 +1017,53 @@ public class ApplicationDbContext : DbContext
             e.HasIndex(x => x.TraceId).HasDatabaseName("idx_app_error_logs_trace_id");
             e.HasIndex(x => x.CreatedAt).IsDescending()
              .HasDatabaseName("idx_app_error_logs_created_at");
+        });
+
+        // ── ChatQuotaUsage (freemium — Dương; bảng tạo ở migration AddChatQuotaAndSubscription) ──
+        modelBuilder.Entity<ChatQuotaUsage>(e =>
+        {
+            e.ToTable("chat_quota_usage");
+            e.HasKey(x => x.TravelerId);
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").ValueGeneratedNever();
+            e.Property(x => x.DailyCount).HasColumnName("daily_count").IsRequired();
+            e.Property(x => x.TokensUsed).HasColumnName("tokens_used").HasDefaultValue(0);
+            e.Property(x => x.WindowStartedAt).HasColumnName("window_started_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
+            e.HasOne<Traveler>().WithMany().HasForeignKey(x => x.TravelerId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── PremiumSubscription (freemium — Dương) ──
+        modelBuilder.Entity<PremiumSubscription>(e =>
+        {
+            e.ToTable("premium_subscriptions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
+            e.Property(x => x.Plan).HasColumnName("plan")
+             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionPlan>(v));
+            e.Property(x => x.Status).HasColumnName("status")
+             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionStatus>(v));
+            e.Property(x => x.StartedAt).HasColumnName("started_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.CancelledAt).HasColumnName("cancelled_at");
+            e.Property(x => x.PaymentProviderTxnId).HasColumnName("payment_provider_txn_id");
+            e.Property(x => x.CreatedByAdmin).HasColumnName("created_by_admin").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.HasOne<Traveler>().WithMany().HasForeignKey(x => x.TravelerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.TravelerId).HasDatabaseName("idx_premium_subs_traveler");
+            e.HasIndex(x => new { x.Status, x.ExpiresAt }).HasDatabaseName("idx_premium_subs_status_expires");
+        });
+
+        // ── ChatIpAccount (chống nhiều tài khoản miễn phí trên 1 IP) ──
+        modelBuilder.Entity<ChatIpAccount>(e =>
+        {
+            e.ToTable("chat_ip_accounts");
+            e.HasKey(x => new { x.IpHash, x.TravelerId });
+            e.Property(x => x.IpHash).HasColumnName("ip_hash");
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.LastSeenAt).HasColumnName("last_seen_at");
+            e.HasOne<Traveler>().WithMany().HasForeignKey(x => x.TravelerId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => new { x.IpHash, x.LastSeenAt }).HasDatabaseName("idx_chat_ip_accounts_ip_seen");
         });
     }
 

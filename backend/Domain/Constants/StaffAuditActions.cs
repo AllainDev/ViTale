@@ -35,6 +35,8 @@ public static class StaffAuditActions
     public const string UserVerified = "user.verified";
     public const string UserSessionsRevoked = "user.sessions_revoked";
     public const string UserResetSent = "user.reset_sent";
+    public const string UserPremiumGranted = "user.premium_granted";
+    public const string UserPremiumRevoked = "user.premium_revoked";
     public const string UserVerificationSent = "user.verification_sent";
     public const string UserDollDetached = "user.doll_detached";
 

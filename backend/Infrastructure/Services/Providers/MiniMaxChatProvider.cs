@@ -4,6 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using Application.Interfaces.Services;
+using Application.Services;
 using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services.Providers;
@@ -33,7 +34,7 @@ public class MiniMaxChatProvider : IChatProvider
         if (_http.BaseAddress == null)
             _http.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        _http.Timeout = TimeSpan.FromSeconds(30);
+        _http.Timeout = TimeSpan.FromSeconds(90);
         _logger = logger;
         _name = name;
         _model = model;
@@ -250,9 +251,21 @@ public class MiniMaxChatProvider : IChatProvider
             }
         }
 
-        // Ép max_tokens tối thiểu 500: model dòng M3.x (M3, M3.1-Flash-Preview) dùng
-        // 100-170 token cho reasoning; budget thấp hơn sẽ không còn chỗ cho content.
-        int effectiveMaxTokens = Math.Max(req.MaxTokens, 500);
+        // Ép max_tokens tối thiểu 1200: model dòng M3.x (M3, M3.1-Flash-Preview) dùng
+        // 200-500 token cho reasoning "low"; budget <1200 thường không còn chỗ cho content.
+        // Caller có thể yêu cầu cao hơn (controller set 800 hoặc 1500 tuỳ endpoint).
+        int effectiveMaxTokens = Math.Max(req.MaxTokens, 1200);
+
+        // F-046 FIX: Thêm top_p + frequency_penalty/presence_penalty để giảm BPE-merged
+        // tokens (vd: "thànhphố"). Research (OpenAI community, MiniMax blog về Sparse Token
+        // Forgetting) cho thấy: low temperature + top_p ≤ 0.9 + frequency_penalty > 0
+        // ép model ưu tiên token high-probability (thường có leading-space variant).
+        // Default OpenAI: top_p=1.0, freq=0, pres=0 → sample quá rộng, dễ pick BPE-merged.
+        // Caller chỉ định giá trị; nếu null thì KHÔNG gửi (giữ default).
+        var extraParams = new Dictionary<string, object>();
+        if (req.TopP.HasValue) extraParams["top_p"] = req.TopP.Value;
+        if (req.FrequencyPenalty.HasValue) extraParams["frequency_penalty"] = req.FrequencyPenalty.Value;
+        if (req.PresencePenalty.HasValue) extraParams["presence_penalty"] = req.PresencePenalty.Value;
 
         // Chỉ model M2.x cần reasoning_split=true. M3.x đã trả reasoning_content
         // tách riêng khỏi content một cách tự nhiên — flag này thừa và không ảnh hưởng.
@@ -260,29 +273,30 @@ public class MiniMaxChatProvider : IChatProvider
 
         if (useLegacyReasoningSplit)
         {
-            return new
+            return new Dictionary<string, object>
             {
-                model = _model,
-                messages,
-                temperature = req.Temperature,
-                max_tokens = effectiveMaxTokens,
-                reasoning_split = true,
-                stream
-            };
+                ["model"] = _model,
+                ["messages"] = messages,
+                ["temperature"] = req.Temperature,
+                ["max_tokens"] = effectiveMaxTokens,
+                ["reasoning_split"] = true,
+                ["stream"] = stream,
+            }.MergeWith(extraParams);
         }
 
-        // M3.x dùng reasoning_content natively. Thử ép budget nhỏ với
-        // `reasoning_effort: "low"` để giảm thời gian suy nghĩ. Nếu server
-        // không hỗ trợ, param bị bỏ qua vô hại.
-        return new
+        // M3.x dùng reasoning_content natively. Cần `reasoning_effort: "low"` để
+        // giới hạn budget thinking — nếu bỏ thì model dùng hết max_tokens cho
+        // reasoning và content=0. "low" vẫn cho phép reasoning ngắn (~5-10s cho
+        // câu dài) đủ để cấu trúc storytelling tốt.
+        return new Dictionary<string, object>
         {
-            model = _model,
-            messages,
-            temperature = req.Temperature,
-            max_tokens = effectiveMaxTokens,
-            stream,
-            reasoning_effort = "low"
-        };
+            ["model"] = _model,
+            ["messages"] = messages,
+            ["temperature"] = req.Temperature,
+            ["max_tokens"] = effectiveMaxTokens,
+            ["stream"] = stream,
+            ["reasoning_effort"] = "low",
+        }.MergeWith(extraParams);
     }
 
     /// <summary>
@@ -293,6 +307,14 @@ public class MiniMaxChatProvider : IChatProvider
     ///      <c>[BOW]</c>, <c>[NOD]</c>… Model chèn các token này để trigger avatar
     ///      animation, nhưng API không tách riêng khỏi content stream — phải lọc
     ///      để người dùng không thấy chuỗi marker thô trong câu trả lời.
+    ///   3. Strip MALFORMED markdown table — model thỉnh thoảng output dòng kiểu
+    ///      `| Nội dung văn xuôi | | --- |` (mở `|` nhưng không có header/separator rows).
+    ///      Frontend MessageBubble render thành `<table>` 1 ô khổng lồ, bao cả
+    ///      response. Phát hiện pattern: dòng bắt đầu `|`, chứa `|`, kết thúc `|`
+    ///      MÀ không có dòng tiếp theo là `| --- |` (separator chuẩn của GFM) → gỡ `|`.
+    ///   4. Chạy <see cref="ChatTextNormalizer"/> để chèn lại dấu cách ở
+    ///      camelCase + Vietnamese syllable boundary mà model BPE đã "nuốt"
+    ///      (vd: "HồGươm" → "Hồ Gươm", "thíchcâu" → "thích câu").
     /// </summary>
     private static string SanitizeContent(string? content)
     {
@@ -305,7 +327,76 @@ public class MiniMaxChatProvider : IChatProvider
         cleaned = System.Text.RegularExpressions.Regex
             .Replace(cleaned, @"\[[A-Z_]+\]", string.Empty);
 
+        // Strip malformed table rows: dòng `| prose | | --- |` → `prose`
+        // Chỉ áp dụng khi KHÔNG có dòng kế tiếp là separator chuẩn `| --- |`
+        cleaned = StripMalformedTables(cleaned);
+
+        // F-046: Normalizer với BACKWARD CHECK — chỉ split khi CẢ HAI bên đều là
+        // từ đã biết. Tránh tạo stuck words mới (vd: "thanh" không bị split thành "th anh"
+        // vì "th" không có trong dict).
+        cleaned = ChatTextNormalizer.Normalize(cleaned);
+
         return cleaned.Trim();
+    }
+
+    /// <summary>
+    /// Loại bỏ các dòng markdown table bị malformed (model output thiếu
+    /// header/separator). Pattern: một dòng bắt đầu và kết thúc bằng `|`, có chứa
+    /// ít nhất 1 `|` ở giữa, MÀ dòng tiếp theo (nếu có) không phải là separator
+    /// chuẩn GFM (`| --- |` hoặc tương tự). Trường hợp hợp lệ (1 cột prose) vẫn bị
+    /// xoá `|...|` — chấp nhận vì hiếm gặp và 1-cột table không có ý nghĩa.
+    /// </summary>
+    private static string StripMalformedTables(string text)
+    {
+        var lines = text.Split('\n');
+        if (lines.Length < 2) return text;  // Không thể kiểm tra separator nếu chỉ 1 dòng
+
+        var sb = new System.Text.StringBuilder(text.Length);
+        for (int i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i];
+            var trimmed = line.Trim();
+
+            // Pattern 1: dòng `| prose | | --- |` ở cuối response (không có dòng sau)
+            // Pattern 2: dòng `| prose |` mà dòng kế không phải separator chuẩn
+            bool isTableRow = trimmed.StartsWith('|') && trimmed.EndsWith('|') && trimmed.Length >= 3;
+            bool nextIsSeparator = (i + 1 < lines.Length) && IsTableSeparator(lines[i + 1]);
+
+            if (isTableRow && !nextIsSeparator)
+            {
+                // Strip leading + trailing `|`, giữ lại prose
+                var stripped = trimmed.Trim('|').Trim();
+                sb.Append(stripped);
+            }
+            else
+            {
+                sb.Append(line);
+            }
+
+            if (i < lines.Length - 1) sb.Append('\n');
+        }
+        return sb.ToString();
+    }
+
+    /// <summary>
+    /// Dòng separator chuẩn GFM: `| --- |` hoặc `|:---|` (align), có thể có khoảng trắng.
+    /// </summary>
+    private static bool IsTableSeparator(string line)
+    {
+        var trimmed = line.Trim();
+        if (!trimmed.StartsWith('|') || !trimmed.EndsWith('|')) return false;
+        // Bỏ `|` ở đầu/cuối, split, mỗi cell phải chỉ chứa `-`, `:`, space
+        var inner = trimmed.Trim('|');
+        foreach (var cell in inner.Split('|'))
+        {
+            var c = cell.Trim();
+            if (c.Length == 0) continue;
+            foreach (var ch in c)
+            {
+                if (ch != '-' && ch != ':' && ch != ' ') return false;
+            }
+        }
+        return true;
     }
 
     private class MiniMaxResponse
@@ -345,5 +436,18 @@ public class MiniMaxChatProvider : IChatProvider
     {
         public string? content { get; set; }
         public string? reasoning_content { get; set; }
+    }
+}
+
+internal static class DictionaryExtensions
+{
+    public static Dictionary<string, object> MergeWith(
+        this Dictionary<string, object> target, Dictionary<string, object> source)
+    {
+        foreach (var kv in source)
+        {
+            target[kv.Key] = kv.Value;
+        }
+        return target;
     }
 }

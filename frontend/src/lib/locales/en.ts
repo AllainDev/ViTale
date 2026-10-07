@@ -632,4 +632,28 @@ export const en: Messages = {
       cta: "Explore the dolls",
     },
   },
+  // Freemium quota (chat)
+  quota: {
+    errors: {
+      CHAT_DAILY_LIMIT_REACHED: "You've used all your questions for today.",
+      CHAT_EMAIL_UNVERIFIED: "Please verify your email to chat with Nang Tam.",
+      CHAT_IP_LIMIT_REACHED: "Too many free accounts have chatted from this network today. Upgrade to Premium or scan your doll's QR to continue.",
+      CHAT_BUDGET_EXHAUSTED: "Nang Tam is taking a short break. Please come back later.",
+      CHAT_MESSAGE_TOO_LONG: "That question is too long, please shorten it.",
+    },
+    indicator: {
+      label: "{used} / {limit} questions today",
+      resetsIn: "Resets in {duration}",
+      premiumBadge: "Premium",
+    },
+    modal: {
+      title: "Out of questions today",
+      body: "You've used all {limit} questions today. Next reset: {resetsAt}.",
+      premiumTeaser:
+        "💎 Premium plan — only $3/month or $30/year\n✓ 50 questions per day\n✓ Detailed responses from Nàng Tấm",
+      askGreeting: "Get a greeting from Nàng Tấm",
+      upgrade: "Upgrade to Premium",
+      later: "Later",
+    },
+  },
 };

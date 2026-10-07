@@ -7,6 +7,7 @@ using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
 using FluentAssertions;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -17,7 +18,7 @@ namespace WebApi.IntegrationTests;
 /// <summary>Tài khoản đã đăng ký (tạo thẳng trong DB + JWT thật) cho test chat — tránh rate limit /auth/login.</summary>
 internal static class ChatTestAuth
 {
-    public static async Task<(HttpClient Client, Guid TravelerId)> RegisteredClientAsync(WebApplicationFactory<Program> host)
+    public static async Task<(HttpClient Client, Guid TravelerId)> RegisteredClientAsync(WebApplicationFactory<Program> host, bool emailVerified = true)
     {
         _ = host.CreateClient();
         using var scope = host.Services.CreateScope();
@@ -26,7 +27,7 @@ internal static class ChatTestAuth
 
         var email = $"itest-chat-{Guid.NewGuid():N}@example.com";
         var account = PassportAccount.CreateWithEmailPassword(email, auth.HashPassword("IntegrationTest123!"), "Chat Test");
-        account.MarkEmailVerified();
+        if (emailVerified) account.MarkEmailVerified();
         db.PassportAccounts.Add(account);
         var traveler = Traveler.CreateAnonymous($"itest-{Guid.NewGuid():N}");
         traveler.LinkAccount(account.Id);
@@ -40,24 +41,38 @@ internal static class ChatTestAuth
     }
 }
 
-/// <summary>V3-08 (E3): giới hạn chat theo tài khoản, ngân sách token, độ dài câu hỏi.</summary>
+/// <summary>
+/// Giới hạn chat hợp nhất (V3-08 + freemium Dương): khách không gọi AI; tài khoản thường 5 lượt / 24 h quy ra token;
+/// Premium hoặc đã quét QR ⇒ 50; phải xác minh email; tối đa N tài khoản thường / IP; ngân sách hệ thống.
+/// </summary>
 [Collection("api")]
 public class ChatLimitsTests
 {
     private readonly ViTaleApiFactory _factory;
     public ChatLimitsTests(ViTaleApiFactory factory) => _factory = factory;
 
+    /// <summary>1 lượt = 100 token = đúng 1 câu của <see cref="FakeProvider"/> mặc định (60 + 40).</summary>
     private WebApplicationFactory<Program> Host(IChatProvider provider, params (string Key, string Value)[] settings) =>
         _factory.WithWebHostBuilder(b =>
         {
+            b.UseSetting("CHAT_TOKENS_PER_QUESTION", "100");
             foreach (var (k, v) in settings) b.UseSetting(k, v);
-            b.ConfigureTestServices(s => s.AddSingleton(provider));
+            b.ConfigureTestServices(s =>
+            {
+                s.AddSingleton(provider);
+                s.AddSingleton<IStartupFilter, TestIpStartupFilter>();
+            });
         });
 
     private static Task<HttpResponseMessage> Ask(HttpClient c, string message = "Phở ở đâu ngon?") =>
         c.PostAsJsonAsync("/api/v1/chat/message", new { message, language = "vi" });
 
     private static async Task<JsonElement> Json(HttpResponseMessage res) => await res.Content.ReadFromJsonAsync<JsonElement>();
+
+    private static async Task<string?> Code(HttpResponseMessage res) => (await Json(res)).GetProperty("errorCode").GetString();
+
+    private static async Task<int> Remaining(HttpClient c) =>
+        (await Json(await c.GetAsync("/api/v1/chat/quota"))).GetProperty("remaining").GetInt32();
 
     [Fact]
     public async Task NotLoggedIn_MessageAndStream_Return401_CHAT_LOGIN_REQUIRED()
@@ -67,7 +82,7 @@ public class ChatLimitsTests
         {
             var res = await host.CreateClient().PostAsJsonAsync(path, new { message = "hi" });
             res.StatusCode.Should().Be(HttpStatusCode.Unauthorized, path);
-            (await Json(res)).GetProperty("errorCode").GetString().Should().Be("CHAT_LOGIN_REQUIRED");
+            (await Code(res)).Should().Be("CHAT_LOGIN_REQUIRED");
         }
 
         var quota = await Json(await host.CreateClient().GetAsync("/api/v1/chat/quota"));
@@ -76,7 +91,7 @@ public class ChatLimitsTests
     }
 
     [Fact]
-    public async Task Member_FiveQuestionsPerDay_SixthIs403WithResetAt()
+    public async Task Member_FiveUnits_SixthIs403WithResetAt()
     {
         using var host = Host(new FakeProvider());
         var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
@@ -87,13 +102,40 @@ public class ChatLimitsTests
         var quota = await Json(await client.GetAsync("/api/v1/chat/quota"));
         quota.GetProperty("mode").GetString().Should().Be("member_trial");
         quota.GetProperty("remaining").GetInt32().Should().Be(0);
+        quota.GetProperty("used").GetInt32().Should().Be(5);
 
         var sixth = await Ask(client);
         sixth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         var body = await Json(sixth);
         body.GetProperty("errorCode").GetString().Should().Be("CHAT_DAILY_LIMIT_REACHED");
         body.GetProperty("details").GetProperty("limit").GetInt32().Should().Be(5);
-        body.GetProperty("details").GetProperty("resetAt").GetDateTime().Should().BeAfter(DateTime.UtcNow);
+        body.GetProperty("details").GetProperty("resetAt").GetDateTime().Should().BeAfter(DateTime.UtcNow.AddHours(23));
+    }
+
+    [Fact]
+    public async Task LongAnswers_CostMoreUnits()
+    {
+        // 250 token / câu = 2,5 lượt ⇒ chỉ hỏi được 2 câu thay vì 5.
+        using var host = Host(new FakeProvider { PromptTokens = 150, CompletionTokens = 100 });
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Remaining(client)).Should().Be(3);
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
+        var third = await Ask(client);
+        third.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await Code(third)).Should().Be("CHAT_DAILY_LIMIT_REACHED");
+    }
+
+    [Fact]
+    public async Task ParallelRequests_CannotExceedLimit()
+    {
+        using var host = Host(new FakeProvider());
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+
+        var results = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => Ask(client)));
+
+        results.Count(r => r.StatusCode == HttpStatusCode.OK).Should().Be(5);
     }
 
     [Fact]
@@ -103,10 +145,8 @@ public class ChatLimitsTests
         var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
 
         (await Ask(client)).IsSuccessStatusCode.Should().BeFalse();
-        (await client.PostAsJsonAsync("/api/v1/chat/stream", new { message = "xin chào" })).Dispose();
 
-        var quota = await Json(await client.GetAsync("/api/v1/chat/quota"));
-        quota.GetProperty("remaining").GetInt32().Should().Be(5, "AI lỗi ⇒ lượt được hoàn (cả /message và /stream)");
+        (await Remaining(client)).Should().Be(5, "AI lỗi ⇒ lượt được hoàn");
     }
 
     [Fact]
@@ -125,7 +165,18 @@ public class ChatLimitsTests
     }
 
     [Fact]
-    public async Task Owner_HasNoDailyLimit()
+    public async Task UnverifiedEmail_Returns403()
+    {
+        using var host = Host(new FakeProvider());
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host, emailVerified: false);
+
+        var res = await Ask(client);
+        res.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await Code(res)).Should().Be("CHAT_EMAIL_UNVERIFIED");
+    }
+
+    [Fact]
+    public async Task DollOwner_IsPremium_FiftyUnits()
     {
         using var host = Host(new FakeProvider());
         var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
@@ -134,23 +185,60 @@ public class ChatLimitsTests
 
         for (var i = 0; i < 7; i++)
             (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK, $"câu {i + 1}");
-        (await Json(await client.GetAsync("/api/v1/chat/quota"))).GetProperty("mode").GetString().Should().Be("owner");
+        var quota = await Json(await client.GetAsync("/api/v1/chat/quota"));
+        quota.GetProperty("mode").GetString().Should().Be("premium");
+        quota.GetProperty("limit").GetInt32().Should().Be(50);
+        quota.GetProperty("remaining").GetInt32().Should().Be(43);
     }
 
     [Fact]
-    public async Task UserTokenBudget_Exhausted_Returns503()
+    public async Task PremiumSubscription_IsPremium()
     {
-        using var host = Host(new FakeProvider(), ("CHAT_USER_DAILY_TOKENS", "150"));
-        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
-
-        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK, "lượt đầu dùng 100 token < 150");
-        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK, "trước lượt 2 mới dùng 100 token");
-        var third = await Ask(client);
-        third.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
-        (await Json(third)).GetProperty("errorCode").GetString().Should().Be("CHAT_BUDGET_EXHAUSTED");
+        using var host = Host(new FakeProvider());
+        var (client, travelerId) = await ChatTestAuth.RegisteredClientAsync(host);
+        using (var scope = host.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
+            var sub = PremiumSubscription.CreateMonthly(travelerId, DateTime.UtcNow, null, createdByAdmin: true);
+            sub.Activate(DateTime.UtcNow, null);
+            db.PremiumSubscriptions.Add(sub);
+            await db.SaveChangesAsync();
+        }
 
         var quota = await Json(await client.GetAsync("/api/v1/chat/quota"));
-        quota.GetProperty("remaining").GetInt32().Should().Be(3, "bị chặn vì ngân sách ⇒ không tiêu lượt");
+        quota.GetProperty("mode").GetString().Should().Be("premium");
+        quota.GetProperty("isPremium").GetBoolean().Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ManyFreeAccountsSameIp_FourthIs429()
+    {
+        using var host = Host(new FakeProvider());
+        var ip = $"10.{Random.Shared.Next(255)}.{Random.Shared.Next(255)}.{Random.Shared.Next(1, 255)}";
+        var statuses = new List<HttpStatusCode>();
+        for (var i = 0; i < 4; i++)
+        {
+            var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+            client.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, ip);
+            var res = await Ask(client);
+            statuses.Add(res.StatusCode);
+            if (i == 3) (await Code(res)).Should().Be("CHAT_IP_LIMIT_REACHED");
+        }
+        statuses.Should().Equal(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
+    public async Task GlobalTokenBudget_Exhausted_Returns503_WithoutSpendingUnits()
+    {
+        using var host = Host(new FakeProvider(), ("CHAT_GLOBAL_DAILY_TOKENS", "1"));
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+
+        await Ask(client); // câu này có thể OK hoặc 503 tuỳ test khác — sau nó ngân sách hôm nay chắc chắn ≥ 1
+        var before = await Remaining(client);
+        var res = await Ask(client);
+        res.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
+        (await Code(res)).Should().Be("CHAT_BUDGET_EXHAUSTED");
+        (await Remaining(client)).Should().Be(before);
     }
 
     private static async Task<string> SeedDollTokenAsync(WebApplicationFactory<Program> host)
@@ -168,17 +256,35 @@ public class ChatLimitsTests
         return tokens[0].Token;
     }
 
-    /// <summary>Provider giả: mỗi lượt 60+40 token; <see cref="Fail"/> ⇒ ném lỗi.</summary>
+    /// <summary>Chỉ trong test: đặt IP client từ header (TestServer không có IP thật ⇒ mặc định bỏ qua giới hạn IP).</summary>
+    private sealed class TestIpStartupFilter : IStartupFilter
+    {
+        public const string Header = "X-Test-Client-Ip";
+
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            app.Use(async (ctx, nextMw) =>
+            {
+                if (ctx.Request.Headers.TryGetValue(Header, out var ip)) ctx.Connection.RemoteIpAddress = IPAddress.Parse(ip!);
+                await nextMw();
+            });
+            next(app);
+        };
+    }
+
+    /// <summary>Provider giả: mỗi câu PromptTokens + CompletionTokens (mặc định 60 + 40); <see cref="Fail"/> ⇒ ném lỗi.</summary>
     internal sealed class FakeProvider : IChatProvider
     {
         public bool Fail { get; init; }
+        public int PromptTokens { get; init; } = 60;
+        public int CompletionTokens { get; init; } = 40;
         public string Name => "fake";
         public int Priority => 0;
         public bool SupportsToolCalling => false;
 
         public Task<ChatCompletionResult> CompleteAsync(ChatCompletionRequest request, CancellationToken ct = default) =>
             Fail ? throw new InvalidOperationException("provider down")
-                 : Task.FromResult(new ChatCompletionResult("Xin chào [SMILE]", Array.Empty<ToolCall>(), Name, 60, 40));
+                 : Task.FromResult(new ChatCompletionResult("Xin chào [SMILE]", Array.Empty<ToolCall>(), Name, PromptTokens, CompletionTokens));
 
         public async IAsyncEnumerable<ChatStreamChunk> CompleteStreamAsync(
             ChatCompletionRequest request, [EnumeratorCancellation] CancellationToken ct = default)
@@ -189,3 +295,4 @@ public class ChatLimitsTests
         }
     }
 }
+

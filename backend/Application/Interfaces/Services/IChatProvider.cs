@@ -66,7 +66,10 @@ public record ChatCompletionRequest(
     IReadOnlyList<ToolDefinition>? Tools,
     string Model,
     int MaxTokens,
-    double Temperature
+    double Temperature,
+    double? TopP = null,
+    double? FrequencyPenalty = null,
+    double? PresencePenalty = null
 );
 
 /// <summary>

@@ -31,11 +31,13 @@ Chỗ nào khác `docs/v2/00-DECISIONS.md` hoặc `docs/v2/03-BO-SUNG.md` thì *
 | Người dùng | Được gì |
 |---|---|
 | Khách chưa đăng nhập | **3 câu demo soạn sẵn** (nút gợi ý, KHÔNG gọi AI). Ô chat bị khoá nhưng vẫn gõ được; Enter/Gửi → lưu câu hỏi → đăng nhập → **tự gửi lại câu đó** |
-| Đã đăng nhập, chưa sở hữu búp bê | **5 câu/ngày** đếm theo tài khoản ở server (reset 00:00 giờ VN). Hết lượt → mời quét QR |
-| Chủ búp bê | Không giới hạn số câu/ngày, vẫn chịu rate limit + ngân sách token |
+| Đã đăng nhập, chưa Premium / chưa quét QR | **5 lượt / 24 h** tính từ câu đầu (cửa sổ của Dương), đếm theo tài khoản ở server; 1 lượt = `CHAT_TOKENS_PER_QUESTION` token (câu/trả lời dài tốn nhiều lượt hơn). Phải xác minh email. Hết lượt → modal Premium / xin lời chào |
+| Premium (gói Dương) hoặc chủ búp bê (đã quét QR) | **50 lượt / 24 h**, vẫn chịu rate limit + ngân sách hệ thống |
+
+**Sửa 2026-10-07 (chủ dự án, khi hợp nhất freemium của Dương):** thay "5 câu/ngày giờ VN" và "chủ búp bê không giới hạn" ở bảng cũ. Chống gian lận: quota theo tài khoản (đổi IP / ẩn danh không thêm lượt), giữ chỗ nguyên tử, bắt buộc xác minh email, tối đa `CHAT_FREE_ACCOUNTS_PER_IP` (3) tài khoản thường / IP / 24 h. Mô hình chính là MiniMax; Groq chỉ dự phòng nếu có key.
 - Bỏ cơ chế "2 câu/IP/30 ngày" của D14 (khách chưa đăng nhập giờ không gọi AI nên không cần đếm IP).
 - Mỗi câu hỏi ≤ **500 ký tự**. Câu trả lời ngắn (system prompt yêu cầu ≤ ~120 từ). Gửi kèm tối đa **6 lượt** lịch sử gần nhất.
-- Ngân sách token: mỗi tài khoản ≤ `CHAT_USER_DAILY_TOKENS`/ngày, toàn hệ thống ≤ `CHAT_GLOBAL_DAILY_TOKENS`/ngày.
+- Ngân sách token: mỗi tài khoản theo lượt quy ra token (ở trên), toàn hệ thống ≤ `CHAT_GLOBAL_DAILY_TOKENS`/ngày (`CHAT_USER_DAILY_TOKENS` bỏ).
 - **Chống prompt injection**: system prompt cố định ở server; client chỉ gửi nội dung câu hỏi; không đưa bí mật/dữ liệu người khác vào prompt; render trả lời an toàn.
 - Trả lời **hiện dần như người gõ** (SSE đã có từ trước — làm mượt phía client, câu demo cũng hiện dần).
 

@@ -82,7 +82,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       {/* Chat history drawer (Gemini/GPT style) */}
       <GuestQuotaBanner />
 
-      <GuestLockOverlay onUnlock={() => { /* TODO V26: route tới máy quét QR */ }} />
+      <GuestLockOverlay />
 
       <ChatHistoryDrawer
         isOpen={isHistoryOpen}

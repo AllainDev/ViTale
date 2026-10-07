@@ -75,3 +75,16 @@
 - **Chuyện gì xảy ra**: `open()` không truyền `encoding` ⇒ đọc theo cp1252 lỗi, lần sửa sau replace sai chỗ ⇒ file migration rỗng; xoá file `.cs` nhưng để sót `.Designer.cs` ⇒ `dotnet ef` báo "Build failed" (CS0115).
 - **Nguyên nhân gốc**: Python trên Windows mặc định cp1252; không kiểm kết quả trước khi chạy bước tiếp.
 - **Cách phòng tránh (BẮT BUỘC làm)**: sửa migration bằng công cụ Edit; nếu buộc dùng Python thì `open(p, encoding='utf-8', newline='')` và `assert old in s` trước khi replace. Bỏ migration hỏng ⇒ xoá CẢ `.cs` + `.Designer.cs` và `git checkout` lại `ApplicationDbContextModelSnapshot.cs`.
+
+### L-009 — Truy vấn EF trên thuộc tính tính toán
+- **Ngày / task**: 2026-10-07 / TASK-V3-08.1 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `AnyAsync(a => ... && !a.IsDeleted)` ⇒ 500 ở mọi request chat (EF không dịch được `IsDeleted => DeletedAt.HasValue`); test tích hợp bắt được.
+- **Nguyên nhân gốc**: dùng property chỉ-đọc của entity trong LINQ mà không kiểm nó có được map cột không.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trong LINQ tới DB chỉ dùng property có cột (`DeletedAt == null`); viết xong truy vấn mới phải chạy ít nhất 1 integration test đi qua nó trước khi làm tiếp.
+
+### L-010 — Heredoc dài trong Bash tool vỡ cú pháp
+- **Ngày / task**: 2026-10-07 / TASK-V3-08.1 (Claude Code)
+- **Số lần**: 2
+- **Chuyện gì xảy ra**: heredoc `<<'EOF'` chứa code C#/markdown dài báo `unexpected EOF while looking for matching '` dù đã quote delimiter.
+- **Cách phòng tránh (BẮT BUỘC làm)**: nội dung dài (> ~30 dòng) hoặc có backtick/nháy ⇒ ghi bằng Write vào scratchpad / file đích rồi chạy, không nhét vào heredoc.

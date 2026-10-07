@@ -23,13 +23,16 @@ public class UsersController : StaffControllerBase
     private readonly IEmailService _email;
     private readonly IStaffAudit _audit;
     private readonly AccountSessionRevoker _sessionRevoker;
+    private readonly ISubscriptionService _subs;
 
-    public UsersController(ApplicationDbContext db, IEmailService email, IStaffAudit audit, AccountSessionRevoker sessionRevoker)
+    public UsersController(ApplicationDbContext db, IEmailService email, IStaffAudit audit, AccountSessionRevoker sessionRevoker,
+        ISubscriptionService subs)
     {
         _db = db;
         _email = email;
         _audit = audit;
         _sessionRevoker = sessionRevoker;
+        _subs = subs;
     }
 
     private static AppException Invalid(string field) => new("VALIDATION_ERROR", 400, "Invalid request.", new { field });
@@ -311,6 +314,33 @@ public class UsersController : StaffControllerBase
         return v.IndexOfAny(new[] { ',', '"', '\n', '\r' }) >= 0 ? "\"" + v.Replace("\"", "\"\"") + "\"" : v;
     }
 
+    /// <summary>
+    /// POST /api/v1/admin/users/{id}/premium — body { plan: "monthly"|"yearly", action: "grant"|"revoke" }.
+    /// Freemium (Dương): admin cấp Premium không qua thanh toán / huỷ ngay (không gia hạn).
+    /// </summary>
+    [HttpPost("{id:guid}/premium")]
+    public async Task<IActionResult> SetPremium(Guid id, [FromBody] PremiumToggleBody body, CancellationToken ct)
+    {
+        var travelerId = await _db.Travelers.Where(t => t.LinkedAccountId == id).Select(t => (Guid?)t.Id).FirstOrDefaultAsync(ct)
+            ?? throw NotFound();
+        switch (body.Action?.ToLowerInvariant())
+        {
+            case "grant":
+                if (!Enum.TryParse<SubscriptionPlan>(body.Plan, ignoreCase: true, out var plan)) throw Invalid("plan");
+                if (await _subs.HasActiveAsync(travelerId, ct))
+                    throw new AppException("USER_ALREADY_PREMIUM", 409, "Tài khoản đang có Premium.");
+                var sub = await _subs.GrantAdminAsync(travelerId, plan, ct);
+                await _audit.LogAsync(StaffAuditActions.UserPremiumGranted, "user", id.ToString(), $"plan={sub.Plan}", ct: ct);
+                return Ok(new { id, isPremium = true, plan = sub.Plan.ToString().ToLowerInvariant(), expiresAt = sub.ExpiresAt });
+            case "revoke":
+                await _subs.CancelAsync(travelerId, ct);
+                await _audit.LogAsync(StaffAuditActions.UserPremiumRevoked, "user", id.ToString(), string.Empty, ct: ct);
+                return Ok(new { id, isPremium = false });
+            default:
+                throw Invalid("action");
+        }
+    }
+
     [HttpDelete("{id:guid}/dolls/{tokenId:guid}")]
     public async Task<IActionResult> DetachDoll(Guid id, Guid tokenId, [FromBody] DetachDollBody body, CancellationToken ct)
     {
@@ -379,3 +409,5 @@ public class UsersController : StaffControllerBase
             dolls, requests1);
     }
 }
+
+public sealed record PremiumToggleBody(string? Plan, string? Action);

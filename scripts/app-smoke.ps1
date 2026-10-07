@@ -13,7 +13,7 @@
     - Luu y: app chay migration luc khoi dong vao DB dev (localhost:5432).
 #>
 param(
-    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22', 'demo', 'f035')]
+    [ValidateSet('chat', 'task02', 'task06', 'restorepw', 'webstack', 'task08', 'task08trusted', 'task09', 'task10', 'task11', 'apilogs', 'weblogs', 'snap12', 'task12', 'restartapi', 'task13', 'task14', 'task14old', 'dbstamps', 'migtest', 'task14b', 'task17db', 'task17clean', 'e2e', 'task21', 'task22', 'demo', 'f035', 'quota')]
     [string]$Set = 'chat',
     [int]$Port = 5099,
     [int]$StartupTimeoutSec = 150,
@@ -587,6 +587,46 @@ try {
             # F-034: hash cua tai khoan demo phai la Argon2id sau lan dang nhap (chi in TIEN TO, khong in hash)
             $pre = (('SELECT substring(password_hash from 1 for 10) FROM passport_accounts WHERE email = ''dev@vitale.vn'';' | & docker exec -i vitale_db psql -U postgres -d vitale_db -tA) 2>&1 | Out-String).Trim()
             Check 'demo: hash mat khau da la Argon2id' ($pre -eq '$argon2id$') ("tien to: {0}" -f $pre)
+        }
+        'quota' {
+            # TASK-A/B smoke: GET /quota/status returns expected fields; tier limits resolve correctly.
+            # (Full burn-the-quota probes need MiniMax running; out of scope for this set.)
+
+            # Anonymous tier: GET /quota/status returns limit=3
+            $ja = @{}
+            $r = Send-Jar 'GET' 'quota/status' $null $ja
+            Check 'quota: anonymous tier (limit=3)' ($r.Status -eq 200 -and ($r.Body | ConvertFrom-Json).limit -eq 3) ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
+
+            # Registered tier: login as dev, GET /quota/status returns limit=10
+            $jd = @{}
+            Send-Jar 'POST' 'auth/login' '{"email":"dev@vitale.vn","password":"DevPass123!"}' $jd | Out-Null
+            $r = Send-Jar 'GET' 'quota/status' $null $jd
+            Check 'quota: registered tier (limit=10)' ($r.Status -eq 200 -and ($r.Body | ConvertFrom-Json).limit -eq 10) ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
+
+            # Subscription status initially null (no sub yet)
+            $r = Send-Jar 'GET' 'subscription/status' $null $jd
+            Check 'quota: subscription status tra ve null khi chua co' ($r.Status -eq 200 -and $r.Body -eq 'null') ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
+
+            # Admin grant premium -> limit becomes 50
+            # (requires admin login; F-038: admin mac dinh 'admin/123456' seeder)
+            $admLogin = '{"username":"admin","password":"123456"}'
+            $jaAdmin = @{}
+            Send-Jar 'POST' 'admin/login' $admLogin $jaAdmin | Out-Null
+            # Lay travelerId tu /auth/profile (tra ve {id, email, isRegistered})
+            $r = Send-Jar 'GET' 'auth/profile' $null $jd
+            $tid = ($r.Body | ConvertFrom-Json).id
+            $r = Send-Jar 'POST' ('admin/users/' + $tid + '/premium-toggle') '{"plan":"monthly","action":"grant"}' $jaAdmin
+            Check 'quota: admin grant monthly thanh cong' ($r.Status -eq 200) ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
+
+            # Verify limit = 50
+            $r = Send-Jar 'GET' 'quota/status' $null $jd
+            Check 'quota: premium tier (limit=50, isPremium=true)' ($r.Status -eq 200 -and ($r.Body | ConvertFrom-Json).limit -eq 50 -and ($r.Body | ConvertFrom-Json).isPremium) ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
+
+            # Admin revoke -> back to 10
+            $r = Send-Jar 'POST' ('admin/users/' + $tid + '/premium-toggle') '{"plan":"monthly","action":"revoke"}' $jaAdmin
+            Check 'quota: admin revoke thanh cong' ($r.Status -eq 200) ("HTTP {0}" -f $r.Status)
+            $r = Send-Jar 'GET' 'quota/status' $null $jd
+            Check 'quota: revoke xong tro ve registered (limit=10)' ($r.Status -eq 200 -and ($r.Body | ConvertFrom-Json).limit -eq 10) ("HTTP {0}; body={1}" -f $r.Status, $r.Body)
         }
         'task21' {
             # TASK-21 6.3 / 6.5: chinh sach mat khau qua HTTP that

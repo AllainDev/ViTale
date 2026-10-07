@@ -11,9 +11,12 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | `IMPORT_PREVIEW_EXPIRED` | 410 | `previewId` quá 15 phút hoặc đã commit | V3-01 |
 | `IMPORT_FILE_INVALID` | 400 | File không đọc được / > 2 MB / > 1000 dòng / thiếu cột `token` | V3-01 |
 | `CHAT_LOGIN_REQUIRED` | 401 | Khách chưa đăng nhập gọi `/chat/message` hoặc `/chat/stream` | V3-08 |
-| `CHAT_DAILY_LIMIT_REACHED` | 403 | Tài khoản chưa sở hữu búp bê đã dùng hết lượt hôm nay; `details: { limit, resetAt }` | V3-08 |
+| `CHAT_DAILY_LIMIT_REACHED` | 403 | Hết lượt trong cửa sổ 24 h; `details: { limit, resetAt, isPremium }` | V3-08, V3-08.1 |
+| `CHAT_EMAIL_UNVERIFIED` | 403 | Tài khoản thường chưa xác minh email gọi chat | V3-08.1 |
+| `CHAT_IP_LIMIT_REACHED` | 429 | IP này đã có ≥ `CHAT_FREE_ACCOUNTS_PER_IP` tài khoản thường khác chat trong 24 h | V3-08.1 |
+| `USER_ALREADY_PREMIUM` | 409 | Admin cấp Premium cho người đang có gói hiệu lực | V3-08.1 |
 | `CHAT_MESSAGE_TOO_LONG` | 400 | Câu hỏi > `CHAT_MAX_INPUT_CHARS`; `details: { max }` | V3-08 |
-| `CHAT_BUDGET_EXHAUSTED` | 503 | Hết ngân sách token (tài khoản hoặc toàn hệ thống) | V3-08 |
+| `CHAT_BUDGET_EXHAUSTED` | 503 | Hết ngân sách token toàn hệ thống trong ngày | V3-08 |
 | `PROXY_REQUIRED` | 403 | Request tới backend thiếu/sai header proxy khi `REQUIRE_PROXY_SECRET=true` | V3-04 |
 | `UPSTREAM_UNAVAILABLE` | 502/504 | Proxy không gọi được backend (do Pages Function trả, không lộ URL backend) | V3-04 |
 | `DESTINATION_INCOMPLETE` | 400 | Công khai điểm đến khi thiếu tỉnh (`ProvinceCode`), câu chuyện EN hoặc VI, hoặc chưa có ảnh | V3-10 |
@@ -31,7 +34,10 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | POST `/api/v1/admin/qr/import/preview` | Manager | `multipart/form-data`: `file` (CSV), `productId`. Đọc cột `token` (hoặc `url_trong_qr` → lấy phần sau `#t=`). ⇒ `{ previewId, expiresAt, productId, productName, counts: { new, attach, existsSameBatch, conflict, invalidFormat, invalidSignature, duplicateInFile }, rows: [{ line, last6, result }] }` — **không trả chuỗi mã đầy đủ** | V3-01 |
 | POST `/api/v1/admin/qr/import/commit` | Manager | `{ previewId, batchLabel, note? }` ⇒ `{ batchId, created, attached, skipped }` (1 transaction) | V3-01 |
 | GET `/api/v1/admin/qr/tokens` | Manager | thêm trường `ownerEmail` (đầy đủ) bên cạnh `ownerEmailMasked` (giữ để không phá UI cũ) | V3-02 |
-| GET `/api/v1/chat/quota` | ai cũng gọi | `{ mode: "guest_demo" \| "member_trial" \| "owner", limit, remaining, resetAt }` — `guest_demo` ⇒ limit/remaining null | V3-08 |
+| GET `/api/v1/chat/quota` | ai cũng gọi | `{ mode: "guest_demo" \| "member_trial" \| "premium", limit, remaining, used, resetAt, isPremium }` — `guest_demo` ⇒ limit/remaining null; `premium` = gói Premium hoặc sở hữu búp bê (thay `owner`) | V3-08.1 |
+| GET `/api/v1/quota/status` | ai cũng gọi | (Dương) `{ used, limit, remaining, windowStartedAt, windowResetsAt, isPremium, isRegistered, isAnonymous }` — cùng nguồn với `/chat/quota` | V3-08.1 |
+| POST `/api/v1/quota/greeting` | ai cũng gọi | (Dương) `{ message, sessionId: null }` — chỉ gọi LLM khi đã đăng nhập VÀ hết lượt, tối đa 1 lần / 10 phút / tài khoản; còn lại trả câu cố định | V3-08.1 |
+| POST `/api/v1/admin/users/{id}/premium` | Admin | `{ action: "grant" \| "revoke", plan?: "monthly" \| "yearly" }` — thay `AdminController` cũ (đã xoá); ghi audit `user.premium_granted` / `user.premium_revoked` | V3-08.1 |
 | GET `/api/v1/destinations/provinces?lang=en\|vi` | công khai | `[{ provinceCode, name, destinationCount, coverThumbUrl }]` — chỉ điểm `is_published`; `Cache-Control: public, max-age=300` | V3-10 |
 | GET `/api/v1/destinations/provinces/{provinceCode}?lang=` | công khai | `{ provinceCode, name, destinations: [{ id, name, placeType, latitude, longitude, radiusMeters, summary, story, images: [{ url, thumbUrl, width, height, alt, credit, license, sourceUrl }] }] }`; không có ⇒ 404 | V3-10 |
 | GET/POST/PATCH `/api/v1/admin/checkpoints*` | Manager | thêm các trường của bảng dưới; PATCH `…/reorder` nhận `[{ id, sortOrder }]` | V3-10, V3-18 |
@@ -43,7 +49,9 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 
 **`checkpoint_images`** (V3-10): `id` uuid PK · `checkpoint_id` uuid FK CASCADE · `r2_key` text · `thumb_r2_key` text · `width` int · `height` int · `alt_en` text · `alt_vi` text · `credit` text not null · `license` text not null · `source_url` text null · `sort_order` int · `created_at`.
 
-**`chat_daily_usage`** (V3-08): `traveler_id` uuid · `day` date (giờ VN) · `questions` int · `tokens` int · PK (traveler_id, day). Bảng `guest_chat_usage` (D14): ngừng ghi; xoá ở V3-09 sau khi hỏi chủ dự án.
+**`chat_daily_usage`** (V3-08): chỉ còn dùng dòng tổng toàn hệ thống theo ngày VN (ngân sách `CHAT_GLOBAL_DAILY_TOKENS`).
+
+**`chat_quota_usage`** (Dương + V3-08.1): `traveler_id` PK · `daily_count` · `tokens_used` · `window_started_at` · `updated_at` — cửa sổ 24 h từ câu đầu, giữ chỗ nguyên tử bằng `INSERT … ON CONFLICT … WHERE`. **`premium_subscriptions`** (Dương). **`chat_ip_accounts`** (V3-08.1): PK (`ip_hash`, `traveler_id`) · `last_seen_at` — IP băm SHA-256 + `GUEST_IP_HASH_KEY`. Bảng `guest_chat_usage` (D14): ngừng ghi; xoá ở V3-09 sau khi hỏi chủ dự án.
 
 **`qr_import_previews`** (V3-01): `id` uuid PK · `staff_id` uuid · `product_id` uuid · `payload` jsonb (danh sách mã hợp lệ) · `expires_at` · `committed_at` null. Dọn bản ghi quá hạn khi tạo mới.
 
@@ -52,7 +60,11 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 |---|---|---|---|
 | `CHAT_MEMBER_DAILY_LIMIT` | 5 | backend | V3-08 |
 | `CHAT_MAX_INPUT_CHARS` | 500 | backend | V3-08 |
-| `CHAT_USER_DAILY_TOKENS` | 20000 | backend | V3-08 |
+| `CHAT_PREMIUM_DAILY_LIMIT` | 50 | backend | V3-08.1 |
+| `CHAT_TOKENS_PER_QUESTION` | 5000 | backend — 1 lượt = bấy nhiêu token | V3-08.1 |
+| `CHAT_QUOTA_WINDOW_HOURS` | 24 | backend | V3-08.1 |
+| `CHAT_FREE_ACCOUNTS_PER_IP` | 3 | backend | V3-08.1 |
+| `SEGMENTER_URL` | (rỗng = tắt) | backend — tách từ tiếng Việt cho câu trả lời MiniMax | V3-08.1 |
 | `CHAT_GLOBAL_DAILY_TOKENS` | 400000 | backend | V3-08 |
 | `PROXY_SHARED_SECRETS` | (rỗng) | backend — 1 hoặc 2 chuỗi cách bằng dấu phẩy (để xoay vòng) | V3-04 |
 | `REQUIRE_PROXY_SECRET` | false | backend | V3-04 |

@@ -4,23 +4,26 @@ using Domain.Entities;
 namespace Application.Interfaces.Services;
 
 /// <summary>
-/// V3-08 (E3, thay D14): khách chưa đăng nhập không gọi AI; tài khoản chưa có búp bê N câu/ngày (giờ VN);
-/// chủ búp bê không giới hạn câu nhưng mọi tài khoản + toàn hệ thống chịu ngân sách token/ngày.
+/// Giới hạn chat (hợp nhất V3-08 + freemium của Dương):
+/// khách chưa đăng nhập không gọi AI (chỉ demo); tài khoản thường N câu quy đổi / 24 h, phải xác minh email,
+/// tối đa M tài khoản thường / IP / 24 h; Premium hoặc đã quét QR búp bê ⇒ hạn mức cao hơn.
+/// Mọi tài khoản cùng chịu ngân sách token toàn hệ thống / ngày.
 /// </summary>
 public interface IChatQuotaService
 {
-    /// <summary>Trạng thái để UI hiển thị. <paramref name="traveler"/> null / chưa đăng ký ⇒ guest_demo.</summary>
+    /// <summary>Trạng thái để UI hiển thị (không tốn lượt).</summary>
     Task<ChatQuotaDto> GetStatusAsync(Traveler? traveler, CancellationToken ct);
 
     /// <summary>
-    /// Cho phép một câu hỏi: ném AppException CHAT_LOGIN_REQUIRED (401) / CHAT_BUDGET_EXHAUSTED (503) /
-    /// CHAT_DAILY_LIMIT_REACHED (403). Tiêu lượt TRƯỚC khi gọi AI.
+    /// Giữ chỗ một lượt TRƯỚC khi gọi AI. Ném AppException: CHAT_LOGIN_REQUIRED 401 · CHAT_BUDGET_EXHAUSTED 503 ·
+    /// CHAT_EMAIL_UNVERIFIED 403 · CHAT_IP_LIMIT_REACHED 429 · CHAT_DAILY_LIMIT_REACHED 403.
     /// </summary>
-    Task<ChatTicket> BeginAsync(Traveler? traveler, CancellationToken ct);
+    /// <param name="ipHash">IP đã băm (ClientIpHasher); null ⇒ bỏ qua kiểm IP.</param>
+    Task<ChatTicket> BeginAsync(Traveler? traveler, string? ipHash, CancellationToken ct);
 
-    /// <summary>Hoàn lượt đã tiêu (AI lỗi).</summary>
-    Task RefundAsync(ChatTicket ticket, CancellationToken ct);
-
-    /// <summary>Cộng prompt+completion token vào ngân sách ngày của tài khoản và hệ thống.</summary>
+    /// <summary>Thành công: thay token giữ chỗ bằng token thật (prompt + trả lời) và cộng ngân sách hệ thống.</summary>
     Task RecordTokensAsync(ChatTicket ticket, int tokens, CancellationToken ct);
+
+    /// <summary>AI lỗi: hoàn lượt cho tài khoản (không tính lỗi hệ thống vào lượt); token đã tốn vẫn cộng ngân sách hệ thống.</summary>
+    Task RefundAsync(ChatTicket ticket, int spentTokens, CancellationToken ct);
 }

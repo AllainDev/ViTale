@@ -30,6 +30,7 @@ public class ChatController : BaseController
     private readonly IChatQuotaService _quota;
     private readonly ILogger<ChatController> _logger;
     private readonly IErrorLogWriter _errorLog;
+    private readonly IChatTextSegmenter? _segmenter;
 
     private static readonly Regex ActionTagRegex =
         new(@"\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]", RegexOptions.Compiled);
@@ -45,9 +46,11 @@ public class ChatController : BaseController
         IDollOwnershipService dolls,
         IChatQuotaService quota,
         ILogger<ChatController> logger,
-        IErrorLogWriter errorLog)
+        IErrorLogWriter errorLog,
+        IChatTextSegmenter? segmenter = null)
     {
         _errorLog = errorLog;
+        _segmenter = segmenter; // F-046 (Dương): chỉ có khi đặt SEGMENTER_URL
         _sessions = sessions;
         _messages = messages;
         _checkpoints = checkpoints;
@@ -74,7 +77,7 @@ public class ChatController : BaseController
     public async Task<IActionResult> GetQuota(CancellationToken ct)
     {
         var q = await _quota.GetStatusAsync(TryGetTraveler(), ct);
-        return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, resetAt = q.ResetAt });
+        return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, used = q.Used, resetAt = q.ResetAt, isPremium = q.IsPremium });
     }
 
     /// <summary>
@@ -93,7 +96,9 @@ public class ChatController : BaseController
             throw new AppException("CHAT_MESSAGE_TOO_LONG", 400, $"Câu hỏi tối đa {max} ký tự.",
                 new Dictionary<string, object> { ["max"] = max });
 
-        var ticket = await _quota.BeginAsync(traveler, ct);
+        var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
+        var ipHash = WebApi.Security.ClientIpHasher.HashOrNull(HttpContext.Connection.RemoteIpAddress?.ToString(), config);
+        var ticket = await _quota.BeginAsync(traveler, ipHash, ct);
 
         if (ChatPromptBuilder.IsInjectionSuspect(request.Message))
         {
@@ -149,7 +154,7 @@ public class ChatController : BaseController
         }
         catch
         {
-            await _quota.RefundAsync(ticket, CancellationToken.None);
+            await _quota.RefundAsync(ticket, 0, CancellationToken.None);
             throw;
         }
     }
@@ -229,6 +234,7 @@ public class ChatController : BaseController
 
         // 8. Sanitize + parse tags
         finalContent = StripHtmlTags(finalContent);
+        if (_segmenter is not null && language == "vi") finalContent = await _segmenter.SegmentAsync(finalContent, ct);
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -278,7 +284,7 @@ public class ChatController : BaseController
         }
         finally
         {
-            if (!completed) await _quota.RefundAsync(ticket, CancellationToken.None);
+            if (!completed) await _quota.RefundAsync(ticket, 0, CancellationToken.None);
         }
     }
 
@@ -361,7 +367,7 @@ public class ChatController : BaseController
                 Messages: messagesForStream,
                 Tools: null,
                 Model: "",
-                MaxTokens: 1500,
+                MaxTokens: 800, // F-046 (Dương): ≥ 1000 làm MiniMax lạc sang chữ Trung/Ả Rập ở cuối
                 Temperature: 0.5
             ), ct))
             {
@@ -405,8 +411,8 @@ public class ChatController : BaseController
 
         if (!streamOk)
         {
-            // Không lưu message, đóng stream; token lượt gọi đầu vẫn tính vào ngân sách.
-            await _quota.RecordTokensAsync(ticket, firstCallTokens, CancellationToken.None);
+            // Không lưu message, đóng stream; hoàn lượt cho khách, token lượt gọi đầu vẫn tính ngân sách hệ thống.
+            await _quota.RefundAsync(ticket, firstCallTokens, CancellationToken.None);
             await Response.Body.FlushAsync();
             return false;
         }
@@ -415,6 +421,16 @@ public class ChatController : BaseController
 
         // 5. Post-process: strip thinking tags + parse action tags
         var finalContent = StripHtmlTags(contentBuffer.ToString());
+        if (_segmenter is not null && language == "vi")
+        {
+            // F-046 (Dương): tách lại từ tiếng Việt bị dính; khác bản stream ⇒ gửi bản sửa cho UI thay thế.
+            var segmented = await _segmenter.SegmentAsync(finalContent, ct);
+            if (segmented != finalContent)
+            {
+                finalContent = segmented;
+                await WriteSseEvent("corrected_content", new { content = finalContent });
+            }
+        }
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 

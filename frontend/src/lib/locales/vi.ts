@@ -635,6 +635,30 @@ export const vi = {
       cta: "Khám phá búp bê",
     },
   },
+  // Freemium quota (chat)
+  quota: {
+    errors: {
+      CHAT_DAILY_LIMIT_REACHED: "Bạn đã dùng hết lượt hỏi hôm nay.",
+      CHAT_EMAIL_UNVERIFIED: "Vui lòng xác minh email để trò chuyện với Nàng Tấm.",
+      CHAT_IP_LIMIT_REACHED: "Mạng này đã có quá nhiều tài khoản miễn phí trò chuyện hôm nay. Nâng cấp Premium hoặc quét QR búp bê để tiếp tục.",
+      CHAT_BUDGET_EXHAUSTED: "Nàng Tấm đang nghỉ một chút. Bạn quay lại sau nhé.",
+      CHAT_MESSAGE_TOO_LONG: "Câu hỏi dài quá, bạn rút gọn giúp mình nhé.",
+    },
+    indicator: {
+      label: "{used} / {limit} câu hôm nay",
+      resetsIn: "Reset sau {duration}",
+      premiumBadge: "Premium",
+    },
+    modal: {
+      title: "Hết lượt hỏi hôm nay",
+      body: "Bạn đã dùng hết {limit} câu hỏi hôm nay. Lượt mới bắt đầu: {resetsAt}.",
+      premiumTeaser:
+        "💎 Gói Premium — chỉ $3/tháng hoặc $30/năm\n✓ 50 câu hỏi mỗi ngày\n✓ Trợ lý Nàng Tấm trả lời chi tiết hơn",
+      askGreeting: "Xin lời chào từ Nàng Tấm",
+      upgrade: "Nâng cấp Premium",
+      later: "Để sau",
+    },
+  },
 };
 
 export type Messages = typeof vi;

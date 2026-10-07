@@ -66,11 +66,22 @@ services:
       DOLL_TOKEN_HMAC_SECRET: ${DOLL_TOKEN_HMAC_SECRET}
       TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
       GROQ_API_KEYS: ${GROQ_API_KEYS:-}
-      GROQ_MODEL: ${GROQ_MODEL:-llama-3.1-8b-instant}
+      # F-046: default đổi từ llama-3.1-8b-instant (Groq free tier không còn) sang
+      # openai/gpt-oss-20b (OpenAI OSS, multilingual, output tiếng Việt sạch).
+      # Override bằng GROQ_MODEL=openai/gpt-oss-120b nếu muốn model lớn hơn.
+      GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
       MINIMAX_BASE_URL: ${MINIMAX_BASE_URL:-https://api.minimax.io/v1}
       MINIMAX_MODEL: ${MINIMAX_MODEL:-MiniMax-M2.5}
       MINIMAX_SUPPORTS_TOOLS: ${MINIMAX_SUPPORTS_TOOLS:-false}
+      CHAT_MEMBER_DAILY_LIMIT: ${CHAT_MEMBER_DAILY_LIMIT:-5}
+      CHAT_PREMIUM_DAILY_LIMIT: ${CHAT_PREMIUM_DAILY_LIMIT:-50}
+      CHAT_TOKENS_PER_QUESTION: ${CHAT_TOKENS_PER_QUESTION:-5000}
+      CHAT_QUOTA_WINDOW_HOURS: ${CHAT_QUOTA_WINDOW_HOURS:-24}
+      CHAT_FREE_ACCOUNTS_PER_IP: ${CHAT_FREE_ACCOUNTS_PER_IP:-3}
+      CHAT_MAX_INPUT_CHARS: ${CHAT_MAX_INPUT_CHARS:-500}
+      CHAT_GLOBAL_DAILY_TOKENS: ${CHAT_GLOBAL_DAILY_TOKENS:-400000}
+      SEGMENTER_URL: ${SEGMENTER_URL:-http://vitale_segmenter:5001}
       AZURE_TTS_KEY: ${AZURE_TTS_KEY}
       AZURE_TTS_REGION: ${AZURE_TTS_REGION:-southeastasia}
       OAUTH_APPLE_CLIENT_ID: ${OAUTH_APPLE_CLIENT_ID}
@@ -140,4 +151,26 @@ services:
       retries: 3
       start_period: 60s
 
+  # ── Vietnamese Word Segmenter (underthesea) — F-046 hard fix ──────────
+  # Fix cứng cho stuck word issue: model MiniMax BPE đôi khi drop leading-space
+  # token giữa các từ tiếng Việt (vd: "thànhphố" thay vì "thành phố"). Service
+  # này gọi underthesea.word_tokenize() (ML model của VinAI) để tách từ chính xác,
+  # rồi reconstruct với punctuation spacing đúng. Cứng vì underthesea đã train trên
+  # corpus tiếng Việt lớn (~20K unique tokens), không phụ thuộc vào model LLM.
+  segmenter:
+    build:
+      context: ./services/segmenter
+      dockerfile: Dockerfile
+    container_name: vitale_segmenter
+    restart: unless-stopped
+    ports:
+      - "5001:5001"        # exposed for local curl debug
+    networks:
+      - vitale_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5001/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s   # underthesea download model on cold start (~30s)
 

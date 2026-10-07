@@ -6,9 +6,11 @@ FROM node:22-alpine
 WORKDIR /app
 
 # Cài dependency trước để tận dụng layer cache.
-# Dùng `npm ci` để khoá đúng phiên bản trong package-lock.json.
+# Dùng `npm install` thay vì `npm ci` vì lock file local (npm 11.13) và
+# container (npm 10.x trong node:22-alpine) resolve @swc/helpers khác nhau
+# (lock có 0.5.15, container muốn 0.5.23). `npm install` sync theo package.json.
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm install --no-audit --no-fund
 
 # Phần còn lại được bind-mount lúc chạy, nhưng vẫn copy để image chạy độc lập được.
 COPY . .

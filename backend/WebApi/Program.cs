@@ -110,6 +110,19 @@ try
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatDailyUsageRepository, ChatDailyUsageRepository>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
+    // Freemium (Dương) — lượt theo tài khoản (chat_quota_usage), gói Premium, lời chào upsell.
+    builder.Services.AddSingleton(TimeProvider.System);
+    builder.Services.AddScoped<IChatQuotaUsageRepository, ChatQuotaUsageRepository>();
+    builder.Services.AddScoped<IPremiumSubscriptionRepository, PremiumSubscriptionRepository>();
+    builder.Services.AddScoped<IQuotaService, QuotaService>();
+    builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+    builder.Services.AddHostedService<SubscriptionExpirationBackgroundService>();
+    // F-046 (Dương): tách từ tiếng Việt (underthesea) — CHỈ bật khi có SEGMENTER_URL; thiếu ⇒ ChatController bỏ qua.
+    if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SEGMENTER_URL")))
+    {
+        builder.Services.AddHttpClient("Segmenter");
+        builder.Services.AddScoped<IChatTextSegmenter, UndertheseaSegmenter>();
+    }
     builder.Services.AddScoped<IDestinationService, DestinationService>();
     builder.Services.AddScoped<IQrTokenAdminService, QrTokenAdminService>();
     builder.Services.AddScoped<IQrExportService, QrExportService>();

@@ -22,6 +22,24 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-08.1 — Hợp nhất freemium của Dương (origin/main) với giới hạn chat V3-08 — ✅
+- Ngày: 2026-10-07
+- Commit: merge commit "merge: hợp nhất freemium (Dương) với giới hạn chat V3-08"
+- Thiết kế (chủ dự án chốt): khách chỉ xem 3 câu demo; tài khoản thường 5 lượt / 24 h từ câu đầu; Premium hoặc đã quét QR 50 lượt; lượt quy ra token (`CHAT_TOKENS_PER_QUESTION`); bắt buộc xác minh email; ≤ 3 tài khoản thường / IP / 24 h; MiniMax là mô hình chính.
+- File chính: BE `ChatQuotaService` (một nguồn sự thật, dùng bảng `chat_quota_usage` của Dương + cột `tokens_used`), `ChatQuotaUsageRepository` (giữ chỗ nguyên tử, IP), `ChatDailyUsageRepository` (chỉ ngân sách hệ thống), `QuotaService`/`QuotaController` (Dương — đọc từ `IChatQuotaService`, lời chào chỉ gọi LLM khi hết lượt + chặn 10 phút), `ChatController` (IP hash, hoàn lượt khi AI lỗi, segmenter tuỳ chọn + sự kiện `corrected_content`), `Admin/UsersController` (+`POST …/premium`), `ChatProviderChainBuilder` (MiniMax trước), `ChatIpAccount` + migration `ChatQuotaTokensAndIpLimit`; xoá `AdminController` cũ, `QuotaExceededException`. FE `ChatContext` (mode `premium`, đọc `errorCode` khi stream lỗi, `requestGreeting`), `GuestLockOverlay` ⇒ `QuotaExhaustedModal` (Dương), `GuestQuotaBanner` + `QuotaIndicator` (Dương), `lib/api/quota.ts` (dùng `API_BASE_URL`), câu lỗi i18n. `.env.example`, `docker-compose.yml`.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 528/528; tsc 0; jest 358/358 |
+  | `ChatLimitsTests` (11) | khách 401, 5 lượt rồi 403, trả lời dài tốn nhiều lượt, 10 request song song ⇒ đúng 5, hoàn lượt khi AI lỗi, email chưa xác minh 403, búp bê ⇒ premium 50, gói Premium, IP thứ 4 ⇒ 429, ngân sách hệ thống 503 |
+  | migrate.ps1 (DB dev) | áp `AddChatQuotaAndSubscription` + `ChatQuotaTokensAndIpLimit` OK |
+- Lệch / quyết định:
+  - Code của Dương bị mất khi merge trước đó (mapping DbContext, DI) ⇒ đã khôi phục; test của Dương dùng collection `"postgres"` không tồn tại + vi phạm FK ⇒ sửa sang `[Collection("api")]`.
+  - Migration sinh tự động lặp lại bảng của Dương (snapshot cũ thiếu) ⇒ bỏ phần trùng bằng tay, `has-pending-model-changes` sạch.
+  - Không port cơ chế "thử lại khi dính chữ" của segmenter (tốn thêm 1 lần gọi AI / câu).
+  - Nút "Nâng cấp Premium" ⇒ trang Liên hệ (chưa có thanh toán).
+- Việc chủ dự án: deploy BE (migration 2 file) + FE; đặt biến `CHAT_*` theo `.env.example`; cân nhắc `CHAT_GLOBAL_DAILY_TOKENS` = 400000 ≈ 80 câu/ngày toàn hệ thống nếu 1 câu ≈ 5000 token — nên nâng; đo token thật / câu để chỉnh `CHAT_TOKENS_PER_QUESTION`.
+
 ## TASK-V3-10 — Backend điểm đến: câu chuyện, ảnh, loại, bán kính tới 5 km — ✅
 - Ngày: 2026-10-07
 - Commit: xem `git log --grep "V3-10"`

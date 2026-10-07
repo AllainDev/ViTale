@@ -36,7 +36,7 @@ public class GroqChatProvider : IChatProvider
         _http = factory.CreateClient();
         _http.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
         _http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
-        _http.Timeout = TimeSpan.FromSeconds(30);
+        _http.Timeout = TimeSpan.FromSeconds(90);
         _logger = logger;
         _name = name;
         _model = model;

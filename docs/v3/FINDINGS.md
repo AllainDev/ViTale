@@ -136,6 +136,13 @@
 - **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
 - **Trạng thái**: 🆕
 
+### V3-021 — Lỗi khi stream chat chưa bao giờ đọc `errorCode`
+- **Phát hiện khi làm**: TASK-V3-08.1
+- **File / dòng**: frontend/src/context/ChatContext.tsx (nhánh `!res.ok`)
+- **Mức độ**: 🟠
+- **Mô tả**: lỗi ném ra chỉ có `HTTP <status>`, không mang `code` ⇒ nhánh `CHAT_LOGIN_REQUIRED` / `CHAT_DAILY_LIMIT_REACHED` không bao giờ chạy.
+- **Trạng thái**: ✅ đã xử lý ở TASK-V3-08.1 (đọc JSON lỗi, hiện câu theo mã).
+
 ### V3-020 — `npm run build` và `next dev` dùng chung `.next` ⇒ dev server hỏng manifest
 - **File / dòng**: `frontend/playwright.config.ts` (`webServer: npm run dev`)
 - **Mức độ**: 🟢 — chỉ ảnh hưởng chạy e2e trên máy dev

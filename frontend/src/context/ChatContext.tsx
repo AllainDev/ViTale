@@ -13,6 +13,7 @@ import {
 import { API_BASE_URL } from '@/lib/apiBase';
 import { clearPendingChat, getPendingChat, savePendingChat } from '@/lib/pendingChat';
 import { reportClientError } from '@/lib/clientLog';
+import { getQuotaGreeting } from '@/lib/api/quota';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
@@ -31,6 +32,8 @@ interface ChatContextValue {
   /** V3-08: quota theo tài khoản (giờ VN). null = chưa load. */
   quota: ChatQuota | null;
   refreshQuota: () => Promise<void>;
+  /** Hết lượt: xin lời chào upsell (không tốn lượt, không lưu server) — hiện như bong bóng trợ lý. */
+  requestGreeting: () => Promise<void>;
   messages: ChatMessage[];
   /** True từ khi gọi sendMessage cho tới khi stream kết thúc (success/error). */
   isStreaming: boolean;
@@ -59,6 +62,7 @@ const ChatContext = createContext<ChatContextValue>({
   requestGps: async () => {},
   quota: null,
   refreshQuota: async () => {},
+  requestGreeting: async () => {},
   messages: [],
   isStreaming: false,
   isReasoning: false,
@@ -74,29 +78,28 @@ const ChatContext = createContext<ChatContextValue>({
   setDollProductId: () => {},
 });
 
-/** V3-08: { mode: 'guest_demo' | 'member_trial' | 'owner'; limit/remaining null khi không giới hạn. */
+/** V3-08 + freemium: limit/remaining null với khách (chỉ demo). premium = gói Premium hoặc đã quét QR búp bê. */
 export interface ChatQuota {
-  mode: 'guest_demo' | 'member_trial' | 'owner';
+  mode: 'guest_demo' | 'member_trial' | 'premium';
   limit: number | null;
   remaining: number | null;
   resetAt: string | null;
-  /** true khi backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
+  used?: number;
+  isPremium?: boolean;
+  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
   locked: boolean;
 }
 
-interface ServerQuota {
-  mode: ChatQuota['mode'];
-  limit: number | null;
-  remaining: number | null;
-  resetAt: string | null;
-}
+type ServerQuota = Omit<ChatQuota, 'locked'>;
+
+const isLocked = (q: ServerQuota) => q.mode !== 'guest_demo' && q.remaining === 0;
 
 function readServerQuota(): ChatQuota | null {
   try {
     const raw = sessionStorage.getItem('vitale:serverQuota');
     if (!raw) return null;
     const parsed = JSON.parse(raw) as ServerQuota;
-    return { ...parsed, locked: parsed.mode === 'member_trial' && parsed.remaining === 0 };
+    return { ...parsed, locked: isLocked(parsed) };
   } catch { return null; }
 }
 
@@ -180,7 +183,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       if (!res.ok) { setQuota(null); writeServerQuota(null); return; }
       const data = await res.json() as ServerQuota;
       writeServerQuota(data);
-      setQuota({ ...data, locked: data.mode === 'member_trial' && data.remaining === 0 });
+      setQuota({ ...data, locked: isLocked(data) });
     } catch { setQuota(null); writeServerQuota(null); }
   }, []);
 
@@ -238,7 +241,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           dollProductId: dollProductIdRef.current ?? undefined,
         }),
       });
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok || !res.body) {
+        const body = await res.json().catch(() => null) as { errorCode?: string } | null;
+        throw Object.assign(new Error(`HTTP ${res.status}`), { code: body?.errorCode });
+      }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -257,7 +263,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           if (!dataLine) { boundary = buffer.indexOf('\n\n'); continue; }
 
           let payload: { delta?: string; message?: string; sessionId?: string;
-                          action?: string; toolCalls?: string[] } = {};
+                          action?: string; toolCalls?: string[];
+                          content?: string;     // F-046: corrected_content event
+                          quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
           try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
 
           if (eventName === 'reasoning') {
@@ -277,6 +285,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             setMessages((prev) => prev.map((m) => m.id === assistantId
               ? { ...m, tags: payload.action ? payload.action.split(',') : [], toolCalls: payload.toolCalls } : m));
             if (!sessionId && payload.sessionId) { setSessionId(payload.sessionId); localStorage.setItem(STORAGE_SESSION, payload.sessionId); }
+          } else if (eventName === 'corrected_content') {
+            // F-046: bản đã tách từ (segmenter) thay cho chữ stream thô; gửi trước `done`.
+            if (typeof payload.content === 'string' && payload.content.length > 0) {
+              accumulated = payload.content;
+              setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: accumulated } : m));
+            }
           } else if (eventName === 'error') {
             throw new Error(payload.message ?? 'Stream error');
           }
@@ -286,20 +300,24 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       await animateAssistantText(assistantId, accumulated);
     } catch (err) {
       setIsReasoning(false); setIsSpeaking(false);
+      const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
+      const errorsT = tr(language).quota.errors;
+      const notice = (code && errorsT[code as keyof typeof errorsT]) || tr(language).chat.connectionLost;
       setMessages((prev) => {
         const assistant = prev.find((m) => m.id === assistantId);
         if (assistant && assistant.content === '') {
           return prev.map((m) => m.id === assistantId
-            ? { ...m, role: 'system' as const, content: tr(language).chat.connectionLost } : m);
+            ? { ...m, role: 'system' as const, content: notice } : m);
         }
-        return [...prev, { id: crypto.randomUUID(), role: 'system' as const, content: tr(language).chat.connectionLost, timestamp: Date.now() }];
+        return [...prev, { id: crypto.randomUUID(), role: 'system' as const, content: notice, timestamp: Date.now() }];
       });
       console.warn('[ChatContext] sendMessage error:', err);
-      const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
       if (code === 'CHAT_LOGIN_REQUIRED') {
         savePendingChat(text);
       } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
         setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+        void refreshQuota();
+      } else if (code && code in errorsT) {
         void refreshQuota();
       } else {
         reportClientError({ message: `chat_stream_error ${code ?? 'unknown'}` });
@@ -308,6 +326,15 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
     }
   }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText]);
+
+  const requestGreeting = useCallback(async () => {
+    try {
+      const { message } = await getQuotaGreeting();
+      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'assistant' as const, content: message, timestamp: Date.now() }]);
+    } catch (err) {
+      console.warn('[ChatContext] greeting error:', err);
+    }
+  }, []);
 
   // Sau khi các hằng được khai báo xong, sendMessage đã đóng ⇒ useEffect gọi lại sendMessage OK.
   const sendMessageRef = useRef(sendMessage);
@@ -331,7 +358,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
   /** V3-08: sau đăng nhập, gửi 1 lần câu hỏi đã lưu (nếu có), rồi xoá. */
   useEffect(() => {
-    if (quota?.mode !== 'owner' && quota?.mode !== 'member_trial') return;
+    if (quota?.mode !== 'premium' && quota?.mode !== 'member_trial') return;
     const pending = getPendingChat();
     if (!pending) return;
     clearPendingChat();
@@ -344,7 +371,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
-      quota, refreshQuota,
+      quota, refreshQuota, requestGreeting,
     }}>
       {children}
     </ChatContext.Provider>

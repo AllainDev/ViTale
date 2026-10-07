@@ -337,6 +337,30 @@ namespace Infrastructure.Migrations
                     b.ToTable("chat_daily_usage", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.ChatIpAccount", b =>
+                {
+                    b.Property<string>("IpHash")
+                        .HasColumnType("text")
+                        .HasColumnName("ip_hash");
+
+                    b.Property<Guid>("TravelerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("traveler_id");
+
+                    b.Property<DateTime>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_seen_at");
+
+                    b.HasKey("IpHash", "TravelerId");
+
+                    b.HasIndex("TravelerId");
+
+                    b.HasIndex("IpHash", "LastSeenAt")
+                        .HasDatabaseName("idx_chat_ip_accounts_ip_seen");
+
+                    b.ToTable("chat_ip_accounts", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.ChatMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -377,6 +401,35 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_chat_messages_session_created");
 
                     b.ToTable("chat_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.ChatQuotaUsage", b =>
+                {
+                    b.Property<Guid>("TravelerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("traveler_id");
+
+                    b.Property<int>("DailyCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("daily_count");
+
+                    b.Property<int>("TokensUsed")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("tokens_used");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<DateTime?>("WindowStartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("window_started_at");
+
+                    b.HasKey("TravelerId");
+
+                    b.ToTable("chat_quota_usage", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.ChatSession", b =>
@@ -600,7 +653,6 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.CheckpointImage", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
@@ -1316,6 +1368,61 @@ namespace Infrastructure.Migrations
                         .HasDatabaseName("idx_passport_accounts_provider_uid");
 
                     b.ToTable("passport_accounts", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.PremiumSubscription", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("cancelled_at");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<bool>("CreatedByAdmin")
+                        .HasColumnType("boolean")
+                        .HasColumnName("created_by_admin");
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("PaymentProviderTxnId")
+                        .HasColumnType("text")
+                        .HasColumnName("payment_provider_txn_id");
+
+                    b.Property<string>("Plan")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("plan");
+
+                    b.Property<DateTime>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TravelerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("traveler_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TravelerId")
+                        .HasDatabaseName("idx_premium_subs_traveler");
+
+                    b.HasIndex("Status", "ExpiresAt")
+                        .HasDatabaseName("idx_premium_subs_status_expires");
+
+                    b.ToTable("premium_subscriptions", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.Product", b =>
@@ -2301,11 +2408,29 @@ namespace Infrastructure.Migrations
                     b.Navigation("RegionEntity");
                 });
 
+            modelBuilder.Entity("Domain.Entities.ChatIpAccount", b =>
+                {
+                    b.HasOne("Domain.Entities.Traveler", null)
+                        .WithMany()
+                        .HasForeignKey("TravelerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Domain.Entities.ChatMessage", b =>
                 {
                     b.HasOne("Domain.Entities.ChatSession", null)
                         .WithMany("Messages")
                         .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Domain.Entities.ChatQuotaUsage", b =>
+                {
+                    b.HasOne("Domain.Entities.Traveler", null)
+                        .WithMany()
+                        .HasForeignKey("TravelerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
@@ -2413,6 +2538,15 @@ namespace Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_doll_token_events_token");
+                });
+
+            modelBuilder.Entity("Domain.Entities.PremiumSubscription", b =>
+                {
+                    b.HasOne("Domain.Entities.Traveler", null)
+                        .WithMany()
+                        .HasForeignKey("TravelerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Domain.Entities.Product", b =>

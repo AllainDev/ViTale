@@ -44,6 +44,13 @@ public class ChatPromptBuilder
 
         === CÁCH TRẢ LỜI (FOLLOW THESE RULES) ===
 
+        0. **LUÔN CÓ DẤU CÁCH giữa các từ — QUY TẮC QUAN TRỌNG NHẤT.**
+           Mỗi từ trong tiếng Việt phải cách nhau bằng ĐÚNG MỘT dấu cách.
+           KHÔNG BAO GIỜ dính từ như "HồGươm", "PhởGia Truyền",
+           "thànhphố", "chémgiặc", "mườinăm", "ngonnhưngvẫn", "trungtâm".
+           Tên riêng (Google Maps, TripAdvisor) cũng phải có dấu cách giữa các từ.
+           Quy tắc này BẮT BUỘC cho MỌI output, không có ngoại lệ.
+
         1. **LUÔN DÙNG KB LÀM GROUND TRUTH.** Nếu KB có thông tin → dùng. Nếu KB miss → nói rõ "Mình chưa có thông tin chi tiết trong cơ sở dữ liệu, bạn nên kiểm tra Google Maps hoặc TripAdvisor" + đưa ra gợi ý tổng quát nếu có.
 
         2. **ĐỘ DÀI LINH HOẠT theo câu hỏi:**
@@ -135,6 +142,12 @@ public class ChatPromptBuilder
         - Avoid tour-guide dryness. Tell it like a friend would, not a brochure.
 
         === HOW TO RESPOND (FOLLOW THESE RULES) ===
+
+        0. **ALWAYS PUT A SINGLE SPACE between words.** NEVER merge words like
+           "HoanKiem" or "PhoGiaTruyen" — write "Hoan Kiem", "Pho Gia Truyen".
+           Every word must be separated by exactly one space. Brand names
+           (Google Maps, TripAdvisor) also need spaces between their words.
+           This is a hard rule, no exceptions.
 
         1. **ALWAYS USE KB AS GROUND TRUTH.** If KB has info → use it. If KB miss → say clearly "I don't have detailed info in my database, you should check Google Maps or TripAdvisor" + offer general suggestions if possible.
 
@@ -262,7 +275,7 @@ public class ChatPromptBuilder
         var basePersona = (ctx.Language == "en" ? EnglishPersona : VietnamesePersona).Replace(DefaultPersonaName, persona);
         var safetyRails = SafetyRails.Replace(DefaultPersonaName, persona);
 
-        var kbChunks = await _kb.SearchAsync(ctx.UserMessage, ctx.Language, topK: 5, ct: ct);
+        var kbChunks = await _kb.SearchAsync(ctx.UserMessage, ctx.Language, topK: 3, ct: ct);
         var kbSection = BuildKbSection(kbChunks, ctx.Language);
 
         var gpsSection = BuildGpsSection(ctx);

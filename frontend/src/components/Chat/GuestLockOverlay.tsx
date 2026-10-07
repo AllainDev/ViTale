@@ -1,43 +1,27 @@
 'use client';
 
-import { Lock } from 'lucide-react';
+import { useState } from 'react';
 import { useChat } from '../../context/ChatContext';
-import { getTranslation } from '../../lib/i18n';
 import { useLanguage } from '../../context/LanguageContext';
+import { toQuotaStatus } from '@/lib/api/quota';
+import { pathFor } from '@/lib/routes';
+import { QuotaExhaustedModal } from './QuotaExhaustedModal';
 
-interface GuestLockOverlayProps {
-  onUnlock?: () => void;
-}
+/** Hết lượt hỏi (thường hoặc Premium): mở QuotaExhaustedModal (Dương) — nâng cấp, xin lời chào, hoặc để sau. */
+export function GuestLockOverlay() {
+  const { quota, requestGreeting } = useChat();
+  const { language } = useLanguage();
+  const [dismissedAt, setDismissedAt] = useState<string | null>(null);
 
-/** V26: lớp khoá khi hết câu hỏi miễn phí — mời quét QR hoặc đăng nhập. */
-export function GuestLockOverlay({ onUnlock }: GuestLockOverlayProps) {
-  const { quota } = useChat();
-  const { language: currentLanguage } = useLanguage();
-  const t = getTranslation(currentLanguage);
+  if (quota === null || !quota.locked || dismissedAt === (quota.resetAt ?? '')) return null;
 
-  if (quota === null || !quota.locked) return null;
-
+  const close = () => setDismissedAt(quota.resetAt ?? '');
   return (
-    <div role="dialog" aria-modal="true" aria-labelledby="guest-lock-title"
-      className="absolute inset-0 z-30 grid place-items-center backdrop-blur-sm bg-trang-nho/80">
-      <div className="glass-strong rounded-2xl border border-muc/10 p-6 max-w-sm text-center">
-        <Lock className="h-8 w-8 text-hong-sen mx-auto mb-3" aria-hidden="true" />
-        <h2 id="guest-lock-title" className="font-heading text-lg text-muc mb-2">
-          {t.guest?.lockTitle ?? 'Bạn đã dùng hết câu hỏi miễn phí'}
-        </h2>
-        <p className="text-sm text-chu-phu mb-4">
-          {t.guest?.lockBody ?? 'Quét mã QR trên thiệp búp bê để tiếp tục trò chuyện với Nàng Tấm.'}
-        </p>
-        {onUnlock && (
-          <button
-            type="button"
-            onClick={onUnlock}
-            className="px-4 py-2 bg-hong-sen text-trang-nho rounded-full font-bold text-sm hover:bg-hong-sen/90"
-          >
-            {t.guest?.lockAction ?? 'Quét QR'}
-          </button>
-        )}
-      </div>
-    </div>
+    <QuotaExhaustedModal
+      status={toQuotaStatus(quota)}
+      onClose={close}
+      onUpgrade={() => window.location.assign(pathFor(language, 'contact'))}
+      onAskGreeting={async () => { await requestGreeting(); close(); }}
+    />
   );
 }
