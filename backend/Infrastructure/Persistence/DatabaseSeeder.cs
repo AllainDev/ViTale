@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities;
 using System.Text.Json;
+using Serilog;
 
 namespace Infrastructure.Persistence;
 
@@ -48,18 +49,38 @@ public static class DatabaseSeeder
         // Add required PostGIS extension
         await db.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS postgis;");
 
+        // Ensure refresh_tokens table exists (in case DB schema was initialized before refresh_tokens was merged into InitialCreate)
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS refresh_tokens (
+                id uuid NOT NULL,
+                traveler_id uuid NOT NULL,
+                token_hash character varying(64) NOT NULL,
+                created_at timestamp with time zone NOT NULL,
+                expires_at timestamp with time zone NOT NULL,
+                revoked_at timestamp with time zone,
+                replaced_by_token_id uuid,
+                created_by_ip text,
+                CONSTRAINT "PK_refresh_tokens" PRIMARY KEY (id),
+                CONSTRAINT "FK_refresh_tokens_travelers_traveler_id" FOREIGN KEY (traveler_id) REFERENCES travelers (id) ON DELETE CASCADE
+            );
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_refresh_tokens_token_hash ON refresh_tokens (token_hash);
+            CREATE INDEX IF NOT EXISTS idx_refresh_tokens_traveler_id ON refresh_tokens (traveler_id);
+            CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON refresh_tokens (expires_at);
+            """);
+
         await SeedCharactersAsync(db);
         await SeedStoryChaptersAsync(db);
         await SeedCheckpointsAsync(db);
         await SeedBadgesAsync(db);
         await SeedPartnersAsync(db);
+        await SeedBilingualPassportAsync(db);
         await SeedProductsAsync(db);
-        await SeedAdminUserAsync(db);
+        await SeedStaffBootstrapAsync(db, isDevelopment);
+        if (isDevelopment) await SeedDevManagerAsync(db);
 
-        // CỐ Ý seed tài khoản demo dev@vitale.vn ở MỌI môi trường (kể cả bản deploy) để demo.
-        // Yêu cầu: tài khoản này phải có sẵn búp bê (mở khóa chat 3D) — khóa bằng test
-        // DemoAccountTests. Rủi ro: mật khẩu nằm trong repo công khai (FINDINGS F-033).
-        await SeedDevUserAsync(db);
+        // Tài khoản demo dev@vitale.vn (có sẵn búp bê — DemoAccountTests) CHỈ seed ở Development:
+        // mật khẩu nằm trong repo (F-033), lên production ai cũng đăng nhập được (V31).
+        if (isDevelopment) await SeedDevUserAsync(db);
 
         await db.SaveChangesAsync();
     }
@@ -67,7 +88,7 @@ public static class DatabaseSeeder
     /// <summary>
     /// Seeds a pre-verified dev user with one pre-owned doll so the developer can
     /// land directly on the 3D Assistant screen via <c>?screen=assistant&amp;dev=1</c>
-    /// without scanning a QR code. Runs in EVERY environment on purpose (demo account, F-033).
+    /// without scanning a QR code. Development only (V31).
     /// </summary>
     private static async Task SeedDevUserAsync(ApplicationDbContext db)
     {
@@ -129,16 +150,66 @@ public static class DatabaseSeeder
             DevTravelerId, now, Guid.NewGuid().ToByteArray());
     }
 
-    private static async Task SeedAdminUserAsync(ApplicationDbContext db)
-    {
-        if (await db.AdminUsers.AnyAsync()) return;
+    // V03 — tạo Admin đầu tiên từ biến môi trường (KHÔNG còn seed "admin/123456" cứng — F-038).
+    private const string DevDefaultStaffPassword = "ChangeMe-Dev-2026!";
 
-        var passwordHash = Infrastructure.Services.PasswordHasher.Hash("123456");
-        var admin = AdminUser.Create("admin", passwordHash);
-        
-        await db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO admin_users (id, username, password_hash, created_at) VALUES ({0}, {1}, {2}, {3})",
-            admin.Id, admin.Username, admin.PasswordHash, admin.CreatedAt);
+    private static async Task SeedStaffBootstrapAsync(ApplicationDbContext db, bool isDevelopment)
+    {
+        if (await db.AdminUsers.AnyAsync(a => a.Role == Domain.Enums.StaffRole.Admin && a.IsActive)) return;
+
+        var username = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_USERNAME");
+        var password = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_PASSWORD");
+        var email    = Environment.GetEnvironmentVariable("ADMIN_BOOTSTRAP_EMAIL");
+
+        if (string.IsNullOrWhiteSpace(username) || string.IsNullOrWhiteSpace(password))
+        {
+            if (!isDevelopment)
+            {
+                Log.Warning(
+                    "No active Admin staff and ADMIN_BOOTSTRAP_USERNAME/PASSWORD not set — admin area has no account.");
+                return;
+            }
+            username = "admin";
+            password = DevDefaultStaffPassword;
+        }
+
+        var policyError = AdminUser.ValidatePassword(password, username);
+        if (policyError != null)
+        {
+            Log.Error("ADMIN_BOOTSTRAP_PASSWORD rejected: {Reason}", policyError);
+            return;
+        }
+
+        var normalizedUsername = username.Trim().ToLowerInvariant();
+        var existing = await db.AdminUsers.FirstOrDefaultAsync(a => a.Username == normalizedUsername);
+        if (existing != null)
+        {
+            existing.SetActive(true);
+            existing.SetRole(Domain.Enums.StaffRole.Admin);
+            await db.SaveChangesAsync();
+            return;
+        }
+
+        var admin = AdminUser.Create(
+            username, "Quản trị hệ thống", email,
+            Domain.Enums.StaffRole.Admin,
+            Infrastructure.Services.PasswordHasher.Hash(password),
+            mustChangePassword: true);
+        db.AdminUsers.Add(admin);
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedDevManagerAsync(ApplicationDbContext db)
+    {
+        if (await db.AdminUsers.AnyAsync(a => a.Role == Domain.Enums.StaffRole.Manager)) return;
+
+        var manager = AdminUser.Create(
+            "manager", "Quản lý kinh doanh", null,
+            Domain.Enums.StaffRole.Manager,
+            Infrastructure.Services.PasswordHasher.Hash(DevDefaultStaffPassword),
+            mustChangePassword: true);
+        db.AdminUsers.Add(manager);
+        await db.SaveChangesAsync();
     }
 
     private static async Task SeedCharactersAsync(ApplicationDbContext db)
@@ -161,7 +232,6 @@ public static class DatabaseSeeder
             VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
-                model_url = EXCLUDED.model_url,
                 description = EXCLUDED.description
             """,
             HanoiCharacterId,
@@ -178,7 +248,6 @@ public static class DatabaseSeeder
             VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
             ON CONFLICT (id) DO UPDATE SET
                 name = EXCLUDED.name,
-                model_url = EXCLUDED.model_url,
                 description = EXCLUDED.description
             """,
             NangTamCharacterId,
@@ -234,43 +303,44 @@ public static class DatabaseSeeder
         // 15 real Hanoi tourist checkpoints — unchanged IDs to keep migrations stable.
         var checkpoints = new[]
         {
-            (CheckpointIds[0],  "Hoan Kiem Lake",             21.0285m, 105.8542m, 100, Story1Id, "Hà Nội"),
-            (CheckpointIds[1],  "Dong Xuan Market",           21.0367m, 105.8497m, 150, Story2Id, "Hà Nội"),
-            (CheckpointIds[2],  "St. Joseph's Cathedral",     21.0275m, 105.8488m, 100, Story2Id, "Hà Nội"),
-            (CheckpointIds[3],  "Temple of Literature",       21.0236m, 105.8357m, 120, Story3Id, "Hà Nội"),
-            (CheckpointIds[4],  "Ho Chi Minh Mausoleum",     21.0370m, 105.8345m, 200, Story3Id, "Hà Nội"),
-            (CheckpointIds[5],  "One Pillar Pagoda",          21.0357m, 105.8347m, 80,  Story3Id, "Hà Nội"),
-            (CheckpointIds[6],  "Hoa Lo Prison Museum",       21.0289m, 105.8453m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[7],  "National Museum of History", 21.0229m, 105.8597m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[8],  "Vietnam Museum of Ethnology",21.0338m, 105.8094m, 150, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[9],  "Long Bien Bridge",           21.0450m, 105.8573m, 300, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[10], "Bach Ma Temple",             21.0352m, 105.8507m, 80,  (Guid?)null, "Hà Nội"),
-            (CheckpointIds[11], "Quan Thanh Temple",          21.0427m, 105.8378m, 100, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[12], "Tran Quoc Pagoda",           21.0456m, 105.8305m, 80,  (Guid?)null, "Hà Nội"),
-            (CheckpointIds[13], "West Lake (Tay Ho)",         21.0545m, 105.8240m, 500, (Guid?)null, "Hà Nội"),
-            (CheckpointIds[14], "Hanoi Opera House",          21.0241m, 105.8573m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[0],  "Hoan Kiem Lake",             "Hồ Hoàn Kiếm",                       21.0285m, 105.8542m, 100, Story1Id, "Hà Nội"),
+            (CheckpointIds[1],  "Dong Xuan Market",           "Chợ Đồng Xuân",                       21.0367m, 105.8497m, 150, Story2Id, "Hà Nội"),
+            (CheckpointIds[2],  "St. Joseph's Cathedral",     "Nhà thờ Lớn Hà Nội",                   21.0275m, 105.8488m, 100, Story2Id, "Hà Nội"),
+            (CheckpointIds[3],  "Temple of Literature",       "Văn Miếu – Quốc Tử Giám",              21.0236m, 105.8357m, 120, Story3Id, "Hà Nội"),
+            (CheckpointIds[4],  "Ho Chi Minh Mausoleum",      "Lăng Chủ tịch Hồ Chí Minh",            21.0370m, 105.8345m, 200, Story3Id, "Hà Nội"),
+            (CheckpointIds[5],  "One Pillar Pagoda",          "Chùa Một Cột",                         21.0357m, 105.8347m, 80,  Story3Id, "Hà Nội"),
+            (CheckpointIds[6],  "Hoa Lo Prison Museum",       "Di tích Nhà tù Hỏa Lò",                 21.0289m, 105.8453m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[7],  "National Museum of History", "Bảo tàng Lịch sử Quốc gia",             21.0229m, 105.8597m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[8],  "Vietnam Museum of Ethnology","Bảo tàng Dân tộc học Việt Nam",          21.0338m, 105.8094m, 150, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[9],  "Long Bien Bridge",           "Cầu Long Biên",                        21.0450m, 105.8573m, 300, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[10], "Bach Ma Temple",             "Đền Bạch Mã",                          21.0352m, 105.8507m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[11], "Quan Thanh Temple",          "Đền Quán Thánh",                       21.0427m, 105.8378m, 100, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[12], "Tran Quoc Pagoda",           "Chùa Trấn Quốc",                        21.0456m, 105.8305m, 80,  (Guid?)null, "Hà Nội"),
+            (CheckpointIds[13], "West Lake",                  "Hồ Tây",                                21.0545m, 105.8240m, 500, (Guid?)null, "Hà Nội"),
+            (CheckpointIds[14], "Hanoi Opera House",          "Nhà hát Lớn Hà Nội",                    21.0241m, 105.8573m, 80,  (Guid?)null, "Hà Nội"),
 
             // School location (Trường ĐH FPT) — moved into "Hà Nội" region per bug #4.
             // Coordinates taken from the previous "School"-region location (FPT University Hanoi).
             // Id 44444444-...-002 preserved so any printed QR codes keep resolving (TASK-16).
-            (Guid.Parse("44444444-0000-0000-0000-000000000002"), "Trường ĐH FPT", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
+            (Guid.Parse("44444444-0000-0000-0000-000000000002"), "FPT University Hanoi", "Trường Đại học FPT Hà Nội", 21.022320622035508m, 105.52057995771676m, 500, (Guid?)null, "Hà Nội")
         };
 
 
 
-        foreach (var (id, name, lat, lon, radius, storyId, regionName) in checkpoints)
+        foreach (var (id, name, nameVi, lat, lon, radius, storyId, regionName) in checkpoints)
         {
             await db.Database.ExecuteSqlRawAsync("""
-                INSERT INTO checkpoints (id, name, latitude, longitude, radius, story_chapter_id, region, is_active, created_at)
-                VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, true, NOW())
+                INSERT INTO checkpoints (id, name, name_vi, latitude, longitude, radius, story_chapter_id, region, is_active, created_at)
+                VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, true, NOW())
                 ON CONFLICT (id) DO UPDATE SET
                     name = EXCLUDED.name,
+                    name_vi = COALESCE(EXCLUDED.name_vi, checkpoints.name_vi),
                     latitude = EXCLUDED.latitude,
                     longitude = EXCLUDED.longitude,
                     radius = EXCLUDED.radius,
                     region = EXCLUDED.region
                 """,
-                id, name, lat, lon, radius, (object?)storyId, regionName);
+                id, name, nameVi, lat, lon, radius, (object?)storyId, regionName);
         }
 
         // ── Hồ Chí Minh City checkpoints ─────────────────────────────────────
@@ -407,6 +477,35 @@ public static class DatabaseSeeder
                 from, until);
         }
     }
+
+    /// <summary>P10: bổ sung title_vi / description_vi cho chương truyện + voucher hiện có (khi đang NULL).</summary>
+    private static async Task SeedBilingualPassportAsync(ApplicationDbContext db)
+    {
+        // Chương truyện — 3 EN chương Hà Nội đã seed; đặt title_vi khi NULL.
+        var storyTitles = new Dictionary<string, string>
+        {
+            ["story.hanoi.sword_lake"] = "Sự tích Hồ Gươm",
+            ["story.hanoi.old_quarter"] = "Bí mật Phố cổ",
+            ["story.hanoi.temple_literature"] = "Văn Miếu – Quốc Tử Giám",
+        };
+        foreach (var (key, vi) in storyTitles)
+        {
+            await db.Database.ExecuteSqlRawAsync("""
+                UPDATE story_chapters SET title_vi = {0}
+                WHERE content_key = {1} AND title_vi IS NULL
+                """, vi, key);
+        }
+
+        // Voucher — đặt title_vi / description_vi khi NULL theo mẫu cố định.
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE vouchers SET title_vi = 'Giảm 15%'
+            WHERE title LIKE '15% off at %' AND title_vi IS NULL
+            """);
+        await db.Database.ExecuteSqlRawAsync("""
+            UPDATE vouchers SET description_vi = 'Đưa mã này cho nhân viên. Áp dụng cho toàn bộ thực đơn.'
+            WHERE description = 'Present this code to the staff. Valid for all menu items.' AND description_vi IS NULL
+            """);
+    }
     private static async Task SeedProductsAsync(ApplicationDbContext db)
     {
         // D10 — Búp bê chủ lực: Nàng Tấm (cô gái Quan họ). GIỮ NGUYÊN id HanoiDollProductId vì
@@ -540,19 +639,12 @@ public static class DatabaseSeeder
             }
         }
 
-        // P03a — link Nàng Tấm Product với Nàng Tấm Character qua `products.model_id`.
-        // Vẫn giữ `UPDATE characters SET product_id` ở dưới cho AdminController.GetDolls cũ
-        // (admin dashboard liệt kê Doll + Character, không cần đổi query ngay).
+        // P03a — link Nàng Tấm Product với Nàng Tấm Character qua `products.model_id`
+        // (V07: nguồn liên kết duy nhất; cột characters.product_id đã bỏ).
         await db.Database.ExecuteSqlRawAsync("""
             UPDATE products SET model_id = {0} WHERE id = {1} AND model_id IS NULL
             """,
             NangTamCharacterId, HanoiDollProductId);
-
-        // Legacy link (tương thích `AdminController.GetDolls` đang đọc `Character.ProductId`).
-        await db.Database.ExecuteSqlRawAsync("""
-            UPDATE characters SET product_id = {0} WHERE id = {1}
-            """,
-            HanoiDollProductId, HanoiCharacterId);
 
         // Seed additional catalog products (non-doll)
         var catalogItems = new[]

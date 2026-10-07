@@ -34,6 +34,7 @@ try
     // ── Validate required environment variables ─────────────────────────────
     RequireEnvVar("DB_CONNECTION_STRING");
     RequireEnvVar("JWT_SECRET");
+    RequireEnvVar("STAFF_SECRET_KEY");  // V04: AES-GCM khoá bí mật TOTP của nhân viên
     // TASK-22: secret ký QR búp bê — kiểm tra NGAY lúc khởi động (fail-closed),
     // không đợi tới request đầu tiên tạo TokenService.
     Infrastructure.Services.DollTokenSecret.Resolve(builder.Configuration);
@@ -47,14 +48,17 @@ try
             .Enrich.WithMachineName()
             .Enrich.WithEnvironmentName()
             .WriteTo.Console(outputTemplate:
-                "[{Timestamp:HH:mm:ss} {Level:u3}] [{SourceContext}] {Message:lj}{NewLine}{Exception}")
-            .WriteTo.File(
+                "[{Timestamp:HH:mm:ss} {Level:u3}] [{TraceId}] [{SourceContext}] {Message:lj}{NewLine}{Exception}");
+
+        // V31: Cloud Run (có K_SERVICE) lấy log từ console; file ở đó nằm trong RAM.
+        if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("K_SERVICE")))
+            cfg.WriteTo.File(
                 path: "/var/log/vitale/api-.log",
                 rollingInterval: RollingInterval.Day,
                 retainedFileCountLimit: 30,
                 fileSizeLimitBytes: 100 * 1024 * 1024,  // 100MB
                 outputTemplate:
-                    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] {Message:lj}{NewLine}{Exception}");
+                    "{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} [{Level:u3}] [{TraceId}] {Message:lj}{NewLine}{Exception}");
 
         // Suppress verbose framework logs in production
         if (!ctx.HostingEnvironment.IsDevelopment())
@@ -83,6 +87,7 @@ try
     });
 
     // ── Repositories (Scoped) ───────────────────────────────────────────────
+    builder.Services.AddScoped<WebApi.Controllers.Admin.AccountSessionRevoker>();
     builder.Services.AddScoped<ITravelerRepository, TravelerRepository>();
     builder.Services.AddScoped<IPassportAccountRepository, PassportAccountRepository>();
     builder.Services.AddScoped<IProductRepository, ProductRepository>();
@@ -101,13 +106,11 @@ try
     builder.Services.AddScoped<ITranslationRepository, TranslationRepository>();
     builder.Services.AddScoped<IGamificationProfileRepository, GamificationProfileRepository>();
     builder.Services.AddScoped<IDollTokenRepository, DollTokenRepository>();
-    builder.Services.Configure<QuotaServiceOptions>(builder.Configuration.GetSection("Quota"));
-
-    // TimeProvider (system clock; injectable in services for testing).
-    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
-    builder.Services.AddScoped<IChatQuotaUsageRepository, ChatQuotaUsageRepository>();
-    builder.Services.AddScoped<IPremiumSubscriptionRepository, PremiumSubscriptionRepository>();
+    builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
+    builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
+    builder.Services.AddScoped<IQrTokenAdminService, QrTokenAdminService>();
+    builder.Services.AddScoped<IQrExportService, QrExportService>();
     builder.Services.AddScoped<Application.Interfaces.Persistence.IUnitOfWork, Infrastructure.Persistence.UnitOfWork>();
 
     // ── Chat Provider Chain (with multi-provider failover) ──
@@ -127,23 +130,26 @@ try
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
-    builder.Services.AddScoped<IQuotaService, QuotaService>();
-    builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
-    builder.Services.AddHostedService<SubscriptionExpirationBackgroundService>();
     builder.Services.AddScoped<ITokenService, TokenService>();
 
-    // ── F-046: Vietnamese word segmenter (underthesea) — fix cứng cho stuck words ──
-    builder.Services.AddHttpClient("Segmenter");  // BaseAddress set in UndertheseaSegmenter
-    builder.Services.AddScoped<Application.Interfaces.Services.IChatTextSegmenter, UndertheseaSegmenter>();
+    // V04: nhân viên — cookie HttpOnly `vitale_staff`, TOTP bắt buộc, CSRF, nhật ký
+    builder.Services.AddSingleton(_ =>
+        Infrastructure.Security.SecretProtector.FromBase64(Environment.GetEnvironmentVariable("STAFF_SECRET_KEY")));
+    builder.Services.AddScoped<Application.Interfaces.Services.IStaffAuthService, Infrastructure.Services.StaffAuthService>();
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<Application.Interfaces.Services.IStaffAudit, WebApi.Security.StaffAudit>();
 
     // ── Gamification Services (Scoped) ──────────────────────────────────────
     builder.Services.AddScoped<IGamificationService, GamificationService>();
     builder.Services.AddScoped<ICheckinService, CheckinService>();
+    builder.Services.AddScoped<IDollOwnershipService, DollOwnershipService>();
 
     // ── Internal Services (Singleton — stateless) ───────────────────────────
     builder.Services.AddSingleton<IGeolocationService, GeolocationService>();
     builder.Services.AddSingleton<ISecureRandomService, SecureRandomService>();
     builder.Services.AddSingleton<IStorageService, R2StorageService>();
+    builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
+    builder.Services.AddHostedService<MaintenanceCleanupService>();
 
     // ── HTTP Clients ────────────────────────────────────────────────────────
     builder.Services.AddHttpClient("Groq", c =>
@@ -223,6 +229,13 @@ try
     {
         options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 
+        // F-RATELIMIT-TEST: integration test dùng 1 IP cho cả collection ⇒ 5 phút/login
+        // vượt rate-limit 5/phút ⇒ test flakey. Tắt QUA ENV chỉ các path auth/claim test hay đụng;
+        // các test nghiệp vụ khác (vd RequestsTests.RateLimit_SixthRequestWithinTenMinutes) vẫn cần bật.
+        var rateLimitDisabledPaths = (Environment.GetEnvironmentVariable("RATE_LIMIT_DISABLED") ?? "")
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
         options.OnRejected = async (context, ct) =>
         {
             var window = context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter)
@@ -252,12 +265,20 @@ try
         {
             var path = ctx.Request.Path.Value?.ToLowerInvariant() ?? string.Empty;
 
+            // F-RATELIMIT-TEST: tắt cho path nằm trong RATE_LIMIT_DISABLED env (csv).
+            if (rateLimitDisabledPaths.Contains(path))
+                return RateLimitPartition.GetNoLimiter("disabled:" + path);
+
             // IP thật — sau UseForwardedHeaders, RemoteIpAddress đã là IP client
             // nếu (và chỉ nếu) request đến từ proxy đã khai báo trong TRUSTED_PROXIES.
             var ip = ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown";
 
             var traveler = ctx.Items["CurrentTraveler"] as Domain.Entities.Traveler;
-            var travelerKey = traveler?.Id.ToString();
+            // F-019: khách đăng nhập (JWT) không có CurrentTraveler ⇒ dùng claim tid để vẫn phân vùng theo người.
+            // JwtSecurityTokenHandler đổi tên "tid" thành claim tenantid khi đọc (giống BaseController).
+            var tidClaim = ctx.User.FindFirst("tid")?.Value
+                ?? ctx.User.FindFirst("http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
+            var travelerKey = tidClaim ?? traveler?.Id.ToString();
 
             // (prefix, theo IP?, limit, cửa sổ giây) — giữ nguyên bảng luật cũ
             (string Prefix, bool ByIp, int Limit, int Window)[] rules =
@@ -273,7 +294,12 @@ try
                 ("/api/v1/auth/logout",              true,  30,  60),
                 ("/api/v1/gamification/status",      false, 200, 60),
                 ("/api/v1/gamification/checkpoints", false, 200, 60),
-                ("/api/v1/admin/login",              true,  5,   60),
+                ("/api/v1/admin/auth/login",         true,  5,   60),
+                ("/api/v1/admin/auth/totp",          true,  10,  60),
+                ("/api/v1/admin/auth/enroll",        true,  10,  60),
+                ("/api/v1/client-logs",              true,  20,  60),
+                ("/api/v1/me/dolls/claim",           false, 10,  60),
+                ("/api/v1/requests",                 true,  5,   600),
             ];
 
             foreach (var rule in rules)
@@ -284,7 +310,7 @@ try
                 var limit = rule.Limit;
 
                 // Người dùng đã đăng ký được chat nhiều hơn
-                if (rule.Prefix == "/api/v1/chat/message" && traveler?.IsRegistered == true)
+                if (rule.Prefix == "/api/v1/chat/message" && (traveler?.IsRegistered == true || tidClaim != null))
                     limit = 30;
 
                 string partitionKey;
@@ -332,6 +358,26 @@ try
 
     // ── MVC Controllers ─────────────────────────────────────────────────────
     builder.Services.AddControllers()
+        .ConfigureApiBehaviorOptions(o =>
+        {
+            // V01: lỗi ModelState tự động → JSON shape mục A của 01-CONTRACTS.md.
+            o.InvalidModelStateResponseFactory = ctx =>
+            {
+                var fields = ctx.ModelState
+                    .Where(kv => kv.Value?.Errors.Count > 0)
+                    .ToDictionary(
+                        kv => kv.Key,
+                        kv => kv.Value!.Errors.Select(e => e.ErrorMessage).ToArray());
+                return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(new
+                {
+                    errorCode = "VALIDATION_ERROR",
+                    error = "Invalid request.",
+                    traceId = WebApi.Middleware.TraceIds.Current(ctx.HttpContext),
+                    timestamp = DateTime.UtcNow.ToString("o"),
+                    details = new { fields }
+                });
+            };
+        })
         .AddJsonOptions(opts =>
         {
             opts.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
@@ -343,6 +389,18 @@ try
     builder.Services.AddSwaggerGen(c =>
     {
         c.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo { Title = "ViTale API", Version = "v1" });
+    });
+
+    // V04: chính sách ủy quyền nhân viên — scheme StaffSession duy nhất, JWT khách KHÔNG truy cập được admin.
+    builder.Services.AddAuthorization(o =>
+    {
+        var s = WebApi.Security.StaffSessionAuthHandler.Scheme;
+        o.AddPolicy(WebApi.Security.StaffPolicies.AnyStaff,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser());
+        o.AddPolicy(WebApi.Security.StaffPolicies.Admin,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser().RequireRole("Admin"));
+        o.AddPolicy(WebApi.Security.StaffPolicies.Manager,
+            p => p.AddAuthenticationSchemes(s).RequireAuthenticatedUser().RequireRole("Manager"));
     });
 
     // ── CORS ────────────────────────────────────────────────────────────────
@@ -358,9 +416,14 @@ try
             policy.WithOrigins(corsOrigins)
                   .AllowAnyMethod()
                   .AllowAnyHeader()
+                  .WithExposedHeaders("X-Trace-Id")
                   .AllowCredentials();  // required for HTTP-Only cookie
         });
     });
+
+    // F-040: thiếu OAuth client id/secret KHÔNG được làm sập request. Dùng "dummy"
+    // cho cả null + chuỗi rỗng/whitespace thay vì chỉ null như code cũ.
+    static string OrDummy(string? v) => string.IsNullOrWhiteSpace(v) ? "dummy" : v;
 
     // ── Authentication & Authorization ─────────────────────────────────────────
     builder.Services.AddAuthentication(options =>
@@ -398,10 +461,12 @@ try
         };
     })
     .AddCookie()
+    .AddScheme<Microsoft.AspNetCore.Authentication.AuthenticationSchemeOptions, WebApi.Security.StaffSessionAuthHandler>(
+        WebApi.Security.StaffSessionAuthHandler.Scheme, _ => { })
     .AddGoogle(options =>
     {
-        options.ClientId = builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID") ?? "dummy";
-        options.ClientSecret = builder.Configuration["OAUTH_GOOGLE_CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_SECRET") ?? "dummy";
+        options.ClientId = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID"));
+        options.ClientSecret = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
@@ -415,8 +480,8 @@ try
     })
     .AddFacebook(options =>
     {
-        options.AppId = builder.Configuration["OAUTH_FACEBOOK_APP_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_ID") ?? "dummy";
-        options.AppSecret = builder.Configuration["OAUTH_FACEBOOK_APP_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_SECRET") ?? "dummy";
+        options.AppId = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_ID"));
+        options.AppSecret = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
         options.Fields.Add("name");
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
@@ -481,8 +546,20 @@ try
     // 0. Forwarded headers PHẢI đứng đầu — mọi thứ phía sau mới thấy IP client đúng
     app.UseForwardedHeaders();
 
+    // Cloud Run luôn terminate TLS; container chỉ thấy http → OAuth tạo redirect_uri http:// bị Google từ chối.
+    // Bật FORCE_HTTPS_SCHEME=true trên Cloud Run. ponytail: thay bằng TRUSTED_PROXIES khi có dải IP proxy cố định (TASK-V32).
+    if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")
+        app.Use((ctx, next) => { ctx.Request.Scheme = "https"; return next(); });
+
     // 1. Exception handling — bắt mọi thứ bên dưới
     app.UseMiddleware<ExceptionHandlingMiddleware>();
+
+    // 1b. Push TraceId vào Serilog LogContext cho mọi log trong request này.
+    app.Use(async (ctx, next) =>
+    {
+        using (Serilog.Context.LogContext.PushProperty("TraceId", WebApi.Middleware.TraceIds.Current(ctx)))
+            await next();
+    });
 
     // 2. Serilog request logging
     app.UseSerilogRequestLogging(opts =>
@@ -500,6 +577,33 @@ try
         ctx.Response.Headers["X-Frame-Options"] = "DENY";
         ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+        ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
+        await next();
+    });
+
+    // 4b. V04: CSRF — mọi request KHÔNG PHẢI GET/HEAD/OPTIONS tới /api/v1/admin/* phải
+    // có header X-ViTale-Staff: 1 (thiếu ⇒ 403 CSRF_HEADER_MISSING). Cookie HttpOnly không
+    // đủ — attacker có thể gọi từ trang khác.
+    app.Use(async (ctx, next) =>
+    {
+        var m = ctx.Request.Method;
+        if (ctx.Request.Path.StartsWithSegments("/api/v1/admin")
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsGet(m)
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsHead(m)
+            && !Microsoft.AspNetCore.Http.HttpMethods.IsOptions(m)
+            && ctx.Request.Headers["X-ViTale-Staff"] != "1")
+        {
+            ctx.Response.StatusCode = 403;
+            ctx.Response.ContentType = "application/json";
+            await ctx.Response.WriteAsJsonAsync(new
+            {
+                errorCode = "CSRF_HEADER_MISSING",
+                error = "Missing X-ViTale-Staff header.",
+                traceId = WebApi.Middleware.TraceIds.Current(ctx),
+                timestamp = DateTime.UtcNow.ToString("o")
+            });
+            return;
+        }
         await next();
     });
 
@@ -507,7 +611,8 @@ try
     //    PHẢI đứng TRƯỚC rate limiter vì limiter phân vùng theo traveler.
     app.UseMiddleware<AnonymousIdentityMiddleware>();
 
-    // 6. Rate limiting (built-in, thread-safe)
+    // 6. Rate limiting (built-in, thread-safe). F-019: xác thực TRƯỚC limiter để phân vùng theo tid.
+    app.UseAuthentication();
     app.UseRateLimiter();
 
     // 7. Swagger in dev
@@ -517,7 +622,6 @@ try
         app.UseSwaggerUI(c => c.SwaggerEndpoint("/swagger/v1/swagger.json", "ViTale API v1"));
     }
 
-    app.UseAuthentication();
     app.UseAuthorization();
 
     app.MapControllers();

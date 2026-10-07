@@ -6,6 +6,7 @@ import { Loader2, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { getTranslation } from '../../../lib/i18n';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 function VerifyEmailContent() {
   const router = useRouter();
@@ -30,8 +31,7 @@ function VerifyEmailContent() {
 
     const verifyEmail = async () => {
       try {
-        let apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-        if (!apiUrl.endsWith('/api/v1')) apiUrl += '/api/v1';
+        const apiUrl = API_BASE_URL;
         
         const res = await fetch(`${apiUrl}/auth/verify-email?token=${token}`);
         

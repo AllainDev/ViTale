@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { MapPin, Search, Edit2, Trash2, X, Plus, Navigation, ToggleLeft, ToggleRight } from 'lucide-react';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 
 type Checkpoint = {
   id: string;
@@ -76,11 +78,6 @@ export default function AdminCheckpointsPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const getHeaders = () => ({
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${localStorage.getItem('vitale_admin_token')}`,
-  });
-
   const fetchCheckpoints = useCallback(async () => {
     setLoading(true);
     try {
@@ -88,26 +85,17 @@ export default function AdminCheckpointsPage() {
       if (search) params.set('search', search);
       if (filterRegion) params.set('regionId', filterRegion);
       if (filterActive !== 'all') params.set('isActive', filterActive);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/checkpoints?${params}`,
-        { headers: getHeaders() }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setCheckpoints(data.checkpoints || []);
-        setTotal(data.total || 0);
-      }
+      const data = await adminFetch<{ checkpoints: Checkpoint[]; total: number }>(`/admin/checkpoints?${params}`);
+      setCheckpoints(data.checkpoints || []);
+      setTotal(data.total || 0);
     } catch { /* non-critical */ }
     setLoading(false);
   }, [search, filterRegion, filterActive, page]);
 
   const fetchRegions = useCallback(async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/regions/options`, { headers: getHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setRegions(data.regions || []);
-      }
+      const data = await adminFetch<{ regions: RegionOption[] }>('/admin/regions/options');
+      setRegions(data.regions || []);
     } catch { /* non-critical */ }
   }, []);
 
@@ -169,48 +157,30 @@ export default function AdminCheckpointsPage() {
       };
 
       if (editing) {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/checkpoints/${editing.id}`, {
-          method: 'PATCH',
-          headers: getHeaders(),
-          body: JSON.stringify(body),
-        });
-        if (res.ok) { showToast('Cập nhật địa điểm thành công!'); setModalOpen(false); fetchCheckpoints(); }
-        else { const err = await res.json().catch(() => ({})); showToast(err.message || 'Có lỗi xảy ra.', 'error'); }
+        await adminFetch(`/admin/checkpoints/${editing.id}`, { method: 'PATCH', json: body });
+        showToast('Cập nhật địa điểm thành công!'); setModalOpen(false); fetchCheckpoints();
       } else {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/checkpoints`, {
-          method: 'POST',
-          headers: getHeaders(),
-          body: JSON.stringify(body),
-        });
-        if (res.status === 201 || res.ok) { showToast('Tạo địa điểm thành công!'); setModalOpen(false); fetchCheckpoints(); }
-        else { const err = await res.json().catch(() => ({})); showToast(err.message || 'Có lỗi xảy ra.', 'error'); }
+        await adminFetch('/admin/checkpoints', { method: 'POST', json: body });
+        showToast('Tạo địa điểm thành công!'); setModalOpen(false); fetchCheckpoints();
       }
-    } catch { showToast('Không thể kết nối server.', 'error'); }
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setIsSaving(false);
   };
 
   const handleDelete = async () => {
     if (!deleteConfirmId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/checkpoints/${deleteConfirmId}`, {
-        method: 'DELETE',
-        headers: getHeaders(),
-      });
-      if (res.status === 204) { showToast('Đã xoá địa điểm.'); fetchCheckpoints(); }
-      else { const err = await res.json().catch(() => ({})); showToast(err.message || 'Không thể xoá.', 'error'); }
-    } catch { showToast('Không thể kết nối server.', 'error'); }
+      await adminFetch(`/admin/checkpoints/${deleteConfirmId}`, { method: 'DELETE' });
+      showToast('Đã xoá địa điểm.'); fetchCheckpoints();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setDeleteConfirmId(null);
   };
 
   const toggleActive = async (c: Checkpoint) => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/checkpoints/${c.id}`, {
-        method: 'PATCH',
-        headers: getHeaders(),
-        body: JSON.stringify({ isActive: !c.isActive }),
-      });
-      if (res.ok) { showToast(`Địa điểm đã ${!c.isActive ? 'bật' : 'tắt'}.`); fetchCheckpoints(); }
-    } catch { /* non-critical */ }
+      await adminFetch(`/admin/checkpoints/${c.id}`, { method: 'PATCH', json: { isActive: !c.isActive } });
+      showToast(`Địa điểm đã ${!c.isActive ? 'bật' : 'tắt'}.`); fetchCheckpoints();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
   };
 
   const totalPages = Math.ceil(total / pageSize);
@@ -353,24 +323,10 @@ export default function AdminCheckpointsPage() {
               </tbody>
             </table>
 
-            {/* Pagination */}
-            {totalPages > 1 && (
-              <div className="flex items-center justify-between px-4 py-3 border-t border-gray-100">
-                <span className="text-xs text-gray-500">
-                  Hiển thị {(page - 1) * pageSize + 1}–{Math.min(page * pageSize, total)} / {total}
-                </span>
-                <div className="flex gap-1">
-                  <button
-                    onClick={() => setPage(p => Math.max(1, p - 1))}
-                    disabled={page === 1}
-                    className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-                  >← Trước</button>
-                  <button
-                    onClick={() => setPage(p => Math.min(totalPages, p + 1))}
-                    disabled={page === totalPages}
-                    className="px-3 py-1.5 text-xs border border-gray-200 rounded-lg disabled:opacity-40 hover:bg-gray-50"
-                  >Sau →</button>
-                </div>
+            {/* Pagination — V29 */}
+            {total > 0 && (
+              <div className="border-t border-gray-100 px-4 py-2">
+                <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />
               </div>
             )}
           </>

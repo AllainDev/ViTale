@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Map, Search, Edit2, Trash2, X, Plus, ToggleLeft, ToggleRight, ChevronUp, ChevronDown, RefreshCw } from 'lucide-react';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
 
 type Region = {
   id: string;
@@ -57,25 +58,14 @@ export default function AdminRegionsPage() {
     setTimeout(() => setToast(null), 3000);
   };
 
-  const getHeaders = () => ({
-    'Content-Type': 'application/json',
-    Authorization: `Bearer ${localStorage.getItem('vitale_admin_token')}`,
-  });
-
   const fetchRegions = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
       if (search) params.set('search', search);
       if (filterActive !== 'all') params.set('isActive', filterActive);
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/admin/regions?${params}`,
-        { headers: getHeaders() }
-      );
-      if (res.ok) {
-        const data = await res.json();
-        setRegions(data.regions || []);
-      }
+      const data = await adminFetch<{ regions: Region[] }>(`/admin/regions?${params}`);
+      setRegions(data.regions || []);
     } catch { /* non-critical */ }
     setLoading(false);
   }, [search, filterActive]);
@@ -109,67 +99,42 @@ export default function AdminRegionsPage() {
     setIsSaving(true);
     try {
       const url = editing
-        ? `${process.env.NEXT_PUBLIC_API_URL}/admin/regions/${editing.id}`
-        : `${process.env.NEXT_PUBLIC_API_URL}/admin/regions`;
+        ? `/admin/regions/${editing.id}`
+        : '/admin/regions';
       const method = editing ? 'PUT' : 'POST';
-      const res = await fetch(url, { method, headers: getHeaders(), body: JSON.stringify(form) });
-      if (res.ok) {
-        showToast(editing ? 'Cập nhật khu vực thành công!' : 'Tạo khu vực thành công!');
-        setModalOpen(false);
-        fetchRegions();
-      } else {
-        const err = await res.json().catch(() => ({}));
-        showToast(err.message || 'Có lỗi xảy ra.', 'error');
-      }
-    } catch { showToast('Không thể kết nối server.', 'error'); }
+      await adminFetch(url, { method, json: form });
+      showToast(editing ? 'Cập nhật khu vực thành công!' : 'Tạo khu vực thành công!');
+      setModalOpen(false);
+      fetchRegions();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setIsSaving(false);
   };
 
   const handleDelete = async () => {
     if (!deleteConfirmId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/regions/${deleteConfirmId}`, {
-        method: 'DELETE',
-        headers: getHeaders(),
-      });
-      if (res.status === 204) {
-        showToast('Đã xoá khu vực.');
-        fetchRegions();
-      } else {
-        const err = await res.json().catch(() => ({}));
-        showToast(err.message || 'Không thể xoá.', 'error');
-      }
-    } catch { showToast('Không thể kết nối server.', 'error'); }
+      await adminFetch(`/admin/regions/${deleteConfirmId}`, { method: 'DELETE' });
+      showToast('Đã xoá khu vực.');
+      fetchRegions();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setDeleteConfirmId(null);
   };
 
   const moveOrder = async (r: Region, dir: 'up' | 'down') => {
     const newOrder = dir === 'up' ? r.sortOrder - 1 : r.sortOrder + 1;
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/regions/${r.id}`, {
-        method: 'PUT',
-        headers: getHeaders(),
-        body: JSON.stringify({ ...r, sortOrder: newOrder }),
-      });
+      await adminFetch(`/admin/regions/${r.id}`, { method: 'PUT', json: { ...r, sortOrder: newOrder } });
       fetchRegions();
-    } catch { /* non-critical */ }
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
   };
 
   const handleSync = async () => {
     setIsSyncing(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/regions/sync-from-legacy`, {
-        method: 'POST',
-        headers: getHeaders(),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        showToast(`Sync xong! Tạo ${data.regionsCreated} khu vực, liên kết ${data.entitiesLinked} địa điểm/nhân vật/sản phẩm.`);
-        fetchRegions();
-      } else {
-        showToast('Sync thất bại.', 'error');
-      }
-    } catch { showToast('Không thể kết nối server.', 'error'); }
+      const data = await adminFetch<{ regionsCreated: number; entitiesLinked: number }>('/admin/regions/sync-from-legacy', { method: 'POST' });
+      showToast(`Sync xong! Tạo ${data.regionsCreated} khu vực, liên kết ${data.entitiesLinked} địa điểm/nhân vật/sản phẩm.`);
+      fetchRegions();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setIsSyncing(false);
   };
 

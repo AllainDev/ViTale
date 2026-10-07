@@ -5,6 +5,8 @@ import { Search, Edit2, Trash2, X, Plus, Image as ImageIcon, HelpCircle } from '
 import FileDropzone from '@/components/admin/FileDropzone';
 import ProductImagesManager from './ProductImagesManager';
 import { formatPrice } from '@/lib/utils';
+import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { AdminPagination } from '@/components/admin/AdminPagination';
 
 const PRODUCT_TYPES = [
   { value: 'Doll', label: '🪆 Búp bê (Doll)' },
@@ -102,35 +104,21 @@ export default function AdminProductsPage() {
   const [toastMsg, setToastMsg] = useState<{ text: string, type: 'success' | 'error' } | null>(null);
   const showToast = (text: string, type: 'success' | 'error' = 'success') => { setToastMsg({ text, type }); setTimeout(() => setToastMsg(null), 3000); };
 
-  const getHeaders = () => ({
-    'Authorization': `Bearer ${localStorage.getItem('vitale_admin_token')}`
-  });
-
   const fetchProducts = async () => {
     setLoading(true);
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setProducts(data.data || []);
-        setTotal(data.total || 0);
-      }
+      const data = await adminFetch<{ data: Product[]; total: number }>(`/admin/products?page=${page}&pageSize=${pageSize}&search=${encodeURIComponent(search)}`);
+      setProducts(data.data || []);
+      setTotal(data.total || 0);
     } catch { /* non-critical */ }
     setLoading(false);
   };
 
-  // Tải danh sách Character (model 3D) cho dropdown. Lấy page lớn (200) thay vì paginate.
+  // Tải tên model 3D để hiện ở cột "Model 3D" (V09: gắn model làm ở trang Búp bê, không còn dropdown ở đây).
   const fetchCharacters = async () => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/characters?page=1&pageSize=200`, {
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setCharacterOptions(data.data || []);
-      }
+      const data = await adminFetch<{ items: CharacterOption[] }>('/admin/models?page=1&pageSize=100');
+      setCharacterOptions(data.items || []);
     } catch { /* non-critical */ }
   };
 
@@ -140,36 +128,44 @@ export default function AdminProductsPage() {
   }, [page, search]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy 1 lần khi mount để populate dropdown Model 3D
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ chạy 1 lần khi mount để lấy tên model 3D
     fetchCharacters();
   }, []);
 
   const fetchFullProduct = async (id: string) => {
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${id}`, { headers: getHeaders() });
-      if (res.ok) {
-        const data = await res.json();
-        setFullProduct(data);
-        setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
-      }
+      const data = await adminFetch<Product>(`/admin/products/${id}`);
+      setFullProduct(data);
+      setEditingProduct((prev) => ({ ...(prev || {}), ...data, images: data.images ?? [] }));
     } catch { /* ignore */ }
   };
+
+  // V09: ?edit=<id> mở modal sửa sản phẩm đó; ?new=doll mở modal tạo búp bê (từ trang Búp bê).
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const editId = params.get('edit');
+    if (editId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc query 1 lần khi mount để mở modal
+      setEditingProduct({ id: editId } as Product);
+      setSlugTouched(true);
+      setFullProduct(null);
+      fetchFullProduct(editId);
+    } else if (params.get('new') === 'doll') {
+      setEditingProduct({ productType: 'Doll' });
+      setUploadedUrl('');
+      setSlugTouched(false);
+      setFullProduct(null);
+    }
+  }, []);
 
   const confirmDelete = async () => {
     if (!deleteConfirmId) return;
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/products/${deleteConfirmId}`, {
-        method: 'DELETE',
-        headers: getHeaders()
-      });
-      if (res.ok) {
-        showToast('Đã xóa sản phẩm', 'success');
-        fetchProducts();
-      } else {
-        showToast('Có lỗi xảy ra khi xóa', 'error');
-      }
-    } catch {
-      showToast('Có lỗi xảy ra khi xóa', 'error');
+      await adminFetch(`/admin/products/${deleteConfirmId}`, { method: 'DELETE' });
+      showToast('Đã xóa sản phẩm', 'success');
+      fetchProducts();
+    } catch (e) {
+      showToast(adminErrorText(e), 'error');
     }
     setDeleteConfirmId(null);
   };
@@ -197,8 +193,8 @@ export default function AdminProductsPage() {
 
     const isEditing = !!(editingProduct as Product).id;
     const url = isEditing
-      ? `${process.env.NEXT_PUBLIC_API_URL}/admin/products/${(editingProduct as Product).id}`
-      : `${process.env.NEXT_PUBLIC_API_URL}/admin/products`;
+      ? `/admin/products/${(editingProduct as Product).id}`
+      : '/admin/products';
 
     // Lọc bỏ các dòng outfit/accessories trống.
     const cleanOutfit = (rows: OutfitRow[] | undefined): OutfitRow[] | undefined =>
@@ -243,25 +239,15 @@ export default function AdminProductsPage() {
     }
 
     try {
-      const res = await fetch(url, {
-        method: isEditing ? 'PUT' : 'POST',
-        headers: { ...getHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-      if (res.ok) {
-        setEditingProduct(null);
-        setUploadedUrl('');
-        setFullProduct(null);
-        setSlugTouched(false);
-        showToast('Lưu sản phẩm thành công!', 'success');
-        fetchProducts();
-      } else {
-        const errBody = await res.json().catch(() => null);
-        showToast(errBody?.message || 'Có lỗi xảy yi khi lưu.', 'error');
-      }
+      await adminFetch(url, { method: isEditing ? 'PUT' : 'POST', json: payload });
+      setEditingProduct(null);
+      setUploadedUrl('');
+      setFullProduct(null);
+      setSlugTouched(false);
+      showToast('Lưu sản phẩm thành công!', 'success');
+      fetchProducts();
     } catch (e) {
-      console.error(e);
-      showToast('Có lỗi xảy yi khi lưu.', 'error');
+      showToast(adminErrorText(e), 'error');
     }
   };
 
@@ -380,16 +366,8 @@ export default function AdminProductsPage() {
             </table>
           </div>
 
-          {/* Pagination */}
-          {totalPages > 1 && (
-            <div className="mt-4 flex items-center justify-between text-sm text-gray-600">
-              <div>Đang xem {(page - 1) * pageSize + 1} - {Math.min(page * pageSize, total)} / {total}</div>
-              <div className="flex">
-                <button disabled={page === 1} onClick={() => setPage(p => p - 1)} className="px-3 py-1.5 border border-gray-300 rounded-l hover:bg-gray-50 disabled:opacity-50 disabled:bg-gray-100 transition-colors">Trước</button>
-                <button disabled={page === totalPages} onClick={() => setPage(p => p + 1)} className="px-3 py-1.5 border border-gray-300 border-l-0 rounded-r hover:bg-gray-50 disabled:opacity-50 disabled:bg-gray-100 transition-colors">Sau</button>
-              </div>
-            </div>
-          )}
+          {/* Pagination — V29 */}
+          {total > 0 && <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />}
         </div>
       </div>
 
@@ -577,25 +555,14 @@ export default function AdminProductsPage() {
                       </div>
                     </div>
 
-                    {/* P03a — Model 3D: 1 Product ↔ 1 Character (1 model). */}
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-1">
-                        Model 3D (Character)
-                        <span className="ml-2 text-xs text-gray-400 font-normal">dùng cho chat assistant 3D</span>
-                      </label>
-                      <select
-                        value={editingProduct.modelId || ''}
-                        onChange={e => setEditingProduct({ ...editingProduct, modelId: e.target.value || null })}
-                        className="w-full border border-gray-300 rounded px-3 py-2 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
-                      >
-                        <option value="">— Chưa gán model —</option>
-                        {characterOptions.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.name}{c.modelUrl ? ` (${c.modelUrl})` : ''}
-                          </option>
-                        ))}
-                      </select>
-                      <p className="text-[11px] text-gray-400 mt-0.5">Quản lý / tạo mới Character ở menu <a href="/admin/characters" className="text-blue-600 hover:underline">Characters</a>.</p>
+                    {/* V09 — gắn model 3D làm ở trang Búp bê; form này giữ nguyên modelId hiện có khi lưu. */}
+                    <div className="rounded border border-blue-100 bg-blue-50/50 px-3 py-2 text-sm text-gray-700">
+                      Model 3D: {editingProduct.modelId
+                        ? (characterOptions.find((c) => c.id === editingProduct.modelId)?.name ?? 'đã gắn')
+                        : 'chưa gắn'}
+                      {(editingProduct as Product).id && (
+                        <a href={`/admin/dolls/detail?id=${(editingProduct as Product).id}&tab=model`} className="ml-2 text-blue-600 hover:underline">Quản lý ở trang Búp bê</a>
+                      )}
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">

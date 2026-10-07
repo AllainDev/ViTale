@@ -20,6 +20,13 @@ public class Region
     /// <summary>Controls display order in dropdowns and listings (ascending).</summary>
     public int SortOrder { get; private set; }
 
+    /// <summary>
+    /// Mã tỉnh/thành 34 đơn vị sau sáp nhập (HN, HCM, DN, KH, …) — dùng để
+    /// ghim điểm check-in đúng tỉnh trên bản đồ Hộ chiếu.
+    /// Null = khu vực chưa gắn tỉnh (điểm sẽ không hiện trên bản đồ).
+    /// </summary>
+    public string? ProvinceCode { get; private set; }
+
     public bool IsActive { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
@@ -49,12 +56,19 @@ public class Region
         };
     }
 
-    public void Update(string? name, string? slug, string? description, int? sortOrder, bool? isActive)
+    public void Update(string? name, string? slug, string? description, int? sortOrder, bool? isActive, string? provinceCode = null)
     {
         if (name != null) Name = name.Trim();
         if (slug != null) Slug = slug.Trim().ToLowerInvariant();
         if (description != null) Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();
         if (sortOrder.HasValue) SortOrder = sortOrder.Value;
         if (isActive.HasValue) IsActive = isActive.Value;
+        if (provinceCode != null)
+        {
+            if (provinceCode.Length == 0) { ProvinceCode = null; return; }
+            if (!System.Text.RegularExpressions.Regex.IsMatch(provinceCode, "^[A-Z]{2,5}$"))
+                throw new ArgumentException("ProvinceCode must be 2-5 uppercase letters.", nameof(provinceCode));
+            ProvinceCode = provinceCode;
+        }
     }
 }

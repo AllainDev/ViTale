@@ -63,6 +63,53 @@ Danh sách test đang FAIL ở mốc (dự kiến ít nhất 2 — xem `01-BASEL
 
 <!-- Thêm mục mới vào ĐÂY, mới nhất ở trên cùng -->
 
+## TASK-25 — Admin kích hoạt tài khoản (xác thực email) hộ người dùng — ✅
+
+- **Ngày**: 2026-09-30 · **Người/agent làm**: MiniMax-M3 · **Branch**: main · **Commit**: `4ccbabd`
+
+### File đã sửa
+- `backend/Domain/Entities/PassportAccount.cs` — thêm `MarkEmailVerified()` (set IsEmailVerified + xoá token); refactor `VerifyEmail(token)` gọi method chung để giảm trùng lặp.
+- `backend/WebApi/Controllers/AdminController.cs` — thêm `PATCH /api/v1/admin/accounts/{id:guid}/verify-email` (dùng `[RequireAdminJwt]` ở class level); 404 nếu user không tồn tại (`Không tìm thấy người dùng`), 409 nếu đã xác thực (`Tài khoản đã được xác thực trước đó`), 200 + projection an toàn (không lộ passwordHash/emailVerificationToken/passwordResetToken). Log `Admin {AdminId} force-verified user {UserId} at {Time}`.
+- `backend/WebApi.IntegrationTests/AdminVerifyEmailTests.cs` (mới) — 6 test: 401 (no token), 401/403 (regular user JWT, xem F-044), 404 (unknown id), 409 (already verified), 200 + token cleared + không lộ field nhạy cảm + link cũ không crash, sanity check luồng link thường vẫn hoạt động sau refactor.
+- `frontend/src/app/admin/accounts/page.tsx` — type `Account` thêm `emailVerified: boolean`; thêm cột "Xác thực" (badge xanh/cam "Đã/Chưa xác thực"); nút "Kích hoạt" (icon `ShieldCheck`) chỉ hiện ở dòng chưa xác thực, disable và đổi text thành "Đang kích hoạt…" trong lúc chờ; modal confirm dùng pattern có sẵn; toast emerald (success) / red (error) auto-dismiss 3s; cập nhật đúng dòng qua `setAccounts(map)` không reload trang; 409 vẫn cập nhật dòng thành "Đã xác thực".
+- `docs/fix-plan/FINDINGS.md` — thêm F-044 (`AdminAuthFilter` không phân biệt 401 và 403).
+- `docs/fix-plan/README.md` — thêm dòng TASK-25 vào bảng điều phối (trạng thái ✅).
+- `docs/fix-plan/TASK-25-admin-verify-email.md` (mới) — lưu mô tả TASK.
+
+### Verify
+| Lệnh | Kết quả |
+|---|---|
+| `dotnet build backend.slnx` | PASS — 0 error, 1 warning (MSB3277 cũ) |
+| `dotnet test backend.slnx` | PASS — 163 passed, 0 failed (Domain 79 / Application 35 / Integration 49; trong đó 6 test mới) |
+| `npx tsc --noEmit` | PASS — 0 error |
+| `npm run build` | PASS — Compiled successfully |
+| `npx jest` | PASS — 186 passed, 0 failed (không có test FE cho admin, có từ trước) |
+| `powershell -File scripts/verify.ps1` | PASS — build 0 / test 163-0 / tsc 0 / jest 186-0, không hồi quy so với baseline |
+| AdminVerifyEmailTests riêng | PASS — 6/6 trong ~4s |
+
+### Lệch so với TASK
+- **Endpoint URL**: TASK viết `/api/admin/users/:id/verify-email`, code thật dùng `/api/v1/admin/accounts/{id}/verify-email` để theo pattern hiện tại (`/accounts/{id}/toggle-lock`). Đã xác nhận với người dùng.
+- **Response sanitize**: TASK yêu cầu response không lộ password hash / token / refresh token. Endpoint mới dùng `MapAccount()` (projection 8 trường an toàn). `GetAccounts` hiện vẫn trả full entity — đã ghi nhận ngoài phạm vi, không sửa theo R1.
+- **403 vs 401**: TASK spec cho "user thường → 403" nhưng `AdminAuthFilter` hiện không phân biệt — trả 401 cho cả "thiếu/sai token" lẫn "sai role". Test chấp nhận 401 **hoặc** 403. Đã ghi F-044.
+- **Refactor `VerifyEmail(token)`**: TASK yêu cầu giữ 100% hành vi. Domain method giờ gọi `MarkEmailVerified()` cho khối cập nhật 3 dòng; phần kiểm tra token vẫn như cũ. Sanity test `NormalVerifyEmailFlow_StillWorks_AfterRefactor` xác nhận.
+- **Rate limit**: 2 test đầu gọi `/auth/login` chạm rate limit 5/60s khi chạy chung với test khác. Đã sửa: tạo user qua DB + gọi `IAuthenticationService.GenerateJwt()` trực tiếp, không qua `/auth/login`.
+- **Commit trên main**: theo TASK (người dùng chọn) — không tạo branch `fix/task-25-*`.
+
+### Phát sinh ngoài dự kiến
+- **F-044**: `AdminAuthFilter` không phân biệt 401/403 — đã ghi. TASK tương lai: thay `UnauthorizedObjectResult` → `Forbid()` khi `result != null && result.Role != "Admin"`, cập nhật test cũ.
+- `GetAccounts` (line 763-781) vẫn trả full entity `PassportAccount` bao gồm passwordHash/emailVerificationToken/passwordResetToken — lỗ hổng lộ dữ liệu nhạy cảm cho FE admin (FE chỉ đọc 5 trường nên không bị lộ ra UI, nhưng vẫn trong response body). Cân nhắc sanitize bằng projection như `MapProductDetail`. Ngoài phạm vi TASK-25.
+
+### Bước kiểm tra thủ công còn chờ người dùng
+TASK-25 Bước 5 liệt kê 7 bước tay. Đã tự động hoá 6 (401, 403/401, 404, 409, 200, link cũ không crash, link thường hoạt động). Còn 5 bước tay liên quan UI / tài khoản thật:
+1. Đăng ký tài khoản mới, không bấm link → xác nhận dòng có badge "Chưa xác thực" và bị chặn đăng nhập.
+2. Đăng nhập admin → xác nhận dòng có nút "Kích hoạt", dòng đã xác thực không có.
+3. Bấm "Kích hoạt" → modal → xác nhận dòng chuyển "Đã xác thực", nút biến mất, trang không reload, toast xanh hiện.
+4. Đăng nhập bằng tài khoản vừa kích hoạt → 200.
+5. `dev@vitale.vn` vẫn đăng nhập + có búp bê được mở sẵn.
+
+### Đề xuất effort task tiếp theo
+🟡 MEDIUM — TASK-26 "Sanitize `AdminController.GetAccounts` response" (đóng F-044 liên quan passwordHash/emailVerificationToken bị lộ) — dùng `MapAccount()` đã viết, ~30 phút.
+
 ## TASK-24 — Sửa lỗi đăng nhập cross-site Vercel (SameSite + CORS) — ✅
 
 - **Ngày**: 2026-09-29 · **Người/agent làm**: MiniMax-M3 · **Branch**: `fix/task-24-crosssite-samesite-cors` · **Commit**: `1c9f431`

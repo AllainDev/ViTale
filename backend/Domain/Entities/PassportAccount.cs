@@ -27,6 +27,10 @@ public class PassportAccount
     // Account status
     public DateTime CreatedAt { get; private set; }
     public bool IsLocked { get; private set; }
+    public string? LockReason { get; private set; }
+    public DateTime? LockedAt { get; private set; }
+    public DateTime? DeletedAt { get; private set; }
+    public DateTime? AnonymizedAt { get; private set; }
     public DateTime? LastLoginAt { get; private set; }
 
     protected PassportAccount() { }
@@ -92,10 +96,19 @@ public class PassportAccount
         if (EmailVerificationTokenExpiresAt == null || DateTime.UtcNow > EmailVerificationTokenExpiresAt)
             return false;
 
+        MarkEmailVerified();
+        return true;
+    }
+
+    /// <summary>
+    /// Đánh dấu user đã xác thực email mà không cần kiểm tra token.
+    /// Dùng khi admin kích hoạt hộ người dùng qua endpoint admin.
+    /// </summary>
+    public void MarkEmailVerified()
+    {
         IsEmailVerified = true;
         EmailVerificationToken = null;
         EmailVerificationTokenExpiresAt = null;
-        return true;
     }
 
     public void GeneratePasswordResetToken()
@@ -136,11 +149,95 @@ public class PassportAccount
     public void Lock()
     {
         IsLocked = true;
+        LockedAt ??= DateTime.UtcNow;
     }
 
     public void Unlock()
     {
         IsLocked = false;
+        LockReason = null;
+        LockedAt = null;
+    }
+
+    public bool IsDeleted => DeletedAt.HasValue;
+
+    /// <summary>V15: khoá với lý do 1–300 (B.12).</summary>
+    public void LockWithReason(string reason, DateTime nowUtc)
+    {
+        if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("Reason is required.", nameof(reason));
+        var r = reason.Trim();
+        if (r.Length is < 1 or > 300) throw new ArgumentException("Reason must be 1-300 characters.", nameof(reason));
+        IsLocked = true;
+        LockReason = r;
+        LockedAt = nowUtc;
+    }
+
+    public void UnlockAccount()
+    {
+        if (IsDeleted) throw new InvalidOperationException("Account is deleted.");
+        Unlock();
+    }
+
+    public void SoftDelete(DateTime nowUtc)
+    {
+        DeletedAt = nowUtc;
+        IsLocked = true;
+        LockReason ??= "deleted";
+        LockedAt ??= nowUtc;
+    }
+
+    public void Restore()
+    {
+        if (AnonymizedAt.HasValue) throw new InvalidOperationException("Cannot restore an anonymized account.");
+        DeletedAt = null;
+        IsLocked = false;
+        LockReason = null;
+        LockedAt = null;
+    }
+
+    public void Anonymize(DateTime nowUtc)
+    {
+        if (!IsDeleted) throw new InvalidOperationException("Must soft-delete before anonymize.");
+        FullName = null;
+        PasswordHash = null;
+        OAuthProvider = null;
+        OAuthUserId = null;
+        EmailVerificationToken = null;
+        EmailVerificationTokenExpiresAt = null;
+        PasswordResetToken = null;
+        PasswordResetTokenExpiresAt = null;
+        Email = $"deleted-{Id:N}@anonymized.invalid";
+        AnonymizedAt = nowUtc;
+    }
+
+    public void ChangeEmailByAdmin(string newEmail)
+    {
+        var e = (newEmail ?? string.Empty).Trim().ToLowerInvariant();
+        if (string.IsNullOrEmpty(e) || e.Length > 254 || !e.Contains('@'))
+            throw new ArgumentException("Invalid email.", nameof(newEmail));
+        Email = e;
+        IsEmailVerified = false;
+        GenerateEmailVerificationToken();
+    }
+
+    /// <summary>V15: tạo user mới qua admin — không đặt password, sinh link đặt lại hạn 72 h.</summary>
+    public static PassportAccount CreateByAdmin(string email, string? fullName)
+    {
+        var e = (email ?? string.Empty).Trim().ToLowerInvariant();
+        if (e.Length is 0 or > 254 || !e.Contains('@'))
+            throw new ArgumentException("Invalid email.", nameof(email));
+        var a = new PassportAccount
+        {
+            Id = Guid.CreateVersion7(),
+            Email = e,
+            FullName = string.IsNullOrWhiteSpace(fullName) ? null : fullName.Trim(),
+            IsEmailVerified = false,
+            CreatedAt = DateTime.UtcNow,
+            IsLocked = false,
+        };
+        a.PasswordResetToken = Guid.NewGuid().ToString("N");
+        a.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddHours(72);
+        return a;
     }
 }
 

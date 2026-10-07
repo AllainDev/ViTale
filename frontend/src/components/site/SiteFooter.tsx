@@ -1,29 +1,32 @@
 'use client';
 
 import type { CSSProperties } from 'react';
+import Link from 'next/link';
+import { Mail, Phone } from 'lucide-react';
 import type { Translations } from '../../lib/i18n';
+import type { ActiveScreen } from '../../types';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../../lib/contactInfo';
 import { BrocadeBand } from '../ui/BrocadeBand';
 import { DongSonDrum } from '../ui/DongSonDrum';
 
 /**
- * SiteFooter — TASK-R02 bước 6, đổi màu theo bảng "Búp bê Quan họ" (D8).
- * Nền hồng nhạt, chữ mực, điểm nhấn hồng cánh sen; dải thổ cẩm hồng–vàng ở mép trên,
- * trống đồng mờ ở góc. Các cột hiện dần khi cuộn tới.
+ * SiteFooter — nền hồng nhạt, dải thổ cẩm ở mép trên, trống đồng mờ ở góc.
+ * 4 cột: thương hiệu · khám phá (đổi screen) · pháp lý (trang riêng) · liên hệ; dải bản quyền ở đáy.
  */
 export interface SiteFooterProps {
   t: Translations;
-  onContact: () => void;
-  /** Về chúng tôi / Chính sách / Điều khoản chưa có trang riêng — giữ hành vi cũ (thông báo). */
-  onInfo: (message: string) => void;
+  onNavigate: (screen: ActiveScreen) => void;
 }
 
 const delay = (ms: number) => ({ '--reveal-delay': `${ms}ms` }) as CSSProperties;
 
-export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
+export function SiteFooter({ t, onNavigate }: SiteFooterProps) {
   const f = t.site.footer;
+  const nav = t.site.nav;
   const year = new Date().getFullYear();
   const linkClass =
-    'nav-link flex min-h-11 items-center text-left text-[15px] text-muc transition-colors duration-200 hover:text-hong-sen';
+    'nav-link flex min-h-11 items-center gap-2 text-left text-[15px] text-muc transition-colors duration-200 hover:text-hong-sen';
+  const headClass = 'm-0 mb-2 text-xs font-extrabold uppercase tracking-[0.14em] text-hong-sen';
 
   return (
     <footer className="relative overflow-hidden bg-hong-nhat text-muc">
@@ -32,35 +35,46 @@ export function SiteFooter({ t, onContact, onInfo }: SiteFooterProps) {
         <DongSonDrum size={420} opacity={0.08} className="text-hong-sen" />
       </div>
 
-      <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 md:grid-cols-3 md:gap-16 lg:px-10 lg:py-[72px]">
+      <div className="relative mx-auto grid max-w-[1200px] grid-cols-1 gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1.2fr] lg:gap-12 lg:px-10 lg:py-[72px]">
         <div data-reveal="" className="flex flex-col gap-2.5">
           <p className="m-0 font-heading text-[26px] font-semibold uppercase leading-none tracking-[0.2em]">{t.brandName}</p>
-          <p className="script-vi m-0 text-[26px] text-hong-sen">
-            {f.scriptLine}
-          </p>
+          <p className="script-vi m-0 text-[26px] text-hong-sen">{f.scriptLine}</p>
           <p className="m-0 max-w-[30ch] text-[15px] leading-relaxed text-chu-phu">{f.mission}</p>
         </div>
 
         <nav data-reveal="" style={delay(120)} aria-label={f.linksLabel}>
-          <ul className="m-0 flex list-none flex-col items-start gap-1 p-0">
-            <li><button type="button" className={linkClass} onClick={() => onInfo(f.about)}>{f.about}</button></li>
-            <li><button type="button" className={linkClass} onClick={() => onInfo(f.privacy)}>{f.privacy}</button></li>
-            <li><button type="button" className={linkClass} onClick={() => onInfo(f.terms)}>{f.terms}</button></li>
-            <li><button type="button" className={linkClass} onClick={onContact}>{f.contact}</button></li>
+          <p className={headClass}>{f.linksLabel}</p>
+          <ul className="m-0 flex list-none flex-col items-start p-0">
+            <li><button type="button" className={linkClass} onClick={() => onNavigate('home')}>{nav.home}</button></li>
+            <li><button type="button" className={linkClass} onClick={() => onNavigate('collections')}>{nav.dolls}</button></li>
+            <li><button type="button" className={linkClass} onClick={() => onNavigate('contact')}>{nav.contact}</button></li>
           </ul>
         </nav>
 
-        <address data-reveal="" style={delay(240)} className="flex flex-col gap-1.5 text-[15px] not-italic leading-relaxed">
-          {/* Địa chỉ / giờ mở cửa chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn (kể cả tiêu đề). */}
-          {(f.address || f.hours) && (
-            <p className="m-0 text-xs font-extrabold uppercase tracking-[0.14em] text-hong-sen">{f.findUs}</p>
-          )}
-          {f.address && <p className="m-0">{f.address}</p>}
+        <nav data-reveal="" style={delay(200)} aria-label={f.legalLabel}>
+          <p className={headClass}>{f.legalLabel}</p>
+          <ul className="m-0 flex list-none flex-col items-start p-0">
+            <li><Link href="/privacy" className={linkClass}>{f.privacy}</Link></li>
+            <li><Link href="/terms" className={linkClass}>{f.terms}</Link></li>
+            <li><Link href="/data-deletion" className={linkClass}>{f.dataDeletion}</Link></li>
+          </ul>
+        </nav>
+
+        <address data-reveal="" style={delay(280)} className="flex flex-col text-[15px] not-italic leading-relaxed">
+          <p className={headClass}>{f.contactLabel}</p>
+          <a href={`mailto:${CONTACT_EMAIL}`} className={linkClass}><Mail size={16} className="shrink-0 text-hong-sen" aria-hidden="true" />{CONTACT_EMAIL}</a>
+          <a href={CONTACT_PHONE_TEL} className={linkClass}><Phone size={16} className="shrink-0 text-hong-sen" aria-hidden="true" />{CONTACT_PHONE}</a>
+          {/* Địa chỉ / giờ mở cửa chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn. */}
+          {f.address && <p className="m-0 mt-2">{f.address}</p>}
           {f.hours && <p className="m-0">{f.hours}</p>}
-          <p className="m-0 pt-3 text-chu-phu">
-            © <span suppressHydrationWarning>{year}</span> ViTale
-          </p>
         </address>
+      </div>
+
+      <div className="relative border-t border-muc/10">
+        <div className="mx-auto flex max-w-[1200px] flex-col gap-1 px-5 py-5 text-[13px] text-chu-phu sm:flex-row sm:justify-between lg:px-10">
+          <p className="m-0">© <span suppressHydrationWarning>{year}</span> ViTale. {f.rights}</p>
+          <p className="m-0">{f.madeIn}</p>
+        </div>
       </div>
     </footer>
   );

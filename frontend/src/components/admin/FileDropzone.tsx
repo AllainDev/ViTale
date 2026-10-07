@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import { Upload, X, CheckCircle, AlertCircle, FileIcon, Loader2 } from 'lucide-react';
-import { getErrorMessage } from '../../lib/errors';
+import { adminFetch, adminErrorText } from '../../lib/adminApi';
 
 type DropzoneProps = {
   accept: Record<string, string[]>;
@@ -45,31 +45,20 @@ export default function FileDropzone({ accept, maxSizeMB, uploadUrl, onSuccess, 
     setMessage('');
 
     try {
-      const token = localStorage.getItem('vitale_admin_token') || '';
       const formData = new FormData();
       formData.append('file', file);
 
-      const uploadRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}${uploadUrl}`, {
+      const data = await adminFetch<{ url: string }>(uploadUrl, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        },
         body: formData
       });
-
-      if (!uploadRes.ok) {
-        const errText = await uploadRes.text();
-        throw new Error(errText || 'Upload failed');
-      }
-
-      const data = await uploadRes.json();
       setState('success');
       setMessage('Upload thành công!');
       if (onSuccess) onSuccess(data.url);
     } catch (err) {
       console.error(err);
       setState('error');
-      setMessage(getErrorMessage(err) || 'Lỗi upload');
+      setMessage(adminErrorText(err) || 'Lỗi upload');
     }
   }, [maxSizeMB, onSuccess]);
 

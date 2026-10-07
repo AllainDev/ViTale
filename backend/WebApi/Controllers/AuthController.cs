@@ -278,17 +278,17 @@ public class AuthController : BaseController
     {
         // 1. Validate email format
         if (!_emailValidation.IsValidEmailFormat(request.Email))
-            return BadRequest(new { error = "Invalid email format or disposable email not allowed" });
+            throw new AppException("VALIDATION_ERROR", 400, "Invalid email format or disposable email not allowed");
 
         // 2. Check if email domain is valid (DNS MX check)
         var isValidDomain = await _emailValidation.IsValidEmailDomainAsync(request.Email, ct);
         if (!isValidDomain)
-            return BadRequest(new { error = "Email domain does not exist" });
+            throw new AppException("VALIDATION_ERROR", 400, "Email domain does not exist");
 
         // 3. Check if email already exists
         var existingAccount = await _accounts.GetByEmailAsync(request.Email, ct);
         if (existingAccount != null)
-            return Conflict(new { error = "Email already registered" });
+            throw new AppException("AUTH_EMAIL_TAKEN", 409, "Email already registered");
 
         // 4. Hash password
         var passwordHash = _auth.HashPassword(request.Password);
@@ -310,6 +310,7 @@ public class AuthController : BaseController
             request.Email,
             request.FullName,
             account.EmailVerificationToken!,
+            NormalizeLanguage(request.Language),
             ct);
 
         if (!emailSent)
@@ -331,19 +332,19 @@ public class AuthController : BaseController
         // 1. Find account by email
         var account = await _accounts.GetByEmailAsync(request.Email, ct);
         if (account == null)
-            return Unauthorized(new { error = "Invalid email or password" });
+            throw new AppException("AUTH_INVALID_CREDENTIALS", 401, "Invalid email or password");
+
+        // 3. Verify password BEFORE khoá (không lộ khoá cho người không biết mật khẩu).
+        if (account.PasswordHash == null || !_auth.VerifyPassword(request.Password, account.PasswordHash))
+            throw new AppException("AUTH_INVALID_CREDENTIALS", 401, "Invalid email or password");
 
         // 2. Check if account is locked
         if (account.IsLocked)
-            return Unauthorized(new { error = "Account is locked. Please contact support." });
-
-        // 3. Verify password
-        if (account.PasswordHash == null || !_auth.VerifyPassword(request.Password, account.PasswordHash))
-            return Unauthorized(new { error = "Invalid email or password" });
+            throw new AppException("AUTH_ACCOUNT_LOCKED", 401, "Account is locked. Please contact support.");
 
         // 4. Check email verification
         if (!account.IsEmailVerified)
-            return Unauthorized(new { error = "Please verify your email before logging in" });
+            throw new AppException("AUTH_EMAIL_NOT_VERIFIED", 401, "Please verify your email before logging in");
 
         // 4b. F-034: nâng cấp hash cũ (BCrypt) lên Argon2id ngay khi đã biết mật khẩu đúng.
         //     Được lưu cùng lần UpdateAsync ở bước 5.
@@ -413,23 +414,23 @@ public class AuthController : BaseController
     public async Task<IActionResult> VerifyEmail([FromQuery] string token, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(token) || token.Length != 32)
-            return BadRequest(new { error = "Invalid verification token" });
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid verification token");
 
         // 1. Find account by token
         var account = await _accounts.GetByEmailVerificationTokenAsync(token, ct);
         if (account == null)
-            return BadRequest(new { error = "Invalid or expired verification token" });
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired verification token");
 
         // 2. Verify email
         var success = account.VerifyEmail(token);
         if (!success)
-            return BadRequest(new { error = "Invalid or expired verification token" });
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired verification token");
 
         // 3. Save
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send welcome email
-        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", ct);
+        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", NormalizeLanguage(null), ct);
 
         _logger.LogInformation("Email verified: {Email}", account.Email);
 
@@ -467,6 +468,7 @@ public class AuthController : BaseController
             account.Email,
             account.FullName ?? "User",
             account.PasswordResetToken!,
+            NormalizeLanguage(null),
             ct);
 
         if (!emailSent)
@@ -484,15 +486,15 @@ public class AuthController : BaseController
     public async Task<IActionResult> ValidateResetToken([FromQuery] string token, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(token))
-            return BadRequest(new { error = "Token is required" });
-            
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Token is required");
+
         var account = await _accounts.GetByPasswordResetTokenAsync(token, ct);
         if (account == null)
-            return BadRequest(new { error = "Invalid or expired reset token" });
-            
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired reset token");
+
         if (account.PasswordResetTokenExpiresAt == null || DateTime.UtcNow > account.PasswordResetTokenExpiresAt)
-            return BadRequest(new { error = "Invalid or expired reset token" });
-            
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired reset token");
+
         return Ok(new { success = true });
     }
 
@@ -503,7 +505,7 @@ public class AuthController : BaseController
         // 1. Find account by reset token
         var account = await _accounts.GetByPasswordResetTokenAsync(request.Token, ct);
         if (account == null)
-            return BadRequest(new { error = "Invalid or expired reset token" });
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired reset token");
 
         // 2. Hash new password
         var newPasswordHash = _auth.HashPassword(request.NewPassword);
@@ -511,7 +513,7 @@ public class AuthController : BaseController
         // 3. Reset password
         var success = account.ResetPassword(request.Token, newPasswordHash);
         if (!success)
-            return BadRequest(new { error = "Invalid or expired reset token" });
+            throw new AppException("AUTH_TOKEN_INVALID", 400, "Invalid or expired reset token");
 
         // 4. Save
         await _accounts.UpdateAsync(account, ct);
@@ -541,6 +543,7 @@ public class AuthController : BaseController
             account.Email,
             account.FullName ?? "User",
             account.EmailVerificationToken!,
+            NormalizeLanguage(null),
             ct);
 
         return Ok(new { success = true, message = "Verification email sent." });
@@ -582,10 +585,10 @@ public class AuthController : BaseController
             return Unauthorized(new { error = "Account not found" });
 
         if (account.OAuthProvider != null)
-            return BadRequest(new { error = "Cannot change password for social login accounts." });
+            throw new AppException("AUTH_SOCIAL_ONLY", 400, "Cannot change password for social login accounts.");
 
         if (account.PasswordHash == null || !_auth.VerifyPassword(request.CurrentPassword, account.PasswordHash))
-            return BadRequest(new { error = "Mật khẩu hiện tại không đúng." }); // localized response
+            throw new AppException("AUTH_INVALID_CREDENTIALS", 400, "Mật khẩu hiện tại không đúng.");
 
         var newPasswordHash = _auth.HashPassword(request.NewPassword);
         account.ChangePassword(newPasswordHash);
@@ -601,14 +604,6 @@ public class AuthController : BaseController
         _logger.LogInformation("Password changed; all sessions revoked for TravelerId={TravelerId}", traveler.Id);
 
         return Ok(new { success = true, message = "Mật khẩu đã được cập nhật thành công." });
-    }
-
-    [HttpGet("debug-jwt")]
-    [Microsoft.AspNetCore.Authorization.Authorize(AuthenticationSchemes = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme)]
-    public IActionResult DebugJwt()
-    {
-        var claims = HttpContext.User.Claims.Select(c => new { c.Type, c.Value }).ToList();
-        return Ok(new { claims });
     }
 
     /// <summary>GET /api/v1/auth/profile - Get profile info</summary>
@@ -644,6 +639,9 @@ public class AuthController : BaseController
         _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
 
     private string? GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    private static string NormalizeLanguage(string? lang) =>
+        string.Equals(lang, "vi", StringComparison.OrdinalIgnoreCase) ? "vi" : "en";
 
     /// <summary>
     /// Cấp một phiên đăng nhập mới: sinh refresh token, LƯU HASH vào DB, rồi ghi 2 cookie.
@@ -731,7 +729,7 @@ public class AuthController : BaseController
 
         // Migrate unclaimed / claimed-but-not-used doll tokens
         var orphanedDollTokens = await _db.DollTokens
-            .Where(t => t.UserId == fromTravelerId)
+            .Where(t => t.UserId == fromTravelerId && t.RevokedAt == null)
             .ToListAsync(ct);
 
         if (orphanedDollTokens.Count > 0)

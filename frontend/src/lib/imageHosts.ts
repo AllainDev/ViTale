@@ -11,7 +11,7 @@ export const REMOTE_IMAGE_HOSTS: RemoteImageHost[] = [
   { protocol: 'http', hostname: 'localhost' },
   { protocol: 'http', hostname: '192.168.1.3' },
   { protocol: 'https', hostname: '*.r2.cloudflarestorage.com' },
-  { protocol: 'https', hostname: '*.vitale.app' },
+  { protocol: 'https', hostname: '*.vitale.com.vn' },
   // Ảnh minh hoạ tạm (R00 mục 7) — thay bằng ảnh búp bê thật khi có
   { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
   { protocol: 'https', hostname: 'images.unsplash.com' },

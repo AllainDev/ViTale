@@ -6,6 +6,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { Loader2 } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { tr } from '../../../lib/i18n';
+import { hasPendingClaim } from '../../../lib/pendingClaim';
 
 function CallbackContent() {
   const router = useRouter();
@@ -27,7 +28,8 @@ function CallbackContent() {
     // Instead it sets an HttpOnly cookie and redirects with ?status=success.
     // We just need to refresh the profile to hydrate the auth context.
     if (status === 'success') {
-      refreshProfile().then(() => router.push('/'));
+      // V11: khách quét QR trước khi đăng nhập ⇒ quay lại /scan để tự mở khoá.
+      refreshProfile().then(() => router.push(hasPendingClaim() ? '/scan?resume=1' : '/'));
     } else {
       // Fallback for any unexpected state
       router.push('/');

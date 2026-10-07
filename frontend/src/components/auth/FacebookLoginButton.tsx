@@ -1,11 +1,11 @@
 'use client';
 import React from 'react';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 export default function FacebookLoginButton({ label }: { label: string }) {
   // We use standard backend-driven OAuth code flow now to avoid implicit flow bugs
   // and Facebook HTTP limitations
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-  const baseUrl = apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  const baseUrl = API_BASE_URL;
   return (
     <a href={`${baseUrl}/auth/login/Facebook`} className="flex items-center justify-center gap-2 py-2.5 border border-stone-200 rounded-full hover:bg-stone-50 transition-colors w-full">
       <svg className="w-4 h-4 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">

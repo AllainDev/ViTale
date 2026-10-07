@@ -33,10 +33,16 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         Environment.SetEnvironmentVariable("DB_CONNECTION_STRING", _db.GetConnectionString());
         Environment.SetEnvironmentVariable("JWT_SECRET", "integration-test-jwt-secret-at-least-32-chars");
         Environment.SetEnvironmentVariable("DOLL_TOKEN_HMAC_SECRET", "integration-test-hmac-secret-at-least-32-chars");
+        // V04: STAFF_SECRET_KEY — 32 byte base64 cố định cho test.
+        Environment.SetEnvironmentVariable("STAFF_SECRET_KEY",
+            Convert.ToBase64String(Enumerable.Range(1, 32).Select(i => (byte)i).ToArray()));
         Environment.SetEnvironmentVariable("GROQ_API_KEYS", "dummy-key-not-called-in-tests");
         Environment.SetEnvironmentVariable("RUN_MIGRATIONS_ON_STARTUP", "true");
         Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Development");
         Environment.SetEnvironmentVariable("TRUSTED_PROXIES", "");
+        // F-RATELIMIT-TEST: test container dùng 1 IP cho cả collection ⇒ >5 login/phút ⇒ 429.
+        // Tắt chỉ path auth/claim; RequestsTests.RateLimit_SixthRequestWithinTenMinutes vẫn cần bật.
+        Environment.SetEnvironmentVariable("RATE_LIMIT_DISABLED", "/api/v1/auth/login,/api/v1/auth/register,/api/v1/me/dolls/claim");
         // R2StorageService (singleton của AdminController) ném lỗi nếu thiếu key ⇒ mọi endpoint
         // admin trả 500 (F-037). Giá trị giả — không bao giờ gọi R2 thật trong test.
         Environment.SetEnvironmentVariable("CLOUDFLARE_R2_ACCESS_KEY", "integration-test-dummy");

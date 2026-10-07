@@ -1,0 +1,67 @@
+/** V17: client cho thống kê (Manager) + nhật ký lỗi/audit (Admin). */
+import { adminFetch } from './adminApi';
+
+export interface OverviewResponse {
+  from: string; to: string;
+  tokens: { generated: number; claimed: number; claimRate: number };
+  requests: { byType: { type: string; count: number }[]; byStatus: { status: string; count: number }[]; medianFirstResponseHours: number | null };
+  checkins: { total: number; byDay: { date: string; count: number }[] };
+  newUsers: { total: number; byDay: { date: string; count: number }[] };
+  claimsByDay: { date: string; count: number }[];
+  claimsByDoll: { productId: string; name: string; count: number }[];
+  requestStatusCounts: { status: string; count: number }[];
+  topCheckpoints: { id: string; name: string; count: number }[];
+  newUsersByDay: { date: string; count: number }[];
+}
+
+export interface HealthResponse {
+  status: string;
+  database: { status: string; detail: string | null };
+  storage: { status: string; detail: string | null };
+  email: { status: string; detail: string | null };
+  ai: { status: string; detail: string | null };
+  version: string;
+  uptimeSeconds: number;
+  errorsLast24h: number;
+}
+
+export interface ErrorLogItem {
+  id: string; traceId: string; source: string; level: string;
+  method: string | null; path: string | null; statusCode: number | null;
+  errorCode: string | null; message: string | null; actor: string | null;
+  createdAt: string;
+}
+
+export interface AuditLogItem {
+  id: string; staffId: string | null; staffUsername: string | null;
+  action: string; entityType: string | null; entityId: string | null;
+  summary: string | null; success: boolean; ip: string | null;
+  userAgent: string | null; createdAt: string;
+}
+
+const buildQS = (o: Record<string, unknown>) => {
+  const sp = new URLSearchParams();
+  for (const [k, v] of Object.entries(o)) if (v !== undefined && v !== null && v !== '') sp.set(k, String(v));
+  const qs = sp.toString();
+  return qs ? '?' + qs : '';
+};
+
+export const adminReportsApi = {
+  overview(params: { from?: string; to?: string } = {}) {
+    return adminFetch<OverviewResponse>('/admin/reports/overview' + buildQS(params));
+  },
+  exportPath(params: { dataset: 'claims' | 'requests' | 'checkins'; from?: string; to?: string }) {
+    return '/admin/reports/export.csv' + buildQS(params);
+  },
+};
+
+export const adminSystemApi = {
+  health() { return adminFetch<HealthResponse>('/admin/system/health'); },
+  errors(params: { traceId?: string; source?: string; from?: string; to?: string; page?: number; pageSize?: number } = {}) {
+    return adminFetch<{ items: ErrorLogItem[]; total: number }>('/admin/system/errors' + buildQS(params));
+  },
+  error(id: string) { return adminFetch<{ item: ErrorLogItem; stack: string | null; userAgent: string | null; exceptionType: { fullName: string } | null }>(`/admin/system/errors/${id}`); },
+  audit(params: { staffId?: string; action?: string; from?: string; to?: string; page?: number; pageSize?: number } = {}) {
+    return adminFetch<{ items: AuditLogItem[]; total: number }>('/admin/system/audit' + buildQS(params));
+  },
+};

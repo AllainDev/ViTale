@@ -7,7 +7,14 @@ public class Voucher
     public Guid Id { get; private set; }
     public Guid PartnerId { get; private set; }
     public string Title { get; private set; } = string.Empty;
+
+    /// <summary>P10: bản tiếng Việt của tiêu đề voucher.</summary>
+    public string? TitleVi { get; private set; }
+
     public string? Description { get; private set; }
+
+    /// <summary>P10: bản tiếng Việt của mô tả voucher.</summary>
+    public string? DescriptionVi { get; private set; }
     public DiscountType DiscountType { get; private set; }
     public decimal DiscountValue { get; private set; }
     public decimal? MinimumSpend { get; private set; }
@@ -24,14 +31,16 @@ public class Voucher
 
     protected Voucher() { }
 
-    public static Voucher Create(Guid partnerId, string title, string? description, DiscountType discountType, decimal discountValue, decimal? minimumSpend, int? maxRedemptions, DateTime validFrom, DateTime validUntil)
+    public static Voucher Create(Guid partnerId, string title, string? description, DiscountType discountType, decimal discountValue, decimal? minimumSpend, int? maxRedemptions, DateTime validFrom, DateTime validUntil, string? titleVi = null, string? descriptionVi = null)
     {
         return new Voucher
         {
             Id = Guid.CreateVersion7(),
             PartnerId = partnerId,
             Title = title,
+            TitleVi = string.IsNullOrWhiteSpace(titleVi) ? null : titleVi.Trim(),
             Description = description,
+            DescriptionVi = string.IsNullOrWhiteSpace(descriptionVi) ? null : descriptionVi.Trim(),
             DiscountType = discountType,
             DiscountValue = discountValue,
             MinimumSpend = minimumSpend,

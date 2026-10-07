@@ -5,6 +5,10 @@ namespace Application.Interfaces.Services;
 /// </summary>
 public interface IStorageService
 {
+    /// <summary>True khi cấu hình R2 đủ để gọi S3 (access key, secret, endpoint). Cho phép
+    /// API khởi động khi thiếu R2 — gọi method mới ném AppException STORAGE_NOT_CONFIGURED.</summary>
+    bool IsConfigured { get; }
+
     /// <summary>Uploads raw bytes and returns the public URL, or null if not configured.</summary>
     Task<string?> UploadAsync(byte[] data, string key, string contentType, CancellationToken ct = default);
 
@@ -16,4 +20,12 @@ public interface IStorageService
 
     /// <summary>Generates a pre-signed URL for direct client uploads.</summary>
     string GeneratePreSignedUrl(string key, string contentType, TimeSpan expiresIn);
+
+    /// <summary>Metadata object; null nếu không tồn tại.</summary>
+    Task<StorageObjectInfo?> GetObjectInfoAsync(string key, CancellationToken ct = default);
+
+    /// <summary>Đọc tối đa <paramref name="length"/> byte đầu của object.</summary>
+    Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default);
 }
+
+public sealed record StorageObjectInfo(long SizeBytes, string? ContentType);

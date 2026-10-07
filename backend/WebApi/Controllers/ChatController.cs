@@ -25,9 +25,9 @@ public class ChatController : BaseController
     private readonly IChatProvider _provider;
     private readonly ChatPromptBuilder _promptBuilder;
     private readonly ChatToolExecutor _toolExecutor;
+    private readonly IDollOwnershipService _dolls;
+    private readonly IChatQuotaService _quota;
     private readonly ILogger<ChatController> _logger;
-    private readonly IQuotaService _quota;
-    private readonly Application.Interfaces.Services.IChatTextSegmenter _segmenter;
 
     private static readonly Regex ActionTagRegex =
         new(@"\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]", RegexOptions.Compiled);
@@ -40,9 +40,9 @@ public class ChatController : BaseController
         IChatProvider provider,
         ChatPromptBuilder promptBuilder,
         ChatToolExecutor toolExecutor,
-        ILogger<ChatController> logger,
-        IQuotaService quota,
-        Application.Interfaces.Services.IChatTextSegmenter segmenter)
+        IDollOwnershipService dolls,
+        IChatQuotaService quota,
+        ILogger<ChatController> logger)
     {
         _sessions = sessions;
         _messages = messages;
@@ -50,9 +50,49 @@ public class ChatController : BaseController
         _provider = provider;
         _promptBuilder = promptBuilder;
         _toolExecutor = toolExecutor;
-        _logger = logger;
+        _dolls = dolls;
         _quota = quota;
-        _segmenter = segmenter;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// V26: hash IP client (SHA-256 + salt env) — không lưu IP thô. Trả về null nếu thiếu.
+    /// </summary>
+    private string? HashClientIp()
+    {
+        var raw = HttpContext.Connection.RemoteIpAddress?.ToString();
+        if (string.IsNullOrEmpty(raw)) return null;
+        var salt = HttpContext.RequestServices.GetService<IConfiguration>()?.GetValue<string>("GUEST_IP_HASH_KEY");
+        var input = salt is null ? raw : $"{salt}:{raw}";
+        var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(input));
+        return Convert.ToHexString(bytes);
+    }
+
+    /// <summary>GET /api/v1/chat/quota — đọc quota còn lại (không tốn lượt).</summary>
+    [HttpGet("chat/quota")]
+    public async Task<IActionResult> GetQuota(CancellationToken ct)
+    {
+        var ipHash = HashClientIp();
+        if (ipHash == null || await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
+        {
+            return Ok(new { limit = int.MaxValue, used = 0, remaining = int.MaxValue, windowHours = 0, isOwner = true });
+        }
+        var q = await _quota.GetRemainingAsync(ipHash, ct);
+        return Ok(new { limit = q.Limit, used = q.Used, remaining = q.Remaining, windowHours = q.WindowHours, isOwner = false });
+    }
+
+    /// <summary>
+    /// V12: tên nhân vật = tên búp bê đang chọn, CHỈ khi khách đã đăng ký và sở hữu búp bê đó;
+    /// ngược lại giữ mặc định — không báo lỗi để chat không gãy.
+    /// </summary>
+    private async Task<string> ResolvePersonaNameAsync(Guid? dollProductId, CancellationToken ct)
+    {
+        if (!dollProductId.HasValue) return ChatPromptBuilder.DefaultPersonaName;
+        var traveler = CurrentTraveler;
+        if (!traveler.IsRegistered) return ChatPromptBuilder.DefaultPersonaName;
+        var mine = await _dolls.GetMineAsync(traveler.Id, ct);
+        var doll = mine.Dolls.FirstOrDefault(d => d.ProductId == dollProductId.Value);
+        return doll is null ? ChatPromptBuilder.DefaultPersonaName : doll.NameVi ?? doll.NameEn;
     }
 
     [HttpPost("chat/message")]
@@ -62,8 +102,10 @@ public class ChatController : BaseController
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
 
-        // Quota pre-check (throws QuotaExceededException -> 429 via middleware)
-        await _quota.CheckAsync(CurrentTraveler.Id, ct);
+        // V26: chủ búp bê miễn trừ; khách bị đếm theo IP.
+        var ipHash = HashClientIp();
+        if (ipHash != null && !await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
+            await _quota.TryConsumeAsync(ipHash, ct);
 
         var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
 
@@ -87,7 +129,10 @@ public class ChatController : BaseController
             GpsLat: request.GpsLat,
             GpsLon: request.GpsLon,
             CurrentCheckpointId: request.CurrentCheckpointId
-        );
+        )
+        {
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+        };
 
         // 3. Build system prompt (retrieves KB, formats sections)
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
@@ -163,9 +208,6 @@ public class ChatController : BaseController
         var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
         await _messages.CreateAsync(assistantMsg, ct);
 
-        // 10. Quota consume (after successful message save — LLM succeeded)
-        await _quota.ConsumeAsync(CurrentTraveler.Id, ct);
-
         _logger.LogInformation(
             "Chat: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} latency_ok",
             firstResp.ProviderName, language, firstResp.PromptTokens, firstResp.CompletionTokens,
@@ -206,27 +248,6 @@ public class ChatController : BaseController
         Response.Headers.Connection = "keep-alive";
         Response.Headers["X-Accel-Buffering"] = "no"; // disable proxy buffering
 
-        // Quota pre-check (write SSE error + done if exhausted, then close)
-        try
-        {
-            await _quota.CheckAsync(CurrentTraveler.Id, ct);
-        }
-        catch (QuotaExceededException qex)
-        {
-            await WriteSseEvent("error", new
-            {
-                errorCode = "QUOTA_EXCEEDED",
-                used = qex.Used,
-                limit = qex.Limit,
-                windowResetsAt = qex.WindowResetsAt,
-                isPremiumEligible = qex.IsPremiumEligible,
-                upgradeUrl = "/subscription/upgrade",
-            });
-            await WriteSseEvent("done", new { sessionId = (Guid?)null, quotaExceeded = true });
-            await Response.Body.FlushAsync();
-            return;
-        }
-
         // 1. Session
         ChatSession session;
         if (request.SessionId.HasValue)
@@ -246,7 +267,10 @@ public class ChatController : BaseController
             Language: language,
             GpsLat: request.GpsLat,
             GpsLon: request.GpsLon,
-            CurrentCheckpointId: request.CurrentCheckpointId);
+            CurrentCheckpointId: request.CurrentCheckpointId)
+        {
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+        };
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
@@ -305,21 +329,14 @@ public class ChatController : BaseController
         try
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
-            // F-046 attempt: temperature/top_p/frequency_penalty đều KHÔNG fix được
-            // BPE-merged tokens. Test cả temp=0 (greedy) vẫn 365 stuck boundaries.
-            // Model output BPE-merged tokens regardless of sampling strategy.
-            // → Cần escalate sang PolyNorm fixer LLM hoặc switch model.
-            // Tạm thời giữ 0.5 (giống trước fix) cho primary call.
+            // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
             await foreach (var chunk in _provider.CompleteStreamAsync(new ChatCompletionRequest(
                 SystemPrompt: systemPrompt,
                 Messages: messagesForStream,
                 Tools: null,
                 Model: "",
-                MaxTokens: 800,
-                Temperature: 0.5,
-                TopP: 0.9,
-                FrequencyPenalty: 0.1,
-                PresencePenalty: 0.0
+                MaxTokens: 1500,
+                Temperature: 0.5
             ), ct))
             {
                 switch (chunk.Kind)
@@ -367,86 +384,19 @@ public class ChatController : BaseController
         }
 
         // 5. Post-process: strip thinking tags + parse action tags
-        var rawContent = StripHtmlTags(contentBuffer.ToString());
-        var tags = ActionTagRegex.Matches(rawContent)
+        var finalContent = StripHtmlTags(contentBuffer.ToString());
+        var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
-        // 5b. F-046: Segment Vietnamese text qua underthesea. Fix cứng stuck-word issue
-        // của model MiniMax BPE (vd: "thànhphố" → "thành phố"). Timeout 3s, fallback
-        // về rawContent nếu service down.
-        var finalContent = await _segmenter.SegmentAsync(rawContent, ct);
-        var wasSegmented = finalContent != rawContent;
-
-        // 5c. F-046 retry-on-stuck: Nếu response vẫn còn nhiều stuck words sau segmenter,
-        // gọi LLM LẦN NỮA (non-streaming) với temperature cao hơn. Sample lại có thể
-        // tránh được BPE bug ở lần sinh trước. Tối đa 1 retry, chỉ khi stuck >= 3.
-        // CRITICAL: retry phải NON-FATAL — nếu thất bại (timeout, network), vẫn dùng
-        // response gốc và emit corrected_content bình thường. Trước đây retry throw làm
-        // controller ném 500, user mất hết content đã stream.
-        var stuckCount = CountStuckWords(finalContent);
-        if (stuckCount >= 3)
-        {
-            _logger.LogWarning("F-046 retry: response has {N} stuck words, regenerating", stuckCount);
-            var retryTemp = Math.Min(0.9, language == "en" ? 0.7 : 0.6);
-            try
-            {
-                var retryResp = await _provider.CompleteAsync(new Application.Interfaces.Services.ChatCompletionRequest(
-                    SystemPrompt: systemPrompt,
-                    Messages: messagesForStream,
-                    Tools: null,
-                    Model: "",
-                    MaxTokens: 1500,
-                    Temperature: retryTemp,
-                    TopP: 0.9,
-                    FrequencyPenalty: 0.1,
-                    PresencePenalty: 0.0
-                ), ct);
-                var retrySegmented = await _segmenter.SegmentAsync(
-                    StripHtmlTags(retryResp.Content), ct);
-                var retryStuck = CountStuckWords(retrySegmented);
-                _logger.LogInformation("F-046 retry: first={A} stuck → retry={B} stuck",
-                    stuckCount, retryStuck);
-                if (retryStuck < stuckCount)
-                {
-                    finalContent = retrySegmented;
-                    wasSegmented = true;
-                    stuckCount = retryStuck;
-                }
-            }
-            catch (Exception retryEx)
-            {
-                // Non-fatal: log + dùng response gốc. Đã verify stream content vẫn hữu ích
-                // (segmenter đã xử lý camelCase + Vietnamese syllable boundary).
-                _logger.LogWarning(retryEx, "F-046 retry failed (non-fatal), keeping original response");
-            }
-        }
-
-        // Emit "corrected_content" event nếu segmenter/retry thực sự thay đổi text.
-        // Frontend dùng event này để REPLACE bubble content (vì stream đã hiển thị
-        // text thô với stuck words trong lúc streaming).
-        if (wasSegmented)
-        {
-            await WriteSseEvent("corrected_content", new
-            {
-                content = finalContent,
-            });
-        }
-
-        // 6. Save messages — lưu BẢN ĐÃ SEGMENT vào DB (DB query trả về text sạch)
+        // 6. Save messages
         var userMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.User, request.Message);
         await _messages.CreateAsync(userMsg, ct);
         var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
         await _messages.CreateAsync(assistantMsg, ct);
 
-        // Quota consume (after successful message save — LLM stream succeeded)
-        await _quota.ConsumeAsync(CurrentTraveler.Id, ct);
-
-        // Fetch updated quota for the done event payload
-        var quotaStatus = await _quota.GetStatusAsync(CurrentTraveler.Id, ct);
-
         _logger.LogInformation(
-            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} segmented={S}",
-            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools), wasSegmented);
+            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T}",
+            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools));
 
         // 7. Done event with session metadata
         await WriteSseEvent("done", new
@@ -456,14 +406,7 @@ public class ChatController : BaseController
             toolCalls = invokedTools,
             provider = finalProvider,
             promptTokens = totalPrompt,
-            completionTokens = totalCompletion,
-            quota = new
-            {
-                used = quotaStatus.Used,
-                limit = quotaStatus.Limit,
-                remaining = quotaStatus.Remaining,
-                windowResetsAt = quotaStatus.WindowResetsAt,
-            },
+            completionTokens = totalCompletion
         });
         await Response.Body.FlushAsync();
     }
@@ -478,23 +421,6 @@ public class ChatController : BaseController
         var bytes = Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {json}\n\n");
         await Response.Body.WriteAsync(bytes);
         await Response.Body.FlushAsync();
-    }
-
-    /// <summary>
-    /// F-046: Đếm số stuck words bằng cách detect camelCase boundary (lowercase → uppercase).
-    /// Đây là dấu hiệu chắc chắn của stuck word ("HồGươm" = 1 stuck) vì tiếng Việt
-    /// không viết hoa giữa từ. Bỏ qua all-lowercase stuck (vd "thànhphố") vì không có
-    /// cách nào phân biệt với từ dài 1 từ (vd "chuyênnghiệp") mà không có segmenter.
-    /// Heuristic trước (đếm 4+ char lowercase runs) over-count 50x, gây retry sai.
-    /// </summary>
-    private static readonly Regex CamelCaseStuckRegex = new(
-        @"[a-zà-ỹđ][A-ZÀ-ỸĐ]",
-        RegexOptions.Compiled);
-
-    private static int CountStuckWords(string text)
-    {
-        if (string.IsNullOrEmpty(text)) return 0;
-        return CamelCaseStuckRegex.Matches(text).Count;
     }
 
     [HttpGet("chat/sessions/{sessionId:guid}/messages")]

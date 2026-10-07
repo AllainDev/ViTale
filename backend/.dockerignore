@@ -7,3 +7,7 @@
 *.suo
 *.userosscache
 *.sln.docstates
+**/.env
+**/.env.*
+**/*.db
+**/*Tests/

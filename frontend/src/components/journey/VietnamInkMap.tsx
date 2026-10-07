@@ -5,7 +5,8 @@ import { Minus, Plus } from 'lucide';
 import type { Translations } from '../../lib/i18n';
 import { gsap, useGSAP } from './motion';
 import { MorphIcon, usePrefersReducedMotion } from './ui';
-import { VN_MAP_VIEWBOX, VN_OUTLINE, VN_POINTS } from './vnMapData';
+import { VN_MAP_VIEWBOX, VN_OUTLINE, VN_POINTS, VN_ISLANDS, VN_SEA_LABEL, VN_DECO } from './vnMapData';
+import { placeLabels } from './placeLabels';
 
 /**
  * Bản đồ Việt Nam vẽ nét mực: đường viền tự vẽ ra khi cuộn tới, miền Bắc có núi,
@@ -19,11 +20,6 @@ const REGIONS: { key: 'north' | 'central' | 'south'; places: PlaceKey[] }[] = [
   { key: 'central', places: ['phongnha', 'hue', 'danang', 'hoian'] },
   { key: 'south', places: ['hcmc', 'mekong', 'phuquoc'] },
 ];
-
-/** Nhãn đặt bên trái hay phải chấm để không đè lên nhau. */
-const LABEL_SIDE: Partial<Record<PlaceKey, 'left' | 'right'>> = {
-  sapa: 'left', ninhbinh: 'left', phongnha: 'left', hue: 'left', hcmc: 'right', mekong: 'left', phuquoc: 'left', danang: 'right', hoian: 'right', halong: 'right',
-};
 
 export function VietnamInkMap({ t }: { t: Translations }) {
   const m = t.journey.map;
@@ -112,7 +108,7 @@ export function VietnamInkMap({ t }: { t: Translations }) {
         </div>
 
         <div className="relative md:col-span-6 md:col-start-7">
-          <svg viewBox={VN_MAP_VIEWBOX} className="mx-auto h-auto w-full max-w-[560px]" role="img" aria-label={m.title}>
+          <svg viewBox={VN_MAP_VIEWBOX} className="mx-auto h-auto w-full max-w-[620px]" role="img" aria-label={m.title}>
             <defs>
               <radialGradient id="jn-map-glow">
                 <stop offset="0" stopColor="#E8C96A" stopOpacity="0.9" />
@@ -121,76 +117,87 @@ export function VietnamInkMap({ t }: { t: Translations }) {
             </defs>
             {/* nền giấy hơi đậm trong lòng đất liền */}
             <path d={VN_OUTLINE} fill="#FFF7E3" data-map-fade="" />
-            {/* núi phía Bắc */}
+            {/* núi phía Bắc — VN_DECO.mountains */}
             <g data-map-fade="" stroke="#748B78" strokeWidth={1.3} fill="none" strokeLinejoin="round">
-              {[
-                [70, 150], [110, 128], [150, 160], [120, 196], [190, 150], [85, 205],
-              ].map(([x, y], i) => (
+              {VN_DECO.mountains.map(([x, y], i) => (
                 <path key={i} d={`M${x - 14} ${y + 8} L${x - 4} ${y - 6} L${x + 2} ${y + 2} L${x + 8} ${y - 8} L${x + 18} ${y + 8}`} />
               ))}
             </g>
-            {/* sóng miền Trung (ngoài khơi) */}
+            {/* sóng miền Trung — VN_DECO.waves */}
             <g data-map-fade="" stroke="#8FAEAA" strokeWidth={1.3} fill="none" strokeLinecap="round">
-              {[
-                [300, 470], [322, 520], [330, 580], [300, 420],
-              ].map(([x, y], i) => (
+              {VN_DECO.waves.map(([x, y], i) => (
                 <path key={i} d={`M${x} ${y} q8 -7 16 0 t16 0 t16 0`} />
               ))}
             </g>
-            {/* sông miền Nam */}
+            {/* sông miền Nam — VN_DECO.rivers */}
             <g data-map-fade="" stroke="#8FAEAA" strokeWidth={1.2} fill="none" strokeLinecap="round">
-              <path d="M150 650 Q170 680 205 700 T250 720" />
-              <path d="M140 668 Q160 700 190 718 T236 738" />
-              <path d="M130 690 Q150 716 176 734" />
+              {VN_DECO.rivers.map((line, i) => (
+                <path key={i} d={`M${line[0][0]} ${line[0][1]} L${line[1][0]} ${line[1][1]} L${line[2][0]} ${line[2][1]} L${line[3][0]} ${line[3][1]}`} />
+              ))}
             </g>
             {/* đường viền nét mực */}
             <path d={VN_OUTLINE} fill="none" stroke="#2C2923" strokeWidth={1.4} strokeLinejoin="round" data-outline="" />
 
-            {/* Hoàng Sa, Trường Sa */}
+            {/* Hoàng Sa, Trường Sa — VN_ISLANDS */}
             {(['hoangsa', 'truongsa'] as const).map((k) => {
-              const [x, y] = P[k];
+              const island = VN_ISLANDS[k];
               return (
                 <g key={k} data-map-fade="" fill="#715B42">
-                  {[[0, 0], [9, 5], [-7, 8], [4, -8], [14, -3], [-4, 16]].map(([dx, dy], i) => (
-                    <circle key={i} cx={x + dx} cy={y + dy} r={1.8} />
+                  {island.points.map(([x, y], i) => (
+                    <circle key={i} cx={x} cy={y} r={1.8} />
                   ))}
-                  <text x={x + 18} y={y + 34} textAnchor="end" fontSize={12} fill="#715B42" style={{ letterSpacing: '0.06em' }}>
+                  <text
+                    x={island.label[0]}
+                    y={island.label[1] + 6}
+                    textAnchor="middle"
+                    fontSize={12}
+                    fill="#715B42"
+                    style={{ letterSpacing: '0.06em', paintOrder: 'stroke', stroke: '#FFF7E3', strokeWidth: 3 }}
+                  >
                     {m[k]}
                   </text>
                 </g>
               );
             })}
 
-            {/* điểm đến */}
-            {REGIONS.flatMap((r) => r.places).map((key, i) => {
-              const [x, y] = P[key];
-              const on = active === key;
-              const side = LABEL_SIDE[key] ?? 'right';
-              return (
-                <g
-                  key={key}
-                  data-map-fade=""
-                  className="cursor-pointer"
-                  onMouseEnter={() => setActive(key)}
-                  onClick={() => setActive(on ? null : key)}
+            {/* Biển Đông / East Sea */}
+            <text
+              x={VN_SEA_LABEL[0]}
+              y={VN_SEA_LABEL[1]}
+              textAnchor="middle"
+              fontSize={18}
+              fontStyle="italic"
+              fill="#8FAEAA"
+              style={{ pointerEvents: 'none' }}
+            >
+              {m.sea}
+            </text>
+
+            {/* điểm đến — nhãn tự flip nếu sắp ra ngoài viewBox */}
+            {placeLabels(VN_POINTS, active).filter(({ key }) => !!m.places[key]).map(({ key, x, y, anchor, fontSize: fs }, i) => (
+              <g
+                key={key}
+                data-map-fade=""
+                className="cursor-pointer"
+                onMouseEnter={() => setActive(key)}
+                onClick={() => setActive(active === key ? null : key)}
+              >
+                <circle cx={x} cy={y} r={active === key ? 34 : 0} fill="url(#jn-map-glow)" style={{ transition: 'r 600ms cubic-bezier(0.22,1,0.36,1)' }} />
+                <circle cx={x} cy={y} r={4} fill="#B86F50" className="jn-dot-pulse" style={{ animationDelay: `${i * 0.25}s` }} />
+                <circle cx={x} cy={y} r={active === key ? 6 : 4} fill={active === key ? '#B83A72' : '#B86F50'} stroke="#FFF7E3" strokeWidth={1.5} style={{ transition: 'r 400ms, fill 400ms' }} />
+                <circle cx={x} cy={y} r={16} fill="transparent" />
+                <text
+                  x={anchor === 'end' ? x + 12 : x - 12}
+                  y={y + 4}
+                  textAnchor={anchor}
+                  fontSize={fs}
+                  fill={active === key ? '#B83A72' : '#2C2923'}
+                  style={{ transition: 'font-size 400ms, fill 400ms', fontWeight: active === key ? 700 : 500 }}
                 >
-                  <circle cx={x} cy={y} r={on ? 34 : 0} fill="url(#jn-map-glow)" style={{ transition: 'r 600ms cubic-bezier(0.22,1,0.36,1)' }} />
-                  <circle cx={x} cy={y} r={4} fill="#B86F50" className="jn-dot-pulse" style={{ animationDelay: `${i * 0.25}s` }} />
-                  <circle cx={x} cy={y} r={on ? 6 : 4} fill={on ? '#B83A72' : '#B86F50'} stroke="#FFF7E3" strokeWidth={1.5} style={{ transition: 'r 400ms, fill 400ms' }} />
-                  <circle cx={x} cy={y} r={16} fill="transparent" />
-                  <text
-                    x={side === 'left' ? x - 12 : x + 12}
-                    y={y + 4}
-                    textAnchor={side === 'left' ? 'end' : 'start'}
-                    fontSize={on ? 15 : 12.5}
-                    fill={on ? '#B83A72' : '#2C2923'}
-                    style={{ transition: 'font-size 400ms, fill 400ms', fontWeight: on ? 700 : 500 }}
-                  >
-                    {m.places[key].name}
-                  </text>
-                </g>
-              );
-            })}
+                  {m.places[key].name}
+                </text>
+              </g>
+            ))}
           </svg>
         </div>
       </div>

@@ -102,13 +102,6 @@ public class JwtAuthServiceTests : IDisposable
     }
 
     [Fact]
-    public void GenerateAdminJwt_Lives24Hours()
-    {
-        var jwt = new JwtSecurityTokenHandler().ReadJwtToken(Sut().GenerateAdminJwt(Guid.NewGuid(), "admin"));
-        Assert.Equal(24 * 60 * 60, (jwt.ValidTo - jwt.ValidFrom).TotalSeconds, 0);
-    }
-
-    [Fact]
     public void ValidateJwt_ReturnsNull_ForExpiredToken_ButValidateExpiredJwt_ReadsIt()
     {
         var sut = Sut();

@@ -2,6 +2,10 @@
 
 Dự án đang trong đợt sửa lỗi có kế hoạch. **Mọi thay đổi code phải đi theo một TASK trong `docs/fix-plan/`.**
 
+> **Đợt hiện tại (từ 2026-10-02): `docs/v2/`.** Khi làm `TASK-Vxx`, đọc `docs/v2/README.md` trước — các điểm ở đó ƯU TIÊN hơn file này:
+> commit thẳng trên `main` (không tạo branch), ghi FINDINGS/PROGRESS vào `docs/v2/`, và các task V19–V23 ĐƯỢC PHÉP đổi thiết kế giao diện
+> (bảng "Không dùng" bên dưới về `frontend-design` chỉ áp cho đợt fix-plan cũ).
+
 ---
 
 ## Bắt buộc đọc trước khi sửa bất kỳ dòng code nào

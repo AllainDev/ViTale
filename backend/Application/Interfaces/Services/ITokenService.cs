@@ -15,10 +15,10 @@ public interface ITokenService
     Task<TokenValidationResult> ValidateTokenAsync(string token, Guid userId, CancellationToken ct = default);
 
     /// <summary>
-    /// Generates a new cryptographically secure 16-character alphanumeric token
-    /// and associates it with the specified doll. Default expiry is 1 year.
+    /// V07: sinh <paramref name="count"/> mã ký HMAC cho búp bê (một lô), ghi nguồn gốc
+    /// (batchLabel, nhân viên tạo) và lưu MỘT lần. Không kiểm điều kiện mint (controller kiểm).
     /// </summary>
-    Task<TokenGenerationResult> GenerateTokenForDollAsync(Guid dollId, CancellationToken ct = default);
+    Task<IReadOnlyList<DollToken>> GenerateTokensAsync(Guid productId, int count, string? batchLabel, Guid? staffId, CancellationToken ct = default);
 
     /// <summary>
     /// Returns all tokens (claimed or unclaimed, used or unused) that belong
@@ -37,6 +37,9 @@ public interface ITokenService
     /// </summary>
     Task<string?> GetDollRegionPublicAsync(Guid dollId, CancellationToken ct = default);
 
+    /// <summary>V10: chỉ kiểm định dạng VID + chữ ký HMAC (không chạm DB). Token phải đã chuẩn hoá chữ hoa.</summary>
+    bool HasValidSignature(string token);
+
     /// <summary>
     /// Revokes a token so it can no longer be used. The requesting user must
     /// be the current holder of the token.
@@ -53,14 +56,6 @@ public record TokenValidationResult
     public string? DollName { get; init; }
     public DateTime? TokenExpiry { get; init; }
     public string? ErrorMessage { get; init; }
-}
-
-public record TokenGenerationResult
-{
-    /// <summary>The generated 16-character alphanumeric token.</summary>
-    public string Token { get; init; } = string.Empty;
-    public DateTime GeneratedAt { get; init; }
-    public DateTime ExpiresAt { get; init; }
 }
 
 public record TokenInventory

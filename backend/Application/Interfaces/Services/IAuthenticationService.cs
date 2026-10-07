@@ -7,7 +7,6 @@ public interface IAuthenticationService
     Task<OAuthValidationResult> ValidateOAuthTokenAsync(string provider, string token, CancellationToken ct = default);
 
     string GenerateJwt(Guid travelerId, string? email, bool isRegistered);
-    string GenerateAdminJwt(Guid adminId, string username);
 
     /// <summary>
     /// Xác thực access token cho MỌI request thông thường.

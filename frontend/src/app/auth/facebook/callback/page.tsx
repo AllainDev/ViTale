@@ -39,8 +39,9 @@ export default function FacebookCallbackPage() {
       .then(() => refreshProfile())
       .then(() => router.replace('/'))
       .catch((e: unknown) => {
-        if (e instanceof Error && e.message) setServerMsg(e.message);
-        else setErrorKind('verify');
+        // V02: KHÔNG lộ err.message gốc từ server. Dùng câu an toàn theo ngôn ngữ.
+        setServerMsg(t.errors.generic);
+        setErrorKind('verify');
         setStatus('error');
       });
   }, [router, refreshProfile]);

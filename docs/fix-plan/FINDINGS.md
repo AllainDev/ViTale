@@ -372,34 +372,11 @@
 - **Mức độ**: 🟢 LOW (chỉ tài liệu)
 - **Trạng thái**: ghi nhận
 
-### F-042 — Plan 1 (Freemium chat quota + premium subscription) review findings, deferred to Plan 2/3
-- **Phát hiện khi làm**: Final code review của Plan 1 (post-20-task implementation review, fresh subagent).
-- **Date**: 2026-10-07
-- **Mức độ**: 🟠 tổng hợp — 4 impact nhỏ, không chặn mục tiêu ban đầu (freemium quota + premium state machine đã chạy được).
-
-**F-042a — `QuotaService.ConsumeAsync` không retry `DbUpdateConcurrencyException`** 🟠 Important
-- File: `backend/Application/Services/QuotaService.cs:80-89`
-- Issue: 2 concurrent `ConsumeAsync` calls (e.g. 5 browser tabs at 49/50) → 1 throws `DbUpdateConcurrencyException` → quota không increment + response 500. Spec yêu cầu "retry 1 lần với fresh read".
-- Fix: wrap read–increment–save in retry loop (max 3) catching `DbUpdateConcurrencyException`, re-fetch via `GetOrCreateAsync` between attempts.
-- Trạng thái: 🆕 (defer to Plan 2 hoặc follow-up)
-
-**F-042b — Migration thiếu `CHECK (daily_count >= 0)` + partial indexes `WHERE status='active'`** 🟡 Medium
-- File: `backend/Infrastructure/Migrations/20261007011015_AddChatQuotaAndSubscription.cs`
-- Issue: spec lines 137, 184–191 yêu cầu CHECK constraint và 2 partial indexes; chỉ có 2 non-partial indexes. Defensive invariant + partial index sẽ giúp background expiration sweep ở scale lớn.
-- Fix: thêm CHECK constraint trong migration sau (không sửa migration đã tạo — DB có thể đã apply).
-- Trạng thái: 🆕 (defer)
-
-**F-042c — SSE `done` event hardcode `isPremium`/`isRegistered`/`isAnonymous` = false** 🟠 Important (UI bug)
-- File: `frontend/src/context/ChatContext.tsx:255-266`
-- Issue: SSE payload chỉ có `{used, limit, remaining, windowResetsAt}`. Frontend set 3 boolean fields về false. Sau câu đầu tiên:
-  - Premium user mất badge "Premium"
-  - Anonymous user exhausted quota vẫn thấy button "Nâng cấp Premium" (server nói `isPremiumEligible: false`)
-- Fix (option a): extend backend `done` payload với full QuotaStatus fields.
-- Fix (option b): trong ChatContext, sau SSE done event với quota delta, gọi `getQuotaStatus()` để fetch full state. Cách (b) đơn giản hơn — dùng lại hook `useQuotaStatus()`.
-- Trạng thái: 🆕 (defer)
-
-**F-042d — `QuotaService.CheckAsync` dùng heuristic `UpdatedAt == now` để detect window reset** 🟡 Medium (code smell)
-- File: `backend/Application/Services/QuotaService.cs:77`
-- Issue: heuristic fragile, future task có thể touch `UpdatedAt` mà không reset → save bị miss. Cũng save thừa khi row vừa tạo.
-- Fix: `EnsureWindow` return `bool` thay vì để caller detect.
-- Trạng thái: 🆕 (defer)
+### F-044 — `AdminAuthFilter` không phân biệt 401 (thiếu/sai token) và 403 (sai role)
+- **Phát hiện khi làm**: TASK-25
+- **File**: `backend/WebApi/Middleware/AdminAuthFilter.cs:30-34`
+- **Mức độ đề xuất**: 🟡 MEDIUM
+- **Mô tả**: Khi JWT không phải admin (`result.Role != "Admin"`), filter trả `UnauthorizedObjectResult` (401) giống hệt trường hợp `result == null` (sai/chữ ký/hết hạn). Theo chuẩn REST, phải trả 403 Forbidden khi user đã xác thực nhưng không đủ quyền. TASK-25 Bước 5 viết test cho "user thường → 403", nhưng filter hiện trả 401.
+- **Vì sao không sửa ngay**: Sửa filter nằm ngoài phạm vi TASK-25 (R1). Tất cả các endpoint admin hiện có đều có cùng hành vi — thay đổi ảnh hưởng test cũ.
+- **Đề xuất**: TASK tương lai: thay `UnauthorizedObjectResult` → `Forbid()` (hoặc `StatusCode(403)`) khi `result != null && result.Role != "Admin"`. Cập nhật test cũ chấp nhận cả 401/403 tạm thời.
+- **Trạng thái**: 🆕

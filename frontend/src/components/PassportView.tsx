@@ -6,13 +6,18 @@ import {
   type GamificationCheckpoint,
   type CheckinResult
 } from '../lib/api';
-import { useGeolocation } from '../lib/geolocation';
+import { useGeolocation, getBestPosition, type GeoFix } from '../lib/geolocation';
 import CheckinResultModal from './CheckinResultModal';
 import { useLanguage } from '../context/LanguageContext';
 import { getTranslation, type Translations, tr } from '../lib/i18n';
+import { userMessage } from '../lib/userError';
 import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
 import AchievementsView from './AchievementsView';
-import VietnamMap from './VietnamMap';
+import { PassportMap } from './passport/PassportMap';
+import mapData from '../data/vnMap34.json';
+
+type ProvinceShape = { id: string; name: string; nameEn: string; region: string };
+const typedProvinces = (mapData as unknown as { provinces: ProvinceShape[] }).provinces;
 import RegionPanel from './RegionPanel';
 
 // ── Region display mapping ──────────────────────────────────────────────────
@@ -146,6 +151,7 @@ export default function PassportView() {
   const [storyPopup, setStoryPopup] = useState<{name: string, contentUrl: string | null} | null>(null);
   const [mapCheckpoint, setMapCheckpoint] = useState<GamificationCheckpoint | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [bestFix, setBestFix] = useState<GeoFix | null>(null);
 
   // Map-specific state
   const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
@@ -178,7 +184,8 @@ export default function PassportView() {
       if (err.status === 401 || err.status === 403) {
         setFetchError('UNAUTHORIZED');
       } else {
-        setFetchError(err.message || dict.passportView.connectionError);
+        // V02: câu ngắn theo ngôn ngữ, không lộ err.message
+        setFetchError(userMessage(caught, dict));
       }
     } finally {
       setLoading(false);
@@ -196,28 +203,46 @@ export default function PassportView() {
     setCheckinLoading(true);
     setCheckinResult(null);
     try {
-      // Yêu cầu GPS trước khi checkin (bấm nút mới lấy).
-      // Dùng highAccuracy=false để tránh timeout trên thiết bị GPS yếu; timeout 20s để đủ thời gian
-      // cho tín hiệu Wi-Fi/cell-based khi user ở trong nhà.
-      const currentGeo = await geo.requestPosition({ highAccuracy: false, timeoutMs: 20000 });
+      // V18: dùng getBestPosition — bám sát bản đo chính xác cao (≤ 30 m) trong 12s;
+      // KHÔNG dùng vị trí cache.
+      const resultGeo = await getBestPosition({
+        timeoutMs: 12000,
+        targetAccuracy: 30,
+        onProgress: (fix: GeoFix) => setBestFix(fix),
+      });
+      void geo; // useGeolocation còn được dùng ở UI khác; giữ lại tương thích.
 
-      if (currentGeo.error || !currentGeo.latitude || !currentGeo.longitude) {
-        let friendlyMessage: string;
-        const errLower = (currentGeo.error || '').toLowerCase();
-        if (errLower.includes('user denied') || errLower.includes('permission')) {
-          friendlyMessage = tr(language).passportUi.gpsDenied;
-        } else if (errLower.includes('timed out') || errLower.includes('timeout')) {
-          friendlyMessage = tr(language).passportUi.gpsTimeout;
-        } else if (errLower.includes('unavailable') || errLower.includes('not supported')) {
-          friendlyMessage = tr(language).passportUi.gpsUnsupported;
-        } else {
-          friendlyMessage = currentGeo.error || tr(language).passportUi.gpsUnknown;
-        }
-
+      if (!resultGeo.ok) {
+        const friendly = tr(language).geo[resultGeo.code];
         setCheckinResult({
           success: false,
-          errorMessage: friendlyMessage,
-          errorCode: 'INVALID_COORDS',
+          errorMessage: friendly,
+          errorCode: resultGeo.code.toUpperCase(),
+          checkpointId,
+          checkpointName: '',
+          checkpointRegion: '',
+          storyAssetUrl: null,
+          xpAwarded: 0,
+          totalXp: 0,
+          currentLevel: 0,
+          nextLevelXp: 0,
+          leveledUp: false,
+          isNewStamp: false,
+          hasDollBonus: false,
+          dollName: null,
+          dollRegion: null
+        });
+        setCheckinLoading(false);
+        setActiveCheckpointId(null);
+        return;
+      }
+
+      const fix = resultGeo.fix;
+      if (fix.accuracy > 150) {
+        setCheckinResult({
+          success: false,
+          errorMessage: tr(language).errors.GPS_INACCURATE,
+          errorCode: 'GPS_INACCURATE',
           checkpointId,
           checkpointName: '',
           checkpointRegion: '',
@@ -238,22 +263,25 @@ export default function PassportView() {
       }
 
       const result = await gamificationApi.checkin({
-        latitude: currentGeo.latitude,
-        longitude: currentGeo.longitude,
-        accuracyMeters: currentGeo.accuracy ?? undefined,
+        latitude: fix.latitude,
+        longitude: fix.longitude,
+        accuracyMeters: Math.round(fix.accuracy),
         checkpointId
       });
       setCheckinResult(result);
       fetchData(); // Refresh stamps and total xp
     } catch (caught) {
       const err = caught as { status?: number; code?: string; message?: string };
-      let errorMsg = err.message || dict.passportView.connectionError;
+      // V02: ưu tiên câu đã Việt hoá theo mã lỗi; không dùng err.message (có thể lộ SQL/exception)
+      let errorMsg = dict.passportView.connectionError;
       if (err.code === 'OUT_OF_RANGE') {
         errorMsg = tr(language).passportUi.tooFar;
       } else if (err.code === 'ALREADY_COMPLETED') {
         errorMsg = tr(language).passportUi.alreadyCheckedIn;
       } else if (err.code === 'INVALID_COORDS') {
         errorMsg = tr(language).passportUi.noLocation;
+      } else {
+        errorMsg = userMessage(caught, dict);
       }
 
       setCheckinResult({
@@ -389,21 +417,27 @@ export default function PassportView() {
       {/* ══ TAB: HỘ CHIẾU (MAP) ══ */}
       {activeTab === 'passport' && (
         <div className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          {/* Map container */}
+          {/* Map container — V21: 34 tỉnh, Hoàng Sa + Trường Sa, ghim điểm theo provinceCode */}
           <div className="passport-map-container">
-            <VietnamMap
-              checkpoints={checkpoints}
+            <PassportMap
+              checkpoints={checkpoints.map((c) => ({
+                ...c,
+                isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
+              }))}
               selectedProvinceId={selectedProvinceId}
-              onProvinceClick={(province, cps) => {
+              language={language}
+              onSelectProvince={(id) => {
+                const province = typedProvinces.find((p) => p.id === id);
+                if (!province) return;
+                const cps = checkpoints.filter((c) => c.provinceCode === id);
                 setSelectedProvinceId(province.id);
                 setRegionPanelProvince(province);
-                setRegionPanelCheckpoints(cps.map(c => ({
+                setRegionPanelCheckpoints(cps.map((c) => ({
                   ...c,
-                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id)
+                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
                 })));
               }}
-              primaryColor="#0f3a2c"
-              secondaryColor="#c9a76d"
+              onSelectCheckpoint={() => { /* no-op — RegionPanel mở qua onSelectProvince */ }}
             />
           </div>
         </div>

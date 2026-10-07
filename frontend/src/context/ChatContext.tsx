@@ -1,19 +1,18 @@
 'use client';
 import { tr } from '../lib/i18n';
 import { useLanguage } from './LanguageContext';
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
-import type { QuotaStatus } from '@/lib/api/quota';
-import { getQuotaGreeting } from '@/lib/api/quota';
 import {
   listSessions,
   saveSession as persistSession,
   deleteSession as removeSession,
   type StoredSession,
 } from '@/components/Chat/chatHistory';
+import { API_BASE_URL } from '@/lib/apiBase';
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
+const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
 
 interface ChatContextValue {
@@ -21,6 +20,9 @@ interface ChatContextValue {
   setLanguage: (lang: Language) => void;
   gps: { lat: number; lon: number } | null;
   requestGps: () => Promise<void>;
+  /** V26: quota chat của khách (theo IP). null = chưa load. */
+  quota: ChatQuota | null;
+  refreshQuota: () => Promise<void>;
   messages: ChatMessage[];
   /** True từ khi gọi sendMessage cho tới khi stream kết thúc (success/error). */
   isStreaming: boolean;
@@ -37,13 +39,8 @@ interface ChatContextValue {
   loadSession: (id: string) => boolean;
   removeSessionById: (id: string) => void;
   startNewChat: () => void;
-  /** Latest quota status (updated from SSE `done` event quota payload). */
-  quotaStatus: QuotaStatus | null;
-  /** Set when SSE `error` event has errorCode === 'QUOTA_EXCEEDED'; consumer renders the modal. */
-  quotaExhausted: QuotaStatus | null;
-  clearQuotaExhausted: () => void;
-  /** Plan 3: append an ephemeral assistant greeting bubble (no DB persist). */
-  requestGreeting: () => Promise<void>;
+  /** V12: búp bê đang chọn — gửi kèm mỗi tin để tên nhân vật theo búp bê (ActiveDollProvider đặt). */
+  setDollProductId: (productId: string | null) => void;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -51,6 +48,8 @@ const ChatContext = createContext<ChatContextValue>({
   setLanguage: () => {},
   gps: null,
   requestGps: async () => {},
+  quota: null,
+  refreshQuota: async () => {},
   messages: [],
   isStreaming: false,
   isReasoning: false,
@@ -63,11 +62,19 @@ const ChatContext = createContext<ChatContextValue>({
   loadSession: () => false,
   removeSessionById: () => {},
   startNewChat: () => {},
-  quotaStatus: null,
-  quotaExhausted: null,
-  clearQuotaExhausted: () => {},
-  requestGreeting: async () => {},
+  setDollProductId: () => {},
 });
+
+/** V26: quota chat (đếm theo IP cho khách chưa sở hữu búp bê). */
+export interface ChatQuota {
+  limit: number;
+  used: number;
+  remaining: number;
+  windowHours: number;
+  isOwner: boolean;
+  /** true khi backend trả 423 GUEST_LIMIT_REACHED. */
+  locked: boolean;
+}
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
   // Ngôn ngữ chat = ngôn ngữ của site (một nguồn sự thật: LanguageContext).
@@ -78,9 +85,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
-  const [quotaExhausted, setQuotaExhausted] = useState<QuotaStatus | null>(null);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
+  // Ref (không phải state) để sendMessage không phải tạo lại khi đổi búp bê.
+  const dollProductIdRef = useRef<string | null>(null);
+  const setDollProductId = useCallback((productId: string | null) => { dollProductIdRef.current = productId; }, []);
 
   const refreshSessions = useCallback(() => {
     setSessions(listSessions());
@@ -152,6 +160,30 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  /** V26: quota state + refresh — load từ /chat/quota. */
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
+
+  const refreshQuota = useCallback(async () => {
+    try {
+      const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
+      if (!res.ok) {
+        setQuota(null);
+        return;
+      }
+      const data = await res.json() as { limit: number; used: number; remaining: number; windowHours: number; isOwner: boolean };
+      setQuota({
+        limit: data.limit,
+        used: data.used,
+        remaining: data.remaining,
+        windowHours: data.windowHours,
+        isOwner: data.isOwner,
+        locked: data.remaining === 0,
+      });
+    } catch {
+      setQuota(null);
+    }
+  }, []);
+
   const sendMessage = useCallback(async (text: string) => {
     if (!text.trim() || isStreaming) return;
 
@@ -184,6 +216,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           language,
           gpsLat: gps?.lat,
           gpsLon: gps?.lon,
+          dollProductId: dollProductIdRef.current ?? undefined,
         }),
       });
       if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
@@ -212,8 +245,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
           let payload: { delta?: string; message?: string; sessionId?: string;
                           action?: string; toolCalls?: string[];
-                          errorCode?: string; used?: number; limit?: number;
-                          windowResetsAt?: string | null;
                           content?: string;     // F-046: corrected_content event
                           quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
           try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
@@ -252,6 +283,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
                   }
                 : m,
             ));
+            if (!sessionId && payload.sessionId) {
+              setSessionId(payload.sessionId);
+              localStorage.setItem(STORAGE_SESSION, payload.sessionId);
+            }
           } else if (eventName === 'corrected_content') {
             // F-046: replace streaming bubble with segmenter-corrected text.
             // Sent AFTER all `content` deltas (i.e., just before `done`). The user
@@ -263,37 +298,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
                 m.id === assistantId ? { ...m, content: corrected } : m,
               ));
             }
-            if (!sessionId && payload.sessionId) {
-              setSessionId(payload.sessionId);
-              localStorage.setItem(STORAGE_SESSION, payload.sessionId);
-            }
-            // Task 14: backend's done event may carry a `quota` sub-object.
-            if (payload.quota) {
-              setQuotaStatus({
-                used: payload.quota.used,
-                limit: payload.quota.limit,
-                remaining: payload.quota.remaining,
-                windowStartedAt: null,
-                windowResetsAt: payload.quota.windowResetsAt,
-                isPremium: false,
-                isRegistered: false,
-                isAnonymous: false,
-              });
-            }
           } else if (eventName === 'error') {
-            // Task 14: quota-exhausted SSE error has errorCode === 'QUOTA_EXCEEDED'.
-            if (payload.errorCode === 'QUOTA_EXCEEDED') {
-              setQuotaExhausted({
-                used: payload.used ?? 0,
-                limit: payload.limit ?? 0,
-                remaining: 0,
-                windowStartedAt: null,
-                windowResetsAt: payload.windowResetsAt ?? null,
-                isPremium: false,
-                isRegistered: false,
-                isAnonymous: false,
-              });
-            }
             throw new Error(payload.message ?? 'Stream error');
           }
 
@@ -325,12 +330,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         ];
       });
       console.warn('[ChatContext] sendMessage error:', err);
+      // V26: bắt GUEST_LIMIT_REACHED → khoá input + refresh.
+      if (typeof err === 'object' && err && 'code' in err && (err as { code?: string }).code === 'GUEST_LIMIT_REACHED') {
+        setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+        void refreshQuota();
+      }
     } finally {
       setIsStreaming(false);
       setIsReasoning(false);
       setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming]);
+  }, [language, gps, sessionId, isStreaming, refreshQuota]);
 
   const clearChat = useCallback(() => {
     setMessages([]);
@@ -361,37 +371,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
-  const clearQuotaExhausted = useCallback(() => setQuotaExhausted(null), []);
-
-  /**
-   * Plan 3 / Task 5: ephemeral greeting.
-   * Calls POST /api/v1/quota/greeting and appends an assistant message.
-   * The greeting is NOT persisted to chat history (the backend doesn't even
-   * see it as a chat turn), and is NOT counted toward the quota.
-   */
-  const requestGreeting = useCallback(async () => {
-    try {
-      const greeting = await getQuotaGreeting();
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: crypto.randomUUID(),
-          role: 'assistant' as const,
-          content: greeting.message,
-          timestamp: Date.now(),
-        },
-      ]);
-    } catch (err) {
-      console.warn('[ChatContext] greeting request failed:', err);
-    }
-  }, []);
 
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
-      sessions, refreshSessions, loadSession, removeSessionById, startNewChat,
-      quotaStatus, quotaExhausted, clearQuotaExhausted, requestGreeting,
+      sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
+      quota, refreshQuota,
     }}>
       {children}
     </ChatContext.Provider>

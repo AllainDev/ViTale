@@ -8,9 +8,10 @@
 import React from 'react';
 import { X, MapPin, CheckCircle2, Circle, Star, ChevronRight } from 'lucide-react';
 import type { GamificationCheckpoint } from '../lib/api';
-import { tr, format } from '../lib/i18n';
 import { useLanguage } from '../context/LanguageContext';
-import { displayProvinceName } from './VietnamMap';
+import { pickLang } from './dolls/types';
+import { tr, format } from '../lib/i18n';
+import { displayProvinceName } from '../lib/provinceName';
 
 interface Province {
   id: string;
@@ -36,6 +37,7 @@ export default function RegionPanel({
   primaryColor = '#0f3a2c',
   secondaryColor = '#c9a76d',
 }: RegionPanelProps) {
+  const { language: currentLanguage } = useLanguage();
   const { language } = useLanguage();
   const tp = tr(language).passportUi;
   const isOpen = province !== null;
@@ -124,7 +126,7 @@ export default function RegionPanel({
                     </div>
                     <div className="region-panel-item-content">
                       <p className="region-panel-item-name" style={{ color: cp.isVisited ? primaryColor : '#3d3428' }}>
-                        {cp.name}
+                        {pickLang(cp.name, cp.nameVi ?? null, currentLanguage)}
                       </p>
                       <p className="region-panel-item-region">{cp.region}</p>
                       {cp.hasDollBonus && (

@@ -3,17 +3,23 @@ using Amazon.Runtime;
 using Amazon.S3;
 using Amazon.S3.Model;
 using Application.Interfaces.Services;
+using Domain.Exceptions;
 using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services;
 
 /// <summary>
 /// Cloudflare R2 object storage service (S3-compatible).
-/// Handles file uploads with content type detection.
+/// Client S3 khởi tạo lười — khi thiếu cấu hình R2 thì <see cref="IsConfigured"/>
+/// trả false và mọi method gọi S3 sẽ ném <see cref="AppException"/> 503
+/// STORAGE_NOT_CONFIGURED (F-037).
 /// </summary>
 public class R2StorageService : IStorageService
 {
-    private readonly IAmazonS3 _s3;
+    private readonly string _accessKey;
+    private readonly string _secretKey;
+    private readonly string _endpoint;
+    private readonly Lazy<IAmazonS3> _s3;
     private readonly string _bucket;
     private readonly string _publicUrl;
     private readonly ILogger<R2StorageService> _logger;
@@ -24,20 +30,33 @@ public class R2StorageService : IStorageService
         _bucket = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_BUCKET_ASSETS") ?? "vitale-assets";
         _publicUrl = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_PUBLIC_URL") ?? string.Empty;
 
-        var accessKey = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_ACCESS_KEY") ?? string.Empty;
-        var secretKey = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_SECRET_KEY") ?? string.Empty;
-        var endpoint  = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_ENDPOINT")   ?? string.Empty;
+        _accessKey = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_ACCESS_KEY") ?? string.Empty;
+        _secretKey = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_SECRET_KEY") ?? string.Empty;
+        _endpoint  = Environment.GetEnvironmentVariable("CLOUDFLARE_R2_ENDPOINT")   ?? string.Empty;
 
-        var credentials = new BasicAWSCredentials(accessKey, secretKey);
-        var config = new AmazonS3Config
+        _s3 = new Lazy<IAmazonS3>(() =>
         {
-            ServiceURL            = endpoint,
-            ForcePathStyle        = true,   // R2 requires path-style access
-            AuthenticationRegion  = "auto", // R2 uses "auto" region
-        };
-
-        _s3 = new AmazonS3Client(credentials, config);
+            var credentials = new BasicAWSCredentials(_accessKey, _secretKey);
+            var config = new AmazonS3Config
+            {
+                ServiceURL            = _endpoint,
+                ForcePathStyle        = true,   // R2 requires path-style access
+                AuthenticationRegion  = "auto", // R2 uses "auto" region
+            };
+            return new AmazonS3Client(credentials, config);
+        });
     }
+
+    public bool IsConfigured =>
+        !string.IsNullOrWhiteSpace(_accessKey)
+        && !string.IsNullOrWhiteSpace(_secretKey)
+        && !string.IsNullOrWhiteSpace(_endpoint);
+
+    private IAmazonS3 S3 => IsConfigured
+        ? _s3.Value
+        : throw new AppException(
+            "STORAGE_NOT_CONFIGURED", 503,
+            "File storage is not configured.");
 
     /// <inheritdoc />
     public async Task<string?> UploadAsync(
@@ -47,6 +66,7 @@ public class R2StorageService : IStorageService
         CancellationToken ct = default)
     {
         ValidateKey(key);
+        var s3 = S3; // ném STORAGE_NOT_CONFIGURED sớm nếu thiếu config
 
         if (string.IsNullOrEmpty(_publicUrl))
         {
@@ -66,12 +86,13 @@ public class R2StorageService : IStorageService
                 DisablePayloadSigning = true
             };
 
-            await _s3.PutObjectAsync(request, ct);
+            await s3.PutObjectAsync(request, ct);
 
             var publicUrl = $"{_publicUrl.TrimEnd('/')}/{key}";
             _logger.LogInformation("Uploaded to R2: {Key} → {Url}", key, publicUrl);
             return publicUrl;
         }
+        catch (AppException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "R2 upload failed for key {Key}", key);
@@ -83,12 +104,14 @@ public class R2StorageService : IStorageService
     public async Task<bool> DeleteAsync(string key, CancellationToken ct = default)
     {
         ValidateKey(key);
+        var s3 = S3;
         try
         {
-            await _s3.DeleteObjectAsync(_bucket, key, ct);
+            await s3.DeleteObjectAsync(_bucket, key, ct);
             _logger.LogInformation("Deleted from R2: {Key}", key);
             return true;
         }
+        catch (AppException) { throw; }
         catch (Exception ex)
         {
             _logger.LogError(ex, "R2 delete failed for key {Key}", key);
@@ -107,6 +130,7 @@ public class R2StorageService : IStorageService
     public string GeneratePreSignedUrl(string key, string contentType, TimeSpan expiresIn)
     {
         ValidateKey(key);
+        var s3 = S3;
 
         var request = new GetPreSignedUrlRequest
         {
@@ -117,7 +141,36 @@ public class R2StorageService : IStorageService
             ContentType = contentType
         };
 
-        return _s3.GetPreSignedURL(request);
+        return s3.GetPreSignedURL(request);
+    }
+
+    /// <inheritdoc />
+    public async Task<StorageObjectInfo?> GetObjectInfoAsync(string key, CancellationToken ct = default)
+    {
+        ValidateKey(key);
+        try
+        {
+            var meta = await S3.GetObjectMetadataAsync(new GetObjectMetadataRequest { BucketName = _bucket, Key = key }, ct);
+            return new StorageObjectInfo(meta.ContentLength, meta.Headers.ContentType);
+        }
+        catch (AmazonS3Exception ex) when (ex.StatusCode == System.Net.HttpStatusCode.NotFound) { return null; }
+    }
+
+    /// <inheritdoc />
+    public async Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default)
+    {
+        ValidateKey(key);
+        // ByteRange là inclusive ⇒ (0, length - 1) = length byte.
+        using var res = await S3.GetObjectAsync(new GetObjectRequest { BucketName = _bucket, Key = key, ByteRange = new ByteRange(0, length - 1) }, ct);
+        var buf = new byte[length];
+        var read = 0;
+        while (read < length)
+        {
+            var n = await res.ResponseStream.ReadAsync(buf.AsMemory(read, length - read), ct);
+            if (n == 0) break;
+            read += n;
+        }
+        return buf[..read];
     }
 
     private static void ValidateKey(string key)

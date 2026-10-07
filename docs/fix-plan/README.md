@@ -47,6 +47,7 @@
 | 22 | DollToken:HmacSecret bắt buộc từ biến môi trường | Config | 🟡 MEDIUM | — | ⬜ |
 | 23 | Dọn frontend: React keys, a11y label, Suspense, dead code | Frontend | 🟡/🟢 | — | ⬜ |
 | 24 | Sửa lỗi đăng nhập cross-site Vercel (SameSite + CORS) | Auth/Config | 🔴 CRITICAL | 06, 08 | ✅ |
+| **25** | **Admin kích hoạt tài khoản (xác thực email) hộ người dùng** | Admin | 🟠 HIGH | 02 | ✅ |
 
 Cập nhật cột **Trạng thái** (`⬜` → `✅`) ngay sau khi verify PASS.
 

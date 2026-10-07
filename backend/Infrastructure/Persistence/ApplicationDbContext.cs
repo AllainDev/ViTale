@@ -39,8 +39,16 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
-    public DbSet<ChatQuotaUsage> ChatQuotaUsages => Set<ChatQuotaUsage>();
-    public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
+    public DbSet<AppErrorLog> AppErrorLogs => Set<AppErrorLog>();
+    public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
+    public DbSet<StaffRecoveryCode> StaffRecoveryCodes => Set<StaffRecoveryCode>();
+    public DbSet<StaffAuditLog> StaffAuditLogs => Set<StaffAuditLog>();
+    public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
+    public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
+    public DbSet<GuestChatUsage> GuestChatUsages => Set<GuestChatUsage>();
+    public DbSet<DollTokenBatch> DollTokenBatches => Set<DollTokenBatch>();
+    public DbSet<DollTokenEvent> DollTokenEvents => Set<DollTokenEvent>();
+    public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -56,9 +64,12 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.LinkedAccountId).HasColumnName("linked_account_id");
             e.Property(x => x.Preferences).HasColumnName("preferences").HasColumnType("jsonb");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.ActiveDollId).HasColumnName("active_doll_id");
 
             e.HasIndex(x => x.AnonymousId).IsUnique().HasDatabaseName("idx_travelers_anonymous_id");
             e.HasOne<PassportAccount>().WithMany().HasForeignKey(x => x.LinkedAccountId)
+             .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ActiveDollId)
              .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
         });
 
@@ -83,6 +94,11 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.PasswordResetTokenExpiresAt).HasColumnName("password_reset_token_expires_at");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.Property(x => x.IsLocked).HasColumnName("is_locked").HasDefaultValue(false);
+            e.Property(x => x.LockReason).HasColumnName("lock_reason").HasMaxLength(300);
+            e.Property(x => x.LockedAt).HasColumnName("locked_at");
+            e.Property(x => x.DeletedAt).HasColumnName("deleted_at");
+            e.Property(x => x.AnonymizedAt).HasColumnName("anonymized_at");
+            e.HasIndex(x => x.DeletedAt).HasDatabaseName("idx_passport_accounts_deleted_at");
             e.Property(x => x.LastLoginAt).HasColumnName("last_login_at");
 
             e.HasIndex(x => new { x.OAuthProvider, x.OAuthUserId })
@@ -96,16 +112,163 @@ public class ApplicationDbContext : DbContext
         });
 
         // ── AdminUser ─────────────────────────────────────────
+        // V03: mở rộng đủ cột theo 01-CONTRACTS B.2 (role, 2FA, khoá đăng nhập…).
         modelBuilder.Entity<AdminUser>(e =>
         {
-            e.ToTable("admin_users");
+            e.ToTable("admin_users", t => t.HasCheckConstraint(
+                "ck_admin_users_role", "role in ('Admin','Manager')"));
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
-            e.Property(x => x.Username).HasColumnName("username");
-            e.Property(x => x.PasswordHash).HasColumnName("password_hash");
-            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Username).HasColumnName("username").IsRequired();
+            e.Property(x => x.DisplayName).HasColumnName("display_name").IsRequired();
+            e.Property(x => x.Email).HasColumnName("email");
+            e.Property(x => x.PasswordHash).HasColumnName("password_hash").IsRequired();
+            e.Property(x => x.Role).HasColumnName("role").IsRequired()
+             .HasConversion(v => v.ToString(), v => Enum.Parse<StaffRole>(v))
+             .HasDefaultValue(StaffRole.Admin);
+            e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
+            e.Property(x => x.MustChangePassword).HasColumnName("must_change_password").HasDefaultValue(false);
+            e.Property(x => x.FailedLoginCount).HasColumnName("failed_login_count").HasDefaultValue(0);
+            e.Property(x => x.LockoutUntil).HasColumnName("lockout_until");
+            e.Property(x => x.TotpSecretEnc).HasColumnName("totp_secret_enc");
+            e.Property(x => x.TotpEnabledAt).HasColumnName("totp_enabled_at");
+            e.Property(x => x.TotpLastStep).HasColumnName("totp_last_step");
+            e.Property(x => x.LastLoginAt).HasColumnName("last_login_at");
+            e.Property(x => x.PasswordChangedAt).HasColumnName("password_changed_at");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired()
+             .HasDefaultValueSql("now()");
+
+            e.Ignore(x => x.TotpEnabled);  // computed property — không map cột
 
             e.HasIndex(x => x.Username).IsUnique().HasDatabaseName("idx_admin_users_username");
+            e.HasIndex(x => x.Email).IsUnique()
+             .HasDatabaseName("idx_admin_users_email")
+             .HasFilter("email IS NOT NULL");
+
+            // V04: khai báo navigation sang StaffSession/StaffRecoveryCode dùng FK đã có sẵn
+            // (staff_id) + cascade như đã định nghĩa trong StaffAccountsAndRoles.
+            e.HasMany(x => x.StaffSessions)
+             .WithOne(s => s.Staff!)
+             .HasForeignKey(s => s.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.RecoveryCodes)
+             .WithOne(r => r.Staff!)
+             .HasForeignKey(r => r.StaffId)
+             .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── StaffSession (01-CONTRACTS B.4) ───────────────────────
+        modelBuilder.Entity<StaffSession>(e =>
+        {
+            e.ToTable("staff_sessions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id").IsRequired();
+            e.Property(x => x.TokenHash).HasColumnName("token_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.LastSeenAt).HasColumnName("last_seen_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.Ip).HasColumnName("ip").HasMaxLength(64);
+            e.Property(x => x.UserAgent).HasColumnName("user_agent").HasMaxLength(512);
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at");
+            e.Property(x => x.RevokeReason).HasColumnName("revoke_reason");
+
+            e.HasIndex(x => x.TokenHash).IsUnique().HasDatabaseName("idx_staff_sessions_token_hash");
+            e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_sessions_staff_id");
+            e.HasIndex(x => x.ExpiresAt).HasDatabaseName("idx_staff_sessions_expires_at");
+
+            // V04: FK → AdminUser đã khai báo ở AdminUser block (HasMany x.StaffSessions).
+            // KHÔNG khai báo thêm HasOne ở đây (sẽ tạo shadow FK trùng).
+        });
+
+        // ── StaffRecoveryCode (01-CONTRACTS B.3) ─────────────────
+        modelBuilder.Entity<StaffRecoveryCode>(e =>
+        {
+            e.ToTable("staff_recovery_codes");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id").IsRequired();
+            e.Property(x => x.CodeHash).HasColumnName("code_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.UsedAt).HasColumnName("used_at");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            // V04: FK → AdminUser đã khai báo ở AdminUser block (HasMany x.RecoveryCodes).
+            // KHÔNG khai báo thêm HasOne ở đây (sẽ tạo shadow FK trùng).
+        });
+
+        // ── StaffAuditLog (01-CONTRACTS B.5) — KHÔNG FK ───────────
+        modelBuilder.Entity<StaffAuditLog>(e =>
+        {
+            e.ToTable("staff_audit_logs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.StaffId).HasColumnName("staff_id");
+            e.Property(x => x.StaffUsername).HasColumnName("staff_username");
+            e.Property(x => x.Action).HasColumnName("action").IsRequired();
+            e.Property(x => x.EntityType).HasColumnName("entity_type");
+            e.Property(x => x.EntityId).HasColumnName("entity_id");
+            e.Property(x => x.Summary).HasColumnName("summary");
+            e.Property(x => x.Success).HasColumnName("success").IsRequired();
+            e.Property(x => x.Ip).HasColumnName("ip").HasMaxLength(64);
+            e.Property(x => x.UserAgent).HasColumnName("user_agent").HasMaxLength(512);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            e.HasIndex(x => x.CreatedAt).IsDescending().HasDatabaseName("idx_staff_audit_logs_created_at");
+            e.HasIndex(x => x.StaffId).HasDatabaseName("idx_staff_audit_logs_staff_id");
+            e.HasIndex(x => x.Action).HasDatabaseName("idx_staff_audit_logs_action");
+        });
+
+        // ── CustomerRequest (01-CONTRACTS B.10, V13) ──────────
+        modelBuilder.Entity<CustomerRequest>(e =>
+        {
+            e.ToTable("customer_requests");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Code).HasColumnName("code").IsRequired();
+            e.Property(x => x.Type).HasColumnName("type").IsRequired().HasConversion<string>();
+            e.Property(x => x.Status).HasColumnName("status").IsRequired().HasConversion<string>();
+            e.Property(x => x.Name).HasColumnName("name").IsRequired().HasMaxLength(100);
+            e.Property(x => x.Email).HasColumnName("email").IsRequired().HasMaxLength(254);
+            e.Property(x => x.Phone).HasColumnName("phone").HasMaxLength(32);
+            e.Property(x => x.ContactChannel).HasColumnName("contact_channel").IsRequired();
+            e.Property(x => x.Language).HasColumnName("language").IsRequired();
+            e.Property(x => x.Message).HasColumnName("message").IsRequired().HasMaxLength(4000);
+            e.Property(x => x.ProductId).HasColumnName("product_id");
+            e.Property(x => x.Quantity).HasColumnName("quantity");
+            e.Property(x => x.DeliveryPlace).HasColumnName("delivery_place").HasMaxLength(300);
+            e.Property(x => x.DesiredDate).HasColumnName("desired_date");
+            e.Property(x => x.AccountEmail).HasColumnName("account_email").HasMaxLength(254);
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.AssigneeStaffId).HasColumnName("assignee_staff_id");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
+            e.Property(x => x.ClosedAt).HasColumnName("closed_at");
+
+            e.HasIndex(x => x.Code).IsUnique().HasDatabaseName("idx_customer_requests_code");
+            e.HasIndex(x => new { x.Type, x.Status, x.CreatedAt })
+             .IsDescending(false, false, true).HasDatabaseName("idx_customer_requests_type_status_created");
+            e.HasIndex(x => x.AssigneeStaffId).HasDatabaseName("idx_customer_requests_assignee");
+            e.HasOne(x => x.Product).WithMany().HasForeignKey(x => x.ProductId)
+             .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        // ── CustomerRequestEvent (01-CONTRACTS B.11, V13) ─────
+        modelBuilder.Entity<CustomerRequestEvent>(e =>
+        {
+            e.ToTable("customer_request_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.RequestId).HasColumnName("request_id").IsRequired();
+            e.Property(x => x.StaffId).HasColumnName("staff_id");
+            e.Property(x => x.Kind).HasColumnName("kind").IsRequired();
+            e.Property(x => x.FromStatus).HasColumnName("from_status");
+            e.Property(x => x.ToStatus).HasColumnName("to_status");
+            e.Property(x => x.Body).HasColumnName("body").HasMaxLength(4000);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            e.HasIndex(x => new { x.RequestId, x.CreatedAt }).HasDatabaseName("idx_customer_request_events_request_created");
+            e.HasOne<CustomerRequest>().WithMany().HasForeignKey(x => x.RequestId).OnDelete(DeleteBehavior.Cascade);
         });
 
         // ── Product ───────────────────────────────────────────
@@ -178,11 +341,7 @@ public class ApplicationDbContext : DbContext
              .HasForeignKey(t => t.DollId)
              .OnDelete(DeleteBehavior.Restrict);
 
-            e.HasMany(x => x.Characters)
-             .WithOne(c => c.Product)
-             .HasForeignKey(c => c.ProductId)
-             .IsRequired(false)
-             .OnDelete(DeleteBehavior.SetNull);
+            e.Ignore(x => x.CanMintTokens);
 
             // P03a — mỗi Product có đúng 1 model 3D (Character). model_id NULL = chưa gán.
             e.Property(x => x.ModelId).HasColumnName("model_id").IsRequired(false);
@@ -225,6 +384,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Slug).HasColumnName("slug").IsRequired();
             e.Property(x => x.Description).HasColumnName("description").IsRequired(false);
             e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
+            e.Property(x => x.ProvinceCode).HasColumnName("province_code").IsRequired(false).HasMaxLength(5);
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
@@ -257,15 +417,22 @@ public class ApplicationDbContext : DbContext
         {
             e.ToTable("characters");
             e.HasKey(x => x.Id);
-            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
             e.Property(x => x.Name).HasColumnName("name");
             e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.RegionId).HasColumnName("region_id").IsRequired(false);
-            e.Property(x => x.ProductId).HasColumnName("product_id");
             e.Property(x => x.ModelUrl).HasColumnName("model_url");
             e.Property(x => x.AnimationClips).HasColumnName("animation_clips").HasColumnType("jsonb");
             e.Property(x => x.Description).HasColumnName("description");
             e.Property(x => x.IsDeleted).HasColumnName("is_deleted").HasDefaultValue(false);
+            // V07 — thông tin file model (R2) + tham số hiển thị
+            e.Property(x => x.ModelKey).HasColumnName("model_key").IsRequired(false);
+            e.Property(x => x.ModelSizeBytes).HasColumnName("model_size_bytes").IsRequired(false);
+            e.Property(x => x.ModelUploadedAt).HasColumnName("model_uploaded_at").IsRequired(false);
+            e.Property(x => x.ModelScale).HasColumnName("model_scale").HasDefaultValue(2.0);
+            e.Property(x => x.ModelPositionY).HasColumnName("model_position_y").HasDefaultValue(-1.2);
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+            e.Ignore(x => x.HasFile);
         });
 
         // ── StoryChapter ──────────────────────────────────────
@@ -275,6 +442,7 @@ public class ApplicationDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.TitleVi).HasColumnName("title_vi").IsRequired(false);
             e.Property(x => x.ContentKey).HasColumnName("content_key");
             e.Property(x => x.Region).HasColumnName("region");
             e.Property(x => x.UnlockCondition).HasColumnName("unlock_condition").HasColumnType("jsonb");
@@ -289,6 +457,7 @@ public class ApplicationDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.Name).HasColumnName("name");
+            e.Property(x => x.NameVi).HasColumnName("name_vi").IsRequired(false);
             e.Property(x => x.Latitude).HasColumnName("latitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Longitude).HasColumnName("longitude").HasColumnType("decimal(10,7)");
             e.Property(x => x.Radius).HasColumnName("radius");
@@ -404,7 +573,9 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Id).HasColumnName("id");
             e.Property(x => x.PartnerId).HasColumnName("partner_id");
             e.Property(x => x.Title).HasColumnName("title");
+            e.Property(x => x.TitleVi).HasColumnName("title_vi").IsRequired(false);
             e.Property(x => x.Description).HasColumnName("description");
+            e.Property(x => x.DescriptionVi).HasColumnName("description_vi").IsRequired(false);
             e.Property(x => x.DiscountType).HasColumnName("discount_type")
              .HasConversion(v => v.ToString(), v => Enum.Parse<DiscountType>(v));
             e.Property(x => x.DiscountValue).HasColumnName("discount_value").HasColumnType("decimal(10,2)");
@@ -416,6 +587,21 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
             e.HasIndex(x => x.PartnerId).HasDatabaseName("idx_vouchers_partner_id");
+        });
+
+        // ── GuestChatUsage ──────────────────────────────────────────
+        modelBuilder.Entity<GuestChatUsage>(e =>
+        {
+            e.ToTable("guest_chat_usages");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.IpHash).HasColumnName("ip_hash").IsRequired();
+            e.Property(x => x.Count).HasColumnName("count").HasDefaultValue(0);
+            e.Property(x => x.FirstAt).HasColumnName("first_at");
+            e.Property(x => x.LastAt).HasColumnName("last_at");
+
+            e.HasIndex(x => x.IpHash).IsUnique().HasDatabaseName("idx_guest_chat_usages_ip_hash");
+            e.HasIndex(x => x.LastAt).HasDatabaseName("idx_guest_chat_usages_last_at");
         });
 
         // ── TravelerVoucher ───────────────────────────────────
@@ -499,11 +685,74 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
             e.Property(x => x.IsUsed).HasColumnName("is_used").HasDefaultValue(false);
             e.Property(x => x.UsedAt).HasColumnName("used_at");
+            // V07 — thu hồi + nguồn gốc lô mã
+            e.Property(x => x.RevokedAt).HasColumnName("revoked_at").IsRequired(false);
+            e.Property(x => x.RevokeReason).HasColumnName("revoke_reason").IsRequired(false);
+            e.Property(x => x.BatchLabel).HasColumnName("batch_label").IsRequired(false);
+            // V27 — lô chính, ghi chú, lịch sử in/xuất
+            e.Property(x => x.BatchId).HasColumnName("batch_id").IsRequired(false);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.PrintedAt).HasColumnName("printed_at").IsRequired(false);
+            e.Property(x => x.ExportedAt).HasColumnName("exported_at").IsRequired(false);
+            e.Property(x => x.CreatedByStaffId).HasColumnName("created_by_staff_id").IsRequired(false);
             e.Property(x => x.RowVersion).HasColumnName("row_version").IsConcurrencyToken().ValueGeneratedNever();
 
             e.HasIndex(x => x.Token).IsUnique().HasDatabaseName("idx_doll_tokens_token");
             e.HasIndex(x => x.DollId).HasDatabaseName("idx_doll_tokens_doll_id");
             e.HasIndex(x => x.UserId).HasDatabaseName("idx_doll_tokens_user_id");
+            e.HasIndex(x => new { x.DollId, x.BatchLabel }).HasDatabaseName("idx_doll_tokens_batch_label");
+            e.HasIndex(x => x.BatchId).HasDatabaseName("idx_doll_tokens_batch_id");
+        });
+
+        // ── DollTokenBatch ──────────────────────────────────────
+        modelBuilder.Entity<DollTokenBatch>(e =>
+        {
+            e.ToTable("doll_token_batches");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.DollId).HasColumnName("doll_id");
+            e.Property(x => x.Label).HasColumnName("label").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.CreatedByStaffId).HasColumnName("created_by_staff_id").IsRequired(false);
+            e.Property(x => x.TotalCount).HasColumnName("total_count").HasDefaultValue(0);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.ArchivedAt).HasColumnName("archived_at").IsRequired(false);
+
+            e.HasIndex(x => new { x.DollId, x.Label }).IsUnique().HasDatabaseName("idx_doll_token_batches_doll_label");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_doll_token_batches_created_at");
+        });
+
+        // ── DollTokenEvent ──────────────────────────────────────
+        modelBuilder.Entity<DollTokenEvent>(e =>
+        {
+            e.ToTable("doll_token_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.TokenId).HasColumnName("token_id");
+            e.Property(x => x.Kind).HasColumnName("kind").IsRequired();
+            e.Property(x => x.ActorStaffId).HasColumnName("actor_staff_id").IsRequired(false);
+            e.Property(x => x.ActorTravelerId).HasColumnName("actor_traveler_id").IsRequired(false);
+            e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.TokenId).HasDatabaseName("idx_doll_token_events_token_id");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_doll_token_events_created_at");
+            e.HasIndex(x => new { x.TokenId, x.CreatedAt }).HasDatabaseName("idx_doll_token_events_token_time");
+        });
+
+        // ── ClaimFailure ────────────────────────────────────────
+        modelBuilder.Entity<ClaimFailure>(e =>
+        {
+            e.ToTable("claim_failures");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.IpHash).HasColumnName("ip_hash").IsRequired();
+            e.Property(x => x.ReasonCode).HasColumnName("reason_code").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.IpHash).HasDatabaseName("idx_claim_failures_ip_hash");
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_claim_failures_created_at");
+            e.HasIndex(x => new { x.IpHash, x.CreatedAt }).HasDatabaseName("idx_claim_failures_ip_time");
         });
 
         // ── XpTransaction ─────────────────────────────────────
@@ -675,56 +924,31 @@ public class ApplicationDbContext : DbContext
              .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // ── ChatQuotaUsage (1:1 with Traveler) ───────────────────
-        modelBuilder.Entity<ChatQuotaUsage>(e =>
+        // ── AppErrorLog (V01) ────────────────────────────────────────
+        // Nhật ký lỗi server (5xx) + client gửi về POST /api/v1/client-logs.
+        // Giữ 30 ngày — MaintenanceCleanupService dọn.
+        modelBuilder.Entity<AppErrorLog>(e =>
         {
-            e.ToTable("chat_quota_usage");
-            e.HasKey(x => x.TravelerId);
-            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
-            e.Property(x => x.DailyCount).HasColumnName("daily_count").IsRequired();
-            e.Property(x => x.WindowStartedAt).HasColumnName("window_started_at");
-            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
-
-            // NOTE: xmin concurrency token REMOVED — F-042a deferred to Plan 2.
-            // Postgres rejects `xmin` as a user-defined column name (reserved system
-            // column). Without a concurrency token, 5 concurrent ConsumeAsync calls at
-            // 49/50 may drop one. Plan 2 will add a uint RowVersion column + retry logic.
-
-            // Plan 1 / Final review Critical #2: FK to travelers with cascade delete.
-            // Without this, deleting a traveler leaves orphaned quota rows.
-            e.HasOne<Traveler>()
-                .WithMany()
-                .HasForeignKey(x => x.TravelerId)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // ── PremiumSubscription ───────────────────────────────
-        modelBuilder.Entity<PremiumSubscription>(e =>
-        {
-            e.ToTable("premium_subscriptions");
+            e.ToTable("app_error_logs");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
-            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
-            e.Property(x => x.Plan).HasColumnName("plan")
-             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionPlan>(v));
-            e.Property(x => x.Status).HasColumnName("status")
-             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionStatus>(v));
-            e.Property(x => x.StartedAt).HasColumnName("started_at").IsRequired();
-            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
-            e.Property(x => x.CancelledAt).HasColumnName("cancelled_at");
-            e.Property(x => x.PaymentProviderTxnId).HasColumnName("payment_provider_txn_id");
-            e.Property(x => x.CreatedByAdmin).HasColumnName("created_by_admin").IsRequired();
-            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.TraceId).HasColumnName("trace_id").IsRequired();
+            e.Property(x => x.Source).HasColumnName("source").IsRequired();
+            e.Property(x => x.Level).HasColumnName("level").IsRequired();
+            e.Property(x => x.Method).HasColumnName("method");
+            e.Property(x => x.Path).HasColumnName("path");
+            e.Property(x => x.StatusCode).HasColumnName("status_code");
+            e.Property(x => x.ErrorCode).HasColumnName("error_code");
+            e.Property(x => x.ExceptionType).HasColumnName("exception_type");
+            e.Property(x => x.Message).HasColumnName("message").IsRequired();
+            e.Property(x => x.Stack).HasColumnName("stack");
+            e.Property(x => x.Actor).HasColumnName("actor");
+            e.Property(x => x.UserAgent).HasColumnName("user_agent");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
-            // Plan 1 / Final review Critical #2: FK to travelers with cascade delete.
-            e.HasOne<Traveler>()
-                .WithMany()
-                .HasForeignKey(x => x.TravelerId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            e.HasIndex(x => x.TravelerId).HasDatabaseName("idx_premium_subs_traveler");
-            e.HasIndex(x => new { x.Status, x.ExpiresAt })
-             .HasDatabaseName("idx_premium_subs_status_expires");
+            e.HasIndex(x => x.TraceId).HasDatabaseName("idx_app_error_logs_trace_id");
+            e.HasIndex(x => x.CreatedAt).IsDescending()
+             .HasDatabaseName("idx_app_error_logs_created_at");
         });
     }
 

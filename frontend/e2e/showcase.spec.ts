@@ -16,8 +16,10 @@ test.describe('ViTale Showcase E2E Integration', () => {
     await page.goto(PRODUCTS_URL);
 
     const response = await productsResponse;
-    const products = await response.json();
-    expect(Array.isArray(products)).toBe(true);
+    const all = await response.json();
+    expect(Array.isArray(all)).toBe(true);
+    // Trang Búp bê chỉ hiện sản phẩm loại Doll (DollsScreen lọc productType === 'Doll').
+    const products = (all as { productType?: string }[]).filter((p) => p.productType === 'Doll');
 
     await expect(page).toHaveTitle(/ViTale/);
 
@@ -36,9 +38,9 @@ test.describe('ViTale Showcase E2E Integration', () => {
     await expect(productCards).toHaveCount(products.length);
     await expect(productCards.first()).toBeVisible();
 
-    // Giá phải hiển thị (định dạng tiền Việt: ₫…, …k VND)
+    // Giá (₫…) hoặc "Price on request" khi búp bê chưa niêm yết giá — khách mua qua trang Liên hệ.
     await expect(productCards.first().getByTestId('product-price'))
-      .toContainText(/₫|VND|\d/);
+      .toContainText(/₫|VND|\d|Price on request|Liên hệ để biết giá/);
   });
 
   test('hiển thị được trên màn hình điện thoại', async ({ page }) => {

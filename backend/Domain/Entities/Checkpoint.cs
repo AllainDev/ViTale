@@ -4,6 +4,10 @@ public class Checkpoint
 {
     public Guid Id { get; private set; }
     public string Name { get; private set; } = string.Empty;
+
+    /// <summary>P10: bản tiếng Việt của tên (nullable; thiếu dùng bản EN).</summary>
+    public string? NameVi { get; private set; }
+
     public decimal Latitude { get; private set; }
     public decimal Longitude { get; private set; }
     public int Radius { get; private set; } // metres
@@ -31,7 +35,7 @@ public class Checkpoint
     public static Checkpoint Create(
         string name, decimal latitude, decimal longitude, int radius,
         string region, Guid? storyChapterId = null, string? storyAssetUrl = null,
-        Guid? regionId = null)
+        Guid? regionId = null, string? nameVi = null)
     {
         if (radius < 10 || radius > 1000)
             throw new ArgumentOutOfRangeException(nameof(radius), "Radius must be between 10 and 1000 metres.");
@@ -40,6 +44,7 @@ public class Checkpoint
         {
             Id = Guid.CreateVersion7(),
             Name = name,
+            NameVi = string.IsNullOrWhiteSpace(nameVi) ? null : nameVi.Trim(),
             Latitude = latitude,
             Longitude = longitude,
             Radius = radius,
@@ -53,17 +58,22 @@ public class Checkpoint
     }
 
     /// <summary>
-    /// Updates mutable fields. Pass null to leave a field unchanged.
+    /// Updates mutable fields. Pass null to leave a field unchanged; pass "" to clear NameVi.
     /// </summary>
     public void Update(string? name = null, string? region = null,
                        string? storyAssetUrl = null, bool? isActive = null,
-                       Guid? regionId = null)
+                       Guid? regionId = null, string? nameVi = null)
     {
         if (name          != null) Name          = name;
         if (region        != null) Region        = region;
         if (storyAssetUrl != null) StoryAssetUrl = storyAssetUrl;
         if (isActive.HasValue)    IsActive       = isActive.Value;
         if (regionId.HasValue)    RegionId       = regionId.Value;
+        if (nameVi != null)
+        {
+            // null ⇒ giữ nguyên; "" ⇒ xoá
+            NameVi = nameVi.Length == 0 ? null : nameVi.Trim();
+        }
     }
 
     /// <summary>

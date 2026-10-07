@@ -8,13 +8,25 @@ import { CompanionChatOverlay } from './CompanionChatOverlay';
 import { CompanionControls } from './CompanionControls';
 import { CompanionInput } from './CompanionInput';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
+import { GuestQuotaBanner } from './GuestQuotaBanner';
+import { GuestLockOverlay } from './GuestLockOverlay';
+import { ActiveDollProvider } from '@/context/ActiveDollContext';
 
 interface CompanionPanelProps {
   onHistoryToggle?: () => void; // optional now — panel manages its own drawer
 }
 
-export function CompanionPanel(_props: CompanionPanelProps = {}) {
-  const { sendMessage, isSpeaking, isReasoning } = useChat();
+/** V12: búp bê đang chọn chỉ cần trong Trợ lý 3D ⇒ provider đặt ở đây (không ở Canvas). */
+export function CompanionPanel(props: CompanionPanelProps = {}) {
+  return (
+    <ActiveDollProvider>
+      <CompanionPanelInner {...props} />
+    </ActiveDollProvider>
+  );
+}
+
+function CompanionPanelInner(_props: CompanionPanelProps) {
+  const { sendMessage, isSpeaking, quota } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -66,6 +78,10 @@ export function CompanionPanel(_props: CompanionPanelProps = {}) {
       </div>
 
       {/* Chat history drawer (Gemini/GPT style) */}
+      <GuestQuotaBanner />
+
+      <GuestLockOverlay onUnlock={() => { /* TODO V26: route tới máy quét QR */ }} />
+
       <ChatHistoryDrawer
         isOpen={isHistoryOpen}
         onClose={() => setIsHistoryOpen(false)}

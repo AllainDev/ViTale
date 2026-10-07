@@ -2,6 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { refreshSession } from '../lib/api';
+import { API_BASE_URL } from '@/lib/apiBase';
 
 export interface User {
   id: string;
@@ -31,8 +32,7 @@ const AuthContext = createContext<AuthContextType>({
 export const useAuth = () => useContext(AuthContext);
 
 function apiBase(): string {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-  return apiUrl.endsWith('/api/v1') ? apiUrl : `${apiUrl}/api/v1`;
+  return API_BASE_URL;
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -66,7 +66,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const data = await res.json();
+      let data = await res.json();
+
+      // F-039: trang web vừa vào, server trả 200 OK nhưng isRegistered = false ⇒ cookie
+      // vitale_jwt vừa hết hạn ở request khác và server chưa kịp xoay vòng. Thử refresh
+      // MỘT lần rồi gọi lại profile để tránh "đăng xuất giả" khi reload.
+      let triedRefresh = false;
+      if (data.isRegistered === false) {
+        triedRefresh = true;
+        if (await refreshSession()) {
+          const again = await fetchProfile();
+          if (again.ok) data = await again.json();
+        }
+      }
+
       const avatarSeed = data.email || data.fullName || data.id || 'anonymous';
       setUser({
         id: data.id ?? 'unknown_id',

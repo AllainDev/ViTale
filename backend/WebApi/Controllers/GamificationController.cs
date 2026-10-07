@@ -5,7 +5,6 @@ using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
-using WebApi.Middleware;
 
 namespace WebApi.Controllers;
 
@@ -20,20 +19,17 @@ public class GamificationController : BaseController
     private readonly ICheckinService _checkinService;
     private readonly IGamificationService _gamificationService;
     private readonly Application.Interfaces.Services.IGeolocationService _geo;
-    private readonly ITokenService _tokenService;
     private readonly IUnitOfWork _uow;
 
     public GamificationController(
         ICheckinService checkinService,
         IGamificationService gamificationService,
         Application.Interfaces.Services.IGeolocationService geo,
-        ITokenService tokenService,
         IUnitOfWork uow)
     {
         _checkinService = checkinService;
         _gamificationService = gamificationService;
         _geo = geo;
-        _tokenService = tokenService;
         _uow = uow;
     }
 
@@ -72,20 +68,17 @@ public class GamificationController : BaseController
             var statusCode = result.ErrorCode switch
             {
                 "INVALID_COORDS" => 400,
-                "INVALID_TOKEN"  => 400,
+                "GPS_INACCURATE" => 422,
                 "OUT_OF_RANGE"   => 404,
+                "MOVING_TOO_FAST" => 422,
+                "INVALID_TOKEN"  => 400,
                 "ALREADY_COMPLETED"    => 409,
                 "BONUS_ALREADY_AWARDED" => 409,
                 "NO_XP_AVAILABLE"      => 409,
                 _ => 500
             };
 
-            return StatusCode(statusCode, new
-            {
-                success = false,
-                errorCode = result.ErrorCode,
-                errorMessage = result.ErrorMessage
-            });
+            throw new AppException(result.ErrorCode ?? "CHECKIN_FAILED", statusCode, result.ErrorMessage, result.ErrorDetails);
         }
 
         return Ok(new CheckinResponse
@@ -105,123 +98,6 @@ public class GamificationController : BaseController
             DollName = result.DollName,
             DollRegion = result.DollRegion
         });
-    }
-
-    // ── POST /api/v1/gamification/claim-doll ──────────────────────────────────
-    /// <summary>
-    /// Claims a doll by scanning its QR code (a DollToken.Token).
-    /// The QR is validated via TokenService (HMAC signature + DB checks).
-    /// On success, the doll is bound to the current traveler.
-    /// </summary>
-    [HttpPost("gamification/claim-doll")]
-    public async Task<IActionResult> ClaimDoll(
-        [FromBody] GamificationClaimDollRequest request,
-        CancellationToken ct)
-    {
-        if (string.IsNullOrWhiteSpace(request.DollToken))
-            return BadRequest(new { success = false, errorCode = "INVALID_TOKEN", errorMessage = "Mã QR không hợp lệ." });
-
-        var travelerId = (await GetCurrentTravelerAsync()).Id;
-
-        // ── 1. Validate via TokenService (HMAC + format + region/type) ──
-        var tokenResult = await _tokenService.ValidateTokenAsync(request.DollToken, travelerId, ct);
-        if (!tokenResult.IsValid)
-        {
-            return BadRequest(new
-            {
-                success = false,
-                errorCode = "INVALID_TOKEN",
-                errorMessage = tokenResult.ErrorMessage ?? "Mã QR không hợp lệ."
-            });
-        }
-
-        // ── 2. Atomic claim + mark-used in a transaction ──────────────────
-        var result = await _uow.ExecuteInTransactionAsync<IActionResult>(async () => {
-            try
-            {
-                var tokenEntity = await _uow.DollTokens.Query()
-                    .FirstOrDefaultAsync(t => t.Token == request.DollToken, ct);
-
-                if (tokenEntity == null)
-                {
-                    return BadRequest(new { success = false, errorCode = "INVALID_TOKEN", errorMessage = "Mã QR không hợp lệ hoặc không tồn tại." });
-                }
-
-                if (tokenEntity.IsUsed)
-                {
-                    return Conflict(new { success = false, errorCode = "TOKEN_USED", errorMessage = "Mã QR này đã được sử dụng." });
-                }
-
-                // Bind to user (if not yet) and mark as used in one shot
-                if (!tokenEntity.UserId.HasValue)
-                    tokenEntity.Claim(travelerId);
-                tokenEntity.MarkAsUsed();
-
-                try
-                {
-                    await _uow.SaveChangesAsync(ct);
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    return Conflict(new { success = false, errorCode = "TOKEN_RACE", errorMessage = "Mã QR đang được xử lý đồng thời. Vui lòng thử lại." });
-                }
-
-                // ── 3. Retroactive bonus if the user already has a stamp in that region ──
-                bool retroactiveBonusAwarded = false;
-                int xpAwarded = 0;
-                int prevLevel = 0;
-                int newLevel = 0;
-                int totalXp = 0;
-
-                var dollRegion = await _tokenService.GetDollRegionPublicAsync(tokenEntity.DollId, ct);
-                if (!string.IsNullOrEmpty(dollRegion))
-                {
-                    var profile = await _uow.UserGamificationProfiles.Query()
-                        .FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
-                    prevLevel = profile?.CurrentLevel ?? 0;
-
-                    var stampToReward = await _uow.UserStamps.Query()
-                        .Where(s => s.UserId == travelerId)
-                        .Join(_uow.Checkpoints.Query(), s => s.CheckpointId, c => c.Id, (s, c) => new { Stamp = s, c.Region })
-                        .Where(x => x.Region == dollRegion && !x.Stamp.HasDollBonus)
-                        .Select(x => x.Stamp)
-                        .FirstOrDefaultAsync(ct);
-
-                    if (stampToReward != null)
-                    {
-                        xpAwarded = await _gamificationService.AwardDollBonusXpAsync(travelerId, stampToReward.CheckpointId, ct);
-                        retroactiveBonusAwarded = xpAwarded > 0;
-                    }
-
-                    profile = await _uow.UserGamificationProfiles.Query()
-                        .FirstOrDefaultAsync(p => p.UserId == travelerId, ct);
-                    totalXp = profile?.TotalXp ?? 0;
-                    newLevel = profile?.CurrentLevel ?? 0;
-                }
-
-                
-
-                return Ok(new
-                {
-                    success = true,
-                    dollId = tokenEntity.DollId.ToString(),
-                    dollName = tokenResult.DollName,
-                    region = dollRegion,
-                    retroactiveBonusAwarded,
-                    xpAwarded,
-                    totalXp,
-                    currentLevel = newLevel,
-                    leveledUp = newLevel > prevLevel
-                });
-            }
-            catch
-            {
-                
-                throw;
-            }
-        });
-
-        return result;
     }
 
     // ── POST /api/v1/gamification/create-test-checkpoint ─────────────────────────
@@ -295,7 +171,7 @@ public class GamificationController : BaseController
         // the public payload clean.
         var ownedDolls = await _uow.DollTokens.Query()
             .AsNoTracking()
-            .Where(t => t.UserId == travelerId && t.ClaimedAt != null)
+            .Where(t => t.UserId == travelerId && t.ClaimedAt != null && t.RevokedAt == null)
             .Join(
                 _uow.Products.Query(),
                 t => t.DollId,
@@ -349,7 +225,7 @@ public class GamificationController : BaseController
         // Join DollTokens (claimed by user) → Products (Doll only) → region.
         var regionsOwnedByDoll = await _uow.DollTokens.Query()
             .AsNoTracking()
-            .Where(t => t.UserId == travelerId)
+            .Where(t => t.UserId == travelerId && t.RevokedAt == null)
             .Join(
                 _uow.Products.Query().Where(p => p.ProductType == Domain.Enums.ProductType.Doll),
                 t => t.DollId,
@@ -362,6 +238,7 @@ public class GamificationController : BaseController
         {
             Id = c.Id,
             Name = c.Name,
+            NameVi = c.NameVi,
             Region = c.Region,
             Latitude = c.Latitude,
             Longitude = c.Longitude,
@@ -369,7 +246,8 @@ public class GamificationController : BaseController
             StoryAssetUrl = c.StoryAssetUrl,
             IsVisited = visitedIds.ContainsKey(c.Id),
             HasDollBonus = visitedIds.GetValueOrDefault(c.Id),
-            RegionDollOwned = regionsOwnedByDoll.Contains(c.Region)
+            RegionDollOwned = regionsOwnedByDoll.Contains(c.Region),
+            ProvinceCode = c.RegionEntity?.ProvinceCode
         }).ToList();
 
         return Ok(new { checkpoints = result, count = result.Count });
@@ -378,20 +256,23 @@ public class GamificationController : BaseController
     // ── GET /api/v1/gamification/checkpoints/nearby ───────────────────────────
 
     /// <summary>
-    /// Returns active checkpoints within 100 metres of the provided GPS coordinates.
+    /// Returns active checkpoints within the per-checkpoint radius + GPS accuracy buffer.
     /// </summary>
     [HttpGet("gamification/checkpoints/nearby")]
     public async Task<IActionResult> GetNearbyCheckpoints(
         [FromQuery] decimal lat,
         [FromQuery] decimal lng,
-        CancellationToken ct)
+        [FromQuery] double? accuracy = null,
+        CancellationToken ct = default)
     {
         if (lat < -90 || lat > 90)
             throw new ValidationException("Invalid latitude.");
         if (lng < -180 || lng > 180)
             throw new ValidationException("Invalid longitude.");
 
-        const int gamificationRadius = 100; // metres
+        var buffer = Math.Min(
+            accuracy.GetValueOrDefault(50),
+            Domain.Constants.GamificationConstants.MaxAccuracyBufferMeters);
 
         var travelerId = (await GetCurrentTravelerAsync()).Id;
 
@@ -413,12 +294,13 @@ public class GamificationController : BaseController
                 Checkpoint = c,
                 DistanceMeters = _geo.CalculateDistanceMeters(lat, lng, c.Latitude, c.Longitude)
             })
-            .Where(x => x.DistanceMeters <= gamificationRadius)
+            .Where(x => x.DistanceMeters <= x.Checkpoint.Radius + buffer)
             .OrderBy(x => x.DistanceMeters)
             .Select(x => new NearbyGamificationCheckpointDto
             {
                 Id = x.Checkpoint.Id,
                 Name = x.Checkpoint.Name,
+                NameVi = x.Checkpoint.NameVi,
                 Region = x.Checkpoint.Region,
                 Latitude = x.Checkpoint.Latitude,
                 Longitude = x.Checkpoint.Longitude,

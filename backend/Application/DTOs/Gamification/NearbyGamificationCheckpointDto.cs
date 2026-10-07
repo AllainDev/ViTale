@@ -14,4 +14,10 @@ public class NearbyGamificationCheckpointDto
     public bool IsVisited { get; set; }
     public bool HasDollBonus { get; set; }
     public bool RegionDollOwned { get; set; }
+
+    /// <summary>V21: mã tỉnh 34 đơn vị (HN/HCM/DN/KH/…) để ghim điểm đúng tỉnh trên bản đồ.</summary>
+    public string? ProvinceCode { get; set; }
+
+    /// <summary>P10: bản tiếng Việt của tên (thiếu dùng Name).</summary>
+    public string? NameVi { get; set; }
 }

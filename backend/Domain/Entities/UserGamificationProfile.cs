@@ -59,6 +59,9 @@ public class UserGamificationProfile
 
         TotalXp += xpAmount;
         LastUpdatedAt = DateTime.UtcNow;
+        // V-006: bump RowVersion để khoá lạc quan thực sự bắt được hai ghi song song
+        // (FINDINGS V-006 — `row_version` không bao giờ đổi ⇒ concurrency token vô tác dụng).
+        RowVersion = Guid.NewGuid().ToByteArray();
         var transaction = XpTransaction.Create(UserId, xpAmount, source);
         XpTransactions.Add(transaction);
     }
@@ -71,6 +74,7 @@ public class UserGamificationProfile
     {
         CheckinsCount++;
         LastUpdatedAt = DateTime.UtcNow;
+        RowVersion = Guid.NewGuid().ToByteArray();
     }
 
     /// <summary>
@@ -81,6 +85,7 @@ public class UserGamificationProfile
     {
         StampsUnlocked++;
         LastUpdatedAt = DateTime.UtcNow;
+        RowVersion = Guid.NewGuid().ToByteArray();
     }
 
     /// <summary>

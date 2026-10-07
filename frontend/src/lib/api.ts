@@ -1,9 +1,16 @@
 // Central API client — calls ViTale REST API
-const _baseUrl = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:5000/api/v1';
-const BASE_URL = _baseUrl.endsWith('/api/v1') ? _baseUrl : `${_baseUrl}/api/v1`;
+import { API_BASE_URL as BASE_URL } from './apiBase';
+// Re-export cho clientLog và nơi khác cần URL gốc.
+export { BASE_URL as API_BASE_URL };
 
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public code?: string) {
+  constructor(
+    public status: number,
+    message: string,
+    public code?: string,
+    public traceId?: string,
+    public details?: Record<string, unknown>,
+  ) {
     super(message);
     this.name = 'ApiError';
   }
@@ -45,7 +52,7 @@ async function rawRequest(path: string, init?: RequestInit): Promise<Response> {
   });
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let res = await rawRequest(path, init);
 
   // Access token hết hạn → thử refresh đúng MỘT lần rồi gọi lại.
@@ -59,9 +66,16 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
-    const err = await res.json().catch(() => ({ error: res.statusText }));
-    throw new ApiError(res.status, err.error ?? err.errorMessage ?? 'Request failed', err.errorCode);
+    const err = await res.json().catch(() => ({ error: res.statusText })) as Record<string, unknown>;
+    throw new ApiError(
+      res.status,
+      (err.error as string) ?? (err.errorMessage as string) ?? 'Request failed',
+      (err.errorCode as string) ?? undefined,
+      (err.traceId as string) ?? res.headers.get('X-Trace-Id') ?? undefined,
+      (err.details as Record<string, unknown>) ?? undefined,
+    );
   }
+  if (res.status === 204) return undefined as T;
   return res.json();
 }
 
@@ -171,6 +185,8 @@ export interface CheckinResult {
 export interface GamificationCheckpoint {
   id: string;
   name: string;
+  /** P10: bản tiếng Việt của tên điểm. */
+  nameVi?: string | null;
   region: string;
   latitude: number;
   longitude: number;
@@ -179,21 +195,18 @@ export interface GamificationCheckpoint {
   isVisited: boolean;
   hasDollBonus: boolean;
   regionDollOwned: boolean;
+  /** V21: mã tỉnh 34 đơn vị (HN/HCM/DN/KH/…) để ghim điểm đúng tỉnh trên bản đồ. */
+  provinceCode?: string | null;
 }
 
-export interface ClaimDollResult {
-  success: boolean;
-  dollId: string | null;
-  dollName: string | null;
-  region: string | null;
-  retroactiveBonusAwarded: boolean;
-  xpAwarded: number;
-  totalXp: number;
-  currentLevel: number;
-  leveledUp: boolean;
-  errorCode?: string;
-  errorMessage?: string;
-}
+// V10: búp bê khách sở hữu (01-CONTRACTS mục D — OwnedDoll).
+export interface OwnedDoll { productId: string; slug: string | null; nameEn: string; nameVi: string | null; coverImageUrl: string | null; claimedAt: string; model: { url: string; scale: number; positionY: number } | null }
+export interface ClaimDollResponse { alreadyOwned: boolean; doll: OwnedDoll; retroactiveBonusXp: number }
+export const dollsApi = {
+  claim: (token: string) => request<ClaimDollResponse>('/me/dolls/claim', { method: 'POST', body: JSON.stringify({ token }) }),
+  mine: () => request<{ activeDollId: string | null; dolls: OwnedDoll[] }>('/me/dolls', { cache: 'no-store' }),
+  setActive: (productId: string) => request<void>('/me/active-doll', { method: 'PUT', body: JSON.stringify({ productId }) }),
+};
 
 export const gamificationApi = {
   getStatus: async () => request<GamificationStatus>('/gamification/status', { cache: 'no-store' }),
@@ -207,12 +220,6 @@ export const gamificationApi = {
     request<CheckinResult>('/gamification/checkin', {
       method: 'POST',
       body: JSON.stringify(params),
-    }),
-
-  claimDoll: (dollToken: string) =>
-    request<ClaimDollResult>('/gamification/claim-doll', {
-      method: 'POST',
-      body: JSON.stringify({ dollToken }),
     }),
 
   getNearbyCheckpoints: (lat: number, lng: number) =>

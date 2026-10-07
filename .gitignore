@@ -43,15 +43,11 @@ docs/fix-plan/_*
 .fuse_hidden*
 .claude/.cache/
 
-# Test artifacts (chat_*.txt, req_*.json from curl tests)
-/chat_*.txt
-/chat2.txt
-/req*.json
-/req2.json
-/req3.json
-/req_*.json
-/frontend/dbg2.mjs
-/frontend/debug-avatar.mjs
-/frontend/screenshot-*.mjs
-/frontend/frontend/
-/frontend/e2e/_artifacts/
+# Test artifacts (trx, coverage) — sinh ra bởi mỗi lần `dotnet test`
+**/TestResults/
+
+# Memory của Claude Code theo project — local only, không lên với repo
+.claude/projects/
+
+# Python wheels / build artifacts rơi vào repo khi dev chạy pip ngoài venv
+*.whl
