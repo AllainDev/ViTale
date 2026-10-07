@@ -39,6 +39,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
+    public DbSet<ChatQuotaUsage> ChatQuotaUsages => Set<ChatQuotaUsage>();
+    public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -671,6 +673,58 @@ public class ApplicationDbContext : DbContext
              .WithMany()
              .HasForeignKey(x => x.TravelerId)
              .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── ChatQuotaUsage (1:1 with Traveler) ───────────────────
+        modelBuilder.Entity<ChatQuotaUsage>(e =>
+        {
+            e.ToTable("chat_quota_usage");
+            e.HasKey(x => x.TravelerId);
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
+            e.Property(x => x.DailyCount).HasColumnName("daily_count").IsRequired();
+            e.Property(x => x.WindowStartedAt).HasColumnName("window_started_at");
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at").IsRequired();
+
+            // NOTE: xmin concurrency token REMOVED — F-042a deferred to Plan 2.
+            // Postgres rejects `xmin` as a user-defined column name (reserved system
+            // column). Without a concurrency token, 5 concurrent ConsumeAsync calls at
+            // 49/50 may drop one. Plan 2 will add a uint RowVersion column + retry logic.
+
+            // Plan 1 / Final review Critical #2: FK to travelers with cascade delete.
+            // Without this, deleting a traveler leaves orphaned quota rows.
+            e.HasOne<Traveler>()
+                .WithMany()
+                .HasForeignKey(x => x.TravelerId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── PremiumSubscription ───────────────────────────────
+        modelBuilder.Entity<PremiumSubscription>(e =>
+        {
+            e.ToTable("premium_subscriptions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
+            e.Property(x => x.Plan).HasColumnName("plan")
+             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionPlan>(v));
+            e.Property(x => x.Status).HasColumnName("status")
+             .HasConversion(v => v.ToString(), v => Enum.Parse<SubscriptionStatus>(v));
+            e.Property(x => x.StartedAt).HasColumnName("started_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.CancelledAt).HasColumnName("cancelled_at");
+            e.Property(x => x.PaymentProviderTxnId).HasColumnName("payment_provider_txn_id");
+            e.Property(x => x.CreatedByAdmin).HasColumnName("created_by_admin").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+
+            // Plan 1 / Final review Critical #2: FK to travelers with cascade delete.
+            e.HasOne<Traveler>()
+                .WithMany()
+                .HasForeignKey(x => x.TravelerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            e.HasIndex(x => x.TravelerId).HasDatabaseName("idx_premium_subs_traveler");
+            e.HasIndex(x => new { x.Status, x.ExpiresAt })
+             .HasDatabaseName("idx_premium_subs_status_expires");
         });
     }
 

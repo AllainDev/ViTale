@@ -140,4 +140,26 @@ services:
       retries: 3
       start_period: 60s
 
+  # ── Vietnamese Word Segmenter (underthesea) — F-046 hard fix ──────────
+  # Fix cứng cho stuck word issue: model MiniMax BPE đôi khi drop leading-space
+  # token giữa các từ tiếng Việt (vd: "thànhphố" thay vì "thành phố"). Service
+  # này gọi underthesea.word_tokenize() (ML model của VinAI) để tách từ chính xác,
+  # rồi reconstruct với punctuation spacing đúng. Cứng vì underthesea đã train trên
+  # corpus tiếng Việt lớn (~20K unique tokens), không phụ thuộc vào model LLM.
+  segmenter:
+    build:
+      context: ./services/segmenter
+      dockerfile: Dockerfile
+    container_name: vitale_segmenter
+    restart: unless-stopped
+    ports:
+      - "5001:5001"        # exposed for local curl debug
+    networks:
+      - vitale_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:5001/health || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s   # underthesea download model on cold start (~30s)
 

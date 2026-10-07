@@ -31,6 +31,8 @@ import { useAuth } from "../context/AuthContext";
 import GoogleLoginButton from "./auth/GoogleLoginButton";
 import FacebookLoginButton from "./auth/FacebookLoginButton";
 import { CompanionPanel } from "./Chat/CompanionPanel";
+import { QuotaIndicator } from "./Chat/QuotaIndicator";
+import { QuotaExhaustedModal } from "./Chat/QuotaExhaustedModal";
 
 const translateAuthError = (err: string, lang: string) => {
   if (lang !== 'vi' || !err) return err;
@@ -331,7 +333,7 @@ export default function Canvas({
   // Collections đã được tách sang DollsScreen (P04).
 
   const { language: currentLanguage, setLanguage: setCurrentLanguage } = useLanguage();
-  const { setLanguage: setChatLanguage } = useChat();
+  const { setLanguage: setChatLanguage, quotaStatus, quotaExhausted, clearQuotaExhausted, requestGreeting } = useChat();
   
   // Local state for chat message list
   const [chatBlocked, setChatBlocked] = useState(false);
@@ -529,9 +531,25 @@ export default function Canvas({
           {activeScreen === "assistant" && user && !chatBlocked && (
             <div className="relative w-full h-[calc(100vh-80px)] min-h-[640px] overflow-hidden screen-enter">
 
+              <div className="absolute top-2 left-1/2 -translate-x-1/2 z-10">
+                <QuotaIndicator status={quotaStatus} />
+              </div>
               <CompanionPanel />
 
             </div>
+          )}
+
+          {quotaExhausted && (
+            <QuotaExhaustedModal
+              status={quotaExhausted}
+              onClose={clearQuotaExhausted}
+              onUpgrade={() => router.push('/subscription/upgrade')}
+              onAskGreeting={async () => {
+                // Plan 3 / Task 5: dispatch greeting to backend, then close modal.
+                clearQuotaExhausted();
+                await requestGreeting();
+              }}
+            />
           )}
 
           {/* ========================================================= */}

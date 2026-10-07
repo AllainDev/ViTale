@@ -539,4 +539,21 @@ export const en: Messages = {
       cta: "Explore the dolls",
     },
   },
+  // Freemium quota (chat)
+  quota: {
+    indicator: {
+      label: "{used} / {limit} questions today",
+      resetsIn: "Resets in {duration}",
+      premiumBadge: "Premium",
+    },
+    modal: {
+      title: "Out of questions today",
+      body: "You've used all {limit} questions today. Next reset: {resetsAt}.",
+      premiumTeaser:
+        "💎 Premium plan — only $3/month or $30/year\n✓ 50 questions per day\n✓ Detailed responses from Nàng Tấm",
+      askGreeting: "Get a greeting from Nàng Tấm",
+      upgrade: "Upgrade to Premium",
+      later: "Later",
+    },
+  },
 };

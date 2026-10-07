@@ -48,6 +48,12 @@ public class ExceptionHandlingMiddleware
             await WriteErrorAsync(context, 429, "RATE_LIMIT_EXCEEDED",
                 $"Rate limit exceeded, please try again in {ex.RetryAfterSeconds} seconds");
         }
+        catch (QuotaExceededException ex)
+        {
+            // Plan 1 / final review Critical #1: QuotaExceededException must map to 429
+            // with the structured fields the frontend's QuotaExhaustedModal expects.
+            await WriteQuotaErrorAsync(context, ex);
+        }
         catch (AiServiceException ex)
         {
             _logger.LogError(ex, "AI service error on {Method} {Path}",
@@ -79,6 +85,32 @@ public class ExceptionHandlingMiddleware
         {
             error = message,
             errorCode = code,
+            timestamp = DateTime.UtcNow.ToString("o"),
+            traceId = Activity.Current?.Id ?? ctx.TraceIdentifier
+        };
+
+        await ctx.Response.WriteAsJsonAsync(body);
+    }
+
+    private static async Task WriteQuotaErrorAsync(HttpContext ctx, QuotaExceededException ex)
+    {
+        if (ctx.Response.HasStarted) return;
+
+        ctx.Response.StatusCode = 429;
+        ctx.Response.ContentType = "application/json";
+
+        // Body shape must match what ChatController.SendMessageStream writes inline
+        // (see SPEC §QuotaExceededException → 429 JSON body).
+        var body = new
+        {
+            errorCode = "QUOTA_EXCEEDED",
+            error = "Chat quota exceeded",
+            message = ex.Message,
+            used = ex.Used,
+            limit = ex.Limit,
+            windowResetsAt = ex.WindowResetsAt,
+            isPremiumEligible = ex.IsPremiumEligible,
+            upgradeUrl = "/subscription/upgrade",
             timestamp = DateTime.UtcNow.ToString("o"),
             traceId = Activity.Current?.Id ?? ctx.TraceIdentifier
         };

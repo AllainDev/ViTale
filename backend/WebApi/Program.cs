@@ -101,7 +101,13 @@ try
     builder.Services.AddScoped<ITranslationRepository, TranslationRepository>();
     builder.Services.AddScoped<IGamificationProfileRepository, GamificationProfileRepository>();
     builder.Services.AddScoped<IDollTokenRepository, DollTokenRepository>();
+    builder.Services.Configure<QuotaServiceOptions>(builder.Configuration.GetSection("Quota"));
+
+    // TimeProvider (system clock; injectable in services for testing).
+    builder.Services.AddSingleton(TimeProvider.System);
     builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+    builder.Services.AddScoped<IChatQuotaUsageRepository, ChatQuotaUsageRepository>();
+    builder.Services.AddScoped<IPremiumSubscriptionRepository, PremiumSubscriptionRepository>();
     builder.Services.AddScoped<Application.Interfaces.Persistence.IUnitOfWork, Infrastructure.Persistence.UnitOfWork>();
 
     // ── Chat Provider Chain (with multi-provider failover) ──
@@ -121,7 +127,14 @@ try
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
+    builder.Services.AddScoped<IQuotaService, QuotaService>();
+    builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
+    builder.Services.AddHostedService<SubscriptionExpirationBackgroundService>();
     builder.Services.AddScoped<ITokenService, TokenService>();
+
+    // ── F-046: Vietnamese word segmenter (underthesea) — fix cứng cho stuck words ──
+    builder.Services.AddHttpClient("Segmenter");  // BaseAddress set in UndertheseaSegmenter
+    builder.Services.AddScoped<Application.Interfaces.Services.IChatTextSegmenter, UndertheseaSegmenter>();
 
     // ── Gamification Services (Scoped) ──────────────────────────────────────
     builder.Services.AddScoped<IGamificationService, GamificationService>();

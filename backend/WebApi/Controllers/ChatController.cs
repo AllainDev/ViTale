@@ -26,6 +26,8 @@ public class ChatController : BaseController
     private readonly ChatPromptBuilder _promptBuilder;
     private readonly ChatToolExecutor _toolExecutor;
     private readonly ILogger<ChatController> _logger;
+    private readonly IQuotaService _quota;
+    private readonly Application.Interfaces.Services.IChatTextSegmenter _segmenter;
 
     private static readonly Regex ActionTagRegex =
         new(@"\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]", RegexOptions.Compiled);
@@ -38,7 +40,9 @@ public class ChatController : BaseController
         IChatProvider provider,
         ChatPromptBuilder promptBuilder,
         ChatToolExecutor toolExecutor,
-        ILogger<ChatController> logger)
+        ILogger<ChatController> logger,
+        IQuotaService quota,
+        Application.Interfaces.Services.IChatTextSegmenter segmenter)
     {
         _sessions = sessions;
         _messages = messages;
@@ -47,6 +51,8 @@ public class ChatController : BaseController
         _promptBuilder = promptBuilder;
         _toolExecutor = toolExecutor;
         _logger = logger;
+        _quota = quota;
+        _segmenter = segmenter;
     }
 
     [HttpPost("chat/message")]
@@ -55,6 +61,9 @@ public class ChatController : BaseController
     {
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
+
+        // Quota pre-check (throws QuotaExceededException -> 429 via middleware)
+        await _quota.CheckAsync(CurrentTraveler.Id, ct);
 
         var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
 
@@ -154,6 +163,9 @@ public class ChatController : BaseController
         var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
         await _messages.CreateAsync(assistantMsg, ct);
 
+        // 10. Quota consume (after successful message save — LLM succeeded)
+        await _quota.ConsumeAsync(CurrentTraveler.Id, ct);
+
         _logger.LogInformation(
             "Chat: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} latency_ok",
             firstResp.ProviderName, language, firstResp.PromptTokens, firstResp.CompletionTokens,
@@ -193,6 +205,27 @@ public class ChatController : BaseController
         Response.Headers.CacheControl = "no-cache";
         Response.Headers.Connection = "keep-alive";
         Response.Headers["X-Accel-Buffering"] = "no"; // disable proxy buffering
+
+        // Quota pre-check (write SSE error + done if exhausted, then close)
+        try
+        {
+            await _quota.CheckAsync(CurrentTraveler.Id, ct);
+        }
+        catch (QuotaExceededException qex)
+        {
+            await WriteSseEvent("error", new
+            {
+                errorCode = "QUOTA_EXCEEDED",
+                used = qex.Used,
+                limit = qex.Limit,
+                windowResetsAt = qex.WindowResetsAt,
+                isPremiumEligible = qex.IsPremiumEligible,
+                upgradeUrl = "/subscription/upgrade",
+            });
+            await WriteSseEvent("done", new { sessionId = (Guid?)null, quotaExceeded = true });
+            await Response.Body.FlushAsync();
+            return;
+        }
 
         // 1. Session
         ChatSession session;
@@ -327,19 +360,71 @@ public class ChatController : BaseController
         }
 
         // 5. Post-process: strip thinking tags + parse action tags
-        var finalContent = StripHtmlTags(contentBuffer.ToString());
-        var tags = ActionTagRegex.Matches(finalContent)
+        var rawContent = StripHtmlTags(contentBuffer.ToString());
+        var tags = ActionTagRegex.Matches(rawContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
-        // 6. Save messages
+        // 5b. F-046: Segment Vietnamese text qua underthesea. Fix cứng stuck-word issue
+        // của model MiniMax BPE (vd: "thànhphố" → "thành phố"). Timeout 3s, fallback
+        // về rawContent nếu service down.
+        var finalContent = await _segmenter.SegmentAsync(rawContent, ct);
+        var wasSegmented = finalContent != rawContent;
+
+        // 5c. F-046 retry-on-stuck: Nếu response vẫn còn nhiều stuck words sau segmenter,
+        // gọi LLM LẦN NỮA (non-streaming) với temperature cao hơn. Sample lại có thể
+        // tránh được BPE bug ở lần sinh trước. Tối đa 1 retry, chỉ khi stuck >= 3.
+        var stuckCount = CountStuckWords(finalContent);
+        if (stuckCount >= 3)
+        {
+            _logger.LogWarning("F-046 retry: response has {N} stuck words, regenerating", stuckCount);
+            var retryTemp = Math.Min(0.9, language == "en" ? 0.7 : 0.6);
+            var retryResp = await _provider.CompleteAsync(new Application.Interfaces.Services.ChatCompletionRequest(
+                SystemPrompt: systemPrompt,
+                Messages: messagesForStream,
+                Tools: null,
+                Model: "",
+                MaxTokens: 1500,
+                Temperature: retryTemp
+            ), ct);
+            var retrySegmented = await _segmenter.SegmentAsync(
+                StripHtmlTags(retryResp.Content), ct);
+            var retryStuck = CountStuckWords(retrySegmented);
+            _logger.LogInformation("F-046 retry: first={A} stuck → retry={B} stuck",
+                stuckCount, retryStuck);
+            if (retryStuck < stuckCount)
+            {
+                finalContent = retrySegmented;
+                wasSegmented = true;
+                stuckCount = retryStuck;
+            }
+        }
+
+        // Emit "corrected_content" event nếu segmenter/retry thực sự thay đổi text.
+        // Frontend dùng event này để REPLACE bubble content (vì stream đã hiển thị
+        // text thô với stuck words trong lúc streaming).
+        if (wasSegmented)
+        {
+            await WriteSseEvent("corrected_content", new
+            {
+                content = finalContent,
+            });
+        }
+
+        // 6. Save messages — lưu BẢN ĐÃ SEGMENT vào DB (DB query trả về text sạch)
         var userMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.User, request.Message);
         await _messages.CreateAsync(userMsg, ct);
         var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
         await _messages.CreateAsync(assistantMsg, ct);
 
+        // Quota consume (after successful message save — LLM stream succeeded)
+        await _quota.ConsumeAsync(CurrentTraveler.Id, ct);
+
+        // Fetch updated quota for the done event payload
+        var quotaStatus = await _quota.GetStatusAsync(CurrentTraveler.Id, ct);
+
         _logger.LogInformation(
-            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T}",
-            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools));
+            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} segmented={S}",
+            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools), wasSegmented);
 
         // 7. Done event with session metadata
         await WriteSseEvent("done", new
@@ -349,7 +434,14 @@ public class ChatController : BaseController
             toolCalls = invokedTools,
             provider = finalProvider,
             promptTokens = totalPrompt,
-            completionTokens = totalCompletion
+            completionTokens = totalCompletion,
+            quota = new
+            {
+                used = quotaStatus.Used,
+                limit = quotaStatus.Limit,
+                remaining = quotaStatus.Remaining,
+                windowResetsAt = quotaStatus.WindowResetsAt,
+            },
         });
         await Response.Body.FlushAsync();
     }
@@ -364,6 +456,23 @@ public class ChatController : BaseController
         var bytes = Encoding.UTF8.GetBytes($"event: {eventName}\ndata: {json}\n\n");
         await Response.Body.WriteAsync(bytes);
         await Response.Body.FlushAsync();
+    }
+
+    /// <summary>
+    /// F-046: Đếm số stuck words bằng cách detect camelCase boundary (lowercase → uppercase).
+    /// Đây là dấu hiệu chắc chắn của stuck word ("HồGươm" = 1 stuck) vì tiếng Việt
+    /// không viết hoa giữa từ. Bỏ qua all-lowercase stuck (vd "thànhphố") vì không có
+    /// cách nào phân biệt với từ dài 1 từ (vd "chuyênnghiệp") mà không có segmenter.
+    /// Heuristic trước (đếm 4+ char lowercase runs) over-count 50x, gây retry sai.
+    /// </summary>
+    private static readonly Regex CamelCaseStuckRegex = new(
+        @"[a-zà-ỹđ][A-ZÀ-ỸĐ]",
+        RegexOptions.Compiled);
+
+    private static int CountStuckWords(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        return CamelCaseStuckRegex.Matches(text).Count;
     }
 
     [HttpGet("chat/sessions/{sessionId:guid}/messages")]

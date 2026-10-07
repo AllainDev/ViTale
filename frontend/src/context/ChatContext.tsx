@@ -4,6 +4,8 @@ import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
+import type { QuotaStatus } from '@/lib/api/quota';
+import { getQuotaGreeting } from '@/lib/api/quota';
 import {
   listSessions,
   saveSession as persistSession,
@@ -35,6 +37,13 @@ interface ChatContextValue {
   loadSession: (id: string) => boolean;
   removeSessionById: (id: string) => void;
   startNewChat: () => void;
+  /** Latest quota status (updated from SSE `done` event quota payload). */
+  quotaStatus: QuotaStatus | null;
+  /** Set when SSE `error` event has errorCode === 'QUOTA_EXCEEDED'; consumer renders the modal. */
+  quotaExhausted: QuotaStatus | null;
+  clearQuotaExhausted: () => void;
+  /** Plan 3: append an ephemeral assistant greeting bubble (no DB persist). */
+  requestGreeting: () => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -54,6 +63,10 @@ const ChatContext = createContext<ChatContextValue>({
   loadSession: () => false,
   removeSessionById: () => {},
   startNewChat: () => {},
+  quotaStatus: null,
+  quotaExhausted: null,
+  clearQuotaExhausted: () => {},
+  requestGreeting: async () => {},
 });
 
 export function ChatProvider({ children }: { children: React.ReactNode }) {
@@ -65,6 +78,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isStreaming, setIsStreaming] = useState(false);
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [quotaStatus, setQuotaStatus] = useState<QuotaStatus | null>(null);
+  const [quotaExhausted, setQuotaExhausted] = useState<QuotaStatus | null>(null);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
 
   const refreshSessions = useCallback(() => {
@@ -196,7 +211,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           }
 
           let payload: { delta?: string; message?: string; sessionId?: string;
-                          action?: string; toolCalls?: string[] } = {};
+                          action?: string; toolCalls?: string[];
+                          errorCode?: string; used?: number; limit?: number;
+                          windowResetsAt?: string | null;
+                          content?: string;     // F-046: corrected_content event
+                          quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
           try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
 
           if (eventName === 'reasoning') {
@@ -233,11 +252,48 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
                   }
                 : m,
             ));
+          } else if (eventName === 'corrected_content') {
+            // F-046: replace streaming bubble with segmenter-corrected text.
+            // Sent AFTER all `content` deltas (i.e., just before `done`). The user
+            // sees raw stuck-word text during streaming, then it gets replaced with
+            // the underthesea-segmented version (proper Vietnamese word boundaries).
+            const corrected = payload.content;
+            if (typeof corrected === 'string' && corrected.length > 0) {
+              setMessages((prev) => prev.map((m) =>
+                m.id === assistantId ? { ...m, content: corrected } : m,
+              ));
+            }
             if (!sessionId && payload.sessionId) {
               setSessionId(payload.sessionId);
               localStorage.setItem(STORAGE_SESSION, payload.sessionId);
             }
+            // Task 14: backend's done event may carry a `quota` sub-object.
+            if (payload.quota) {
+              setQuotaStatus({
+                used: payload.quota.used,
+                limit: payload.quota.limit,
+                remaining: payload.quota.remaining,
+                windowStartedAt: null,
+                windowResetsAt: payload.quota.windowResetsAt,
+                isPremium: false,
+                isRegistered: false,
+                isAnonymous: false,
+              });
+            }
           } else if (eventName === 'error') {
+            // Task 14: quota-exhausted SSE error has errorCode === 'QUOTA_EXCEEDED'.
+            if (payload.errorCode === 'QUOTA_EXCEEDED') {
+              setQuotaExhausted({
+                used: payload.used ?? 0,
+                limit: payload.limit ?? 0,
+                remaining: 0,
+                windowStartedAt: null,
+                windowResetsAt: payload.windowResetsAt ?? null,
+                isPremium: false,
+                isRegistered: false,
+                isAnonymous: false,
+              });
+            }
             throw new Error(payload.message ?? 'Stream error');
           }
 
@@ -305,11 +361,37 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
+  const clearQuotaExhausted = useCallback(() => setQuotaExhausted(null), []);
+
+  /**
+   * Plan 3 / Task 5: ephemeral greeting.
+   * Calls POST /api/v1/quota/greeting and appends an assistant message.
+   * The greeting is NOT persisted to chat history (the backend doesn't even
+   * see it as a chat turn), and is NOT counted toward the quota.
+   */
+  const requestGreeting = useCallback(async () => {
+    try {
+      const greeting = await getQuotaGreeting();
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: crypto.randomUUID(),
+          role: 'assistant' as const,
+          content: greeting.message,
+          timestamp: Date.now(),
+        },
+      ]);
+    } catch (err) {
+      console.warn('[ChatContext] greeting request failed:', err);
+    }
+  }, []);
+
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat,
+      quotaStatus, quotaExhausted, clearQuotaExhausted, requestGreeting,
     }}>
       {children}
     </ChatContext.Provider>

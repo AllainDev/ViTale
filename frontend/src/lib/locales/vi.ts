@@ -542,6 +542,23 @@ export const vi = {
       cta: "Khám phá búp bê",
     },
   },
+  // Freemium quota (chat)
+  quota: {
+    indicator: {
+      label: "{used} / {limit} câu hôm nay",
+      resetsIn: "Reset sau {duration}",
+      premiumBadge: "Premium",
+    },
+    modal: {
+      title: "Hết lượt hỏi hôm nay",
+      body: "Bạn đã dùng hết {limit} câu hỏi hôm nay. Lượt mới bắt đầu: {resetsAt}.",
+      premiumTeaser:
+        "💎 Gói Premium — chỉ $3/tháng hoặc $30/năm\n✓ 50 câu hỏi mỗi ngày\n✓ Trợ lý Nàng Tấm trả lời chi tiết hơn",
+      askGreeting: "Xin lời chào từ Nàng Tấm",
+      upgrade: "Nâng cấp Premium",
+      later: "Để sau",
+    },
+  },
 };
 
 export type Messages = typeof vi;

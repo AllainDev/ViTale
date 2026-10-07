@@ -24,6 +24,7 @@ public class AdminController : ControllerBase
     private readonly IAuthenticationService _auth;
     private readonly ITokenService _tokenService;
     private readonly IProductRepository _products;
+    private readonly ISubscriptionService _subService;
 
     public AdminController(
         IStorageService storage,
@@ -32,7 +33,8 @@ public class AdminController : ControllerBase
         IUnitOfWork uow,
         IAuthenticationService auth,
         ITokenService tokenService,
-        IProductRepository products)
+        IProductRepository products,
+        ISubscriptionService subService)
     {
         _storage = storage;
         _random = random;
@@ -41,6 +43,7 @@ public class AdminController : ControllerBase
         _auth = auth;
         _tokenService = tokenService;
         _products = products;
+        _subService = subService;
     }
 
     [HttpPost("login")]
@@ -1196,7 +1199,47 @@ public class AdminController : ControllerBase
         _logger.LogWarning("Admin deleted region {Id} ({Name})", id, region.Name);
         return NoContent();
     }
+
+    /// <summary>POST /api/v1/admin/users/{travelerId}/premium-toggle</summary>
+    /// <remarks>
+    /// body: {"plan": "monthly"|"yearly", "action": "grant"|"revoke"}.
+    /// "grant" creates and immediately activates a subscription (admin bypasses the payment flow).
+    /// "revoke" cancels the active subscription (no grace period).
+    /// </remarks>
+    [HttpPost("users/{travelerId:guid}/premium-toggle")]
+    public async Task<IActionResult> PremiumToggle(
+        Guid travelerId, [FromBody] PremiumToggleRequest request, CancellationToken ct)
+    {
+        if (!Enum.TryParse<SubscriptionPlan>(request.Plan, ignoreCase: true, out var plan))
+        {
+            return BadRequest(new { error = "Invalid plan", plan = request.Plan });
+        }
+
+        if (request.Action.Equals("revoke", StringComparison.OrdinalIgnoreCase))
+        {
+            await _subService.CancelAsync(travelerId, ct);
+            _logger.LogWarning("Admin revoked premium for traveler {TravelerId}", travelerId);
+            return Ok(new { travelerId, action = "revoked" });
+        }
+        else if (request.Action.Equals("grant", StringComparison.OrdinalIgnoreCase))
+        {
+            var sub = await _subService.GrantAdminAsync(travelerId, plan, ct);
+            _logger.LogWarning(
+                "Admin granted premium {Plan} to traveler {TravelerId} (subscription {SubId})",
+                sub.Plan, travelerId, sub.Id);
+            return Ok(new { travelerId, subscriptionId = sub.Id, plan = sub.Plan.ToString() });
+        }
+        else
+        {
+            return BadRequest(new { error = "Invalid action", action = request.Action });
+        }
+    }
 }
+
+public record PremiumToggleRequest(
+    string Plan,        // "monthly" | "yearly"
+    string Action       // "grant" | "revoke"
+);
 
 // \u2500\u2500 DTOs \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
