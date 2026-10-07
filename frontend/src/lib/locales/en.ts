@@ -552,7 +552,7 @@ export const en: Messages = {
     loadFailed: "Couldn't load the 3D avatar",
     retry: "Try again",
     graphicsError: "Graphics error. Press Try again.",
-    missingModel: "avatar.glb is missing from frontend/public/models/",
+    missingModel: "Couldn't load the 3D model.",
   },
   // Trang chủ "Hành trình qua Việt Nam" (D9)
   journey: {

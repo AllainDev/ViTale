@@ -2,6 +2,7 @@
 // Nội dung khớp với P02 seed (xem backend/Infrastructure/Persistence/DatabaseSeeder.cs).
 
 import type { DollDetail, DollImage, DollSummary } from './types';
+import { DEFAULT_MODEL_URL } from '../../lib/defaultModel';
 
 const IMG = '/images/dolls/nang-tam';
 
@@ -74,7 +75,7 @@ export const FALLBACK_NANG_TAM_DETAIL: DollDetail = {
   productType: 'Doll',
   isHighlight: true,
   modelId: '99999999-0000-0000-0000-000000000005',
-  modelUrl: '/models/nangtam.glb',
+  modelUrl: DEFAULT_MODEL_URL,
   modelName: 'Nàng Tấm',
   outfitEn: [
     { name: 'Quai thao hat (nón quai thao)', note: null },

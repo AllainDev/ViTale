@@ -79,7 +79,7 @@
 - **File / dòng**: `frontend/public/models/avatar.glb` (6,4 MB), `backend/Infrastructure/Persistence/DatabaseSeeder.cs` ~240 (nhân vật dùng `/models/avatar.glb`), chuỗi `missingModel` trong locales
 - **Mức độ**: 🟢
 - **Đề xuất**: V3-05.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-05
 
 ### V3-012 — Service worker có thể giữ bản cũ khi đổi URL
 - **File / dòng**: `frontend/public/sw.js`

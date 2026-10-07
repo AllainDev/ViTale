@@ -13,7 +13,6 @@ namespace Infrastructure.Persistence;
 public static class DatabaseSeeder
 {
     // Pre-defined GUIDs so seeding is idempotent across re-runs
-    private static readonly Guid HanoiCharacterId = Guid.Parse("11111111-0000-0000-0000-000000000001");
     private static readonly Guid Story1Id = Guid.Parse("22222222-0000-0000-0000-000000000001");
     private static readonly Guid Story2Id = Guid.Parse("22222222-0000-0000-0000-000000000002");
     private static readonly Guid Story3Id = Guid.Parse("22222222-0000-0000-0000-000000000003");
@@ -226,20 +225,7 @@ public static class DatabaseSeeder
             }
             """;
 
-        // Use raw SQL to set specific ID (EF doesn't allow setting Guid PK for value-generated keys)
-        await db.Database.ExecuteSqlRawAsync("""
-            INSERT INTO characters (id, name, region, model_url, animation_clips, description)
-            VALUES ({0}, {1}, {2}, {3}, {4}::jsonb, {5})
-            ON CONFLICT (id) DO UPDATE SET
-                name = EXCLUDED.name,
-                description = EXCLUDED.description
-            """,
-            HanoiCharacterId,
-            "Nàng Tấm (model 3D cũ)",
-            "VN-HN",
-            "/models/avatar.glb",
-            animationClips,
-            "Nàng Tấm (model 3D cũ) — hướng dẫn viên AI văn hoá Hà Nội, am hiểu 36 phố phường, ẩm thực vỉa hè và lịch sử nghìn năm Thăng Long.");
+        // V3-05 (E9): bỏ nhân vật seed cũ (model 3D cũ) — migration RetireLegacyAvatarCharacter ẩn bản ghi cũ.
 
         // P03a — Character Nàng Tấm: model mới dùng cho sản phẩm búp bê Nàng Tấm.
         // Được gán vào Product qua products.model_id (không qua characters.product_id cũ).

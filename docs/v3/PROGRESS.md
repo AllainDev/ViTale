@@ -19,7 +19,18 @@
 | V3-01 | ✅ | 6286b25 |
 | V3-02 | ✅ | b9277bb |
 | V3-03 | ✅ | 824d192 |
-| V3-04 | ✅ code — chờ chủ dự án chuyển đổi | (2 commit V3-04) |
+| V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
+| V3-05 | ✅ | (commit V3-05) |
+
+## TASK-V3-05 — Dọn model 3D — ✅
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-05"`
+- Bước 0 (tự quyết): file `public/models/avatar.glb` 6,4 MB (không còn code nào tham chiếu ngoài seeder + chuỗi locale) · `nangtam.glb` 4,0 MB (dùng). DB dev: `characters` 11111111-…-0001 "Nàng Tấm (model 3D cũ)" `/models/avatar.glb` — 0 búp bê, 0 checkpoint trỏ tới; 99999999-…-0005 "Nàng Tấm" `/models/nangtam.glb` — 1 búp bê. Seeder không ghi đè `model_url` của Nàng Tấm (V-004 đã sửa: `ON CONFLICT` chỉ cập nhật name/description).
+- File: xoá `frontend/public/models/avatar.glb`; tạo `frontend/src/lib/defaultModel.ts` (hằng số dùng chung `NEXT_PUBLIC_DEFAULT_MODEL_URL` → `NEXT_PUBLIC_AVATAR_MODEL_URL` → `/models/nangtam.glb`), migration `RetireLegacyAvatarCharacter`; sửa `DatabaseSeeder.cs` (bỏ seed nhân vật cũ), `AvatarRenderer.tsx`, `dollsFallback.ts`, `locales/en.ts`, `vi.ts` (`missingModel` chung), `.env.example` (gốc — `frontend/.env.example` bị gitignore).
+- Lệch: migration **ẩn (is_deleted=true)** thay vì xoá cứng nhân vật cũ — đảo ngược được, tránh xoá dữ liệu production.
+- Kiểm chứng: grep `avatar.glb` (trừ Migrations) ⇒ rỗng; migration áp DB dev OK (nhân vật cũ is_deleted=t); verify.ps1 PASS. Kiểm tay màn 3D (khẩu hình + vẫy tay) **chưa làm** — model không đổi (vẫn `nangtam.glb`).
+- Việc chủ dự án: admin → Model 3D → upload `frontend/public/models/nangtam.glb` → gắn búp bê Nàng Tấm → kiểm kích thước + ngày tải; copy URL R2 → đặt `NEXT_PUBLIC_DEFAULT_MODEL_URL` trên Cloudflare Pages → deploy lại.
+- Effort task kế: V3-06 = X (2 phiên).
 
 ## TASK-V3-04 — Proxy API qua Cloudflare Pages Functions — ✅ (code) / ⏸️ (chuyển đổi production do chủ dự án)
 - Ngày: 2026-10-07

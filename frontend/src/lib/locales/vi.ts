@@ -555,7 +555,7 @@ export const vi = {
     loadFailed: "Không tải được avatar 3D",
     retry: "Thử lại",
     graphicsError: "Lỗi đồ hoạ. Bấm Thử lại.",
-    missingModel: "Thiếu file avatar.glb trong thư mục frontend/public/models/",
+    missingModel: "Không tải được mô hình 3D.",
   },
   // Trang chủ "Hành trình qua Việt Nam" (D9)
   journey: {

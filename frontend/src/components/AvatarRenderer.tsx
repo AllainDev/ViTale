@@ -17,9 +17,7 @@ import { LipsSyncEngine } from '@/lib/lipsSyncEngine';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { tr } from '@/lib/i18n';
 import { useLanguage } from '@/context/LanguageContext';
-
-const AVATAR_MODEL_URL =
-  process.env.NEXT_PUBLIC_AVATAR_MODEL_URL ?? '/models/nangtam.glb';
+import { DEFAULT_MODEL_URL as AVATAR_MODEL_URL } from '@/lib/defaultModel';
 
 /** Shape key khẩu hình trong nangtam.glb — xoay vòng ngẫu nhiên khi nhân vật đang "nói". */
 const VISEME_TARGETS = ['Mouth_A,E,I', 'Mouth_O', 'Mouth_U', 'Mouth_C,D,N,S,T,X,Y,Z', 'Mouth_L', 'Mouth_CH,J,SH', 'Mouth_TH'];
