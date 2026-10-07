@@ -4,8 +4,10 @@ using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
+using Domain.Exceptions;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services;
@@ -18,41 +20,53 @@ public class QrTokenAdminService : IQrTokenAdminService
     private readonly IUnitOfWork _uow;
     private readonly ApplicationDbContext _db;
     private readonly ILogger<QrTokenAdminService> _log;
+    private readonly ITokenService _tokenService;
+    private readonly string _qrBase;
 
     public QrTokenAdminService(
         IDollTokenRepository tokens, IProductRepository products,
         IUnitOfWork uow, ApplicationDbContext db,
-        ILogger<QrTokenAdminService> log)
+        ILogger<QrTokenAdminService> log, ITokenService tokenService, IConfiguration config)
     {
         _tokens = tokens;
         _products = products;
         _uow = uow;
         _db = db;
         _log = log;
+        _tokenService = tokenService;
+        _qrBase = (config["FrontendUrl"] ?? "http://localhost:3000").TrimEnd('/');
     }
 
     public async Task<QrBatchSummaryDto> CreateBatchAsync(Guid productId, int count, string? label, string? note, Guid staffId, CancellationToken ct)
     {
-        if (count < 1 || count > 1000) throw new ArgumentOutOfRangeException(nameof(count), "Count must be 1..1000");
-        var product = await _products.GetByIdAsync(productId, ct)
-            ?? throw new InvalidOperationException($"Product {productId} not found");
+        if (count < 1 || count > 1000)
+            throw new AppException("VALIDATION_ERROR", 400, "count must be between 1 and 1000.",
+                new { count = new[] { "Must be between 1 and 1000." } });
+        var product = await _db.Products.AsNoTracking().Include(p => p.Model)
+            .FirstOrDefaultAsync(p => p.Id == productId && p.ProductType == ProductType.Doll, ct)
+            ?? throw new AppException("NOT_FOUND", 404, "Doll not found.");
         if (!product.CanMintTokens)
-            throw new InvalidOperationException("DOLL_HAS_NO_MODEL");
+            throw new AppException("DOLL_HAS_NO_MODEL", 409, "Link a 3D model with an uploaded file before generating QR codes.");
 
         var effectiveLabel = label?.Trim();
         if (string.IsNullOrWhiteSpace(effectiveLabel)) effectiveLabel = $"Lô {DateTime.UtcNow:yyyyMMdd-HHmm}";
-        // unique trong cùng búp bê (đơn giản: append -2 nếu trùng).
-        var batch = DollTokenBatch.Create(productId, effectiveLabel, staffId, note);
-        await _db.DollTokenBatches.AddAsync(batch, ct);
+        if (await _db.DollTokenBatches.AnyAsync(b => b.DollId == productId && b.Label == effectiveLabel, ct))
+            throw new AppException("CONFLICT", 409, "A batch with this label already exists for this doll.");
 
-        // Sinh mã (placeholder — TokenService sẽ cung cấp thật nếu truyền qua).
-        for (var i = 0; i < count; i++)
+        // V3-02 (FINDINGS V3-014): trước đây vòng lặp sinh mã là placeholder rỗng ⇒ lô 0 mã.
+        var batch = DollTokenBatch.Create(productId, effectiveLabel, staffId, note);
+        _db.DollTokenBatches.Add(batch);
+        await _db.SaveChangesAsync(ct);
+        var tokens = await _tokenService.GenerateTokensAsync(productId, count, batch.Label, staffId, ct);
+        foreach (var t in tokens)
         {
-            // TokenService.GenerateTokensAsync là internal: dùng qua ITokenService interface.
-            // Để đơn giản, tạo placeholder token + add; production cần dùng TokenService thật.
+            t.AssignBatch(batch.Id, batch.Label);
+            _db.DollTokenEvents.Add(DollTokenEvent.Create(t.Id, "created", staffId));
         }
-        await _uow.SaveChangesAsync(ct);
-        return ToBatchSummary(batch, product.Name, null);
+        batch.IncrementTotal(tokens.Count);
+        await _db.SaveChangesAsync(ct);
+        return new QrBatchSummaryDto(batch.Id, batch.Label, productId, product.Name, tokens.Count, tokens.Count, 0, 0,
+            batch.CreatedAt, null, batch.Note, null, null);
     }
 
     public Task<QrBatchSummaryDto> UpdateBatchAsync(Guid batchId, string? label, string? note, CancellationToken ct) =>
@@ -65,13 +79,31 @@ public class QrTokenAdminService : IQrTokenAdminService
         var ordered = q.OrderByDescending(b => b.CreatedAt);
         var total = await ordered.CountAsync(ct);
         var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-        var dtos = new List<QrBatchSummaryDto>();
-        foreach (var b in items)
+
+        // V3-02: đếm thật theo trạng thái — MỘT truy vấn GroupBy, không N+1.
+        var batchIds = items.Select(b => b.Id).ToList();
+        var now = DateTime.UtcNow;
+        var counts = await _db.DollTokens.AsNoTracking()
+            .Where(t => t.BatchId != null && batchIds.Contains(t.BatchId.Value))
+            .GroupBy(t => t.BatchId!.Value)
+            .Select(g => new
+            {
+                BatchId = g.Key,
+                Total = g.Count(),
+                Revoked = g.Count(t => t.RevokedAt != null),
+                Claimed = g.Count(t => t.RevokedAt == null && t.UserId != null),
+                Available = g.Count(t => t.RevokedAt == null && t.UserId == null && (t.ExpiresAt == null || t.ExpiresAt > now)),
+            })
+            .ToDictionaryAsync(x => x.BatchId, ct);
+        var names = await DollNamesAsync(items.Select(b => b.DollId), ct);
+
+        var dtos = items.Select(b =>
         {
-            var dollName = await _db.Products.AsNoTracking().AsNoTracking()
-                .Where(p => p.Id == b.DollId).Select(p => p.Name).FirstOrDefaultAsync(ct) ?? "?";
-            dtos.Add(ToBatchSummary(b, dollName, null));
-        }
+            counts.TryGetValue(b.Id, out var c);
+            return new QrBatchSummaryDto(b.Id, b.Label, b.DollId, names.GetValueOrDefault(b.DollId, "?"),
+                c?.Total ?? 0, c?.Available ?? 0, c?.Claimed ?? 0, c?.Revoked ?? 0,
+                b.CreatedAt, null, b.Note, null, null);
+        }).ToList();
         return new QrBatchListDto(dtos, total, page, pageSize);
     }
 
@@ -80,34 +112,54 @@ public class QrTokenAdminService : IQrTokenAdminService
         var q = _uow.DollTokens.Query().AsNoTracking<DollToken>();
         if (filter.ProductId.HasValue) q = q.Where(t => t.DollId == filter.ProductId);
         if (filter.BatchId.HasValue) q = q.Where(t => t.BatchId == filter.BatchId);
-        if (!string.IsNullOrEmpty(filter.Status))
-        {
-            q = filter.Status.ToLowerInvariant() switch
-            {
-                "available" => q.Where(t => t.UserId == null && t.RevokedAt == null),
-                "claimed" => q.Where(t => t.UserId != null && t.RevokedAt == null),
-                "revoked" => q.Where(t => t.RevokedAt != null),
-                _ => q
-            };
-        }
         if (!string.IsNullOrEmpty(filter.Search))
         {
-            var term = filter.Search.ToUpperInvariant();
+            var term = filter.Search.Trim().ToUpperInvariant();
             q = q.Where(t => t.Token.Contains(term));
         }
         if (filter.Printed.HasValue)
             q = filter.Printed.Value ? q.Where(t => t.PrintedAt != null) : q.Where(t => t.PrintedAt == null);
+        if (!string.IsNullOrWhiteSpace(filter.OwnerEmail))
+        {
+            var email = filter.OwnerEmail.Trim().ToLowerInvariant();
+            var owners = _db.Travelers.Where(tr => tr.LinkedAccountId != null)
+                .Join(_db.PassportAccounts.Where(a => a.Email.Contains(email)),
+                    tr => tr.LinkedAccountId, a => (Guid?)a.Id, (tr, a) => tr.Id);
+            q = q.Where(t => t.UserId != null && owners.Contains(t.UserId.Value));
+        }
 
-        var ordered = q.OrderByDescending(t => t.GeneratedAt);
+        // Thẻ đếm nhanh: cùng bộ lọc nhưng bỏ qua lọc trạng thái.
+        var now = DateTime.UtcNow;
+        var c = await q.GroupBy(_ => 1).Select(g => new
+        {
+            Total = g.Count(),
+            Revoked = g.Count(t => t.RevokedAt != null),
+            Claimed = g.Count(t => t.RevokedAt == null && t.UserId != null),
+            Expired = g.Count(t => t.RevokedAt == null && t.UserId == null && t.ExpiresAt <= now),
+        }).FirstOrDefaultAsync(ct);
+        var counts = c == null
+            ? new QrStatusCounts(0, 0, 0, 0, 0)
+            : new QrStatusCounts(c.Total, c.Total - c.Revoked - c.Claimed - c.Expired, c.Claimed, c.Revoked, c.Expired);
+
+        if (!string.IsNullOrEmpty(filter.Status))
+        {
+            q = filter.Status.ToLowerInvariant() switch
+            {
+                "available" => q.Where(t => t.RevokedAt == null && t.UserId == null && (t.ExpiresAt == null || t.ExpiresAt > now)),
+                "claimed" => q.Where(t => t.RevokedAt == null && t.UserId != null),
+                "revoked" => q.Where(t => t.RevokedAt != null),
+                "expired" => q.Where(t => t.RevokedAt == null && t.UserId == null && t.ExpiresAt <= now),
+                _ => q
+            };
+        }
+
+        var ordered = q.OrderByDescending(t => t.GeneratedAt).ThenBy(t => t.Id);
         var total = await ordered.CountAsync(ct);
         var items = await ordered.Skip((page - 1) * pageSize).Take(pageSize).ToListAsync(ct);
-        var dtos = new List<QrTokenSummaryDto>();
-        foreach (var t in items)
-        {
-            var dollName = await _db.Products.AsNoTracking().AsNoTracking().Where(p => p.Id == t.DollId).Select(p => p.Name).FirstOrDefaultAsync(ct) ?? "";
-            dtos.Add(ToTokenSummary(t, dollName));
-        }
-        return new QrTokenListDto(dtos, total, page, pageSize);
+        var names = await DollNamesAsync(items.Select(t => t.DollId), ct);
+        var emails = await OwnerEmailsAsync(items, ct);
+        var dtos = items.Select(t => ToTokenSummary(t, names.GetValueOrDefault(t.DollId, ""), emails)).ToList();
+        return new QrTokenListDto(dtos, total, page, pageSize, counts);
     }
 
     public async Task<QrTokenDetailDto?> GetTokenAsync(Guid tokenId, CancellationToken ct)
@@ -117,7 +169,8 @@ public class QrTokenAdminService : IQrTokenAdminService
         var dollName = await _db.Products.AsNoTracking().Where(p => p.Id == t.DollId).Select(p => p.Name).FirstOrDefaultAsync(ct) ?? "";
         var events = await _db.DollTokenEvents.AsNoTracking().Where(e => e.TokenId == tokenId).OrderByDescending(e => e.CreatedAt).ToListAsync(ct);
         var eventDtos = events.Select(e => new QrTokenEventDto(e.Id, e.Kind, null, e.Note, e.CreatedAt)).ToList();
-        return new QrTokenDetailDto(ToTokenSummary(t, dollName), eventDtos);
+        var emails = await OwnerEmailsAsync(new[] { t }, ct);
+        return new QrTokenDetailDto(ToTokenSummary(t, dollName, emails), eventDtos);
     }
 
     public async Task<QrTokenDetailDto> UpdateTokenAsync(Guid tokenId, string? note, DateTime? expiresAt, CancellationToken ct)
@@ -238,12 +291,40 @@ public class QrTokenAdminService : IQrTokenAdminService
         return (await GetTokenAsync(tokenId, ct))!;
     }
 
-    private static QrBatchSummaryDto ToBatchSummary(DollTokenBatch b, string dollName, string? staffName) =>
-        new(b.Id, b.Label, b.DollId, dollName, b.TotalCount, 0, 0, 0, b.CreatedAt, staffName, b.Note, null, null);
+    private async Task<Dictionary<Guid, string>> DollNamesAsync(IEnumerable<Guid> ids, CancellationToken ct)
+    {
+        var list = ids.Distinct().ToList();
+        return await _db.Products.AsNoTracking().Where(p => list.Contains(p.Id))
+            .ToDictionaryAsync(p => p.Id, p => p.Name, ct);
+    }
 
-    private static QrTokenSummaryDto ToTokenSummary(DollToken t, string dollName) =>
-        new(t.Id, t.Token[^6..], t.DollId, dollName, t.BatchId, t.BatchLabel,
+    /// <summary>tokenId → email đầy đủ của chủ (traveler → passport account). E8: Manager xem email đầy đủ.</summary>
+    private async Task<Dictionary<Guid, string>> OwnerEmailsAsync(IReadOnlyCollection<DollToken> tokens, CancellationToken ct)
+    {
+        var userIds = tokens.Where(t => t.UserId != null).Select(t => t.UserId!.Value).Distinct().ToList();
+        if (userIds.Count == 0) return new();
+        var byTraveler = await _db.Travelers.AsNoTracking()
+            .Where(tr => userIds.Contains(tr.Id) && tr.LinkedAccountId != null)
+            .Join(_db.PassportAccounts.AsNoTracking(), tr => tr.LinkedAccountId, a => (Guid?)a.Id,
+                (tr, a) => new { TravelerId = tr.Id, a.Email })
+            .ToDictionaryAsync(o => o.TravelerId, o => o.Email, ct);
+        return tokens.Where(t => t.UserId != null && byTraveler.ContainsKey(t.UserId.Value))
+            .ToDictionary(t => t.Id, t => byTraveler[t.UserId!.Value]);
+    }
+
+    private static string Mask(string email)
+    {
+        var at = email.IndexOf('@');
+        return at <= 1 ? "***" + email[Math.Max(at, 0)..] : email[0] + "***" + email[at..];
+    }
+
+    private QrTokenSummaryDto ToTokenSummary(DollToken t, string dollName, IReadOnlyDictionary<Guid, string> emails)
+    {
+        var email = emails.GetValueOrDefault(t.Id);
+        return new(t.Id, t.Token[^6..], t.DollId, dollName, t.BatchId, t.BatchLabel,
             t.StatusAt(DateTime.UtcNow).ToString().ToLowerInvariant(),
             t.PrintedAt.HasValue, t.ExportedAt.HasValue,
-            null, t.GeneratedAt, t.ExpiresAt, t.UserId);
+            email == null ? null : Mask(email), t.GeneratedAt, t.ExpiresAt, t.UserId,
+            t.Token, $"{_qrBase}/scan#t={Uri.EscapeDataString(t.Token)}", email, t.ClaimedAt);
+    }
 }

@@ -1,102 +1,93 @@
 'use client';
 
-import { Copy, Eye, EyeOff } from 'lucide-react';
-import { useState } from 'react';
-
-export interface QrTokenRow {
-  id: string;
-  tokenLast6: string;
-  productName: string;
-  batchLabel: string | null;
-  status: 'available' | 'claimed' | 'expired' | 'revoked';
-  isPrinted: boolean;
-  isExported: boolean;
-  ownerEmailMasked: string | null;
-  generatedAt: string;
-}
+import { Copy, Link2 } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import type { QrTokenSummaryDto } from '../../../lib/adminQr';
+import { qrStatusBadgeClass, qrStatusLabel } from './qrStatus';
 
 interface TokenTableProps {
-  tokens: QrTokenRow[];
-  onSelect?: (id: string) => void;
+  tokens: QrTokenSummaryDto[];
+  selected: Set<string>;
+  onToggleSelect: (id: string) => void;
+  onToggleAll: () => void;
+  onSelect: (id: string) => void;
 }
 
-const STATUS_LABEL: Record<QrTokenRow['status'], string> = {
-  available: 'Còn trống',
-  claimed: 'Đã dùng',
-  expired: 'Hết hạn',
-  revoked: 'Thu hồi',
-};
+/** `VID-HRJHW-…-0CBQB2` ⇒ `VID-HRJHW…0CBQB2`. */
+export function shortToken(token: string): string {
+  return token.length > 16 ? `${token.slice(0, 9)}…${token.slice(-6)}` : token;
+}
 
-/** V28: bảng mã — 6 ký tự cuối + nút ẩn/hiện full token. */
-export function TokenTable({ tokens, onSelect }: TokenTableProps) {
-  const [revealed, setRevealed] = useState<Set<string>>(new Set());
+async function copy(text: string) {
+  try { await navigator.clipboard.writeText(text); } catch { /* clipboard bị chặn */ }
+}
 
-  const toggle = (id: string) =>
-    setRevealed((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id); else next.add(id);
-      return next;
-    });
+const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('vi-VN') : '—');
 
-  if (tokens.length === 0) {
-    return <p className="text-sm text-chu-phu text-center py-6">Chưa có mã nào.</p>;
-  }
+const iconBtn = 'rounded p-1 text-chu-phu hover:bg-hong-phan/40 hover:text-muc';
 
+/** V3-02: bảng mã duy nhất của trang Mã QR — chọn nhiều, QR nhỏ, mã rút gọn + copy, email chủ đầy đủ. */
+export function TokenTable({ tokens, selected, onToggleSelect, onToggleAll, onSelect }: TokenTableProps) {
+  if (tokens.length === 0) return <p className="py-6 text-center text-sm text-chu-phu">Không có mã nào khớp bộ lọc.</p>;
+  const allSelected = tokens.every((t) => selected.has(t.id));
   return (
-    <table className="w-full text-sm">
-      <thead className="text-chu-phu border-b border-muc/15">
-        <tr>
-          <th className="text-left py-2 font-medium">6 ký tự cuối</th>
-          <th className="text-left">Búp bê</th>
-          <th className="text-left">Lô</th>
-          <th className="text-left">Trạng thái</th>
-          <th className="text-left">Đã in</th>
-          <th className="text-left">Chủ</th>
-          <th className="text-left">Ngày tạo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {tokens.map((t) => (
-          <tr
-            key={t.id}
-            className="border-b border-muc/10 hover:bg-hong-phan/30 cursor-pointer"
-            onClick={() => onSelect?.(t.id)}
-            data-testid={`token-row-${t.id}`}
-          >
-            <td className="py-2 font-mono text-muc">
-              <div className="flex items-center gap-2">
-                <span>{t.tokenLast6}</span>
-                <button
-                  type="button"
-                  onClick={(e) => { e.stopPropagation(); toggle(t.id); }}
-                  className="text-chu-phu hover:text-muc"
-                  aria-label={revealed.has(t.id) ? 'Ẩn mã đầy đủ' : 'Hiện mã đầy đủ'}
-                >
-                  {revealed.has(t.id) ? <EyeOff size={14} /> : <Eye size={14} />}
-                </button>
-                {revealed.has(t.id) && (
-                  <code className="text-xs text-chu-phu">…{t.tokenLast6}</code>
-                )}
-              </div>
-            </td>
-            <td className="text-muc">{t.productName}</td>
-            <td className="text-chu-phu">{t.batchLabel ?? '—'}</td>
-            <td>
-              <span className={`inline-block px-2 py-0.5 rounded-full text-xs ${
-                t.status === 'available' ? 'bg-emerald-50 text-emerald-700' :
-                t.status === 'claimed' ? 'bg-hong-phan/40 text-hong-sen' :
-                t.status === 'revoked' ? 'bg-do-nhat text-do-son' :
-                'bg-muc/10 text-chu-phu'
-              }`}>{STATUS_LABEL[t.status]}</span>
-            </td>
-            <td className="text-chu-phu text-xs">{t.isPrinted ? '✓' : '—'}</td>
-            <td className="text-chu-phu text-xs font-mono">{t.ownerEmailMasked ?? '—'}</td>
-            <td className="text-chu-phu text-xs">
-              {new Date(t.generatedAt).toLocaleString('vi-VN')}
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="border-b border-muc/15 text-left text-chu-phu">
+          <tr>
+            <th className="w-8 py-2">
+              <input type="checkbox" checked={allSelected} onChange={onToggleAll} aria-label="Chọn tất cả mã trên trang"
+                className="h-4 w-4 accent-hong-sen" />
+            </th>
+            <th className="py-2 pr-3 font-medium">QR</th>
+            <th className="pr-3 font-medium">Mã</th>
+            <th className="pr-3 font-medium">Búp bê · Lô</th>
+            <th className="pr-3 font-medium">Trạng thái</th>
+            <th className="pr-3 font-medium">Chủ</th>
+            <th className="pr-3 font-medium">Kích hoạt lúc</th>
+            <th className="font-medium">Ngày tạo</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {tokens.map((t) => (
+            <tr key={t.id} data-testid={`token-row-${t.id}`}
+              className="cursor-pointer border-b border-muc/10 align-middle hover:bg-hong-phan/30"
+              onClick={() => onSelect(t.id)}>
+              <td className="py-2" onClick={(e) => e.stopPropagation()}>
+                <input type="checkbox" checked={selected.has(t.id)} onChange={() => onToggleSelect(t.id)}
+                  aria-label={`Chọn mã …${t.tokenLast6}`} className="h-4 w-4 accent-hong-sen" />
+              </td>
+              <td className="py-2 pr-3">
+                <span className="inline-block rounded border border-muc/15 bg-white p-0.5" aria-hidden="true">
+                  <QRCodeSVG value={t.qrUrl} size={36} />
+                </span>
+              </td>
+              <td className="pr-3" onClick={(e) => e.stopPropagation()}>
+                <div className="flex items-center gap-0.5">
+                  <span className="font-mono text-xs text-muc" title={t.token}>{shortToken(t.token)}</span>
+                  <button type="button" onClick={() => copy(t.token)} aria-label="Sao chép mã đầy đủ" className={iconBtn}><Copy size={12} /></button>
+                  <button type="button" onClick={() => copy(t.qrUrl)} aria-label="Sao chép link quét" className={iconBtn}><Link2 size={12} /></button>
+                </div>
+              </td>
+              <td className="pr-3 text-xs">
+                <div className="text-muc">{t.productName}</div>
+                <div className="text-chu-phu">{t.batchLabel ?? '—'}</div>
+              </td>
+              <td className="pr-3"><span className={qrStatusBadgeClass(t.status)}>{qrStatusLabel(t.status)}</span></td>
+              <td className="pr-3 text-xs" onClick={(e) => e.stopPropagation()}>
+                {t.ownerEmail ? (
+                  <div className="flex items-center gap-0.5">
+                    <span className="text-muc">{t.ownerEmail}</span>
+                    <button type="button" onClick={() => copy(t.ownerEmail!)} aria-label="Sao chép email chủ" className={iconBtn}><Copy size={12} /></button>
+                  </div>
+                ) : <span className="text-chu-phu">—</span>}
+              </td>
+              <td className="pr-3 text-xs text-chu-phu">{fmt(t.claimedAt)}</td>
+              <td className="text-xs text-chu-phu">{fmt(t.generatedAt)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   );
 }

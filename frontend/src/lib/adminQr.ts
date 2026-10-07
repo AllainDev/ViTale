@@ -1,4 +1,6 @@
-/** V28: types cho /admin/qr (mirror backend DTOs). */
+import { adminFetch } from './adminApi';
+
+/** V28/V3-02: types cho /admin/qr (mirror backend `Application/DTOs/Admin/QrDtos.cs`). */
 export interface QrBatchSummaryDto {
   id: string;
   label: string;
@@ -36,6 +38,19 @@ export interface QrTokenSummaryDto {
   generatedAt: string;
   expiresAt: string | null;
   claimedByTravelerId: string | null;
+  /** V3-02: mã đầy đủ + link quét + email đầy đủ (E8) + lúc kích hoạt. */
+  token: string;
+  qrUrl: string;
+  ownerEmail: string | null;
+  claimedAt: string | null;
+}
+
+export interface QrStatusCounts {
+  total: number;
+  available: number;
+  claimed: number;
+  revoked: number;
+  expired: number;
 }
 
 export interface QrTokenListDto {
@@ -43,30 +58,29 @@ export interface QrTokenListDto {
   total: number;
   page: number;
   pageSize: number;
+  counts: QrStatusCounts;
 }
 
 export interface QrTokenEventDto {
   id: string;
   kind: string;
-  staffName?: string | null;
+  actorName?: string | null;
   note?: string | null;
   createdAt: string;
 }
 
+/** Backend trả `{ token: <summary>, events }`. */
 export interface QrTokenDetailDto {
-  summary: QrTokenSummaryDto;
+  token: QrTokenSummaryDto;
   events: QrTokenEventDto[];
 }
 
 export interface QrBulkResultDto {
-  total: number;
+  totalRequested: number;
   succeeded: number;
   skipped: number;
-  skippedReasons: { tokenId: string; reason: string }[];
+  skippedList: { tokenId: string; reason: string }[];
 }
-
-import { request } from './api';
-import { adminFetch } from './adminApi';
 
 /** V3-01: nhập mã đã in — kết quả xem trước (01-CONTRACTS v3). Không bao giờ chứa mã đầy đủ. */
 export type QrImportResult =
@@ -89,35 +103,47 @@ export interface QrImportCommitResultDto {
   skipped: number;
 }
 
+export interface QrTokenFilters {
+  productId?: string;
+  batchId?: string;
+  status?: string;
+  search?: string;
+  ownerEmail?: string;
+  printed?: boolean;
+  page?: number;
+  pageSize?: number;
+}
+
+function query(params: Record<string, string | number | boolean | undefined>): string {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => { if (v !== undefined && v !== '') qs.set(k, String(v)); });
+  const s = qs.toString();
+  return s ? `?${s}` : '';
+}
+
+// V3-02 (FINDINGS V3-015): mọi lời gọi đi qua adminFetch ⇒ có header X-ViTale-Staff + lỗi là AdminApiError.
 export const adminQrApi = {
-  listBatches: async (productId?: string) => {
-    const qs = productId ? `?productId=${productId}` : '';
-    return request<QrBatchListDto>(`/admin/qr/batches${qs}`);
-  },
-  listTokens: async (filters: { productId?: string; batchId?: string; status?: string; search?: string; ownerEmail?: string; printed?: boolean } = {}) => {
-    const qs = new URLSearchParams();
-    Object.entries(filters).forEach(([k, v]) => v !== undefined && v !== '' && qs.set(k, String(v)));
-    return request<QrTokenListDto>(`/admin/qr/tokens${qs.toString() ? '?' + qs : ''}`);
-  },
-  getToken: (tokenId: string) => request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`),
+  listBatches: (productId?: string, page?: number, pageSize?: number) =>
+    adminFetch<QrBatchListDto>(`/admin/qr/batches${query({ productId, page, pageSize })}`),
+  listTokens: (filters: QrTokenFilters = {}) =>
+    adminFetch<QrTokenListDto>(`/admin/qr/tokens${query({ ...filters })}`),
+  getToken: (tokenId: string) => adminFetch<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`),
   updateToken: (tokenId: string, body: { note?: string | null; expiresAt?: string | null }) =>
-    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`, { method: 'PATCH', body: JSON.stringify(body) }),
+    adminFetch<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}`, { method: 'PATCH', json: body }),
   revokeToken: (tokenId: string, reason: string) =>
-    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/revoke`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    adminFetch<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/revoke`, { method: 'POST', json: { reason } }),
   restoreToken: (tokenId: string) =>
-    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/restore`, { method: 'POST' }),
+    adminFetch<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/restore`, { method: 'POST' }),
   deleteToken: (tokenId: string) =>
-    request<void>(`/admin/qr/tokens/${tokenId}`, { method: 'DELETE' }),
+    adminFetch<void>(`/admin/qr/tokens/${tokenId}`, { method: 'DELETE' }),
   bulkRevoke: (tokenIds: string[], reason: string) =>
-    request<QrBulkResultDto>(`/admin/qr/tokens/bulk-revoke`, { method: 'POST', body: JSON.stringify({ tokenIds, reason }) }),
+    adminFetch<QrBulkResultDto>(`/admin/qr/tokens/bulk-revoke`, { method: 'POST', json: { tokenIds, reason } }),
   bulkPrint: (tokenIds: string[]) =>
-    request<QrBulkResultDto>(`/admin/qr/tokens/bulk-print`, { method: 'POST', body: JSON.stringify({ tokenIds }) }),
+    adminFetch<QrBulkResultDto>(`/admin/qr/tokens/bulk-print`, { method: 'POST', json: { tokenIds } }),
   transferToken: (tokenId: string, email: string, reason: string) =>
-    request<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/transfer`, {
-      method: 'POST', body: JSON.stringify({ email, reason }),
-    }),
+    adminFetch<QrTokenDetailDto>(`/admin/qr/tokens/${tokenId}/transfer`, { method: 'POST', json: { email, reason } }),
   createBatch: (productId: string, count: number, label?: string, note?: string) =>
-    request<QrBatchSummaryDto>(`/admin/qr/batches`, { method: 'POST', body: JSON.stringify({ productId, count, label, note }) }),
+    adminFetch<QrBatchSummaryDto>(`/admin/qr/batches`, { method: 'POST', json: { productId, count, label, note } }),
   importPreview: (productId: string, file: File) => {
     const form = new FormData();
     form.append('productId', productId);
@@ -126,15 +152,9 @@ export const adminQrApi = {
   },
   importCommit: (previewId: string, batchLabel: string, note?: string) =>
     adminFetch<QrImportCommitResultDto>('/admin/qr/import/commit', { method: 'POST', json: { previewId, batchLabel, note } }),
+  /** V3-02 (FINDINGS V3-003): URL tuyệt đối qua API_BASE_URL, không còn fetch tương đối vào Pages. */
   exportZip: async (body: { tokenIds?: string[]; batchId?: string; includeRevoked?: boolean }) => {
-    const res = await fetch('/api/v1/admin/qr/export', {
-      method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error(`Export failed: ${res.status}`);
-    const blob = await res.blob();
-    return blob;
+    const res = await adminFetch<Response>('/admin/qr/export', { method: 'POST', json: body, raw: true });
+    return res.blob();
   },
 };

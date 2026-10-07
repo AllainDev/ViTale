@@ -73,7 +73,14 @@ describe('adminErrorText', () => {
     expect(adminErrorText(new AdminApiError(401, 'INVALID_CREDENTIALS', 'x'))).toBe('Sai tên đăng nhập hoặc mật khẩu.');
   });
 
-  it('lỗi không phải AdminApiError → không kết nối được', () => {
-    expect(adminErrorText(new Error('net'))).toBe('Không kết nối được máy chủ.');
+  // V3-02: chỉ lỗi mạng mới là "không kết nối"; lỗi JS khác không bị che.
+  it('TypeError Failed to fetch → không kết nối được', () => {
+    expect(adminErrorText(new TypeError('Failed to fetch'))).toBe('Không kết nối được máy chủ.');
+  });
+
+  it('lỗi JS khác → câu có mã tra cứu, không phải "không kết nối"', () => {
+    const text = adminErrorText(new TypeError('Cannot read properties of undefined'));
+    expect(text).not.toBe('Không kết nối được máy chủ.');
+    expect(text).toMatch(/^Có lỗi hiển thị\. Mã tra cứu: [A-Z0-9]+$/);
   });
 });

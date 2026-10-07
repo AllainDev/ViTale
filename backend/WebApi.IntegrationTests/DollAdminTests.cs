@@ -391,6 +391,51 @@ public class DollAdminTests
     }
 
     /// <summary>Helper: tạo PassportAccount + Traveler đã email-verified.</summary>
+    [Fact]
+    public async Task QrTokensList_HasFullOwnerEmail_TokenAndCounts()
+    {
+        var dollId = await SeedDollAsync();
+        var email = $"own{Guid.NewGuid():N}@example.com"[..30] + "@example.com";
+        var (travelerId, _) = await SeedRegisteredAccountAsync(email);
+        var claimed = await SeedTokenAsync(dollId, claimedBy: travelerId);
+        await SeedTokenAsync(dollId);
+        var (client, _) = await ManagerAsync();
+
+        var res = await client.GetAsync($"/api/v1/admin/qr/tokens?productId={dollId}&status=claimed");
+        res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
+        var body = await res.Content.ReadFromJsonAsync<JsonElement>();
+        body.GetProperty("total").GetInt32().Should().Be(1);
+        var item = body.GetProperty("items")[0];
+        item.GetProperty("ownerEmail").GetString().Should().Be(email);
+        item.GetProperty("ownerEmailMasked").GetString().Should().StartWith("o***@");
+        item.GetProperty("token").GetString().Should().Be(claimed.Token);
+        item.GetProperty("qrUrl").GetString().Should().EndWith("/scan#t=" + claimed.Token);
+        var counts = body.GetProperty("counts");
+        counts.GetProperty("total").GetInt32().Should().Be(2);
+        counts.GetProperty("claimed").GetInt32().Should().Be(1);
+        counts.GetProperty("available").GetInt32().Should().Be(1);
+    }
+
+    [Fact]
+    public async Task QrCreateBatch_GeneratesTokens_AndListShowsCounts()
+    {
+        var modelId = await SeedModelAsync(withFile: true);
+        var dollId = await SeedDollAsync(modelId);
+        var (client, _) = await ManagerAsync();
+
+        var res = await client.PostAsJsonAsync("/api/v1/admin/qr/batches", new { productId = dollId, count = 3, label = "Lô thử" });
+        res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
+
+        var dup = await client.PostAsJsonAsync("/api/v1/admin/qr/batches", new { productId = dollId, count = 1, label = "Lô thử" });
+        dup.StatusCode.Should().Be(HttpStatusCode.Conflict);
+
+        var list = await client.GetFromJsonAsync<JsonElement>($"/api/v1/admin/qr/batches?productId={dollId}");
+        var batch = list.GetProperty("items")[0];
+        batch.GetProperty("label").GetString().Should().Be("Lô thử");
+        batch.GetProperty("totalCount").GetInt32().Should().Be(3);
+        batch.GetProperty("available").GetInt32().Should().Be(3);
+    }
+
     private async Task<(Guid TravelerId, string Email)> SeedRegisteredAccountAsync(string email)
     {
         return await _factory.WithDbAsync(async db =>

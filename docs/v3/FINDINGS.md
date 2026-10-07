@@ -31,13 +31,13 @@
 - **File / dòng**: `frontend/src/lib/adminQr.ts` `exportZip` gọi `fetch('/api/v1/admin/qr/export')` (đường dẫn tương đối)
 - **Mức độ**: 🟠 — trên production gọi vào Cloudflare Pages (không có API) thay vì `api.vitale.com.vn`
 - **Đề xuất**: V3-02 dùng `API_BASE_URL`; sau V3-04 đường dẫn tương đối sẽ đúng trở lại.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-02 (exportZip qua adminFetch + API_BASE_URL)
 
 ### V3-004 — Admin hiện "Không kết nối được máy chủ" cho MỌI lỗi không phải API
 - **File / dòng**: `frontend/src/lib/adminApi.ts:57` (`adminErrorText`)
 - **Mức độ**: 🟠 — lỗi JavaScript (vd đọc thuộc tính của `undefined`) cũng hiện như mất mạng ⇒ che nguyên nhân tab "Lô mã" lỗi trên production
 - **Đề xuất**: V3-02 — ghi lỗi thật qua `clientLog`, phân biệt lỗi mạng (`TypeError: Failed to fetch`) với lỗi khác.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-02 (chỉ TypeError fetch là mất kết nối; lỗi khác có mã tra cứu + clientLog). Gốc lỗi tab Lô mã = V3-017 (thiếu cột archived_at ⇒ 500) + V3-015.
 
 ### V3-005 — SSE chat gửi thông báo lỗi kỹ thuật nguyên văn cho khách
 - **File / dòng**: `backend/WebApi/Controllers/ChatController.cs` ~366, ~376 (`WriteSseEvent("error", new { message = streamError })`, `ex.Message`)
@@ -61,7 +61,7 @@
 - **File / dòng**: `frontend/src/app/admin/qr/page.tsx:96` (`D15`), `:99` (chip "Lọc: 44444444" khi không tìm thấy tên búp bê); `components/admin/qr/TokenTable.tsx` (in thẳng `claimed`; cột Chủ đọc `ownerEmailMasked` nhưng API danh sách trả null)
 - **Mức độ**: 🟡
 - **Đề xuất**: V3-02.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-02
 
 ### V3-009 — Còn chữ "AI Passport" / "Hộ chiếu AI"
 - **File / dòng**: `frontend/src/lib/locales/en.ts` (dòng 13, 19, 33, 96, 172, 352, 353, 378, 379, 434, 624…), `vi.ts` tương ứng
@@ -100,20 +100,20 @@
 - **File / dòng**: `backend/Infrastructure/Services/QrTokenAdminService.cs:48-53` (vòng lặp placeholder rỗng), `UpdateBatchAsync` ném `NotImplementedException`
 - **Mức độ**: 🟠 — `POST /admin/qr/batches` tạo lô rỗng (0 mã); mã thật chỉ sinh được ở tab QR của búp bê (`DollsController.GenerateTokens`, không gắn `BatchId`)
 - **Đề xuất**: V3-02 — `CreateBatchAsync` gọi `ITokenService.GenerateTokensAsync` rồi `AssignBatch` (đã có từ V3-01).
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-02
 
 ### V3-015 — `adminQr.ts` gọi API bằng `request` của site khách, không phải `adminFetch`
 - **Phát hiện khi làm**: TASK-V3-01
 - **File / dòng**: `frontend/src/lib/adminQr.ts` (mọi hàm trừ `importPreview/importCommit`)
 - **Mức độ**: 🔴 — thiếu header `X-ViTale-Staff` ⇒ mọi thao tác ghi (thu hồi, in, chuyển, tạo lô) bị 403 `CSRF_HEADER_MISSING`; lỗi là `ApiError` chứ không phải `AdminApiError` ⇒ `adminErrorText` luôn hiện "Không kết nối được máy chủ" (gốc của V3-004 trên trang QR).
 - **Đề xuất**: V3-02 chuyển toàn bộ sang `adminFetch` (V3-01 đã dùng `adminFetch` cho 2 hàm nhập mã).
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-02
 
 ### V3-016 — `QrController` đọc sai claim nhân viên ⇒ staffId luôn `Guid.Empty`
 - **Phát hiện khi làm**: TASK-V3-01
 - **File / dòng**: `backend/WebApi/Controllers/Admin/QrController.cs` `GetCurrentStaffId` (đọc `tid`/`tenantid`, đúng ra `StaffClaims.StaffId`)
 - **Mức độ**: 🟠 — event/lô ghi người tạo rỗng; preview nhập mã không ràng buộc được nhân viên
-- **Trạng thái**: ✅ đã sửa ở TASK-V3-01 (cần cho luật "preview phải của chính nhân viên đó"). Lưu ý: controller này không kế thừa `StaffControllerBase` ⇒ không có `[RequirePasswordChanged]` — V3-02 xem lại.
+- **Trạng thái**: ✅ TASK-V3-01 (claim) + TASK-V3-02 (thêm [RequirePasswordChanged])
 
 ### V3-017 — Migration V27 thiếu cột `doll_token_batches.archived_at`
 - **Phát hiện khi làm**: TASK-V3-01
@@ -126,4 +126,12 @@
 - **File / dòng**: `frontend/jest.config.js` (không có `moduleNameMapper`)
 - **Mức độ**: 🟢 — component import `@/…` không test được bằng jest; phải dùng đường dẫn tương đối
 - **Đề xuất**: thêm `moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' }` khi có task đụng jest config.
+- **Trạng thái**: 🆕
+
+### V3-019 — ZIP xuất mã QR không có ảnh QR, không đánh dấu "đã xuất"
+- **Phát hiện khi làm**: TASK-V3-02
+- **File / dòng**: `backend/Infrastructure/Services/QrExportService.cs` (chỉ `manifest.csv` + `print-sheet.html` có ô "QR" giả; không gọi `MarkExported`)
+- **Mức độ**: 🟠 — E8 coi "ZIP PNG/SVG + manifest" là đủ để gửi bên thiết kế, nhưng thực tế ZIP chưa có ảnh QR nào; `isExported` không bao giờ bật ⇒ luật "đã xuất thì không xoá cứng" không có hiệu lực
+- **Vì sao không sửa ngay**: sinh SVG QR ở server cần thư viện QR (backend chưa có, không được tự thêm package)
+- **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
 - **Trạng thái**: 🆕

@@ -1,86 +1,98 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Suspense } from 'react';
+import { Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { QrCode, Upload } from 'lucide-react';
+import { Search, Upload, X } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
+import { listDolls } from '@/lib/adminDolls';
 import { AdminPagination } from '@/components/admin/AdminPagination';
 import { BatchTable } from '@/components/admin/qr/BatchTable';
-import { TokenTable, type QrTokenRow } from '@/components/admin/qr/TokenTable';
+import { TokenTable } from '@/components/admin/qr/TokenTable';
 import { TokenDrawer } from '@/components/admin/qr/TokenDrawer';
 import { BulkBar } from '@/components/admin/qr/BulkBar';
 import { CreateBatchDialog } from '@/components/admin/qr/CreateBatchDialog';
 import { ImportDialog } from '@/components/admin/qr/ImportDialog';
 import { TransferDialog } from '@/components/admin/qr/TransferDialog';
-import { adminQrApi, type QrBatchSummaryDto, type QrTokenSummaryDto } from '@/lib/adminQr';
+import { QR_STATUSES, qrStatusLabel, type QrStatus } from '@/components/admin/qr/qrStatus';
+import {
+  adminQrApi, type QrBatchSummaryDto, type QrStatusCounts, type QrTokenSummaryDto,
+} from '@/lib/adminQr';
 import { useAdminPaging } from '@/hooks/useAdminPaging';
-import { request } from '@/lib/api';
 
 type Tab = 'batches' | 'tokens';
+type Doll = { id: string; name: string; canMint: boolean };
 
+function downloadBlob(blob: Blob, fileName: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = fileName;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** V3-02: nơi DUY NHẤT quản lý mã QR (E8) — lô + mã, lọc theo búp bê/lô/trạng thái. */
 function PageInner() {
   const params = useSearchParams();
-  const initialProductId = params.get('productId') ?? undefined;
-  const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) === 'tokens' ? 'tokens' : 'batches');
-  const [productFilter, setProductFilter] = useState<string | undefined>(initialProductId);
+  const [tab, setTab] = useState<Tab>(params.get('tab') === 'tokens' ? 'tokens' : 'batches');
+  const [productFilter, setProductFilter] = useState<string | undefined>(params.get('productId') ?? undefined);
+  const [batchFilter, setBatchFilter] = useState<{ id: string; label: string } | undefined>(undefined);
+  const [status, setStatus] = useState<QrStatus | ''>('');
+  const [searchInput, setSearchInput] = useState('');
+  const [search, setSearch] = useState('');
   const { page, pageSize, setPage } = useAdminPaging();
+
+  const [dolls, setDolls] = useState<Doll[]>([]);
   const [batches, setBatches] = useState<QrBatchSummaryDto[]>([]);
   const [tokens, setTokens] = useState<QrTokenSummaryDto[]>([]);
+  const [counts, setCounts] = useState<QrStatusCounts | null>(null);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
   const [drawerId, setDrawerId] = useState<string | null>(null);
   const [transferTarget, setTransferTarget] = useState<{ id: string; last6: string } | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [createBatchFor, setCreateBatchFor] = useState<{ id: string; name: string } | null>(null);
-  const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
+  const [createFor, setCreateFor] = useState<Doll | null>(null);
   const [importOpen, setImportOpen] = useState(false);
-  const [batchFilter, setBatchFilter] = useState<string | undefined>(undefined);
 
-  const isReady = useMemo(() => batches.length > 0 || tokens.length > 0, [batches, tokens]);
-
-  const load = useCallback(async (which: Tab) => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      if (which === 'batches') {
-        const res = await adminQrApi.listBatches(productFilter);
+      if (tab === 'batches') {
+        const res = await adminQrApi.listBatches(productFilter, page, pageSize);
         setBatches(res.items);
+        setTotal(res.total);
       } else {
-        const res = await adminQrApi.listTokens({ productId: productFilter, batchId: batchFilter });
+        const res = await adminQrApi.listTokens({
+          productId: productFilter, batchId: batchFilter?.id, status: status || undefined,
+          search: search || undefined, page, pageSize,
+        });
         setTokens(res.items);
+        setCounts(res.counts);
+        setTotal(res.total);
       }
     } catch (err) {
       setError(adminErrorText(err));
     } finally {
       setLoading(false);
     }
-  }, [productFilter, batchFilter]);
+  }, [tab, productFilter, batchFilter, status, search, page, pageSize]);
+
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- tải khi đổi tab / bộ lọc / trang
+  useEffect(() => { void load(); }, [load]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải khi mount + đổi tab / productFilter
-    void load(tab);
-  }, [tab, load]);
-
-  useEffect(() => {
-    request<{ items: { id: string; name: string }[] }>('/admin/products?page=1&pageSize=100')
-      .then((r) => setProducts(r.items ?? []))
-      .catch(() => setProducts([]));
+    listDolls()
+      .then((r) => setDolls(r.filter((d) => !d.isDeleted).map((d) => ({ id: d.productId, name: d.name, canMint: !!d.model?.hasFile }))))
+      .catch(() => setDolls([]));
   }, []);
 
-  const tokenRows: QrTokenRow[] = useMemo(() =>
-    tokens.map((t) => ({
-      id: t.id,
-      tokenLast6: t.tokenLast6,
-      productName: t.productName,
-      batchLabel: t.batchLabel,
-      status: (['available', 'expired', 'revoked'].includes(t.status) ? t.status : 'claimed') as QrTokenRow['status'],
-      isPrinted: t.isPrinted,
-      isExported: t.isExported,
-      ownerEmailMasked: t.ownerEmailMasked,
-      generatedAt: t.generatedAt,
-    })), [tokens]);
+  const resetPage = () => { setSelected(new Set()); if (page !== 1) setPage(1); };
+  const switchTab = (t: Tab) => { setTab(t); resetPage(); };
+  const dollName = productFilter ? (dolls.find((d) => d.id === productFilter)?.name ?? 'Búp bê đã chọn') : null;
 
   const toggleSelect = (id: string) =>
     setSelected((prev) => {
@@ -88,219 +100,137 @@ function PageInner() {
       if (next.has(id)) next.delete(id); else next.add(id);
       return next;
     });
-
+  const toggleAll = () =>
+    setSelected((prev) => (tokens.every((t) => prev.has(t.id)) ? new Set() : new Set(tokens.map((t) => t.id))));
   const selectedIds = useMemo(() => Array.from(selected), [selected]);
 
+  const exportBatch = async (b: QrBatchSummaryDto) => {
+    try {
+      downloadBlob(await adminQrApi.exportZip({ batchId: b.id }), `vitale-qr-${b.label}.zip`);
+      setNotice(`Đã tải ZIP lô ${b.label}.`);
+    } catch (e) { setError(adminErrorText(e)); }
+  };
+
+  const cards: { value: QrStatus | ''; label: string; n: number | undefined }[] = [
+    { value: '', label: 'Tổng', n: counts?.total },
+    ...QR_STATUSES.map((s) => ({ value: s, label: qrStatusLabel(s), n: counts?.[s] })),
+  ];
+
+  const tabCls = (active: boolean) =>
+    `-mb-px border-b-2 px-4 py-2 text-sm font-medium ${active ? 'border-blue-600 text-blue-700' : 'border-transparent text-chu-phu hover:text-muc'}`;
+  const chipCls = 'inline-flex items-center gap-1 rounded-full bg-hong-phan/40 px-2.5 py-1 text-xs text-muc';
+
   return (
-    <section className="px-6 py-8 md:px-10 md:py-12 max-w-[1280px] mx-auto">
-      <header className="flex flex-wrap items-center gap-3 mb-6">
-        <QrCode className="h-6 w-6 text-hong-sen" aria-hidden="true" />
-        <h1 className="jn-h1 font-heading text-muc">Mã QR</h1>
-        <span className="jn-meta text-chu-phu ml-2">D15</span>
-        {productFilter && (
-          <span className="ml-2 inline-flex items-center gap-2 rounded-md bg-hong-phan/40 px-2 py-1 text-xs text-muc">
-            Lọc: {products.find((p) => p.id === productFilter)?.name ?? productFilter.slice(0, 8)}
-            <button type="button" onClick={() => setProductFilter(undefined)}
-              aria-label="Bỏ lọc búp bê" className="text-chu-phu hover:text-muc">×</button>
-          </span>
-        )}
-        {batchFilter && (
-          <span className="ml-2 inline-flex items-center gap-2 rounded-md bg-hong-phan/40 px-2 py-1 text-xs text-muc">
-            Lọc theo lô vừa nhập
-            <button type="button" onClick={() => setBatchFilter(undefined)}
-              aria-label="Bỏ lọc lô" className="text-chu-phu hover:text-muc">×</button>
-          </span>
-        )}
-        <div className="ml-auto flex items-center gap-2">
+    <div className="space-y-4">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold text-muc">Mã QR</h1>
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" onClick={() => setImportOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-muc/30 px-3 py-1.5 text-sm text-muc hover:bg-hong-phan/30">
+            className="inline-flex items-center gap-1.5 rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm text-muc hover:bg-stone-50">
             <Upload className="h-4 w-4" aria-hidden="true" /> Nhập mã đã in
           </button>
-          {products.length > 0 && (
-            <select
-              onChange={(e) => {
-                const p = products.find((x) => x.id === e.target.value);
-                if (p) setCreateBatchFor(p);
-                e.currentTarget.value = '';
-              }}
-              className="rounded-md border border-muc/30 px-2 py-1.5 text-sm"
-              defaultValue=""
-              aria-label="Chọn búp bê để tạo lô"
-            >
-              <option value="" disabled>Tạo lô mới…</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
-          )}
+          <select value="" aria-label="Tạo lô mới cho búp bê"
+            onChange={(e) => { const d = dolls.find((x) => x.id === e.target.value); if (d) setCreateFor(d); }}
+            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm">
+            <option value="" disabled>+ Tạo lô mới…</option>
+            {dolls.map((d) => <option key={d.id} value={d.id} disabled={!d.canMint}>{d.name}{d.canMint ? '' : ' (chưa có model)'}</option>)}
+          </select>
         </div>
       </header>
 
-      <div role="tablist" aria-label="Chế độ xem mã" className="flex border-b border-muc/15 mb-6">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'batches'}
-          onClick={() => setTab('batches')}
-          className={`px-4 py-2 font-bold text-sm border-b-2 transition-colors ${
-            tab === 'batches'
-              ? 'text-hong-sen border-hong-sen'
-              : 'text-chu-phu border-transparent hover:text-muc'
-          }`}
-        >
-          Lô mã
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={tab === 'tokens'}
-          onClick={() => setTab('tokens')}
-          className={`px-4 py-2 font-bold text-sm border-b-2 transition-colors ${
-            tab === 'tokens'
-              ? 'text-hong-sen border-hong-sen'
-              : 'text-chu-phu border-transparent hover:text-muc'
-          }`}
-        >
-          Tất cả mã
-        </button>
-      </div>
-
-      {error && (
-        <div role="alert" className="bg-do-nhat text-do-son px-4 py-3 rounded-2xl mb-4">{error}</div>
-      )}
-      {notice && (
-        <div className="bg-emerald-50 text-emerald-700 px-4 py-3 rounded-2xl mb-4 text-sm">{notice}</div>
-      )}
-
-      {loading && (
-        <p className="text-chu-phu text-sm">Đang tải…</p>
-      )}
-
-      {!loading && !error && !isReady && (
-        <div className="glass rounded-2xl border border-muc/10 p-8 text-chu-phu">
-          {tab === 'batches'
-            ? 'Chưa có lô mã nào. Tạo lô mới từ danh sách búp bê ở trên.'
-            : 'Chưa có mã nào trong hệ thống.'}
+      {(dollName || batchFilter) && (
+        <div className="flex flex-wrap gap-2">
+          {dollName && (
+            <span className={chipCls}>
+              Búp bê: {dollName}
+              <button type="button" onClick={() => { setProductFilter(undefined); resetPage(); }} aria-label="Bỏ lọc búp bê"><X size={12} /></button>
+            </span>
+          )}
+          {batchFilter && (
+            <span className={chipCls}>
+              Lô: {batchFilter.label}
+              <button type="button" onClick={() => { setBatchFilter(undefined); resetPage(); }} aria-label="Bỏ lọc lô"><X size={12} /></button>
+            </span>
+          )}
         </div>
       )}
 
-      {tab === 'batches' && batches.length > 0 && <BatchTable batches={batches} />}
+      <div role="tablist" aria-label="Chế độ xem mã" className="flex gap-1 border-b border-stone-200">
+        <button type="button" role="tab" aria-selected={tab === 'batches'} onClick={() => switchTab('batches')} className={tabCls(tab === 'batches')}>Lô mã</button>
+        <button type="button" role="tab" aria-selected={tab === 'tokens'} onClick={() => switchTab('tokens')} className={tabCls(tab === 'tokens')}>Tất cả mã</button>
+      </div>
 
-      {tab === 'tokens' && tokens.length > 0 && (
+      {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>}
+      {notice && <div role="status" className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">{notice}</div>}
+
+      {tab === 'tokens' && (
         <>
-          <BulkBar
-            selectedIds={selectedIds}
-            onClear={() => setSelected(new Set())}
-            onChanged={() => void load('tokens')}
-            onNotify={(msg, isErr) => isErr ? setError(msg) : setNotice(msg)}
-          />
-          <TokenTableWithSelect
-            tokens={tokenRows}
-            selected={selected}
-            onToggleSelect={toggleSelect}
-            onSelect={(id) => setDrawerId(id)}
-          />
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" role="group" aria-label="Lọc theo trạng thái">
+            {cards.map((c) => (
+              <button key={c.value || 'all'} type="button" aria-pressed={status === c.value}
+                onClick={() => { setStatus(c.value); resetPage(); }}
+                className={`rounded-xl border px-3 py-2 text-left transition-colors ${status === c.value ? 'border-blue-600 bg-blue-50' : 'border-stone-200 bg-white hover:bg-stone-50'}`}>
+                <span className="block text-xl font-semibold tabular-nums text-muc">{c.n ?? '–'}</span>
+                <span className="text-xs text-chu-phu">{c.label}</span>
+              </button>
+            ))}
+          </div>
+          <form onSubmit={(e) => { e.preventDefault(); setSearch(searchInput.trim()); resetPage(); }} className="relative w-full max-w-xs">
+            <Search size={14} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-chu-phu" aria-hidden="true" />
+            <input aria-label="Tìm theo mã" value={searchInput} onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Tìm theo mã (vd 0CBQB2)…" className="h-9 w-full rounded-md border border-stone-300 pl-8 pr-2 text-sm" />
+          </form>
         </>
       )}
 
-      <AdminPagination
-        page={page}
-        pageSize={pageSize}
-        total={tab === 'batches' ? batches.length : tokens.length}
-        onChange={setPage}
-      />
+      <div className="rounded-xl border border-stone-200 bg-white p-4 shadow-sm">
+        {loading ? (
+          <p className="py-6 text-center text-sm text-chu-phu">Đang tải…</p>
+        ) : tab === 'batches' ? (
+          batches.length === 0 && !error ? (
+            <p className="py-6 text-center text-sm text-chu-phu">
+              Chưa có lô mã nào. Dùng <strong>Nhập mã đã in</strong> cho thiệp đã in, hoặc <strong>Tạo lô mới</strong>.
+            </p>
+          ) : (
+            <BatchTable batches={batches} onExport={exportBatch}
+              onOpen={(b) => { setBatchFilter({ id: b.id, label: b.label }); setStatus(''); switchTab('tokens'); }} />
+          )
+        ) : (
+          <>
+            <BulkBar selectedIds={selectedIds} onClear={() => setSelected(new Set())} onChanged={() => void load()}
+              onNotify={(msg, isErr) => (isErr ? setError(msg) : setNotice(msg))} />
+            <TokenTable tokens={tokens} selected={selected} onToggleSelect={toggleSelect} onToggleAll={toggleAll}
+              onSelect={(id) => setDrawerId(id)} />
+          </>
+        )}
+      </div>
 
-      <TokenDrawer
-        tokenId={drawerId}
-        onClose={() => setDrawerId(null)}
-        onChanged={() => void load(tab)}
-        onTransfer={(id, last6) => setTransferTarget({ id, last6 })}
-      />
+      <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />
 
-      {createBatchFor && (
-        <CreateBatchDialog
-          open={!!createBatchFor}
-          productId={createBatchFor.id}
-          productName={createBatchFor.name}
-          onClose={() => setCreateBatchFor(null)}
-          onCreated={() => { setNotice('Đã tạo lô mới.'); void load(tab); }}
-        />
+      <TokenDrawer tokenId={drawerId} onClose={() => setDrawerId(null)} onChanged={() => void load()}
+        onTransfer={(id, last6) => setTransferTarget({ id, last6 })} />
+
+      {createFor && (
+        <CreateBatchDialog open productId={createFor.id} productName={createFor.name}
+          onClose={() => setCreateFor(null)}
+          onCreated={() => { setNotice(`Đã tạo lô mới cho ${createFor.name}.`); void load(); }} />
       )}
 
-      <ImportDialog
-        open={importOpen}
-        products={products}
-        onClose={() => setImportOpen(false)}
+      <ImportDialog open={importOpen} products={dolls} onClose={() => setImportOpen(false)}
         onImported={(batchId, message) => {
           setImportOpen(false);
           setNotice(message);
-          setBatchFilter(batchId);
-          setTab('tokens');
-        }}
-      />
+          setBatchFilter({ id: batchId, label: 'vừa nhập' });
+          setStatus('');
+          switchTab('tokens');
+        }} />
 
       {transferTarget && (
-        <TransferDialog
-          open={!!transferTarget}
-          tokenId={transferTarget.id}
-          tokenLast6={transferTarget.last6}
+        <TransferDialog open tokenId={transferTarget.id} tokenLast6={transferTarget.last6}
           onClose={() => setTransferTarget(null)}
-          onTransferred={() => { setNotice('Đã chuyển mã.'); void load(tab); }}
-        />
+          onTransferred={() => { setNotice('Đã chuyển mã.'); void load(); }} />
       )}
-    </section>
-  );
-}
-
-function TokenTableWithSelect({
-  tokens, selected, onToggleSelect, onSelect,
-}: {
-  tokens: QrTokenRow[];
-  selected: Set<string>;
-  onToggleSelect: (id: string) => void;
-  onSelect: (id: string) => void;
-}) {
-  if (tokens.length === 0) return <p className="text-sm text-chu-phu text-center py-6">Chưa có mã nào.</p>;
-  return (
-    <table className="w-full text-sm">
-      <thead className="text-chu-phu border-b border-muc/15">
-        <tr>
-          <th className="w-8" />
-          <th className="text-left py-2 font-medium">6 ký tự cuối</th>
-          <th className="text-left">Búp bê</th>
-          <th className="text-left">Lô</th>
-          <th className="text-left">Trạng thái</th>
-          <th className="text-left">Chủ</th>
-          <th className="text-left">Ngày tạo</th>
-        </tr>
-      </thead>
-      <tbody>
-        {tokens.map((t) => (
-          <tr
-            key={t.id}
-            className="border-b border-muc/10 hover:bg-hong-phan/30 cursor-pointer"
-            onClick={() => onSelect(t.id)}
-            data-testid={`token-row-${t.id}`}
-          >
-            <td className="py-2" onClick={(e) => e.stopPropagation()}>
-              <input
-                type="checkbox"
-                checked={selected.has(t.id)}
-                onChange={() => onToggleSelect(t.id)}
-                aria-label={`Chọn mã ${t.tokenLast6}`}
-                className="h-4 w-4 accent-hong-sen"
-              />
-            </td>
-            <td className="py-2 font-mono text-muc">…{t.tokenLast6}</td>
-            <td className="text-muc">{t.productName}</td>
-            <td className="text-chu-phu">{t.batchLabel ?? '—'}</td>
-            <td className="text-xs">{t.status}</td>
-            <td className="text-chu-phu text-xs font-mono">{t.ownerEmailMasked ?? '—'}</td>
-            <td className="text-chu-phu text-xs">{new Date(t.generatedAt).toLocaleString('vi-VN')}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    </div>
   );
 }
 

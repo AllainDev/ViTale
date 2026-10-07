@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './apiBase';
+import { reportClientError } from './clientLog';
 const BASE = API_BASE_URL;
 
 export class AdminApiError extends Error {
@@ -54,7 +55,14 @@ export async function downloadAdminFile(path: string, fallbackName: string): Pro
 
 /** Câu tiếng Việt cho nhân viên (admin chỉ tiếng Việt — D12). Có mã tra cứu khi lỗi máy chủ. */
 export function adminErrorText(err: unknown): string {
-  if (!(err instanceof AdminApiError)) return 'Không kết nối được máy chủ.';
+  if (!(err instanceof AdminApiError)) {
+    // V3-02: chỉ lỗi mạng mới là "mất kết nối"; lỗi JS khác phải lộ ra (có mã tra cứu + ghi log) thay vì bị che.
+    if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) return 'Không kết nối được máy chủ.';
+    const ref = Math.random().toString(36).slice(2, 10).toUpperCase();
+    const e = err instanceof Error ? err : new Error(String(err));
+    reportClientError({ message: `[admin ${ref}] ${e.message}`, stack: e.stack });
+    return `Có lỗi hiển thị. Mã tra cứu: ${ref}`;
+  }
   const map: Record<string, string> = {
     INVALID_CREDENTIALS: 'Sai tên đăng nhập hoặc mật khẩu.',
     INVALID_2FA_CODE: 'Mã xác thực không đúng.',

@@ -16,7 +16,22 @@
 | Task | Trạng thái | Commit |
 |---|---|---|
 | V3-00 | ✅ | b3c11c4 |
-| V3-01 | ✅ | (commit V3-01) |
+| V3-01 | ✅ | 6286b25 |
+| V3-02 | ✅ | (commit V3-02) |
+
+## TASK-V3-02 — Sửa trang Mã QR — ✅
+- Ngày: 2026-10-07
+- Commit: xem `git log --grep "V3-02"`
+- Bước 0 (tự quyết, không dừng): nguyên nhân gốc tab "Lô mã" xác định bằng đọc code + test, không chạy UI: `GET /admin/qr/batches` ⇒ SELECT cột `archived_at` không có trên DB tạo bằng migration (V3-017, đã vá ở V3-01) ⇒ 500; `adminQr.ts` dùng `request` của site khách ⇒ lỗi không phải `AdminApiError` ⇒ hiện "Không kết nối được máy chủ" (V3-015). Thêm: drawer đọc `detail.summary` trong khi API trả `detail.token` ⇒ drawer luôn lỗi; BulkBar đọc `res.total` (API trả `totalRequested`).
+- File: BE `QrDtos.cs` (+`token`, `qrUrl`, `ownerEmail`, `claimedAt`, `counts`), `QrTokenAdminService.cs` (đếm lô thật 1 truy vấn, email đầy đủ, lọc `expired`/email, tạo lô sinh mã thật, hết N+1), `QrController.cs` (`[RequirePasswordChanged]`), test `DollAdminTests` (+2). FE `adminQr.ts` (toàn bộ qua `adminFetch`), `adminApi.ts`, `app/admin/qr/page.tsx` (viết lại), `qr/BatchTable.tsx`, `TokenTable.tsx`, `TokenDrawer.tsx`, `BulkBar.tsx`, tạo `qr/qrStatus.ts`, `dolls/DollTokensTab.tsx` (chỉ tóm tắt + 2 nút), `dolls/StatusChip.tsx` (bỏ chip trạng thái mã trùng), xoá `dolls/RevokeDialog.tsx` (không còn dùng); test `qrStatus.test.ts`, `adminApi.test.ts` (đổi 1 test cũ theo hành vi mới của task).
+- Kiểm chứng: verify.ps1 PASS (build 0; BE 380/380; tsc 0; jest PASS); `npm run build` PASS; grep chuỗi trạng thái thô trong `components/admin/*.tsx` ⇒ rỗng.
+- Lệch so với task + lý do:
+  - Bước 10 (audit `qr.export_with_email`): không có file xuất CSV nào chứa email ⇒ không có gì để ghi; không tự thêm cột email vào CSV.
+  - Kiểm tay UI (`/admin/qr` thấy lô + tiến độ, chọn 2 mã ⇒ tải ZIP, chi tiết búp bê ⇒ tab Mã QR) **chưa làm** — chủ dự án kiểm sau deploy.
+  - ZIP hiện không chứa ảnh QR (V3-019) — cần quyết định.
+- FINDINGS: V3-003/004/008/014/015/016 ✅; mới V3-019.
+- Việc chủ dự án: deploy BE + FE; mở `/admin/qr` kiểm 3 thao tác ở trên; trả lời V3-019 (thêm `QRCoder`?).
+- Effort task kế: V3-03 = M.
 
 ## TASK-V3-01 — Nhập mã QR đã in — ✅
 - Ngày: 2026-10-07

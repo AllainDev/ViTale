@@ -2,8 +2,10 @@
 
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import { adminErrorText } from '@/lib/adminApi';
-import { adminQrApi, type QrTokenDetailDto } from '@/lib/adminQr';
+import { QRCodeSVG } from 'qrcode.react';
+import { adminErrorText } from '../../../lib/adminApi';
+import { adminQrApi, type QrTokenDetailDto } from '../../../lib/adminQr';
+import { isQrRevoked, qrStatusBadgeClass, qrStatusLabel } from './qrStatus';
 
 interface TokenDrawerProps {
   tokenId: string | null;
@@ -45,8 +47,8 @@ export function TokenDrawer({ tokenId, onClose, onChanged, onTransfer }: TokenDr
     );
   }
 
-  const s = detail.summary;
-  const isRevoked = s.status === 'revoked';
+  const s = detail.token;
+  const isRevoked = isQrRevoked(s.status);
   const canRestore = isRevoked;
   const canDelete = !s.isExported && !s.isPrinted && !s.claimedByTravelerId && !isRevoked;
   const canTransfer = !isRevoked && !!s.claimedByTravelerId;
@@ -88,15 +90,20 @@ export function TokenDrawer({ tokenId, onClose, onChanged, onTransfer }: TokenDr
 
   return (
     <DrawerShell title={`Mã …${s.tokenLast6}`} onClose={onClose}>
+      <div className="mb-4 flex flex-col items-center gap-2">
+        <QRCodeSVG value={s.qrUrl} size={200} level="M" includeMargin />
+        <code className="break-all text-center text-xs text-chu-phu">{s.token}</code>
+      </div>
       <dl className="grid grid-cols-2 gap-2 text-xs mb-4">
         <dt className="text-chu-phu">Búp bê</dt><dd>{s.productName}</dd>
         <dt className="text-chu-phu">Lô</dt><dd>{s.batchLabel ?? '—'}</dd>
-        <dt className="text-chu-phu">Trạng thái</dt><dd>{s.status}</dd>
+        <dt className="text-chu-phu">Trạng thái</dt><dd><span className={qrStatusBadgeClass(s.status)}>{qrStatusLabel(s.status)}</span></dd>
         <dt className="text-chu-phu">Ngày tạo</dt><dd>{new Date(s.generatedAt).toLocaleString('vi-VN')}</dd>
         <dt className="text-chu-phu">Hết hạn</dt><dd>{s.expiresAt ? new Date(s.expiresAt).toLocaleString('vi-VN') : '—'}</dd>
         <dt className="text-chu-phu">Đã in</dt><dd>{s.isPrinted ? '✓' : '—'}</dd>
         <dt className="text-chu-phu">Đã xuất</dt><dd>{s.isExported ? '✓' : '—'}</dd>
-        <dt className="text-chu-phu">Chủ</dt><dd className="font-mono">{s.ownerEmailMasked ?? '—'}</dd>
+        <dt className="text-chu-phu">Chủ</dt><dd className="break-all">{s.ownerEmail ?? '—'}</dd>
+        <dt className="text-chu-phu">Kích hoạt lúc</dt><dd>{s.claimedAt ? new Date(s.claimedAt).toLocaleString('vi-VN') : '—'}</dd>
       </dl>
 
       <label className="block text-xs font-medium text-chu-phu mb-1">Ghi chú</label>

@@ -1,5 +1,3 @@
-import type { TokenStatus } from '@/lib/adminDolls';
-
 export type ChipTone = 'green' | 'yellow' | 'red' | 'redSoft' | 'gray' | 'black' | 'blue';
 
 const TONE: Record<ChipTone, string> = {
@@ -18,24 +16,6 @@ export default function StatusChip({ tone, children, title }: { tone: ChipTone; 
       {children}
     </span>
   );
-}
-
-export const TOKEN_STATUS_LABEL: Record<TokenStatus, string> = {
-  Available: 'Còn trống',
-  Claimed: 'Đã kích hoạt',
-  Revoked: 'Thu hồi',
-  Expired: 'Hết hạn',
-};
-
-const TOKEN_STATUS_TONE: Record<TokenStatus, ChipTone> = {
-  Available: 'gray',
-  Claimed: 'green',
-  Revoked: 'redSoft',
-  Expired: 'yellow',
-};
-
-export function TokenStatusChip({ status }: { status: TokenStatus }) {
-  return <StatusChip tone={TOKEN_STATUS_TONE[status]}>{TOKEN_STATUS_LABEL[status]}</StatusChip>;
 }
 
 /** Chip trạng thái model của búp bê (dùng ở danh sách + đầu trang chi tiết). */

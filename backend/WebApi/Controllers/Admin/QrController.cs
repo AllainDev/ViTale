@@ -14,6 +14,7 @@ namespace WebApi.Controllers.Admin;
 [ApiController]
 [Route("api/v1/admin/qr")]
 [Authorize(Policy = StaffPolicies.Manager)]
+[RequirePasswordChanged] // V3-02: như mọi controller nhân viên khác (StaffControllerBase)
 public class QrController : ControllerBase
 {
     private readonly IQrTokenAdminService _service;

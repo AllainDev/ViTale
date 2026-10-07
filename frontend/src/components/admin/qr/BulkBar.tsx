@@ -1,8 +1,8 @@
 'use client';
 
 import { Download, Printer, X } from 'lucide-react';
-import { adminQrApi } from '@/lib/adminQr';
-import { adminErrorText } from '@/lib/adminApi';
+import { adminQrApi } from '../../../lib/adminQr';
+import { adminErrorText } from '../../../lib/adminApi';
 
 interface BulkBarProps {
   selectedIds: string[];
@@ -20,7 +20,7 @@ export function BulkBar({ selectedIds, onClear, onChanged, onNotify }: BulkBarPr
     if (!reason) return;
     try {
       const res = await adminQrApi.bulkRevoke(selectedIds, reason);
-      onNotify(`Đã thu hồi ${res.succeeded}/${res.total} mã (${res.skipped} bỏ qua).`);
+      onNotify(`Đã thu hồi ${res.succeeded}/${res.totalRequested} mã (${res.skipped} bỏ qua).`);
       onChanged();
       onClear();
     } catch (e) { onNotify(adminErrorText(e), true); }
@@ -29,7 +29,7 @@ export function BulkBar({ selectedIds, onClear, onChanged, onNotify }: BulkBarPr
   const onPrint = async () => {
     try {
       const res = await adminQrApi.bulkPrint(selectedIds);
-      onNotify(`Đã đánh dấu in ${res.succeeded}/${res.total} mã (${res.skipped} bỏ qua).`);
+      onNotify(`Đã đánh dấu in ${res.succeeded}/${res.totalRequested} mã (${res.skipped} bỏ qua).`);
       onChanged();
       onClear();
     } catch (e) { onNotify(adminErrorText(e), true); }
