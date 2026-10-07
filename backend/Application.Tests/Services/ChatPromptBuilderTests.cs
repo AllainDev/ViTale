@@ -137,7 +137,7 @@ public class ChatPromptBuilderTests
             CancellationToken.None);
 
         prompt.Should().ContainEquivalentOf("Safety");
-        prompt.Should().Contain("CHỈ trả lời về Hà Nội");
+        prompt.Should().Contain("CHỈ trả lời về ViTale, búp bê ViTale, văn hoá và du lịch Việt Nam");
 
         // Assert cũ (EndsWith(x, x)) luôn đúng nên không kiểm chứng được gì.
         // Kiểm tra theo cấu trúc: header "=== SAFETY RAILS" phải là header "=== ... ===" CUỐI CÙNG,

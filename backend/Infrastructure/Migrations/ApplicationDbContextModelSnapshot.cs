@@ -310,6 +310,33 @@ namespace Infrastructure.Migrations
                     b.ToTable("characters", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.ChatDailyUsage", b =>
+                {
+                    b.Property<Guid>("TravelerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("traveler_id");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<int>("Questions")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("questions");
+
+                    b.Property<int>("Tokens")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("tokens");
+
+                    b.HasKey("TravelerId", "Day");
+
+                    b.ToTable("chat_daily_usage", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.ChatMessage", b =>
                 {
                     b.Property<Guid>("Id")

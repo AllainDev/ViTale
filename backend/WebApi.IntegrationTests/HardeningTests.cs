@@ -71,7 +71,7 @@ public class HardeningTests
     {
         using var host = _factory.WithWebHostBuilder(b =>
             b.ConfigureTestServices(s => s.AddSingleton<IChatProvider, ThrowingProvider>()));
-        var client = host.CreateClient();
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host); // V3-08: chat cần đăng nhập
 
         var res = await client.PostAsJsonAsync("/api/v1/chat/stream", new { message = "xin chào", language = "vi" });
         var body = await res.Content.ReadAsStringAsync();

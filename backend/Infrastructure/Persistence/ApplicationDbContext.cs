@@ -50,6 +50,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<DollTokenEvent> DollTokenEvents => Set<DollTokenEvent>();
     public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
     public DbSet<QrImportPreview> QrImportPreviews => Set<QrImportPreview>();
+    public DbSet<ChatDailyUsage> ChatDailyUsages => Set<ChatDailyUsage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -588,6 +589,17 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
             e.HasIndex(x => x.PartnerId).HasDatabaseName("idx_vouchers_partner_id");
+        });
+
+        // ── ChatDailyUsage (V3-08) — traveler_id = Guid.Empty là hàng tổng hệ thống ⇒ không FK ──
+        modelBuilder.Entity<ChatDailyUsage>(e =>
+        {
+            e.ToTable("chat_daily_usage");
+            e.HasKey(x => new { x.TravelerId, x.Day });
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.Day).HasColumnName("day");
+            e.Property(x => x.Questions).HasColumnName("questions").HasDefaultValue(0);
+            e.Property(x => x.Tokens).HasColumnName("tokens").HasDefaultValue(0);
         });
 
         // ── GuestChatUsage ──────────────────────────────────────────

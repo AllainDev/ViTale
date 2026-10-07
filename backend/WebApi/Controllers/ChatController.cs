@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Application.DTOs;
+using Application.DTOs.Chat;
 using Application.DTOs.Tools;
 using Application.Interfaces.Repositories;
 using Application.Interfaces.Services;
@@ -58,30 +59,69 @@ public class ChatController : BaseController
         _logger = logger;
     }
 
-    /// <summary>
-    /// V26: hash IP client (SHA-256 + salt env) — không lưu IP thô. Trả về null nếu thiếu.
-    /// </summary>
-    private string? HashClientIp()
+    /// <summary>V3-08: lịch sử đưa vào model — tối đa 6 tin nhắn gần nhất.</summary>
+    private const int HistoryTurns = 6;
+
+    /// <summary>Khách hiện tại hoặc null (không có cookie/JWT) — chat không ném 401 chung chung.</summary>
+    private Traveler? TryGetTraveler()
     {
-        var raw = HttpContext.Connection.RemoteIpAddress?.ToString();
-        if (string.IsNullOrEmpty(raw)) return null;
-        var salt = HttpContext.RequestServices.GetService<IConfiguration>()?.GetValue<string>("GUEST_IP_HASH_KEY");
-        var input = salt is null ? raw : $"{salt}:{raw}";
-        var bytes = System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(input));
-        return Convert.ToHexString(bytes);
+        try { return CurrentTraveler; }
+        catch (UnauthorizedException) { return null; }
     }
 
-    /// <summary>GET /api/v1/chat/quota — đọc quota còn lại (không tốn lượt).</summary>
+    /// <summary>GET /api/v1/chat/quota — V3-08: { mode, limit, remaining, resetAt } (không tốn lượt).</summary>
     [HttpGet("chat/quota")]
     public async Task<IActionResult> GetQuota(CancellationToken ct)
     {
-        var ipHash = HashClientIp();
-        if (ipHash == null || await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
+        var q = await _quota.GetStatusAsync(TryGetTraveler(), ct);
+        return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, resetAt = q.ResetAt });
+    }
+
+    /// <summary>
+    /// V3-08: kiểm tra chung cho /message và /stream — rỗng/quá dài ⇒ 400, chưa đăng nhập ⇒ 401,
+    /// hết lượt/ngân sách ⇒ 403/503. Gọi TRƯỚC khi mở SSE để lỗi trả JSON.
+    /// </summary>
+    private async Task<(Traveler Traveler, ChatTicket Ticket)> BeginChatAsync(SendChatMessageRequest request, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(request.Message))
+            throw new ValidationException("Message cannot be empty");
+        var traveler = TryGetTraveler();
+        if (traveler is not { IsRegistered: true })
+            throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
+        var max = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<int?>("CHAT_MAX_INPUT_CHARS") ?? 500;
+        if (request.Message.Length > max)
+            throw new AppException("CHAT_MESSAGE_TOO_LONG", 400, $"Câu hỏi tối đa {max} ký tự.",
+                new Dictionary<string, object> { ["max"] = max });
+
+        var ticket = await _quota.BeginAsync(traveler, ct);
+
+        if (ChatPromptBuilder.IsInjectionSuspect(request.Message))
         {
-            return Ok(new { limit = int.MaxValue, used = 0, remaining = int.MaxValue, windowHours = 0, isOwner = true });
+            // Vẫn trả lời theo vai; chỉ ghi cờ để thống kê (V3-19/V3-21). Không lưu nội dung câu hỏi.
+            _logger.LogWarning("prompt_injection_suspect traveler={Traveler} length={Length}", traveler.Id, request.Message.Length);
+            await _errorLog.WriteAsync(AppErrorLog.Create(
+                traceId: WebApi.Middleware.TraceIds.Current(HttpContext), source: "server", level: "Warning",
+                message: "prompt_injection_suspect", method: Request.Method, path: Request.Path.Value,
+                statusCode: 200, errorCode: "PROMPT_INJECTION_SUSPECT", exceptionType: null, stack: null));
         }
-        var q = await _quota.GetRemainingAsync(ipHash, ct);
-        return Ok(new { limit = q.Limit, used = q.Used, remaining = q.Remaining, windowHours = q.WindowHours, isOwner = false });
+        return (traveler, ticket);
+    }
+
+    /// <summary>Lịch sử ≤ <see cref="HistoryTurns"/> tin + câu hỏi mới; tin của khách luôn bọc thẻ &lt;user_message&gt;.</summary>
+    private static List<ChatMessage> BuildMessages(IEnumerable<Domain.Entities.ChatMessage> history, string userMessage)
+    {
+        var messages = new List<ChatMessage>();
+        foreach (var msg in history.TakeLast(HistoryTurns))
+        {
+            messages.Add(msg.Role switch
+            {
+                MessageRole.User => new ChatMessage("user", ChatPromptBuilder.WrapUserMessage(msg.Content)),
+                MessageRole.Assistant => new ChatMessage("assistant", msg.Content),
+                _ => new ChatMessage("system", msg.Content)
+            });
+        }
+        messages.Add(new ChatMessage("user", ChatPromptBuilder.WrapUserMessage(userMessage)));
+        return messages;
     }
 
     /// <summary>
@@ -102,28 +142,25 @@ public class ChatController : BaseController
     public async Task<IActionResult> SendMessage(
         [FromBody] SendChatMessageRequest request, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(request.Message))
-            throw new ValidationException("Message cannot be empty");
+        var (traveler, ticket) = await BeginChatAsync(request, ct);
+        try
+        {
+            return await SendMessageCoreAsync(request, traveler, ticket, ct);
+        }
+        catch
+        {
+            await _quota.RefundAsync(ticket, CancellationToken.None);
+            throw;
+        }
+    }
 
-        // V26: chủ búp bê miễn trừ; khách bị đếm theo IP.
-        var ipHash = HashClientIp();
-        if (ipHash != null && !await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
-            await _quota.TryConsumeAsync(ipHash, ct);
-
+    private async Task<IActionResult> SendMessageCoreAsync(
+        SendChatMessageRequest request, Traveler traveler, ChatTicket ticket, CancellationToken ct)
+    {
         var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
 
-        // 1. Get or create session
-        ChatSession session;
-        if (request.SessionId.HasValue)
-        {
-            session = await _sessions.GetByIdAsync(request.SessionId.Value, ct)
-                      ?? ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-        }
-        else
-        {
-            session = ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-            await _sessions.CreateAsync(session, ct);
-        }
+        // 1. Get or create session (chỉ dùng phiên của chính mình)
+        var session = await GetOrCreateSessionAsync(request, traveler, ct);
 
         // 2. Build context
         var ctx = new ChatPromptContext(
@@ -140,20 +177,9 @@ public class ChatController : BaseController
         // 3. Build system prompt (retrieves KB, formats sections)
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
-        // 4. Build conversation history (last 10 messages)
+        // 4. Build conversation history (V3-08: ≤ 6 tin, tin khách bọc thẻ)
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
-        var messages = new List<ChatMessage>();
-        foreach (var msg in history.TakeLast(10))
-        {
-            var role = msg.Role switch
-            {
-                MessageRole.User => "user",
-                MessageRole.Assistant => "assistant",
-                _ => "system"
-            };
-            messages.Add(new ChatMessage(role, msg.Content));
-        }
-        messages.Add(new ChatMessage("user", request.Message));
+        var messages = BuildMessages(history, request.Message);
 
         // 5. First LLM call (with tools if provider supports it)
         var supportsTools = _provider.SupportsToolCalling;
@@ -168,7 +194,7 @@ public class ChatController : BaseController
 
         // 6. Execute tool calls if any
         var invokedTools = new List<string>();
-        var kbTopics = new List<string>();
+        var tokensUsed = firstResp.PromptTokens + firstResp.CompletionTokens;
         string finalContent;
         if (firstResp.ToolCalls.Count > 0 && supportsTools)
         {
@@ -194,6 +220,7 @@ public class ChatController : BaseController
                 Temperature: 0.7
             ), ct);
             finalContent = secondResp.Content;
+            tokensUsed += secondResp.PromptTokens + secondResp.CompletionTokens;
         }
         else
         {
@@ -210,6 +237,8 @@ public class ChatController : BaseController
         await _messages.CreateAsync(userMsg, ct);
         var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
         await _messages.CreateAsync(assistantMsg, ct);
+
+        await _quota.RecordTokensAsync(ticket, tokensUsed, ct);
 
         _logger.LogInformation(
             "Chat: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} latency_ok",
@@ -240,9 +269,23 @@ public class ChatController : BaseController
     public async Task SendMessageStream(
         [FromBody] SendChatMessageRequest request, CancellationToken ct)
     {
-        if (string.IsNullOrWhiteSpace(request.Message))
-            throw new ValidationException("Message cannot be empty");
+        // V3-08: kiểm đăng nhập/độ dài/lượt TRƯỚC khi mở SSE ⇒ lỗi trả JSON đúng mã.
+        var (traveler, ticket) = await BeginChatAsync(request, ct);
+        var completed = false;
+        try
+        {
+            completed = await StreamCoreAsync(request, traveler, ticket, ct);
+        }
+        finally
+        {
+            if (!completed) await _quota.RefundAsync(ticket, CancellationToken.None);
+        }
+    }
 
+    /// <summary>Trả true khi stream xong và đã lưu câu trả lời; false ⇒ caller hoàn lượt.</summary>
+    private async Task<bool> StreamCoreAsync(
+        SendChatMessageRequest request, Traveler traveler, ChatTicket ticket, CancellationToken ct)
+    {
         var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
 
         // SSE headers — phải set TRƯỚC khi ghi response body.
@@ -252,17 +295,7 @@ public class ChatController : BaseController
         Response.Headers["X-Accel-Buffering"] = "no"; // disable proxy buffering
 
         // 1. Session
-        ChatSession session;
-        if (request.SessionId.HasValue)
-        {
-            session = await _sessions.GetByIdAsync(request.SessionId.Value, ct)
-                      ?? ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-        }
-        else
-        {
-            session = ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-            await _sessions.CreateAsync(session, ct);
-        }
+        var session = await GetOrCreateSessionAsync(request, traveler, ct);
 
         // 2. Context + history
         var ctx = new ChatPromptContext(
@@ -277,18 +310,7 @@ public class ChatController : BaseController
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
-        var messages = new List<ChatMessage>();
-        foreach (var msg in history.TakeLast(10))
-        {
-            var role = msg.Role switch
-            {
-                MessageRole.User => "user",
-                MessageRole.Assistant => "assistant",
-                _ => "system"
-            };
-            messages.Add(new ChatMessage(role, msg.Content));
-        }
-        messages.Add(new ChatMessage("user", request.Message));
+        var messages = BuildMessages(history, request.Message);
 
         // 3. First non-streaming call (decide tools). Không stream vì cần full tool_calls.
         var supportsTools = _provider.SupportsToolCalling;
@@ -323,8 +345,9 @@ public class ChatController : BaseController
 
         // 4. Stream the final response (câu trả lời thực sự)
         var contentBuffer = new StringBuilder();
-        var totalPrompt = firstResp.PromptTokens;
-        var totalCompletion = firstResp.CompletionTokens;
+        var firstCallTokens = firstResp.PromptTokens + firstResp.CompletionTokens;
+        var totalPrompt = 0;
+        var totalCompletion = 0;
         string finalProvider = firstResp.ProviderName;
         bool streamOk = true;
         string? streamError = null;
@@ -382,10 +405,13 @@ public class ChatController : BaseController
 
         if (!streamOk)
         {
-            // Không lưu message, đóng stream.
+            // Không lưu message, đóng stream; token lượt gọi đầu vẫn tính vào ngân sách.
+            await _quota.RecordTokensAsync(ticket, firstCallTokens, CancellationToken.None);
             await Response.Body.FlushAsync();
-            return;
+            return false;
         }
+
+        await _quota.RecordTokensAsync(ticket, firstCallTokens + totalPrompt + totalCompletion, ct);
 
         // 5. Post-process: strip thinking tags + parse action tags
         var finalContent = StripHtmlTags(contentBuffer.ToString());
@@ -413,6 +439,20 @@ public class ChatController : BaseController
             completionTokens = totalCompletion
         });
         await Response.Body.FlushAsync();
+        return true;
+    }
+
+    /// <summary>Phiên chat của chính khách; id lạ / của người khác ⇒ tạo phiên mới (không đọc lịch sử người khác).</summary>
+    private async Task<ChatSession> GetOrCreateSessionAsync(SendChatMessageRequest request, Traveler traveler, CancellationToken ct)
+    {
+        if (request.SessionId.HasValue)
+        {
+            var existing = await _sessions.GetByIdAsync(request.SessionId.Value, ct);
+            if (existing is not null && existing.TravelerId == traveler.Id) return existing;
+        }
+        var session = ChatSession.Create(traveler.Id, request.CurrentCheckpointId);
+        await _sessions.CreateAsync(session, ct);
+        return session;
     }
 
     /// <summary>
