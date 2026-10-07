@@ -28,6 +28,7 @@ public class ChatController : BaseController
     private readonly IDollOwnershipService _dolls;
     private readonly IChatQuotaService _quota;
     private readonly ILogger<ChatController> _logger;
+    private readonly IErrorLogWriter _errorLog;
 
     private static readonly Regex ActionTagRegex =
         new(@"\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]", RegexOptions.Compiled);
@@ -42,8 +43,10 @@ public class ChatController : BaseController
         ChatToolExecutor toolExecutor,
         IDollOwnershipService dolls,
         IChatQuotaService quota,
-        ILogger<ChatController> logger)
+        ILogger<ChatController> logger,
+        IErrorLogWriter errorLog)
     {
+        _errorLog = errorLog;
         _sessions = sessions;
         _messages = messages;
         _checkpoints = checkpoints;
@@ -363,7 +366,8 @@ public class ChatController : BaseController
                     case ChatStreamKind.Error:
                         streamOk = false;
                         streamError = chunk.Delta ?? "Unknown stream error";
-                        await WriteSseEvent("error", new { message = streamError });
+                        _logger.LogError("Chat stream provider error: {Error}", streamError);
+                        await WriteStreamErrorAsync(streamError, null);
                         break;
                 }
             }
@@ -373,7 +377,7 @@ public class ChatController : BaseController
             streamOk = false;
             streamError = ex.Message;
             _logger.LogError(ex, "Stream failed mid-flight");
-            try { await WriteSseEvent("error", new { message = streamError }); } catch { /* connection lost */ }
+            try { await WriteStreamErrorAsync(streamError, ex); } catch { /* connection lost */ }
         }
 
         if (!streamOk)
@@ -415,6 +419,17 @@ public class ChatController : BaseController
     /// Ghi một SSE event theo định dạng <c>event: name\ndata: json\n\n</c>.
     /// Caller đảm bảo <see cref="Response"/> đã được cấu hình headers trước.
     /// </summary>
+    /// <summary>V3-03 (D10): khách chỉ nhận mã lỗi + traceId; chi tiết vào log + app_error_logs.</summary>
+    private async Task WriteStreamErrorAsync(string detail, Exception? ex)
+    {
+        var traceId = WebApi.Middleware.TraceIds.Current(HttpContext);
+        await _errorLog.WriteAsync(Domain.Entities.AppErrorLog.Create(
+            traceId: traceId, source: "server", level: "Error", message: detail,
+            method: Request.Method, path: Request.Path.Value, statusCode: 200, errorCode: "CHAT_PROVIDER_ERROR",
+            exceptionType: ex?.GetType().FullName, stack: ex?.ToString()));
+        await WriteSseEvent("error", new { errorCode = "CHAT_PROVIDER_ERROR", traceId });
+    }
+
     private async Task WriteSseEvent(string eventName, object data)
     {
         var json = JsonSerializer.Serialize(data);

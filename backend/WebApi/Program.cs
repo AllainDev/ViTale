@@ -547,6 +547,26 @@ try
     // 0. Forwarded headers PHẢI đứng đầu — mọi thứ phía sau mới thấy IP client đúng
     app.UseForwardedHeaders();
 
+    // 0b. V3-03 (FINDINGS V3-001): Cloud Run không có dải IP proxy cố định cho TRUSTED_PROXIES ⇒ lấy IP khách
+    // từ X-Forwarded-For do GFE nối thêm. Bật mặc định khi có K_SERVICE (Cloud Run tự đặt); tắt bằng
+    // CLOUD_RUN_TRUST_LAST_XFF=false. CLOUD_RUN_XFF_HOPS = vị trí tính từ cuối (mặc định 1) — chỉnh nếu
+    // kiểm thật thấy IP khách nằm chỗ khác (docs/v3/V3-03-HUONG-DAN-CLOUD-RUN.md).
+    var xffFlag = app.Configuration["CLOUD_RUN_TRUST_LAST_XFF"];
+    var trustCloudRunXff = string.IsNullOrWhiteSpace(xffFlag)
+        ? !string.IsNullOrWhiteSpace(app.Configuration["K_SERVICE"])
+        : xffFlag.Equals("true", StringComparison.OrdinalIgnoreCase);
+    if (trustCloudRunXff && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("TRUSTED_PROXIES")))
+    {
+        var hops = int.TryParse(app.Configuration["CLOUD_RUN_XFF_HOPS"], out var h) && h >= 1 ? h : 1;
+        Log.Information("Cloud Run: client IP = X-Forwarded-For element #{Hops} from the end", hops);
+        app.Use((ctx, next) =>
+        {
+            if (WebApi.Security.CloudRunClientIp.TryPick(ctx.Request.Headers["X-Forwarded-For"], hops, out var ip))
+                ctx.Connection.RemoteIpAddress = ip;
+            return next();
+        });
+    }
+
     // Cloud Run luôn terminate TLS; container chỉ thấy http → OAuth tạo redirect_uri http:// bị Google từ chối.
     // Bật FORCE_HTTPS_SCHEME=true trên Cloud Run. ponytail: thay bằng TRUSTED_PROXIES khi có dải IP proxy cố định (TASK-V32).
     if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")

@@ -19,7 +19,7 @@
 - **Mức độ**: 🔴
 - **Mô tả**: Không đặt `TRUSTED_PROXIES` ⇒ code tắt `X-Forwarded-For` và dùng IP TCP. Trên Cloud Run, IP TCP là của hạ tầng Google, không phải của khách ⇒ rate limit theo IP, lượt chat thử theo IP (D14), khoá claim sai mã (D15) có thể đang **dùng chung cho mọi người**. Chưa xác minh được giá trị env production.
 - **Đề xuất**: V3-00 kiểm log; V3-03 sửa (Cloud Run: tin đúng 1 lớp `X-Forwarded-For`), V3-04 chuyển sang `X-Real-IP` do proxy ký.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-03 (code: lấy IP từ X-Forwarded-For khi có K_SERVICE) — chờ chủ dự án kiểm thật theo V3-03-HUONG-DAN-CLOUD-RUN.md §3
 
 ### V3-002 — Lô 01 (50 mã đã in) chưa có trên DB production
 - **File / dòng**: trang `/admin/qr` production chỉ có 2 mã (lô `20261006-0915`, `20261006-0013`); `Claude outputs/qr-lo-01-nang-tam/noi-bo/nhap-vao-db.sql` chưa chạy trên production (D17 mục 4)
@@ -43,19 +43,19 @@
 - **File / dòng**: `backend/WebApi/Controllers/ChatController.cs` ~366, ~376 (`WriteSseEvent("error", new { message = streamError })`, `ex.Message`)
 - **Mức độ**: 🟠 — trái D10
 - **Đề xuất**: V3-03 — trả `{ errorCode, traceId }`, ghi chi tiết vào log.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-03
 
 ### V3-006 — `/health` công khai lộ trạng thái DB + phiên bản
 - **File / dòng**: `backend/WebApi/Controllers/HealthController.cs`; kiểm thật: `GET https://api.vitale.com.vn/health` ⇒ `{"status":"healthy","timestamp":…,"database":"connected","version":"1.0.0"}`
 - **Mức độ**: 🟡
 - **Đề xuất**: V3-03 — chỉ trả `{ status }`, chi tiết chuyển sang `/api/v1/admin/system/health`.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-03
 
 ### V3-007 — Đăng nhập tự động `?dev=1` nằm trong bản build production
 - **File / dòng**: `frontend/src/components/CanvasWrapper.tsx` (khối "Dev bypass", gửi `dev@vitale.vn` / mật khẩu cứng)
 - **Mức độ**: 🟡 — tài khoản dev không seed ở production (V31) nên hiện vô hại, nhưng mật khẩu nằm trong JS công khai
 - **Đề xuất**: V3-03 — chỉ chạy khi `process.env.NODE_ENV === 'development'`.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-03
 
 ### V3-008 — Trang Mã QR: nhãn lạ, trạng thái tiếng Anh, cột Chủ trống
 - **File / dòng**: `frontend/src/app/admin/qr/page.tsx:96` (`D15`), `:99` (chip "Lọc: 44444444" khi không tìm thấy tên búp bê); `components/admin/qr/TokenTable.tsx` (in thẳng `claimed`; cột Chủ đọc `ownerEmailMasked` nhưng API danh sách trả null)

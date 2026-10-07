@@ -1,10 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Application.DTOs;
 using Infrastructure.Persistence;
 
 namespace WebApi.Controllers;
 
+/// <summary>V3-03: health công khai chỉ trả <c>{ status }</c> (200/503). Chi tiết DB/phiên bản ở <c>/api/v1/admin/system/health</c>.</summary>
 [ApiController]
 [Route("")]
 public class HealthController : ControllerBase
@@ -25,13 +25,12 @@ public class HealthController : ControllerBase
         try
         {
             await _db.Database.ExecuteSqlRawAsync("SELECT 1", ct);
-            return Ok(new HealthResponse("healthy", DateTime.UtcNow, "connected", "1.0.0"));
+            return Ok(new { status = "healthy" });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Health check database connectivity failed");
-            return StatusCode(503, new HealthResponse("unhealthy", DateTime.UtcNow, "disconnected", "1.0.0"));
+            return StatusCode(503, new { status = "unhealthy" });
         }
     }
 }
-

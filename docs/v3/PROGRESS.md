@@ -17,7 +17,18 @@
 |---|---|---|
 | V3-00 | ✅ | b3c11c4 |
 | V3-01 | ✅ | 6286b25 |
-| V3-02 | ✅ | (commit V3-02) |
+| V3-02 | ✅ | b9277bb |
+| V3-03 | ✅ | (commit V3-03) |
+
+## TASK-V3-03 — Chặn chi phí + gia cố backend — ✅
+- Ngày: 2026-10-07
+- Commit: xem `git log --grep "V3-03"`
+- Bước 0 (tự quyết, không dừng): tài liệu Google chỉ mô tả rõ XFF cho Load Balancer (`…,<client-ip>,<lb-ip>`); với Cloud Run gọi trực tiếp, GFE nối IP khách vào cuối ⇒ mặc định lấy **phần tử cuối**, nhưng làm vị trí **cấu hình được** (`CLOUD_RUN_XFF_HOPS`) để chủ dự án chỉnh không cần sửa code nếu kiểm thật khác. Lệnh kiểm + lọc log ở `V3-03-HUONG-DAN-CLOUD-RUN.md` §3.
+- File: tạo `WebApi/Security/CloudRunClientIp.cs`, `WebApi.IntegrationTests/HardeningTests.cs` (4 test), `docs/v3/V3-03-HUONG-DAN-CLOUD-RUN.md`; sửa `Program.cs` (middleware IP sau `UseForwardedHeaders`, trước rate limiter), `ChatController.cs` (SSE lỗi = `{ errorCode: CHAT_PROVIDER_ERROR, traceId }` + ghi `app_error_logs`), `HealthController.cs` (`{ status }`), `.env.example`, `frontend/src/components/CanvasWrapper.tsx`; xoá `Application/DTOs/System/HealthResponse.cs` (hết dùng). `/admin/system/health` đã có sẵn DB + version — không cần sửa `SystemController`.
+- Kiểm chứng: verify.ps1 PASS (BE 384/384, tsc 0, jest PASS); `npm run build` rồi `grep -rl "DevPass123\|dev@vitale.vn" frontend/out` ⇒ 0 file; `/health` chỉ có khoá `status` (integration test thay cho `curl localhost`).
+- Lệch: bước `curl localhost:5000/health` chạy bằng integration test thay vì server thật.
+- Việc chủ dự án: deploy BE + FE; chạy lệnh `gcloud run services update …` (§1 hướng dẫn); kiểm IP theo §3; kiểm `/health` và `?dev=1` theo §4.
+- Effort task kế: V3-04 = H.
 
 ## TASK-V3-02 — Sửa trang Mã QR — ✅
 - Ngày: 2026-10-07

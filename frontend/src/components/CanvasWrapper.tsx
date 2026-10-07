@@ -57,7 +57,9 @@ export default function CanvasWrapper() {
 
   // Dev bypass: auto-login as the seeded dev user when ?dev=1 is present.
   // Lets a developer reach the 3D Assistant without scanning a QR code.
+  // V3-03: chỉ ở `next dev` — bản build production loại bỏ cả khối (không còn mật khẩu trong JS công khai).
   React.useEffect(() => {
+    if (process.env.NODE_ENV !== 'development') return;
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     if (params.get('dev') !== '1') return;
