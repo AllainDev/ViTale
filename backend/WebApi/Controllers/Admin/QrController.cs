@@ -1,6 +1,7 @@
 using Application.DTOs.Admin;
 using Application.Interfaces.Persistence;
 using Application.Interfaces.Services;
+using Domain.Constants;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -18,12 +19,39 @@ public class QrController : ControllerBase
     private readonly IQrTokenAdminService _service;
     private readonly IQrExportService _export;
     private readonly IUnitOfWork _uow;
+    private readonly IQrImportService _import;
+    private readonly IStaffAudit _audit;
 
-    public QrController(IQrTokenAdminService service, IQrExportService export, IUnitOfWork uow)
+    public QrController(IQrTokenAdminService service, IQrExportService export, IUnitOfWork uow,
+        IQrImportService import, IStaffAudit audit)
     {
         _service = service;
         _export = export;
         _uow = uow;
+        _import = import;
+        _audit = audit;
+    }
+
+    /// <summary>V3-01: xem trước file mã đã in (CSV) — không ghi mã, chỉ lưu bản xem trước 15 phút.</summary>
+    [HttpPost("import/preview")]
+    [RequestSizeLimit(3 * 1024 * 1024)]
+    public async Task<IActionResult> ImportPreview([FromForm] IFormFile? file, [FromForm] Guid productId, CancellationToken ct)
+    {
+        if (file == null || file.Length == 0 || file.Length > Application.Services.QrImportCsvParser.MaxBytes)
+            throw new AppException("IMPORT_FILE_INVALID", 400, "File must be 1 byte to 2 MB.");
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        return Ok(await _import.PreviewAsync(ms.ToArray(), productId, GetCurrentStaffId(), ct));
+    }
+
+    /// <summary>V3-01: xác nhận bản xem trước ⇒ tạo lô + mã mới + gắn mã cũ vào lô (1 transaction).</summary>
+    [HttpPost("import/commit")]
+    public async Task<IActionResult> ImportCommit([FromBody] QrImportCommitRequest body, CancellationToken ct)
+    {
+        var result = await _import.CommitAsync(body.PreviewId, body.BatchLabel, body.Note, GetCurrentStaffId(), ct);
+        await _audit.LogAsync(StaffAuditActions.QrImported, "qr_batch", result.BatchId.ToString(),
+            $"{result.Created} mới, {result.Attached} gắn, {result.Skipped} bỏ qua", ct: ct);
+        return Ok(result);
     }
 
     [HttpGet("batches")]
@@ -187,7 +215,8 @@ public class QrController : ControllerBase
 
     private Guid GetCurrentStaffId()
     {
-        var claim = User.FindFirst("tid")?.Value ?? User.FindFirst("tenantid")?.Value;
+        // V3-01: claim đúng là StaffClaims.StaffId ("tid" không bao giờ có ⇒ trước đây luôn Guid.Empty).
+        var claim = User.FindFirst(StaffClaims.StaffId)?.Value;
         return Guid.TryParse(claim, out var id) ? id : Guid.Empty;
     }
 }

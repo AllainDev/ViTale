@@ -53,6 +53,7 @@ public static class StaffAuditActions
     // Tokens (Manager)
     public const string TokensGenerated = "tokens.generated";
     public const string TokenRevoked = "token.revoked";
+    public const string QrImported = "qr.import";
 
     // Regions / Checkpoints (Manager)
     public const string RegionCreated = "region.created";

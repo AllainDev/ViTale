@@ -53,6 +53,13 @@ public class DollToken
         CreatedByStaffId = staffId;
     }
 
+    /// <summary>V3-01: gắn mã vào lô (nhập mã đã in). Nhãn lô cũ được thay bằng nhãn của lô.</summary>
+    public void AssignBatch(Guid batchId, string batchLabel)
+    {
+        BatchId = batchId;
+        BatchLabel = batchLabel;
+    }
+
     /// <summary>Thu hồi mã (in lỗi, mất, hỗ trợ gỡ khỏi user). Không đảo ngược được.</summary>
     public void Revoke(string reason, DateTime nowUtc)
     {

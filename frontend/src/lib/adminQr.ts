@@ -66,6 +66,28 @@ export interface QrBulkResultDto {
 }
 
 import { request } from './api';
+import { adminFetch } from './adminApi';
+
+/** V3-01: nhập mã đã in — kết quả xem trước (01-CONTRACTS v3). Không bao giờ chứa mã đầy đủ. */
+export type QrImportResult =
+  | 'new' | 'attach' | 'existsSameBatch' | 'conflict' | 'invalidFormat' | 'invalidSignature' | 'duplicateInFile';
+
+export interface QrImportPreviewDto {
+  previewId: string;
+  expiresAt: string;
+  productId: string;
+  productName: string;
+  counts: Record<QrImportResult, number>;
+  rows: { line: number; last6: string; result: QrImportResult }[];
+  warnings: string[];
+}
+
+export interface QrImportCommitResultDto {
+  batchId: string;
+  created: number;
+  attached: number;
+  skipped: number;
+}
 
 export const adminQrApi = {
   listBatches: async (productId?: string) => {
@@ -96,6 +118,14 @@ export const adminQrApi = {
     }),
   createBatch: (productId: string, count: number, label?: string, note?: string) =>
     request<QrBatchSummaryDto>(`/admin/qr/batches`, { method: 'POST', body: JSON.stringify({ productId, count, label, note }) }),
+  importPreview: (productId: string, file: File) => {
+    const form = new FormData();
+    form.append('productId', productId);
+    form.append('file', file);
+    return adminFetch<QrImportPreviewDto>('/admin/qr/import/preview', { method: 'POST', body: form });
+  },
+  importCommit: (previewId: string, batchLabel: string, note?: string) =>
+    adminFetch<QrImportCommitResultDto>('/admin/qr/import/commit', { method: 'POST', json: { previewId, batchLabel, note } }),
   exportZip: async (body: { tokenIds?: string[]; batchId?: string; includeRevoked?: boolean }) => {
     const res = await fetch('/api/v1/admin/qr/export', {
       method: 'POST',

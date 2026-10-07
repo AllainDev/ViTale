@@ -49,6 +49,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<DollTokenBatch> DollTokenBatches => Set<DollTokenBatch>();
     public DbSet<DollTokenEvent> DollTokenEvents => Set<DollTokenEvent>();
     public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
+    public DbSet<QrImportPreview> QrImportPreviews => Set<QrImportPreview>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -735,9 +736,28 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Note).HasColumnName("note").IsRequired(false).HasMaxLength(500);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
+            // V3-01: FK đã có trong DB (migration V27) — khai báo để EF chèn token trước event cùng một SaveChanges.
+            e.HasOne<DollToken>().WithMany().HasForeignKey(x => x.TokenId)
+                .HasConstraintName("fk_doll_token_events_token").OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => x.TokenId).HasDatabaseName("idx_doll_token_events_token_id");
             e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_doll_token_events_created_at");
             e.HasIndex(x => new { x.TokenId, x.CreatedAt }).HasDatabaseName("idx_doll_token_events_token_time");
+        });
+
+        // ── QrImportPreview (V3-01) ─────────────────────────────
+        modelBuilder.Entity<QrImportPreview>(e =>
+        {
+            e.ToTable("qr_import_previews");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.StaffId).HasColumnName("staff_id");
+            e.Property(x => x.ProductId).HasColumnName("product_id");
+            e.Property(x => x.Payload).HasColumnName("payload").HasColumnType("jsonb").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            e.Property(x => x.CommittedAt).HasColumnName("committed_at").IsRequired(false);
+
+            e.HasIndex(x => x.ExpiresAt).HasDatabaseName("idx_qr_import_previews_expires_at");
         });
 
         // ── ClaimFailure ────────────────────────────────────────

@@ -79,6 +79,8 @@ export function adminErrorText(err: unknown): string {
     MODEL_IN_USE: 'Model đang gắn với búp bê (hoặc búp bê đã có người sở hữu).',
     MODEL_FILE_INVALID: 'File không phải model .glb hợp lệ.',
     MODEL_FILE_TOO_LARGE: 'File vượt quá 50 MB.',
+    IMPORT_FILE_INVALID: 'File không đọc được: cần CSV ≤ 2 MB, ≤ 1000 dòng, có cột token (hoặc url_trong_qr).',
+    IMPORT_PREVIEW_EXPIRED: 'Bản xem trước đã hết hạn (15 phút) hoặc đã nhập. Hãy chọn lại file.',
   };
   if (map[err.code]) return map[err.code];
   return err.status >= 500 ? `Lỗi máy chủ. Mã tra cứu: ${(err.traceId ?? '').replace(/^00-/, '').slice(0, 8).toUpperCase()}` : err.message || 'Có lỗi xảy ra.';

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Plus, QrCode } from 'lucide-react';
+import { QrCode, Upload } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
 import { AdminPagination } from '@/components/admin/AdminPagination';
 import { BatchTable } from '@/components/admin/qr/BatchTable';
@@ -11,6 +11,7 @@ import { TokenTable, type QrTokenRow } from '@/components/admin/qr/TokenTable';
 import { TokenDrawer } from '@/components/admin/qr/TokenDrawer';
 import { BulkBar } from '@/components/admin/qr/BulkBar';
 import { CreateBatchDialog } from '@/components/admin/qr/CreateBatchDialog';
+import { ImportDialog } from '@/components/admin/qr/ImportDialog';
 import { TransferDialog } from '@/components/admin/qr/TransferDialog';
 import { adminQrApi, type QrBatchSummaryDto, type QrTokenSummaryDto } from '@/lib/adminQr';
 import { useAdminPaging } from '@/hooks/useAdminPaging';
@@ -34,6 +35,8 @@ function PageInner() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [createBatchFor, setCreateBatchFor] = useState<{ id: string; name: string } | null>(null);
   const [products, setProducts] = useState<{ id: string; name: string }[]>([]);
+  const [importOpen, setImportOpen] = useState(false);
+  const [batchFilter, setBatchFilter] = useState<string | undefined>(undefined);
 
   const isReady = useMemo(() => batches.length > 0 || tokens.length > 0, [batches, tokens]);
 
@@ -45,7 +48,7 @@ function PageInner() {
         const res = await adminQrApi.listBatches(productFilter);
         setBatches(res.items);
       } else {
-        const res = await adminQrApi.listTokens({ productId: productFilter });
+        const res = await adminQrApi.listTokens({ productId: productFilter, batchId: batchFilter });
         setTokens(res.items);
       }
     } catch (err) {
@@ -53,7 +56,7 @@ function PageInner() {
     } finally {
       setLoading(false);
     }
-  }, [productFilter]);
+  }, [productFilter, batchFilter]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải khi mount + đổi tab / productFilter
@@ -101,7 +104,18 @@ function PageInner() {
               aria-label="Bỏ lọc búp bê" className="text-chu-phu hover:text-muc">×</button>
           </span>
         )}
-        <div className="ml-auto">
+        {batchFilter && (
+          <span className="ml-2 inline-flex items-center gap-2 rounded-md bg-hong-phan/40 px-2 py-1 text-xs text-muc">
+            Lọc theo lô vừa nhập
+            <button type="button" onClick={() => setBatchFilter(undefined)}
+              aria-label="Bỏ lọc lô" className="text-chu-phu hover:text-muc">×</button>
+          </span>
+        )}
+        <div className="ml-auto flex items-center gap-2">
+          <button type="button" onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-md border border-muc/30 px-3 py-1.5 text-sm text-muc hover:bg-hong-phan/30">
+            <Upload className="h-4 w-4" aria-hidden="true" /> Nhập mã đã in
+          </button>
           {products.length > 0 && (
             <select
               onChange={(e) => {
@@ -212,6 +226,18 @@ function PageInner() {
           onCreated={() => { setNotice('Đã tạo lô mới.'); void load(tab); }}
         />
       )}
+
+      <ImportDialog
+        open={importOpen}
+        products={products}
+        onClose={() => setImportOpen(false)}
+        onImported={(batchId, message) => {
+          setImportOpen(false);
+          setNotice(message);
+          setBatchFilter(batchId);
+          setTab('tokens');
+        }}
+      />
 
       {transferTarget && (
         <TransferDialog

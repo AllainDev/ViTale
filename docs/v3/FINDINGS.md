@@ -92,3 +92,38 @@
 - **Mức độ**: 🟢 — chạy vào production có thể làm Cloud Run bật nhiều instance (tốn tiền)
 - **Đề xuất**: V3-22 thay bằng thư mục `loadtest/`.
 - **Trạng thái**: 🆕
+
+## Phát hiện khi chạy đợt 3 (Claude Code)
+
+### V3-014 — "Tạo lô mã" ở trang Mã QR không sinh mã nào
+- **Phát hiện khi làm**: TASK-V3-01
+- **File / dòng**: `backend/Infrastructure/Services/QrTokenAdminService.cs:48-53` (vòng lặp placeholder rỗng), `UpdateBatchAsync` ném `NotImplementedException`
+- **Mức độ**: 🟠 — `POST /admin/qr/batches` tạo lô rỗng (0 mã); mã thật chỉ sinh được ở tab QR của búp bê (`DollsController.GenerateTokens`, không gắn `BatchId`)
+- **Đề xuất**: V3-02 — `CreateBatchAsync` gọi `ITokenService.GenerateTokensAsync` rồi `AssignBatch` (đã có từ V3-01).
+- **Trạng thái**: 🆕
+
+### V3-015 — `adminQr.ts` gọi API bằng `request` của site khách, không phải `adminFetch`
+- **Phát hiện khi làm**: TASK-V3-01
+- **File / dòng**: `frontend/src/lib/adminQr.ts` (mọi hàm trừ `importPreview/importCommit`)
+- **Mức độ**: 🔴 — thiếu header `X-ViTale-Staff` ⇒ mọi thao tác ghi (thu hồi, in, chuyển, tạo lô) bị 403 `CSRF_HEADER_MISSING`; lỗi là `ApiError` chứ không phải `AdminApiError` ⇒ `adminErrorText` luôn hiện "Không kết nối được máy chủ" (gốc của V3-004 trên trang QR).
+- **Đề xuất**: V3-02 chuyển toàn bộ sang `adminFetch` (V3-01 đã dùng `adminFetch` cho 2 hàm nhập mã).
+- **Trạng thái**: 🆕
+
+### V3-016 — `QrController` đọc sai claim nhân viên ⇒ staffId luôn `Guid.Empty`
+- **Phát hiện khi làm**: TASK-V3-01
+- **File / dòng**: `backend/WebApi/Controllers/Admin/QrController.cs` `GetCurrentStaffId` (đọc `tid`/`tenantid`, đúng ra `StaffClaims.StaffId`)
+- **Mức độ**: 🟠 — event/lô ghi người tạo rỗng; preview nhập mã không ràng buộc được nhân viên
+- **Trạng thái**: ✅ đã sửa ở TASK-V3-01 (cần cho luật "preview phải của chính nhân viên đó"). Lưu ý: controller này không kế thừa `StaffControllerBase` ⇒ không có `[RequirePasswordChanged]` — V3-02 xem lại.
+
+### V3-017 — Migration V27 thiếu cột `doll_token_batches.archived_at`
+- **Phát hiện khi làm**: TASK-V3-01
+- **File / dòng**: `backend/Infrastructure/Migrations/20261003154215_QrBatchesEventsClaimFailures.cs` (SQL viết tay)
+- **Mức độ**: 🔴 — mọi INSERT lô lỗi `42703 column "archived_at" does not exist` (500) trên DB tạo bằng migration (production)
+- **Trạng thái**: ✅ migration `QrImportPreviews` thêm `ADD COLUMN IF NOT EXISTS archived_at` + khai báo FK `doll_token_events → doll_tokens` trong model (EF chèn đúng thứ tự).
+
+### V3-018 — Jest không có alias `@/`
+- **Phát hiện khi làm**: TASK-V3-01
+- **File / dòng**: `frontend/jest.config.js` (không có `moduleNameMapper`)
+- **Mức độ**: 🟢 — component import `@/…` không test được bằng jest; phải dùng đường dẫn tương đối
+- **Đề xuất**: thêm `moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' }` khi có task đụng jest config.
+- **Trạng thái**: 🆕
