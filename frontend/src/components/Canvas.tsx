@@ -160,6 +160,12 @@ export default function Canvas({
         onScanDoll={() => setShowQRScanner(true)}
         onLogout={async () => {
           // V3-06 (E1): đăng xuất ⇒ Khám phá; replace + tải lại để Back không còn thấy dữ liệu cá nhân trong bộ nhớ.
+          // V3-09: xoá dữ liệu cục bộ liên quan tài khoản (lịch sử chat, mã QR chờ, cache quota, JWT cũ) — máy dùng chung.
+          try { localStorage.removeItem('vitale_chat_sessions_v1'); } catch { /* private mode */ }
+          try { localStorage.removeItem('vitale:pendingClaim'); } catch { /* private mode */ }
+          try { sessionStorage.removeItem('vitale:serverQuota'); } catch { /* private mode */ }
+          try { sessionStorage.removeItem('vitale:pendingChat'); } catch { /* private mode */ }
+          try { localStorage.removeItem('vitale_jwt'); } catch { /* private mode */ }
           await logout();
           window.location.replace(pathFor(currentLanguage, 'home'));
         }}

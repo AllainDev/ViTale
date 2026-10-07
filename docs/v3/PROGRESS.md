@@ -22,6 +22,25 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-09 — Rà ẩn danh/khách cũ — ✅
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-09 rà soát"`
+- File: tạo `docs/v3/V3-09-ANONYMOUS-AUDIT.md`, `frontend/e2e/anonymous.spec.ts`; sửa `frontend/src/components/Canvas.tsx` (`onLogout` xoá `vitale_chat_sessions_v1`, `vitale:pendingClaim`, `vitale:serverQuota`, `vitale:pendingChat`, `vitale_jwt`).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 422/422; tsc 0; jest 352/352 |
+  | `npx playwright test e2e/anonymous.spec.ts` | 5/5 PASS |
+- Phát hiện chính (`V3-09-ANONYMOUS-AUDIT.md`):
+  - Bảng `guest_chat_usages` + entity `GuestChatUsage` + nhánh IP của `ChatQuotaService` + `HashClientIp()` trong `ChatController` ⇒ **code chết** sau V3-08 (không còn ghi, không còn đọc). Đề xuất gỡ ở V3-09.1 — chờ chủ dự án duyệt.
+  - `[AllowAnonymous]`: 6 endpoint (staff login/refresh/logout, gamification nearby, health, chat quota) đều hợp lý.
+  - `vitale_chat_sessions_v1` (lịch sử chat) còn localStorage sau logout ⇒ dữ liệu cá nhân lộ trên máy dùng chung. ĐÃ sửa.
+  - `vitale:pendingClaim` còn localStorage sau logout. ĐÃ sửa.
+  - `vitale_jwt` (TASK-07) vẫn còn dù đã bỏ cách lưu ở JWT mới; vẫn xoá phòng ngừa.
+- Câu hỏi mở: có cần ghi lại số lần chat trước đây theo IP không? Nếu không ⇒ xoá bảng ở V3-09.1.
+- Việc chủ dự án: trả lời QUESTIONS; mở `docs/v3/V3-09-ANONYMOUS-AUDIT.md` để biết chi tiết.
+- Effort task kế: V3-10 = L.
+
 ## TASK-V3-08 — Chat E3 (commit 2/2 FE) — ✅
 - Ngày: 2026-10-07
 - Commit: `git log --grep "V3-08 3 câu demo"`
