@@ -7,6 +7,7 @@ import { CompanionTopBar } from './CompanionTopBar';
 import { CompanionChatOverlay } from './CompanionChatOverlay';
 import { CompanionControls } from './CompanionControls';
 import { CompanionInput } from './CompanionInput';
+import { GuestDemo } from './GuestDemo';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
 import { GuestQuotaBanner } from './GuestQuotaBanner';
 import { GuestLockOverlay } from './GuestLockOverlay';
@@ -71,6 +72,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       </div>
 
       <div className="absolute bottom-0 left-0 right-0 z-30">
+        <GuestDemo />
         <CompanionInput
           onSend={(text) => sendMessage(text)}
           initialValue={voiceTranscript}

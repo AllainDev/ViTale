@@ -22,6 +22,23 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-08 — Chat E3 (commit 2/2 FE) — ✅
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-08 3 câu demo"`
+- File: tạo `src/lib/pendingChat.ts` (+test 4), `src/content/demoChat.ts` (3 câu EN/VI + 3 câu trả lời), `src/components/Chat/GuestDemo.tsx`, `e2e/chat-guest.spec.ts`; sửa `context/ChatContext.tsx` (quota type mới `{mode, limit, remaining, resetAt}` + sessionStorage; `sendMessage(text, prefillAnswer?)` cho demo; `animateAssistantText` theo rAF, `prefers-reduced-motion` ⇒ hiện ngay; lưu `pendingChat` khi 401; tự gửi lại khi quota vừa chuyển sang `owner`/`member_trial`; `reportClientError` thay `console.warn`), `components/Chat/CompanionInput.tsx` (khách gõ ⇒ lưu + sang /login?returnTo=…; placeholder khoá; icon ổ khoá), `GuestQuotaBanner.tsx` (đổi sang `mode === 'member_trial'`), `GuestLockOverlay.tsx` (giữ `quota.locked`), `CompanionPanel.tsx` (đặt `GuestDemo` ngay trên input), `Canvas.tsx` (bỏ chặn khách; cổng "chưa có búp bê" chỉ hiện cho user đã đăng ký), `locales/en.ts`+`vi.ts` (`inputPlaceholderLocked`, `demoTitle`).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 422/422; tsc 0; jest 352/352 |
+  | `npx playwright test e2e/chat-guest.spec.ts e2e/routing.spec.ts` | 13/13 PASS ổn định (chạy lại 2 lần) |
+- Lệch so với task:
+  - `MessageBubble` không sửa — markdown render đã OK.
+  - `MessageBubble` không cần dùng `prefers-reduced-motion` riêng vì `animateAssistantText` đã chuyển sang hiện ngay khi reduce.
+  - `quota: null` ban đầu được hydrate từ `sessionStorage` (nếu có) để tránh nháy banner.
+- Lưu ý: backend chat 401 tới từ việc cố ý — chỉ chuyển sang login khi nhận `CHAT_LOGIN_REQUIRED` từ `/chat/stream`. Khác với E1 (mở Trợ lý cho khách — đã làm từ V3-08 backend: `quota.mode === 'guest_demo'` cho phép 3 chip demo).
+- Việc chủ dự án: deploy FE + BE. Probe 15 câu prompt injection thật với MiniMax (V3-19/V3-21).
+- Effort task kế: V3-09 = S.
+
 ## TASK-V3-07 — Header + đổi tên Hộ chiếu số — ✅
 - Ngày: 2026-10-07
 - Commit: `git log --grep "V3-07"`

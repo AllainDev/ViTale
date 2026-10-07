@@ -545,6 +545,8 @@ export const vi = {
     share: "Chia sẻ",
     inputPlaceholder: "Hỏi Nàng Tấm về Hà Nội…",
     send: "Gửi",
+    inputPlaceholderLocked: "Đăng nhập để trò chuyện với Nàng Tấm",
+    demoTitle: "Câu hỏi gợi ý",
     inputLabel: "Nhập câu hỏi cho Nàng Tấm",
     connectionLost: "Xin lỗi, kết nối đang gián đoạn. Vui lòng thử lại.",
   },

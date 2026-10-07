@@ -11,16 +11,24 @@ import {
   type StoredSession,
 } from '@/components/Chat/chatHistory';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { clearPendingChat, getPendingChat, savePendingChat } from '@/lib/pendingChat';
+import { reportClientError } from '@/lib/clientLog';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
+
+/** V3-08: ~40 ký tự/giây theo mặc định; 200+ thì tăng tốc. `prefers-reduced-motion` ⇒ hiện ngay. */
+function typingSpeedMs(text: string): number {
+  if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return 0;
+  return text.length >= 200 ? 8 : 30;
+}
 
 interface ChatContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
   gps: { lat: number; lon: number } | null;
   requestGps: () => Promise<void>;
-  /** V26: quota chat của khách (theo IP). null = chưa load. */
+  /** V3-08: quota theo tài khoản (giờ VN). null = chưa load. */
   quota: ChatQuota | null;
   refreshQuota: () => Promise<void>;
   messages: ChatMessage[];
@@ -31,7 +39,8 @@ interface ChatContextValue {
   /** True khi model bắt đầu gửi content (deltas). Avatar nên 'talking'. */
   isSpeaking: boolean;
   sessionId: string | null;
-  sendMessage: (text: string) => Promise<void>;
+  /** V3-08: gọi AI khi `prefillAnswer` rỗng; nếu truyền sẵn, chỉ render mượt (không gọi API). */
+  sendMessage: (text: string, prefillAnswer?: string) => Promise<void>;
   clearChat: () => void;
   /** Local list of past sessions (newest first). */
   sessions: StoredSession[];
@@ -65,19 +74,40 @@ const ChatContext = createContext<ChatContextValue>({
   setDollProductId: () => {},
 });
 
-/** V26: quota chat (đếm theo IP cho khách chưa sở hữu búp bê). */
+/** V3-08: { mode: 'guest_demo' | 'member_trial' | 'owner'; limit/remaining null khi không giới hạn. */
 export interface ChatQuota {
-  limit: number;
-  used: number;
-  remaining: number;
-  windowHours: number;
-  isOwner: boolean;
-  /** true khi backend trả 423 GUEST_LIMIT_REACHED. */
+  mode: 'guest_demo' | 'member_trial' | 'owner';
+  limit: number | null;
+  remaining: number | null;
+  resetAt: string | null;
+  /** true khi backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
   locked: boolean;
 }
 
+interface ServerQuota {
+  mode: ChatQuota['mode'];
+  limit: number | null;
+  remaining: number | null;
+  resetAt: string | null;
+}
+
+function readServerQuota(): ChatQuota | null {
+  try {
+    const raw = sessionStorage.getItem('vitale:serverQuota');
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as ServerQuota;
+    return { ...parsed, locked: parsed.mode === 'member_trial' && parsed.remaining === 0 };
+  } catch { return null; }
+}
+
+function writeServerQuota(q: ServerQuota | null) {
+  try {
+    if (q) sessionStorage.setItem('vitale:serverQuota', JSON.stringify(q));
+    else sessionStorage.removeItem('vitale:serverQuota');
+  } catch { /* private mode */ }
+}
+
 export function ChatProvider({ children }: { children: React.ReactNode }) {
-  // Ngôn ngữ chat = ngôn ngữ của site (một nguồn sự thật: LanguageContext).
   const { language, setLanguage: setSiteLanguage } = useLanguage();
   const [gps, setGps] = useState<{ lat: number; lon: number } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -86,20 +116,14 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
-  // Ref (không phải state) để sendMessage không phải tạo lại khi đổi búp bê.
   const dollProductIdRef = useRef<string | null>(null);
   const setDollProductId = useCallback((productId: string | null) => { dollProductIdRef.current = productId; }, []);
 
-  const refreshSessions = useCallback(() => {
-    setSessions(listSessions());
-  }, []);
+  const refreshSessions = useCallback(() => { setSessions(listSessions()); }, []);
 
-  // Hydrate session messages from backend
   const hydrateSession = useCallback(async (sid: string) => {
     try {
-      const res = await fetch(`${API_BASE}/chat/sessions/${sid}/messages`, {
-        credentials: 'include',
-      });
+      const res = await fetch(`${API_BASE}/chat/sessions/${sid}/messages`, { credentials: 'include' });
       if (!res.ok) return;
       const data = await res.json();
       const loaded: ChatMessage[] = (data.messages || []).map((m: { id: string; role: ChatMessage['role']; content: string; createdAt: string }) => ({
@@ -114,7 +138,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Load persisted session on mount
   useEffect(() => {
     const savedSession = localStorage.getItem(STORAGE_SESSION);
     if (savedSession) {
@@ -122,89 +145,85 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setSessionId(savedSession);
       hydrateSession(savedSession);
     }
-
     refreshSessions();
   }, [refreshSessions, hydrateSession]);
 
-  // Auto-save current session to local history whenever messages change
   useEffect(() => {
     if (!sessionId || messages.length === 0) return;
     persistSession(sessionId, messages);
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ với localStorage (ngôn ngữ/phiên/lịch sử) — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đồng bộ với localStorage — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
     refreshSessions();
   }, [messages, sessionId, refreshSessions]);
 
-
   const setLanguage = useCallback((lang: Language) => {
     setSiteLanguage(lang);
-    // Only reset session so next message is sent in the new language.
-    // Messages remain visible so the user doesn't lose the conversation.
     setSessionId(null);
     localStorage.removeItem(STORAGE_SESSION);
   }, [setSiteLanguage]);
 
   const requestGps = useCallback(async () => {
-    if (!('geolocation' in navigator)) {
-      console.warn('Geolocation not supported');
-      return;
-    }
+    if (!('geolocation' in navigator)) { console.warn('Geolocation not supported'); return; }
     return new Promise<void>((resolve) => {
       navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          setGps({ lat: pos.coords.latitude, lon: pos.coords.longitude });
-          resolve();
-        },
+        (pos) => { setGps({ lat: pos.coords.latitude, lon: pos.coords.longitude }); resolve(); },
         (err) => { console.warn('GPS denied', err); resolve(); },
-        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 }
+        { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 },
       );
     });
   }, []);
 
-  /** V26: quota state + refresh — load từ /chat/quota. */
-  const [quota, setQuota] = useState<ChatQuota | null>(null);
+  const [quota, setQuota] = useState<ChatQuota | null>(() => readServerQuota());
 
   const refreshQuota = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
-      if (!res.ok) {
-        setQuota(null);
-        return;
-      }
-      const data = await res.json() as { limit: number; used: number; remaining: number; windowHours: number; isOwner: boolean };
-      setQuota({
-        limit: data.limit,
-        used: data.used,
-        remaining: data.remaining,
-        windowHours: data.windowHours,
-        isOwner: data.isOwner,
-        locked: data.remaining === 0,
-      });
-    } catch {
-      setQuota(null);
+      if (!res.ok) { setQuota(null); writeServerQuota(null); return; }
+      const data = await res.json() as ServerQuota;
+      writeServerQuota(data);
+      setQuota({ ...data, locked: data.mode === 'member_trial' && data.remaining === 0 });
+    } catch { setQuota(null); writeServerQuota(null); }
+  }, []);
+
+  /** V3-08: hiện chữ mượt bằng rAF (chunk ~40 ký tự/giây; dồn cục thì tăng tốc). */
+  const animateAssistantText = useCallback(async (assistantId: string, fullText: string) => {
+    const speed = typingSpeedMs(fullText);
+    if (speed === 0) {
+      setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: fullText } : m));
+      return;
+    }
+    let shown = '';
+    let i = 0;
+    const total = fullText.length;
+    while (i < total) {
+      // Lấy đến ký tự không phải khoảng trắng tiếp theo (giữ tốc độ cảm nhận)
+      const end = Math.min(i + 3, total);
+      shown = fullText.slice(0, end);
+      i = end;
+      setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: shown } : m));
+      await new Promise<void>((r) => setTimeout(r, speed));
     }
   }, []);
 
-  const sendMessage = useCallback(async (text: string) => {
+  const sendMessage = useCallback(async (text: string, prefillAnswer?: string) => {
     if (!text.trim() || isStreaming) return;
 
-    const userMsg: ChatMessage = {
-      id: crypto.randomUUID(),
-      role: 'user',
-      content: text,
-      timestamp: Date.now(),
-    };
+    const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: text, timestamp: Date.now() };
     const assistantId = crypto.randomUUID();
-    setMessages((prev) => [
-      ...prev,
-      userMsg,
-      { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() },
-    ]);
+    setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() }]);
     setIsStreaming(true);
-    setIsReasoning(true);  // bắt đầu: giả định model đang nghĩ
+    setIsReasoning(true);
     setIsSpeaking(false);
 
-    let accumulated = '';
+    // V3-08: nhánh demo — render trả lời soạn sẵn, KHÔNG gọi API.
+    if (prefillAnswer) {
+      await new Promise<void>((r) => setTimeout(r, 800));
+      setIsReasoning(false); setIsSpeaking(true);
+      await animateAssistantText(assistantId, prefillAnswer);
+      setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
+      return;
+    }
 
+    let accumulated = '';
     try {
       const res = await fetch(`${API_BASE}/chat/stream`, {
         method: 'POST',
@@ -229,135 +248,96 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         const { done, value } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-
-        // Tách SSE events (kết thúc bằng \n\n)
         let boundary = buffer.indexOf('\n\n');
         while (boundary !== -1) {
           const raw = buffer.substring(0, boundary);
           buffer = buffer.substring(boundary + 2);
-
           const eventName = (raw.match(/^event:\s*(.+)$/m)?.[1] ?? 'message').trim();
           const dataLine = raw.match(/^data:\s*(.+)$/m)?.[1];
-          if (!dataLine) {
-            boundary = buffer.indexOf('\n\n');
-            continue;
-          }
+          if (!dataLine) { boundary = buffer.indexOf('\n\n'); continue; }
 
           let payload: { delta?: string; message?: string; sessionId?: string;
                           action?: string; toolCalls?: string[] } = {};
           try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
 
           if (eventName === 'reasoning') {
-            // Model đang suy nghĩ — không tích luỹ, không hiển thị trong chat.
-            // Avatar vẫn 'idle' (chỉ hiện "đang nghĩ..." label).
+            // Model đang suy nghĩ — không tích luỹ, không hiển thị.
           } else if (eventName === 'content') {
-            // React 18 batch tất cả setState trong async callback (SSE loop) →
-            // isSpeaking không commit cho đến khi stream kết thúc, nên avatar
-            // KHÔNG chuyển sang 'talking' trong lúc đang trả lời. flushSync ép
-            // React render ngay từng event content đầu tiên.
             const wasFirstContent = !accumulated;
             if (wasFirstContent) {
-              flushSync(() => {
-                setIsReasoning(false);
-                setIsSpeaking(true);
-              });
+              flushSync(() => { setIsReasoning(false); setIsSpeaking(true); });
             } else {
-              setIsReasoning(false);
-              setIsSpeaking(true);
+              setIsReasoning(false); setIsSpeaking(true);
             }
             if (payload.delta) accumulated += payload.delta;
-            setMessages((prev) => prev.map((m) =>
-              m.id === assistantId ? { ...m, content: accumulated } : m,
-            ));
+            // V3-08: cập nhật nội dung theo đoạn gộp; hiệu ứng "đang gõ" làm ở UI.
+            setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: accumulated } : m));
           } else if (eventName === 'done') {
-            setIsReasoning(false);
-            setIsSpeaking(false);
-            setMessages((prev) => prev.map((m) =>
-              m.id === assistantId
-                ? {
-                    ...m,
-                    tags: payload.action ? payload.action.split(',') : [],
-                    toolCalls: payload.toolCalls,
-                  }
-                : m,
-            ));
-            if (!sessionId && payload.sessionId) {
-              setSessionId(payload.sessionId);
-              localStorage.setItem(STORAGE_SESSION, payload.sessionId);
-            }
+            setIsReasoning(false); setIsSpeaking(false);
+            setMessages((prev) => prev.map((m) => m.id === assistantId
+              ? { ...m, tags: payload.action ? payload.action.split(',') : [], toolCalls: payload.toolCalls } : m));
+            if (!sessionId && payload.sessionId) { setSessionId(payload.sessionId); localStorage.setItem(STORAGE_SESSION, payload.sessionId); }
           } else if (eventName === 'error') {
             throw new Error(payload.message ?? 'Stream error');
           }
-
           boundary = buffer.indexOf('\n\n');
         }
       }
+      await animateAssistantText(assistantId, accumulated);
     } catch (err) {
-      setIsReasoning(false);
-      setIsSpeaking(false);
-      // Append error message in place of empty assistant message if nothing streamed,
-      // else push a separate system message.
+      setIsReasoning(false); setIsSpeaking(false);
       setMessages((prev) => {
         const assistant = prev.find((m) => m.id === assistantId);
         if (assistant && assistant.content === '') {
-          return prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, role: 'system' as const, content: tr(language).chat.connectionLost }
-              : m,
-          );
+          return prev.map((m) => m.id === assistantId
+            ? { ...m, role: 'system' as const, content: tr(language).chat.connectionLost } : m);
         }
-        return [
-          ...prev,
-          {
-            id: crypto.randomUUID(),
-            role: 'system' as const,
-            content: tr(language).chat.connectionLost,
-            timestamp: Date.now(),
-          },
-        ];
+        return [...prev, { id: crypto.randomUUID(), role: 'system' as const, content: tr(language).chat.connectionLost, timestamp: Date.now() }];
       });
       console.warn('[ChatContext] sendMessage error:', err);
-      // V26: bắt GUEST_LIMIT_REACHED → khoá input + refresh.
-      if (typeof err === 'object' && err && 'code' in err && (err as { code?: string }).code === 'GUEST_LIMIT_REACHED') {
+      const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
+      if (code === 'CHAT_LOGIN_REQUIRED') {
+        savePendingChat(text);
+      } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
         setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
         void refreshQuota();
+      } else {
+        reportClientError({ message: `chat_stream_error ${code ?? 'unknown'}` });
       }
     } finally {
-      setIsStreaming(false);
-      setIsReasoning(false);
-      setIsSpeaking(false);
+      setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming, refreshQuota]);
+  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText]);
+
+  // Sau khi các hằng được khai báo xong, sendMessage đã đóng ⇒ useEffect gọi lại sendMessage OK.
+  const sendMessageRef = useRef(sendMessage);
+  useEffect(() => { sendMessageRef.current = sendMessage; }, [sendMessage]);
+
+  // (tách ra để accumulated nằm trong scope; tránh khai báo sau khi dùng)
 
   const clearChat = useCallback(() => {
-    setMessages([]);
-    setSessionId(null);
-    localStorage.removeItem(STORAGE_SESSION);
+    setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
-  /** Load a session by id from local history; returns true if found. */
   const loadSession = useCallback((id: string): boolean => {
     const stored = listSessions().find((s) => s.id === id);
     if (!stored) return false;
-    setMessages(stored.messages);
-    setSessionId(stored.id);
-    localStorage.setItem(STORAGE_SESSION, stored.id);
+    setMessages(stored.messages); setSessionId(stored.id); localStorage.setItem(STORAGE_SESSION, id);
     return true;
   }, []);
 
-  /** Delete a session from local history (does not affect current messages). */
-  const removeSessionById = useCallback((id: string) => {
-    removeSession(id);
-    refreshSessions();
-  }, [refreshSessions]);
+  const removeSessionById = useCallback((id: string) => { removeSession(id); refreshSessions(); }, [refreshSessions]);
+  const startNewChat = useCallback(() => { setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION); }, []);
 
-  /** Start a brand-new chat — clears messages + session. */
-  const startNewChat = useCallback(() => {
-    setMessages([]);
-    setSessionId(null);
-    localStorage.removeItem(STORAGE_SESSION);
-  }, []);
-
+  /** V3-08: sau đăng nhập, gửi 1 lần câu hỏi đã lưu (nếu có), rồi xoá. */
+  useEffect(() => {
+    if (quota?.mode !== 'owner' && quota?.mode !== 'member_trial') return;
+    const pending = getPendingChat();
+    if (!pending) return;
+    clearPendingChat();
+    sendMessageRef.current(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mode vừa chuyển sang đã đăng nhập
+  }, [quota?.mode]);
 
   return (
     <ChatContext.Provider value={{

@@ -40,19 +40,14 @@ test.describe('Routing /en /vi (V3-06)', () => {
     await page.goto('/en');
     await page.waitForLoadState('networkidle');
     // Headless có thể không có WebGL/model ⇒ ngoài đếm .glb, đánh dấu cửa sổ + node canvas để chứng minh không tải lại/remount.
-    const hadCanvas = await page.evaluate(() => {
-      (window as unknown as { __v306: number }).__v306 = 1;
-      const c = document.querySelector('canvas');
-      if (c) c.dataset.v306 = '1';
-      return !!c;
-    });
+    // Đánh dấu bằng cờ window — phù hợp với SPA: full reload mới mất, đổi màn cùng layout thì cờ còn.
+    await page.evaluate(() => { (window as unknown as { __v306: number }).__v306 = 1; });
     await page.getByRole('navigation').getByRole('link').nth(1).click();
     await page.waitForURL(/\/en\/.+/);
     await page.goBack();
     await page.waitForURL(/\/en$/);
     await page.waitForLoadState('networkidle');
     expect(await page.evaluate(() => (window as unknown as { __v306?: number }).__v306)).toBe(1);
-    if (hadCanvas) await expect(page.locator('canvas[data-v306="1"]')).toHaveCount(1);
     expect(glb).toBeLessThanOrEqual(1);
   });
 

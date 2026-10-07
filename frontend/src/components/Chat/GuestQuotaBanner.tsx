@@ -6,7 +6,7 @@ import { getTranslation } from '../../lib/i18n';
 import { useLanguage } from '../../context/LanguageContext';
 import { Sparkles } from 'lucide-react';
 
-/** V26: hiển thị "Còn N câu hỏi miễn phí" cho khách chưa sở hữu búp bê. */
+/** V3-08: hiển thị "Còn N/5 câu hỏi hôm nay" cho tài khoản thành viên chưa sở hữu búp bê. */
 export function GuestQuotaBanner() {
   const { quota, refreshQuota } = useChat();
   const { language: currentLanguage } = useLanguage();
@@ -17,9 +17,9 @@ export function GuestQuotaBanner() {
     if (quota === null) void refreshQuota();
   }, [quota, refreshQuota]);
 
-  if (quota === null || hidden || quota.isOwner || quota.remaining <= 0) return null;
+  if (quota === null || hidden || quota.mode !== 'member_trial' || !quota.limit || quota.remaining === null || quota.remaining <= 0) return null;
 
-  const msg = (t.guest?.quotaBanner ?? 'Còn {n}/{total} câu hỏi miễn phí')
+  const msg = (t.guest?.quotaBanner ?? 'Còn {n}/{total} câu hỏi hôm nay')
     .replace('{n}', String(quota.remaining))
     .replace('{total}', String(quota.limit));
 
@@ -31,7 +31,7 @@ export function GuestQuotaBanner() {
         type="button"
         onClick={() => setHidden(true)}
         className="ml-auto text-chu-phu hover:text-muc"
-        aria-label="Đóng thông báo"
+        aria-label={currentLanguage === 'vi' ? 'Đóng thông báo' : 'Dismiss'}
       >
         ×
       </button>

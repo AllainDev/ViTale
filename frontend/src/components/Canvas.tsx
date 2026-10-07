@@ -220,37 +220,26 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
-          {/* V26: chỉ chặn khi KHÔNG đăng nhập HOẶC chặn sở hữu búp bê (V12).
-              Khách đã đăng nhập nhưng chưa có búp bê vẫn được dùng thử miễn phí (quota IP). */}
-          {activeScreen === "assistant" && (!user?.isRegistered || chatBlocked) && (
+          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. */}
+          {activeScreen === "assistant" && chatBlocked && user?.isRegistered && (
             <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
               <div className="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">
                 <Bot className="w-9 h-9 text-emerald-700" />
               </div>
               <div className="space-y-2 max-w-sm">
                 <h2 className="font-serif text-2xl font-bold text-stone-800">{t.gates.guideTitle}</h2>
-                <p className="text-stone-500 text-sm leading-relaxed">
-                  {!user?.isRegistered 
-                    ? t.gates.guideSignInDesc
-                    : t.gates.guideNoDollDesc
-                  }
-                </p>
+                <p className="text-stone-500 text-sm leading-relaxed">{t.gates.guideNoDollDesc}</p>
               </div>
               <button
-                onClick={() => { 
-                  if (!user?.isRegistered) { setActiveScreen("auth");
-                  } else {
-                    setShowQRScanner(true);
-                  }
-                }}
+                onClick={() => setShowQRScanner(true)}
                 className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
                 style={{ backgroundColor: brandTheme.primaryColor }}
               >
-                {!user?.isRegistered ? t.ui.signInNow : t.ui.scanQrNow}
+                {t.ui.scanQrNow}
               </button>
             </div>
           )}
-          {activeScreen === "assistant" && user && !chatBlocked && (
+          {activeScreen === "assistant" && (!user?.isRegistered || !chatBlocked) && (
             <div className="relative w-full h-[calc(100vh-80px)] min-h-[640px] overflow-hidden screen-enter">
 
               <CompanionPanel />

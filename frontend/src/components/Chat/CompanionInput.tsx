@@ -1,8 +1,12 @@
 'use client';
 import { tr } from '../../lib/i18n';
 import { useState, useRef, useEffect } from 'react';
-import { Send } from 'lucide-react';
+import { Send, Lock } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
+import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
+import { savePendingChat } from '@/lib/pendingChat';
+import { pathFor } from '../../lib/routes';
 
 interface CompanionInputProps {
   onSend: (text: string) => void;
@@ -11,11 +15,12 @@ interface CompanionInputProps {
 }
 
 export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProps) {
-  const { isStreaming, language } = useChat();
+  const { isStreaming, language, quota } = useChat();
+  const { user } = useAuth();
+  const { language: siteLanguage } = useLanguage();
   const [text, setText] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  // Sync external value (e.g., voice transcript) into local state
   useEffect(() => {
     if (initialValue) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- điền sẵn ô nhập khi prop initialValue đổi (gợi ý được chọn)
@@ -24,9 +29,17 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   }, [initialValue]);
 
+  // V3-08: khách chưa đăng nhập gõ Enter ⇒ lưu pending + sang login?returnTo=/.
+  const isGuest = quota?.mode === 'guest_demo';
   const handleSend = () => {
     const trimmed = text.trim();
     if (!trimmed || isStreaming) return;
+    if (isGuest || !user) {
+      savePendingChat(trimmed);
+      const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : pathFor(siteLanguage, 'assistant');
+      window.location.assign(`${pathFor(siteLanguage, 'auth')}?returnTo=${encodeURIComponent(returnTo)}`);
+      return;
+    }
     onSend(trimmed);
     setText('');
   };
@@ -38,9 +51,10 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   };
 
-  const placeholder = tr(language).chat.inputPlaceholder;
+  const placeholder = isGuest
+    ? (tr(language).chat.inputPlaceholderLocked ?? tr(language).chat.inputPlaceholder)
+    : tr(language).chat.inputPlaceholder;
   const sendLabel = tr(language).chat.send;
-  // Một chuỗi duy nhất cho cả <label> và aria-label — không để một ô có hai tên.
   const inputLabel = tr(language).chat.inputLabel;
 
   return (
@@ -57,6 +71,11 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
         <label htmlFor="chat-input" className="sr-only">
           {inputLabel}
         </label>
+        {isGuest && (
+          <span className="grid h-7 w-7 place-items-center text-chu-phu" aria-hidden="true">
+            <Lock className="h-4 w-4" />
+          </span>
+        )}
         <input
           id="chat-input"
           ref={inputRef}

@@ -13,7 +13,7 @@ const useChatMock = jest.fn(() => ({
   loadSession: jest.fn(() => false),
   removeSessionById: jest.fn(),
   startNewChat: jest.fn(),
-  quota: null,
+  quota: { mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false },
   refreshQuota: jest.fn(),
 }));
 
@@ -23,6 +23,9 @@ jest.mock('../../../context/ChatContext', () => ({
 
 jest.mock('../../../context/ThemeContext', () => ({
   useTheme: () => ({ theme: 'light', toggleTheme: jest.fn() }),
+}));
+jest.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 't1', email: 'a@b.c', isRegistered: true, hasPassword: true } }),
 }));
 
 jest.mock('../AnimatedBackground', () => ({
@@ -65,7 +68,7 @@ describe('CompanionPanel', () => {
       loadSession: jest.fn(() => false),
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
-      quota: null,
+      quota: { mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false },
       refreshQuota: jest.fn(),
     });
   });
@@ -96,7 +99,7 @@ describe('CompanionPanel', () => {
       loadSession: jest.fn(() => false),
       removeSessionById: jest.fn(),
       startNewChat: jest.fn(),
-      quota: null,
+      quota: { mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false },
       refreshQuota: jest.fn(),
     });
     render(<CompanionPanel />);

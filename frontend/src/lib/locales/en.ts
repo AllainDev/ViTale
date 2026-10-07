@@ -542,6 +542,8 @@ export const en: Messages = {
     share: "Share",
     inputPlaceholder: "Ask Nàng Tấm about Hanoi…",
     send: "Send",
+    inputPlaceholderLocked: "Sign in to chat with Nàng Tấm",
+    demoTitle: "Suggested questions",
     inputLabel: "Type your message to Nàng Tấm",
     connectionLost: "Sorry, the connection dropped. Please try again.",
   },

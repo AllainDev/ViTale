@@ -3,7 +3,10 @@ import '@testing-library/jest-dom';
 import { CompanionInput } from '../CompanionInput';
 
 jest.mock('../../../context/ChatContext', () => ({
-  useChat: jest.fn(() => ({ isStreaming: false, language: 'vi' })),
+  useChat: jest.fn(() => ({ isStreaming: false, language: 'vi', quota: { mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false } })),
+}));
+jest.mock('../../../context/AuthContext', () => ({
+  useAuth: () => ({ user: { id: 't1', email: 'a@b.c', isRegistered: true, hasPassword: true } }),
 }));
 
 describe('CompanionInput', () => {
