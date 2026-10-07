@@ -22,6 +22,27 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-10 — Backend điểm đến: câu chuyện, ảnh, loại, bán kính tới 5 km — ✅
+- Ngày: 2026-10-07
+- Commit: xem `git log --grep "V3-10"`
+- File: BE tạo `Domain/Enums/PlaceType.cs`, `Domain/Entities/CheckpointImage.cs`, `Domain/Exceptions/AppErrors.cs`, `Application/DTOs/Destinations/DestinationDtos.cs`, `IDestinationService.cs`, `Infrastructure/Services/DestinationService.cs`, `WebApi/Controllers/DestinationsController.cs`, migration `CheckpointDestinationContent`, test `Domain.Tests/Entities/CheckpointTests.cs` (14), `WebApi.IntegrationTests/DestinationsTests.cs` (6); sửa `Checkpoint.cs`, `ApplicationDbContext.cs`, `CreateCheckpointRequest.cs`, `PatchCheckpointRequest.cs` (+ DTO ảnh/sắp xếp), `ContentController.cs` (trường mới, reorder, ảnh upload-url/xác minh/xoá/reorder), `ICheckpointRepository`/`CheckpointRepository` (`GetPublishedWithDetailsAsync`), 3 repo giả trong test, `Program.cs` (DI). FE tạo `src/lib/destinationsApi.ts`, `src/lib/adminCheckpoints.ts`; sửa `app/admin/checkpoints/page.tsx` (chỉ giới hạn bán kính 50–5000, mặc định 150). Docs: `01-CONTRACTS.md` thêm 6 mã lỗi.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet ef migrations has-pending-model-changes` | No changes |
+  | verify.ps1 | PASS — build 0 lỗi; BE 435/435; tsc 0; jest 352/352 |
+  | migrate.ps1 (DB dev) | áp `CheckpointDestinationContent` OK; 32 điểm ⇒ `place_type='spot'` |
+  | `curl …/destinations/provinces?lang=vi` | **không chạy** — WebApi chạy tay thiếu biến môi trường (không đọc `.env`); hình dạng JSON được `DestinationsTests` kiểm trên Postgres thật |
+- Số dòng bị migration đổi: DB dev 0 điểm có bán kính < 50 hoặc > 5000, 0 điểm lệch toạ độ. Prod chưa biết — migration tự nâng lên 50 / hạ xuống 5000; CHECK toạ độ đặt `NOT VALID` để không chặn deploy nếu prod có dòng lệch.
+- Lệch so với task + lý do:
+  - Kích thước ảnh (width/height) do client gửi (đọc từ `<canvas>` khi resize), server chỉ xác minh object tồn tại, ≤ 8 MB và chữ ký JPEG/PNG/WebP — đọc kích thước JPEG phía server cần quét SOF, không đáng thêm code/thư viện.
+  - `lang` thiếu/khác `vi` ⇒ `en` (mặc định của site).
+  - Thêm `PATCH …/images/reorder` + `DELETE …/images/{id}` theo `01-CONTRACTS.md` (task chỉ nêu reorder điểm). Xoá ảnh cuối ⇒ tự gỡ công khai.
+  - Sửa giới hạn bán kính trên trang admin hiện có (10–1000 ⇒ 50–5000) để form cũ không gửi giá trị bị backend từ chối; UI nội dung đầy đủ để V3-18.
+- FINDINGS: V3-010 ✅.
+- Việc chủ dự án: deploy backend với `RUN_MIGRATIONS_ON_STARTUP=true` 1 lần (migration `CheckpointDestinationContent`); trước đó nên chạy trên Neon: `select count(*) from checkpoints where radius < 50 or radius > 5000;` để biết số điểm bị đổi bán kính.
+- Effort task kế: V3-11 = H.
+
 ## TASK-V3-09 — Rà ẩn danh/khách cũ — ✅
 - Ngày: 2026-10-07
 - Commit: `git log --grep "V3-09 rà soát"`

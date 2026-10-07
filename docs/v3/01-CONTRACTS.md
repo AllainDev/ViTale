@@ -16,6 +16,12 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | `CHAT_BUDGET_EXHAUSTED` | 503 | Hết ngân sách token (tài khoản hoặc toàn hệ thống) | V3-08 |
 | `PROXY_REQUIRED` | 403 | Request tới backend thiếu/sai header proxy khi `REQUIRE_PROXY_SECRET=true` | V3-04 |
 | `UPSTREAM_UNAVAILABLE` | 502/504 | Proxy không gọi được backend (do Pages Function trả, không lộ URL backend) | V3-04 |
+| `DESTINATION_INCOMPLETE` | 400 | Công khai điểm đến khi thiếu tỉnh (`ProvinceCode`), câu chuyện EN hoặc VI, hoặc chưa có ảnh | V3-10 |
+| `RADIUS_OUT_OF_RANGE` | 400 | Bán kính ngoài 50–5000 m | V3-10 |
+| `COORDINATES_OUT_OF_RANGE` | 400 | Tọa độ ngoài lat 8–24 / lng 102–118 | V3-10 |
+| `IMAGE_INVALID` | 400 | Ảnh không phải JPEG/PNG/WebP (kiểm chữ ký file trên R2, sai ⇒ xoá object) | V3-10 |
+| `IMAGE_TOO_LARGE` | 400 | Ảnh > 8 MB; `details: { maxBytes }` | V3-10 |
+| `IMAGE_VERIFY_FAILED` | 400 | Không tìm thấy object đã upload trên R2 | V3-10 |
 
 `GUEST_LIMIT_REACHED` (D14) **bỏ** — thay bằng `CHAT_LOGIN_REQUIRED` + `CHAT_DAILY_LIMIT_REACHED`.
 

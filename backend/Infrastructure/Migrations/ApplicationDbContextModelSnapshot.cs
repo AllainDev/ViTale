@@ -510,6 +510,12 @@ namespace Infrastructure.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_active");
 
+                    b.Property<bool>("IsPublished")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_published");
+
                     b.Property<decimal>("Latitude")
                         .HasColumnType("decimal(10,7)")
                         .HasColumnName("latitude");
@@ -527,6 +533,12 @@ namespace Infrastructure.Migrations
                         .HasColumnType("text")
                         .HasColumnName("name_vi");
 
+                    b.Property<string>("PlaceType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("place_type");
+
                     b.Property<int>("Radius")
                         .HasColumnType("integer")
                         .HasColumnName("radius");
@@ -540,6 +552,16 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("region_id");
 
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Sources")
+                        .HasColumnType("text")
+                        .HasColumnName("sources");
+
                     b.Property<string>("StoryAssetUrl")
                         .HasColumnType("text")
                         .HasColumnName("story_asset_url");
@@ -547,6 +569,22 @@ namespace Infrastructure.Migrations
                     b.Property<Guid?>("StoryChapterId")
                         .HasColumnType("uuid")
                         .HasColumnName("story_chapter_id");
+
+                    b.Property<string>("StoryEn")
+                        .HasColumnType("text")
+                        .HasColumnName("story_en");
+
+                    b.Property<string>("StoryVi")
+                        .HasColumnType("text")
+                        .HasColumnName("story_vi");
+
+                    b.Property<string>("SummaryEn")
+                        .HasColumnType("text")
+                        .HasColumnName("summary_en");
+
+                    b.Property<string>("SummaryVi")
+                        .HasColumnType("text")
+                        .HasColumnName("summary_vi");
 
                     b.HasKey("Id");
 
@@ -557,6 +595,74 @@ namespace Infrastructure.Migrations
                     b.HasIndex("StoryChapterId");
 
                     b.ToTable("checkpoints", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Entities.CheckpointImage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AltEn")
+                        .HasColumnType("text")
+                        .HasColumnName("alt_en");
+
+                    b.Property<string>("AltVi")
+                        .HasColumnType("text")
+                        .HasColumnName("alt_vi");
+
+                    b.Property<Guid>("CheckpointId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("checkpoint_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Credit")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("credit");
+
+                    b.Property<int>("Height")
+                        .HasColumnType("integer")
+                        .HasColumnName("height");
+
+                    b.Property<string>("License")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("license");
+
+                    b.Property<string>("R2Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("r2_key");
+
+                    b.Property<int>("SortOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("SourceUrl")
+                        .HasColumnType("text")
+                        .HasColumnName("source_url");
+
+                    b.Property<string>("ThumbR2Key")
+                        .HasColumnType("text")
+                        .HasColumnName("thumb_r2_key");
+
+                    b.Property<int>("Width")
+                        .HasColumnType("integer")
+                        .HasColumnName("width");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CheckpointId")
+                        .HasDatabaseName("idx_checkpoint_images_cp");
+
+                    b.ToTable("checkpoint_images", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Entities.ClaimFailure", b =>
@@ -2260,6 +2366,15 @@ namespace Infrastructure.Migrations
                     b.Navigation("StoryChapter");
                 });
 
+            modelBuilder.Entity("Domain.Entities.CheckpointImage", b =>
+                {
+                    b.HasOne("Domain.Entities.Checkpoint", null)
+                        .WithMany("Images")
+                        .HasForeignKey("CheckpointId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Domain.Entities.CustomerRequest", b =>
                 {
                     b.HasOne("Domain.Entities.Product", "Product")
@@ -2477,6 +2592,11 @@ namespace Infrastructure.Migrations
             modelBuilder.Entity("Domain.Entities.ChatSession", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("Domain.Entities.Checkpoint", b =>
+                {
+                    b.Navigation("Images");
                 });
 
             modelBuilder.Entity("Domain.Entities.DollToken", b =>

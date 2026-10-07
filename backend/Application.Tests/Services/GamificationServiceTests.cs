@@ -49,6 +49,8 @@ public class GamificationServiceTests
             IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyDictionary<Guid, string>>(
                 ids.Where(Names.ContainsKey).ToDictionary(i => i, i => Names[i]));
+        public Task<IReadOnlyList<Checkpoint>> GetPublishedWithDetailsAsync(CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<Checkpoint>>(new List<Checkpoint>());
     }
 
     [Fact]

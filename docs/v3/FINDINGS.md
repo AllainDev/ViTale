@@ -73,7 +73,7 @@
 - **File / dòng**: `backend/Domain/Entities/Checkpoint.cs` (`Create`, `UpdateRadius`)
 - **Mức độ**: 🟡 — không đặt được 1,5 km / 3 km cho điểm đến rộng (E5)
 - **Đề xuất**: V3-10.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ V3-10 (50–5000 m + CHECK ở DB; mặc định theo loại 150/400/1500/3000).
 
 ### V3-011 — Model cũ còn trong repo
 - **File / dòng**: `frontend/public/models/avatar.glb` (6,4 MB), `backend/Infrastructure/Persistence/DatabaseSeeder.cs` ~240 (nhân vật dùng `/models/avatar.glb`), chuỗi `missingModel` trong locales

@@ -53,6 +53,8 @@ public class CheckinServiceTests
             => throw new NotSupportedException();
         public Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyDictionary<Guid, string>>(All.Where(c => ids.Contains(c.Id)).ToDictionary(c => c.Id, c => c.Name));
+        public Task<IReadOnlyList<Checkpoint>> GetPublishedWithDetailsAsync(CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<Checkpoint>>(new List<Checkpoint>());
     }
 
     private sealed class FakeCheckinRecords : ICheckinRecordRepository

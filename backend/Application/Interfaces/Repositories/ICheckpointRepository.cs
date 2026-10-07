@@ -15,4 +15,7 @@ public interface ICheckpointRepository
     /// </summary>
     Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(
         IReadOnlyCollection<Guid> ids, CancellationToken ct = default);
+
+    /// <summary>V3-10: tất cả điểm published, kèm <see cref="Region"/>.ProvinceCode + <see cref="Checkpoint.Images"/>.</summary>
+    Task<IReadOnlyList<Checkpoint>> GetPublishedWithDetailsAsync(CancellationToken ct = default);
 }

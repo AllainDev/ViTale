@@ -56,4 +56,12 @@ public class CheckpointRepository : ICheckpointRepository
             .Select(c => new { c.Id, c.Name })
             .ToDictionaryAsync(x => x.Id, x => x.Name, ct);
     }
+
+    public async Task<IReadOnlyList<Checkpoint>> GetPublishedWithDetailsAsync(CancellationToken ct = default) =>
+        await _db.Checkpoints.AsNoTracking()
+            .Where(c => c.IsPublished && c.IsActive)
+            .Include(c => c.RegionEntity)
+            .Include(c => c.Images)
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Name)
+            .ToListAsync(ct);
 }

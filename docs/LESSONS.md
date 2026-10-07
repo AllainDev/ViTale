@@ -61,3 +61,17 @@
 - **Chuyện gì xảy ra**: tạo `routes.ts` bằng `cat > file <<'EOF'` — chuỗi JS `'/\\'` (hai dấu gạch chéo ngược) bị ghi thành một dấu ⇒ lỗi cú pháp "Unterminated string constant". Ghi chính bài học này bằng heredoc/python cũng bị gộp y như vậy.
 - **Nguyên nhân gốc**: lệnh đi qua lớp chuyển chuỗi của công cụ trước khi tới bash; hai gạch chéo ngược liền nhau bị gộp thành một dù heredoc có nháy đơn.
 - **Cách phòng tránh (BẮT BUỘC làm)**: nội dung có dấu gạch chéo ngược (regex, chuỗi escape, đường dẫn Windows) ⇒ tạo/sửa bằng công cụ **Write/Edit**, không dùng heredoc, `sed` hay script python viết trong lệnh Bash.
+
+### L-007 — Dùng Write ghi đè một file đã tồn tại
+- **Ngày / task**: 2026-10-07 / TASK-V3-10 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: định tạo lớp `AppErrors` nhưng ghi vào đường dẫn `Domain/Exceptions/AppException.cs` ⇒ mất lớp `AppException`, cả solution lỗi build.
+- **Nguyên nhân gốc**: không kiểm file đích có tồn tại trước khi dùng Write.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trước khi Write file mới, `test -e <file> && echo EXISTS`; file đã có ⇒ dùng Edit. Thêm lớp mới ⇒ file mới riêng.
+
+### L-008 — Sửa migration bằng script Python làm rỗng file
+- **Ngày / task**: 2026-10-07 / TASK-V3-10 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `open()` không truyền `encoding` ⇒ đọc theo cp1252 lỗi, lần sửa sau replace sai chỗ ⇒ file migration rỗng; xoá file `.cs` nhưng để sót `.Designer.cs` ⇒ `dotnet ef` báo "Build failed" (CS0115).
+- **Nguyên nhân gốc**: Python trên Windows mặc định cp1252; không kiểm kết quả trước khi chạy bước tiếp.
+- **Cách phòng tránh (BẮT BUỘC làm)**: sửa migration bằng công cụ Edit; nếu buộc dùng Python thì `open(p, encoding='utf-8', newline='')` và `assert old in s` trước khi replace. Bỏ migration hỏng ⇒ xoá CẢ `.cs` + `.Designer.cs` và `git checkout` lại `ApplicationDbContextModelSnapshot.cs`.

@@ -11,6 +11,7 @@ using Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authorization;
 using Domain.Constants;
+using Domain.Exceptions;
 
 namespace WebApi.Controllers.Admin;
 
@@ -21,15 +22,18 @@ public class ContentController : StaffControllerBase
     private readonly ILogger<ContentController> _logger;
     private readonly IUnitOfWork _uow;
     private readonly IStaffAudit _audit;
+    private readonly IStorageService _storage;
 
     public ContentController(
         ILogger<ContentController> logger,
         IUnitOfWork uow,
-        IStaffAudit audit)
+        IStaffAudit audit,
+        IStorageService storage)
     {
         _logger = logger;
         _uow = uow;
         _audit = audit;
+        _storage = storage;
     }
 
     // \u2500\u2500 Checkpoint management \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -57,16 +61,27 @@ public class ContentController : StaffControllerBase
             query = query.Where(c => c.IsActive == isActive.Value);
 
         var total = await query.CountAsync(ct);
-        var checkpoints = await query
-            .OrderBy(c => c.Region).ThenBy(c => c.Name)
+        var rows = await query
+            .OrderBy(c => c.Region).ThenBy(c => c.SortOrder).ThenBy(c => c.Name)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(c => new
             {
-                c.Id, c.Name, c.Region, c.RegionId, c.Latitude, c.Longitude,
+                c.Id, c.Name, c.NameVi, c.Region, c.RegionId, c.Latitude, c.Longitude,
                 c.Radius, c.IsActive, c.StoryAssetUrl, c.CreatedAt,
-                RegionName = c.RegionEntity != null ? c.RegionEntity.Name : c.Region
+                RegionName = c.RegionEntity != null ? c.RegionEntity.Name : c.Region,
+                ProvinceCode = c.RegionEntity != null ? c.RegionEntity.ProvinceCode : null,
+                c.PlaceType, c.SummaryEn, c.SummaryVi, c.StoryEn, c.StoryVi, c.Sources,
+                c.SortOrder, c.IsPublished, ImageCount = c.Images.Count
             })
             .ToListAsync(ct);
+        // V3-10: place_type trả chuỗi thường như hợp đồng (spot|complex|town|vast).
+        var checkpoints = rows.Select(c => new
+        {
+            c.Id, c.Name, c.NameVi, c.Region, c.RegionId, c.Latitude, c.Longitude,
+            c.Radius, c.IsActive, c.StoryAssetUrl, c.CreatedAt, c.RegionName, c.ProvinceCode,
+            PlaceType = c.PlaceType.ToDb(), c.SummaryEn, c.SummaryVi, c.StoryEn, c.StoryVi, c.Sources,
+            c.SortOrder, c.IsPublished, c.ImageCount
+        });
 
         return Ok(new { checkpoints, total, page, pageSize });
     }
@@ -90,11 +105,15 @@ public class ContentController : StaffControllerBase
             regionName = regionEntity.Name;
         }
 
+        var placeType = ParsePlaceType(req.PlaceType) ?? PlaceType.Spot;
         var checkpoint = Checkpoint.Create(
             req.Name, req.Latitude, req.Longitude,
-            req.Radius, regionName,
+            req.Radius ?? placeType.DefaultRadiusMeters(), regionName,
             storyAssetUrl: req.StoryAssetUrl,
-            regionId: req.RegionId);
+            regionId: req.RegionId, nameVi: req.NameVi,
+            placeType: placeType, summaryEn: req.SummaryEn, summaryVi: req.SummaryVi,
+            storyEn: req.StoryEn, storyVi: req.StoryVi, sources: req.Sources,
+            sortOrder: req.SortOrder);
 
         _uow.Checkpoints.Add(checkpoint);
         await _uow.SaveChangesAsync(ct);
@@ -110,22 +129,31 @@ public class ContentController : StaffControllerBase
     public async Task<IActionResult> PatchCheckpoint(
         Guid id, [FromBody] PatchCheckpointRequest req, CancellationToken ct)
     {
-        var checkpoint = await _uow.Checkpoints.Query().FirstOrDefaultAsync(x => x.Id == id, ct);
+        var checkpoint = await _uow.Checkpoints.Query()
+            .Include(c => c.RegionEntity).Include(c => c.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
         if (checkpoint == null) return NotFound();
 
         // When RegionId changes, auto-sync the display name
         var regionName = req.Region;
-        if (req.RegionId.HasValue && string.IsNullOrWhiteSpace(regionName))
+        string? newProvinceCode = null;
+        if (req.RegionId.HasValue)
         {
             var regionEntity = await _uow.Regions.Query()
                 .AsNoTracking()
                 .FirstOrDefaultAsync(r => r.Id == req.RegionId.Value, ct);
             if (regionEntity == null)
                 return BadRequest(new { message = "RegionId not found." });
-            regionName = regionEntity.Name;
+            if (string.IsNullOrWhiteSpace(regionName)) regionName = regionEntity.Name;
+            newProvinceCode = regionEntity.ProvinceCode ?? string.Empty;
         }
 
-        checkpoint.Update(req.Name, regionName, req.StoryAssetUrl, req.IsActive, req.RegionId);
+        checkpoint.Update(req.Name, regionName, req.StoryAssetUrl, req.IsActive, req.RegionId, req.NameVi);
+        if (req.Radius.HasValue) checkpoint.UpdateRadius(req.Radius.Value);
+        checkpoint.UpdateContent(ParsePlaceType(req.PlaceType), req.SummaryEn, req.SummaryVi,
+            req.StoryEn, req.StoryVi, req.Sources, req.SortOrder);
+        if (req.IsPublished == true) checkpoint.Publish(newProvinceCode);
+        else if (req.IsPublished == false) checkpoint.Unpublish();
         await _uow.SaveChangesAsync(ct);
 
         _logger.LogInformation("Admin patched checkpoint {Id}", id);
@@ -134,9 +162,150 @@ public class ContentController : StaffControllerBase
         {
             checkpoint.Id, checkpoint.Name, checkpoint.Region, checkpoint.RegionId,
             checkpoint.Latitude, checkpoint.Longitude, checkpoint.Radius,
-            checkpoint.StoryAssetUrl, checkpoint.IsActive
+            checkpoint.StoryAssetUrl, checkpoint.IsActive,
+            PlaceType = checkpoint.PlaceType.ToDb(), checkpoint.IsPublished, checkpoint.SortOrder
         });
     }
+
+    // ── V3-10: thứ tự + ảnh điểm đến ───────────────────────────────────────────
+
+    private const long MaxImageBytes = 8 * 1024 * 1024;
+    private static readonly string[] ImageContentTypes = ["image/jpeg", "image/png", "image/webp"];
+
+    private static PlaceType? ParsePlaceType(string? value)
+    {
+        if (string.IsNullOrWhiteSpace(value)) return null;
+        var v = value.Trim().ToLowerInvariant();
+        if (v is not ("spot" or "complex" or "town" or "vast"))
+            throw new AppException("VALIDATION_ERROR", 400, "placeType must be spot|complex|town|vast.");
+        return PlaceTypeExtensions.FromDb(v);
+    }
+
+    private static void ValidateSortItems(IReadOnlyList<SortOrderItem>? items)
+    {
+        if (items is null || items.Count == 0 || items.Select(i => i.Id).Distinct().Count() != items.Count)
+            throw new AppException("VALIDATION_ERROR", 400, "Body must be a non-empty [{ id, sortOrder }] list without duplicate ids.");
+    }
+
+    /// <summary>PATCH /api/v1/admin/checkpoints/reorder — body [{ id, sortOrder }], 1 SaveChanges = 1 transaction.</summary>
+    [HttpPatch("checkpoints/reorder")]
+    public async Task<IActionResult> ReorderCheckpoints([FromBody] List<SortOrderItem> items, CancellationToken ct)
+    {
+        ValidateSortItems(items);
+        var order = items.ToDictionary(i => i.Id, i => i.SortOrder);
+        var checkpoints = await _uow.Checkpoints.Query().Where(c => order.Keys.Contains(c.Id)).ToListAsync(ct);
+        if (checkpoints.Count != order.Count) return NotFound();
+
+        foreach (var cp in checkpoints) cp.UpdateContent(sortOrder: order[cp.Id]);
+        await _uow.SaveChangesAsync(ct);
+        await _audit.LogAsync(StaffAuditActions.CheckpointUpdated, "checkpoint", "reorder", $"{order.Count} items", ct: ct);
+        return NoContent();
+    }
+
+    /// <summary>PATCH /api/v1/admin/checkpoints/{id}/images/reorder — body [{ id, sortOrder }].</summary>
+    [HttpPatch("checkpoints/{id:guid}/images/reorder")]
+    public async Task<IActionResult> ReorderImages(Guid id, [FromBody] List<SortOrderItem> items, CancellationToken ct)
+    {
+        ValidateSortItems(items);
+        var checkpoint = await _uow.Checkpoints.Query().Include(c => c.Images).FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (checkpoint == null) return NotFound();
+        var byId = checkpoint.Images.ToDictionary(i => i.Id);
+        if (items.Any(i => !byId.ContainsKey(i.Id))) return NotFound();
+
+        foreach (var item in items) byId[item.Id].SetSortOrder(item.SortOrder);
+        await _uow.SaveChangesAsync(ct);
+        return NoContent();
+    }
+
+    /// <summary>POST /api/v1/admin/checkpoints/{id}/images/upload-url — URL ký sẵn 15 phút, prefix destinations/.</summary>
+    [HttpPost("checkpoints/{id:guid}/images/upload-url")]
+    public async Task<IActionResult> CreateImageUploadUrl(Guid id, [FromBody] CheckpointImageUploadUrlRequest req, CancellationToken ct)
+    {
+        if (!await _uow.Checkpoints.Query().AnyAsync(c => c.Id == id, ct)) return NotFound();
+        if (!ImageContentTypes.Contains(req.ContentType))
+            throw new AppException(AppErrors.ImageInvalid, 400, "Only JPEG, PNG or WebP images are allowed.");
+        if (req.SizeBytes <= 0 || req.SizeBytes > MaxImageBytes)
+            throw new AppException(AppErrors.ImageTooLarge, 400, "Image is too large.", new { maxBytes = MaxImageBytes });
+
+        var ext = req.ContentType switch { "image/png" => "png", "image/webp" => "webp", _ => "jpg" };
+        var key = $"destinations/{id}/{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(4)).ToLowerInvariant()}.{ext}";
+        var url = _storage.GeneratePreSignedUrl(key, req.ContentType, TimeSpan.FromMinutes(15)); // ném STORAGE_NOT_CONFIGURED nếu thiếu R2
+        return Ok(new CheckpointImageUploadUrlResponse(url, key, req.ContentType, DateTime.UtcNow.AddMinutes(15)));
+    }
+
+    /// <summary>POST /api/v1/admin/checkpoints/{id}/images — xác minh object R2 (kích thước, chữ ký ảnh) rồi gắn vào điểm.</summary>
+    [HttpPost("checkpoints/{id:guid}/images")]
+    public async Task<IActionResult> AddImage(Guid id, [FromBody] AddCheckpointImageRequest req, CancellationToken ct)
+    {
+        var checkpoint = await _uow.Checkpoints.Query().Include(c => c.Images).FirstOrDefaultAsync(c => c.Id == id, ct);
+        if (checkpoint == null) return NotFound();
+
+        if (string.IsNullOrWhiteSpace(req.Credit) || string.IsNullOrWhiteSpace(req.License))
+            throw new AppException("VALIDATION_ERROR", 400, "credit and license are required.");
+        if (req.Width <= 0 || req.Height <= 0)
+            throw new AppException("VALIDATION_ERROR", 400, "width and height must be positive.");
+
+        var prefix = $"destinations/{id}/";
+        foreach (var key in new[] { req.Key, req.ThumbKey })
+        {
+            if (key is null) continue;
+            if (!key.StartsWith(prefix, StringComparison.Ordinal) || key.Contains(".."))
+                throw new AppException("VALIDATION_ERROR", 400, "Invalid key.");
+            await VerifyImageObjectAsync(key, ct);
+        }
+
+        var image = CheckpointImage.Create(id, req.Key, req.Width, req.Height, req.Credit, req.License,
+            req.ThumbKey, req.AltEn, req.AltVi, req.SourceUrl,
+            sortOrder: checkpoint.Images.Count == 0 ? 0 : checkpoint.Images.Max(i => i.SortOrder) + 1);
+        checkpoint.Images.Add(image);
+        await _uow.SaveChangesAsync(ct);
+        await _audit.LogAsync(StaffAuditActions.CheckpointUpdated, "checkpoint", id.ToString(), $"image added {image.Id}", ct: ct);
+        return Ok(new
+        {
+            image.Id, image.SortOrder, image.Width, image.Height, image.Credit, image.License,
+            Url = _storage.GetPublicUrl(image.R2Key),
+            ThumbUrl = image.ThumbR2Key is null ? null : _storage.GetPublicUrl(image.ThumbR2Key),
+        });
+    }
+
+    /// <summary>DELETE /api/v1/admin/checkpoints/{id}/images/{imageId}. Xoá ảnh cuối ⇒ tự gỡ công khai.</summary>
+    [HttpDelete("checkpoints/{id:guid}/images/{imageId:guid}")]
+    public async Task<IActionResult> DeleteImage(Guid id, Guid imageId, CancellationToken ct)
+    {
+        var checkpoint = await _uow.Checkpoints.Query().Include(c => c.Images).FirstOrDefaultAsync(c => c.Id == id, ct);
+        var image = checkpoint?.Images.FirstOrDefault(i => i.Id == imageId);
+        if (checkpoint == null || image == null) return NotFound();
+
+        checkpoint.Images.Remove(image);
+        if (checkpoint.Images.Count == 0) checkpoint.Unpublish();
+        await _uow.SaveChangesAsync(ct);
+        await _storage.DeleteAsync(image.R2Key, ct); // best-effort
+        if (image.ThumbR2Key != null) await _storage.DeleteAsync(image.ThumbR2Key, ct);
+        await _audit.LogAsync(StaffAuditActions.CheckpointUpdated, "checkpoint", id.ToString(), $"image deleted {imageId}", ct: ct);
+        return NoContent();
+    }
+
+    private async Task VerifyImageObjectAsync(string key, CancellationToken ct)
+    {
+        var info = await _storage.GetObjectInfoAsync(key, ct)
+            ?? throw new AppException(AppErrors.ImageVerifyFailed, 400, "Uploaded image not found.");
+        if (info.SizeBytes > MaxImageBytes)
+        {
+            await _storage.DeleteAsync(key, ct);
+            throw new AppException(AppErrors.ImageTooLarge, 400, "Image is too large.", new { maxBytes = MaxImageBytes });
+        }
+        var head = await _storage.ReadHeadAsync(key, 12, ct);
+        if (!LooksLikeImage(head))
+        {
+            await _storage.DeleteAsync(key, ct);
+            throw new AppException(AppErrors.ImageInvalid, 400, "File is not a JPEG, PNG or WebP image.");
+        }
+    }
+
+    internal static bool LooksLikeImage(byte[] h) =>
+        (h.Length >= 3 && h[0] == 0xFF && h[1] == 0xD8 && h[2] == 0xFF) ||
+        (h.Length >= 8 && h.AsSpan(0, 8).SequenceEqual(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })) ||
+        (h.Length >= 12 && h.AsSpan(0, 4).SequenceEqual("RIFF"u8) && h.AsSpan(8, 4).SequenceEqual("WEBP"u8));
 
     /// <summary>DELETE /api/v1/admin/checkpoints/{id} — permanently remove a checkpoint.</summary>
     [HttpDelete("checkpoints/{id}")]

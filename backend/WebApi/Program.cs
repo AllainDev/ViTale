@@ -110,6 +110,7 @@ try
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatDailyUsageRepository, ChatDailyUsageRepository>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
+    builder.Services.AddScoped<IDestinationService, DestinationService>();
     builder.Services.AddScoped<IQrTokenAdminService, QrTokenAdminService>();
     builder.Services.AddScoped<IQrExportService, QrExportService>();
     builder.Services.AddScoped<IQrImportService, QrImportService>();

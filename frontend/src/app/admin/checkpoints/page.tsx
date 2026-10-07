@@ -38,7 +38,7 @@ const EMPTY_FORM: CheckpointForm = {
   region: '',
   latitude: '',
   longitude: '',
-  radius: '100',
+  radius: '150',
   storyAssetUrl: '',
   isActive: true,
 };
@@ -141,7 +141,7 @@ export default function AdminCheckpointsPage() {
     if (!form.name.trim()) { showToast('Tên địa điểm là bắt buộc.', 'error'); return; }
     if (isNaN(lat) || lat < -90 || lat > 90) { showToast('Latitude không hợp lệ (-90 đến 90).', 'error'); return; }
     if (isNaN(lng) || lng < -180 || lng > 180) { showToast('Longitude không hợp lệ (-180 đến 180).', 'error'); return; }
-    if (isNaN(radius) || radius < 10 || radius > 1000) { showToast('Bán kính phải từ 10 đến 1000m.', 'error'); return; }
+    if (isNaN(radius) || radius < 50 || radius > 5000) { showToast('Bán kính phải từ 50 đến 5000m.', 'error'); return; }
 
     setIsSaving(true);
     try {
@@ -402,8 +402,8 @@ export default function AdminCheckpointsPage() {
                   <input
                     id="checkpoint-form-radius"
                     type="number"
-                    min={10}
-                    max={1000}
+                    min={50}
+                    max={5000}
                     value={form.radius}
                     onChange={e => setForm(f => ({ ...f, radius: e.target.value }))}
                     className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"

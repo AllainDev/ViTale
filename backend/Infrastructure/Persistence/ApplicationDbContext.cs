@@ -469,9 +469,42 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.StoryAssetUrl).HasColumnName("story_asset_url").IsRequired(false);
             e.Property(x => x.IsActive).HasColumnName("is_active");
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            // V3-10
+            e.Property(x => x.PlaceType).HasColumnName("place_type").HasMaxLength(16)
+                .HasConversion(v => v.ToDb(), v => PlaceTypeExtensions.FromDb(v));
+            e.Property(x => x.SummaryEn).HasColumnName("summary_en").IsRequired(false);
+            e.Property(x => x.SummaryVi).HasColumnName("summary_vi").IsRequired(false);
+            e.Property(x => x.StoryEn).HasColumnName("story_en").IsRequired(false);
+            e.Property(x => x.StoryVi).HasColumnName("story_vi").IsRequired(false);
+            e.Property(x => x.Sources).HasColumnName("sources").IsRequired(false);
+            e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
+            e.Property(x => x.IsPublished).HasColumnName("is_published").HasDefaultValue(false);
+            e.Ignore(x => x.ProvinceCode); // computed từ RegionEntity.ProvinceCode
 
             e.HasOne(x => x.StoryChapter).WithMany(c => c.Checkpoints).HasForeignKey(x => x.StoryChapterId)
              .IsRequired(false).OnDelete(DeleteBehavior.SetNull);
+            e.HasMany(x => x.Images).WithOne().HasForeignKey(i => i.CheckpointId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // ── CheckpointImage (V3-10) ───────────────────────────────────────────
+        modelBuilder.Entity<CheckpointImage>(e =>
+        {
+            e.ToTable("checkpoint_images");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever(); // F-025: Id tạo ở domain, thêm qua navigation phải là INSERT
+            e.Property(x => x.CheckpointId).HasColumnName("checkpoint_id");
+            e.Property(x => x.R2Key).HasColumnName("r2_key").IsRequired();
+            e.Property(x => x.ThumbR2Key).HasColumnName("thumb_r2_key").IsRequired(false);
+            e.Property(x => x.Width).HasColumnName("width");
+            e.Property(x => x.Height).HasColumnName("height");
+            e.Property(x => x.AltEn).HasColumnName("alt_en").IsRequired(false);
+            e.Property(x => x.AltVi).HasColumnName("alt_vi").IsRequired(false);
+            e.Property(x => x.Credit).HasColumnName("credit").IsRequired();
+            e.Property(x => x.License).HasColumnName("license").IsRequired();
+            e.Property(x => x.SourceUrl).HasColumnName("source_url").IsRequired(false);
+            e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => x.CheckpointId).HasDatabaseName("idx_checkpoint_images_cp");
         });
 
         // ── CheckinRecord ─────────────────────────────────────

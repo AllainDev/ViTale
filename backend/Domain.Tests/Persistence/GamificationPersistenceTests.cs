@@ -34,6 +34,8 @@ public class GamificationPersistenceTests
             => Task.FromResult<IReadOnlyList<(Checkpoint, double)>>(Array.Empty<(Checkpoint, double)>());
         public Task<IReadOnlyDictionary<Guid, string>> GetNamesByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyDictionary<Guid, string>>(new Dictionary<Guid, string>());
+        public Task<IReadOnlyList<Checkpoint>> GetPublishedWithDetailsAsync(CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<Checkpoint>>(new List<Checkpoint>());
     }
 
     /// <summary>Mô phỏng các bước 6–8 của CheckinService trong MỘT request.</summary>
