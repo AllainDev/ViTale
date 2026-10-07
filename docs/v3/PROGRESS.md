@@ -18,7 +18,17 @@
 | V3-00 | ✅ | b3c11c4 |
 | V3-01 | ✅ | 6286b25 |
 | V3-02 | ✅ | b9277bb |
-| V3-03 | ✅ | (commit V3-03) |
+| V3-03 | ✅ | 824d192 |
+| V3-04 | ✅ code — chờ chủ dự án chuyển đổi | (2 commit V3-04) |
+
+## TASK-V3-04 — Proxy API qua Cloudflare Pages Functions — ✅ (code) / ⏸️ (chuyển đổi production do chủ dự án)
+- Ngày: 2026-10-07
+- Commit: `git log --grep "V3-04"` (1: proxy + backend; 2: frontend API_BASE tương đối)
+- Bước 0 (tự quyết): Pages root `frontend` ⇒ `frontend/functions/`; cookie đăng nhập đã host-only, không cần sửa; phát hiện OAuth Google/Facebook callback `/signin-*` nằm ngoài `/api/v1` ⇒ thêm cờ `OAUTH_CALLBACK_UNDER_API` + tin `X-Forwarded-Host` khi secret proxy hợp lệ. Q-23 (staging): dùng **Preview của Pages** làm môi trường thử thay vì dựng Cloud Run thứ 2 (miễn phí, đủ cho chuyển đổi này). Q-24: giả định Pages build từ Git (V31) — xác nhận ở hướng dẫn §0.
+- File: tạo `frontend/functions/api/v1/[[path]].ts`, `frontend/functions/__tests__/proxy.test.ts` (5), `backend/WebApi/Security/ProxySecret.cs`, `WebApi.IntegrationTests/ProxySecretTests.cs` (5), `docs/v3/V3-04-HUONG-DAN-CLOUDFLARE.md`; sửa `Program.cs` (middleware proxy + cờ OAuth), `.env.example`, `frontend/tsconfig.json` (loại `functions` khỏi tsc Next), `frontend/.env.example` (tên biến sai `NEXT_PUBLIC_API_BASE_URL` ⇒ `NEXT_PUBLIC_API_URL`), `src/lib/__tests__/apiBase.test.ts` (`apiBase.ts` đã chấp nhận `/api/v1`, không cần sửa).
+- Kiểm chứng: verify.ps1 PASS (BE 389/389; tsc 0; jest 340/340); `npm run build` PASS. `wrangler pages dev` **không chạy** (wrangler không có sẵn, không tự thêm package) — proxy kiểm bằng jest với `Request/Response` thật của Node 22.
+- Việc chủ dự án: làm tuần tự `V3-04-HUONG-DAN-CLOUDFLARE.md` §1–§6 (đặt biến Pages + Cloud Run, thêm redirect URI OAuth, thử Preview, đổi Production, bật `REQUIRE_PROXY_SECRET`, rate limit Cloudflare).
+- Effort task kế: V3-05 = M.
 
 ## TASK-V3-03 — Chặn chi phí + gia cố backend — ✅
 - Ngày: 2026-10-07

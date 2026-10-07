@@ -427,6 +427,7 @@ try
     static string OrDummy(string? v) => string.IsNullOrWhiteSpace(v) ? "dummy" : v;
 
     // ── Authentication & Authorization ─────────────────────────────────────────
+    var oauthUnderApi = string.Equals(builder.Configuration["OAUTH_CALLBACK_UNDER_API"], "true", StringComparison.OrdinalIgnoreCase);
     builder.Services.AddAuthentication(options =>
     {
         options.DefaultAuthenticateScheme = Microsoft.AspNetCore.Authentication.JwtBearer.JwtBearerDefaults.AuthenticationScheme;
@@ -469,6 +470,8 @@ try
         options.ClientId = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_ID"));
         options.ClientSecret = OrDummy(builder.Configuration["OAUTH_GOOGLE_CLIENT_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_GOOGLE_CLIENT_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
+        // V3-04: sau proxy chỉ /api/v1/* tới backend ⇒ callback phải nằm dưới /api/v1 (thêm redirect URI mới ở Google Console TRƯỚC khi bật).
+        if (oauthUnderApi) options.CallbackPath = "/api/v1/auth/signin-google";
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
         {
@@ -484,6 +487,7 @@ try
         options.AppId = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_ID"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_ID"));
         options.AppSecret = OrDummy(builder.Configuration["OAUTH_FACEBOOK_APP_SECRET"] ?? Environment.GetEnvironmentVariable("OAUTH_FACEBOOK_APP_SECRET"));
         options.AccessDeniedPath = "/api/v1/auth/access-denied";
+        if (oauthUnderApi) options.CallbackPath = "/api/v1/auth/signin-facebook";
         options.Fields.Add("name");
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
         options.Events.OnRemoteFailure = ctx =>
@@ -564,6 +568,40 @@ try
             if (WebApi.Security.CloudRunClientIp.TryPick(ctx.Request.Headers["X-Forwarded-For"], hops, out var ip))
                 ctx.Connection.RemoteIpAddress = ip;
             return next();
+        });
+    }
+
+    // 0c. V3-04: request từ proxy Cloudflare (Pages Function) mang X-ViTale-Proxy = bí mật chung.
+    //  - Hợp lệ ⇒ IP khách = X-Real-IP (CF-Connecting-IP), Host = X-Forwarded-Host (OAuth redirect_uri đúng domain), scheme https.
+    //  - REQUIRE_PROXY_SECRET=true mà không hợp lệ ⇒ 403 PROXY_REQUIRED (trừ /health cho uptime check).
+    var proxySecrets = WebApi.Security.ProxySecret.Parse(app.Configuration["PROXY_SHARED_SECRETS"]);
+    var requireProxy = string.Equals(app.Configuration["REQUIRE_PROXY_SECRET"], "true", StringComparison.OrdinalIgnoreCase);
+    if (requireProxy && proxySecrets.Length == 0)
+        Log.Warning("REQUIRE_PROXY_SECRET=true but PROXY_SHARED_SECRETS is empty — every request except /health is rejected.");
+    if (proxySecrets.Length > 0 || requireProxy)
+    {
+        app.Use(async (ctx, next) =>
+        {
+            if (WebApi.Security.ProxySecret.Matches(ctx.Request.Headers[WebApi.Security.ProxySecret.Header], proxySecrets))
+            {
+                if (System.Net.IPAddress.TryParse(ctx.Request.Headers["X-Real-IP"].ToString(), out var realIp))
+                    ctx.Connection.RemoteIpAddress = realIp;
+                var fwdHost = ctx.Request.Headers["X-Forwarded-Host"].ToString();
+                if (fwdHost.Length > 0) ctx.Request.Host = new HostString(fwdHost);
+                ctx.Request.Scheme = "https";
+            }
+            else if (requireProxy && !ctx.Request.Path.Equals("/health", StringComparison.OrdinalIgnoreCase))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                await ctx.Response.WriteAsJsonAsync(new
+                {
+                    errorCode = "PROXY_REQUIRED",
+                    message = "Requests must come through the official site.",
+                    traceId = WebApi.Middleware.TraceIds.Current(ctx),
+                });
+                return;
+            }
+            await next();
         });
     }
 

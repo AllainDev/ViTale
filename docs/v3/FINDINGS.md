@@ -19,7 +19,7 @@
 - **Mức độ**: 🔴
 - **Mô tả**: Không đặt `TRUSTED_PROXIES` ⇒ code tắt `X-Forwarded-For` và dùng IP TCP. Trên Cloud Run, IP TCP là của hạ tầng Google, không phải của khách ⇒ rate limit theo IP, lượt chat thử theo IP (D14), khoá claim sai mã (D15) có thể đang **dùng chung cho mọi người**. Chưa xác minh được giá trị env production.
 - **Đề xuất**: V3-00 kiểm log; V3-03 sửa (Cloud Run: tin đúng 1 lớp `X-Forwarded-For`), V3-04 chuyển sang `X-Real-IP` do proxy ký.
-- **Trạng thái**: ✅ TASK-V3-03 (code: lấy IP từ X-Forwarded-For khi có K_SERVICE) — chờ chủ dự án kiểm thật theo V3-03-HUONG-DAN-CLOUD-RUN.md §3
+- **Trạng thái**: ✅ TASK-V3-03 (Cloud Run XFF) + TASK-V3-04 (X-Real-IP qua proxy có secret) — chờ chủ dự án kiểm thật
 
 ### V3-002 — Lô 01 (50 mã đã in) chưa có trên DB production
 - **File / dòng**: trang `/admin/qr` production chỉ có 2 mã (lô `20261006-0915`, `20261006-0013`); `Claude outputs/qr-lo-01-nang-tam/noi-bo/nhap-vao-db.sql` chưa chạy trên production (D17 mục 4)
