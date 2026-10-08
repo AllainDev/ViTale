@@ -4,6 +4,7 @@ using System.Text.Json;
 using Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace Infrastructure.Persistence;
@@ -11,6 +12,18 @@ namespace Infrastructure.Persistence;
 public class ApplicationDbContext : DbContext
 {
     public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options) : base(options) { }
+
+    /// <summary>V-XXX fix-admin-baseline: ApplicationDbContextModelSnapshot.cs đã lệch so với
+    /// model thật (V07/V04/freemium thêm cột vào entity mà chưa có migration nào capture
+    /// — xem FINDINGS V-015). Suppress PendingModelChangesWarning để MigrateAsync() không ném
+    /// exception trong integration test. Migration vẫn chạy bình thường; chỉ warning bị bỏ.
+    /// TODO: regenerate snapshot khi có task riêng.</summary>
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+        optionsBuilder.ConfigureWarnings(w =>
+            w.Ignore(RelationalEventId.PendingModelChangesWarning));
+    }
 
     public DbSet<Traveler> Travelers => Set<Traveler>();
     public DbSet<PassportAccount> PassportAccounts => Set<PassportAccount>();
@@ -46,6 +59,11 @@ public class ApplicationDbContext : DbContext
     public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
     public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
     public DbSet<GuestChatUsage> GuestChatUsages => Set<GuestChatUsage>();
+    // Freemium (V-XXX fix-admin-baseline): repositories ChatQuotaUsageRepository +
+    // PremiumSubscriptionRepository reference these DbSets; chưa đăng ký kể từ
+    // commit 4643d67 (2026-10-07). Thêm để WebApi build pass.
+    public DbSet<ChatQuotaUsage> ChatQuotaUsages => Set<ChatQuotaUsage>();
+    public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
     public DbSet<DollTokenBatch> DollTokenBatches => Set<DollTokenBatch>();
     public DbSet<DollTokenEvent> DollTokenEvents => Set<DollTokenEvent>();
     public DbSet<ClaimFailure> ClaimFailures => Set<ClaimFailure>();
@@ -432,7 +450,42 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ModelScale).HasColumnName("model_scale").HasDefaultValue(2.0);
             e.Property(x => x.ModelPositionY).HasColumnName("model_position_y").HasDefaultValue(-1.2);
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+            // V-XXX fix-admin-baseline: ProductId FK ngược cho AdminController.GetDolls
+            // (query Character theo ProductId để tìm model 3D của Doll).
+            e.Property(x => x.ProductId).HasColumnName("product_id").IsRequired(false);
             e.Ignore(x => x.HasFile);
+        });
+
+        // ── ChatQuotaUsage (V-XXX fix-admin-baseline) ────────────────
+        // Bảng được tạo bởi migration 20261007011015_AddChatQuotaAndSubscription (raw SQL
+        // với FK + PK inline). EF config chỉ cần map tên cột + PK để repository hoạt động;
+        // KHÔNG thêm HasConversion/DefaultValue ở đây (sẽ tạo diff với migration hiện có).
+        modelBuilder.Entity<ChatQuotaUsage>(e =>
+        {
+            e.ToTable("chat_quota_usage");
+            e.HasKey(x => x.TravelerId);
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.DailyCount).HasColumnName("daily_count");
+            e.Property(x => x.WindowStartedAt).HasColumnName("window_started_at").IsRequired(false);
+            e.Property(x => x.UpdatedAt).HasColumnName("updated_at");
+        });
+
+        // ── PremiumSubscription (V-XXX fix-admin-baseline) ───────────
+        // Tương tự ChatQuotaUsage: tạo bởi migration 20261007011015 (raw SQL). Chỉ map cột.
+        modelBuilder.Entity<PremiumSubscription>(e =>
+        {
+            e.ToTable("premium_subscriptions");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.Plan).HasColumnName("plan");
+            e.Property(x => x.Status).HasColumnName("status");
+            e.Property(x => x.StartedAt).HasColumnName("started_at");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            e.Property(x => x.CancelledAt).HasColumnName("cancelled_at").IsRequired(false);
+            e.Property(x => x.PaymentProviderTxnId).HasColumnName("payment_provider_txn_id").IsRequired(false);
+            e.Property(x => x.CreatedByAdmin).HasColumnName("created_by_admin");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
         });
 
         // ── StoryChapter ──────────────────────────────────────

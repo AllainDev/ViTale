@@ -98,6 +98,26 @@ public class TokenService : ITokenService
     }
 
     /// <summary>
+    /// V-XXX fix-admin-baseline: gói gọn của GenerateTokensAsync với count=1, dùng cho
+    /// AdminController POST /api/v1/admin/dolls/{id}/tokens. Trả về (Token, GeneratedAt,
+    /// ExpiresAt) — controller dùng để in QR. Không ghi nguồn gốc.
+    /// </summary>
+    public async Task<DollTokenGenerationResult> GenerateTokenForDollAsync(
+        Guid dollId, CancellationToken ct = default)
+    {
+        var tokens = await GenerateTokensAsync(dollId, 1, batchLabel: null, staffId: null, ct);
+        var t = tokens[0];
+        return new DollTokenGenerationResult
+        {
+            Token = t.Token,
+            GeneratedAt = t.GeneratedAt,
+            // DollToken.ExpiresAt là DateTime? (nullable) nhưng constructor luôn set
+            // expiresAt = DateTime.UtcNow.Add(DefaultLifetime) nên .Value luôn có giá trị.
+            ExpiresAt = t.ExpiresAt!.Value,
+        };
+    }
+
+    /// <summary>
     /// Validates a doll token WITHOUT a region check. Use this for the doll claim flow
     /// where the user can claim a doll from any region.
     /// </summary>

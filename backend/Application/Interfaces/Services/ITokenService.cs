@@ -21,6 +21,13 @@ public interface ITokenService
     Task<IReadOnlyList<DollToken>> GenerateTokensAsync(Guid productId, int count, string? batchLabel, Guid? staffId, CancellationToken ct = default);
 
     /// <summary>
+    /// V-XXX fix-admin-baseline: sinh 1 mã cho búp bê (gói gọn của
+    /// <see cref="GenerateTokensAsync"/> với count=1). Trả về (Token, GeneratedAt, ExpiresAt)
+    /// — controller dùng để in QR. Không ghi nguồn gốc (batchLabel=null, staffId=null).
+    /// </summary>
+    Task<DollTokenGenerationResult> GenerateTokenForDollAsync(Guid dollId, CancellationToken ct = default);
+
+    /// <summary>
     /// Returns all tokens (claimed or unclaimed, used or unused) that belong
     /// to the given user's inventory.
     /// </summary>
@@ -69,5 +76,13 @@ public record TokenInfo
     public Guid DollId { get; init; }
     public bool IsUsed { get; init; }
     public DateTime? ExpiresAt { get; init; }
+}
+
+/// <summary>V-XXX fix-admin-baseline: kết quả của <see cref="ITokenService.GenerateTokenForDollAsync"/>.</summary>
+public record DollTokenGenerationResult
+{
+    public string Token { get; init; } = string.Empty;
+    public DateTime GeneratedAt { get; init; }
+    public DateTime ExpiresAt { get; init; }
 }
 

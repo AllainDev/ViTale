@@ -44,6 +44,28 @@ public class ExceptionHandlingMiddleware
         {
             await _next(context);
         }
+        catch (QuotaExceededException ex)
+        {
+            // V-XXX fix-admin-baseline: Plan 1 / Final review Critical #1 — body phải
+            // có used/limit/isPremiumEligible/upgradeUrl/windowResetsAt ở TOP LEVEL
+            // (frontend QuotaExhaustedModal đọc trực tiếp, không vào details.*).
+            if (context.Response.HasStarted) return;
+            context.Response.StatusCode = ex.Status;
+            context.Response.ContentType = "application/json";
+            var body = new
+            {
+                errorCode = ex.Code,
+                message = ex.Message,
+                traceId = TraceIds.Current(context),
+                timestamp = DateTime.UtcNow.ToString("o"),
+                used = ex.Used,
+                limit = ex.Limit,
+                isPremiumEligible = ex.IsPremiumEligible,
+                upgradeUrl = "/subscription/upgrade",
+                windowResetsAt = ex.WindowResetsAt,
+            };
+            await context.Response.WriteAsJsonAsync(body, JsonOptions);
+        }
         catch (AppException ex)
         {
             await WriteAppExceptionAsync(context, ex);

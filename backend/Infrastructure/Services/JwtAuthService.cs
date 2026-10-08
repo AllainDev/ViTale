@@ -65,6 +65,36 @@ public class JwtAuthService : IAuthenticationService
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
 
+    /// <summary>
+    /// V-XXX fix-admin-baseline: JWT cho nhân viên. Cùng key/issuer/audience với
+    /// GenerateJwt; khác ở role claim + tid = adminId (JwtValidationResult.Id vẫn map
+    /// từ tid). ValidateInternal không phân biệt admin/traveler ở tầng JWT — phân biệt ở
+    /// RequireAdminJwtAttribute (check Role).
+    /// </summary>
+    public string GenerateAdminJwt(Guid adminId, string username, string role = "Admin")
+    {
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_secret));
+        var creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
+
+        var claims = new List<Claim>
+        {
+            new(TravelerIdClaim, adminId.ToString()),
+            new(RoleClaim, role),
+            new(JwtRegisteredClaimNames.Name, username),
+            new(JwtRegisteredClaimNames.Iat, DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(), ClaimValueTypes.Integer64),
+        };
+
+        var token = new JwtSecurityToken(
+            issuer: "vitale.vn",
+            audience: "app.vitale.vn",
+            claims: claims,
+            notBefore: DateTime.UtcNow,
+            expires: DateTime.UtcNow.AddMinutes(TokenExpiryMinutes),
+            signingCredentials: creds);
+
+        return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
     public string GenerateRefreshToken()
     {
         // 64 byte entropy, mã hoá base64url để an toàn khi đặt vào cookie/URL

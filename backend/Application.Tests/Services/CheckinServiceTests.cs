@@ -131,6 +131,7 @@ public class CheckinServiceTests
         public Task<Application.Interfaces.Services.TokenValidationResult> ValidateTokenAsync(string token, Guid userId, CancellationToken ct = default) => Task.FromResult(Result);
         public Task<string?> GetDollRegionPublicAsync(Guid dollId, CancellationToken ct = default) => Task.FromResult(Region);
         public Task<IReadOnlyList<DollToken>> GenerateTokensAsync(Guid productId, int count, string? batchLabel, Guid? staffId, CancellationToken ct = default) => throw new NotSupportedException();
+        public Task<DollTokenGenerationResult> GenerateTokenForDollAsync(Guid dollId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<Application.Interfaces.Services.TokenInventory> GetUserTokenInventoryAsync(Guid userId, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<Application.Interfaces.Services.TokenValidationResult> ValidateTokenForRegionAsync(string token, Guid userId, string? r, CancellationToken ct = default) => throw new NotSupportedException();
         public Task<bool> RevokeTokenAsync(string token, Guid userId, CancellationToken ct = default) => throw new NotSupportedException();

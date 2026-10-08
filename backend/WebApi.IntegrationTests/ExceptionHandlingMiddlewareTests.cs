@@ -1,6 +1,9 @@
 using System.Text.Json;
+using Domain.Entities;
 using Domain.Exceptions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging.Abstractions;
 using WebApi.Middleware;
 
@@ -12,6 +15,25 @@ namespace WebApi.IntegrationTests;
 /// </summary>
 public class ExceptionHandlingMiddlewareTests
 {
+    /// <summary>V-XXX fix-admin-baseline: stub cho IErrorLogWriter — middleware ghi log DB
+    /// cho mọi lỗi server (500/503). Test chỉ check status/body nên cần no-op.</summary>
+    private sealed class NoopErrorLogWriter : Application.Interfaces.Services.IErrorLogWriter
+    {
+        public Task WriteAsync(AppErrorLog log, CancellationToken ct = default) => Task.CompletedTask;
+    }
+
+    /// <summary>V-XXX: stub IHostEnvironment — HostingEnvironment class là internal trong .NET 10
+    /// nên phải tự implement. Test chỉ cần EnvironmentName = Development để middleware
+    /// trả stack trace.</summary>
+    private sealed class TestHostEnvironment : Microsoft.Extensions.Hosting.IHostEnvironment
+    {
+        public string EnvironmentName { get; set; } = Microsoft.Extensions.Hosting.Environments.Development;
+        public string ApplicationName { get; set; } = "ViTale.Tests";
+        public string ContentRootPath { get; set; } = AppContext.BaseDirectory;
+        public Microsoft.Extensions.FileProviders.IFileProvider ContentRootFileProvider { get; set; } =
+            new Microsoft.Extensions.FileProviders.NullFileProvider();
+    }
+
     [Fact]
     public async Task QuotaExceededException_Returns429_WithStructuredBody()
     {
@@ -20,7 +42,9 @@ public class ExceptionHandlingMiddlewareTests
                 used: 10, limit: 10,
                 windowResetsAt: new DateTime(2026, 10, 8, 8, 0, 0, DateTimeKind.Utc),
                 isPremiumEligible: true),
-            logger: NullLogger<ExceptionHandlingMiddleware>.Instance);
+            logger: NullLogger<ExceptionHandlingMiddleware>.Instance,
+            writer: new NoopErrorLogWriter(),
+            env: new TestHostEnvironment());
 
         var ctx = new DefaultHttpContext();
         ctx.Response.Body = new MemoryStream();
@@ -48,7 +72,9 @@ public class ExceptionHandlingMiddlewareTests
                 used: 3, limit: 3,
                 windowResetsAt: null,
                 isPremiumEligible: false),
-            logger: NullLogger<ExceptionHandlingMiddleware>.Instance);
+            logger: NullLogger<ExceptionHandlingMiddleware>.Instance,
+            writer: new NoopErrorLogWriter(),
+            env: new TestHostEnvironment());
 
         var ctx = new DefaultHttpContext();
         ctx.Response.Body = new MemoryStream();

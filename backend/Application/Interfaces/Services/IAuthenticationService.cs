@@ -9,6 +9,13 @@ public interface IAuthenticationService
     string GenerateJwt(Guid travelerId, string? email, bool isRegistered);
 
     /// <summary>
+    /// V-XXX fix-admin-baseline: sinh JWT cho nhân viên với role=Admin (hoặc role tuỳ
+    /// theo <paramref name="role"/>). Cùng secret/issuer/audience với traveler JWT — chỉ
+    /// khác role claim. RequireAdminJwtAttribute kiểm tra result.Role == "Admin".
+    /// </summary>
+    string GenerateAdminJwt(Guid adminId, string username, string role = "Admin");
+
+    /// <summary>
     /// Xác thực access token cho MỌI request thông thường.
     /// Hạn sử dụng LUÔN được kiểm tra — token hết hạn trả về null.
     /// </summary>
