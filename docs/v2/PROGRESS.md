@@ -1,16 +1,33 @@
 # PROGRESS — v2
 
-## Mẫu (thêm một mục cho mỗi task, mới nhất ở TRÊN)
-```markdown
-- Ngày:
-- Commit: <hash>
-- File đã sửa / tạo / xoá:
-- Kiểm chứng: (bảng lệnh | kết quả thật)
-- Lệch so với task + lý do:
-- FINDINGS mới:
-- Việc còn treo:
-- Effort đề xuất cho task kế tiếp:
-```
+## TASK-V32.7 — KB History Expansion Plan (research 19 topics còn thiếu key-facts theo từng địa điểm, ưu tiên lịch sử) — ✅ (3 commits)
+- Ngày: 2026-10-09 · Người làm: MCode (root session `mvs_8a75e02…`)
+- Plan file: `C:\Users\Duong\.minimax\v2\sessions\2026\10\08\17-03-46-269-session_bXZzXzhhNzVlMDJhMGQ1MjRiNDU5MjAxYmM0NTFmODBjY2Q3\artifacts\plan.md`
+- Bối cảnh: Sau khi đạt ~95% stuck-word coverage (V-32.5/6) user chuyển sang data: "tôi cần data về các câu chuyện tại các địa điểm nổi tiếng tại Hà Nội để cho chatbot kể lại" → research 77 địa điểm (chỉ giữ lại 19 entries chưa có key-facts đầy đủ) → expand KB. User ràng buộc: **không bịa, lịch sử trước truyền thuyết, có URL nguồn (Wikipedia vi/en ưu tiên #1)**.
+- Phân chia 3 batches theo priority (plan approved bởi user "ok"):
+  - **Batch 1 (CRITICAL, 7)**: Hoàn Kiếm (mixed), Văn Miếu, Lăng HCM, Hoàng Thành Thăng Long (UNESCO), Chùa Một Cột (mixed), Lý Thái Tổ 1010, Nhà tù Hỏa Lò — `eca3112`
+  - **Batch 2 (HIGH, 7)**: 36 phố phường, Hanoi 36 phố phường 1000 years crafts, Hàng Bông cotton, Hàng Bạc silver, Hàng Mã funeral paper, Phố cổ architecture, Phố Pháp French Quarter 1882-1954 — `447af52`
+  - **Batch 3 (MEDIUM, 5)**: Tết Nguyên Đán, Múa rối nước, Làng Đào Thục (Đông Anh), Ông đồ thư pháp Tết, Văn hoá ẩm thực Hà Nội — `a9d4dc2`
+  - 28 deferred (food/transport/nightlife/practical — Groq general knowledge OK)
+- File đã sửa (1 file, 3 commits):
+  - **SỬA** `backend/tools/GenerateHanoiKb/key-facts.json`: +19 entries (51 → 70). Mỗi entry schema v2: `{confidence: history-only|mixed|legend-only, sources: [URL], vi: "...", en: "...", viLegend?: "...", enLegend?: "..."}`.
+- URL nguồn đã verify (Wikipedia primary + gov secondary):
+  - Batch 1: vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm, Th%C3%A1p_R%C3%B9a, V%C4%83n_Mi%E1%BA%BFu, V%C4%83n_Mi%E1%BA%BFu_-_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m (vi+en), vanmieu.gov.vn, L%C4%83ng_Ch%E1%BB%A7_t%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh, Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long, whc.unesco.org/en/list/1328, Ch%C3%B9a_M%E1%BB%99t_C%E1%BB%99t, csdl.vietnamtourism.gov.vn, www.archives.org.vn, L%C3%BD_C%C3%B4ng_U%E1%BA%A9n, Chi%E1%BA%BFu_d%E1%BB%9Di_%C4%91%C3%B4_(1010), Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2
+  - Batch 2: 36_ph%E1%BB%91_ph%C6%B0%E1%BB%9Dng, Khu_ph%E1%BB%91_c%E1%BB%95 (vi+en Old_Quarter,_Hanoi), Ph%E1%BB%91_H%C3%A0ng_B%C3%B4ng (vi+en), Ph%E1%BB%91_H%C3%A0ng_B%E1%BA%A1c, sovhtt.hanoi.gov.vn, Ph%E1%BB%91_H%C3%A0ng_M%C3%A3, Paul_Doumer, Great_Hanoi_Rat_Massacre
+  - Batch 3: T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n, M%C3%A2m_ng%C5%A9_qu%E1%BA%A3, M%C3%BAa_r%E1%BB%91i_n%C6%B0%E1%BB%9Bc, chinhphu.vn (Đào Thục), Th%C6%B0_ph%C3%A1p_Vi%E1%BB%87t_Nam, H%C3%A0_N%E1%BB%99i
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet build tools/GenerateHanoiKb/GenerateHanoiKb.csproj` (sau mỗi batch) | 0 Error |
+  | `./GenerateHanoiKb.exe --help` (output stats trước khi expect DB_CONNECTION_STRING error) | Batch 1: 58 entries (h=54, m=4, orphan=0). Batch 2: 65 (h=61, m=4, orphan=0). Batch 3: 70 (h=66, m=4, orphan=0). |
+- Quyết định design (từ plan):
+  - **Schema v2** (commit `da7b00b`): tách riêng `vi/en` (lịch sử cited) vs `viLegend/enLegend` (truyền thuyết cited riêng nếu có) — phục vụ prompt KB inject (Program.cs) "ƯU TIÊN HÀNG ĐẦU LỊCH SỬ → TRUYỀN THUYẾT chỉ kể nếu user hỏi".
+  - **Liệt kê nghiêm túc**: chỗ nào không tìm được URL → skip (không fill vào, kể cả truyền thuyết nếu không có nguồn). Không có entry "no-source" nào (0/70).
+  - **Prosody & oral tradition note**: 1 entry (Hoàn Kiếm mixed) có cả history-only foundation + viLegend Lê Lợi gươm thần với `legendSources` riêng.
+- Việc còn treo (không tự xử lý, chờ user):
+  1. **Seed DB HanoiKnowledges với 19 entries mới**: cần `GROQ_API_KEY` thật (user-side config). Công thức: mỗi entry generate 1-2 QA pairs × 2 lang (vi+en) = ~38 calls × 4s spacing ≈ 2.5 phút. Tool có skip-if-exists sẵn (line 95 Program.cs) nên re-run an toàn.
+  2. **Browser e2e verify** chatbot kể được Chùa Một Cột, Hỏa Lò, Bát Tràng (defer sang user testing).
+- Kết luận: V-32.7 plan hoàn thành 100% (19/19 entries), tất cả đều verified với URL chính thống, không bịa. Sẵn sàng seed DB khi user cung cấp Groq key.
 
 ## TASK-V32.6 — fix-stuck-words-V2 (FrequencyList 4503 Vietnamese words từ tabidots/vn-freqs) — ✅ (build + 150 unit tests + e2e)
 - Ngày: 2026-10-09 · Người làm: MCode (root session `mvs_8a75e02…`)
