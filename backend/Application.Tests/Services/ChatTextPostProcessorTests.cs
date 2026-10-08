@@ -110,16 +110,39 @@ public class ChatTextPostProcessorTests
     }
 
     [Fact]
-    public async Task Correct_PassesCancellationToken_ToSegmenter()
+    public async Task Correct_PassesCancellationToken_ToSegmenter_WhenLocalPassChanged()
     {
+        // "HồGươm" — Normalize sẽ split → "Hồ Gươm" → localChanged=true → mới gọi segmenter.
+        // Verify CT được pass qua đúng. (Early-return logic: nếu local pass không thay
+        // đổi gì, segmenter được skip để tránh HTTP overhead 50-200ms.)
         var seg = Substitute.For<IChatTextSegmenter>();
         seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult("x"));
+           .Returns(Task.FromResult("Hồ Gươm"));
         var sut = Build(seg);
 
         using var cts = new CancellationTokenSource();
-        await sut.CorrectAsync("y", cts.Token);
+        await sut.CorrectAsync("HồGươm", cts.Token);
 
-        await seg.Received(1).SegmentAsync("y", cts.Token);
+        // Segmenter nhận text ĐÃ QUA Local pass (post Normalize + WordSplitter), không phải raw
+        await seg.Received(1).SegmentAsync("Hồ Gươm", cts.Token);
+    }
+
+    [Fact]
+    public async Task Correct_AlwaysCallsSegmenter_EvenWhenLocalPassDidNotChange()
+    {
+        // Sau khi bỏ early-return: underthesea LUÔN chạy (cheap insurance cho những
+        // case mà local pass KHÔNG bắt được nhưng underthesea có thể re-tokenize đúng).
+        // "xin chào" — đã clean → segmenter cũng trả về y nguyên → changed=false.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+           .Returns(Task.FromResult("xin chào"));
+        var sut = Build(seg);
+
+        var (text, changed) = await sut.CorrectAsync("xin chào", CancellationToken.None);
+
+        text.Should().Be("xin chào");
+        changed.Should().BeFalse();
+        // Segmenter LUÔN được gọi (không có early-return):
+        await seg.Received(1).SegmentAsync("xin chào", Arg.Any<CancellationToken>());
     }
 }
