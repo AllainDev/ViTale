@@ -26,6 +26,26 @@ static async Task<int> MainAsync(string[] args)
     }) ?? throw new InvalidOperationException("topics.json empty");
     Console.WriteLine($"Loaded {topics.Count} topics.");
 
+    // Load key-facts.json (authoritative bilingual grounding) — optional but recommended.
+    // Topics not in key-facts fall back to Groq's general knowledge.
+    var keyFactsPath = Path.Combine(AppContext.BaseDirectory, "key-facts.json");
+    Dictionary<string, KeyFacts>? keyFacts = null;
+    int keyFactsHit = 0;
+    if (File.Exists(keyFactsPath))
+    {
+        var raw = await File.ReadAllTextAsync(keyFactsPath);
+        var dict = JsonSerializer.Deserialize<KeyFactsRoot>(raw, new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        });
+        keyFacts = dict?.Facts;
+        Console.WriteLine($"Loaded key-facts for {keyFacts?.Count ?? 0} topics.");
+    }
+    else
+    {
+        Console.WriteLine("key-facts.json not found — topics will rely on general knowledge.");
+    }
+
     var options = new DbContextOptionsBuilder<ApplicationDbContext>()
         .UseNpgsql(connectionString)
         .Options;
@@ -55,7 +75,14 @@ static async Task<int> MainAsync(string[] args)
                     continue;
                 }
 
-                var qaPairs = await GenerateQAPairAsync(http, topic, lang);
+                KeyFacts? factsForTopic = null;
+                if (keyFacts?.TryGetValue(topic.Topic, out var f) == true)
+                {
+                    factsForTopic = f;
+                    keyFactsHit++;
+                }
+
+                var qaPairs = await GenerateQAPairAsync(http, topic, lang, factsForTopic);
                 foreach (var qa in qaPairs)
                 {
                     var entity = HanoiKnowledge.Create(
@@ -71,7 +98,7 @@ static async Task<int> MainAsync(string[] args)
                     totalInserted++;
                 }
                 await db.SaveChangesAsync();
-                Console.WriteLine($"OK:   {topic.Topic} ({lang}) — {qaPairs.Count} entries");
+                Console.WriteLine($"OK:   {topic.Topic} ({lang}) — {qaPairs.Count} entries ({(factsForTopic != null ? "facts" : "general")})");
 
                 // Be polite to the API — 4s between requests keeps us at 15 req/min,
                 // well under Groq free tier 30 req/min.
@@ -86,18 +113,36 @@ static async Task<int> MainAsync(string[] args)
     }
 
     Console.WriteLine($"\nDone. Inserted: {totalInserted}, Errors: {totalErrors}");
+    Console.WriteLine($"key-facts used: {keyFactsHit}/{topics.Count} topics");
     return totalErrors == 0 ? 0 : 1;
 }
 
-static async Task<List<QAPair>> GenerateQAPairAsync(HttpClient http, TopicConfig topic, string lang)
+static async Task<List<QAPair>> GenerateQAPairAsync(HttpClient http, TopicConfig topic, string lang, KeyFacts? facts)
 {
     var langPrompt = lang == "vi"
         ? "Trả lời bằng tiếng Việt. Ngôn ngữ tự nhiên, thân thiện như người Hà Nội chính gốc."
         : "Respond in English. Natural, friendly tone like a Hanoi local.";
 
+    // Inject key-facts (authoritative grounding) so Groq không hallucinate.
+    // Nếu facts == null → Groq dùng general knowledge (riêng topics không có key-facts).
+    string factsBlock = "";
+    if (facts != null)
+    {
+        var factText = lang == "vi" ? facts.Vi : (facts.En ?? facts.Vi);
+        if (!string.IsNullOrWhiteSpace(factText))
+        {
+            factsBlock = $"""
+
+Authoritative facts (dùng đúng thông tin này, KHÔNG bịa thêm):
+{factText}
+""";
+        }
+    }
+
     var prompt = $$"""
 You are a Hanoi tourism expert. Generate 1-2 question-answer pairs about "{{topic.Topic}}" for tourists.
 {{langPrompt}}
+{{factsBlock}}
 
 Output STRICT JSON in this exact format (no markdown, no commentary):
 {
@@ -179,6 +224,20 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
 record TopicConfig(string Category, string Topic);
 
 record QAPair(string Question, string Answer, string? Keywords);
+
+/// <summary>
+/// Bilingual facts per topic loaded from key-facts.json. Used to ground Groq's
+/// generation so we avoid hallucination on cultural/historical facts.
+/// </summary>
+record KeyFacts(string? Vi, string? En);
+
+/// <summary>
+/// Root of key-facts.json. Property "facts" maps topic → bilingual grounding.
+/// </summary>
+class KeyFactsRoot
+{
+    public Dictionary<string, KeyFacts>? Facts { get; set; }
+}
 
 class GroqResponse
 {
