@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { X, Loader2, Eye, EyeOff } from 'lucide-react';
+import { X, Loader2, Eye, EyeOff, MonitorSmartphone } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
 import {
   adminCheckpoints, DEFAULT_RADIUS, RADIUS_MAX, RADIUS_MIN, type AdminCheckpointDetail,
@@ -10,6 +10,7 @@ import type { PlaceType } from '@/lib/destinationsApi';
 import { CoordinateInput } from './CoordinateInput';
 import { GpsCheckButton } from './GpsCheckButton';
 import { CheckpointImages } from './CheckpointImages';
+import { GuestPreview } from './GuestPreview';
 
 export interface RegionOption { id: string; name: string; slug: string; provinceCode: string | null }
 
@@ -53,6 +54,7 @@ export function CheckpointForm({ checkpointId, regions, onClose, onSaved }: Prop
   const [lang, setLang] = useState<'vi' | 'en'>('vi');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [preview, setPreview] = useState(false);
 
   const load = useCallback(async (cid: string) => {
     const d = await adminCheckpoints.get(cid);
@@ -210,10 +212,16 @@ export function CheckpointForm({ checkpointId, regions, onClose, onSaved }: Prop
 
         <div className="flex items-center justify-between gap-2 p-5 border-t border-gray-100">
           {detail ? (
-            <button type="button" onClick={togglePublish} disabled={busy}
-              className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
-              {detail.isPublished ? <><EyeOff className="w-4 h-4" /> Gỡ công khai</> : <><Eye className="w-4 h-4" /> Công khai</>}
-            </button>
+            <div className="flex gap-2">
+              <button type="button" onClick={togglePublish} disabled={busy}
+                className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50">
+                {detail.isPublished ? <><EyeOff className="w-4 h-4" /> Gỡ công khai</> : <><Eye className="w-4 h-4" /> Công khai</>}
+              </button>
+              <button type="button" onClick={() => setPreview(true)} title="Popup y như khách sẽ thấy trên bản đồ (bản đã lưu)"
+                className="flex items-center gap-2 px-3 py-2 text-sm border border-gray-300 rounded-lg hover:bg-gray-50">
+                <MonitorSmartphone className="w-4 h-4" /> Xem trước như khách
+              </button>
+            </div>
           ) : <span />}
           <div className="flex gap-2">
             <button onClick={onClose} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg">Đóng</button>
@@ -224,6 +232,7 @@ export function CheckpointForm({ checkpointId, regions, onClose, onSaved }: Prop
           </div>
         </div>
       </div>
+      {preview && detail && <GuestPreview detail={detail} onClose={() => setPreview(false)} />}
     </div>
   );
 }

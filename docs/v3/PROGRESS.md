@@ -39,7 +39,7 @@
 - Lệch / quyết định:
   - Trang Khu vực: bỏ nút "Thêm khu vực" tự do và "Sync từ dữ liệu cũ" (endpoint vẫn giữ) ⇒ chỉ còn "Đồng bộ 34 tỉnh"; khu vực không có mã tỉnh hiện nhãn "ngoài 34 tỉnh". Vẫn sửa / bật tắt / xoá được.
   - Sắp xếp: chỉ bật khi lọc đúng 1 tỉnh, gửi cả danh sách trong 1 request ⇒ không trùng `sort_order`. Kéo-thả + nút ↑↓.
-  - **"Xem trước như khách" chưa làm** — cần `DestinationPopup` của V3-12; sẽ thêm khi làm V3-12.
+  - "Xem trước như khách": làm sau V3-12 (commit riêng) — nút trong form sửa điểm đến mở `DestinationPopup` toàn màn hình với bản đã lưu, đổi VI/EN, chế độ khách (không check-in).
   - Lọc "miền" chưa có (dùng lọc tỉnh) — 34 tỉnh đã xếp Bắc → Nam.
   - `checkinPointNote` trong JSON chưa lưu (không có cột) — chỉ dùng khi biên tập.
   - Nhập JSON: chỉ nhận ảnh Wikimedia Commons (server tự tải ảnh 1600/480 px lên R2); ảnh nguồn khác ⇒ báo lỗi, tải tay ở tab Ảnh.
