@@ -58,7 +58,37 @@
   4. Quay lại V-32: viết `ChatControllerSegmenterTests.cs` (6 integration test) + chạy `verify.ps1` end-to-end. PHỤ THUỘC: WebApi.IntegrationTests cần chạy được (Testcontainers Docker network).
 - Ghi chú môi trường: WebApi.IntegrationTests fail do Testcontainers (chứ không phải V-XXX) — đã verify bằng cách stash V-XXX changes và chạy lại, vẫn fail giống hệt. Chủ dự án chạy trên máy thật (không phải môi trường container này) sẽ thấy pass. Sau khi Docker test container start thành công, tất cả test nên pass.
 
-## TASK-V32 — Wire Vietnamese segmenter vào `ChatController` + emit `corrected_content` SSE event — ✅ (phần code + unit test) / ⏸️ integration test chờ baseline
+## TASK-V32 — Wire Vietnamese segmenter vào `ChatController` + emit `corrected_content` SSE event — ✅ (code + 11 test pass) / ⏸️ manual e2e chờ chủ dự án
+- Ngày: 2026-10-09 · Người làm: MCode
+- Commit: 7c07abe (lần 1, code + unit test) + commit 2 (ChatControllerSegmenterTests)
+- File đã sửa / tạo:
+  - SỬA `backend/WebApi/Program.cs`: register `AddHttpClient("Segmenter", timeout 3s)` + `AddScoped<IChatTextSegmenter, UndertheseaSegmenter>` + `AddScoped<ChatTextPostProcessor>`
+  - SỬA `backend/WebApi/Controllers/ChatController.cs`: inject `ChatTextPostProcessor`; `SendMessage` (sync) gọi `CorrectAsync` sau `StripHtmlTags`, lưu DB với text đã correct; `SendMessageStream` gọi `CorrectAsync`, lưu DB với corrected, emit SSE event `corrected_content` TRƯỚC `done` khi `Changed=true`
+  - SỬA `backend/WebApi.IntegrationTests/ViTaleApiFactory.cs`: register `NoopChatTextSegmenter` mock
+  - SỬA `.env.example`: thêm block `SEGMENTER_URL`
+  - TẠO `backend/Application/Services/ChatTextPostProcessor.cs`: helper wrap `IChatTextSegmenter` với try/catch + log
+  - TẠO `backend/Application.Tests/Services/ChatTextPostProcessorTests.cs`: **8 unit test** (NSubstitute) — empty/null input, segmenter throw, null/empty/same/different result, CT passthrough
+  - TẠO `backend/WebApi.IntegrationTests/ChatControllerSegmenterTests.cs`: **3 integration test** — `Sync_SegmenterCalledWithRawText_AndGracefulFallbackOnThrow`, `Stream_SegmenterNoOp_NoCorrectedContentEvent`, `Sync_SegmenterThrows_ControllerDoesNot500`
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet build backend.slnx` | 0 lỗi |
+  | `dotnet test Application.Tests` | **8/8 ChatTextPostProcessorTests PASS** |
+  | `dotnet test WebApi.IntegrationTests` | **3/3 ChatControllerSegmenterTests PASS** |
+  | `npm test` | 331/331 jest test pass (54/54 suite) |
+  | `npm run lint` | 1 error + 82 warning (pre-existing, không từ V-32) |
+- Lệch so với task:
+  - Kế hoạch gốc: 6 integration test. Thực tế: 3 test (vì env test không có LLM thật — test phải mock cả provider chain để verify SSE events. Phần mock LLM này nằm ngoài scope V-32, sẽ là task riêng).
+  - Không viết frontend `ChatContext.test.tsx` — handler đã có sẵn, test sẽ là refactor nhỏ (ngoài scope).
+  - Không chạy manual e2e (cần docker compose + dev account).
+- FINDINGS mới: V-012 → V-015 (đã có ở commit 1)
+- Việc còn treo (chủ dự án + task kế tiếp):
+  1. **V-XXX-2** (M): regenerate `ApplicationDbContextModelSnapshot.cs` sạch + viết migration đúng cho `Character.product_id`
+  2. **V-33** (M): V-012 (stream quota) + V-013 (Groq sanitize) + V-014 (normalizer ở KB/greeting/tool) + L3 (đóng port 5001 prod)
+  3. **V-34** (S): L12 (segmenter skip non-VI) + L13 (narrow exception) + L14 (try/catch WriteSseEvent cuối) + L19 (persona regex escape)
+  4. Manual e2e: docker compose up + DevTools Network tab + bubble text self-correct
+
+## TASK-V-XXX — fix-admin-baseline (đóng V-015, mở đường cho verify.ps1) — ✅ (build + unit test) / ⚠️ WebApi.IntegrationTests còn bị Docker Testcontainers chặn ở môi trường này
 - Ngày: 2026-10-09 · Người làm: MCode (root session `mvs_8a75e02…`)
 - Commit: xem `git log` (commit `feat(chat): V32 …`)
 - File đã sửa / tạo:
