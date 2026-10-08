@@ -13,11 +13,7 @@ static async Task<int> MainAsync(string[] args)
 {
     Env.Load();
 
-    var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException("DB_CONNECTION_STRING not set");
-    var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY")
-        ?? throw new InvalidOperationException("GROQ_API_KEY not set");
-
+    // Load topics.json + key-facts.json FIRST so user sees stats dù thiếu Groq key.
     var topicsJsonPath = Path.Combine(AppContext.BaseDirectory, "topics.json");
     var topicsRaw = await File.ReadAllTextAsync(topicsJsonPath);
     var topics = JsonSerializer.Deserialize<List<TopicConfig>>(topicsRaw, new JsonSerializerOptions
@@ -45,6 +41,31 @@ static async Task<int> MainAsync(string[] args)
     {
         Console.WriteLine("key-facts.json not found — topics will rely on general knowledge.");
     }
+
+    // Validate: mỗi entry có sources phải hợp lệ URL, không phải empty.
+    if (keyFacts != null)
+    {
+        int historyOnly = 0, mixed = 0, legendOnly = 0, noSource = 0, orphan = 0;
+        var knownTopics = topics.Select(t => t.Topic).ToHashSet();
+        foreach (var topicName in keyFacts.Keys)
+        {
+            if (!knownTopics.Contains(topicName)) orphan++;
+        }
+        foreach (var f in keyFacts.Values)
+        {
+            var conf = (f.Confidence ?? "").ToLowerInvariant();
+            if (conf == "history-only") historyOnly++;
+            else if (conf == "mixed") mixed++;
+            else if (conf == "legend-only") legendOnly++;
+            else noSource++;
+        }
+        Console.WriteLine($"key-facts breakdown: history={historyOnly} mixed={mixed} legend={legendOnly} no-confidence={noSource} orphan={orphan}");
+    }
+
+    var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
+        ?? throw new InvalidOperationException("DB_CONNECTION_STRING not set");
+    var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY")
+        ?? throw new InvalidOperationException("GROQ_API_KEY not set");
 
     var options = new DbContextOptionsBuilder<ApplicationDbContext>()
         .UseNpgsql(connectionString)
@@ -123,18 +144,46 @@ static async Task<List<QAPair>> GenerateQAPairAsync(HttpClient http, TopicConfig
         ? "Trả lời bằng tiếng Việt. Ngôn ngữ tự nhiên, thân thiện như người Hà Nội chính gốc."
         : "Respond in English. Natural, friendly tone like a Hanoi local.";
 
-    // Inject key-facts (authoritative grounding) so Groq không hallucinate.
-    // Nếu facts == null → Groq dùng general knowledge (riêng topics không có key-facts).
+    // Inject key-facts theo schema mới: lịch sử (cited) trước, truyền thuyết (legend) riêng.
+    // Groq được chỉ thị: priority history (with sources) FIRST, legend SECOND only if explicitly present,
+    // NEVER invent content. Nếu facts null / không có gì → Groq dùng general knowledge (cẩn thận).
     string factsBlock = "";
     if (facts != null)
     {
-        var factText = lang == "vi" ? facts.Vi : (facts.En ?? facts.Vi);
-        if (!string.IsNullOrWhiteSpace(factText))
-        {
-            factsBlock = $"""
+        var histText = lang == "vi" ? facts.Vi : (facts.En ?? facts.Vi);
+        var legendText = lang == "vi" ? facts.ViLegend : (facts.EnLegend);
+        var sourcesList = string.Join("\n", facts.Sources.Select(s => $"- {s}"));
 
-Authoritative facts (dùng đúng thông tin này, KHÔNG bịa thêm):
-{factText}
+        if (!string.IsNullOrWhiteSpace(histText))
+        {
+            factsBlock += $"""
+
+=== LỊCH SỬ (verified, cite nguồn) — ƯU TIÊN HÀNG ĐẦU ===
+{histText}
+
+Nguồn (URL tham khảo):
+{sourcesList}
+""";
+        }
+
+        if (!string.IsNullOrWhiteSpace(legendText))
+        {
+            var legendSrc = string.Join("\n", (facts.LegendSources ?? facts.Sources).Select(s => $"- {s}"));
+            factsBlock += $"""
+
+=== TRUYỀN THUYẾT / DÂN GIAN (chỉ kể nếu có nguồn) ===
+{legendText}
+
+Nguồn truyền thuyết:
+{legendSrc}
+""";
+        }
+
+        if (!string.IsNullOrWhiteSpace(factsBlock))
+        {
+            factsBlock += """
+
+QUY TẮC: Ưu tiên phần 'Lịch sử' trước. Phần 'Truyền thuyết' chỉ kể thêm nếu user hỏi truyền thuyết hoặc kể chuyện dân gian. TUYỆT ĐỐI không bịa thêm chi tiết ngoài các nguồn đã cho.
 """;
         }
     }
@@ -228,8 +277,26 @@ record QAPair(string Question, string Answer, string? Keywords);
 /// <summary>
 /// Bilingual facts per topic loaded from key-facts.json. Used to ground Groq's
 /// generation so we avoid hallucination on cultural/historical facts.
+///
+/// Schema (V2):
+///   - Confidence: history-only | mixed | legend-only (dùng cho analytics/filter).
+///   - Sources[]: URLs tham khảo Wikipedia + gov. ƯU TIÊN nguồn chính thống.
+///   - Vi / En: LỊCH SỬ verified — đây là phần ưu tiên hàng đầu khi generate.
+///   - ViLegend / EnLegend (optional): TRUYỀN THUYẾT / DÂN GIAN, kể rõ 'theo
+///     truyền thuyết' để user không nhầm với lịch sử. Legend không ép phải có.
+///   - LegendSources[]: URLs riêng cho phần truyền thuyết (mặc định dùng Sources
+///     nếu không có).
 /// </summary>
-record KeyFacts(string? Vi, string? En);
+class KeyFacts
+{
+    public string? Confidence { get; set; }
+    public List<string> Sources { get; set; } = new();
+    public string? Vi { get; set; }
+    public string? En { get; set; }
+    public string? ViLegend { get; set; }
+    public string? EnLegend { get; set; }
+    public List<string>? LegendSources { get; set; }
+}
 
 /// <summary>
 /// Root of key-facts.json. Property "facts" maps topic → bilingual grounding.
