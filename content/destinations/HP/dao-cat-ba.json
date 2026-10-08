@@ -1,0 +1,28 @@
+{
+  "provinceCode": "HP",
+  "slug": "dao-cat-ba",
+  "placeType": "vast",
+  "nameVi": "Đảo Cát Bà",
+  "nameEn": "Cat Ba Island",
+  "latitude": 20.7253,
+  "longitude": 107.0528,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến tàu và bờ biển trung tâm Cát Bà",
+  "summaryVi": "Hòn đảo lớn nhất quần đảo Cát Bà, cửa ngõ ra vịnh Lan Hạ, với rừng quốc gia và loài voọc quý hiếm.",
+  "summaryEn": "The largest island of the Cat Ba archipelago, gateway to Lan Ha Bay, with a national park sheltering one of the world's rarest primates.",
+  "storyVi": "Buổi sáng ở bến Cát Bà, thuyền đánh cá và tàu du lịch nằm sát nhau, người bán hàng xếp mẹt hải sản dọc bờ, còn phía xa những khối đá vôi đã hiện lên trên mặt vịnh Lan Hạ.\n\nCát Bà là đảo lớn nhất trong 367 hòn đảo của quần đảo cùng tên, thuộc đặc khu Cát Hải, thành phố Hải Phòng. Khảo cổ học cho thấy con người đã sống trên đảo từ hàng nghìn năm trước. Tên Cát Bà, xưa gọi là Các Bà, gắn với truyền thuyết về ba người phụ nữ thời Trần mà thi thể trôi dạt vào ba bãi biển khác nhau; dân đảo lập đền thờ từng người.\n\nQuần đảo là Khu dự trữ sinh quyển thế giới từ năm 2004, và từ năm 2023 là một phần của Di sản Thế giới Vịnh Hạ Long – quần đảo Cát Bà. **Vườn quốc gia Cát Bà**, thành lập năm 1986, là nhà của voọc Cát Bà đầu trắng, một trong những loài linh trưởng hiếm nhất thế giới.\n\nBạn có thể chèo kayak giữa các hòn đá vôi của **vịnh Lan Hạ**, đi bộ trong vườn quốc gia, tắm ở các bãi Cát Cò gần thị trấn, hoặc ghé **Hang Quân Y**, bệnh viện bí mật ba tầng thời chiến, và **pháo đài Thần Công** trên đỉnh đồi cao 177 mét.\n\n**Mẹo nhỏ:** chọn tàu và tour kayak có giấy phép, luôn mặc áo phao trên vịnh. Vào vườn quốc gia, đừng cho thú hoang ăn và đi đúng lối mòn.",
+  "storyEn": "Morning at the Cat Ba waterfront: fishing boats and tour boats moored side by side, vendors laying out trays of seafood along the quay, and limestone towers already rising out of Lan Ha Bay in the distance.\n\nCat Ba is the largest of the 367 islands in its archipelago and belongs to the city of Hai Phong. Archaeology shows people living here for thousands of years. The name, once Cac Ba, comes from a legend of three women of the Tran dynasty whose bodies washed up on three different beaches; the islanders built a temple for each.\n\nThe archipelago has been a UNESCO Biosphere Reserve since 2004 and, since 2023, part of the Ha Long Bay – Cat Ba Archipelago World Heritage Site. **Cat Ba National Park**, founded in 1986, protects the white-headed Cat Ba langur, one of the rarest primates on earth.\n\nPaddle a kayak among the karsts of **Lan Ha Bay**, hike in the national park, swim at the Cat Co beaches near town, or visit **Hospital Cave**, a three-storey wartime hospital hidden in the rock, and **Cannon Fort** on a 177-metre hilltop with views over the coast.\n\n**A tip:** book licensed boats and kayak tours, and always wear a life jacket on the water. In the national park, keep to the trails and never feed wild animals.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%C3%A1t_B%C3%A0_Island",
+    "https://en.wikipedia.org/wiki/C%C3%A1t_B%C3%A0_National_Park",
+    "https://vi.wikipedia.org/wiki/C%C3%A1t_B%C3%A0_(%C4%91%E1%BA%A3o)"
+  ],
+  "images": [
+    { "file": "_images/dao-cat-ba-1.jpg", "altVi": "Vịnh Lan Hạ bên đảo Cát Bà", "altEn": "Lan Ha Bay off Cat Ba Island",
+      "credit": "Christophe95", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lan_Ha_Bay_01.jpg" },
+    { "file": "_images/dao-cat-ba-2.jpg", "altVi": "Bến tàu thị trấn Cát Bà", "altEn": "The harbour of Cat Ba town",
+      "credit": "Vuong Tri Binh", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Harbour_of_Cat_Ba_island_town_in_2015_01.jpg" },
+    { "file": "_images/dao-cat-ba-3.jpg", "altVi": "Bến thuyền nước nông trên đảo Cát Bà", "altEn": "A shallow harbour on Cat Ba Island",
+      "credit": "McKay Savage", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam_08_-_39_-_Cat_Ba_picturesque_shallow_harbour_(3170483922).jpg" }
+  ]
+}

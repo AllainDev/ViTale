@@ -1,0 +1,26 @@
+{
+  "provinceCode": "HP",
+  "slug": "con-son-kiep-bac",
+  "placeType": "complex",
+  "nameVi": "Côn Sơn – Kiếp Bạc",
+  "nameEn": "Con Son – Kiep Bac",
+  "latitude": 21.1511,
+  "longitude": 106.3276,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng lớn đền Kiếp Bạc",
+  "summaryVi": "Đền thờ Trần Hưng Đạo bên Lục Đầu Giang và ngôi chùa Thiền phái Trúc Lâm dưới rừng thông, nay là Di sản Thế giới.",
+  "summaryEn": "A temple to general Tran Hung Dao where six rivers meet, and a Truc Lam Zen pagoda under old pines, now World Heritage.",
+  "storyVi": "Qua cổng lớn đền Kiếp Bạc, ngẩng lên sẽ thấy đôi câu đối khắc chữ Hán, được dịch thoát ý là “Vạn Kiếp núi còn cùng hơi kiếm, Lục Đầu nước hết mới thôi thiêng”. Câu chữ ấy nói đúng điều nơi này lưu giữ.\n\nVào thế kỷ 13, Hưng Đạo Đại Vương Trần Quốc Tuấn lập căn cứ ở vùng Vạn Kiếp, tích trữ lương thực và luyện quân trong các cuộc kháng chiến chống quân Nguyên Mông lần thứ hai và thứ ba. Sang thế kỷ 14, dân địa phương dựng đền thờ ông. Đền nằm trong thung lũng có núi bao ba mặt, mặt còn lại nhìn ra Lục Đầu Giang, nơi sáu dòng sông gặp nhau. Ba tòa điện lần lượt thờ Phạm Ngũ Lão, Hưng Đạo Vương, phu nhân và hai con gái của ông.\n\nCách đó vài cây số là **chùa Côn Sơn**. Năm 1329, chùa được mở rộng và giao cho thiền sư Huyền Quang, vị tổ thứ ba của Thiền phái Trúc Lâm, trụ trì; tháp Đăng Minh phía sau chùa giữ xá lợi của ông. Thời Lê sơ, Nguyễn Trãi lui về ở ẩn tại đây. Hãy đi dưới hai hàng thông cổ thụ trong sân chùa, rồi leo lên đỉnh núi tới Bàn Cờ Tiên.\n\nNăm 2025, Côn Sơn và Kiếp Bạc được UNESCO ghi danh trong Quần thể di tích và danh thắng Yên Tử – Vĩnh Nghiêm – Côn Sơn, Kiếp Bạc.\n\n**Mẹo nhỏ:** lễ hội mùa xuân và mùa thu (khoảng tháng Giêng và tháng Tám âm lịch) rất đông. Ăn mặc kín đáo, và chỉ mua lễ ở nơi niêm yết giá rõ ràng.",
+  "storyEn": "Through the great gate of Kiep Bac Temple, look up at the carved couplet. Loosely translated, it says the mountains of Van Kiep still carry the breath of swords, and the six-headed river will lose its spirit only when its water runs dry.\n\nIn the 13th century the prince and general Tran Hung Dao made this area his base, storing grain and training troops during the second and third Mongol-Yuan invasions. Local people built a temple to him in the 14th century. It sits in a valley closed on three sides by hills, the fourth opening onto Luc Dau Giang, where six rivers meet. Its three halls honour his son-in-law Pham Ngu Lao, the general himself, and his wife and daughters.\n\nA few kilometres away is **Con Son Pagoda**. In 1329 it was enlarged and placed in the care of Huyen Quang, third patriarch of the Truc Lam Zen school, whose relics rest in the stone Dang Minh stupa behind it. Later the scholar Nguyen Trai retired here. Walk the avenue of old pines, then climb to the hilltop known as the Fairies' Chessboard.\n\nIn 2025 both sites became part of the Yen Tu – Vinh Nghiem – Con Son, Kiep Bac World Heritage Site.\n\n**A tip:** the spring and autumn festivals, around the first and eighth lunar months, draw large crowds. Dress modestly, and buy offerings only where prices are clearly posted.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Ki%E1%BA%BFp_B%E1%BA%A1c",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_C%C3%B4n_S%C6%A1n",
+    "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_di_t%C3%ADch_v%C3%A0_danh_th%E1%BA%AFng_Y%C3%AAn_T%E1%BB%AD_%E2%80%93_V%C4%A9nh_Nghi%C3%AAm_%E2%80%93_C%C3%B4n_S%C6%A1n,_Ki%E1%BA%BFp_B%E1%BA%A1c"
+  ],
+  "images": [
+    { "file": "_images/con-son-kiep-bac-1.jpg", "altVi": "Đền Kiếp Bạc", "altEn": "Kiep Bac Temple",
+      "credit": "Handyhuy", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Den_kiep_bac.jpg" },
+    { "file": "_images/con-son-kiep-bac-2.jpg", "altVi": "Đền Kiếp Bạc năm 1904, ảnh tư liệu", "altEn": "Kiep Bac Temple in 1904, archive photograph",
+      "credit": "André Salles", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ki%E1%BA%BFp_B%E1%BA%A1c_temple_in_1904.jpg" }
+  ]
+}

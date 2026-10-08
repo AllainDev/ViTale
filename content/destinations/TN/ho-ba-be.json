@@ -1,0 +1,28 @@
+{
+  "provinceCode": "TN",
+  "slug": "ho-ba-be",
+  "placeType": "vast",
+  "nameVi": "Hồ Ba Bể",
+  "nameEn": "Ba Bể Lake",
+  "latitude": 22.4120,
+  "longitude": 105.6134,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến thuyền ven hồ Ba Bể",
+  "summaryVi": "Hồ nước ngọt tự nhiên lớn nhất Việt Nam, giữa núi đá vôi và rừng của Vườn quốc gia Ba Bể.",
+  "summaryEn": "Vietnam's largest natural lake, set among the limestone cliffs and forests of Ba Bể National Park.",
+  "storyVi": "Sáng sớm trên hồ Ba Bể, mặt nước phẳng lặng in bóng những vách núi đá vôi phủ rừng, thỉnh thoảng mới có một chiếc thuyền nhỏ rẽ nước đi qua.\n\nĐây là hồ nước ngọt tự nhiên lớn nhất Việt Nam, nằm trong Vườn quốc gia Ba Bể. Trước năm 2025 hồ thuộc tỉnh Bắc Kạn, nay thuộc tỉnh Thái Nguyên. Người Tày gọi hồ là “Slam Pé”, nghĩa là ba hồ, vì lòng hồ gồm ba phần Pé Lầm, Pé Lù và Pé Lèng nối với nhau.\n\nNgười địa phương kể rằng ngày xưa, trong một dịp lễ lớn ở làng Nam Mẫu, có bà lão ăn xin rách rưới đi khắp nơi mà ai cũng xua đuổi. Chỉ có hai mẹ con bà góa cho bà ăn và ngủ nhờ. Bà lão thực ra không phải người thường; trước khi đi, bà báo cho hai mẹ con biết sắp có lụt lớn. Nước dâng nhấn chìm cả vùng, thành hồ Ba Bể, còn hai mẹ con dùng thuyền cứu được nhiều người. Hòn đảo nhỏ giữa hồ đến nay vẫn được gọi là **đảo Bà Góa**.\n\nĐi thuyền trên hồ, bạn có thể ghé đảo An Mã, theo sông Năng tới **động Puông**, nơi dòng sông chảy xuyên qua lòng núi, rồi dừng chân ở các bản Tày ven hồ.\n\n**Mẹo nhỏ:** nếu đến vào khoảng mùng 9 đến 11 tháng Giêng âm lịch, bạn có thể gặp hội Lồng tồng (“xuống đồng”) của người Tày, lễ hội quan trọng bậc nhất dịp đầu năm, cầu mưa thuận gió hòa.",
+  "storyEn": "Early in the morning the surface of Ba Bể Lake lies still, holding reflections of forested limestone cliffs, until a small boat cuts across it.\n\nThis is Vietnam's largest natural lake, at the heart of Ba Bể National Park. It belonged to Bắc Kạn province until 2025 and is now part of Thái Nguyên. The name comes from the Tày language and means “three lakes”, after its three sections, Pé Lầm, Pé Lù and Pé Lèng, which join into one body of water.\n\nLocal people tell of a ragged old beggar woman who came to the village during a great festival. Everyone turned her away except a widow and her son, who fed her and let her stay the night. The old woman was no ordinary visitor: she warned them that a flood was coming. When the water rose and swallowed the village, the mother and son had a boat and pulled many people to safety. The village became the lake, and a small island in it is still called **Widow's Island**.\n\nTake a boat across to An Mã island, follow the Năng River to **Puông Cave**, where the river runs right through the mountain, and stop in the Tày villages along the shore.\n\n**A tip:** if you come between the 9th and 11th days of the first lunar month, you may catch the Tày Lồng Tồng festival, held to pray for good rains and a good harvest at the start of the year.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ba_B%E1%BB%83_Lake",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ba_B%E1%BB%83",
+    "https://en.wikipedia.org/wiki/Ba_B%E1%BB%83_National_Park"
+  ],
+  "images": [
+    { "file": "_images/ho-ba-be-1.jpg", "altVi": "Hồ Ba Bể buổi sáng, núi rừng in bóng xuống mặt nước", "altEn": "Ba Bể Lake in the morning, hills reflected in the water",
+      "credit": "Rod Waddington", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ba_Be_Lake_Morning_(40116008593).jpg" },
+    { "file": "_images/ho-ba-be-2.jpg", "altVi": "Sông Năng nhìn từ trong động Puông", "altEn": "The Năng River seen from inside Puông Cave",
+      "credit": "Ba Be National Park", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ba_Be_Lake_-_Puong_cave.JPG" },
+    { "file": "_images/ho-ba-be-3.jpg", "altVi": "Mặt hồ Ba Bể giữa những dãy núi phủ rừng", "altEn": "The lake between forested ridges",
+      "credit": "Ekrem Canli", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ba_Be_Lake_2014.jpg" }
+  ]
+}

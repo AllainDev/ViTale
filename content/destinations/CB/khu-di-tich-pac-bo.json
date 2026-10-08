@@ -1,0 +1,27 @@
+{
+  "provinceCode": "CB",
+  "slug": "khu-di-tich-pac-bo",
+  "placeType": "complex",
+  "nameVi": "Khu di tích Pác Bó",
+  "nameEn": "Pác Bó Historic Site",
+  "latitude": 22.9835,
+  "longitude": 106.0486,
+  "radiusMeters": 400,
+  "checkinPointNote": "Lối đi bộ vào hang Cốc Bó",
+  "summaryVi": "Hang Cốc Bó và suối Lê Nin, nơi Hồ Chí Minh sống và làm việc khi về nước đầu năm 1941.",
+  "summaryEn": "Cốc Bó cave and the Lenin Stream, where Hồ Chí Minh lived and worked after returning to Vietnam in early 1941.",
+  "storyVi": "Dòng suối trước hang Cốc Bó xanh trong, chảy ra từ lòng núi đá rồi uốn qua những bãi cỏ và lùm cây.\n\nPác Bó là một bản nhỏ của tỉnh Cao Bằng, cách biên giới Việt – Trung chừng 3 km. Trong tiếng Tày, “Pác Bó” có nghĩa là đầu nguồn. Đầu năm 1941, sau ba mươi năm ở nước ngoài, Hồ Chí Minh trở về nước và sống, làm việc trong hang Cốc Bó. Ông đặt tên cho dòng suối trước cửa hang là **suối Lê Nin**, còn ngọn núi có hang là **núi Các Mác**. Cũng tại vùng này, Mặt trận Việt Minh được thành lập.\n\nNăm 2012, nơi đây được xếp hạng di tích quốc gia đặc biệt. Khu di tích gồm nhà tưởng niệm, hang Cốc Bó, các hang Lũng Lạn và Ngườm Vài trên núi Các Mác, bàn đá bên suối nơi ông làm việc, cùng nền nhà của ông Lý Quốc Súng và ông La Thành. Pác Bó còn là điểm đầu, km 0, của đường Hồ Chí Minh.\n\nHãy đi chậm dọc bờ suối, lên cửa hang rồi dừng lại một lúc bên bàn đá, nghe tiếng nước chảy dưới tán cây. Khu di tích không lớn, nhưng mỗi điểm đều gắn với một câu chuyện của những ngày đầu năm 1941.\n\n**Mẹo nhỏ:** Pác Bó cách trung tâm tỉnh khoảng 52 km về phía bắc, nên khởi hành sớm để có thời gian thong thả. Mang giày đế bám vì lối đá ven suối có thể trơn khi ẩm.",
+  "storyEn": "The stream in front of Cốc Bó cave runs clear and green, flowing out from under the limestone and winding between grassy banks and trees.\n\nPác Bó is a small village in Cao Bằng province, about three kilometres from the Chinese border; in the Tày language the name means “the beginning of the source”. In early 1941, after some thirty years abroad, Hồ Chí Minh came back to Vietnam and lived and worked in the cave here for several weeks. He named the stream the **Lenin Stream** and the mountain above it **Karl Marx Mountain**, and it was in this area that the Viet Minh was founded.\n\nThe site was listed as a special national monument in 2012 and also marks kilometre zero of the Hồ Chí Minh Road. Besides the cave there is a memorial house, two more caves on the mountain, the stone table by the water where he worked, and the foundations of two local families' houses.\n\nWalk slowly along the stream, climb to the mouth of the cave and sit for a while by the stone table, listening to the water under the trees.\n\n**A tip:** Pác Bó is about 52 kilometres north of the provincial centre, so set off early. Wear shoes with good grip, as the stone paths by the water can be slippery when damp.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Khu_di_t%C3%ADch_P%C3%A1c_B%C3%B3",
+    "https://en.wikipedia.org/wiki/P%C3%A1c_B%C3%B3"
+  ],
+  "images": [
+    { "file": "_images/khu-di-tich-pac-bo-1.jpg", "altVi": "Dòng suối xanh trong gần hang Cốc Bó", "altEn": "Clear green water near Cốc Bó cave",
+      "credit": "trungydang", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tr%C6%B0%E1%BB%9Dng_H%C3%A0,_H%C3%A0_Qu%E1%BA%A3ng,_Cao_B%E1%BA%B1ng,_Vietnam_-_panoramio_(2).jpg" },
+    { "file": "_images/khu-di-tich-pac-bo-2.jpg", "altVi": "Bên trong hang Cốc Bó", "altEn": "Inside Cốc Bó cave",
+      "credit": "Tycho", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%91c_B%C3%B3.jpg" },
+    { "file": "_images/khu-di-tich-pac-bo-3.jpg", "altVi": "Dòng suối chảy qua thung lũng Pác Bó", "altEn": "The stream running through the Pác Bó valley",
+      "credit": "Tycho", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:P%C3%A1c_B%C3%B3.jpg" }
+  ]
+}

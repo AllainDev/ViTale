@@ -1,0 +1,27 @@
+{
+  "provinceCode": "KH",
+  "slug": "thap-ba-po-nagar",
+  "placeType": "complex",
+  "nameVi": "Tháp Bà Po Nagar",
+  "nameEn": "Po Nagar Cham Towers",
+  "latitude": 12.2652,
+  "longitude": 109.1953,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân tầng giữa (hàng cột gạch) trước các tháp",
+  "summaryVi": "Đền tháp Chăm trên ngọn đồi bên cửa sông Cái, thờ nữ thần Po Nagar mà người Việt gọi là Thiên Y A Na.",
+  "summaryEn": "Cham temple towers on a hill at the mouth of the Cái river, dedicated to Po Nagar, mother goddess of the land.",
+  "storyVi": "Leo hết dãy bậc dốc, bạn đứng giữa những ngôi tháp gạch đỏ sẫm, sau lưng là cửa sông Cái đổ ra biển. Khói hương bay ra từ cửa tháp chính: nơi đây đến nay vẫn là chốn thờ tự.\n\nTháp Bà Po Nagar nằm trên một ngọn đồi nhỏ ở phường Bắc Nha Trang, cách trung tâm Nha Trang khoảng 2 km về phía bắc. Người Chăm thờ ở đây nữ thần Yang Po Inư Nagar, Mẹ của xứ sở. Theo truyền thuyết, bà sinh ra từ mây trời và bọt biển, tạo dựng đất đai, sản sinh gỗ quý và lúa gạo. Người Việt gọi bà là Thiên Y Thánh Mẫu.\n\nTấm bia do vua Satyavarman dựng năm 781 ghi lại việc ngôi đền bị giặc biển cướp phá và được dựng lại. Quần thể có ba tầng: tầng thấp từng có tháp cổng, nay không còn; tầng giữa là hai dãy cột gạch bát giác của một tòa nhà lớn xưa kia, nơi khách hành hương nghỉ chân và sửa soạn lễ vật; tầng trên cùng là các tháp. Tháp chính cao hơn 20 m, bên trong thờ tượng nữ thần mười tay. Phía trên cửa tháp, hãy tìm phù điêu nữ thần Durga.\n\nLễ hội Tháp Bà diễn ra từ ngày 21 đến 23 tháng 3 âm lịch hằng năm, và được xếp vào hàng lễ hội quốc gia từ năm 2001.\n\n**Mẹo nhỏ:** mặc trang phục kín vai và gối, nói khẽ khi vào trong tháp vì người dân vẫn đến dâng hương. Đi buổi sáng sớm sẽ mát và yên tĩnh hơn.",
+  "storyEn": "At the top of the steep steps you stand among dark red brick towers, with the mouth of the Cái river opening to the sea behind you. Incense drifts from the doorway of the main tower: this is still a living place of worship.\n\nPo Nagar sits on a low hill in Bắc Nha Trang ward, about two kilometres north of central Nha Trang. The Cham honour here the goddess Yang Po Inư Nagar, mother of the land, who in legend was born of clouds and sea foam and created the earth, its precious woods and its rice. Vietnamese worshippers call her Thiên Y Thánh Mẫu.\n\nA stele set up by King Satyavarman in 781 tells how raiders from the sea had plundered the temple and how it was restored. The complex rises in three levels. The gate tower at the bottom is gone; the middle level keeps two rows of octagonal brick pillars from a great hall where pilgrims once rested and prepared their offerings; the towers stand on top. The main tower is over 20 metres tall and houses a ten-armed statue of the goddess. Above its entrance, look for the carving of the goddess Durga.\n\nThe Tháp Bà festival is held from the 21st to the 23rd day of the third lunar month, and was listed as a national festival in 2001.\n\n**A tip:** cover shoulders and knees and keep your voice low inside, as people still come to pray. Early morning is cooler and quieter.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_Po_Nagar",
+    "https://en.wikipedia.org/wiki/Po_Nagar"
+  ],
+  "images": [
+    { "file": "_images/thap-ba-po-nagar-1.jpg", "altVi": "Các tháp gạch Chăm ở Tháp Bà Po Nagar", "altEn": "Cham brick towers at Po Nagar",
+      "credit": "Ms Sarah Welch", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:04052023_Ponagar_Hindu_temples_complex,_Nha_Trang_Vietnam_-_240.jpg" },
+    { "file": "_images/thap-ba-po-nagar-2.jpg", "altVi": "Hàng cột gạch bát giác ở tầng giữa, phía sau là tháp chính", "altEn": "Octagonal brick pillars on the middle level, with the main tower behind",
+      "credit": "Tervlugt", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Po_Nagar_Frontansicht_auf_den_Haupttempel_der_G%C3%B6ttin_Durga_Nha_Trang_Vietnam.jpg" },
+    { "file": "_images/thap-ba-po-nagar-3.jpg", "altVi": "Tháp chính và tháp nhỏ giữa cây xanh", "altEn": "The main tower and a smaller tower among trees",
+      "credit": "Christophe95", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Po_Nagar_02.jpg" }
+  ]
+}

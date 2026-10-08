@@ -1,0 +1,28 @@
+{
+  "provinceCode": "AG",
+  "slug": "phu-quoc",
+  "placeType": "vast",
+  "nameVi": "Phú Quốc",
+  "nameEn": "Phú Quốc Island",
+  "latitude": 10.2172,
+  "longitude": 103.9564,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Dinh Cậu, mỏm đá ở cửa sông Dương Đông",
+  "summaryVi": "Hòn đảo lớn nhất Việt Nam giữa vịnh Thái Lan: rừng núi phía bắc, bãi cát trắng, nước mắm cá cơm và vườn tiêu.",
+  "summaryEn": "Vietnam's largest island, in the Gulf of Thailand: forested hills in the north, white-sand beaches, anchovy fish sauce and pepper gardens.",
+  "storyVi": "Chiều xuống ở Dương Đông, thuyền đánh cá lần lượt về cửa sông, và trên mỏm đá nhô ra biển, Dinh Cậu đã sáng đèn. Leo hai mươi chín bậc đá là tới miếu nhỏ nơi ngư dân thờ những vị thần che chở người đi biển. Ngôi dinh hiện nay xây năm 1937, trùng tu năm 1997; rằm tháng Mười âm lịch hằng năm có lễ hội lớn.\n\nPhú Quốc là đảo lớn nhất Việt Nam, dài chừng 50 km từ bắc xuống nam, với dãy núi được gọi là \"99 ngọn\", cao nhất là núi Chúa 603 m. Từ năm 2025, Phú Quốc là đặc khu thuộc tỉnh An Giang. Hòn đảo từng là nơi giáo sĩ Pigneau de Béhaine cùng Nguyễn Ánh trú chân trong những năm chạy tránh quân Tây Sơn. Năm 1822, sứ thần Anh John Crawfurd ghé qua và tả đảo phần lớn còn phủ rừng rậm, chỉ ven biển có người ở.\n\nRừng phía bắc nay thuộc Vườn quốc gia Phú Quốc, thành lập năm 2001. Hai sản vật làm nên tên tuổi của đảo là **nước mắm** làm từ cá cơm đánh bắt ngoài khơi và **hồ tiêu** trồng khắp đảo. Hãy ghé một nhà thùng ủ mắm, một vườn tiêu, rồi dành buổi chiều ở một bãi biển phía nam.\n\n**Mẹo nhỏ:** mùa khô, khoảng tháng 12 đến tháng 3, biển êm và trời ít mưa nhất. Tháng 4–5 có thể nóng tới 35°C, nên tránh ra nắng giữa trưa.",
+  "storyEn": "Evening comes to Dương Đông, the fishing boats drift back into the river mouth, and on a rock jutting into the sea the lights of Dinh Cậu come on. Twenty-nine stone steps lead up to a small shrine where fishermen honour the spirits who protect people at sea. The present building dates from 1937, restored in 1997, and a big festival is held there each year in the tenth lunar month.\n\nPhú Quốc is Vietnam's largest island, about 50 km from north to south, with a spine of hills known as the \"99 Peaks\"; the highest, Chúa Mountain, reaches 603 metres. Since 2025 it has been a special zone of An Giang province. The French missionary Pigneau de Béhaine used the island as a refuge for Nguyễn Ánh during his flight from the Tây Sơn. When the British envoy John Crawfurd stopped here in 1822, he found it mostly covered in forest, inhabited only along the coast.\n\nMuch of that northern forest is now Phú Quốc National Park, created in 2001. The island is famous for two things: **fish sauce** made from anchovies caught offshore, and **black pepper** grown all over the island. Visit a fish sauce house and a pepper garden, then give the afternoon to a beach in the south.\n\n**A tip:** the driest, calmest months are roughly December to March. April and May can reach 35°C, so avoid the midday sun.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ph%C3%BA_Qu%E1%BB%91c",
+    "https://vi.wikipedia.org/wiki/Ph%C3%BA_Qu%E1%BB%91c",
+    "https://vi.wikipedia.org/wiki/Dinh_C%E1%BA%ADu"
+  ],
+  "images": [
+    { "file": "_images/phu-quoc-1.jpg", "altVi": "Dinh Cậu trên mỏm đá bên biển Dương Đông", "altEn": "Dinh Cậu shrine on its rocky headland at Dương Đông",
+      "credit": "Sketyl none", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_C%E1%BA%ADu_(37111073673).jpg" },
+    { "file": "_images/phu-quoc-2.jpg", "altVi": "Bãi Sao với cát trắng và nước biển trong", "altEn": "White sand and clear water at Sao Beach",
+      "credit": "Vnecofriendly", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Star_Beach_(B%C3%A3i_Sao).jpg" },
+    { "file": "_images/phu-quoc-3.jpg", "altVi": "Chiếc thuyền gỗ neo trên bãi biển Phú Quốc", "altEn": "A wooden boat moored on a Phú Quốc beach",
+      "credit": "Dan Searle", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bai_Sao,_Ph%C3%BA_Qu%E1%BB%91c,_Vietnam_(3870300491).jpg" }
+  ]
+}

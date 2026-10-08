@@ -1,0 +1,27 @@
+{
+  "provinceCode": "QNG",
+  "slug": "nha-tho-go-kon-tum",
+  "placeType": "spot",
+  "nameVi": "Nhà thờ gỗ Kon Tum",
+  "nameEn": "Kon Tum Wooden Church",
+  "latitude": 14.3453,
+  "longitude": 108.0132,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước nhà thờ, số 13 đường Nguyễn Huệ",
+  "summaryVi": "Nhà thờ chính tòa bằng gỗ cà chít hoàn thành năm 1918, kết hợp kiến trúc Roman với dáng nhà sàn của người Ba Na.",
+  "summaryEn": "A wooden cathedral finished in 1918 that blends Romanesque lines with the stilt-house style of the Ba Na people of the highlands.",
+  "storyVi": "Buổi sớm ở phường Kon Tum, mặt tiền gỗ sẫm màu của nhà thờ đón nắng, những ô cửa vòm in bóng xuống sân. Đứng gần mới thấy từng thớ gỗ đã ngả màu theo hơn một thế kỷ.\n\nGiữa thế kỷ 19, các nhà truyền giáo người Pháp theo con đường buôn \"muối, gốm sứ và cồng chiêng\" dài chừng 120 km từ Quảng Ngãi lên vùng cao. Năm 1870, họ dựng ngôi nhà thờ nhỏ đầu tiên. Khi giáo dân đông dần, linh mục Giuse Decrouille quyết định xây một nhà thờ lớn. Công trình khởi công năm 1913 và hoàn tất năm 1918, do những người thợ mộc từ Bình Định và Quảng Ngãi dựng nên.\n\nVật liệu chính là **gỗ cà chít**. Trần và tường làm bằng đất trộn rơm theo lối nhà truyền thống miền Trung, trên đó là những ô kính màu vẽ Chúa và Đức Mẹ. Kiến trúc Roman được phối với dáng nhà sàn của người Ba Na, khiến công trình mang đậm sắc thái Tây Nguyên. Đây là nhà thờ chính tòa của Giáo phận Kon Tum.\n\nĐi vòng ra khu hoa viên để xem bức tượng Đức Mẹ bế Chúa Hài Đồng tạc từ một thân gỗ nguyên khối, rồi ghé nhà rông và nhà trưng bày trong khuôn viên.\n\n**Mẹo nhỏ:** đây là nơi thờ phượng đang hoạt động, nên ăn mặc kín đáo, giữ yên lặng và tránh vào bên trong khi đang có thánh lễ.",
+  "storyEn": "In the early morning the dark wooden front of the church catches the sun, and its arched windows throw shadows across the yard. Up close you can see how more than a century has weathered the grain.\n\nFrench missionaries reached the Kon Tum area in the mid-19th century, following a trade route of salt, ceramics and gongs that ran about 120 km up from Quảng Ngãi. A first small church went up in 1870. As the congregation grew, Father Joseph Decrouille decided to build something larger, and work ran from 1913 to 1918, carried out by carpenters from Bình Định and Quảng Ngãi.\n\nThe frame is made almost entirely of **cà chít hardwood**, while the walls and ceiling are earth mixed with straw, in the manner of traditional central Vietnamese houses, set with stained-glass windows. Romanesque forms meet the raised stilt-house shape of the Ba Na people. Today it is the cathedral of the Diocese of Kon Tum.\n\nWalk round to the garden to see the Madonna and Child carved from a single tree trunk, then visit the communal house and the small exhibition on the grounds.\n\n**A tip:** this is a working church, so dress modestly, keep quiet and avoid going inside during Mass.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_Kon_Tum",
+    "https://en.wikipedia.org/wiki/Kon_Tum"
+  ],
+  "images": [
+    { "file": "_images/nha-tho-go-kon-tum-1.jpg", "altVi": "Mặt tiền nhà thờ gỗ Kon Tum", "altEn": "The front of Kon Tum Wooden Church",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_th%E1%BB%9D_g%E1%BB%97_Kon_Tum.jpg" },
+    { "file": "_images/nha-tho-go-kon-tum-2.jpg", "altVi": "Bên trong nhà thờ gỗ Kon Tum", "altEn": "Inside the wooden church",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%AAn_trong_nh%C3%A0_th%E1%BB%9D_g%E1%BB%97_%E1%BB%9F_Kon_Tum.jpg" },
+    { "file": "_images/nha-tho-go-kon-tum-3.jpg", "altVi": "Toàn cảnh nhà thờ chính tòa Kon Tum", "altEn": "A wide view of Kon Tum Cathedral",
+      "credit": "Theodorlee", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roman_Catholic_Diocese_of_Kontum.jpg" }
+  ]
+}

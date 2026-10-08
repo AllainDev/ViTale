@@ -1,0 +1,27 @@
+{
+  "provinceCode": "CT",
+  "slug": "cho-noi-cai-rang",
+  "placeType": "complex",
+  "nameVi": "Chợ nổi Cái Răng",
+  "nameEn": "Cái Răng Floating Market",
+  "latitude": 10.004,
+  "longitude": 105.7453,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khúc sông Cần Thơ gần cầu Cái Răng, nơi ghe họp chợ",
+  "summaryVi": "Chợ đầu mối trái cây, rau củ họp trên sông Cần Thơ từ trước bình minh, ghe treo hàng lên cây bẹo thay bảng hiệu.",
+  "summaryEn": "A wholesale fruit and vegetable market held on the Cần Thơ River before sunrise, where boats hang their goods from tall poles instead of signs.",
+  "storyVi": "Năm giờ sáng, mặt sông Cần Thơ còn xám, những chiếc ghe bầu chở đầy bí, khóm, khoai đã neo sát nhau. Trên mỗi ghe dựng một cây sào dài, đầu sào treo lủng lẳng vài trái bí hay củ khoai: đó là **cây bẹo**, cách người miền Tây rao hàng mà không cần một lời.\n\nChợ nổi Cái Răng nhóm trên sông Cần Thơ, gần cầu Cái Răng, cách trung tâm thành phố khoảng 7 km. Chợ hình thành từ đầu thế kỷ XX, thời đường thủy gần như là con đường duy nhất của vùng đồng bằng, và người ta tụ về những khúc sông giao nhau để mua bán. Đây là chợ đầu mối, hàng được phân loại theo cỡ và chất lượng, mua bán theo số lượng lớn. Nhiều gia đình thương hồ sống trên ghe qua mấy thế hệ, có chậu kiểng, có chó mèo, có cả xe máy đậu trên mui. Năm 2016, chợ được công nhận là di sản văn hóa phi vật thể quốc gia.\n\nChợ nhóm từ 2–3 giờ sáng, đông nhất khoảng 4–6 giờ. Cứ ngồi yên trên ghe nhỏ mà ngắm, rồi gọi một tô hủ tiếu hay ly cà phê từ chiếc xuồng bán đồ ăn đang len giữa dòng.\n\n**Mẹo nhỏ:** thuê ghe ở bến Ninh Kiều và có mặt ở chợ khoảng 5–6 giờ sáng. Chợ nghỉ hoặc vắng vào mùng 1, mùng 2 Tết và Tết Đoan Ngọ.",
+  "storyEn": "At five in the morning the Cần Thơ River is still grey, and heavy wooden boats loaded with pumpkins, pineapples and sweet potatoes are already moored side by side. From each one rises a long pole with a pumpkin or a few potatoes tied to the top: the **bẹo**, the delta's way of advertising without saying a word.\n\nThe market gathers on the Cần Thơ River near Cái Răng Bridge, about 7 km from the city centre. It took shape in the early twentieth century, when waterways were almost the only roads in the delta and traders met where channels joined. It is a wholesale market: produce is sorted by size and quality and sold in bulk. Many trading families have lived on their boats for generations, with potted plants, pets and even a motorbike parked on deck. In 2016 the market was recognised as national intangible cultural heritage.\n\nTrade starts at 2 or 3 a.m. and peaks between 4 and 6. Sit back in a small boat, watch, and order a bowl of hủ tiếu noodles or a coffee from one of the food boats weaving through the crowd.\n\n**A tip:** hire a boat at Ninh Kiều wharf and aim to arrive around 5 to 6 a.m. The market closes or runs thin on the first two days of Tet and at the Đoan Ngọ festival.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%C3%A1i_R%C4%83ng_Floating_Market",
+    "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_n%E1%BB%95i_C%C3%A1i_R%C4%83ng"
+  ],
+  "images": [
+    { "file": "_images/cho-noi-cai-rang-1.jpg", "altVi": "Ghe hàng neo sát nhau, cây bẹo treo hàng mẫu", "altEn": "Trading boats moored together, poles hung with samples of their goods",
+      "credit": "Jean-Marc Astesana", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cai_Rang_floating_market_(15724707578).jpg" },
+    { "file": "_images/cho-noi-cai-rang-2.jpg", "altVi": "Ghe xuồng qua lại trên chợ nổi buổi sáng", "altEn": "Boats moving through the floating market in the morning",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Can_Tho,_Vietnam,_Floating_Market,_Boats.jpg" },
+    { "file": "_images/cho-noi-cai-rang-3.jpg", "altVi": "Chợ nổi Cái Răng lúc bình minh", "altEn": "Cái Răng Floating Market at dawn",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%E1%BB%A3_n%E1%BB%95i_C%C3%A1i_R%C4%83ng.jpg" }
+  ]
+}

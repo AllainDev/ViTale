@@ -1,0 +1,27 @@
+{
+  "provinceCode": "NB",
+  "slug": "co-do-hoa-lu",
+  "placeType": "complex",
+  "nameVi": "Cố đô Hoa Lư",
+  "nameEn": "Hoa Lư Ancient Capital",
+  "latitude": 20.2845,
+  "longitude": 105.9061,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân đền vua Đinh Tiên Hoàng",
+  "summaryVi": "Kinh đô đầu tiên của nhà nước Đại Cồ Việt thế kỷ X, nay còn đền vua Đinh, vua Lê giữa núi đá vôi.",
+  "summaryEn": "Vietnam's 10th-century capital, where temples to the first Đinh and Lê emperors stand inside a ring of limestone hills.",
+  "storyVi": "Bước qua cổng khu di tích, bạn thấy những dãy núi đá vôi đứng sát nhau như một bức tường thành tự nhiên. Người xưa đã dùng chính địa thế ấy: đắp 10 đoạn tường thành nối các núi lại, dựng nên kinh đô Hoa Lư rộng hơn 300 ha.\n\nNăm 968, Đinh Bộ Lĩnh dẹp loạn mười hai sứ quân, lên ngôi hoàng đế và lập nước Đại Cồ Việt, đóng đô ở Hoa Lư. Tương truyền thuở nhỏ ông cùng trẻ trong làng lấy bông lau làm cờ tập trận. Sau nhà Đinh là nhà Tiền Lê của Lê Đại Hành. Năm 1010, vua Lý Thái Tổ dời đô ra Thăng Long, và Hoa Lư trở thành cố đô.\n\nThành xưa nay không còn, nhưng **đền vua Đinh Tiên Hoàng** và **đền vua Lê Đại Hành**, cách nhau chừng 300 m, vẫn giữ nhiều nét chạm gỗ, chạm đá công phu. Gần đền vua Lê có khu khai quật lộ nền cung điện thế kỷ X nằm sâu dưới mặt đất khoảng 3 m. Lăng vua Đinh đặt trên núi Mã Yên, phải leo chừng 150 bậc đá. Hoa Lư hôm nay là một trong ba vùng lõi của di sản thế giới Tràng An.\n\n**Mẹo nhỏ:** ăn mặc kín đáo khi vào đền. Lễ hội Hoa Lư diễn ra vào tháng Ba âm lịch, có màn tái hiện “cờ lau tập trận”.",
+  "storyEn": "Walk through the main gate and the limestone hills seem to close in around you like a natural rampart. The old builders used exactly that: ten sections of earthen wall plugged the gaps between the peaks, enclosing a capital of about 300 hectares.\n\nIn 968 Đinh Bộ Lĩnh ended a long period of civil war, declared himself emperor of Đại Cồ Việt and ruled from Hoa Lư. Local legend says that as a boy he drilled the village children in mock battles, using reed flowers as flags. The Early Lê dynasty of Lê Đại Hành followed, and in 1010 Lý Thái Tổ moved the capital to Thăng Long, today's Hanoi.\n\nThe citadel itself is gone, but the **temples of Đinh Tiên Hoàng and Lê Đại Hành**, some 300 metres apart, keep fine wood and stone carving. Near the Lê temple, an excavation shows the foundations of a 10th-century palace about three metres below ground. Emperor Đinh's tomb sits on Mã Yên hill, around 150 stone steps up. Hoa Lư is one of the three core zones of the Tràng An World Heritage Site.\n\n**A tip:** cover shoulders and knees in the temples. The Hoa Lư festival, held in the third lunar month, re-enacts the reed-flag battles.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Hoa_L%C6%B0_Ancient_Capital",
+    "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_di_t%C3%ADch_C%E1%BB%91_%C4%91%C3%B4_Hoa_L%C6%B0"
+  ],
+  "images": [
+    { "file": "_images/co-do-hoa-lu-1.jpg", "altVi": "Cổng vào khu di tích cố đô Hoa Lư", "altEn": "The gateway to the Hoa Lư ancient capital site",
+      "credit": "Richard Mortel", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gateway_to_Temple_of_Emperor_Dinh_Tien_Hoang,_10th_century_(2)_(24629111998).jpg" },
+    { "file": "_images/co-do-hoa-lu-2.jpg", "altVi": "Sân trước đền vua Đinh Tiên Hoàng", "altEn": "The courtyard of the Đinh Tiên Hoàng temple",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_Bo_Linh_Shrine,_Hoa_L%C6%B0,_Ninh_B%C3%ACnh,_Vietnam,_20240203_1502_5693.jpg" },
+    { "file": "_images/co-do-hoa-lu-3.jpg", "altVi": "Bậc đá dẫn lên lăng vua Đinh Tiên Hoàng", "altEn": "Stone steps at the tomb of Emperor Đinh Tiên Hoàng",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tomb_of_the_First_Emperor,_Hoa_L%C6%B0,_Ninh_B%C3%ACnh,_Vietnam,_20240203_1515_5695.jpg" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "provinceCode": "NA",
+  "slug": "lang-sen-kim-lien",
+  "placeType": "complex",
+  "nameVi": "Làng Sen – Khu di tích Kim Liên",
+  "nameEn": "Sen Village – Kim Liên Relic Site",
+  "latitude": 18.674,
+  "longitude": 105.5544,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cụm di tích Làng Sen, xã Kim Liên",
+  "summaryVi": "Quê nội và quê ngoại của Chủ tịch Hồ Chí Minh: những ngôi nhà tranh, giếng làng và lò rèn của làng quê xứ Nghệ.",
+  "summaryEn": "The home villages of Ho Chi Minh's parents: thatched houses, a village well and a forge in the Nghệ An countryside.",
+  "storyVi": "Mái tranh thấp, vách tre, bộ phản gỗ kê bên cửa sổ, chiếc án thư nhỏ. Ngôi nhà năm gian ở làng Sen giản dị như bao ngôi nhà nông thôn xứ Nghệ, và chính sự giản dị ấy làm người ta dừng lại lâu hơn.\n\nNgôi nhà do dân làng góp quỹ chung dựng lên để mừng ông Nguyễn Sinh Sắc, thân sinh của Chủ tịch Hồ Chí Minh, đỗ phó bảng khoa thi Hội năm 1901. Ông dành hai gian để đặt bàn thờ bà Hoàng Thị Loan và tiếp khách; bên chiếc án thư, ông dạy các con học chữ. Làng Kim Liên, tên Nôm là làng Sen, là quê nội. Cách đó khoảng 2 km là làng Hoàng Trù, quê ngoại, nơi Hồ Chí Minh ra đời.\n\nKhu di tích rộng hơn 205 ha, các cụm cách nhau từ 2 đến 10 km: nhà ông bà ngoại ở Hoàng Trù, giếng Cốc, lò rèn, nhà cụ Vương Thúc Quý – người thầy dạy chữ đầu tiên, và khu trưng bày hiện vật. Trên lưng chừng dãy Đại Huệ là mộ bà Hoàng Thị Loan, xây năm 1984–1985 theo hình một khung cửi lớn, vì lúc sinh thời bà làm nghề dệt vải nuôi con.\n\n**Mẹo nhỏ:** đây là nơi tưởng niệm, nên ăn mặc lịch sự và giữ yên lặng trong các ngôi nhà. Khu di tích cách phường Trường Vinh khoảng 12 km theo quốc lộ 46.",
+  "storyEn": "A low thatched roof, bamboo walls, a wooden plank bed by the window and a small writing desk. The five-room house in Sen village looks like any farmhouse in Nghệ An, and that plainness is what makes visitors linger.\n\nThe villagers built it from their common fund to honour Nguyễn Sinh Sắc, Ho Chi Minh's father, when he passed the court examination with the phó bảng degree in 1901. He kept two rooms for his late wife's altar and for receiving guests, and taught his children to read at the little desk. Kim Liên, known locally as Sen village, was the father's home. About two kilometres away lies Hoàng Trù, his mother's village, where Ho Chi Minh was born.\n\nThe relic site covers more than 205 hectares, with clusters between two and ten kilometres apart: the maternal grandparents' house in Hoàng Trù, the village well, a blacksmith's forge, the house of his first teacher Vương Thúc Quý, and an exhibition hall. On the slopes of the Đại Huệ range is the tomb of his mother, Hoàng Thị Loan, built in 1984–85 in the shape of a large loom, since she supported her children as a weaver.\n\n**A tip:** this is a place of remembrance, so dress modestly and keep your voice low inside the houses. The site is about 12 km from Vinh along Highway 46.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Khu_di_t%C3%ADch_l%E1%BB%8Bch_s%E1%BB%AD_Kim_Li%C3%AAn",
+    "https://en.wikipedia.org/wiki/Kim_Li%C3%AAn_Museum"
+  ],
+  "images": [
+    { "file": "_images/lang-sen-kim-lien-1.jpg", "altVi": "Cây đa và các nhà trưng bày trong khu di tích Kim Liên", "altEn": "A banyan tree and exhibition buildings at the Kim Liên site",
+      "credit": "Liftold", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kim_Lien_Monuments_Park.JPG" },
+    { "file": "_images/lang-sen-kim-lien-2.jpg", "altVi": "Khu mộ bà Hoàng Thị Loan trên dãy Đại Huệ", "altEn": "The tomb of Hoàng Thị Loan in the Đại Huệ hills",
+      "credit": "David Brewer", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khu_m%E1%BB%99_b%C3%A0_Ho%C3%A0ng_Th%E1%BB%8B_Loan.jpg" }
+  ]
+}

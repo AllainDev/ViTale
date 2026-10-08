@@ -1,0 +1,27 @@
+{
+  "provinceCode": "TNI",
+  "slug": "nui-ba-den",
+  "placeType": "vast",
+  "nameVi": "Núi Bà Đen",
+  "nameEn": "Ba Den Mountain (Black Lady Mountain)",
+  "latitude": 11.37,
+  "longitude": 106.177,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu chân núi, ga cáp treo Bà Đen",
+  "summaryVi": "Núi lửa đã tắt cao gần 1.000 m giữa đồng bằng Tây Ninh, với chùa Bà lưng chừng núi và cáp treo lên đỉnh.",
+  "summaryEn": "An extinct volcano rising nearly 1,000 metres from the Tay Ninh plain, with a temple on its slopes and a cable car up.",
+  "storyVi": "Từ xa, núi Bà Đen hiện lên gần như một hình nón giữa vùng đất bằng phẳng, và khi cabin cáp treo lên cao dần, những cánh đồng Tây Ninh trải ra tới tận chân trời.\n\nĐây là một ngọn núi lửa đã tắt, cao gần 1.000 m, ngọn núi cao nhất miền Nam, được mệnh danh “Đệ nhất thiên sơn”. Núi cách Thành phố Hồ Chí Minh khoảng 96 km về phía tây bắc. Quần thể gồm ba ngọn liền kề là núi Bà, núi Heo và núi Phụng, được công nhận di tích lịch sử và danh thắng quốc gia năm 1989. Theo Gia Định thành thông chí, tên gốc của núi là Bà Dinh; khoảng giữa thế kỷ 18 xuất hiện tên Bà Đênh, lâu dần đọc trại thành Bà Đen.\n\nQuanh ngọn núi có nhiều truyền thuyết. Một dị bản kể về cô gái Lý Thị Thiên Hương, bị kẻ xấu vây bắt khi lên núi lễ Phật, đã gieo mình xuống khe núi để giữ tiết, về sau hiển linh và được gọi là Bà Đen. Lưng chừng núi là chùa Bà (Linh Sơn Tiên Thạch tự), nơi Phật tử về hành hương; sườn núi có nhiều hang động và những khối đá bazan lớn. Trong chiến tranh, núi là vị trí chiến lược và từng diễn ra nhiều trận giao tranh.\n\nTừ năm 2020, hệ thống cáp treo mới đưa khách lên đỉnh trong khoảng 8 phút. Trên đỉnh có tượng Phật Bà Tây Bổ Đà Sơn bằng đồng cao 72 m.\n\n**Mẹo nhỏ:** các lối leo bộ lên đỉnh từng bị tạm dừng từ năm 2021, nên hỏi ban quản lý trước nếu muốn leo; mang nước và nón vì sườn núi nhiều nắng. Núi thuộc phường Bình Minh, tỉnh Tây Ninh.",
+  "storyEn": "From a distance Ba Den looks almost like a perfect cone on the flat land, and as the cable car climbs, the fields of Tay Ninh open out to the horizon.\n\nIt is an extinct volcano close to 1,000 metres high, the tallest mountain in southern Vietnam, about 96 km northwest of Ho Chi Minh City. Three neighbouring peaks, Ba, Heo and Phung, make up a complex that was listed as a national historical and scenic site in 1989. According to the Gia Định gazetteer (Gia Định thành thông chí), the mountain's original name was Bà Dinh; by the mid-18th century the name Bà Đênh appeared, which in time became Bà Đen, the Black Lady.\n\nMany legends cling to it. A Khmer myth tells of a goddess, Neang Khmau, who left her footprints on the rocks. A Vietnamese version tells of a young woman, Lý Thị Thiên Hương, who threw herself into a ravine rather than be taken by attackers on her way to pray, and later appeared as the Black Lady. Two-thirds of the way up is the Bà pagoda, a Buddhist pilgrimage site,; caves and basalt boulders dot the slopes. During the war the mountain was a strategic position and saw repeated fighting.\n\nSince 2020 a new cable car has carried visitors to the summit in about eight minutes. At the top stands a 72-metre bronze statue of the bodhisattva Quan Âm.\n\n**A tip:** the hiking trails to the summit were suspended in 2021, so check with the management before hiking, and bring water and a hat.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_B%C3%A0_%C4%90en",
+    "https://en.wikipedia.org/wiki/Black_Virgin_Mountain"
+  ],
+  "images": [
+    { "file": "_images/nui-ba-den-1.jpg", "altVi": "Cabin cáp treo trên sườn núi Bà Đen", "altEn": "A cable car cabin above the forested slopes of Ba Den",
+      "credit": "Baoothersks", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Aerial_tram_in_Black_Virgin_Mountain.jpg" },
+    { "file": "_images/nui-ba-den-2.jpg", "altVi": "Mái chùa Bà và đồng bằng nhìn từ sườn núi", "altEn": "The roofs of the Bà pagoda and the plain below",
+      "credit": "Prenn", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_B%C3%A0_v%C3%A0_c%E1%BA%A3nh_ch%C3%A2n_tr%E1%BB%9Di,_KDL_N%C3%BAi_B%C3%A0_%C4%90en_(2).jpg" },
+    { "file": "_images/nui-ba-den-3.jpg", "altVi": "Nhà ga cáp treo Bà Đen ở chân núi", "altEn": "The Ba Den cable car station at the foot of the mountain",
+      "credit": "Khangdora2809", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ga_B%C3%A0_%C4%90en_t%E1%BB%AB_sau,_2023.jpg" }
+  ]
+}

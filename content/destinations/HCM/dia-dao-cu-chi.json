@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HCM",
+  "slug": "dia-dao-cu-chi",
+  "placeType": "complex",
+  "nameVi": "Địa đạo Củ Chi",
+  "nameEn": "Củ Chi Tunnels",
+  "latitude": 11.0613,
+  "longitude": 106.5283,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khu di tích địa đạo Bến Đình, lối vào trên Tỉnh lộ 15",
+  "summaryVi": "Hệ thống đường hầm đào tay dưới rừng Củ Chi, dài khoảng 200 km thời chiến, nay mở một đoạn để khách bò thử.",
+  "summaryEn": "Hand-dug tunnels under the Củ Chi forest, once some 200 km long; today visitors can crawl through a short stretch.",
+  "storyVi": "Người hướng dẫn gạt lớp lá khô trên nền rừng, nhấc lên một nắp hầm chỉ vừa đủ cho một người lách xuống. Đứng bên cạnh, khó tin rằng dưới chân mình từng là cả một ngôi làng.\n\nNhững đoạn hầm đầu tiên ở Củ Chi được đào từ khoảng năm 1948, thời kháng chiến chống Pháp, để người dân ẩn nấp và cất giấu tài liệu, vũ khí. Từ năm 1961 đến 1965, các xã phía bắc Củ Chi đào xong tuyến hầm trục \"xương sống\", rồi nối các nhánh giữa ấp này với ấp khác. Đến năm 1965, mạng địa đạo đã dài khoảng 200 km, chia ba tầng, có chỗ ở, bếp, kho, trạm cứu thương. Đất sét pha đá ong giữ cho vách hầm ít sụt lở; lỗ thông hơi được ngụy trang như những ụ mối giữa bụi cây. Trong Tết Mậu Thân 1968, quân Giải phóng xuất phát từ đây để tấn công vào Sài Gòn.\n\nĐời sống dưới hầm rất khắc nghiệt: thiếu ánh sáng, thiếu không khí, nóng ẩm, bệnh tật triền miên. Ngày nay còn khoảng 120 km được bảo vệ; năm 2016 khu di tích được xếp hạng di tích quốc gia đặc biệt. Ở đây bạn có thể bò qua một đoạn hầm, xem căn bếp Hoàng Cầm dưới lòng đất và nếm món ăn của cư dân địa đạo xưa.\n\n**Mẹo nhỏ:** đi buổi sáng cho đỡ nóng, mặc quần áo không ngại lấm đất. Hầm rất hẹp và tối; nếu sợ không gian kín, cứ đứng ngoài xem, không ai phiền lòng.",
+  "storyEn": "The guide brushes aside dry leaves on the forest floor and lifts a trapdoor barely wide enough for one person. Standing beside it, it is hard to believe a whole village once lived underneath.\n\nThe first short tunnels at Củ Chi were dug around 1948, during the war against the French, as places to hide people, documents and weapons. Between 1961 and 1965 the villages of northern Củ Chi completed a main \"backbone\" tunnel and linked branch after branch to it. By 1965 the network ran for some 200 km on three levels, with living quarters, kitchens, storerooms and first-aid posts. The clay and laterite soil kept the walls from collapsing, and air vents were disguised as termite mounds in the undergrowth. The tunnels served as a base for the attacks on Saigon in the Tết Offensive of 1968.\n\nLife below was hard: little light or air, heat, damp, and sickness, especially malaria. About 120 km survive today. You can crawl a stretch of tunnel, see an underground kitchen, and taste the simple food the tunnel dwellers lived on.\n\n**A tip:** go in the morning before the heat builds, and wear clothes you do not mind getting dirty. The tunnels are tight and dark; if confined spaces bother you, watching from the top is perfectly fine.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_C%E1%BB%A7_Chi",
+    "https://en.wikipedia.org/wiki/C%E1%BB%A7_Chi_tunnels"
+  ],
+  "images": [
+    { "file": "_images/dia-dao-cu-chi-1.jpg", "altVi": "Một đoạn hầm được mở rộng cho khách tham quan", "altEn": "A section of tunnel widened for visitors",
+      "credit": "MinhVN123", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:A_Part_Of_Cu_Chi_Tunnels.jpg" },
+    { "file": "_images/dia-dao-cu-chi-2.jpg", "altVi": "Lỗ thông hơi ngụy trang như ụ mối", "altEn": "An air vent disguised as a termite mound",
+      "credit": "Gary Todd", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cu_Chi_Viet_Cong_Tunnels_(10037548566).jpg" },
+    { "file": "_images/dia-dao-cu-chi-3.jpg", "altVi": "Lối mòn trong rừng khu di tích địa đạo", "altEn": "A forest path through the tunnel site",
+      "credit": "Alan & Flora Botting", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cu_Chi_Tunnels_35.jpg" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "provinceCode": "TQ",
+  "slug": "khu-di-tich-tan-trao",
+  "placeType": "vast",
+  "nameVi": "Khu di tích Tân Trào",
+  "nameEn": "Tân Trào Historic Site",
+  "latitude": 21.7772,
+  "longitude": 105.4681,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Đình Tân Trào, thôn Tân Lập",
+  "summaryVi": "Thung lũng nhỏ từng là thủ đô lâm thời năm 1945, với đình Tân Trào, cây đa và lán Nà Nưa.",
+  "summaryEn": "A small valley that served as the provisional capital in 1945, with its communal house, banyan tree and Nà Nưa hut.",
+  "storyVi": "Mái lá cọ của đình Tân Trào phủ trên những cột gỗ, sàn lát ván, trông giống bao ngôi đình làng miền núi khác. Đình dựng năm 1923 theo kiểu nhà sàn, ba gian hai chái, là nơi dân làng Tân Lập thờ tám vị thành hoàng — các thần sông, thần núi — và hội họp.\n\nMùa hè năm 1945, thung lũng nhỏ này trở thành thủ đô lâm thời của khu giải phóng. Từ tháng 6 đến cuối tháng 8 năm đó, Hồ Chí Minh ở và làm việc tại **lán Nà Nưa**, một căn lán tre nửa sàn nửa đất trên sườn núi, cách làng chừng 1 km. Ngày 16 tháng 8 năm 1945, Quốc dân Đại hội họp dưới mái đình Tân Trào, quyết định tổng khởi nghĩa, thông qua 10 chính sách lớn của Việt Minh và cử ra một chính phủ lâm thời. Chiều cùng ngày, dưới gốc **cây đa Tân Trào**, cách đình khoảng 500 m, Việt Nam Giải phóng quân làm lễ xuất quân và Võ Nguyên Giáp đọc Quân lệnh số 1.\n\nNgày nay đây là di tích quốc gia đặc biệt, thuộc xã Tân Trào, tỉnh Tuyên Quang, cách Hà Nội khoảng 150 km. Ngoài đình và cây đa, bạn có thể đi bộ lên lán Nà Nưa, ghé đình Hồng Thái cách đó gần 1 km — nơi từng là trạm giao liên — và Bảo tàng Tân Trào.\n\n**Mẹo nhỏ:** các điểm di tích nằm rải rác giữa đồi thấp, cách nhau vài trăm mét đến cả cây số; mang giày đi bộ thoải mái và nước uống.",
+  "storyEn": "A roof of palm leaves on wooden pillars, a plank floor raised on stilts: Tân Trào communal house looks like many village halls in the northern hills. It was built in 1923, three bays wide with two side wings, for the people of Tân Lập to honour eight guardian spirits of their rivers and mountains, and to meet.\n\nIn the summer of 1945 this small valley became the provisional capital of the liberated zone. From June to late August, Hồ Chí Minh lived and worked at **Nà Nưa**, a bamboo hut on the hillside about a kilometre from the village. On 16 August 1945 the National Congress met under this roof, decided on a general uprising, adopted ten major Viet Minh policies and chose a provisional government. That afternoon, beneath the **Tân Trào banyan tree** some 500 metres away, the Vietnam Liberation Army held its departure ceremony and Võ Nguyên Giáp read out Military Order No. 1.\n\nThe area, about 150 kilometres from Hanoi in Tuyên Quang province, is now a special national monument. Besides the communal house and the banyan, you can walk up to the Nà Nưa hut and visit Hồng Thái communal house, once a liaison station, nearly a kilometre down the road.\n\n**A tip:** the sites are scattered across low hills, from a few hundred metres to a kilometre apart, so wear comfortable shoes and carry water.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_khu_T%C3%A2n_Tr%C3%A0o",
+    "https://vi.wikipedia.org/wiki/T%C3%A2n_Tr%C3%A0o"
+  ],
+  "images": [
+    { "file": "_images/khu-di-tich-tan-trao-1.jpg", "altVi": "Đình Tân Trào mái lá cọ giữa sân cỏ", "altEn": "The palm-thatched Tân Trào communal house on its lawn",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%ACnh_T%C3%A2n_Tr%C3%A0o.jpg" },
+    { "file": "_images/khu-di-tich-tan-trao-2.jpg", "altVi": "Cây đa Tân Trào", "altEn": "The Tân Trào banyan tree",
+      "credit": "Liftold", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A2y_%C4%90a_l%E1%BB%8Bch_s%E1%BB%AD_T%C3%A2n_Tr%C3%A0o.JPG" }
+  ]
+}

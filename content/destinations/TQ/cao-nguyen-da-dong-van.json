@@ -1,0 +1,31 @@
+{
+  "provinceCode": "TQ",
+  "slug": "cao-nguyen-da-dong-van",
+  "placeType": "vast",
+  "nameVi": "Cao nguyên đá Đồng Văn",
+  "nameEn": "Đồng Văn Karst Plateau",
+  "latitude": 23.2818,
+  "longitude": 105.3599,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Phố cổ Đồng Văn, cạnh chợ đá",
+  "summaryVi": "Công viên địa chất toàn cầu đầu tiên của Việt Nam: núi đá vôi, đèo Mã Pí Lèng, hẻm Tu Sản, phố cổ Đồng Văn.",
+  "summaryEn": "Vietnam's first UNESCO Global Geopark: limestone peaks, the Mã Pí Lèng Pass, the Tu Sản canyon and the old quarter of Đồng Văn.",
+  "storyVi": "Đứng trên đèo Mã Pí Lèng nhìn xuống, sông Nho Quế dưới đáy vực chỉ còn như một sợi chỉ xanh, uốn giữa hai vách đá gần như dựng đứng.\n\nCao nguyên đá Đồng Văn nằm ở vùng núi cực bắc Việt Nam, sát biên giới Việt – Trung. Vùng đất này trước thuộc tỉnh Hà Giang, từ năm 2025 thuộc tỉnh Tuyên Quang. Khoảng 80% diện tích là đá vôi, với những đỉnh núi cao, hẻm vực sâu và các lớp đá ghi lại hơn 500 triệu năm lịch sử Trái Đất. Ngày 3 tháng 10 năm 2010, nơi đây được công nhận là Công viên địa chất toàn cầu, danh hiệu đầu tiên của Việt Nam.\n\nTrên cao nguyên có người H'Mông, Dao, Tày, Nùng cùng người Lô Lô, Pu Péo, La Chí sinh sống. Con **đường Hạnh Phúc** (quốc lộ 4C) nối các vùng này được thanh niên xung phong của nhiều dân tộc làm trong sáu năm, 1959–1965; riêng đoạn vượt Mã Pí Lèng có những người phải treo mình bên vách núi để mở đường.\n\nỞ **phố cổ Đồng Văn**, những ngôi nhà hai tầng tường trình, lợp ngói âm dương nằm sát chân núi đá; dãy chợ xây bằng đá từ những năm 1920 đến nay vẫn gần như nguyên vẹn. Từ đây, cung đèo Mã Pí Lèng dài chừng 20 km chạy men theo sườn núi, phía dưới là **hẻm Tu Sản**, hẻm vực sâu nhất Việt Nam.\n\n**Mẹo nhỏ:** đường đèo dốc, hẹp và sương mù có thể kéo đến rất nhanh, nên đi vào ban ngày. Nếu chưa quen lái xe máy đường núi, hãy thuê người địa phương chở.",
+  "storyEn": "From the top of the Mã Pí Lèng Pass, the Nho Quế River at the bottom of the gorge looks no wider than a green thread, running between cliffs that drop almost straight down.\n\nThe Đồng Văn Karst Plateau covers Vietnam's far north, along the border with China. It was part of Hà Giang province until 2025 and now belongs to Tuyên Quang. About 80% of it is limestone: tall peaks, deep canyons and rock layers that record more than 500 million years of the Earth's history. On 3 October 2010 it joined the UNESCO Global Geoparks Network, the first geopark in Vietnam.\n\nHmong, Dao, Tày and Nùng families live up here, along with the Lô Lô, Pu Péo and La Chí. Most travellers arrive on National Highway 4C, the **Happiness Road**, completed in the mid-1960s to link Hà Giang with the plateau and today the backbone of the Hà Giang Loop.\n\nIn **Đồng Văn old quarter**, two-storey houses with rammed-earth walls and curved clay tiles sit at the foot of the rocks, around a stone market built in the 1920s. From there the road climbs over the pass, some 20 kilometres of it hanging above the **Tu Sản canyon**, the deepest in Vietnam at about 800 metres.\n\n**A tip:** the pass is steep and narrow and fog can roll in fast, so ride in daylight. If you are not used to mountain roads, hire a local driver rather than renting a motorbike yourself.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dong_Van_Karst_Plateau_Geopark",
+    "https://vi.wikipedia.org/wiki/Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n",
+    "https://en.wikipedia.org/wiki/M%C3%A3_P%C3%AD_L%C3%A8ng_Pass",
+    "https://vi.wikipedia.org/wiki/%C4%90%C3%A8o_M%C3%A3_P%C3%AD_L%C3%A8ng",
+    "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_c%E1%BB%95_%C4%90%E1%BB%93ng_V%C4%83n",
+    "https://en.wikipedia.org/wiki/Ha_Giang_Loop"
+  ],
+  "images": [
+    { "file": "_images/cao-nguyen-da-dong-van-1.jpg", "altVi": "Hẻm Tu Sản và sông Nho Quế nhìn từ đèo Mã Pí Lèng", "altEn": "The Tu Sản canyon and the Nho Quế River seen from the Mã Pí Lèng Pass",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BA%BBm_Tu_S%E1%BA%A3n_2-2022.jpg" },
+    { "file": "_images/cao-nguyen-da-dong-van-2.jpg", "altVi": "Núi đá vôi lởm chởm trên cao nguyên Đồng Văn", "altEn": "Jagged limestone peaks on the Đồng Văn plateau",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cao_nguy%C3%AAn_%C4%91%C3%A1_%C4%90%E1%BB%93ng_V%C4%83n_-_NKS.jpg" },
+    { "file": "_images/cao-nguyen-da-dong-van-3.jpg", "altVi": "Đường đèo Mã Pí Lèng men theo sườn núi", "altEn": "The Mã Pí Lèng road cut into the mountainside",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:MaPiLeng2022.jpg" }
+  ]
+}

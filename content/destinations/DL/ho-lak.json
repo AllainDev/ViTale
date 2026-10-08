@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DL",
+  "slug": "ho-lak",
+  "placeType": "vast",
+  "nameVi": "Hồ Lắk",
+  "nameEn": "Lak Lake",
+  "latitude": 12.4225,
+  "longitude": 108.18,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bờ hồ phía buôn Jun (thị trấn Liên Sơn cũ), cạnh quốc lộ 27",
+  "summaryVi": "Hồ nước ngọt tự nhiên lớn nhất Tây Nguyên, bao quanh là núi rừng và những buôn làng nhà dài của người M'Nông.",
+  "summaryEn": "The largest freshwater lake in the Central Highlands, ringed by forested hills and the longhouse villages of the M'Nông people.",
+  "storyVi": "Buổi chiều ở hồ Lắk, mặt nước lặng như tờ, soi bóng những dãy núi phủ rừng, và thỉnh thoảng một chiếc thuyền độc mộc lướt chậm qua.\n\nĐây là hồ nước ngọt tự nhiên lớn nhất Tây Nguyên và lớn thứ hai Việt Nam, sau hồ Ba Bể. Hồ nằm bên quốc lộ 27, cách Buôn Ma Thuột hơn 50 km về phía nam, và thông với sông Krông Ana. Người M'Nông kể rằng hồ do người anh hùng Lắk Liêng tạo nên. Một truyền thuyết khác kể rằng xưa kia thần lửa thắng thần nước, hạn hán kéo đến, dân làng phải dời về sống quanh hồ.\n\nVen hồ là buôn Jun, buôn Lê và buôn M'Liêng, buôn cổ nhất, nơi còn giữ nhiều nhà dài truyền thống mái tranh, vách nứa. Trên ngọn đồi phía sau thị trấn Liên Sơn cũ là biệt điện của vua Bảo Đại, nơi nhà vua thường đến ngắm cảnh, săn bắn và nghỉ ngơi; từ đây nhìn bao quát gần trọn mặt hồ. Từ năm 1995, hồ cùng cánh rừng xung quanh được xác định là khu rừng lịch sử – văn hóa – môi trường rộng hơn 12.000 ha.\n\nHãy ngồi thuyền độc mộc một vòng trên hồ, ghé thăm một ngôi nhà dài, và nếm chả cá thát lát, món đặc sản làm từ cá của hồ.\n\n**Mẹo nhỏ:** khi đi thuyền nên mặc áo phao và ngồi yên, vì thuyền độc mộc rất hẹp. Từ năm 2025, vùng hồ thuộc xã Liên Sơn Lắk, tỉnh Đắk Lắk.",
+  "storyEn": "In the late afternoon Lak Lake goes still, holding a mirror image of the forested hills around it, and now and then a dugout canoe slides slowly across.\n\nThis is the largest freshwater lake in the Central Highlands and the second-largest natural freshwater lake in Vietnam. It lies beside National Route 27, a little over 50 km south of Buon Ma Thuot, and connects with the Krông Ana river. One M'Nông story credits the hero Lắk Liêng with creating it; another tells how the god of fire defeated the god of water, bringing a drought that drove the villagers to settle by the lake.\n\nThe M'Nông villages on its shore, Buôn Jun, Buôn Lê and Buôn M'Liêng, the oldest, still keep traditional longhouses with thatched roofs and woven bamboo walls. On a hill above the lake stands the villa of Bảo Đại, the last Nguyễn emperor, who came here to rest, hunt and look out over almost the whole lake. Since 1995 the lake and its forests have been protected as a historical, cultural and environmental forest of more than 12,000 hectares.\n\nTake a dugout canoe out on the water, step inside a longhouse, and try chả cá thát lát, a fish cake made from the lake's featherback fish.\n\n**A tip:** wear the life jacket and sit still in the canoe, as these boats are narrow. Since 2025 the lake has been part of Liên Sơn Lắk commune, Đắk Lắk province.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_L%E1%BA%AFk",
+    "https://en.wikipedia.org/wiki/Lak_Lake"
+  ],
+  "images": [
+    { "file": "_images/ho-lak-1.jpg", "altVi": "Mặt hồ Lắk nhìn qua hàng cây", "altEn": "Lak Lake seen through the trees",
+      "credit": "Daaé", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_L%E1%BA%AFk.JPG" },
+    { "file": "_images/ho-lak-2.jpg", "altVi": "Buôn Jun bên bờ hồ Lắk", "altEn": "Buôn Jun village on the shore of Lak Lake",
+      "credit": "Đỗ Tuấn Hưng", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Buonjuin.jpg" },
+    { "file": "_images/ho-lak-3.jpg", "altVi": "Biệt điện Bảo Đại gần hồ Lắk", "altEn": "Bảo Đại's villa near Lak Lake",
+      "credit": "Daaé", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Biet_thu_Bao_Dai_1.JPG" }
+  ]
+}

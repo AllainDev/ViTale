@@ -1,0 +1,25 @@
+{
+  "provinceCode": "SL",
+  "slug": "cao-nguyen-moc-chau",
+  "placeType": "vast",
+  "nameVi": "Cao nguyên Mộc Châu",
+  "nameEn": "Mộc Châu Plateau",
+  "latitude": 20.8450,
+  "longitude": 104.6378,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Vùng đồi chè trung tâm cao nguyên Mộc Châu",
+  "summaryVi": "Cao nguyên mát quanh năm ở Sơn La, với đồi chè, vườn mận đào, trang trại bò sữa và bản người Thái, H'Mông.",
+  "summaryEn": "A cool upland in Sơn La of tea hills, plum and peach orchards, dairy farms and Tai and Hmong villages.",
+  "storyVi": "Buổi sáng trên cao nguyên Mộc Châu, sương còn đọng giữa những đồi chè tròn trịa, và từng hàng cây in bóng sẫm lên nền trời nhạt.\n\nCao nguyên nằm ở phía đông nam tỉnh Sơn La, cách Hà Nội khoảng 200 km theo quốc lộ 6, độ cao trung bình chừng 1.050 m. Kẹp giữa sông Đà và sông Mã, nơi đây mát mẻ quanh năm, nhiệt độ trung bình năm khoảng 18,7°C, mang nét khí hậu cận ôn đới. Đất đai màu mỡ hợp với cây chè, cây ăn quả như mận hậu, đào, và nghề nuôi bò sữa; sữa Mộc Châu là thứ nhiều du khách tìm mua khi lên đây.\n\nTên Mộc Châu bắt nguồn từ “Mường Mỗi” trong tiếng Thái Đen. Người Thái và người H'Mông chiếm số đông trong cư dân. Một truyền thuyết cũ kể về cuộc đua ngựa từng được tổ chức để phân định ranh giới đất đai, và đến nay đua ngựa trên cỏ vẫn là hội hằng năm vào dịp Tết.\n\nHãy đi bộ giữa các đồi chè, ghé thăm bản người Thái, uống một ly sữa tươi, rồi tìm đến **thác Dải Yếm**.\n\n**Mẹo nhỏ:** trên cao nguyên lạnh hơn Hà Nội khá nhiều, nhất là sáng sớm và ban đêm, nên mang theo áo ấm. Ngày 1 tháng 9 hằng năm, người H'Mông khắp vùng Tây Bắc kéo về Mộc Châu dự hội; nếu đi dịp này, nên đặt chỗ ở trước.",
+  "storyEn": "Early in the morning on the Mộc Châu plateau, mist lingers between rounded tea hills and lines of trees stand dark against a pale sky.\n\nThe plateau lies in the south-east of Sơn La province, about 200 kilometres from Hanoi along National Highway 6, at an average height of over 1,050 metres. Sitting between the Đà and Mã rivers, it stays cool all year, with an average temperature of around 18.7°C. The rich soil suits tea, plum and peach orchards and dairy farming, and Mộc Châu milk is one of the things many visitors come up here for.\n\nThe name comes from Mường Mỗi in the Black Tai language. Tai and Hmong people make up most of the population. An old legend tells of a horse race once held to settle the boundary of the land, and horse racing on grass is still held here every Lunar New Year.\n\nWalk among the tea hills, visit a Tai village, try a glass of fresh milk, then head out to the **Dải Yếm waterfall**.\n\n**A tip:** it is much colder up here than in Hanoi, especially at dawn and after dark, so pack a warm layer. On 1 September each year Hmong people from across the northwest gather in Mộc Châu for a festival; if you come then, book a room ahead.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Cao_nguy%C3%AAn_M%E1%BB%99c_Ch%C3%A2u",
+    "https://en.wikipedia.org/wiki/M%E1%BB%99c_Ch%C3%A2u_(town)"
+  ],
+  "images": [
+    { "file": "_images/cao-nguyen-moc-chau-1.jpg", "altVi": "Đồi chè Mộc Châu trong nắng sớm", "altEn": "Tea hills on the Mộc Châu plateau in early light",
+      "credit": "Linh Pham", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%E1%BB%99c_Ch%C3%A2u_District,_Vietnam_(Unsplash).jpg" },
+    { "file": "_images/cao-nguyen-moc-chau-2.jpg", "altVi": "Sương mù phủ các ngọn đồi ở Mộc Châu", "altEn": "Mist over the hills of Mộc Châu",
+      "credit": "Linh Pham", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Foggy_mountain_(Unsplash).jpg" }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "provinceCode": "HT",
+  "slug": "nga-ba-dong-loc",
+  "placeType": "complex",
+  "nameVi": "Ngã ba Đồng Lộc",
+  "nameEn": "Đồng Lộc Junction",
+  "latitude": 18.3836,
+  "longitude": 105.7189,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Cổng khu di tích Ngã ba Đồng Lộc, xã Đồng Lộc",
+  "summaryVi": "Ngã ba trên tuyến đường Trường Sơn năm xưa, nơi mười nữ thanh niên xung phong hy sinh ngày 24 tháng 7 năm 1968.",
+  "summaryEn": "A road junction on the wartime Ho Chi Minh trail, where ten young women volunteers were killed on 24 July 1968.",
+  "storyVi": "Trong khu tưởng niệm, mười ngôi mộ nằm cạnh nhau. Người đến thăm thắp một nén hương lên từng ngôi mộ, rồi đứng lặng một lúc trước những cái tên rất trẻ.\n\nNgã ba Đồng Lộc là giao điểm của quốc lộ 15A và tỉnh lộ 2, nằm trên tuyến đường mòn Hồ Chí Minh qua Hà Tĩnh. Thời chiến tranh, đây là điểm giao thông quan trọng nên bị máy bay Mỹ ném bom dày đặc để cắt đứt con đường. Ngày 24 tháng 7 năm 1968, Tiểu đội 4 thanh niên xung phong do chị Võ Thị Tần làm tiểu đội trưởng có mười người ra hiện trường làm nhiệm vụ. Bom rơi trúng khu hầm các chị trú ẩn, và cả mười người đều hy sinh. Thi thể chị Hồ Thị Cúc, tiểu đội phó, được đồng đội đào bới tìm thấy sau đó hai ngày.\n\nNăm 2013, khu di tích được xếp hạng di tích quốc gia đặc biệt. Cụm tượng đài mười cô gái khánh thành ngày 19 tháng 8 năm 2010, dựng bằng tiền đóng góp tự nguyện của giáo viên, học sinh, sinh viên cả nước. Trên một tấm bia đá có khắc bài thơ “Lời thỉnh cầu ở Nghĩa trang Đồng Lộc” của nhà thơ Vương Trọng. Câu chuyện của các chị cũng được kể lại trong bộ phim Ngã ba Đồng Lộc (1997) của đạo diễn Lưu Trọng Ninh.\n\n**Mẹo nhỏ:** đây là nghĩa trang và nơi tưởng niệm, nên ăn mặc kín đáo và nói khẽ.",
+  "storyEn": "Inside the memorial, ten graves lie side by side. Visitors light a stick of incense at each one and stand for a moment before names that belonged to very young women.\n\nĐồng Lộc Junction is where Highway 15A meets Provincial Road 2, on the route of the Ho Chi Minh trail through Hà Tĩnh. During the war it was a vital crossing point, and American aircraft bombed it heavily to cut the supply line. On 24 July 1968, the ten women of Squad 4 of the youth volunteer force, led by Võ Thị Tần, were working at the junction. A bomb struck near the shelter where they had taken cover, and all ten were killed. The body of deputy squad leader Hồ Thị Cúc was dug out by her comrades two days later.\n\nIn 2013 the site was classified as a Special National Relic. A sculpture group of the ten women, paid for by voluntary contributions from teachers and students across the country, was unveiled on 19 August 2010. A stone stele carries a poem written here in 1995 by the poet Vương Trọng. Their story was also told in the 1997 film The Girls at Đồng Lộc Crossroads, directed by Lưu Trọng Ninh.\n\n**A tip:** this is a cemetery and memorial, so dress modestly and keep your voice down.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ng%C3%A3_ba_%C4%90%E1%BB%93ng_L%E1%BB%99c",
+    "https://en.wikipedia.org/wiki/%C4%90%E1%BB%93ng_L%E1%BB%99c_Junction"
+  ],
+  "images": [
+    {
+      "file": "_images/nga-ba-dong-loc-1.jpg",
+      "altVi": "Cụm tượng đài mười nữ thanh niên xung phong",
+      "altEn": "The memorial sculpture of the ten young women volunteers",
+      "credit": "Khoitran1957",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_%C4%91%C3%A0i.jpg"
+    },
+    {
+      "file": "_images/nga-ba-dong-loc-2.jpg",
+      "altVi": "Cổng khu di tích Ngã ba Đồng Lộc",
+      "altEn": "The entrance gate of the Đồng Lộc Junction memorial site",
+      "credit": "Khoitran1957",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nga_Ba_Dong_Loc.jpg"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "GL",
+  "slug": "bien-ho-pleiku",
+  "placeType": "vast",
+  "nameVi": "Biển Hồ (hồ T'Nưng)",
+  "nameEn": "Biển Hồ Lake, Pleiku",
+  "latitude": 14.037,
+  "longitude": 107.9997,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Khu ngắm cảnh bờ nam Biển Hồ, xã Biển Hồ",
+  "summaryVi": "Hồ nước ngọt trên miệng núi lửa cổ ở cao nguyên Pleiku, người Gia Rai gọi là T'Nưng, \"biển trên núi\".",
+  "summaryEn": "A freshwater crater lake on the Pleiku plateau that the Jarai call T'Nưng, \"the sea on the mountain\".",
+  "storyVi": "Gió cao nguyên thổi qua rặng thông, mặt hồ gợn sóng lăn tăn như mặt biển thu nhỏ. Người Gia Rai quanh đây gọi hồ là **T'Nưng**, nghĩa là \"biển trên núi\", vì những ngày gió lớn sóng nổi lên thật.\n\nBiển Hồ vốn là ba miệng núi lửa cổ thông với nhau, nằm trên cao nguyên cao khoảng 800 mét, cách trung tâm phường Pleiku chừng 7 km theo quốc lộ 14. Mặt hồ rộng khoảng 228 ha, mùa mưa có thể lan ra hơn 400 ha, sâu trung bình 12–19 mét. Hồ không có sông suối lớn chảy vào nhưng không bao giờ cạn, và là nguồn nước sinh hoạt quan trọng cho Pleiku. Năm 1988, hồ được công nhận là danh lam thắng cảnh.\n\nNgười Gia Rai có nhiều truyền thuyết về hồ. Một chuyện kể rằng nơi đây xưa là bến nước của một làng; dân làng giết con heo trắng kỳ lạ của bà Yă Chao để cúng Yàng, rồi đất trời rung chuyển, cả làng sụp xuống thành hồ.\n\nHãy đi bộ dọc bờ, nghe chim trong lau sậy và hoa súng, nhìn những rặng thông soi bóng xuống nước. Quanh hồ còn có nhiều buôn làng của người Ba Na và Gia Rai.\n\n**Mẹo nhỏ:** Pleiku buổi sáng và chiều tối khá lạnh, nhất là mùa khô; mang áo khoác mỏng. Nhớ giữ sạch hồ vì đây là nguồn nước của cả thành phố.",
+  "storyEn": "The highland wind runs through the pines and ruffles the lake into small waves, like a sea in miniature. The Jarai people who live around it call it **T'Nưng**, \"the sea on the mountain\", because on windy days it really does throw up waves.\n\nThe lake fills three linked volcanic craters on a plateau about 800 metres above sea level, some 7 km north of central Pleiku along Highway 14. It covers about 228 hectares, spreading past 400 in the rainy season, and is 12 to 19 metres deep. No river feeds it, yet it never dries up, and it supplies much of Pleiku's water. It was recognised as a national scenic site in 1988.\n\nJarai legends tell of a village swallowed by the earth. In one, villagers killed a strange white pig belonging to an old woman named Yă Chao to offer to the spirits; the ground shook and the village sank beneath the water.\n\nWalk along the shore, listen for birds among the reeds and water lilies, and watch the pines reflected in the still water.\n\n**A tip:** Pleiku mornings and evenings can be cool, especially in the dry season, so bring a light jacket, and leave no litter: this is the city's drinking water.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Pleiku_Lake",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_T%27N%C6%B0ng"
+  ],
+  "images": [
+    { "file": "_images/bien-ho-pleiku-1.jpg", "altVi": "Mặt nước Biển Hồ ở Pleiku", "altEn": "The water of Biển Hồ Lake near Pleiku",
+      "credit": "Pxchanh", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_H%E1%BB%93_-_Pleiku,_Gia_Lai,_Vi%E1%BB%87t_Nam.jpg" },
+    { "file": "_images/bien-ho-pleiku-2.jpg", "altVi": "Hồ T'Nưng giữa cao nguyên Pleiku", "altEn": "T'Nưng lake on the Pleiku plateau",
+      "credit": "Phó Nháy", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_T%27Nung_(2).jpg" },
+    { "file": "_images/bien-ho-pleiku-3.jpg", "altVi": "Quang cảnh Biển Hồ", "altEn": "A view across Biển Hồ Lake",
+      "credit": "Pxchanh", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_H%E1%BB%93,_TP_Pleiku,_Gia_Lai.jpg" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "VL",
+  "slug": "con-phung",
+  "placeType": "complex",
+  "nameVi": "Cồn Phụng",
+  "nameEn": "Phoenix Islet (Cồn Phụng)",
+  "latitude": 10.3336,
+  "longitude": 106.3573,
+  "radiusMeters": 800,
+  "checkinPointNote": "Bến tàu du lịch trên cồn Phụng (xã Phú Túc)",
+  "summaryVi": "Cồn đất phù sa giữa sông Tiền, xứ dừa Bến Tre xưa, với vườn trái cây, lò kẹo dừa và khu di tích Đạo Dừa.",
+  "summaryEn": "A silt islet in the Tiền River, in old Bến Tre coconut country, with orchards, coconut candy workshops and the Coconut Monk's site.",
+  "storyVi": "Tàu rẽ dòng sông Tiền đục màu phù sa, cập vào bến gỗ dưới tán cây, và chỉ vài bước chân là đã lạc vào những lối nhỏ rợp bóng dừa.\n\nCồn Phụng nằm giữa sông Mỹ Tho, một nhánh của sông Tiền, nay thuộc xã Phú Túc, tỉnh Vĩnh Long, cách phường Bến Tre chừng 12 km đường bộ. Những năm 1930, cồn chỉ rộng khoảng 28 ha; phù sa bồi đắp mỗi năm đã nâng diện tích lên hơn 50 ha. Đây là một trong bốn cồn trên khúc sông này được đặt theo tứ linh long, lân, quy, phụng. Tên cũ của cồn là Tân Vinh; tương truyền khi xây chùa trên cồn, thợ nhặt được một chiếc chén cổ vẽ chim phụng, và cái tên cồn Phụng ở lại từ đó.\n\nNgười dựng ngôi chùa ấy là ông Nguyễn Thành Nam (1909–1990), quen gọi là **ông Đạo Dừa**, từng du học ở Pháp. Người ta kể ông chỉ ăn dừa suốt ba năm. Đạo Dừa ngừng hoạt động từ năm 1975, nhưng khu di tích rộng chừng 1.500 m² vẫn còn sân chín rồng, tháp Hòa Bình và chiếc đỉnh lớn đắp sành sứ.\n\nRời khu di tích, hãy đi bộ qua các vườn cây ăn trái, ghé lò kẹo dừa xem người ta nấu, cắt, gói kẹo bằng tay, và thử vài món đồ thủ công làm từ thân, vỏ dừa.\n\n**Mẹo nhỏ:** nên đi buổi sáng khi trời còn mát; mang giày dễ đi trên lối đất, và hỏi trước khi chụp ảnh người làm việc trong lò kẹo.",
+  "storyEn": "The boat crosses the silt-brown Tiền River, noses into a wooden jetty under the trees, and a few steps later you are walking narrow paths shaded by coconut palms.\n\nCồn Phụng sits in the Mỹ Tho branch of the Tiền River, now part of Phú Túc commune in Vĩnh Long province, about 12 km by road from Bến Tre. In the 1930s it covered only about 28 hectares; the river's silt has since built it up to more than 50. It is one of four islets on this stretch named after the four sacred creatures: dragon, unicorn, turtle and phoenix. The story goes that workers building a temple here found an old bowl painted with a phoenix, and the name stuck.\n\nThe man behind that temple was Nguyễn Thành Nam (1909–1990), known as the **Coconut Monk**, who had studied in France and is said to have eaten nothing but coconuts for three years. His Coconut Religion ceased in 1975, but its site remains: a courtyard of nine dragons, the Peace Tower and a great urn decorated with broken porcelain.\n\nAfterwards, wander through the orchards, stop at a coconut candy workshop to watch the sweets cooked, cut and wrapped by hand, and look at the crafts made from coconut wood and shell.\n\n**A tip:** go in the morning while it is cool, wear shoes for dirt paths, and ask before photographing people at work.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/C%E1%BB%93n_Ph%E1%BB%A5ng",
+    "https://en.wikipedia.org/wiki/Coconut_Religion"
+  ],
+  "images": [
+    { "file": "_images/con-phung-1.jpg", "altVi": "Đầu cồn Phụng nhìn từ sông Tiền, nơi còn tháp của Đạo Dừa", "altEn": "The tip of the islet seen from the river, with the Coconut Monk's towers",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:N%C6%A1i_h%C3%A0nh_%C4%91%E1%BA%A1o_c%E1%BB%A7a_%C3%B4ng_%C4%90%E1%BA%A1o_D%E1%BB%ABa.jpg" },
+    { "file": "_images/con-phung-2.jpg", "altVi": "Tháp Hòa Bình trong khu di tích Đạo Dừa", "altEn": "The Peace Tower at the Coconut Monk's site",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_h%C3%A0nh_%C4%91%E1%BA%A1o_c%E1%BB%A7a_%C4%90%E1%BA%A1o_D%E1%BB%ABa.jpg" },
+    { "file": "_images/con-phung-3.jpg", "altVi": "Tàu du lịch cập bến cồn Phụng trên sông Tiền", "altEn": "A tour boat moored at the islet on the Tiền River",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:T%C3%A0u_du_l%E1%BB%8Bch_c%E1%BA%B7p_b%E1%BA%BFn_c%E1%BB%93n_Ph%E1%BB%A5ng.jpg" }
+  ]
+}

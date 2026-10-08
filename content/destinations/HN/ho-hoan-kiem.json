@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HN",
+  "slug": "ho-hoan-kiem",
+  "placeType": "complex",
+  "nameVi": "Hồ Hoàn Kiếm",
+  "nameEn": "Hoan Kiem Lake",
+  "latitude": 21.0311,
+  "longitude": 105.8532,
+  "radiusMeters": 400,
+  "checkinPointNote": "Đầu cầu Thê Húc, phố Đinh Tiên Hoàng",
+  "summaryVi": "Hồ nước xanh giữa lòng Hà Nội, gắn với truyền thuyết vua Lê Lợi trả gươm thần cho Rùa vàng.",
+  "summaryEn": "The green lake at the heart of Hanoi, tied to the legend of Emperor Le Loi returning a magic sword to a golden turtle.",
+  "storyVi": "Sáng sớm quanh Hồ Gươm, người ta đi bộ, tập dưỡng sinh, ngồi uống trà đá trên ghế đá, còn Tháp Rùa thì đứng lặng giữa mặt nước như mọi buổi sáng khác. Thành phố chưa thức hẳn, và đây là lúc nên có mặt.\n\nHồ rộng khoảng 12 ha, xưa từng có tên hồ Lục Thủy vì nước xanh quanh năm. Tên Hoàn Kiếm, nghĩa là “trả gươm”, gắn với truyền thuyết thế kỷ 15: sau khi đánh đuổi quân Minh, vua Lê Lợi dạo thuyền trên hồ thì một con Rùa vàng nổi lên, xin vua trả lại thanh gươm thần mà Long Vương đã cho mượn. Vua trao gươm, rùa ngậm lấy rồi lặn mất.\n\n**Tháp Rùa** trên gò nhỏ giữa hồ được xây khoảng năm 1884–1886. Ở phía bắc, cây **cầu Thê Húc** sơn đỏ, tên có nghĩa là “nơi đậu ánh sáng ban mai”, dẫn sang **đền Ngọc Sơn** trên đảo Ngọc, thờ thần Văn Xương và Trần Hưng Đạo. Trên bờ là Tháp Bút và Đài Nghiên. Rùa lớn từng sống trong hồ nhiều năm; cá thể cuối cùng được biết đến đã chết vào tháng 1 năm 2016.\n\nHãy đi trọn một vòng hồ, rồi rẽ vào phố cổ phía bắc hoặc khu phố thời Pháp phía nam, vì hồ nằm đúng chỗ nối hai khu ấy.\n\n**Mẹo nhỏ:** đến đền Ngọc Sơn cần mua vé ở đầu cầu. Đi lúc sáng sớm hoặc chiều muộn để tránh nắng và đông người.",
+  "storyEn": "Early in the morning, people walk the shore, do slow exercises and sip iced tea on stone benches, while the Turtle Tower stands quietly in the water as it does every day. The city is not fully awake yet, and that is the time to be here.\n\nThe lake covers about 12 hectares and was once called Green Water Lake. Its present name means Lake of the Returned Sword. The 15th-century legend says that after Le Loi drove out the Ming army, he was boating here when a golden turtle surfaced and asked for the magic sword lent to him by the Dragon King. The emperor held it out, the turtle took it in its mouth and dived.\n\nThe small **Turtle Tower** on its islet was built between 1884 and 1886. At the north end, the red **The Huc Bridge**, its name meaning perch of the morning sunlight, crosses to **Ngoc Son Temple** on Jade Islet, which honours the scholar-god Van Xuong and the general Tran Hung Dao. Giant soft-shell turtles lived in the lake for many years; the last known one was found dead in January 2016.\n\nWalk the full loop, then turn north into the Old Quarter or south into the French-planned streets, since the lake sits right where the two meet.\n\n**A tip:** Ngoc Son Temple needs a ticket, sold at the bridge. Come early or late in the day to avoid the heat and the crowds.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm"
+  ],
+  "images": [
+    { "file": "_images/ho-hoan-kiem-1.jpg", "altVi": "Tháp Rùa giữa hồ Hoàn Kiếm", "altEn": "Turtle Tower in the middle of Hoan Kiem Lake",
+      "credit": "Richard Mortel", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thap_Rua_(Tottoise)_Tower,_Hoan_Kiem_Lake,_Hanoi_(2)_(38465802112).jpg" },
+    { "file": "_images/ho-hoan-kiem-2.jpg", "altVi": "Cầu Thê Húc dẫn sang đền Ngọc Sơn", "altEn": "The Huc Bridge leading to Ngoc Son Temple",
+      "credit": "Myrabella", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Huc_Bridge.jpg" },
+    { "file": "_images/ho-hoan-kiem-3.jpg", "altVi": "Mặt hồ Hoàn Kiếm", "altEn": "The surface of Hoan Kiem Lake",
+      "credit": "Gryffindor", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hoan_Kiem_Lake_2.jpg" }
+  ]
+}

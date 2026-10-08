@@ -1,0 +1,27 @@
+{
+  "provinceCode": "QNG",
+  "slug": "dao-ly-son",
+  "placeType": "vast",
+  "nameVi": "Đảo Lý Sơn",
+  "nameEn": "Lý Sơn Island",
+  "latitude": 15.38,
+  "longitude": 109.118,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Đảo Lớn (cù lao Ré), trong phạm vi đặc khu Lý Sơn",
+  "summaryVi": "Hòn đảo núi lửa ngoài khơi Quảng Ngãi: ruộng tỏi trên đất đá đen, chùa trong hang đá và làng chài thờ cá Ông.",
+  "summaryEn": "A volcanic island off Quảng Ngãi: garlic fields on dark rock, a cave temple and fishing villages that honour the whale.",
+  "storyVi": "Tàu cao tốc rời cảng Sa Kỳ, chạy chừng 15 hải lý về phía đông, rồi những ngọn núi lửa đã tắt của Lý Sơn dần hiện lên trên mặt biển.\n\nNgười xưa gọi đảo là **cù lao Ré**. Các nhà khảo cổ đã tìm thấy dấu tích văn hóa Sa Huỳnh trên đảo. Nửa đầu thế kỷ 17, các chúa Nguyễn lập Hải đội Hoàng Sa, lấy người từ xã An Vĩnh ra quần đảo Hoàng Sa thu lượm hàng hóa và đánh bắt hải sản. Đình làng An Vĩnh, đình làng An Hải, Âm Linh Tự và Chùa Hang hiện là di tích quốc gia.\n\nĐặc khu Lý Sơn gồm đảo Lớn, đảo Bé và hòn Mù Cu. Đất bazan do núi lửa để lại nuôi những ruộng tỏi và hành; tỏi Lý Sơn nổi tiếng khắp nước. Người dân sống bằng nghề biển nên thờ cá Ông rất thành kính; nhiều lăng còn giữ bộ xương cá voi.\n\nThuê xe máy đi vòng đảo: lên miệng núi lửa Thới Lới, ghé Chùa Hang, chờ hoàng hôn ở Cổng Tò Vò. Từ đảo Lớn có ca nô sang đảo Bé, nơi nước biển trong và sóng lặng. Đừng quên gỏi tỏi và cháo nhum.\n\n**Mẹo nhỏ:** tàu ra đảo có thể tạm ngừng khi biển động, nhất là mùa mưa bão cuối năm; xem dự báo thời tiết và để dư một ngày trong lịch trình.",
+  "storyEn": "The fast boat leaves Sa Kỳ port and runs about fifteen nautical miles east until the extinct volcanoes of Lý Sơn rise from the sea.\n\nThe island was once called **Cù Lao Ré**. Archaeologists have found traces of the ancient Sa Huỳnh culture here, and the Cham used it as a stop for ships taking on fresh water. In the 17th century the Nguyễn lords recruited men from the village of An Vĩnh for their Hoàng Sa flotilla, which sailed to the Paracel Islands to collect goods and fish.\n\nLý Sơn is made up of a Big Island, a Small Island and a few islets. The volcanic soil grows the garlic the island is known for across Vietnam. Fishing has always been the living here, and whales are revered as protectors of fishermen; around a hundred whale skeletons are kept in local temples.\n\nRent a motorbike and loop the island: climb to the crater of Thới Lới, visit Chùa Hang, the cave temple, and wait for sunset at To Vo Gate. A small boat crosses to the Small Island for clear, calm water.\n\n**A tip:** ferries can be cancelled in rough seas, especially in the stormy months at the end of the year, so check the forecast and leave a spare day.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/L%C3%BD_S%C6%A1n",
+    "https://vi.wikipedia.org/wiki/L%C3%BD_S%C6%A1n"
+  ],
+  "images": [
+    { "file": "_images/dao-ly-son-1.jpg", "altVi": "Quang cảnh đảo Lý Sơn", "altEn": "A view over Lý Sơn Island",
+      "credit": "minhphuc_99kdd", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ly_Son_Islands_(15382980091).jpg" },
+    { "file": "_images/dao-ly-son-2.jpg", "altVi": "Bãi tắm trên đảo Bé", "altEn": "A beach on the Small Island",
+      "credit": "Đôi Ta Đi", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_t%E1%BA%AFm_%C4%91%E1%BA%A3o_b%C3%A9_L%C3%BD_S%C6%A1n.jpg" },
+    { "file": "_images/dao-ly-son-3.jpg", "altVi": "Hồ trên núi Thới Lới", "altEn": "The lake on Thới Lới mountain",
+      "credit": "Nghiem DangVi", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_Th%E1%BB%9Bi_L%E1%BB%9Bi_(An_H%E1%BA%A3i-L%C3%BD_S%C6%A1n-Qu%E1%BA%A3ng_Ng%C3%A3i)_-_panoramio.jpg" }
+  ]
+}

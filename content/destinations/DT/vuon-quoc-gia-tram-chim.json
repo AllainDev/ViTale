@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DT",
+  "slug": "vuon-quoc-gia-tram-chim",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Tràm Chim",
+  "nameEn": "Tràm Chim National Park",
+  "latitude": 10.7160,
+  "longitude": 105.5040,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu chòi canh ngắm chim trong vườn (gần xã Tràm Chim)",
+  "summaryVi": "Một mảnh Đồng Tháp Mười xưa được giữ lại: đồng cỏ năng, rừng tràm, đàn cò và hy vọng sếu đầu đỏ trở về.",
+  "summaryEn": "A surviving piece of the old Plain of Reeds: sedge meadows, melaleuca woods, waterbirds, and the hope that sarus cranes return.",
+  "storyVi": "Đứng trên chòi canh lúc chiều xuống, bạn nhìn ra một vùng nước và cỏ năng phẳng lặng tới tận hàng tràm xa. Rồi một đàn cò trắng bỗng bay lên, kéo theo cả một khoảng trời.\n\nTràm Chim là một phần còn lại của Đồng Tháp Mười, vùng đất ngập nước theo mùa của châu thổ sông Mekong. Thời chiến, nơi này bị tháo nước và đốt cháy, đất phèn khô lại và chua đi. Năm 1985, tỉnh Đồng Tháp bắt đầu giữ nước, trồng tràm để hồi phục vùng đất, và năm sau người ta tìm thấy lại sếu đầu đỏ ở đây. Tràm Chim lần lượt thành khu bảo tồn, rồi vườn quốc gia vào cuối năm 1998. Năm 2012, vườn được công nhận là khu Ramsar thứ 4 của Việt Nam và thứ 2.000 của thế giới.\n\nHơn 7.000 ha của vườn là đồng cỏ năng, lúa ma và rừng tràm, là nơi sống của 147 loài chim nước. Sếu đầu đỏ, loài chim từng làm nên tên tuổi Tràm Chim, nay rất hiếm; tháng 3/2024 người ta ghi nhận 4 con quay lại. Thay vào đó, bạn dễ gặp cò trắng, diệc; năm 2016, lần đầu sau gần 30 năm, cò ốc về làm tổ cả đàn ở đây.\n\n**Mẹo nhỏ:** nước lũ tràn đồng từ tháng 8 đến tháng 12, mùa khô từ tháng 12 đến tháng 5. Mang ống nhòm, nón rộng vành, và đi vào sáng sớm hoặc chiều muộn, khi chim hoạt động nhiều nhất.",
+  "storyEn": "From the lookout in the late afternoon, flat water and sedge stretch away to a distant line of melaleuca trees. Then a flock of egrets lifts off all at once and takes half the sky with it.\n\nTràm Chim is a remnant of the Plain of Reeds, a seasonal wetland in the Mekong Delta. During the war the area was drained and burned, and its acid soils dried out and soured. Restoration began in 1985, when the province started holding water back in, and the following year sarus cranes were found here again. The site became a nature reserve, then a national park at the end of 1998, and in 2012 it was listed as Vietnam's fourth Ramsar wetland, the 2,000th in the world.\n\nThe park covers more than 7,000 hectares of sedge meadow, wild rice and melaleuca woodland, home to 147 species of waterbird. The sarus crane, the bird Tràm Chim was famous for, is now rare: four were recorded back in March 2024. Expect egrets and herons instead. In 2016, for the first time in nearly thirty years, Asian openbill storks came back to nest here in large colonies.\n\n**A tip:** floodwater covers the plain from August to December; the dry season runs December to May. Bring binoculars and a wide hat, and come early or late in the day when the birds are most active.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_Tr%C3%A0m_Chim",
+    "https://en.wikipedia.org/wiki/Tr%C3%A0m_Chim_National_Park"
+  ],
+  "images": [
+    { "file": "_images/vuon-quoc-gia-tram-chim-1.jpg", "altVi": "Đàn cò trắng bay trên đồng cỏ ngập nước ở Tràm Chim", "altEn": "Egrets flying over flooded grassland at Tràm Chim",
+      "credit": "Quoilp", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_c%E1%BB%8F_v%C3%A0_chim_n%C6%B0%E1%BB%9Bc.jpg" },
+    { "file": "_images/vuon-quoc-gia-tram-chim-2.jpg", "altVi": "Sếu đầu đỏ trên đồng cỏ Tràm Chim (ảnh tư liệu)", "altEn": "Sarus cranes on the Tràm Chim grassland (archive photo)",
+      "credit": "Nhthien", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chim_H%E1%BA%A1c_%E1%BB%9F_V%C6%B0%E1%BB%9Dn_Qu%E1%BB%91c_Gia_Tr%C3%A0m_Chim.jpg" },
+    { "file": "_images/vuon-quoc-gia-tram-chim-3.jpg", "altVi": "Chòi canh và cầu gỗ giữa đầm sen súng trong vườn", "altEn": "A lookout shelter and boardwalk over a lily pond in the park",
+      "credit": "trungydang", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khu_ch%C3%B2i_canh_vuon_quoc_gia_Tram_Chim,_Tam_Nong,_Dong_thap_-_panoramio.jpg" }
+  ]
+}

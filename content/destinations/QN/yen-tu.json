@@ -1,0 +1,31 @@
+{
+  "provinceCode": "QN",
+  "slug": "yen-tu",
+  "placeType": "vast",
+  "nameVi": "Núi Yên Tử",
+  "nameEn": "Mount Yen Tu",
+  "latitude": 21.1096,
+  "longitude": 106.7295,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Thiền viện Trúc Lâm Yên Tử (chùa Lân), chân núi",
+  "summaryVi": "Ngọn núi thiêng nơi vua Trần Nhân Tông lập Thiền phái Trúc Lâm, với lối hành hương qua chùa tháp lên tới chùa Đồng.",
+  "summaryEn": "The sacred mountain where Emperor Tran Nhan Tong founded the Truc Lam school of Zen, climbed by pilgrims to the bronze pagoda on its summit.",
+  "storyVi": "Con đường đá dẫn lên núi xuyên qua rừng trúc và những hàng tùng già. Thỉnh thoảng một tiếng chuông vọng xuống từ ngôi chùa phía trên, và người hành hương dừng lại thở, rồi đi tiếp.\n\nYên Tử là đỉnh cao nhất của dãy núi cùng tên, 1.068 mét. Tương truyền tên núi bắt nguồn từ An Kỳ Sinh, người tu luyện đắc đạo thành tiên ở đây. Năm 1294, vua Trần Nhân Tông nhường ngôi cho con, rồi năm 1299 lên Yên Tử tu hành và lập ra **Thiền phái Trúc Lâm**, dòng thiền do chính người Việt sáng lập. Ông cùng Pháp Loa và Huyền Quang được tôn là Trúc Lâm Tam Tổ.\n\nHành trình thường bắt đầu từ **chùa Lân** (Thiền viện Trúc Lâm Yên Tử) dưới chân núi, nơi xưa ba vị tổ giảng kinh; chùa được dựng lại và khánh thành năm 2002. Từ khu Giải Oan, lối hành hương đi qua Tháp Tổ, **chùa Hoa Yên**, chùa Một Mái, chùa Bảo Sái, chùa Vân Tiêu, tượng An Kỳ Sinh, rồi tới **chùa Đồng** trên đỉnh, ngôi chùa đúc hoàn toàn bằng đồng. Dọc đường còn có thác, rừng trúc và những am nhỏ ẩn trong núi.\n\nYên Tử được xếp hạng Di tích quốc gia đặc biệt năm 2012. Năm 2025, UNESCO ghi danh Quần thể di tích và danh thắng Yên Tử – Vĩnh Nghiêm – Côn Sơn, Kiếp Bạc là Di sản Văn hóa Thế giới.\n\n**Mẹo nhỏ:** lối đá dốc và dài, nên mang giày leo núi, áo mỏng nhiều lớp và đủ nước. Ngày lễ thường rất đông, hãy đi sớm và ăn mặc kín đáo.",
+  "storyEn": "The stone path climbs through bamboo and old pines. Now and then a bell sounds from a pagoda higher up, and the pilgrims stop for breath before carrying on.\n\nYen Tu is the highest peak of its range, at 1,068 metres. Legend says the name comes from An Ky Sinh, a hermit who attained immortality here. In 1294 Emperor Tran Nhan Tong gave the throne to his son, and in 1299 he came to Yen Tu as a monk and founded the **Truc Lam school**, a form of Zen created in Vietnam itself. He and his successors Phap Loa and Huyen Quang are honoured as its three patriarchs.\n\nMost visits begin at **Lan Pagoda**, the Truc Lam Zen Monastery at the foot of the mountain, where the patriarchs once taught; it was rebuilt and reopened in 2002. From the Giai Oan area the pilgrim route passes the patriarchs' stupa, **Hoa Yen Pagoda**, a string of smaller temples and the statue of An Ky Sinh before reaching the **Bronze Pagoda** on the summit, cast entirely in bronze. Waterfalls, bamboo groves and small hermitages line the way.\n\nThe mountain became a special national monument in 2012, and in 2025 UNESCO inscribed the Yen Tu – Vinh Nghiem – Con Son, Kiep Bac complex as a World Heritage Site.\n\n**A tip:** the steps are long and steep, so wear proper shoes, dress in layers and carry water. Holidays get very busy; start early and dress modestly.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Y%C3%AAn_T%E1%BB%AD_Mountain",
+    "https://vi.wikipedia.org/wiki/Y%C3%AAn_T%E1%BB%AD",
+    "https://vi.wikipedia.org/wiki/Khu_di_t%C3%ADch_l%E1%BB%8Bch_s%E1%BB%AD_v%C3%A0_danh_th%E1%BA%AFng_Y%C3%AAn_T%E1%BB%AD",
+    "https://vi.wikipedia.org/wiki/Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_Y%C3%AAn_T%E1%BB%AD"
+  ],
+  "images": [
+    { "file": "_images/yen-tu-1.jpg", "altVi": "Núi Yên Tử", "altEn": "Mount Yen Tu",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:N%C3%BAi_Y%C3%AAn_T%E1%BB%AD_(2).jpg" },
+    { "file": "_images/yen-tu-2.jpg", "altVi": "Chùa Đồng trên đỉnh Yên Tử", "altEn": "The Bronze Pagoda on the summit of Yen Tu",
+      "credit": "Thang Nguyen", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_%C4%90%E1%BB%93ng,_Y%C3%AAn_T%E1%BB%AD.jpg" },
+    { "file": "_images/yen-tu-3.jpg", "altVi": "Chùa Hoa Yên lưng chừng núi", "altEn": "Hoa Yen Pagoda halfway up the mountain",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Hoa_Y%C3%AAn.jpg" },
+    { "file": "_images/yen-tu-4.jpg", "altVi": "Tam quan chùa Lân", "altEn": "The gate of Lan Pagoda",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tam_quan_ch%C3%B9a_L%C3%A2n.jpg" }
+  ]
+}

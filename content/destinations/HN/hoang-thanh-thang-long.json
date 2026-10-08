@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HN",
+  "slug": "hoang-thanh-thang-long",
+  "placeType": "complex",
+  "nameVi": "Hoàng thành Thăng Long",
+  "nameEn": "Imperial Citadel of Thang Long",
+  "latitude": 21.0345,
+  "longitude": 105.8401,
+  "radiusMeters": 400,
+  "checkinPointNote": "Trước Đoan Môn, lối vào từ phố Hoàng Diệu",
+  "summaryVi": "Trung tâm quyền lực của Việt Nam từ năm 1010, nay là Di sản Văn hóa Thế giới giữa lòng Hà Nội.",
+  "summaryEn": "Vietnam's seat of power for centuries from 1010, now a World Heritage Site layered with palaces, gates and excavated foundations.",
+  "storyVi": "Đứng trước Đoan Môn, năm cửa vòm đá dẫn vào điện Kính Thiên, bạn vẫn nghe tiếng xe cộ ở phía sau. Bước qua cửa, phố xá như lùi lại, nhường chỗ cho sân rộng, hàng cây và những lớp gạch đã nằm dưới đất hàng trăm năm.\n\nNăm 1010, vua Lý Thái Tổ dời đô từ Hoa Lư về thành Đại La và đặt tên là Thăng Long. Từ đó, nơi đây là trung tâm quyền lực của các triều Lý, Trần, Lê. Đầu thế kỷ 19, nhà Nguyễn dời kinh đô vào Huế; thời Pháp thuộc, phần lớn thành bị phá để lấy đất xây công sở và doanh trại. Năm 2010, khu trung tâm Hoàng thành Thăng Long được UNESCO công nhận là Di sản Văn hóa Thế giới.\n\nSau Đoan Môn là nền **điện Kính Thiên**, với thềm rồng đá chạm từ thế kỷ 15 thời Lê. Đi tiếp về phía bắc là **Hậu Lâu** và **Cửa Bắc**, nơi còn hai vết đạn pháo của quân Pháp bắn năm 1882. Bên kia đường Hoàng Diệu là **khu khảo cổ 18 Hoàng Diệu**, nơi các lớp nền móng từ thời Đại La, Lý, Trần đến Lê, Nguyễn chồng lên nhau. Nhà D67 và hệ thống hầm ngầm cho thấy một lớp lịch sử khác: đây từng là nơi làm việc của Bộ Chính trị và Quân ủy Trung ương trong chiến tranh.\n\n**Mẹo nhỏ:** khu di tích rộng và nắng, nên mang nước, đội mũ và dành ít nhất hai tiếng. Đừng bỏ qua khu khảo cổ bên kia đường.",
+  "storyEn": "Standing before Doan Mon, the five stone arches that once led to the throne hall, you can still hear the traffic behind you. Walk through and the city falls away into wide courtyards, old trees and brickwork that lay underground for centuries.\n\nIn 1010 Emperor Ly Thai To moved his capital from Hoa Lu to the old citadel of Dai La and renamed it Thang Long, the Ascending Dragon. It remained the seat of power under the Ly, Tran and Le dynasties. The Nguyen moved the capital to Hue in the early 19th century, and under French rule most of the citadel was demolished for offices and barracks. In 2010 UNESCO listed the central sector as a World Heritage Site.\n\nBeyond Doan Mon lies the platform of **Kinh Thien Palace**, its steps guarded by stone dragons carved in the 15th century. Further north are the **Rear Pavilion** and the **North Gate**, which still bears two marks from French shells fired in 1882. Across Hoang Dieu Street, the **archaeological site at 18 Hoang Dieu** shows foundations from the Dai La, Ly and Tran periods through to the Le and Nguyen, stacked one above another. House D67 and its bunkers add a later layer: the wartime headquarters of Vietnam's political and military leadership.\n\n**A tip:** the grounds are large and exposed, so bring water and a hat and allow at least two hours. Do not skip the excavation site across the road.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Imperial_Citadel_of_Th%C4%83ng_Long",
+    "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long"
+  ],
+  "images": [
+    { "file": "_images/hoang-thanh-thang-long-1.jpg", "altVi": "Đoan Môn, Hoàng thành Thăng Long", "altEn": "Doan Mon gate of the Imperial Citadel",
+      "credit": "Ahia", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Doan_Gate_of_Thang_Long_Citadel,_Hanoi,_southwest_aspect_(27141701170).jpg" },
+    { "file": "_images/hoang-thanh-thang-long-2.jpg", "altVi": "Cổng Đoan Môn nhìn chính diện", "altEn": "Doan Mon gate seen from the front",
+      "credit": "Christophe95", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Doan_Mon_Gate_1.jpg" },
+    { "file": "_images/hoang-thanh-thang-long-3.jpg", "altVi": "Cửa Bắc Hoàng thành Thăng Long", "altEn": "The North Gate of the citadel",
+      "credit": "Nguyễn Thanh Quang", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_B%E1%BA%AFc_ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long.JPG" }
+  ]
+}

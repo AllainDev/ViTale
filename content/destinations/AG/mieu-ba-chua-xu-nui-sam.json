@@ -1,0 +1,28 @@
+{
+  "provinceCode": "AG",
+  "slug": "mieu-ba-chua-xu-nui-sam",
+  "placeType": "spot",
+  "nameVi": "Miếu Bà Chúa Xứ Núi Sam",
+  "nameEn": "Lady of the Realm Temple, Sam Mountain",
+  "latitude": 10.6821,
+  "longitude": 105.0802,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước chính điện miếu, chân núi Sam (phường Vĩnh Tế)",
+  "summaryVi": "Ngôi miếu mái ngói xanh dưới chân núi Sam, nơi người miền Tây về cầu an và dự lễ Vía Bà tháng Tư âm lịch.",
+  "summaryEn": "A green-roofed temple at the foot of Sam Mountain, where Mekong Delta pilgrims come to pray and to celebrate the goddess each spring.",
+  "storyVi": "Sáng sớm, khói nhang đã bay lãng đãng trước chính điện, và những mái ngói xanh xếp ba tầng của miếu Bà Chúa Xứ hiện ra dưới chân núi Sam. Người hành hương xếp hàng dâng mâm trái cây, heo quay, vài người khẽ khấn một lời cầu cho chuyến làm ăn sắp tới.\n\nTruyền thuyết kể rằng tượng Bà vốn ngự trên đỉnh núi. Dân làng muốn thỉnh tượng xuống nhưng không khiêng nổi, cho đến khi Bà nhập vào một cô đồng, dặn chỉ cần chín cô gái đồng trinh. Đến chân núi, tượng nặng trở lại, và miếu được dựng ngay tại đó. Năm 1941, nhà khảo cổ người Pháp Louis Malleret nghiên cứu pho tượng và cho rằng đây vốn là tượng một vị nam thần bằng sa thạch, có thể thuộc văn hóa Óc Eo.\n\nMiếu ban đầu chỉ dựng bằng tre lá, năm 1870 được xây lại bằng gạch. Dáng vẻ hiện nay có từ đợt tái thiết 1972–1976, do hai kiến trúc sư Huỳnh Kim Mãng và Nguyễn Bá Lăng thiết kế.\n\n**Lễ Vía Bà** diễn ra từ ngày 23 đến 27 tháng Tư âm lịch, với nghi thức tắm Bà lúc nửa đêm, và được công nhận là lễ hội cấp quốc gia từ năm 2001. Quanh núi còn có lăng Thoại Ngọc Hầu, chùa Tây An và chùa Hang, đi bộ vài phút là tới.\n\n**Mẹo nhỏ:** dịp Tết và mùa lễ hội rất đông, nên đi vào ngày thường, buổi sáng. Ăn mặc kín đáo, giữ đồ cá nhân cẩn thận; ai khỏe chân có thể leo núi Sam ngắm đồng lúa trải về phía biên giới.",
+  "storyEn": "Early in the morning incense smoke already hangs in front of the shrine, and the three tiers of green-tiled roof rise against the foot of Sam Mountain. Pilgrims queue with trays of fruit and roast pork; some whisper a prayer for the business year ahead.\n\nThe legend says the statue of the Lady once sat on the summit. Villagers tried to carry her down and could not lift her, until she spoke through a medium and asked for nine young maidens instead. At the foot of the hill she grew heavy again, and the temple was built on that spot. When the French archaeologist Louis Malleret studied the sandstone statue in 1941, he concluded it had originally been a male deity, likely from the much older Óc Eo culture.\n\nThe first shrine was bamboo and thatch, rebuilt in brick in 1870. Its present form dates from a 1972–1976 reconstruction by the architects Huỳnh Kim Mãng and Nguyễn Bá Lăng.\n\nThe **Lady's festival** runs from the 23rd to the 27th of the fourth lunar month, opening with a midnight bathing of the statue, and has been a national festival since 2001.\n\n**A tip:** Tet and the festival days are packed, so come on a weekday morning, dress modestly and keep an eye on your belongings. The tomb of Thoại Ngọc Hầu and Tây An Pagoda are a short walk away.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9_N%C3%BAi_Sam",
+    "https://en.wikipedia.org/wiki/B%C3%A0_Ch%C3%BAa_X%E1%BB%A9",
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_Sam"
+  ],
+  "images": [
+    { "file": "_images/mieu-ba-chua-xu-nui-sam-1.jpg", "altVi": "Chính điện miếu Bà Chúa Xứ với mái ngói xanh nhiều tầng", "altEn": "The main hall of the temple with its tiered green-tiled roof",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9_N%C3%BAi_Sam.jpg" },
+    { "file": "_images/mieu-ba-chua-xu-nui-sam-2.jpg", "altVi": "Cổng miếu Bà Chúa Xứ nhìn từ đường lớn", "altEn": "The temple gate seen from the main road",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mieuba2.jpg" },
+    { "file": "_images/mieu-ba-chua-xu-nui-sam-3.jpg", "altVi": "Bên trong chính điện miếu Bà Chúa Xứ", "altEn": "Inside the main shrine of the temple",
+      "credit": "Nguyễn Thanh Quang", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mi%E1%BA%BFu_B%C3%A0_Ch%C3%BAa_X%E1%BB%A9,_b%C3%AAn_trong.JPG" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HCM",
+  "slug": "dinh-doc-lap",
+  "placeType": "spot",
+  "nameVi": "Dinh Độc Lập",
+  "nameEn": "Independence Palace",
+  "latitude": 10.7776,
+  "longitude": 106.6957,
+  "radiusMeters": 150,
+  "checkinPointNote": "Bãi cỏ và đài phun nước trước mặt tiền Dinh (khách vào từ cổng 135 Nam Kỳ Khởi Nghĩa)",
+  "summaryVi": "Dinh thự thập niên 1960 của kiến trúc sư Ngô Viết Thụ, nơi cuộc chiến kết thúc ngày 30/4/1975, nay mở cửa đón khách.",
+  "summaryEn": "Ngô Viết Thụ's 1960s presidential palace, where the war ended on 30 April 1975, now open to visitors room by room.",
+  "storyVi": "Đứng trên bãi cỏ trước Dinh, nhìn đài phun nước bắn lên trước mặt tiền trắng, bạn sẽ thấy những thanh đứng chạy dọc các tầng như một tấm mành trúc lớn. Kiến trúc sư Ngô Viết Thụ, người Việt đầu tiên đạt giải Khôi nguyên La Mã, đã mượn hình ảnh tấm mành của nhà Việt để thiết kế mặt tiền này.\n\nDinh được khởi công ngày 1/7/1962 trên nền dinh Norodom cũ, sau khi dinh cũ hư hại vì một vụ ném bom. Tổng thống Ngô Đình Diệm không kịp thấy công trình hoàn thành; ông bị ám sát trong cuộc đảo chính tháng 11/1963. Dinh khánh thành ngày 31/10/1966 và là nơi ở, làm việc của tổng thống Việt Nam Cộng hòa. Ngày 30/4/1975, xe tăng Quân Giải phóng húc đổ cổng Dinh, khép lại cuộc chiến tranh Việt Nam. Năm 2009, Dinh là một trong 10 di tích quốc gia đặc biệt đầu tiên của cả nước.\n\nBên trong cao 26 m, có hơn 100 căn phòng trang trí theo những phong cách khác nhau: phòng khánh tiết, phòng nội các, phòng làm việc của tổng thống, những bức sơn mài khổ lớn. Hãy lên sân thượng, nơi từng có bãi đáp trực thăng, rồi xuống tầng hầm, được xây để chịu được bom lớn.\n\n**Mẹo nhỏ:** Dinh vẫn là nơi tổ chức các sự kiện lớn của thành phố, nên đôi khi một số khu vực tạm đóng; xem thông báo trên trang chính thức trước khi đi.",
+  "storyEn": "From the lawn in front of the palace, with the fountain going, the white facade looks like a huge bamboo blind: thin vertical fins running up every floor. That was the idea. Architect Ngô Viết Thụ, the first Vietnamese winner of the Grand Prix de Rome, borrowed the screens of a traditional Vietnamese house for it.\n\nConstruction began on 1 July 1962, on the site of the older Norodom Palace, which had been damaged in a bombing. President Ngô Đình Diệm never saw it finished: he was killed in the coup of November 1963. The palace was inaugurated on 31 October 1966 and became the home and office of the South Vietnamese president. On 30 April 1975 a North Vietnamese tank broke through the main gate, the moment that ended the Vietnam War.\n\nInside are more than a hundred rooms, each furnished for its purpose: reception halls, the cabinet room, the president's office, walls of large lacquer paintings. Climb to the roof, where helicopters once landed, then go down to the basement, built to withstand heavy bombing.\n\n**A tip:** the building still hosts official events, so parts of it occasionally close; check the official website before you go.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Independence_Palace",
+    "https://vi.wikipedia.org/wiki/Dinh_%C4%90%E1%BB%99c_L%E1%BA%ADp"
+  ],
+  "images": [
+    { "file": "_images/dinh-doc-lap-1.jpg", "altVi": "Mặt tiền Dinh Độc Lập và đài phun nước", "altEn": "The facade of the Independence Palace behind its fountain",
+      "credit": "Balon Greyjoy", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Independence_Palace-10.jpg" },
+    { "file": "_images/dinh-doc-lap-2.jpg", "altVi": "Một phòng tiếp khách trong Dinh với bức sơn mài lớn", "altEn": "A reception room inside the palace with a large lacquer painting",
+      "credit": "Theodor", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_%C4%90%E1%BB%99c_L%E1%BA%ADp_2.jpg" },
+    { "file": "_images/dinh-doc-lap-3.jpg", "altVi": "Xe tăng số hiệu 390 trưng bày trong khuôn viên Dinh", "altEn": "Tank number 390 on display in the palace grounds",
+      "credit": "源義信", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:2023-12-10_T-54_tank_No._390_at_the_Independence_Palace,_Saigon_02.jpg" }
+  ]
+}

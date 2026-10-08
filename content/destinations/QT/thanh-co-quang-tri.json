@@ -1,0 +1,27 @@
+{
+  "provinceCode": "QT",
+  "slug": "thanh-co-quang-tri",
+  "placeType": "complex",
+  "nameVi": "Thành cổ Quảng Trị",
+  "nameEn": "Quảng Trị Citadel",
+  "latitude": 16.7517,
+  "longitude": 107.1868,
+  "radiusMeters": 400,
+  "checkinPointNote": "Đài tưởng niệm giữa Thành cổ",
+  "summaryVi": "Tòa thành nhà Nguyễn bên sông Thạch Hãn, nơi diễn ra trận chiến 81 ngày đêm năm 1972, nay là công viên tưởng niệm.",
+  "summaryEn": "A Nguyễn-era citadel by the Thạch Hãn River, scene of an 81-day battle in 1972 and now a memorial park.",
+  "storyVi": "Bên trong vòng hào nước, thảm cỏ xanh trải rộng và yên tĩnh đến lạ. Khó hình dung rằng chừng ấy đất đai từng gần như bị san phẳng.\n\nNăm 1809, vua Gia Long cho dời thành Quảng Trị về xã Thạch Hãn, vị trí ngày nay. Ban đầu thành đắp bằng đất, về sau vua Minh Mạng cho xây lại bằng gạch nung cỡ lớn, kết dính bằng vôi và mật mía. Thành hình vuông, chu vi hơn 2.000 m, tường cao hơn 4 m, có hào bao quanh và bốn pháo đài nhô ra ở bốn góc. Từ năm 1809 đến 1945, đây là thành lũy quân sự và trụ sở hành chính của nhà Nguyễn; từ năm 1929, người Pháp xây thêm nhà lao trong thành.\n\nNăm 1972, Thành cổ là nơi diễn ra trận chiến kéo dài 81 ngày đêm, gây tổn thất rất nặng cho cả hai bên. Sau trận đánh, thành gần như bị xóa sổ, chỉ còn cửa phía Đông tương đối nguyên hình và vài đoạn tường. Trong thập niên 1990, tỉnh cho phục dựng bốn cổng và xây đài tưởng niệm ở chính giữa. Người dân trong vùng coi đây là “đất tâm linh”.\n\nHãy ghé bảo tàng ở góc tây nam, nơi lưu giữ những bức thư người lính viết cho gia đình trong những ngày chiến sự, rồi đi chậm quanh bờ thành.\n\n**Mẹo nhỏ:** đây là nơi tưởng niệm, nên ăn mặc lịch sự. Thành cổ nằm ở trung tâm phường Quảng Trị, tỉnh Quảng Trị.",
+  "storyEn": "Inside the moat a wide lawn stretches out, strangely quiet. It is hard to picture that this ground was once almost levelled.\n\nIn 1809 Emperor Gia Long moved the provincial citadel to its present site at Thạch Hãn. It was first built of rammed earth, and later Emperor Minh Mạng had it rebuilt in large fired bricks bonded with lime and molasses. The plan is square, more than 2,000 metres around, with walls over four metres high, a moat, and a bastion jutting out at each corner. From 1809 to 1945 it served the Nguyễn dynasty as a military base and administrative seat, and from 1929 the French added a prison.\n\nIn 1972 the citadel was the scene of a battle that lasted 81 days and nights, with very heavy losses on both sides. Afterwards almost nothing was left standing except the east gate and a few stretches of wall. In the 1990s the province rebuilt the four gates and raised a memorial at the centre. Local people regard the site as sacred ground.\n\nVisit the museum in the southwest corner, which keeps letters soldiers wrote to their families during the fighting, then walk slowly around the walls.\n\n**A tip:** this is a memorial, so dress respectfully.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B",
+    "https://en.wikipedia.org/wiki/Citadel_of_Qu%E1%BA%A3ng_Tr%E1%BB%8B"
+  ],
+  "images": [
+    { "file": "_images/thanh-co-quang-tri-1.jpg", "altVi": "Hào nước và cổng Thành cổ Quảng Trị", "altEn": "The moat and a gate of the Quảng Trị Citadel",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_ng%C3%A0y_nay.jpg" },
+    { "file": "_images/thanh-co-quang-tri-2.jpg", "altVi": "Đài tưởng niệm giữa Thành cổ", "altEn": "The memorial at the centre of the citadel",
+      "credit": "Phương Huy", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_(%C4%90%C3%A0i_t%C6%B0%E1%BB%9Fng_ni%E1%BB%87m),_T%E1%BA%BFt_n%C4%83m_2018_(11).jpg" },
+    { "file": "_images/thanh-co-quang-tri-3.jpg", "altVi": "Cổng thành nhìn từ bên trong", "altEn": "A citadel gate seen from inside",
+      "credit": "Phương Huy", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_(C%E1%BB%95ng_th%C3%A0nh),_T%E1%BA%BFt_n%C4%83m_2018_(46).jpg" }
+  ]
+}

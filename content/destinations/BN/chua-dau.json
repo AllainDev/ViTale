@@ -1,0 +1,25 @@
+{
+  "provinceCode": "BN",
+  "slug": "chua-dau",
+  "placeType": "spot",
+  "nameVi": "Chùa Dâu",
+  "nameEn": "Dau Pagoda",
+  "latitude": 21.0372,
+  "longitude": 106.0416,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chùa, nhìn thẳng vào tháp Hòa Phong",
+  "summaryVi": "Ngôi chùa trên đất Luy Lâu xưa, thường được coi là cổ nhất Việt Nam, thờ Phật và bà Pháp Vân, nữ thần mây.",
+  "summaryEn": "A pagoda on the site of ancient Luy Lau, often called Vietnam's oldest, devoted to the Buddha and to Phap Van, goddess of clouds.",
+  "storyVi": "Giữa sân chùa, tháp Hòa Phong đứng một mình, gạch nung sẫm màu như vại sành cũ. Tháp chỉ còn ba tầng, cao chừng 17 mét, nhưng đủ để bạn nhận ra mình đang đứng ở một nơi rất già.\n\nVùng Dâu, thời thuộc Hán gọi là Luy Lâu, là một trung tâm Phật giáo sớm của người Việt. Theo các nguồn truyền lại, chùa Dâu được dựng từ những thế kỷ đầu Công nguyên, nên thường được xem là ngôi chùa cổ nhất Việt Nam. Năm 1313, chùa được xây lại, và tương truyền vua Trần Anh Tông đã sai Trạng nguyên Mạc Đĩnh Chi về dựng chùa trăm gian, tháp chín tầng, cầu chín nhịp.\n\nChùa gắn với truyền thuyết **Man Nương**, cô gái đến chùa học đạo rồi sinh một người con gái được gửi vào thân cây dâu. Cây đổ, trôi theo sông, được tạc thành bốn pho tượng **Tứ Pháp**: Pháp Vân, Pháp Vũ, Pháp Lôi, Pháp Điện, tức Mây, Mưa, Sấm, Chớp. Ở gian giữa thượng điện là tượng bà Dâu, Pháp Vân, cao gần 2 mét, màu đồng hun; phía trước là Thạch Quang Phật, một khối đá được coi là em út của Tứ Pháp.\n\nHãy đi một vòng quanh tháp, rồi vào thượng điện ngắm các pho tượng. Mùng 8 tháng Tư âm lịch, chùa mở hội, người khắp vùng đồng bằng về dâng lễ và xem trò chơi dân gian.\n\n**Mẹo nhỏ:** chùa cách Hà Nội khoảng 30 km, có thể đi cùng chùa Bút Tháp trong một buổi. Nhớ ăn mặc kín đáo khi vào chùa.",
+  "storyEn": "In the middle of the courtyard the Hoa Phong tower stands alone, its hand-fired bricks gone as dark as an old stoneware jar. Only three storeys remain, about 17 metres tall,, yet you sense at once how old this place is.\n\nThe Dau area, known in the Han period as Luy Lau, was one of the earliest centres of Buddhism in Vietnam. Tradition holds that the pagoda was founded in the first centuries AD, and it is often called the oldest in the country. It was rebuilt in 1313, and the story goes that Emperor Tran Anh Tong sent the scholar Mac Dinh Chi to raise a pagoda of a hundred bays, a nine-storey tower and a nine-span bridge.\n\nIn the legend of **Man Nuong**, a young woman studying here bore a daughter who was placed inside a mulberry tree. When the tree fell and floated downriver, it was carved into four statues of the **Four Dharmas**: Clouds, Rain, Thunder and Lightning. At the centre of the main hall sits Phap Van, the cloud goddess, almost two metres tall in bronze-dark lacquer, with a sacred stone in front of her said to be the youngest of the four.\n\nWalk around the tower, then go in to see the statues. The pagoda festival falls on the 8th day of the fourth lunar month, drawing worshippers from across the Red River Delta for offerings, music and folk games.\n\n**A tip:** Dau is about 30 km from Hanoi and pairs well with But Thap Pagoda. Cover shoulders and knees inside.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/D%C3%A2u_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_D%C3%A2u"
+  ],
+  "images": [
+    { "file": "_images/chua-dau-1.jpg", "altVi": "Toàn cảnh chùa Dâu", "altEn": "Overview of Dau Pagoda",
+      "credit": "Bùi Thế Tâm", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChuaDau_ToanCanh.JPG" },
+    { "file": "_images/chua-dau-2.jpg", "altVi": "Mặt tiền chùa Dâu", "altEn": "Front of Dau Pagoda",
+      "credit": "Bùi Thế Tâm", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChuaDau_Chinh.JPG" }
+  ]
+}

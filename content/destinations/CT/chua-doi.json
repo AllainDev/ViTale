@@ -1,0 +1,27 @@
+{
+  "provinceCode": "CT",
+  "slug": "chua-doi",
+  "placeType": "spot",
+  "nameVi": "Chùa Dơi",
+  "nameEn": "Bat Pagoda (Mahatup)",
+  "latitude": 9.579,
+  "longitude": 105.9724,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước chánh điện chùa Dơi (phường Phú Lợi, Sóc Trăng cũ)",
+  "summaryVi": "Ngôi chùa Khmer giữa vườn cây cổ thụ, nơi các sư bảo vệ đàn dơi quạ lớn như một điều phúc lành.",
+  "summaryEn": "A Khmer pagoda set among old trees, where the monks protect a colony of large fruit bats as a blessing.",
+  "storyVi": "Chiều xuống, trên những tán sao, tán dầu cao vút quanh sân chùa, từng đàn dơi quạ lục tục kéo về: chính chúng đã làm nên tên gọi chùa Dơi.\n\nTên Khmer của chùa là Wath Sêrâytêchô Mahatup; người Kinh và người Hoa đọc chệch chữ Mahatup thành \"Mã Tộc\", nên chùa còn có tên chùa Mã Tộc. Chùa nằm ở phường Phú Lợi, nay thuộc thành phố Cần Thơ, trước đây là thành phố Sóc Trăng. Các vị sư coi việc đàn dơi về sống quanh chùa là phúc lành của nhà Phật, nên ra sức bảo vệ chúng. Dơi ở đây là loại dơi quạ to, nặng 1–1,5 kg, sải cánh có thể tới 1,5 m. Chúng ăn trái cây nhưng không đụng đến trái chín trong vườn chùa, mà bay đi xa kiếm ăn.\n\nChánh điện mang kiến trúc Khmer, bốn đầu mái cong vút chạm rắn thần Naga, quanh hiên là hàng cột có tượng tiên nữ Kemnar chắp tay. Năm 2007 chánh điện bị cháy và được phục dựng lại như cũ vào năm 2009. Chùa là di tích kiến trúc – nghệ thuật cấp quốc gia từ năm 1999. Phía sau chùa có mấy ngôi mộ lạ, trên mộ vẽ hình con heo năm móng.\n\n**Mẹo nhỏ:** nói khẽ, không ném đồ hay làm động đàn dơi. Ăn mặc kín đáo, cởi giày khi vào chánh điện. Lễ Kathina, từ rằm tháng Chín đến rằm tháng Mười âm lịch, là mùa lễ lớn nhất của chùa.",
+  "storyEn": "Towards evening, look up into the tall trees around the courtyard as the fruit bats come back in their thousands: they are what gave the Bat Pagoda its name.\n\nIts Khmer name is Wath Sêrâytêchô Mahatup; Vietnamese and Chinese speakers turned Mahatup into \"Mã Tộc\", another name you will hear. The pagoda stands in Phú Lợi ward, now part of Cần Thơ city and formerly the town of Sóc Trăng. The monks see the bats as a Buddhist blessing and protect them carefully. They are large flying foxes, weighing 1 to 1.5 kg with a wingspan of up to 1.5 metres. Although they eat fruit, they leave the ripe fruit in the pagoda garden alone and fly far away to feed.\n\nThe main hall is Khmer in style, its upswept roof corners carved as naga serpents, its columns lined with figures of celestial dancers with hands pressed together. Fire destroyed the hall in 2007, and it was restored to its original form in 2009. The pagoda has been a national heritage site since 1999. Behind it are some unusual graves painted with five-toed pigs.\n\n**A tip:** keep your voice down and never disturb the bats. Dress modestly and take off your shoes in the main hall. The Kathina festival, from the full moon of the ninth lunar month to that of the tenth, is the pagoda's busiest season.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_D%C6%A1i",
+    "https://en.wikipedia.org/wiki/S%C3%B3c_Tr%C4%83ng"
+  ],
+  "images": [
+    { "file": "_images/chua-doi-1.jpg", "altVi": "Cổng chính chùa Dơi chạm trổ kiểu Khmer", "altEn": "The carved Khmer-style main gate of the Bat Pagoda",
+      "credit": "Nguyễn Thanh Quang", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_D%C6%A1i,_c%E1%BB%95ng_ch%C3%ADnh.JPG" },
+    { "file": "_images/chua-doi-2.jpg", "altVi": "Chánh điện chùa Dơi với mái cong và hàng cột", "altEn": "The main hall with its upswept roof and columns",
+      "credit": "Nguyễn Thanh Quang", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_Mahat%C3%BAp.JPG" },
+    { "file": "_images/chua-doi-3.jpg", "altVi": "Chánh điện chùa Dơi giữa vườn cây", "altEn": "The main hall among the trees of the pagoda grounds",
+      "credit": "Mai Lan", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_D%C6%A1i_S%C3%B3c_Tr%C4%83ng_(40553739771).jpg" }
+  ]
+}

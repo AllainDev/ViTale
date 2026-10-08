@@ -1,0 +1,29 @@
+{
+  "provinceCode": "LD",
+  "slug": "doi-cat-mui-ne",
+  "placeType": "complex",
+  "nameVi": "Đồi cát Mũi Né",
+  "nameEn": "Mui Ne Sand Dunes",
+  "latitude": 10.95,
+  "longitude": 108.295,
+  "radiusMeters": 600,
+  "checkinPointNote": "Bãi đồi cát (Đồi Hồng) bên đường ven biển vào Mũi Né",
+  "summaryVi": "Những đồi cát đổi dáng theo gió bên con đường ven biển vào Mũi Né, đẹp nhất lúc sáng sớm khi cát còn mát.",
+  "summaryEn": "Wind-shaped sand dunes beside the coast road into Mui Ne, best visited at dawn while the sand is still cool.",
+  "storyVi": "Năm giờ sáng, cát dưới chân còn mát. Gió đẩy những lớp cát mỏng trượt theo sườn đồi, xóa dần dấu chân của người đi trước, và ánh nắng đầu ngày bắt đầu nhuộm màu những gợn cát.\n\nĐồi cát Mũi Né, còn gọi là Đồi Cát Bay hay Đồi Hồng, nằm bên con đường ven biển dẫn vào Mũi Né. Người ta gọi là “cát bay” vì đồi không bao giờ giữ một hình dáng cố định: gió bào mòn và thổi bay lớp cát mỏng phía trên, nên đồi đổi dáng theo giờ, theo ngày, theo tháng. Trên những đồi cát này có loài nhông cát sinh sống.\n\nMũi Né vốn là một làng chài ven biển. Có giả thuyết cho rằng tên gọi xuất phát từ việc ngư dân thường vào mũi đất này để né tránh giông bão. Từ giữa thập niên 1990, sau khi nhiều người kéo đến đây xem nhật thực ngày 24 tháng 10 năm 1995, vùng bờ biển này dần trở thành khu nghỉ dưỡng.\n\nMuốn thấy những đồi cát trắng rộng hơn, hãy đi tiếp về phía đông bắc tới Bàu Trắng, một hồ nước ngọt nằm giữa các đồi cát. Ở đó, trẻ em địa phương cho thuê những tấm ván để khách trượt từ đỉnh đồi xuống.\n\n**Mẹo nhỏ:** đến trong khoảng 5 đến 8 giờ sáng, trước khi nắng làm cát nóng. Mùa du lịch đẹp nhất từ tháng 12 đến tháng 4, khi trời khô ráo. Từ năm 2025, Mũi Né là một phường của tỉnh Lâm Đồng.",
+  "storyEn": "At five in the morning the sand is still cool underfoot. The wind slides a thin skin of grains down the slope, rubbing out the footprints of whoever climbed ahead of you, while the first light colours the ripples.\n\nThese dunes beside the coast road into Mui Ne go by several names, among them Đồi Cát Bay, the “flying sand hills”. The name fits: the wind keeps scouring the loose surface and carrying it off, so the dunes change shape by the hour, the day and the month. The butterfly lizard, nhông cát in Vietnamese, lives out here among them.\n\nMui Ne itself grew up as a fishing village. One explanation of its name is that fishermen sheltered behind this headland to dodge, or né, the storms. It began turning into a resort area in the mid-1990s, after many visitors came to watch the solar eclipse of 24 October 1995.\n\nFor wider stretches of white sand, carry on northeast to Bàu Trắng, a freshwater lake among the dunes, where local children rent out boards for sliding down the slopes.\n\n**A tip:** come between 5 and 8 am, before the sun makes the sand too hot to walk on. The best season is December to April, when it is dry. Since 2025 Mui Ne has been a ward of Lâm Đồng province.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%93i_c%C3%A1t_M%C5%A9i_N%C3%A9",
+    "https://en.wikipedia.org/wiki/M%C5%A9i_N%C3%A9",
+    "https://vi.wikipedia.org/wiki/M%C5%A9i_N%C3%A9",
+    "https://vi.wikipedia.org/wiki/B%C3%A0u_Tr%E1%BA%AFng"
+  ],
+  "images": [
+    { "file": "_images/doi-cat-mui-ne-1.jpg", "altVi": "Gợn cát trên một đồi cát ở Mũi Né", "altEn": "Wind ripples on a Mui Ne dune",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vietnam,_Mui_Ne_sand_dune.jpg" },
+    { "file": "_images/doi-cat-mui-ne-2.jpg", "altVi": "Những vệt gió in trên đồi cát Mũi Né", "altEn": "Wind-carved lines across the Mui Ne dunes",
+      "credit": "ruben i", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mui_Ne_sand_dunes_1.jpg" },
+    { "file": "_images/doi-cat-mui-ne-3.jpg", "altVi": "Bờ biển Mũi Né nhìn từ đồi cát", "altEn": "The Mui Ne coast seen from the dunes",
+      "credit": "Liftold", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C5%A9i_n%C3%A9_nh%C3%ACn_t%E1%BB%AB_%C4%91%E1%BB%93i_c%C3%A1t.jpg" }
+  ]
+}

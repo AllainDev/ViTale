@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HUE",
+  "slug": "chua-thien-mu",
+  "placeType": "complex",
+  "nameVi": "Chùa Thiên Mụ",
+  "nameEn": "Thiên Mụ Pagoda",
+  "latitude": 16.4536,
+  "longitude": 107.5448,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân tháp Phước Duyên, trước cổng tam quan",
+  "summaryVi": "Ngôi chùa cổ trên đồi Hà Khê bên sông Hương, với tháp Phước Duyên bảy tầng đã thành hình ảnh quen thuộc của Huế.",
+  "summaryEn": "An old temple on a hill above the Perfume River, whose seven-storey Phước Duyên tower has become the unofficial symbol of Huế.",
+  "storyVi": "Từ bờ sông dưới chân đồi Hà Khê, bước lên mấy bậc đá là thấy tháp Phước Duyên đứng ngay trước mặt, sông Hương trải dài phía sau lưng.\n\nTruyền thuyết kể rằng khi chúa Nguyễn Hoàng đi xem xét địa thế vùng Thuận Hóa, dân địa phương kể về một bà lão mặc áo đỏ quần lục thường hiện lên trên đồi, nói rồi sẽ có vị chân chúa đến lập chùa. Năm 1601, Nguyễn Hoàng cho dựng chùa trên đồi, quay mặt ra sông, đặt tên là **Thiên Mụ** – bà lão nhà trời.\n\nDưới thời chúa Nguyễn Phúc Chu, năm 1710 chùa được đúc một quả chuông lớn nặng hơn hai tấn, và năm 1714 được đại trùng tu với hàng chục công trình. Năm 1844, vua Thiệu Trị cho xây tháp bát giác Từ Nhân, sau đổi tên là **Phước Duyên**, cao 21 mét, bảy tầng, mỗi tầng thờ một tượng Phật. Trận bão năm 1904 tàn phá chùa nặng nề; vua Thành Thái cho xây dựng lại năm 1907.\n\nĐi qua tam quan vào sân trong, bạn sẽ gặp điện Đại Hùng, những khu vườn được chăm chút hằng ngày, và chiếc ô tô cũ của Hòa thượng Thích Quảng Đức, vị sư tự thiêu ở Sài Gòn năm 1963.\n\n**Mẹo nhỏ:** đây là chùa đang hoạt động, nên mặc kín vai và gối, nói khẽ. Cuối chiều là lúc đẹp nhất để ngồi trên bậc đá nhìn xuống sông.",
+  "storyEn": "Climb the stone steps from the riverbank below Hà Khê hill and the Phước Duyên tower rises right in front of you, with the Perfume River stretching away behind.\n\nLegend says that when the Nguyễn lord Nguyễn Hoàng was surveying the region, locals told him of an old woman in red and blue who appeared on the hill and foretold that a lord would one day build a pagoda here for the country's good. In 1601 he did just that, naming it **Thiên Mụ**, the Celestial Lady.\n\nUnder Lord Nguyễn Phúc Chu a great bell was cast in 1710, and in 1714 the temple was expanded with dozens of new halls. In 1844 Emperor Thiệu Trị added the octagonal brick tower, 21 metres tall with seven storeys, each dedicated to a different Buddha. A storm in 1904 badly damaged the temple, and Emperor Thành Thái had it rebuilt in 1907.\n\nThrough the gate you reach the main hall, well-tended gardens and the old Austin car that carried the monk Thích Quảng Đức to his self-immolation in Saigon in 1963.\n\n**A tip:** this is a working temple, so cover shoulders and knees and keep your voice low. Late afternoon is the best time to sit on the steps and watch the river.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Thi%C3%AAn_M%E1%BB%A5_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Thi%C3%AAn_M%E1%BB%A5"
+  ],
+  "images": [
+    { "file": "_images/chua-thien-mu-1.jpg", "altVi": "Cổng chùa Thiên Mụ và tháp Phước Duyên bảy tầng", "altEn": "The entrance of Thiên Mụ Pagoda and the seven-storey Phước Duyên tower",
+      "credit": "Gaodanielbo", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Entrance_chua_thien_mu.jpg" },
+    { "file": "_images/chua-thien-mu-2.jpg", "altVi": "Tháp Phước Duyên của chùa Thiên Mụ", "altEn": "The Phước Duyên tower at Thiên Mụ Pagoda",
+      "credit": "David McKelvey", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ph%C6%B0%E1%BB%9Bc_Duy%C3%AAn_tower,_Thi%C3%AAn_M%E1%BB%A5_Pagoda,_Hue,_Vietnam_(7073485279).jpg" },
+    { "file": "_images/chua-thien-mu-3.jpg", "altVi": "Khu chùa phía sau tháp Phước Duyên", "altEn": "Temple buildings behind the tower",
+      "credit": "Jean-Pierre Dalbéra", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_monast%C3%A8re_(Pagode_Thien_Mu)_(4380071232).jpg" }
+  ]
+}

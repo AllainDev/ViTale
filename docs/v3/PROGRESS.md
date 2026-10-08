@@ -46,7 +46,67 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
-## TASK-V3-11 — Nội dung điểm đến EN/VI — ⏸️ 5 điểm mẫu đã duyệt, còn các tỉnh khác
+## TASK-V3-11 (đợt 2) — 59 điểm đến còn lại, 33/34 tỉnh — ✅ chờ chủ dự án đọc lại 1 lần
+- Ngày: 2026-10-09
+- Commit: `content(destinations): V3-11 cả nước — 59 điểm đến EN/VI`
+- Chủ dự án dặn "hoàn thiện hết, check lại 1 thể" ⇒ không dừng duyệt từng miền (khác mục 6 của task).
+- Cách làm: 7 agent song song theo vùng, cùng 1 bản hướng dẫn (giọng theo 5 bài mẫu đã duyệt, chỉ nguồn đã đọc, chỉ ảnh Commons CC0/PD/CC BY/CC BY-SA ngang ≥ 1600 px, chi tiết mâu thuẫn ⇒ bỏ); mỗi agent chỉ ghi vào thư mục tỉnh của mình, không chạy git.
+- Kết quả: **64 điểm** (5 mẫu + 59), **184 ảnh**, 33/34 tỉnh. Tỉnh trống: **LC (Lai Châu)** — nguồn duy nhất tự mâu thuẫn, để trống theo mục 1 của task.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `node scripts/lint-destinations.mjs` | PASS — 64 điểm, 184 ảnh |
+  | verify.ps1 | PASS |
+- Bỏ ngoài: **Côn Đảo** (cách tâm TP.HCM 261 km > 250 km của lint — nếu muốn có, nới luật lint cho đảo), Bạc Liêu (thiếu ảnh/nguồn), cù lao An Bình (nguồn mỏng ⇒ thay Cồn Phụng), Tháp Bánh Ít (⇒ Tháp Đôi).
+- Việc chủ dự án: đọc nhanh các bài + xem ảnh qua `content/destinations/CREDITS.md`; mở bản đồ kiểm các tọa độ ghi bên dưới (sửa được trong admin: dán link Google Maps vào ô tọa độ); nhập JSON trong admin rồi công khai từng điểm.
+
+### Báo cáo theo vùng (chi tiết bỏ vì nguồn mâu thuẫn, tọa độ nên kiểm)
+#### Miền Trung (HUE, DN, QNG, GL) — 8 điểm
+- File: HUE/lang-tu-duc, HUE/chua-thien-mu, DN/thanh-dia-my-son, DN/ngu-hanh-son, QNG/dao-ly-son, QNG/nha-tho-go-kon-tum, GL/bien-ho-pleiku (vast nhưng 1500 m — hồ rộng ~1,5 km), GL/thap-doi-quy-nhon.
+- Đổi: Tháp Bánh Ít ⇒ Tháp Đôi (Bánh Ít thiếu nguồn).
+- Bỏ chi tiết mâu thuẫn: năm xong lăng Tự Đức, số vợ; chuông Thiên Mụ (ghi "hơn hai tấn"); khoảng cách/năm phá tháp Mỹ Sơn; độ cao Thủy Sơn; tuổi núi lửa Lý Sơn; tượng Quan Âm Biển Hồ; "tháp thứ ba" Tháp Đôi.
+- Tọa độ nên kiểm: Lăng Tự Đức (cổng vé), Lý Sơn (tâm đảo, không phải cảng), Biển Hồ (bờ nam), Ngũ Hành Sơn (chân 156 bậc?), Mỹ Sơn (cụm B-C-D, cách cổng ~1 km).
+- Ảnh nên xem bằng mắt: Lý Sơn (minhphuc_99kdd), Ngũ Hành Sơn (Kuroczynski).
+
+#### TP.HCM + Đồng Tháp — 5 điểm
+- HCM/dinh-doc-lap, HCM/cho-ben-thanh, HCM/dia-dao-cu-chi (Bến Đình), DT/vuon-quoc-gia-tram-chim, DT/khu-di-tich-go-thap.
+- Bỏ Côn Đảo: cách tâm HCM 261 km > 250 (luật lint) — cần ngoại lệ đảo.
+- Bỏ chi tiết: giờ xe tăng vào Dinh, loại xe tăng; giờ chợ đêm; độ sâu địa đạo (ghi ~200 km năm 1965); không hứa thấy sếu (2024 chỉ 4 con).
+- Tọa độ nên kiểm: Tràm Chim (geotag chòi canh, chưa rõ bến xuồng), Gò Tháp (cổng cách 1,4 km), Dinh Độc Lập (bãi cỏ trước, cổng 135 NKKN cách 150–200 m — sát mép bán kính 150).
+
+#### Núi phía Bắc — 9 điểm
+- TQ/cao-nguyen-da-dong-van, TQ/khu-di-tich-tan-trao, CB/thac-ban-gioc, CB/khu-di-tich-pac-bo, LCAI/ruong-bac-thang-mu-cang-chai, TN/ho-ba-be, DB/di-tich-chien-truong-dien-bien-phu, LS/dong-tam-thanh, SL/cao-nguyen-moc-chau.
+- Bỏ LC (Lai Châu): chỉ có bài vi "Đèo Ô Quy Hồ" tự mâu thuẫn ⇒ tỉnh để trống.
+- Bỏ chi tiết mâu thuẫn: diện tích/số dân tộc Đồng Văn; độ cao thác Bản Giốc; ngày Bác về Pác Bó (ghi "đầu năm 1941"); tuổi/diện tích hồ Ba Bể; niên đại tượng Tam Thanh; mùa hoa Mộc Châu.
+- Tọa độ nên kiểm: Tân Trào (tâm xã, vast 3000 — nên đổi về đình Tân Trào, complex 400), Mộc Châu, Ba Bể (bến thuyền?), Tam Thanh (lệch 300 m giữa 2 nguồn), Pác Bó (hang sát mép 400 m), Mù Cang Chải (La Pán Tẩn).
+
+#### Tây Nguyên / Nam Trung Bộ / Đông Nam Bộ — 9 điểm
+- DL/ho-lak, DL/ganh-da-dia (bán kính 300), KH/thap-ba-po-nagar, KH/thap-po-klong-garai, LD/ho-xuan-huong (1000), LD/doi-cat-mui-ne (600), DNI/vuon-quoc-gia-cat-tien, TNI/nui-ba-den, TNI/toa-thanh-tay-ninh.
+- Hồ Lắk thay Buôn Đôn (không nhắc cưỡi voi). Mũi Né tư liệu mỏng.
+- Bỏ chi tiết: diện tích hồ Lắk; số cột Gành Đá Đĩa; chiều cao tháp/tượng Po Nagar; năm gộp Cát Tiên; độ cao Bà Đen ("gần 1.000 m"); giờ cúng Tòa Thánh; "18 màu cát" Mũi Né.
+- Lưu ý: Đồng Nai trên Wikipedia là "Thành phố Đồng Nai" — vnMap34 ghi "Đồng Nai"; lối leo bộ Bà Đen tạm dừng từ 2021.
+- Tọa độ nên kiểm: hồ Lắk (tâm hồ), Gành Đá Đĩa, Mũi Né (kém chắc nhất — Đồi Hồng), Cát Tiên (trụ sở), Bà Đen (ga cáp treo), hồ Xuân Hương (nên dời về Thủy Tạ), Po Klong Garai (lệch 200 m).
+
+#### Đồng bằng sông Hồng + Phú Thọ — 11 điểm
+- PT/den-hung, PT/tam-dao, PT/mai-chau, BN/chua-but-thap, BN/chua-dau, HN/ho-hoan-kiem, HN/hoang-thanh-thang-long, HP/dao-cat-ba, HP/con-son-kiep-bac, HY/pho-hien, QN/yen-tu.
+- Yếu: Mai Châu (nguồn mỏng), Côn Sơn–Kiếp Bạc (2 ảnh đều Kiếp Bạc, 1 ảnh đen trắng 1904; check-in ở cổng đền Kiếp Bạc), chùa Dâu (2 ảnh).
+- Bỏ chi tiết: "Bản Lác hơn 700 năm"; năm tháp Hòa Phong; niên đại chùa Dâu ("tương truyền thế kỷ đầu CN"); năm cầu Thê Húc; khoảng cách HN–Tam Đảo; lễ hội Yên Tử.
+- Tọa độ nên kiểm (ưu tiên): Yên Tử (chùa Lân? hay Giải Oan/cáp treo), Côn Sơn–Kiếp Bạc, Đền Hùng (cổng chính), Mai Châu, Tam Đảo, Hoàng thành (cổng vé đường Hoàng Diệu), Cát Bà.
+- Ảnh nên xem: đám đông lễ hội Đền Hùng, Yên Tử.
+
+#### ĐBSCL — 8 điểm
+- AG/mieu-ba-chua-xu-nui-sam, AG/rung-tram-tra-su, AG/phu-quoc (check-in Dinh Cậu), VL/ao-ba-om (gộp chùa Âng), VL/con-phung (800 m), CT/cho-noi-cai-rang, CT/chua-doi, CM/mui-ca-mau (600 m).
+- Bỏ: Bạc Liêu (không đủ ảnh/nguồn), cù lao An Bình (nguồn mỏng ⇒ thay Cồn Phụng).
+- Bỏ chi tiết: tượng Bà Chúa Xứ (Vishnu/Shiva ⇒ "một vị nam thần"); năm chùa Dơi; độ dài cầu tre Trà Sư; mùa mưa Phú Quốc (chỉ ghi 12–3 khô); năm lập Đạo Dừa; diện tích Ao Bà Om.
+- Tọa độ nên kiểm: Mũi Cà Mau (lệch ~2 km giữa OSM và vi.wiki), Cồn Phụng (tâm cồn), chợ nổi Cái Răng (trên sông), Trà Sư (quầy vé), Ao Bà Om.
+
+#### Ninh Bình – Quảng Trị — 9 điểm
+- NB/trang-an, NB/co-do-hoa-lu, TH/thanh-nha-ho, TH/pu-luong, NA/lang-sen-kim-lien, HT/nga-ba-dong-loc (1500 m — tọa độ là tâm xã), QT/phong-nha-ke-bang, QT/dia-dao-vinh-moc, QT/thanh-co-quang-tri.
+- Bỏ chi tiết: trọng lượng đá thành nhà Hồ; năm xây gạch thành cổ QT (ghi 81 ngày đêm theo VI); năm Bác ở Kim Liên; giờ bom Đồng Lộc; độ sâu/năm Vịnh Mốc; chiều dài động Phong Nha; số loài Pù Luông.
+- Tọa độ nên kiểm (ưu tiên): Ngã ba Đồng Lộc (tâm xã — sửa về khu di tích rồi trả 400 m), Pù Luông (tâm xã), Thành nhà Hồ (cổng Nam ước tính), Phong Nha (bến thuyền sông Son; động cách 3,5 km), Tràng An (bến thuyền), Hoa Lư, Kim Liên (lệch nhẹ giữa 2 nguồn).
+- Ảnh nên xem: cổng Đồng Lộc (có khách ở xa).
+
+## TASK-V3-11 — Nội dung điểm đến EN/VI — 5 điểm mẫu — ✅ (đã duyệt 2026-10-08)
 - Ngày: 2026-10-07
 - Commit: xem `git log --grep "V3-11"`
 - File: tạo `content/destinations/{HN,QN,HUE,DN,LCAI}/*.json` (Văn Miếu, Vịnh Hạ Long, Đại Nội Huế, Phố cổ Hội An, Sa Pa), `content/destinations/CREDITS.md` (sinh tự động), `scripts/lint-destinations.mjs`; `.gitignore` thêm `content/destinations/_images/`.

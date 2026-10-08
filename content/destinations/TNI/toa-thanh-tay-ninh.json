@@ -1,0 +1,27 @@
+{
+  "provinceCode": "TNI",
+  "slug": "toa-thanh-tay-ninh",
+  "placeType": "complex",
+  "nameVi": "Tòa Thánh Tây Ninh",
+  "nameEn": "Cao Dai Holy See, Tay Ninh",
+  "latitude": 11.3037,
+  "longitude": 106.1337,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân Đại Đồng Xã trước mặt tiền Đền Thánh",
+  "summaryVi": "Đền Thánh của đạo Cao Đài: hai lầu chuông trống, chánh điện chín cấp và quả Càn Khôn vẽ Thiên Nhãn.",
+  "summaryEn": "The Great Divine Temple of Caodaism, with twin towers, a nine-level nave and a great globe painted with the Divine Eye.",
+  "storyVi": "Bước vào chánh điện, ánh mắt bạn bị kéo dần về cuối gian: một quả cầu lớn điểm đầy sao, trên đó vẽ con mắt Thiên Nhãn, biểu tượng của đạo Cao Đài.\n\nTòa Thánh Tây Ninh là trung tâm của đạo Cao Đài, tôn giáo ra đời năm 1926. Năm 1927, Hội Thánh mua lại khu rừng của một người Pháp tên Aspar để lập Thánh địa. Việc đào móng bắt đầu năm 1931 nhưng nhiều lần dừng lại vì thiếu kinh phí; đến năm 1936, Hộ pháp Phạm Công Tắc huy động tín đồ xây tiếp. Năm 1941, chính quyền Pháp bắt ông đày sang Madagascar và chiếm đóng Tòa Thánh; ông được trả tự do năm 1946, và công trình hoàn thành năm 1947.\n\nĐền Thánh dài 97,5 m, rộng 22 m, chia làm ba phần. Phía trước là Hiệp Thiên Đài với hai tháp cao 27 m, một lầu chuông, một lầu trống. Ở giữa là Cửu Trùng Đài, nền chia chín cấp cao dần, ứng với chín phẩm trong hàng giáo phẩm, hai bên là những cột trụ đắp rồng. Cuối cùng là Bát Quái Đài, nơi đặt quả Càn Khôn đường kính 3,3 m. Khuôn viên Thánh địa rộng khoảng 1 km², có 12 cổng; cổng chính thường đóng, chỉ mở khi đón khách đặc biệt.\n\nHai dịp lễ lớn trong năm là Đại lễ Vía Đức Chí Tôn mùng 9 tháng Giêng và Hội Yến Diêu Trì Cung rằm tháng 8 âm lịch.\n\n**Mẹo nhỏ:** ăn mặc kín đáo, giữ yên lặng và đi theo lối dành cho khách khi đang có buổi cúng. Tòa Thánh thuộc phường Long Hoa, tỉnh Tây Ninh, có thể ghép chung chuyến với núi Bà Đen.",
+  "storyEn": "Step inside the nave and your eye is drawn to the far end: a great globe scattered with stars and painted with a single eye, the Divine Eye that is the symbol of Caodaism.\n\nThe Tay Ninh Holy See is the centre of the Cao Dai religion, founded in 1926. In 1927 the faithful bought a stretch of forest from a Frenchman named Aspar to build their holy land. Ground was broken in 1931, but work kept stalling for lack of money until 1936, when Hộ pháp Phạm Công Tắc rallied followers to carry it on. In 1941 the French authorities arrested him, exiled him to Madagascar and occupied the site; he was freed in 1946, and the temple was finished in 1947.\n\nThe Great Divine Temple is 97.5 metres long and 22 metres wide and has three parts. At the front, Hiệp Thiên Đài has two 27-metre towers, one for a bell and one for a drum. In the middle, Cửu Trùng Đài rises in nine levels, one for each of the nine ranks of the clergy, between dragon-wrapped columns. At the back, Bát Quái Đài holds the globe, 3.3 metres across. The whole compound covers about a square kilometre, with twelve gates; the main gate stays closed except for honoured guests.\n\nThe two great festivals fall on the 9th day of the first lunar month and the 15th day of the eighth.\n\n**A tip:** dress modestly, keep quiet and follow the visitors' route when a ceremony is under way. Ba Den Mountain is close by.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/T%C3%B2a_Th%C3%A1nh_T%C3%A2y_Ninh",
+    "https://en.wikipedia.org/wiki/Great_Divine_Temple"
+  ],
+  "images": [
+    { "file": "_images/toa-thanh-tay-ninh-1.jpg", "altVi": "Mặt tiền Đền Thánh với hai lầu chuông, trống", "altEn": "The temple facade with its two towers",
+      "credit": "Rami Neudorfer", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Caodaist_Holy_See_-_T%C3%A2y-Ninh_Province.jpg" },
+    { "file": "_images/toa-thanh-tay-ninh-2.jpg", "altVi": "Cổng vào Thánh địa Cao Đài", "altEn": "A gate into the Cao Dai holy land",
+      "credit": "Gary Todd", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cao_Dai_Holy_See_(10037561643).jpg" },
+    { "file": "_images/toa-thanh-tay-ninh-3.jpg", "altVi": "Toàn cảnh Đền Thánh nhìn từ phía trước", "altEn": "The Great Divine Temple seen from the front",
+      "credit": "Clay Gilliland", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Cao_%C4%90%C3%A0i_T%C3%A2y_Ninh_Holy_See_(12110142455).jpg" }
+  ]
+}

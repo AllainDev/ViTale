@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DN",
+  "slug": "ngu-hanh-son",
+  "placeType": "complex",
+  "nameVi": "Ngũ Hành Sơn",
+  "nameEn": "Marble Mountains (Ngũ Hành Sơn)",
+  "latitude": 16.0038,
+  "longitude": 108.263,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân núi Thủy Sơn, lối lên chùa Tam Thai",
+  "summaryVi": "Cụm núi đá trên bãi cát ven biển Đà Nẵng, với hang động thờ Phật, chùa cổ và đài ngắm cảnh trên Thủy Sơn.",
+  "summaryEn": "A cluster of marble and limestone hills near Da Nang's coast, hiding cave shrines, old temples and lookouts on Thủy Sơn mountain.",
+  "storyVi": "Trong động Huyền Không, ánh nắng rọi xuống từ những khe hở trên vòm đá, xuyên qua làn khói hương thành những vệt sáng dài. Người ta đứng lặng, chờ mắt quen dần với bóng tối.\n\nNgũ Hành Sơn là cụm núi đá nhô lên trên bãi cát, cách trung tâm Đà Nẵng khoảng 8 km về phía đông nam. Dân gian xưa gọi là núi Non Nước, và có câu ca dao: *\"Chiều chiều mây phủ Sơn Trà, / Sấm rền Non Nước trời đà chuyển mưa.\"* Các ngọn núi mang tên ngũ hành: Kim, Mộc, Thủy, Hỏa, Thổ, trong đó Hỏa Sơn có hai ngọn. Năm 1825, vua Minh Mạng đến thăm lần đầu và cho làm hai con đường bậc đá lên núi Thủy Sơn: lối phía tây 156 bậc dẫn tới chùa Tam Thai, lối phía đông 108 bậc dẫn tới chùa Linh Ứng.\n\n**Thủy Sơn** là ngọn lớn và đẹp nhất. Trên núi có chùa, có những hang động thờ Phật như động Huyền Không, động Tàng Chơn, có Vọng Giang Đài nhìn ra sông và Vọng Hải Đài nhìn ra biển. Dưới chân núi là làng nghề chạm khắc đá. Năm 2019, danh thắng được công nhận là Di tích quốc gia đặc biệt.\n\n**Mẹo nhỏ:** đi giày có độ bám vì bậc đá và lối trong hang khá trơn; mặc kín vai và gối khi vào chùa, và nên đến trước 9 giờ sáng để tránh nắng và đông người.",
+  "storyEn": "Inside Huyền Không cave, sunlight falls through gaps in the rock ceiling and cuts long beams through the incense smoke. People stand still for a moment, letting their eyes adjust to the dark.\n\nThe Marble Mountains rise straight out of the sand about 8 km south-east of central Đà Nẵng. Each hill is named after one of the five elements: metal, water, wood, fire and earth. In 1825 Emperor Minh Mạng made his first visit and had two stone stairways built up Thủy Sơn, the water mountain. The western one, with 156 steps, leads to Tam Thai pagoda; the eastern one, with 108, to Linh Ứng.\n\n**Thủy Sơn** is the largest of the group and the one visitors climb. Its slopes hold pagodas, Buddhist cave shrines such as Huyền Không and Tàng Chơn, and two lookouts, one facing the river and one facing the sea. Stone carvers still work in the village at its foot. In 2019 the site was named a Special National Relic.\n\n**A tip:** wear shoes with good grip, as the steps and cave floors are slippery. Cover shoulders and knees in the pagodas, and arrive before 9 a.m. to beat the heat and the crowds.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Marble_Mountains_(Vietnam)",
+    "https://vi.wikipedia.org/wiki/Ng%C5%A9_H%C3%A0nh_S%C6%A1n"
+  ],
+  "images": [
+    { "file": "_images/ngu-hanh-son-1.jpg", "altVi": "Toàn cảnh cụm núi Ngũ Hành Sơn", "altEn": "A view of the Marble Mountains",
+      "credit": "Kuroczynski", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_Marble_Mountains_2020_IMG_4008.jpg" },
+    { "file": "_images/ngu-hanh-son-2.jpg", "altVi": "Bên trong động Huyền Không trên núi Thủy Sơn", "altEn": "Inside Huyền Không cave on Thủy Sơn",
+      "credit": "Christophe95", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Huyen_Khong_Cave_1.jpg" },
+    { "file": "_images/ngu-hanh-son-3.jpg", "altVi": "Bờ biển Đà Nẵng nhìn từ đỉnh Thủy Sơn", "altEn": "The Đà Nẵng coastline seen from the top of Thủy Sơn",
+      "credit": "Dominic Nelson", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_-_coastal_view_from_Marble_Mountains_Mar_2024_02.jpg" }
+  ]
+}

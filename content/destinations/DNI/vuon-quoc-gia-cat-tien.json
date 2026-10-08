@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DNI",
+  "slug": "vuon-quoc-gia-cat-tien",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Cát Tiên",
+  "nameEn": "Cat Tien National Park",
+  "latitude": 11.424,
+  "longitude": 107.428,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu trụ sở vườn quốc gia (khu Nam Cát Tiên), bên sông Đồng Nai",
+  "summaryVi": "Rừng nhiệt đới đất thấp rộng lớn bên sông Đồng Nai, nhà của vượn đen má vàng, bò tót và khoảng 300 loài chim.",
+  "summaryEn": "Wide lowland tropical forest along the Dong Nai river, home to golden-cheeked gibbons, gaur and around 300 bird species.",
+  "storyVi": "Đi sâu vào rừng Nam Cát Tiên, tiếng xe cộ nhường chỗ cho tiếng chim và tiếng lá khô dưới chân, còn trên đầu, những tán cây cổ thụ khép lại thành vòm.\n\nVườn quốc gia Cát Tiên cách Thành phố Hồ Chí Minh khoảng 150 km về phía bắc, rộng chừng 720 km², bảo vệ một trong những vùng rừng nhiệt đới đất thấp lớn nhất còn lại ở Việt Nam. Rừng được bảo vệ từ năm 1978 với hai khu Nam Cát Tiên và Tây Cát Tiên; khu Cát Lộc về sau được khoanh lại để bảo tồn tê giác Java. Con tê giác cuối cùng ở Cát Lộc bị săn trộm năm 2010, và năm 2011 loài này được công bố đã tuyệt chủng ở Việt Nam.\n\nNơi đây có khoảng 300 loài chim, gần một nửa số loài của cả nước, cùng vượn đen má vàng, chà vá chân đen, bò tót và voi châu Á. Trạm cứu hộ linh trưởng trên Đảo Tiên chăm sóc những loài nguy cấp như vượn đen má vàng, voọc bạc và cu li chậm lùn. Mùa mưa, nước sông Đồng Nai tràn vào vùng Bàu Sấu, làm đầy các bàu nước và đồng cỏ; năm 2005, hệ đất ngập nước Bàu Sấu trở thành khu Ramsar thứ hai của Việt Nam.\n\nHãy đi bộ theo các lối mòn trong rừng, hoặc đến Bàu Sấu để ngắm chim nước.\n\n**Mẹo nhỏ:** dậy thật sớm, khi rừng còn mát; mang giày kín và thuốc chống côn trùng. Phần lớn vườn thuộc Thành phố Đồng Nai, một phần nằm trên đất tỉnh Lâm Đồng.",
+  "storyEn": "A little way into the forest at Nam Cat Tien, the noise of the road gives way to birdsong and the crunch of dry leaves, while overhead the crowns of old trees close into a roof.\n\nCat Tien National Park lies about 150 km north of Ho Chi Minh City and covers some 720 square kilometres, protecting one of the largest areas of lowland tropical forest left in Vietnam. Protection began in 1978 with two sectors, Nam Cat Tien and Tay Cat Tien; a third, Cat Loc, was later set aside for a population of Javan rhinoceros. Poachers killed the last rhino there in 2010, and in 2011 the species was declared extinct in Vietnam.\n\nThe park is home to around 300 bird species, close to half of Vietnam's total, along with golden-cheeked gibbons, black-shanked douc langurs, gaur and Asian elephants. A primate rescue station on Dao Tien island cares for endangered animals such as gibbons, silvered langurs and pygmy slow lorises. In the rainy season the Dong Nai river spills into the Bau Sau wetlands, filling lakes and grasslands; in 2005 Bau Sau became Vietnam's second Ramsar site.\n\nWalk the forest trails, or head out to Bau Sau, Crocodile Lake, to watch the water birds.\n\n**A tip:** start very early while the forest is cool, and bring closed shoes and insect repellent. Most of the park lies in Dong Nai City, with a part in Lâm Đồng province.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%C3%A1t_Ti%C3%AAn_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_C%C3%A1t_Ti%C3%AAn"
+  ],
+  "images": [
+    { "file": "_images/vuon-quoc-gia-cat-tien-1.jpg", "altVi": "Bàu Sấu, vùng đất ngập nước trong Vườn quốc gia Cát Tiên", "altEn": "Bau Sau (Crocodile Lake) wetland in Cat Tien National Park",
+      "credit": "1April1950", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_Tien_Nat_Park_B_2021-11-06_by_1April1950.jpg" },
+    { "file": "_images/vuon-quoc-gia-cat-tien-2.jpg", "altVi": "Rừng nhiệt đới đất thấp ở Cát Tiên", "altEn": "Lowland tropical forest at Cat Tien",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_Tien_Park,_Vietnam,_lowland_tropical_forest.jpg" },
+    { "file": "_images/vuon-quoc-gia-cat-tien-3.jpg", "altVi": "Trâu trên đồng cỏ trong vùng Cát Tiên", "altEn": "Water buffalo on the grassy plains of Cat Tien",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cat_Tien_Park,_Vietnam,_Water_buffaloes_in_lowland_tropical_plains.jpg" }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "provinceCode": "TH",
+  "slug": "pu-luong",
+  "placeType": "vast",
+  "nameVi": "Pù Luông",
+  "nameEn": "Pù Luông",
+  "latitude": 20.4447,
+  "longitude": 105.1795,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Trung tâm xã Pù Luông (vùng Thành Sơn cũ)",
+  "summaryVi": "Thung lũng ruộng bậc thang của người Thái giữa hai dãy núi đá vôi, trong khu bảo tồn thiên nhiên phía tây bắc Thanh Hóa.",
+  "summaryEn": "Thai villages and terraced rice fields in a valley between two limestone ridges, inside a nature reserve in northwest Thanh Hóa.",
+  "storyVi": "Con đường đất men theo sườn đồi, dưới chân là những thửa ruộng bậc thang thấp, thoải dần xuống thung lũng, mấy nếp nhà sàn nằm giữa màu lúa. Hai bên, hai dãy núi đá vôi chạy song song như hai bức vách xanh.\n\nTrong tiếng Thái của người dân ở đây, Pù Luông nghĩa là “núi lớn”. Khu bảo tồn thiên nhiên Pù Luông được thành lập năm 1999, rộng 17.662 ha, trải trên hai dãy núi đá vôi chạy theo hướng tây bắc – đông nam. Thung lũng ở giữa, nơi có làng bản và ruộng lúa, không nằm trong khu bảo tồn. Phía bắc, khu bảo tồn giáp vùng Mai Châu; đỉnh Pù Luông cao khoảng 1.700 m.\n\nRừng ở đây là rừng kín thường xanh nhiệt đới, nhiều kiểu rừng thay đổi theo độ cao, từ rừng lá rộng trên núi đá vôi đến rừng lá kim. Đây là nơi sống của voọc quần đùi trắng, sơn dương, gấu ngựa và nhiều loài quý hiếm khác.\n\nCách tốt nhất để gặp Pù Luông là đi bộ: theo những lối mòn nối các bản người Thái, qua ruộng bậc thang, dừng chân bên suối. Ở lại một đêm trong bản để nghe thung lũng về đêm.\n\n**Mẹo nhỏ:** đường núi trơn sau mưa, nên mang giày có độ bám tốt. Pù Luông cách Hà Nội khoảng 178 km. Từ năm 2025, Pù Luông cũng là tên một xã của tỉnh Thanh Hóa.",
+  "storyEn": "A dirt track follows the hillside, and below it low rice terraces step gently down into the valley, with a few stilt houses among the paddies. On either side two limestone ridges run in parallel like green walls.\n\nIn the Thai language spoken here, Pù Luông means “big mountain”. The nature reserve was created in 1999 and covers 17,662 hectares along two limestone ridges running northwest to southeast. The valley between them, with its villages and farmland, is left outside the reserve. To the north it borders the Mai Châu area, and Pù Luông peak rises to about 1,700 metres.\n\nThe forest is seasonal tropical evergreen, changing with altitude from broadleaf forest on limestone to conifer stands higher up. It shelters Delacour's langur, serow, Asiatic black bear and other rare species.\n\nThe best way to see Pù Luông is on foot, along paths that link Thai villages, cross the terraces and stop beside streams. Spend a night in a village to hear the valley after dark.\n\n**A tip:** mountain paths turn slippery after rain, so wear shoes with good grip. Pù Luông is about 178 km from Hanoi.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Khu_b%E1%BA%A3o_t%E1%BB%93n_thi%C3%AAn_nhi%C3%AAn_P%C3%B9_Lu%C3%B4ng",
+    "https://en.wikipedia.org/wiki/P%C3%B9_Lu%C3%B4ng_Nature_Reserve",
+    "https://vi.wikipedia.org/wiki/P%C3%B9_Lu%C3%B4ng"
+  ],
+  "images": [
+    { "file": "_images/pu-luong-1.jpg", "altVi": "Bản làng giữa ruộng bậc thang ở Pù Luông", "altEn": "A village among terraced fields in Pù Luông",
+      "credit": "Benjamin Smith", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:P%C3%B9_Lu%C3%B4ng_-_01.jpg" },
+    { "file": "_images/pu-luong-2.jpg", "altVi": "Ruộng bậc thang mùa lúa chín dưới chân núi", "altEn": "Ripening rice terraces below the mountains",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_P%C3%B9_Lu%C3%B4ng_1_-_NKS.jpg" },
+    { "file": "_images/pu-luong-3.jpg", "altVi": "Hồ nước và nhà sàn trong thung lũng Pù Luông", "altEn": "A pond and stilt house in the Pù Luông valley",
+      "credit": "Benjamin Smith", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:P%C3%B9_Lu%C3%B4ng_-_05.jpg" }
+  ]
+}

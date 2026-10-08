@@ -1,0 +1,28 @@
+{
+  "provinceCode": "HY",
+  "slug": "pho-hien",
+  "placeType": "town",
+  "nameVi": "Phố Hiến",
+  "nameEn": "Pho Hien",
+  "latitude": 20.6619,
+  "longitude": 106.0489,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Cổng Văn Miếu Xích Đằng",
+  "summaryVi": "Thương cảng sầm uất bên sông Hồng thế kỷ 17, từng được ví “thứ nhất Kinh Kỳ, thứ nhì Phố Hiến”.",
+  "summaryEn": "A 17th-century river port on the Red River, once said to be second only to the capital, now a quiet trail of temples and pagodas.",
+  "storyVi": "Đứng trước tam quan Văn Miếu Xích Đằng, với hai tầng tám mái cong, khó hình dung rằng quanh đây từng là bến thuyền buôn của người Nhật, người Hoa và cả thương nhân châu Âu.\n\nVào thế kỷ 16–17, Phố Hiến là một thương cảng lớn của Đàng Ngoài, trải dọc bờ tả sông Hồng. Dân gian truyền câu “Thứ nhất Kinh Kỳ, thứ nhì Phố Hiến”; tấm bia chùa Thiên Ứng dựng năm 1625 còn ghi Phố Hiến là một “tiểu Tràng An”. Theo đường sông, nơi này cách Hà Nội khoảng 55 km; thuyền xuôi từ Thăng Long mất chừng hai ngày, ngược lên mất ba. Phù sa bồi đắp dần đẩy dòng sông ra xa khoảng 2 km, và thương cảng lụi tàn. Năm 1831, tỉnh Hưng Yên được lập, tỉnh thành dựng ngay trên đất Phố Hiến cũ.\n\nHãy bắt đầu ở **Văn Miếu Xích Đằng**, dựng khoảng năm 1701, nơi chín tấm bia đá ghi tên 138 vị đỗ đại khoa của vùng. Tam quan của văn miếu được lấy làm biểu tượng của tỉnh. Gần đó là **chùa Chuông**, được mệnh danh “Phố Hiến đệ nhất danh thắng”, với cây cầu đá ba nhịp bắc qua ao, xây năm 1702. Rồi cứ thong thả đi tiếp giữa các đền chùa rải rác trong khu phố.\n\n**Mẹo nhỏ:** Phố Hiến nay là một phường của tỉnh Hưng Yên, các di tích nằm cách nhau một quãng, nên đi xe đạp hoặc xe máy sẽ đỡ mệt hơn. Ăn mặc kín đáo khi vào đền chùa.",
+  "storyEn": "Standing at the two-tiered, eight-roofed gate of Xich Dang Temple of Literature, it is hard to picture that Japanese, Chinese and European merchants once moored their boats nearby.\n\nIn the 16th and 17th centuries Pho Hien was a major trading port of northern Vietnam, strung along the left bank of the Red River. A folk saying ranked it second only to the capital, and a stele of 1625 at Thien Ung Pagoda called it a little Chang'an. By river it lay about 55 km from Hanoi: two days' sail downstream, three days back up. Over time silt pushed the river some 2 km away and the port faded. In 1831 the new Hung Yen province built its citadel on the old town.\n\nStart at the **Xich Dang Temple of Literature**, founded around 1701, where nine stone stelae list 138 local doctoral graduates; its gate has become the emblem of the province. Nearby, **Chuong Pagoda**, praised as the finest sight of Pho Hien, is reached by a three-span stone bridge built in 1702. From there, wander on between the temples and pagodas scattered through the quarter.\n\n**A tip:** the sites are spread out across what is now a ward of Hung Yen, so a bicycle or scooter makes the visit easier. Dress modestly in temples and pagodas.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_di_t%C3%ADch_Ph%E1%BB%91_Hi%E1%BA%BFn",
+    "https://vi.wikipedia.org/wiki/V%C4%83n_mi%E1%BA%BFu_X%C3%ADch_%C4%90%E1%BA%B1ng",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Chu%C3%B4ng"
+  ],
+  "images": [
+    { "file": "_images/pho-hien-1.jpg", "altVi": "Tam quan Văn Miếu Xích Đằng", "altEn": "Gate of the Xich Dang Temple of Literature",
+      "credit": "Nguyễn Thanh Quang", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:V%C4%83n_mi%E1%BA%BFu_X%C3%ADch_%C4%90%E1%BA%B1ng_01.JPG" },
+    { "file": "_images/pho-hien-2.jpg", "altVi": "Sân trong Văn Miếu Xích Đằng", "altEn": "Courtyard of the Xich Dang Temple of Literature",
+      "credit": "Nguyễn Thanh Quang", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:V%C4%83n_mi%E1%BA%BFu_X%C3%ADch_%C4%90%E1%BA%B1ng_02.JPG" },
+    { "file": "_images/pho-hien-3.jpg", "altVi": "Một góc Văn Miếu Xích Đằng", "altEn": "A corner of the Xich Dang Temple of Literature",
+      "credit": "Nguyễn Thanh Quang", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:V%C4%83n_mi%E1%BA%BFu_X%C3%ADch_%C4%90%E1%BA%B1ng_03.JPG" }
+  ]
+}

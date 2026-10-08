@@ -1,0 +1,28 @@
+{
+  "provinceCode": "DB",
+  "slug": "di-tich-chien-truong-dien-bien-phu",
+  "placeType": "complex",
+  "nameVi": "Di tích chiến trường Điện Biên Phủ",
+  "nameEn": "Điện Biên Phủ Battlefield",
+  "latitude": 21.3834,
+  "longitude": 103.0182,
+  "radiusMeters": 400,
+  "checkinPointNote": "Đồi A1, đối diện Bảo tàng Chiến thắng Điện Biên Phủ",
+  "summaryVi": "Đồi A1, hầm De Castries và bảo tàng giữa thung lũng Mường Thanh, nơi diễn ra trận Điện Biên Phủ năm 1954.",
+  "summaryEn": "Hill A1, the de Castries bunker and the museum in the Mường Thanh valley, scene of the 1954 Battle of Điện Biên Phủ.",
+  "storyVi": "Trên đồi A1, giữa bãi cỏ vẫn còn một hố sâu hình phễu rộng hơn 100 m². Đó là dấu vết của khối bộc phá nghìn cân mà quân đội Việt Nam đào đường hầm đưa vào lòng đồi rồi cho nổ.\n\nTừ ngày 13 tháng 3 đến ngày 7 tháng 5 năm 1954, thung lũng Mường Thanh là nơi diễn ra trận Điện Biên Phủ. Quân Liên hiệp Pháp đóng trong một tập đoàn cứ điểm được tiếp tế bằng đường hàng không; lực lượng Việt Minh do tướng Võ Nguyên Giáp chỉ huy bao vây, kéo pháo lên các sườn núi xung quanh và vây hãm. Sau gần hai tháng, tập đoàn cứ điểm thất thủ. Mười tuần sau, Hiệp định Genève năm 1954 được ký kết.\n\nNgày nay quần thể di tích là di tích quốc gia đặc biệt, gồm 46 di tích thành phần trải trên nhiều xã, phường của tỉnh Điện Biên. Ở trung tâm, bạn có thể leo **đồi A1** xem hệ thống hào, lô cốt; vào **hầm chỉ huy** của tướng De Castries, nơi ông bị bắt lúc 17 giờ 30 ngày 7 tháng 5; và thăm **Bảo tàng Chiến thắng Điện Biên Phủ** ngay đối diện đồi A1. Tòa nhà hình nón cụt, cách điệu chiếc mũ lưới của người lính, khánh thành năm 2014; bao quanh tầng trên là bức tranh toàn cảnh dài 132 m.\n\n**Mẹo nhỏ:** dành một buổi cho bảo tàng và đồi A1, một buổi cho hầm De Castries và đồi D1, nơi đặt Tượng đài Chiến thắng. Dịp kỷ niệm 7 tháng 5, thành phố thường rất đông khách.",
+  "storyEn": "On Hill A1 a funnel-shaped crater more than 100 square metres across still sinks into the grass. It was left by a huge explosive charge that Vietnamese troops carried into the hill through a tunnel and set off.\n\nBetween 13 March and 7 May 1954 the Mường Thanh valley was the scene of the Battle of Điện Biên Phủ. French Union forces had built a fortified camp here, supplied by air; the Viet Minh, under General Võ Nguyên Giáp, surrounded it, hauled artillery up the hills around and laid siege. After nearly two months the garrison was overrun. Ten weeks later the Geneva Accords were signed, leading to the gradual withdrawal of French forces from Indochina.\n\nToday the battlefield is a special national monument made up of 46 sites spread across the province. In town you can climb **Hill A1**, with its trenches and bunkers; step into the **command bunker** of Christian de Castries, where he was captured late in the afternoon of 7 May; and visit the **Điện Biên Phủ Victory Museum**, opposite Hill A1. Opened in 2014 and shaped like a soldier's net-covered helmet, it holds a panoramic painting 132 metres long that wraps around the upper floor.\n\n**A tip:** give half a day to the museum and Hill A1 and another half to the de Castries bunker and Hill D1, with its victory monument. Around the 7 May anniversary the town fills up with visitors.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Khu_di_t%C3%ADch_chi%E1%BA%BFn_tr%C6%B0%E1%BB%9Dng_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7",
+    "https://en.wikipedia.org/wiki/Battle_of_Dien_Bien_Phu",
+    "https://en.wikipedia.org/wiki/%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7_Victory_Museum"
+  ],
+  "images": [
+    { "file": "_images/di-tich-chien-truong-dien-bien-phu-1.jpg", "altVi": "Hố bộc phá trên đồi A1", "altEn": "The explosion crater on Hill A1",
+      "credit": "Adam Jones", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Crater_Left_by_Vietminh_Dynamite_Blast_-_Hill_A1_(Eliane_2)_-_Dien_Bien_Phu_-_Vietnam_(48168795271).jpg" },
+    { "file": "_images/di-tich-chien-truong-dien-bien-phu-2.jpg", "altVi": "Bảo tàng Chiến thắng Điện Biên Phủ hình nón cụt", "altEn": "The cone-shaped Điện Biên Phủ Victory Museum",
+      "credit": "Ioe2015", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_Museum_of_Dien_Bien_Phu_Victory_(front,_2022).jpg" },
+    { "file": "_images/di-tich-chien-truong-dien-bien-phu-3.jpg", "altVi": "Hầm chỉ huy tập đoàn cứ điểm Điện Biên Phủ dưới mái che", "altEn": "The French command bunker under its protective roof",
+      "credit": "Ioe2015", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BA%A7m_ch%E1%BB%89_huy_t%E1%BA%ADp_%C4%91o%C3%A0n_c%E1%BB%A9_%C4%91i%E1%BB%83m_%C4%90i%E1%BB%87n_Bi%C3%AAn_Ph%E1%BB%A7_(2022).jpg" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "AG",
+  "slug": "rung-tram-tra-su",
+  "placeType": "vast",
+  "nameVi": "Rừng tràm Trà Sư",
+  "nameEn": "Trà Sư Cajuput Forest",
+  "latitude": 10.5728,
+  "longitude": 105.0459,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Cổng và quầy vé khu du lịch rừng tràm Trà Sư (xã An Cư)",
+  "summaryVi": "Rừng tràm ngập nước ở vùng Tịnh Biên: xuồng len qua thảm bèo xanh, chim cò đậu kín ngọn tràm, nhất là mùa nước nổi.",
+  "summaryEn": "A flooded cajuput forest in western An Giang, where small boats slide through carpets of green duckweed beneath trees full of birds.",
+  "storyVi": "Tiếng máy tắc ráng tắt dần, người lái đổi sang chiếc xuồng nhỏ, và mặt nước trước mũi xuồng phủ kín một lớp bèo cám xanh mướt, mịn như tấm nỉ. Hai bên là những thân tràm gầy, cao vài mét, đứng chen nhau trong nước.\n\nTrà Sư không phải rừng nguyên sinh. Theo tư liệu, rừng được trồng từ năm 1983 trên vùng đất nhiễm phèn nặng, chọn cây tràm vì chịu được phèn và giúp giữ nước lũ từ thượng nguồn. Ngày 27 tháng 5 năm 2003, tỉnh An Giang lập khu bảo vệ cảnh quan rừng tràm Trà Sư. Khu rừng rộng 845 ha, là kiểu rừng ngập nước tiêu biểu của vùng Tây sông Hậu.\n\nĐây là nơi sống của khoảng 70 loài chim, trong đó có giang sen và điên điển phương Đông, hai loài trong Sách đỏ Việt Nam, cùng 140 loài thực vật như sen, súng, bèo tây. **Cây cầu tre** xuyên rừng đã được xác lập kỷ lục cây cầu tre dài nhất Việt Nam năm 2020, đi bộ trên đó là cách hay để nghe tiếng chim mà không cần xuồng.\n\nHãy đi xuồng vào sâu trong rừng, nơi tiếng máy không còn, chỉ nghe tiếng chim và tiếng mái chèo.\n\n**Mẹo nhỏ:** mùa nước nổi, khoảng tháng 9 đến tháng 11, nước lên cao và rừng đẹp nhất. Đi sớm buổi sáng để gặp nhiều chim, mang theo nón và thuốc chống muỗi. Rừng cách Châu Đốc chừng 30 km.",
+  "storyEn": "The outboard motor cuts out, the boatman switches to a small paddle canoe, and ahead the water is covered in a skin of bright green duckweed, smooth as felt. On both sides stand thin cajuput trunks, crowded together in the flood.\n\nTrà Sư is not an ancient forest. It was planted in 1983 on badly acidic soil, using cajuput because it tolerates those conditions and helps hold back floodwater from upstream. In May 2003 An Giang province made it a protected landscape. Today it covers 845 hectares, a typical flooded forest of the delta west of the Hậu River.\n\nAround 70 bird species live here, including the painted stork and the Oriental darter, both in Vietnam's Red Data Book, along with 140 kinds of plants, from lotus and water lilies to water hyacinth. The **bamboo bridge** through the forest was recognised in 2020 as the longest bamboo bridge in Vietnam; walking it is a quiet way to listen for birds.\n\nTake a canoe deep into the trees, where the engines fall silent and all you hear is birds and the paddle.\n\n**A tip:** the flood season, roughly September to November, brings the highest water and the forest at its best. Go early for the birds and bring a hat and insect repellent. The forest is about 30 km from Châu Đốc.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tr%C3%A0_S%C6%B0_Cajuput_Forest",
+    "https://vi.wikipedia.org/wiki/R%E1%BB%ABng_tr%C3%A0m_Tr%C3%A0_S%C6%B0"
+  ],
+  "images": [
+    { "file": "_images/rung-tram-tra-su-1.jpg", "altVi": "Thân tràm đứng trong nước phủ bèo xanh", "altEn": "Cajuput trunks standing in water covered with duckweed",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BB%ABng_tr%C3%A0m_Tr%C3%A0_S%C6%B0.jpg" },
+    { "file": "_images/rung-tram-tra-su-2.jpg", "altVi": "Kênh nước phủ bèo giữa hai bờ rừng tràm", "altEn": "A duckweed-covered channel between two walls of forest",
+      "credit": "Hoangvantoanajc", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BB%ABng_Tr%C3%A0m_Tr%C3%A0_S%C6%B0.JPG" },
+    { "file": "_images/rung-tram-tra-su-3.jpg", "altVi": "Xuồng chở khách trên mặt nước rừng tràm", "altEn": "A visitor boat on open water at the forest edge",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tham_quan_Tr%C3%A0_S%C6%B0.jpg" }
+  ]
+}

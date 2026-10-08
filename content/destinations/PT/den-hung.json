@@ -1,0 +1,27 @@
+{
+  "provinceCode": "PT",
+  "slug": "den-hung",
+  "placeType": "complex",
+  "nameVi": "Khu di tích Đền Hùng",
+  "nameEn": "Hung Temples",
+  "latitude": 21.3655,
+  "longitude": 105.3246,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng chính khu di tích, chân núi Nghĩa Lĩnh",
+  "summaryVi": "Quần thể đền trên núi Nghĩa Lĩnh thờ các Vua Hùng, nơi người Việt tìm về mỗi dịp Giỗ Tổ mùng 10 tháng Ba.",
+  "summaryEn": "Hilltop temples on Nghia Linh mountain honouring the Hung Kings, the legendary founders to whom Vietnamese people trace their origins.",
+  "storyVi": "Bậc đá đầu tiên ở chân núi Nghĩa Lĩnh còn ẩm sương. Đi chậm dưới tán cây cổ thụ, bạn sẽ gặp những gia đình lặng lẽ ôm bó hương leo lên, có người từ rất xa về chỉ để thắp một nén nhang ở nơi họ gọi là đất Tổ.\n\nTruyền thuyết kể rằng Hùng Vương thứ nhất đi qua 99 nơi mà chưa chọn được chỗ đóng đô. Đến làng Hy Cương, ngựa của vua bỗng dừng lại hí vang; vua lên đỉnh núi cao nhất nhìn bốn phương và quyết định dựng kinh đô Văn Lang ở đây. Núi Nghĩa Lĩnh chỉ cao 175 mét, nhưng các đền nối nhau từ chân lên đỉnh.\n\n**Đền Hạ** là nơi tương truyền mẹ Âu Cơ sinh ra bọc trăm trứng, nở thành trăm người con. **Đền Trung** là chỗ các vua Hùng họp bàn việc nước với Lạc hầu, Lạc tướng. Trên đỉnh là **Đền Thượng**, cạnh đó là lăng tương truyền của Hùng Vương thứ sáu. Vòng xuống sườn tây nam là **Đền Giếng**, nơi hai công chúa Tiên Dung và Ngọc Hoa từng soi gương chải tóc.\n\nNgày 10 tháng Ba âm lịch là ngày Giỗ Tổ Hùng Vương, quốc lễ của Việt Nam. Năm 2012, UNESCO ghi danh Tín ngưỡng thờ cúng Hùng Vương ở Phú Thọ là di sản văn hóa phi vật thể của nhân loại.\n\n**Mẹo nhỏ:** nếu muốn yên tĩnh, hãy tránh những ngày quanh Giỗ Tổ, khi người hành hương về rất đông. Mang giày êm vì phải leo nhiều bậc đá, và ăn mặc kín đáo khi vào đền.",
+  "storyEn": "The first stone steps at the foot of Nghia Linh mountain are still damp in the early morning. Under the old trees you pass families climbing quietly with bundles of incense; some have travelled a long way to light a single stick in the place they call the ancestral land.\n\nLegend says the first Hung King visited 99 places without finding a site for his court. At the village of Hy Cuong his horse stopped and neighed, so the king climbed the highest peak, looked out in four directions and chose it as the capital of Van Lang. The mountain is only 175 metres high, and the temples follow its path from base to summit.\n\nThe **Lower Temple** marks where Mother Au Co is said to have given birth to a sac of one hundred eggs. The **Middle Temple** is where the kings met their lords to discuss the realm. The **Upper Temple** crowns the hill beside the tomb attributed to the sixth Hung King, and down the south-west slope the **Well Temple** remembers two princesses who came to comb their hair by the water.\n\nThe Hung Kings' anniversary, on the 10th day of the third lunar month, is a national holiday, and in 2012 UNESCO inscribed the worship of the Hung Kings in Phu Tho as Intangible Cultural Heritage.\n\n**A tip:** avoid the days around the anniversary if you want quiet. Wear comfortable shoes for the steps and cover shoulders and knees inside the temples.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%C3%B9ng_Temple",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_H%C3%B9ng"
+  ],
+  "images": [
+    { "file": "_images/den-hung-1.jpg", "altVi": "Đền Hạ dưới tán cây cổ thụ", "altEn": "The Lower Temple under old trees",
+      "credit": "Thang Nguyen", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_H%C3%B9ng,_%C4%91%E1%BB%81n_H%E1%BA%A1.jpg" },
+    { "file": "_images/den-hung-2.jpg", "altVi": "Đền Thượng trên đỉnh núi Nghĩa Lĩnh", "altEn": "The Upper Temple on top of Nghia Linh mountain",
+      "credit": "Thang Nguyen", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_H%C3%B9ng,_%C4%91%E1%BB%81n_Th%C6%B0%E1%BB%A3ng.jpg" },
+    { "file": "_images/den-hung-3.jpg", "altVi": "Đền Giếng ở sườn núi", "altEn": "The Well Temple on the hillside",
+      "credit": "Khương Việt Hà", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_H%C3%B9ng,_%C4%90%E1%BB%81n_Gi%E1%BA%BFng.jpg" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "GL",
+  "slug": "thap-doi-quy-nhon",
+  "placeType": "spot",
+  "nameVi": "Tháp Đôi Quy Nhơn",
+  "nameEn": "Twin Towers of Quy Nhơn (Tháp Đôi)",
+  "latitude": 13.7862,
+  "longitude": 109.2111,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước hai tháp, phường Quy Nhơn",
+  "summaryVi": "Hai ngôi tháp Chăm thế kỷ 12 đứng cạnh nhau giữa phố Quy Nhơn, mang dấu ấn rõ của nghệ thuật Khmer thời Angkor.",
+  "summaryEn": "Two 12th-century Cham towers standing side by side in the middle of Quy Nhơn, with clear traces of Angkor-era Khmer art.",
+  "storyVi": "Giữa nhà cửa, xe cộ của Quy Nhơn, hai khối tháp gạch đỏ sẫm bất ngờ hiện ra trong một khoảnh sân cỏ. Ở bốn góc mái, những hình chim thần Garuda bằng đá giơ cao hai tay như đang đỡ cả tòa tháp.\n\nTháp Đôi, còn gọi là tháp Hưng Thạnh, được người Chăm Pa xây vào khoảng cuối thế kỷ 12. Tháp phía bắc cao khoảng 20 mét, tháp phía nam thấp hơn một chút, chừng 18 mét. Khác với kiểu tháp nhiều tầng quen thuộc của người Chăm, mỗi tháp chỉ gồm một khối thân vuông và phần đỉnh hình tháp mặt cong, gợi nhớ những đền thờ Khmer thời Angkor. Đây là thời kỳ Chăm Pa và vương quốc Khmer giao lưu thường xuyên.\n\nChân tường tháp bắc bó bằng những tảng đá cát lớn tạo thành đài sen, xen giữa là hình voi, sư tử và người múa. Bên trong đặt bộ ngẫu tượng Linga – Yoni bằng sa thạch. Tháp bị tàn phá nặng trong chiến tranh và được trùng tu năm 1991; từ năm 1980 đã là di tích cấp quốc gia.\n\nĐi vòng quanh cả hai tháp, nhìn kỹ từng diềm đá chạm hình khỉ múa và các con vật lạ.\n\n**Mẹo nhỏ:** nắng cuối chiều làm gạch tháp ửng màu đẹp nhất; ghé vào giờ này rồi tiếp tục ra biển Quy Nhơn ngắm hoàng hôn.",
+  "storyEn": "Among the houses and traffic of Quy Nhơn, two dark red brick towers suddenly appear on a patch of lawn. At the corners of the roofs, stone Garuda birds raise their arms as if holding the whole building up.\n\nThe Twin Towers, also called the Hưng Thạnh towers, were built by the Cham around the late 12th century. The northern tower is about 20 metres tall, the southern one a little lower at about 18. Instead of the usual stepped Cham tower, each is a square body topped by a curved, pointed crown, much like a Khmer temple of the Angkor period, a time when Champa and the Khmer kingdom were in close contact.\n\nThe base of the northern tower is wrapped in large sandstone blocks forming a huge lotus, carved with elephants, lions and dancers. Inside stands a sandstone linga and yoni. Badly damaged during the war, the towers were restored in 1991 and have been a national heritage site since 1980.\n\nWalk all the way round both towers and look for the dancing monkeys and strange beasts on the stone friezes.\n\n**A tip:** late-afternoon light brings out the colour of the brick, and the beach is a short ride away for sunset.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_%C4%90%C3%B4i",
+    "https://baovanhoa.vn/diem-den/cum-thap-cham-ngan-tuoi-doc-dao-o-binh-dinh-hut-khach-checkin-56887.html"
+  ],
+  "images": [
+    { "file": "_images/thap-doi-quy-nhon-1.jpg", "altVi": "Hai ngôi tháp Chăm của Tháp Đôi", "altEn": "The two Cham towers of Tháp Đôi",
+      "credit": "Ms Sarah Welch", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Doi_Cham_Hindu_complex,_Quy_Nhon,_Binh_Dinh_Vietnam_041.jpg" },
+    { "file": "_images/thap-doi-quy-nhon-2.jpg", "altVi": "Chi tiết kiến trúc tháp Đôi", "altEn": "Architectural detail of the Twin Towers",
+      "credit": "Ms Sarah Welch", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Doi_Cham_Hindu_complex,_Quy_Nhon,_Binh_Dinh_Vietnam_223.jpg" },
+    { "file": "_images/thap-doi-quy-nhon-3.jpg", "altVi": "Bộ Linga – Yoni bên trong tháp", "altEn": "The linga and yoni inside the tower",
+      "credit": "Nguyễn Đông Sơn", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Linga-Yoni_trong_th%C3%A1p_%C4%90%C3%B4i,_B%C3%ACnh_%C4%90%E1%BB%8Bnh.JPG" }
+  ]
+}

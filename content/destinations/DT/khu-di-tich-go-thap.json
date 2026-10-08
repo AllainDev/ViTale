@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DT",
+  "slug": "khu-di-tich-go-thap",
+  "placeType": "complex",
+  "nameVi": "Khu di tích Gò Tháp",
+  "nameEn": "Gò Tháp Archaeological Site",
+  "latitude": 10.6040,
+  "longitude": 105.8280,
+  "radiusMeters": 400,
+  "checkinPointNote": "Mái che khu khảo cổ Gò Tháp Mười, giữa các cây cổ thụ",
+  "summaryVi": "Gò đất giữa Đồng Tháp Mười giữ nền móng gạch thời Phù Nam và đền thờ hai vị thủ lĩnh chống Pháp thế kỷ XIX.",
+  "summaryEn": "A low mound in the Plain of Reeds holding Funan-era brick ruins and the shrines of two 19th-century resistance leaders.",
+  "storyVi": "Giữa cánh đồng phẳng của Đồng Tháp Mười, một gò đất nhô lên chừng bốn mét, rợp bóng những cây cổ thụ hàng trăm năm tuổi. Dưới mái che giữa gò, những lớp gạch cổ lộ ra, xếp thành nền của một công trình từng dài hơn 17 m.\n\nĐây là dấu tích của thời Vương quốc Phù Nam, thuộc văn hóa Óc Eo. Năm 1944, nhà khảo cổ người Pháp L. Malleret đã ghi nhận ở đây gạch, bệ thờ yoni và những cột đá hoa cương lớn; sau năm 1975, các nhà khảo cổ Việt Nam đào tiếp và tìm thấy cả tượng thần Vishnu. Một tấm bia đá tìm ở Gò Tháp, có niên đại khoảng thế kỷ V, kể rằng vùng đầm lầy này được vua Jayavarman chinh phục rồi giao cho con trai là Gunavarman cai quản. Tấm bia nay được trưng bày ở bảo tàng lịch sử tại TP.HCM.\n\nGò Tháp còn là đại bản doanh của nghĩa quân Thiên hộ Võ Duy Dương và Đốc binh Nguyễn Tấn Kiều chống Pháp; đồn bị tấn công tháng 4 năm 1866, và Đốc binh Kiều mất cũng trong năm đó. Đi một vòng qua tháp Cổ Tự, đền thờ hai vị và miếu Bà Chúa Xứ. Năm 2012, khu di tích được xếp hạng di tích quốc gia đặc biệt.\n\n**Mẹo nhỏ:** nếu muốn xem lễ hội, hãy đến vào rằm tháng 3 âm lịch (vía Bà Chúa Xứ) hoặc rằm tháng 11 âm lịch (giỗ hai vị anh hùng). Ăn mặc kín đáo khi vào đền, miếu.",
+  "storyEn": "In the flat fields of the Plain of Reeds, a mound rises about four metres, shaded by trees several centuries old. Under a roof at its centre, old brickwork is exposed: the base of a building that once ran more than 17 metres long.\n\nThese are remains of the Funan kingdom and its Óc Eo culture. In 1944 the French archaeologist L. Malleret recorded bricks, a stone yoni and large granite columns here, and after 1975 Vietnamese archaeologists dug further, finding statues of Vishnu. A stone inscription from the site, dated to around the fifth century, tells of a prince Gunavarman, son of King Jayavarman, set over \"a realm wrested from the mud\". It is now on display at the Museum of Vietnamese History in Ho Chi Minh City.\n\nThe mound was also the headquarters of Võ Duy Dương and Nguyễn Tấn Kiều, who led resistance against the French. Their camp was attacked in April 1866, and Kiều died that same year. Walk on to the old pagoda, the shrines to the two men and the temple of the Lady of the Realm. The site was ranked a special national monument in 2012.\n\n**A tip:** festivals fall on the full moon of the third and eleventh lunar months. Dress modestly when entering the shrines.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/G%C3%B2_Th%C3%A1p",
+    "https://en.wikipedia.org/wiki/Funan"
+  ],
+  "images": [
+    { "file": "_images/khu-di-tich-go-thap-1.jpg", "altVi": "Nền móng gạch cổ được khai quật ở Gò Tháp Mười", "altEn": "Excavated ancient brick foundations at Gò Tháp Mười",
+      "credit": "Sgnpkd", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ruins_of_Go_Thap_Muoi,_Go_Thap_archaeological_site.jpg" },
+    { "file": "_images/khu-di-tich-go-thap-2.jpg", "altVi": "Mái che khu khảo cổ dưới những cây cổ thụ", "altEn": "The roof over the archaeological dig beneath old trees",
+      "credit": "trungydang", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khu_di_tich_khao_co_Go_thap,Th%C3%A1p_M%C6%B0%E1%BB%9Di,_%C4%90%E1%BB%93ng_Th%C3%A1p,_Vi%E1%BB%87t_Nam_-_panoramio.jpg" },
+    { "file": "_images/khu-di-tich-go-thap-3.jpg", "altVi": "Đền thờ Thiên hộ Võ Duy Dương và Đốc binh Kiều ở Gò Tháp", "altEn": "The shrine to Võ Duy Dương and Đốc Binh Kiều at Gò Tháp",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_th%E1%BB%9D_V%C3%B5_Duy_D%C6%B0%C6%A1ng_v%C3%A0_%C4%90%E1%BB%91c_Binh_Ki%E1%BB%81u.jpg" }
+  ]
+}

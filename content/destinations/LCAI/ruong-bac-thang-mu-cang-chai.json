@@ -1,0 +1,26 @@
+{
+  "provinceCode": "LCAI",
+  "slug": "ruong-bac-thang-mu-cang-chai",
+  "placeType": "vast",
+  "nameVi": "Ruộng bậc thang Mù Cang Chải",
+  "nameEn": "Mù Cang Chải Rice Terraces",
+  "latitude": 21.7832,
+  "longitude": 104.1689,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Vùng ruộng bậc thang La Pán Tẩn",
+  "summaryVi": "Những sườn đồi ruộng bậc thang của người H'Mông dưới chân dãy Hoàng Liên Sơn, vàng rực mùa lúa chín.",
+  "summaryEn": "Hmong rice terraces climbing the slopes below the Hoàng Liên Sơn range, turning gold at harvest time.",
+  "storyVi": "Cuối tháng 9, đầu tháng 10, những sườn đồi ở Mù Cang Chải chuyển sang màu vàng của lúa chín, lớp ruộng này gối lên lớp ruộng kia, từ đáy thung lũng lên tận lưng núi.\n\nMù Cang Chải nằm dưới chân dãy Hoàng Liên Sơn, ở độ cao trên 1.000 m. Vùng đất này trước thuộc tỉnh Yên Bái, từ năm 2025 thuộc tỉnh Lào Cai. Gần 90% cư dân là người H'Mông. Đất dốc, nước ít, nên họ san sườn núi thành những bậc ruộng hẹp, chỉ rộng chừng 1–1,5 m, rồi dẫn nước từ khe suối trên cao xuống bằng ống tre bổ đôi. Nước vào bậc trên cùng trước, rồi người ta mở bờ cho chảy dần xuống các bậc dưới, vừa không ngập vừa giữ được độ màu cho đất. Tên Mù Cang Chải được giải thích là “làng cây khô” — vậy mà nhờ những thửa ruộng ấy, cả vùng đồi lại xanh lên mỗi mùa lúa.\n\nRuộng bậc thang ở đây rộng khoảng 2.200 ha. Năm 2007, một phần được xếp hạng di tích quốc gia; năm 2019, danh thắng được nâng lên di tích quốc gia đặc biệt. Khách thường tìm đến các vùng ruộng ở La Pán Tẩn, Chế Cu Nha và Dế Xu Phình. Trên đường lên, bạn sẽ vượt **đèo Khau Phạ**, một trong những con đèo lớn của vùng Tây Bắc.\n\n**Mẹo nhỏ:** có hai mùa đáng đi nhất: **mùa nước đổ** khoảng tháng 5–6, khi ruộng vừa được dẫn nước, và **mùa lúa chín** khoảng tháng 9–10. Ruộng là sinh kế của người dân, đừng giẫm lên lúa hay bờ ruộng.",
+  "storyEn": "In late September and early October the hillsides of Mù Cang Chải turn gold with ripening rice, terrace stacked on terrace from the valley floor high up the slopes.\n\nMù Cang Chải lies at the foot of the Hoàng Liên Sơn range, more than 1,000 metres above sea level. It was part of Yên Bái province until 2025 and now belongs to Lào Cai. Almost nine in ten people here are Hmong. With steep land and little water, they levelled the mountainsides into narrow steps, only one to one and a half metres wide, and brought water down from streams higher up through bamboo pipes split in half. Water fills the top terrace first, then a gate in the bank lets it run down to the next, so nothing floods and the soil keeps its fertility.\n\nThe terraces cover about 2,200 hectares. They were first listed as a national heritage site in 2007, and in 2019 the landscape became a special national monument. La Pán Tẩn, Chế Cu Nha and Dế Xu Phình are the areas most visitors head for. On the way up you cross the **Khau Phạ Pass**, one of the great passes of the northwest.\n\n**A tip:** come in May or June, when water is let into the fields, or in September and October for the harvest. The fields are people's livelihood, so keep off the rice and the terrace edges.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ru%E1%BB%99ng_b%E1%BA%ADc_thang_M%C3%B9_Cang_Ch%E1%BA%A3i",
+    "https://en.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i_district",
+    "https://vi.wikipedia.org/wiki/M%C3%B9_Cang_Ch%E1%BA%A3i_(x%C3%A3)"
+  ],
+  "images": [
+    { "file": "_images/ruong-bac-thang-mu-cang-chai-1.jpg", "altVi": "Ruộng bậc thang ở La Pán Tẩn trong mây", "altEn": "Terraced fields at La Pán Tẩn under drifting cloud",
+      "credit": "Văn Ngọc Tăng", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_P%C3%A1n_T%E1%BA%A9n_Agriculture_(Unsplash).jpg" },
+    { "file": "_images/ruong-bac-thang-mu-cang-chai-2.jpg", "altVi": "Ruộng bậc thang mùa lúa chín ở Chế Cu Nha", "altEn": "Terraces at harvest time in Chế Cu Nha",
+      "credit": "Doan Tuan", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terraces_in_Che_Cu_Nha_commune,_Mu_Cang_Chai_(Unsplash).jpg" }
+  ]
+}

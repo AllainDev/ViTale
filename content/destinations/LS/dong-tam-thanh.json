@@ -1,0 +1,27 @@
+{
+  "provinceCode": "LS",
+  "slug": "dong-tam-thanh",
+  "placeType": "complex",
+  "nameVi": "Động Tam Thanh",
+  "nameEn": "Tam Thanh Cave",
+  "latitude": 21.8552,
+  "longitude": 106.7468,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân bậc đá lên cửa động Tam Thanh",
+  "summaryVi": "Ngôi chùa trong lòng núi đá vôi ở Lạng Sơn, có tượng Phật A Di Đà tạc vào vách đá và văn bia cổ.",
+  "summaryEn": "A pagoda inside a limestone hill in Lạng Sơn, with an Amitābha Buddha carved into the rock and centuries-old inscriptions.",
+  "storyVi": "Leo hết mấy chục bậc đá dưới tán cây là tới cửa động Tam Thanh. Vào sâu bên trong, ánh sáng lọt qua một ô cửa đá tự nhiên, nhìn ra cánh đồng phía ngoài.\n\nĐộng nằm trong dãy núi đá vôi ở phường Tam Thanh, tỉnh Lạng Sơn, và che chở ngôi chùa Tam Thanh; theo Đại Nam nhất thống chí, chùa có từ thời Lê. Trên vách đá có pho **tượng Phật A Di Đà** cao khoảng 2 m, tạc nổi trong hình một lá đề, áo cà sa buông chùm xuống tận gót, hai tay chỉ xuống đất. Trong động còn hồ Âm Ti nước trong quanh năm và nhiều tấm văn bia của các văn nhân qua nhiều thời kỳ; tấm cổ nhất khắc năm 1677, ghi lại việc xây dựng, tôn tạo chùa.\n\nCách đó chừng 700 m là động Nhị Thanh, gắn với tên tuổi Ngô Thì Sĩ, người từng làm đốc trấn Lạng Sơn ở thế kỷ 18. Nhiều thế hệ người Việt thuộc lòng câu ca dao in trong sách giáo khoa:\n\n*Đồng Đăng có phố Kỳ Lừa*\n*Có nàng Tô Thị, có chùa Tam Thanh.*\n\nCả động Tam Thanh, động Nhị Thanh, thành nhà Mạc và nàng Tô Thị hợp thành những cảnh đẹp quen thuộc nhất của xứ Lạng.\n\n**Mẹo nhỏ:** chùa vào hội chính ngày rằm tháng Giêng âm lịch, khi ấy rất đông người; đi ngày thường sẽ yên tĩnh hơn. Đây là nơi thờ tự, nên ăn mặc kín đáo và nói khẽ trong động.",
+  "storyEn": "Climb the stone steps under the trees and you reach the mouth of Tam Thanh Cave. Further in, daylight falls through a natural window in the rock, which looks out over the rice fields beyond.\n\nThe cave lies in a limestone ridge on the edge of Lạng Sơn and shelters Tam Thanh pagoda, which old records date to the Lê dynasty. Its best-known treasure is a **standing Amitābha Buddha** about two metres tall, carved in relief into the cave wall inside the outline of a bodhi leaf, his robe falling to his heels. There is also a small pond and a series of stone inscriptions left over the centuries; the oldest, from 1677, records the building and restoration of the pagoda.\n\nAbout 700 metres away is Nhị Thanh Cave, discovered in the 18th century by Ngô Thì Sĩ, then a commander at the Lạng Sơn garrison. Generations of Vietnamese schoolchildren have learned a folk verse that names Tam Thanh pagoda among the landmarks of the province, alongside Kỳ Lừa street and Lady Tô Thị.\n\n**A tip:** the main pagoda festival falls on the 15th day of the first lunar month and draws big crowds, so a weekday visit is calmer. This is a place of worship: dress modestly and keep your voice low inside the cave.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Tam_Thanh",
+    "https://en.wikipedia.org/wiki/L%E1%BA%A1ng_S%C6%A1n_province"
+  ],
+  "images": [
+    { "file": "_images/dong-tam-thanh-1.jpg", "altVi": "Bậc đá dẫn lên cửa động Tam Thanh", "altEn": "Stone steps leading up to the mouth of Tam Thanh Cave",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%ADa_hang_Tam_Thanh.jpg" },
+    { "file": "_images/dong-tam-thanh-2.jpg", "altVi": "Nhũ đá bên trong động Tam Thanh", "altEn": "Rock formations inside Tam Thanh Cave",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trong_%C4%91%E1%BB%99ng_Tam_Thanh.jpg" },
+    { "file": "_images/dong-tam-thanh-3.jpg", "altVi": "Tượng Phật tạc vào vách đá trong động", "altEn": "A Buddha figure carved into the cave wall",
+      "credit": "Adam Jones", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Interior_of_Tam_Thanh_Cave_-_Lang_Son_-_Vietnam_-_01_(48141751681).jpg" }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "provinceCode": "VL",
+  "slug": "ao-ba-om",
+  "placeType": "complex",
+  "nameVi": "Ao Bà Om và chùa Âng",
+  "nameEn": "Bà Om Pond and Âng Pagoda",
+  "latitude": 9.9177,
+  "longitude": 106.304,
+  "radiusMeters": 400,
+  "checkinPointNote": "Bờ ao Bà Om, cạnh Quốc lộ 53 (phường Nguyệt Hóa)",
+  "summaryVi": "Ao nước vuông giữa hàng sao, dầu cổ thụ rễ trồi trên cát, kề ngôi chùa Khmer cổ Angkorajaborey ở vùng Trà Vinh xưa.",
+  "summaryEn": "A square pond ringed by ancient trees with roots twisting above the sand, beside the old Khmer pagoda of Angkorajaborey near Trà Vinh.",
+  "storyVi": "Dưới hàng sao, dầu cổ thụ quanh ao Bà Om, rễ cây trồi hẳn lên mặt cát, uốn thành những hình thù kỳ lạ, đủ chỗ cho lũ trẻ trèo ngồi. Mặt ao phẳng lặng, điểm hoa sen, hoa súng.\n\nAo nằm ở phường Nguyệt Hóa, cách trung tâm Trà Vinh cũ chừng 7 km theo Quốc lộ 53, dài khoảng 500 m, rộng khoảng 300 m, nên còn được gọi là Ao Vuông. Truyền thuyết của người Khmer kể rằng, để có nước ngọt dùng mùa khô, dân làng tổ chức cuộc thi đào ao giữa nam và nữ; bên nào thua phải đi hỏi cưới bên kia. Phe nữ do bà Om dẫn đầu, gần sáng thả một chiếc đèn lồng ở phía đông. Phe nam tưởng sao Mai đã mọc nên nghỉ tay, và thua cuộc. Ao của phe nữ mang tên bà Om từ đó. Năm 1994, ao được công nhận là di tích cấp quốc gia.\n\nNgay bên cạnh là **chùa Âng** (Angkorajaborey), một trong những ngôi chùa Khmer cổ nhất vùng. Bảng di tích của chùa ghi chùa có từ năm 990; năm 1842 chùa được dựng lại bằng gỗ quý. Chính điện có mái ba cấp, đầu mái là rắn thần Naga, trong thờ Phật Thích Ca theo Phật giáo Nam tông. Đối diện chùa là Bảo tàng Văn hóa dân tộc Khmer.\n\n**Mẹo nhỏ:** lễ hội Ok Om Bok vào rằm tháng Mười âm lịch là dịp lớn nhất ở chùa Âng. Khi vào chánh điện, ăn mặc kín đáo và cởi giày dép.",
+  "storyEn": "Under the old trees around Bà Om Pond, the roots have pushed right up out of the sand and twisted into strange shapes, wide enough for children to sit on. The water is still, dotted with lotus and water lilies.\n\nThe pond lies about 7 km southwest of old Trà Vinh town along Highway 53, roughly 500 metres long and 300 wide, which is why it is also called the Square Pond. A Khmer legend tells of a pond-digging contest between the village men and women; the losers would have to propose marriage to the winners. The women, led by a woman named Om, floated a lantern in the east before dawn. The men took it for the morning star, stopped work, and lost. The women's pond has carried her name ever since, and became a national heritage site in 1994.\n\nNext door stands **Âng Pagoda** (Angkorajaborey), one of the oldest Khmer pagodas in the region. Its heritage plaque dates it to 990, and it was rebuilt in fine timber in 1842. The main hall has a three-tiered roof with naga serpents at the eaves and is devoted to the Buddha in the Theravada tradition. The Khmer Culture Museum sits opposite.\n\n**A tip:** the Ok Om Bok festival, at the full moon of the tenth lunar month, is the pagoda's biggest event. Dress modestly and take off your shoes in the main hall.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ao_B%C3%A0_Om",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_%C3%82ng"
+  ],
+  "images": [
+    { "file": "_images/ao-ba-om-1.jpg", "altVi": "Mặt nước ao Bà Om giữa hàng cây cổ thụ", "altEn": "The still water of Bà Om Pond framed by old trees",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ao_B%C3%A0_Om.jpg" },
+    { "file": "_images/ao-ba-om-2.jpg", "altVi": "Rễ cây cổ thụ trồi lên mặt đất quanh ao Bà Om", "altEn": "Ancient tree roots rising above the sand around the pond",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95_th%E1%BB%A5_%E1%BB%9F_ao_B%C3%A0_%C3%94m.jpg" },
+    { "file": "_images/ao-ba-om-3.jpg", "altVi": "Chính điện chùa Âng với mái cong kiểu Khmer", "altEn": "The main hall of Âng Pagoda with its Khmer-style roof",
+      "credit": "Bùi Thụy Đào Nguyên", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_%C3%82ng.jpg" }
+  ]
+}

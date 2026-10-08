@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HCM",
+  "slug": "cho-ben-thanh",
+  "placeType": "spot",
+  "nameVi": "Chợ Bến Thành",
+  "nameEn": "Bến Thành Market",
+  "latitude": 10.7721,
+  "longitude": 106.6982,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cửa nam có tháp đồng hồ, phía bùng binh Quách Thị Trang",
+  "summaryVi": "Ngôi chợ hơn trăm năm có tháp đồng hồ ở cửa nam, nơi mua cà phê, nước mắm và ăn trưa giữa Sài Gòn.",
+  "summaryEn": "A century-old market behind a clock tower, where Saigon sells coffee beans, fish sauce and a quick lunch at the stalls.",
+  "storyVi": "Đứng ở bùng binh trước cửa nam, ngước lên tháp đồng hồ, bạn đang nhìn hình ảnh được xem là biểu tượng không chính thức của Thành phố Hồ Chí Minh. Bên dưới, xe máy vòng quanh không dứt.\n\nCái tên Bến Thành có từ trước khi người Pháp đến: chợ xưa nằm bên bờ sông Bến Nghé, cạnh bến sông dẫn vào thành Gia Định, nên gọi là chợ Bến Thành. Chợ bị thiêu rụi năm 1859 khi thành thất thủ, dựng lại rồi lại cháy năm 1870. Năm 1912, người Pháp lấp một ao sình lầy gần ga xe lửa đi Mỹ Tho để xây chợ mới; công trình hoàn tất cuối tháng 3/1914, với lễ khánh thành kéo dài ba ngày. Trước năm 1975, nhiều người Sài Gòn vẫn quen gọi là chợ Sài Gòn hay chợ Mới.\n\nĐi vòng quanh bốn cửa trước khi vào trong. Năm 1952, xưởng mỹ nghệ Biên Hòa làm 12 bức phù điêu gốm gắn ở bốn cửa chợ, mỗi cửa ba bức; ở cửa nam là đầu bò và cá chép. Bên trong, phía bắc là trái cây, đồ tươi và các quầy ăn với phở, cơm tấm, bún bò; phía đông bán cà phê, trà, nước mắm, đồ khô.\n\n**Mẹo nhỏ:** đi tàu điện tuyến số 1 (mở cuối năm 2024) đến ga Bến Thành ngay cạnh chợ. Hỏi giá trước khi mua, và để ví ở túi trước khi chen vào các lối đi hẹp.",
+  "storyEn": "Stand at the roundabout facing the south gate and look up at the clock tower: this is the closest thing Ho Chi Minh City has to an unofficial emblem. Below it, motorbikes circle without pause.\n\nThe name is older than the French. The first market sat on the Bến Nghé river beside a landing that led to the Gia Định citadel: bến means wharf, thành means citadel. It burned when the citadel fell in 1859, was rebuilt, and burned again in 1870. In 1912 the French filled in a marsh near the Mỹ Tho railway station and began the present building, which was finished in March 1914 and opened with three days of celebrations.\n\nWalk around the outside first. In 1952 the Biên Hòa art workshop made twelve ceramic reliefs for the four gates, three on each; the south gate shows a bull's head and a carp. Inside, the north side is fruit, fresh produce and food stalls serving phở, broken rice and bún bò Huế. The east side sells coffee beans, tea, fish sauce and dried goods.\n\n**A tip:** Metro Line 1, opened in December 2024, stops at Ben Thanh station right next to the market. Ask the price before you buy, and keep your wallet in a front pocket in the narrow aisles.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_B%E1%BA%BFn_Th%C3%A0nh",
+    "https://en.wikipedia.org/wiki/B%E1%BA%BFn_Th%C3%A0nh_Market"
+  ],
+  "images": [
+    { "file": "_images/cho-ben-thanh-1.jpg", "altVi": "Tháp đồng hồ ở cửa nam chợ Bến Thành", "altEn": "The clock tower over the south gate of Bến Thành Market",
+      "credit": "Jean-Marie Hullot", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Thanh_Market.jpg" },
+    { "file": "_images/cho-ben-thanh-2.jpg", "altVi": "Toàn cảnh chợ Bến Thành nhìn từ phía bùng binh", "altEn": "Bến Thành Market seen from across the roundabout",
+      "credit": "Bahnfrend", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Thanh_Market,_2023_(01).jpg" },
+    { "file": "_images/cho-ben-thanh-3.jpg", "altVi": "Lối đi giữa các sạp hàng bên trong chợ", "altEn": "An aisle between the stalls inside the market",
+      "credit": "Bahnfrend", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Thanh_Market,_2023_(05).jpg" }
+  ]
+}

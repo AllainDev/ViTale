@@ -1,0 +1,27 @@
+{
+  "provinceCode": "QT",
+  "slug": "dia-dao-vinh-moc",
+  "placeType": "complex",
+  "nameVi": "Địa đạo Vịnh Mốc",
+  "nameEn": "Vịnh Mốc Tunnels",
+  "latitude": 17.073,
+  "longitude": 107.111,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khu bảo tàng và lối vào địa đạo, thôn Vịnh Mốc",
+  "summaryVi": "Làng ngầm ba tầng trong lòng đất đỏ ven biển, nơi dân làng sống qua những năm bom đạn và 17 em bé chào đời.",
+  "summaryEn": "A three-level underground village dug into red earth by the sea, where families lived through years of bombing and seventeen babies were born.",
+  "storyVi": "Bước xuống những bậc đất đầu tiên, không khí mát hẳn đi và ánh sáng tắt dần. Hai bên đường hầm là những hốc nhỏ khoét vào vách đất, mỗi hốc từng là chỗ ở của cả một gia đình.\n\nVịnh Mốc nằm ngay phía bắc sông Bến Hải, sát giới tuyến chia cắt hai miền thời chiến tranh. Vùng Vĩnh Linh khi ấy bị ném bom liên tục; tính bình quân, mỗi người dân phải chịu khoảng 7 tấn bom đạn. Để sống sót, dân làng đào xuống lòng đất bằng dụng cụ thô sơ, huy động khoảng 18.000 ngày công. Địa đạo dài gần 2.000 m, chia làm ba tầng, có 13 cửa ra vào: bảy cửa mở ra biển, sáu cửa thông lên đồi. Dưới lòng đất có giếng nước, hội trường, trạm xá, phòng hộ sinh và bếp. Địa đạo còn là nơi tiếp tế cho đảo Cồn Cỏ ngoài khơi.\n\nTrong những năm tồn tại, không ai trong địa đạo thiệt mạng, và 17 em bé đã ra đời dưới lòng đất. Khu bảo tàng địa đạo mở cửa đón khách từ năm 1995.\n\nĐi hết một vòng đường hầm rồi ra cửa hầm phía biển, bạn sẽ thấy sóng vỗ ngay dưới chân vách đất.\n\n**Mẹo nhỏ:** đường hầm thấp và hẹp ở nhiều đoạn, nên mặc quần áo gọn, đi giày đế bằng và luôn đi cùng hướng dẫn viên. Địa đạo nay thuộc xã Cửa Tùng, tỉnh Quảng Trị.",
+  "storyEn": "A few steps down and the air turns cool and the light fades. Along both sides of the tunnel are small niches cut into the earth, each once the home of an entire family.\n\nVịnh Mốc lies just north of the Bến Hải River, the line that divided Vietnam during the war. The Vĩnh Linh area was bombed relentlessly, with an average of around seven tonnes of bombs for every inhabitant. To survive, villagers dug into the ground with simple tools, putting in some 18,000 days of labour. The tunnels run for nearly 2,000 metres on three levels, with 13 entrances: seven opening onto the sea and six onto the hillside. Underground there were wells, a meeting hall, a clinic, a maternity room and kitchens. The tunnels were also used to supply Cồn Cỏ island offshore.\n\nNo one living in the tunnels was killed, and 17 babies were born down here. The tunnel museum opened to visitors in 1995.\n\nWalk the full loop and come out at a sea exit, where waves break just below the cliff.\n\n**A tip:** parts of the tunnels are low and narrow, so wear comfortable clothes and flat shoes, and stay with a guide.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%8Ba_%C4%91%E1%BA%A1o_V%E1%BB%8Bnh_M%E1%BB%91c",
+    "https://en.wikipedia.org/wiki/V%E1%BB%8Bnh_M%E1%BB%91c_tunnels"
+  ],
+  "images": [
+    { "file": "_images/dia-dao-vinh-moc-1.jpg", "altVi": "Các cửa địa đạo mở ra bờ biển", "altEn": "Tunnel exits opening onto the shore",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vinh_Moc_tunnels,_Vietnam,_South_China_Sea_exits.jpg" },
+    { "file": "_images/dia-dao-vinh-moc-2.jpg", "altVi": "Mô hình một gia đình trong căn hầm nhỏ", "altEn": "A model of a family in one of the small tunnel rooms",
+      "credit": "Margrethe Store", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vinh_Moc_tunnels,_family_room.jpg" },
+    { "file": "_images/dia-dao-vinh-moc-3.jpg", "altVi": "Các cửa địa đạo trên sườn đồi", "altEn": "Tunnel entrances on the wooded hillside",
+      "credit": "Vyacheslav Argenberg", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vinh_Moc_tunnels,_Vietnam,_Entry_points_on_the_hills.jpg" }
+  ]
+}

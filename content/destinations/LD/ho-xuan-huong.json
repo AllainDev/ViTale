@@ -1,0 +1,28 @@
+{
+  "provinceCode": "LD",
+  "slug": "ho-xuan-huong",
+  "placeType": "complex",
+  "nameVi": "Hồ Xuân Hương (Đà Lạt)",
+  "nameEn": "Xuan Huong Lake, Da Lat",
+  "latitude": 11.9419,
+  "longitude": 108.4467,
+  "radiusMeters": 1000,
+  "checkinPointNote": "Bờ hồ trước nhà Thủy Tạ",
+  "summaryVi": "Hồ nước hình trăng lưỡi liềm giữa lòng Đà Lạt, bao quanh là rừng thông, bãi cỏ và lối dạo bộ ven hồ.",
+  "summaryEn": "A crescent-shaped lake at the heart of Da Lat, circled by pine trees, lawns and a lakeside path.",
+  "storyVi": "Buổi sáng ở Đà Lạt, sương còn vương trên mặt hồ Xuân Hương, những người đi bộ đã bắt đầu vòng quanh bờ, và ngôi nhà trắng Thủy Tạ in bóng xuống mặt nước.\n\nHồ nằm giữa trung tâm Đà Lạt, ở độ cao khoảng 1.500 m trên cao nguyên Lâm Viên. Đây là hồ nhân tạo hình trăng lưỡi liềm, rộng chừng 25 ha, chu vi khoảng 5 km. Trước năm 1919, nơi này là thung lũng có suối Cam Ly chảy qua. Năm 1919, kỹ sư Labbé cho đắp đập ngăn suối thành hồ; năm 1923 có thêm một đập phía dưới. Tháng 3 năm 1932, một cơn bão lớn làm vỡ cả hai đập. Năm 1934–1935, kỹ sư Trần Đăng Khoa thiết kế một đập đá vững chắc hơn, tạo nên hồ như ngày nay; người dân quen gọi cây cầu trên đập là cầu Ông Đạo.\n\nThời Pháp, hồ được gọi là Grand Lac. Năm 1953 hồ được đổi tên thành Xuân Hương: có người nói vì mùa xuân cây cỏ quanh hồ tỏa hương, có người cho là để nhớ nữ sĩ Hồ Xuân Hương.\n\nĐi một vòng quanh hồ, bạn sẽ qua vườn hoa thành phố, công viên Yersin, đồi Cù và quảng trường Lâm Viên. Ghé Thủy Tạ, gọi một ly cà phê và ngồi nhìn mặt nước.\n\n**Mẹo nhỏ:** Đà Lạt mát quanh năm nhưng đêm xuống khá lạnh, nên mang theo áo khoác. Mùa khô, từ tháng 11 đến tháng 4, là lúc dạo quanh hồ dễ chịu nhất.",
+  "storyEn": "Early in the morning, mist still hangs over Xuan Huong Lake, the first walkers are already making their loop of the shore, and the white Thủy Tạ pavilion sits reflected in the water.\n\nThe lake fills the centre of Da Lat, about 1,500 metres up on the Langbiang Plateau. It is man-made: a crescent of around 25 hectares with a shoreline of roughly five kilometres. Until 1919 this was a valley with the Cam Ly stream running through it. That year the engineer Labbé dammed the stream, and a second dam followed in 1923. In March 1932 a major storm broke both. In 1934–35 the engineer Trần Đăng Khoa built a stronger stone dam, which created the lake you see today.\n\nThe French called it the Grand Lac. In 1953 it was renamed Xuân Hương, perhaps for the scent of the plants along its banks in spring, or perhaps in memory of the poet Hồ Xuân Hương; the question is still open.\n\nA full circuit takes you past the city flower garden, Yersin Park, the rolling Đồi Cù hill and Lâm Viên Square. Stop at Thủy Tạ for a coffee and watch the water.\n\n**A tip:** Da Lat is cool all year but the nights turn cold, so bring a jacket. The dry season, November to April, is the most pleasant time for a walk around the lake.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_Xu%C3%A2n_H%C6%B0%C6%A1ng_(h%E1%BB%93_n%C6%B0%E1%BB%9Bc)",
+    "https://en.wikipedia.org/wiki/Xu%C3%A2n_H%C6%B0%C6%A1ng_Lake",
+    "https://en.wikipedia.org/wiki/Da_Lat"
+  ],
+  "images": [
+    { "file": "_images/ho-xuan-huong-1.jpg", "altVi": "Nhà Thủy Tạ bên hồ Xuân Hương", "altEn": "The Thủy Tạ pavilion on Xuan Huong Lake",
+      "credit": "Diane Selwyn", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Xuan_Huong_03.jpg" },
+    { "file": "_images/ho-xuan-huong-2.jpg", "altVi": "Mặt hồ Xuân Hương dưới trời xanh", "altEn": "Xuan Huong Lake under a blue sky",
+      "credit": "Diane Selwyn", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xuan_Huong_Lake_19.jpg" },
+    { "file": "_images/ho-xuan-huong-3.jpg", "altVi": "Bãi cỏ và ghế đá ven hồ Xuân Hương", "altEn": "Lawn and a bench on the shore of Xuan Huong Lake",
+      "credit": "Ryan Milani", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:The_lakein_Dalat_(16978657301).jpg" }
+  ]
+}

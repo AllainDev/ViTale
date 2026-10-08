@@ -1,0 +1,27 @@
+{
+  "provinceCode": "BN",
+  "slug": "chua-but-thap",
+  "placeType": "spot",
+  "nameVi": "Chùa Bút Tháp",
+  "nameEn": "But Thap Pagoda",
+  "latitude": 21.0608,
+  "longitude": 106.0222,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng tam quan, bên đê sông Đuống",
+  "summaryVi": "Ngôi chùa thế kỷ 17 bên đê sông Đuống, nơi có pho tượng Quan Âm nghìn mắt nghìn tay, bảo vật quốc gia.",
+  "summaryEn": "A 17th-century pagoda by the Duong River dyke, home to a thousand-armed, thousand-eyed Guanyin statue listed as a national treasure.",
+  "storyVi": "Từ trên đê sông Đuống bước xuống, qua cổng tam quan là một khoảng sân lát gạch cũ, gác chuông hai tầng tám mái, và sự yên tĩnh của một ngôi chùa làng cổ.\n\nChùa Bút Tháp, tên chữ là Ninh Phúc tự, được cho là có từ thời Trần. Đến thế kỷ 17, chùa nổi tiếng với thiền sư Chuyết Chuyết, người Phúc Kiến sang Việt Nam năm 1633. Sau đó, Hoàng thái hậu Trịnh Thị Ngọc Trúc về đây tu hành, cùng con gái bỏ tiền của trùng tu chùa; năm 1647 công trình hoàn thành. Quy mô chùa ngày nay về cơ bản vẫn là ngôi chùa của thời kỳ đó, với mười nếp nhà trên một trục dài hơn 100 mét.\n\nĐiều khiến người ta tìm về là pho **tượng Quan Âm nghìn mắt nghìn tay** bằng gỗ, tác phẩm thế kỷ 17, được công nhận là Bảo vật quốc gia năm 2012. Hãy để ý cả những bức chạm đá trên lan can: tổng cộng 51 bức, khắc chim, thú, hoa lá. Ngọn **tháp Báo Nghiêm** bằng đá đã đặt tên cho cả ngôi chùa: năm 1876, vua Tự Đức đi qua, thấy ngọn tháp lớn liền gọi là Bút Tháp.\n\nTrong phủ thờ phía sau còn hai pho tượng chân dung bà Trịnh Thị Ngọc Trúc và công chúa Ngọc Duyên, ngồi trong dáng tọa thiền.\n\n**Mẹo nhỏ:** đi buổi sáng cho mát và vắng. Ăn mặc kín đáo và giữ im lặng trong chính điện.",
+  "storyEn": "Step down from the Duong River dyke, through the three-arched gate, and you are in a courtyard of old brick with a two-storey bell tower and the hush of an old village pagoda.\n\nBut Thap, formally Ninh Phuc Pagoda, is thought to date from the Tran dynasty. In the 17th century it became known through the Zen master Chuyet Chuyet, who came from Fujian in 1633. Later the Queen Mother Trinh Thi Ngoc Truc retired here as a nun and, with her daughter, paid for a full rebuilding, finished in 1647. What you see today is essentially that pagoda: ten buildings strung along an axis more than 100 metres long.\n\nThe draw is the wooden **thousand-armed, thousand-eyed Guanyin**, a 17th-century masterpiece declared a national treasure in 2012. Look closely at the stone balustrades too, carved with 51 panels of birds, animals and plants. The stone **Bao Nghiem tower** gave the whole pagoda its popular name: passing by in 1876, Emperor Tu Duc saw the great tower and called it But Thap, the brush tower.\n\nIn the rear hall, two portrait statues show the Queen Mother and Princess Ngoc Duyen seated in meditation.\n\n**A tip:** come in the morning, when it is cooler and quieter. Dress modestly and keep your voice low in the main hall.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%C3%BAt_Th%C3%A1p_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_B%C3%BAt_Th%C3%A1p"
+  ],
+  "images": [
+    { "file": "_images/chua-but-thap-1.jpg", "altVi": "Lối vào chùa Bút Tháp", "altEn": "Entrance to But Thap Pagoda",
+      "credit": "Jean-Pierre Dalbéra", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%27entr%C3%A9e_de_la_pagode_But_Thap.jpg" },
+    { "file": "_images/chua-but-thap-2.jpg", "altVi": "Cầu đá trong chùa Bút Tháp", "altEn": "The stone bridge inside But Thap Pagoda",
+      "credit": "Jean-Pierre Dalbéra", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_pont_de_pierre_de_la_pagode_But_Thap.jpg" },
+    { "file": "_images/chua-but-thap-3.jpg", "altVi": "Tượng Quan Âm nghìn mắt nghìn tay", "altEn": "The thousand-armed, thousand-eyed Guanyin statue",
+      "credit": "Khangoii", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quan_%C3%A2m_ch%C3%B9a_B%C3%BAt_Th%C3%A1p_02.jpg" }
+  ]
+}

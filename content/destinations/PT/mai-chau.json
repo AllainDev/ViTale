@@ -1,0 +1,27 @@
+{
+  "provinceCode": "PT",
+  "slug": "mai-chau",
+  "placeType": "town",
+  "nameVi": "Mai Châu",
+  "nameEn": "Mai Chau",
+  "latitude": 20.6547,
+  "longitude": 105.0737,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Bản Lác, khu nhà sàn đón khách",
+  "summaryVi": "Thung lũng lúa phẳng giữa núi, nơi người Thái sống trong những nếp nhà sàn và đón khách ngủ lại qua đêm.",
+  "summaryEn": "A flat valley of rice fields ringed by mountains, where Thai families live in stilt houses and open their homes to overnight guests.",
+  "storyVi": "Chiều xuống, khói bếp bốc lên từ những mái nhà sàn, ruộng lúa trước mặt chuyển sang màu vàng nhạt, và tiếng khung cửi lách cách vọng ra từ gầm sàn nhà ai đó. Đó là lúc Mai Châu dễ thương nhất.\n\nMai Châu là vùng đất của người Thái, xưa thuộc tỉnh Hòa Bình, từ năm 2025 thuộc tỉnh Phú Thọ. Khác với nhiều vùng núi phía tây bắc, thung lũng này khá bằng phẳng, nhiều sông suối, nên người dân sớm trồng lúa nước. Văn hóa Thái hiện rõ trong kiến trúc nhà sàn, trong điệu múa xòe, nhảy sạp, chiếc khăn piêu và những tấm thổ cẩm.\n\nĐiểm được nhiều người biết nhất là **bản Lác**, ngôi làng Thái với những dãy nhà sàn nay nhiều nhà nhận khách ở lại. Hãy thuê xe đạp đi chậm qua đồng lúa sang các bản lân cận, ghé xem người dân dệt vải, rồi tối về ngồi bên mâm cơm có xôi nếp nương, cơm lam, cá suối nướng.\n\nNếu còn thời gian, bạn có thể lên Hang Kia ngắm mây buổi sớm, hoặc tìm phiên chợ Pà Cò của người Mông.\n\n**Mẹo nhỏ:** cởi giày trước khi bước lên cầu thang nhà sàn. Muốn mua thổ cẩm, hãy hỏi chính người dệt, và đừng chụp ảnh người dân khi chưa hỏi ý họ.",
+  "storyEn": "Towards evening, cooking smoke rises from the stilt-house roofs, the rice in front of you turns pale gold, and the clack of a loom drifts out from under someone's floor. That is Mai Chau at its best.\n\nThis is Thai country. The valley belonged to Hoa Binh province until the 2025 reorganisation and is now part of Phu Tho. Unlike much of the north-west it is fairly flat and well watered, so the people here took up wet-rice farming early. Thai culture shows in the stilt houses, in the xoe circle dance and bamboo dance, in the embroidered pieu headscarf and in the woven cloth.\n\nThe best-known village is **Ban Lac**, a Thai settlement whose stilt houses now welcome guests for the night. Hire a bicycle and roll slowly through the fields to the neighbouring villages, stop to watch someone weaving, then come back to a dinner of upland sticky rice, rice cooked in bamboo and grilled stream fish.\n\nWith more time, head up to Hang Kia for early-morning clouds, or look for the Hmong market at Pa Co.\n\n**A tip:** take your shoes off before climbing into a stilt house. Buy textiles from the weavers themselves, and ask before photographing people.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Mai_Ch%C3%A2u_(huy%E1%BB%87n)",
+    "https://en.wikipedia.org/wiki/Mai_Ch%C3%A2u_district"
+  ],
+  "images": [
+    { "file": "_images/mai-chau-1.jpg", "altVi": "Nhà sàn giữa đồng lúa Mai Châu", "altEn": "Stilt houses among the rice fields of Mai Chau",
+      "credit": "Franzfoto", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mai_Chau_-_H%C3%A4user_im_Reisfeld.jpg" },
+    { "file": "_images/mai-chau-2.jpg", "altVi": "Cánh đồng bản Lác", "altEn": "Rice fields at Ban Lac",
+      "credit": "Motbit", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A1nh_%C4%91%E1%BB%93ng_b%E1%BA%A3n_L%C3%A1c.jpg" },
+    { "file": "_images/mai-chau-3.jpg", "altVi": "Ruộng lúa trong thung lũng Mai Châu", "altEn": "Rice paddies in the Mai Chau valley",
+      "credit": "Shyamal", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mai_Chau_rice_field.jpg" }
+  ]
+}

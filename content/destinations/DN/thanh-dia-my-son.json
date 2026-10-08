@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DN",
+  "slug": "thanh-dia-my-son",
+  "placeType": "complex",
+  "nameVi": "Thánh địa Mỹ Sơn",
+  "nameEn": "Mỹ Sơn Sanctuary",
+  "latitude": 15.763,
+  "longitude": 108.1241,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cụm tháp B, C, D ở trung tâm thánh địa",
+  "summaryVi": "Đền tháp gạch Chăm Pa trong thung lũng núi bao quanh, nơi các vương triều Chăm thờ thần Shiva suốt nhiều thế kỷ.",
+  "summaryEn": "Ruined brick temples of the Champa kings in a valley ringed by hills, where Shiva was worshipped for centuries.",
+  "storyVi": "Sáng sớm, sương còn bám trên những ngọn đồi quanh thung lũng, và các tháp gạch đỏ sẫm hiện ra giữa cỏ cây, rêu phủ chân tường.\n\nTừ khoảng thế kỷ 4 đến thế kỷ 13, thung lũng rộng chừng 2 km này là nơi các vương triều Chăm Pa hành lễ, đồng thời là nơi chôn cất vua chúa và những bậc tu hành quyền thế. Những dấu tích sớm nhất gắn với vua **Bhadravarman I**, người dựng đền thờ linga và thần Shiva. Ngôi đền đầu tiên làm bằng gỗ, về sau bị cháy; đầu thế kỷ 7, vua Sambhuvarman cho xây lại bằng gạch. Các đời vua sau tiếp tục dựng thêm, đến lúc cả khu có hơn 70 công trình. Cách người Chăm nung gạch và gắn kết các viên gạch đến nay vẫn còn nhiều điều chưa giải đáp.\n\nNăm 1999, Thánh địa Mỹ Sơn được UNESCO ghi danh là Di sản Văn hóa Thế giới. Nhiều tháp, trong đó có tháp A1 từng được coi là kiệt tác, đã bị phá hủy trong chiến tranh. Các cụm B, C, D ở trung tâm còn giữ được nhiều nhất.\n\nĐi chậm qua từng cụm tháp, nhìn kỹ những mảng chạm khắc còn sót lại trên tường gạch, rồi ghé nhà trưng bày gần lối vào để hiểu thêm về từng nhóm.\n\n**Mẹo nhỏ:** trong thung lũng rất nóng vào buổi trưa; đến ngay khi mở cửa, mang nước, mũ và giày đi bộ.",
+  "storyEn": "Early in the morning mist still clings to the hills around the valley, and the dark red brick towers appear among the trees, moss creeping up their walls.\n\nFrom roughly the 4th to the 13th century, this valley about two kilometres wide was where the kings of Champa held their religious ceremonies and buried their royalty. The earliest records point to **King Bhadravarman I**, who founded a shrine to Shiva here and dedicated the whole valley to the god. His inscription ends with a plea to his successors: \"Out of compassion for me do not destroy what I have given.\" The first wooden temple later burned, and in the 7th century King Sambhuvarman rebuilt it. At one time the site held more than seventy temples.\n\nUNESCO listed Mỹ Sơn as a World Heritage Site in 1999. Much of it, including the celebrated temple A1, was destroyed during the war, but the central groups B, C and D still stand.\n\nWalk slowly between the groups and look closely at the carvings left on the brick, then stop at the exhibition hall near the entrance.\n\n**A tip:** the valley gets very hot by midday. Arrive at opening time and bring water, a hat and walking shoes.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M%E1%BB%B9_S%C6%A1n_archaeological_site",
+    "https://vi.wikipedia.org/wiki/Th%C3%A1nh_%C4%91%E1%BB%8Ba_M%E1%BB%B9_S%C6%A1n"
+  ],
+  "images": [
+    { "file": "_images/thanh-dia-my-son-1.jpg", "altVi": "Các tháp gạch thuộc cụm B, C, D ở Mỹ Sơn", "altEn": "Brick temples of groups B, C and D at Mỹ Sơn",
+      "credit": "Chainwit.", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:2024_-_M%E1%BB%B9_S%C6%A1n_Group_B,_C_and_D_-_img_01.jpg" },
+    { "file": "_images/thanh-dia-my-son-2.jpg", "altVi": "Toàn cảnh phế tích cụm A ở Mỹ Sơn", "altEn": "Overview of the ruins of group A",
+      "credit": "Tycho", "license": "CC BY 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%E1%BB%B9_S%C6%A1n_sanctuary_group_A.jpg" },
+    { "file": "_images/thanh-dia-my-son-3.jpg", "altVi": "Đền tháp Chăm giữa cây xanh ở Mỹ Sơn", "altEn": "A Cham temple among the trees at Mỹ Sơn",
+      "credit": "Andre Hospers", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%E1%BB%B9_S%C6%A1n_Vietnam_Temple.jpg" }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "provinceCode": "TH",
+  "slug": "thanh-nha-ho",
+  "placeType": "complex",
+  "nameVi": "Thành nhà Hồ",
+  "nameEn": "Citadel of the Hồ Dynasty",
+  "latitude": 20.0745,
+  "longitude": 105.6048,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng Nam (cửa Tiền) của Thành nhà Hồ",
+  "summaryVi": "Tòa thành đá cuối thế kỷ XIV, xây trong khoảng ba tháng, những khối đá lớn ghép khít mà không cần chất kết dính.",
+  "summaryEn": "A late 14th-century stone citadel raised in about three months, its huge blocks fitted together without mortar.",
+  "storyVi": "Đứng dưới vòm cổng Nam, ngước lên sẽ thấy những phiến đá xanh xếp hình múi bưởi, ghép vào nhau mà không cần chất kết dính nào. Hơn sáu thế kỷ đã qua, cổng thành vẫn đứng đó giữa cánh đồng.\n\nThành được xây năm 1397, cuối đời Trần, theo lệnh của quyền thần Hồ Quý Ly, và chỉ mất khoảng ba tháng. Ba năm sau, năm 1400, Hồ Quý Ly lập ra nhà Hồ, và Tây Đô trở thành kinh thành của triều đại mới; dân gian vì thế quen gọi là Thành nhà Hồ. Thành nội gần vuông, cạnh bắc – nam dài 870,5 m, cạnh đông – tây 883,5 m, mặt ngoài ghép bằng những khối đá trung bình 2 m × 1 m × 0,7 m. Cổng Nam là cổng lớn nhất, gồm ba cửa vòm, cao 9,5 m.\n\nCung điện bên trong đã mất, nay chỉ còn bốn cổng thành, các đoạn tường đá và dấu tích đàn tế Nam Giao ở phía nam. Ngày 27 tháng 6 năm 2011, UNESCO công nhận Thành nhà Hồ là di sản văn hóa thế giới.\n\nHãy đi bộ dọc tường thành để cảm nhận kích thước những khối đá, rồi ghé đàn Nam Giao dưới chân núi Đốn Sơn.\n\n**Mẹo nhỏ:** khu di tích rộng và ít bóng cây, nên đi vào sáng sớm hoặc chiều muộn, mang theo nón và nước. Thành nay thuộc xã Tây Đô, tỉnh Thanh Hóa.",
+  "storyEn": "Stand under the arch of the South Gate and look up: the stones are cut in wedges and fitted together without any mortar. More than six centuries on, the gate still stands among the rice fields.\n\nThe citadel was built in 1397, at the end of the Trần dynasty, on the orders of the powerful minister Hồ Quý Ly, and took only about three months. In 1400 he founded his own Hồ dynasty and made this Western Capital its seat, which is why people still call it the Hồ Citadel. The inner citadel is almost square, 870.5 metres north to south and 883.5 metres east to west, faced with stone blocks averaging two metres by one metre by 0.7 metres. The South Gate, the largest, has three arched passages and stands 9.5 metres high.\n\nThe palaces inside are gone. What remains are four gates, stretches of stone wall and the site of the Nam Giao altar to the south. UNESCO inscribed the citadel as a World Heritage Site on 27 June 2011.\n\nWalk along the wall to get a feel for the size of the blocks.\n\n**A tip:** the site is open and has little shade, so come early or late in the day with a hat and water.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A0nh_nh%C3%A0_H%E1%BB%93",
+    "https://en.wikipedia.org/wiki/Citadel_of_the_H%E1%BB%93_Dynasty"
+  ],
+  "images": [
+    { "file": "_images/thanh-nha-ho-1.jpg", "altVi": "Cổng thành đá của Thành nhà Hồ", "altEn": "A stone gate of the Hồ Dynasty citadel",
+      "credit": "Loi Nguyen Duc", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_dynasty's_citadel,_Vietnam.jpg" },
+    { "file": "_images/thanh-nha-ho-2.jpg", "altVi": "Vòm cổng Nam xây bằng những khối đá lớn", "altEn": "The arches of the South Gate, built from massive stone blocks",
+      "credit": "Silviculture", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tay_Do_castle_South_gate.JPG" }
+  ]
+}

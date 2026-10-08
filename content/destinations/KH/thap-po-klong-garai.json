@@ -1,0 +1,28 @@
+{
+  "provinceCode": "KH",
+  "slug": "thap-po-klong-garai",
+  "placeType": "complex",
+  "nameVi": "Tháp Po Klong Garai",
+  "nameEn": "Po Klong Garai Cham Towers",
+  "latitude": 11.6017,
+  "longitude": 108.9462,
+  "radiusMeters": 400,
+  "checkinPointNote": "Lối lên đồi Trầu, trước tháp cổng",
+  "summaryVi": "Ba ngôi tháp Chăm trên đồi Trầu, thờ vua Po Klong Garai và vẫn là nơi người Chăm về dự lễ hội.",
+  "summaryEn": "Three Cham brick towers on Trầu Hill, built to honour King Po Klong Garai and still a gathering place for Cham festivals.",
+  "storyVi": "Trên đỉnh đồi Trầu, ba ngôi tháp gạch đứng giữa nắng gió, nhìn xuống những mái nhà của vùng Phan Rang trải dài bên dưới.\n\nTháp được xây vào cuối thế kỷ 13, đầu thế kỷ 14, dưới thời vua Chế Mân, để thờ vua Po Klong Garai (1151–1205). Truyền thuyết Chăm kể ông vốn là cậu bé nghèo tên Jatol, mình đầy ghẻ chốc, lớn lên đi buôn trầu kiếm sống. Một hôm, người bạn thấy hai con rồng trắng liếm mình Jatol, và từ đó chàng trở nên khôi ngô khác thường. Năm 1167 ông lên ngôi. Khi quân Chân Lạp đánh phá Panduranga, ông không muốn đổ máu nên thách tướng giặc thi xây tháp; bên ông xong trước, quân Chân Lạp phải rút về.\n\nQuần thể gồm tháp chính cao 20,5 m, tháp lửa mái hình yên ngựa và tháp cổng. Trên cửa tháp chính là tượng thần Shiva, được xem là một kiệt tác của phong cách Tháp Mắm. Bên trong thờ một mukhalinga, tức linga có khắc mặt người, mà người Chăm coi là chính vua Po Klong Garai. Năm 2024, tượng thờ vua trong tháp được công nhận Bảo vật Quốc gia.\n\nĐến đúng dịp lễ hội Katê, thường rơi vào khoảng cuối tháng 9 đến cuối tháng 10 dương lịch, bạn sẽ nghe tiếng trống Gi Năng, trống Paranưng và kèn Saranai vang quanh chân tháp.\n\n**Mẹo nhỏ:** đồi trống, ít bóng mát, nên mang nước, nón và lên tháp vào sáng sớm hoặc chiều muộn. Tháp thuộc phường Đô Vinh, tỉnh Khánh Hòa (trước năm 2025 thuộc tỉnh Ninh Thuận).",
+  "storyEn": "On top of Trầu Hill three brick towers stand in the sun and wind, looking out over the rooftops of Phan Rang spread out below.\n\nThey were raised in the late 13th or early 14th century under King Jaya Simhavarman III, known in Vietnamese as Chế Mân, to honour King Po Klong Garai. Cham legend says he began life as a poor boy named Jatol, covered in sores, who grew up trading betel leaves. One day a friend found two white dragons licking him, and from then on he was a remarkably handsome young man. He became king in 1167. When a Khmer army attacked Panduranga, he refused to shed blood and challenged their general to a tower-building contest. His side finished first, and the invaders went home.\n\nThe group consists of the main tower, 20.5 metres tall, a saddle-roofed fire tower and a gate tower. Over the main door is a carving of Shiva regarded as a masterpiece of the Tháp Mắm style. Inside is a mukhalinga, a linga with a human face, which the Cham regard as the king himself. In 2024 the king's statue in the tower was declared a National Treasure.\n\nIf you come during the Katé festival, usually between late September and late October, drums and the saranai oboe sound around the towers.\n\n**A tip:** the hill has little shade, so bring water and a hat and go early or late in the day. The towers are in Đô Vinh ward, Khánh Hòa province; before 2025 this was Ninh Thuận.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_Po_Klong_Garai",
+    "https://en.wikipedia.org/wiki/Po_Klong_Garai_Temple",
+    "https://vi.wikipedia.org/wiki/L%E1%BB%85_h%E1%BB%99i_Kat%C3%A9"
+  ],
+  "images": [
+    { "file": "_images/thap-po-klong-garai-1.jpg", "altVi": "Ba tháp Po Klong Garai trên đồi Trầu", "altEn": "The three Po Klong Garai towers on Trầu Hill",
+      "credit": "Dongson*vmvn", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1p_Po_Klaung_Garai,_Phan_Rang,_Ninh_Thu%E1%BA%ADn.JPG" },
+    { "file": "_images/thap-po-klong-garai-2.jpg", "altVi": "Tháp cổng và tháp lửa mái yên ngựa", "altEn": "The gate tower and the saddle-roofed fire tower",
+      "credit": "Ms Sarah Welch", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Po_Klong_Garai,_Champa_Hindu_temples_complex_01.jpg" },
+    { "file": "_images/thap-po-klong-garai-3.jpg", "altVi": "Quần thể tháp nhìn từ trên cao, phía sau là vùng Phan Rang", "altEn": "The towers from above, with the Phan Rang area beyond",
+      "credit": "Ms Sarah Welch", "license": "CC0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Po_Klong_Garai,_Champa_Hindu_temples_complex_03.jpg" }
+  ]
+}

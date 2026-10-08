@@ -1,0 +1,27 @@
+{
+  "provinceCode": "DL",
+  "slug": "ganh-da-dia",
+  "placeType": "spot",
+  "nameVi": "Gành Đá Đĩa",
+  "nameEn": "Gành Đá Đĩa (Stone Plate Reef)",
+  "latitude": 13.3541,
+  "longitude": 109.2938,
+  "radiusMeters": 300,
+  "checkinPointNote": "Bãi đá bazan chính, lối xuống từ khu đón khách",
+  "summaryVi": "Bờ biển của những cột đá bazan xếp chồng như chồng đĩa, dấu vết dung nham nguội từ hàng triệu năm trước.",
+  "summaryEn": "A stretch of coast paved with basalt columns stacked like dinner plates, left by lava that cooled millions of years ago.",
+  "storyVi": "Sóng tràn lên rồi rút xuống, để lại những vũng nước nhỏ giữa các mặt đá phẳng màu xám sẫm. Nhìn gần, mỗi cột đá là một khối nhiều cạnh, xếp sát vào nhau như tổ ong, hay như những chồng đĩa ai đó bỏ quên bên bờ biển.\n\nGành Đá Đĩa hình thành từ dung nham của núi lửa ở cao nguyên Vân Hòa cách đây hàng triệu năm. Khi nguội dần, đá bazan đông cứng và nứt thành những cột lăng trụ khá đều nhau; sóng biển đánh vào lại làm chúng nứt ngang, thành từng “chiếc đĩa”. Danh thắng có hai mũi nhô ra biển: mũi phía bắc với các cột đá nghiêng, uốn cong; mũi phía nam với các cột gần như thẳng đứng, xếp thành bậc từ thấp lên cao.\n\nNgười dân quanh đây kể hai truyền thuyết. Một chuyện nói các khối đá vốn là kho vàng bạc, bị kẻ xấu châm lửa định cướp, rồi sau một tiếng nổ lớn, của cải hóa thành đá. Chuyện kia kể các vị tiên giáng trần mở tiệc, mải vui mà bỏ quên chén vàng, đĩa ngọc. Ở rìa tây nam có Lăng Đá Đĩa thờ cá Ông của ngư dân, dựng khoảng giữa thế kỷ 19, thời vua Tự Đức.\n\nGành Đá Đĩa được công nhận thắng cảnh quốc gia năm 1997 và di tích quốc gia đặc biệt năm 2020.\n\n**Mẹo nhỏ:** mặt đá gần nước rất trơn, nên mang giày đế bám và tránh ra sát mép khi sóng lớn. Danh thắng thuộc xã Tuy An Đông, tỉnh Đắk Lắk (trước năm 2025 thuộc tỉnh Phú Yên).",
+  "storyEn": "A wave washes in and drains away, leaving small pools between flat, dark grey stones. Up close, every stone is the top of a many-sided column, packed tight against its neighbours like a honeycomb, or like stacks of plates someone left on the shore.\n\nThe columns formed millions of years ago from lava that flowed from volcanoes on the Vân Hòa plateau. As the basalt cooled it hardened and split into fairly regular columns; the waves then cracked them crosswise into the “plates” that give the place its name, roughly “the sea cliff of stone plates”. Two headlands run out into the water: on the northern one the columns lean and curve, while on the southern one they stand almost upright and rise in steps.\n\nLocal people tell two stories. In one, the rocks were a hoard of gold and jewels that thieves set alight, which turned to stone after a great explosion. In the other, immortals came down for a banquet and forgot their golden bowls and jade plates. At the southwestern edge stands Lăng Đá Đĩa, a shrine to the whale god of the fishermen, built around the mid-19th century under Emperor Tự Đức.\n\nThe site became a national scenic site in 1997 and a special national relic in 2020.\n\n**A tip:** the rocks near the water are slippery, so wear shoes with grip and keep back from the edge when the surf is up. The site is in Tuy An Đông commune, Đắk Lắk province; before 2025 it belonged to Phú Yên.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a",
+    "https://en.wikipedia.org/wiki/Ganh_Da_Dia"
+  ],
+  "images": [
+    { "file": "_images/ganh-da-dia-1.jpg", "altVi": "Những cột đá bazan xếp lớp ở Gành Đá Đĩa", "altEn": "Layered basalt columns at Gành Đá Đĩa",
+      "credit": "Đông Hồ", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_-_Ph%C3%BA_Y%C3%AAn.jpg" },
+    { "file": "_images/ganh-da-dia-2.jpg", "altVi": "Mũi đá bazan nhô ra biển ở Gành Đá Đĩa", "altEn": "A basalt headland reaching into the sea at Gành Đá Đĩa",
+      "credit": "Đông Hồ", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a.jpg" },
+    { "file": "_images/ganh-da-dia-3.jpg", "altVi": "Chiếc thúng chai trên những mặt đá bazan", "altEn": "A round basket boat resting on the basalt columns",
+      "credit": "Sketyl", "license": "CC BY 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:G%C3%A0nh_%C4%90%C3%A1_%C4%90%C4%A9a_(16992911798).jpg" }
+  ]
+}

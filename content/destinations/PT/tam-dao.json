@@ -1,0 +1,28 @@
+{
+  "provinceCode": "PT",
+  "slug": "tam-dao",
+  "placeType": "town",
+  "nameVi": "Tam Đảo",
+  "nameEn": "Tam Dao",
+  "latitude": 21.4558,
+  "longitude": 105.6408,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Trung tâm thị trấn nghỉ mát Tam Đảo cũ, gần nhà thờ đá",
+  "summaryVi": "Thị trấn nghỉ mát người Pháp dựng năm 1907 ở độ cao 930 mét, giữa rừng của Vườn quốc gia Tam Đảo.",
+  "summaryEn": "A French-era hill station founded in 1907 at 930 metres, surrounded by the forests of Tam Dao National Park.",
+  "storyVi": "Xe vòng qua hết khúc cua này đến khúc cua khác, không khí cứ mát dần, rồi bất chợt một làn mây trôi ngang qua đường. Khi xuống xe ở thị trấn, bạn thấy mình đứng giữa những mái ngói, bậc đá rêu phong và một ngôi nhà thờ xây bằng đá.\n\nTam Đảo được người Pháp lập năm 1907 làm nơi nghỉ hè, tránh cái nóng của Hà Nội. Thị trấn nằm ở độ cao khoảng 930 mét, trên dãy núi cùng tên dài hơn 80 km với hơn 20 đỉnh cao trên 1.000 mét; cao nhất là đỉnh Tam Đảo Bắc, 1.592 mét. Vài biệt thự thời Pháp vẫn còn, lẫn giữa những khách sạn mới. Từ năm 2025, nơi này thuộc xã Tam Đảo, tỉnh Phú Thọ.\n\nQuanh thị trấn là Vườn quốc gia Tam Đảo, thành lập năm 1996. Theo các khảo sát, vườn có hơn 1.200 loài thực vật bậc cao và khoảng 239 loài chim, trong đó nhiều loài đặc hữu chỉ thấy ở dãy núi này.\n\nHãy đi bộ tới **Thác Bạc**, ghé **nhà thờ đá** rồi ngồi một lúc ở quán ven dốc nhìn mây kéo qua. Nếu muốn vào rừng sâu, hãy hỏi đường mòn ở ban quản lý vườn quốc gia.\n\n**Mẹo nhỏ:** cuối tuần khách Hà Nội lên rất đông, nên đi ngày thường nếu được. Trời trên núi đổi nhanh, sương mù có thể dày đặc, nên mang theo áo khoác ngay cả vào mùa hè.",
+  "storyEn": "The road climbs in tight bends, the air cools, and then a bank of cloud drifts straight across the tarmac. When you step out in town you are among tiled roofs, mossy stone steps and a small church built of stone.\n\nThe French founded Tam Dao in 1907 as a summer retreat from the heat of Hanoi. The town sits at about 930 metres on a range more than 80 kilometres long, with over twenty peaks above 1,000 metres; the highest, Tam Dao North, reaches 1,592 metres. A few colonial villas survive among newer hotels.\n\nAround the town lies Tam Dao National Park, established in 1996. Surveys have recorded more than 1,200 species of higher plants and around 239 bird species, including a number found nowhere else.\n\nWalk down to **Silver Waterfall**, look into the **stone church**, then sit at a café on the slope and watch the cloud move through. For deeper forest trails, ask at the national park office.\n\n**A tip:** weekends bring crowds up from Hanoi, so come midweek if you can. Mountain weather changes fast and the fog can be thick, so pack a jacket even in summer.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tam_%C4%90%E1%BA%A3o_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_Tam_%C4%90%E1%BA%A3o",
+    "https://en.wikivoyage.org/wiki/Tam_Dao"
+  ],
+  "images": [
+    { "file": "_images/tam-dao-1.jpg", "altVi": "Thị trấn Tam Đảo trên sườn núi", "altEn": "Tam Dao town on the mountainside",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%E1%BB%8B_tr%E1%BA%A5n_Tam_%C4%90%E1%BA%A3o_-_NKS.jpg" },
+    { "file": "_images/tam-dao-2.jpg", "altVi": "Các đỉnh núi Tam Đảo", "altEn": "The peaks of the Tam Dao range",
+      "credit": "NKSTTSSHNVN", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tam_Dao_peaks.jpg" },
+    { "file": "_images/tam-dao-3.jpg", "altVi": "Rừng trong Vườn quốc gia Tam Đảo", "altEn": "Forest in Tam Dao National Park",
+      "credit": "Letrungdungcz", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tam_Dao_National_Park.jpg" }
+  ]
+}

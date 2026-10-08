@@ -1,0 +1,28 @@
+{
+  "provinceCode": "CM",
+  "slug": "mui-ca-mau",
+  "placeType": "complex",
+  "nameVi": "Mũi Cà Mau",
+  "nameEn": "Cape Cà Mau",
+  "latitude": 8.6072,
+  "longitude": 104.7204,
+  "radiusMeters": 600,
+  "checkinPointNote": "Khu du lịch Mũi Cà Mau, gần tượng đài hình cánh buồm (xã Đất Mũi)",
+  "summaryVi": "Cực Nam đất liền Việt Nam, nơi rừng đước, rừng mấm vẫn lấn ra biển mỗi năm và hai vùng biển gặp nhau.",
+  "summaryEn": "The southern tip of mainland Vietnam, where mangrove forest still pushes out into the sea each year and two seas meet.",
+  "storyVi": "Đứng ở mũi đất lúc chiều muộn, bên trái là biển Đông, bên phải là vịnh Thái Lan, còn sau lưng là cả một cánh rừng đước, mấm xanh thẫm. Đây là Mũi Cà Mau, còn gọi là mũi Bãi Bùng, điểm cực Nam trên đất liền của Việt Nam, thuộc xã Đất Mũi, cách trung tâm tỉnh hơn 110 km.\n\nMũi đất này không đứng yên. Phù sa bồi mỗi năm lấn ra biển từ 60 đến 80 m, tạo thêm những bãi bồi mới, và người dân trồng rừng ngập mặn để giữ đất. Khu rừng quanh mũi là một phần của **Vườn quốc gia Mũi Cà Mau**, thành lập năm 2003, rộng 41.862 ha. Ở đây có 22 loài cây ngập mặn và 74 loài chim, cùng khỉ đuôi dài và cò Trung Quốc, những loài có tên trong Sách đỏ.\n\nTrong khu du lịch có tượng đài hình con thuyền buồm khắc hai câu thơ của Xuân Diệu, cột mốc tọa độ quốc gia và mốc cuối đường Hồ Chí Minh ghi \"Km 2436\", hoàn thành năm 2019. Đi bộ trên lối ven rừng ra sát mép nước, rồi ở lại ăn bữa tối với cá thòi lòi nướng muối ớt hay hàu sữa của địa phương.\n\n**Mẹo nhỏ:** đường bộ Năm Căn – Đất Mũi dài hơn 51 km, nên đi sớm để kịp ngắm hoàng hôn trên biển. Mang theo mũ, kem chống nắng và thuốc chống muỗi khi vào rừng.",
+  "storyEn": "Stand at the tip in the late afternoon: on your left is the East Sea, on your right the Gulf of Thailand, and behind you a wall of dark green mangrove. This is Cape Cà Mau, also called Bãi Bùng, the southernmost point of mainland Vietnam, more than 110 km from the provincial capital.\n\nThe cape does not stand still. Silt pushes the shoreline 60 to 80 metres further out to sea every year, and new mudflats are planted with mangroves to hold them. The forest here is part of **Mũi Cà Mau National Park**, created in 2003 and covering 41,862 hectares. It holds 22 mangrove species and 74 bird species, including red-listed creatures such as the long-tailed macaque and the Chinese egret.\n\nIn the tourist area you will find a monument shaped like a sailboat, carved with two lines by the poet Xuân Diệu, a national coordinate marker, and the end marker of the Hồ Chí Minh Road reading \"Km 2436\", completed in 2019. Walk the boardwalk along the forest edge to the water, then stay for dinner: grilled mudskipper with chilli salt, or local oysters.\n\n**A tip:** the road from Năm Căn to Đất Mũi alone is over 51 km, so set off early to catch the sunset over the sea. Bring a hat, sunscreen and insect repellent.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/M%C5%A9i_C%C3%A0_Mau",
+    "https://en.wikipedia.org/wiki/Cape_C%C3%A0_Mau",
+    "https://en.wikipedia.org/wiki/M%C5%A9i_C%C3%A0_Mau_National_Park"
+  ],
+  "images": [
+    { "file": "_images/mui-ca-mau-1.jpg", "altVi": "Mũi Cà Mau nhìn từ trên cao, rừng ngập mặn và lối đi ra biển", "altEn": "Cape Cà Mau from above, with mangroves and the walkway out to sea",
+      "credit": "Colalumbu", "license": "CC BY-SA 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Muicamau.jpg" },
+    { "file": "_images/mui-ca-mau-2.jpg", "altVi": "Tượng đài hình cánh buồm ở Mũi Cà Mau", "altEn": "The sailboat-shaped monument at the cape",
+      "credit": "HaMinh1997", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C5%A9iC%C3%A0Mau.jpg" },
+    { "file": "_images/mui-ca-mau-3.jpg", "altVi": "Hoàng hôn trên rừng ngập mặn và biển ở Mũi Cà Mau", "altEn": "Sunset over the mangroves and the sea at the cape",
+      "credit": "Ctvn wikiviet", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mui_Ca_Mau_005.JPG" }
+  ]
+}

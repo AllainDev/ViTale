@@ -1,0 +1,27 @@
+{
+  "provinceCode": "CB",
+  "slug": "thac-ban-gioc",
+  "placeType": "complex",
+  "nameVi": "Thác Bản Giốc",
+  "nameEn": "Bản Giốc Waterfall",
+  "latitude": 22.8559,
+  "longitude": 106.7230,
+  "radiusMeters": 400,
+  "checkinPointNote": "Bờ sông phía Việt Nam, khu tham quan dưới chân thác",
+  "summaryVi": "Dải thác rộng trên sông Quây Sơn, nằm ngay biên giới Việt – Trung giữa núi đá vôi Cao Bằng.",
+  "summaryEn": "A broad waterfall on the Quây Sơn River, right on the Vietnam–China border among the limestone hills of Cao Bằng.",
+  "storyVi": "Còn cách một quãng đã nghe tiếng nước. Qua khúc quanh, cả dải thác hiện ra: sông Quây Sơn đổ trắng xóa qua nhiều bậc đá, giữa những vạt cây xanh và núi đá vôi.\n\nThác Bản Giốc nằm trên đường biên giới Việt Nam – Trung Quốc, thuộc xã Đàm Thủy, tỉnh Cao Bằng, cách trung tâm tỉnh khoảng 80 km về phía đông bắc. Phía Trung Quốc gọi phần thác bên mình là thác Đức Thiên. Theo cách nhìn của Việt Nam, đây là một thác gồm hai phần, thác chính và thác phụ, tổng chiều rộng khoảng 208 m. Giữa thác có một mô đất phủ cây chia dòng nước thành ba luồng; ngày nắng, hơi nước bắn lên thường tạo thành cầu vồng. Bản Giốc hay được nhắc đến là thác nước lớn thứ tư thế giới trong số các thác nằm trên biên giới hai quốc gia, sau Iguazu, Victoria và Niagara. Đường biên giới ở khu vực thác được xác định theo Hiệp ước về biên giới trên đất liền năm 1999 giữa hai nước.\n\nTừ bờ phía Việt Nam, bạn có thể đi bộ dọc sông dưới chân thác. Cách thác khoảng 500 m, trên núi Phia Nhằm, là chùa Phật Tích Trúc Lâm Bản Giốc, khởi công năm 2013, có đền thờ Nùng Trí Cao. Cách hơn 5 km là động Ngườm Ngao, dài khoảng 3 km.\n\n**Mẹo nhỏ:** vào mùa mưa hè, khi nước sông lên, hai phần thác có lúc gần như liền thành một. Khu thác nằm sát biên giới, nên đi theo lối dành cho khách và mang theo giấy tờ tùy thân.",
+  "storyEn": "You hear it before you see it. Then the path turns and the whole curtain of water comes into view, the Quây Sơn River pouring white over several limestone steps, framed by trees and karst hills.\n\nBản Giốc Falls straddle the border between Vietnam and China in Cao Bằng province, some 272 kilometres north of Hanoi; on the Chinese side they are known as Detian. Vietnamese describe them as one waterfall in two parts, a main fall and a secondary fall. Most of the year they appear as separate cascades, but when summer rains swell the river they can merge into one again. Rocks and trees split the water into three streams, and on sunny days the spray throws up rainbows. The falls are often listed as the fourth-largest on an international border, after Iguazu, Victoria and Niagara. The border line here follows the land boundary treaty the two countries signed in 1999.\n\nOn the Vietnamese bank you can walk along the river below the falls. About 500 metres away, on Phia Nhằm hill, stands the Phật Tích Trúc Lâm Bản Giốc pagoda, begun in 2013, with a shrine to the eleventh-century local hero Nùng Trí Cao. A little over five kilometres away is Ngườm Ngao cave, about three kilometres long.\n\n**A tip:** the falls sit right on the border, so stay on the visitor paths and keep your passport with you.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ban_Gioc%E2%80%93Detian_Falls",
+    "https://vi.wikipedia.org/wiki/Th%C3%A1c_B%E1%BA%A3n_Gi%E1%BB%91c"
+  ],
+  "images": [
+    { "file": "_images/thac-ban-gioc-1.jpg", "altVi": "Thác Bản Giốc đổ qua nhiều bậc đá", "altEn": "Bản Giốc Falls pouring over several rock steps",
+      "credit": "Rod Waddington", "license": "CC BY-SA 2.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ban_Gioc_Falls_(50000659327).jpg" },
+    { "file": "_images/thac-ban-gioc-2.jpg", "altVi": "Ruộng lúa bên sông, phía xa là hai phần thác Bản Giốc", "altEn": "Rice fields by the river with the two parts of the falls behind",
+      "credit": "Ekrem Canli", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ban_Gioc_Waterfalls_I.jpg" },
+    { "file": "_images/thac-ban-gioc-3.jpg", "altVi": "Toàn cảnh thác Bản Giốc giữa rừng cây", "altEn": "A wide view of the falls among the trees",
+      "credit": "Phương Huy", "license": "Public domain", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_B%E1%BA%A3n_Gi%E1%BB%91c_-_%C4%90%C3%B4ng_B%E1%BA%AFc_2012_(1).JPG" }
+  ]
+}

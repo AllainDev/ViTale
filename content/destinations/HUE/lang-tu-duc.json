@@ -1,0 +1,27 @@
+{
+  "provinceCode": "HUE",
+  "slug": "lang-tu-duc",
+  "placeType": "complex",
+  "nameVi": "Lăng Tự Đức",
+  "nameEn": "Tomb of Emperor Tự Đức",
+  "latitude": 16.4328,
+  "longitude": 107.5653,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng bán vé, lối vào khu lăng bên hồ Lưu Khiêm",
+  "summaryVi": "Lăng vua Tự Đức trong thung lũng thông: hồ Lưu Khiêm, thủy tạ bên sen và tấm bia vua tự viết về đời mình.",
+  "summaryEn": "Emperor Tự Đức's tomb in a pine-shaded valley: a lotus lake, waterside pavilions and a stone stele on which he wrote his own life story.",
+  "storyVi": "Ngồi ở hiên Xung Khiêm tạ, nhìn ra mặt hồ Lưu Khiêm phủ lá sen, rất dễ hiểu vì sao vua Tự Đức thích đến đây. Ông là người giỏi thi phú, và bên hồ này ông từng ngắm hoa, làm thơ, đọc sách.\n\nTự Đức trị vì từ năm 1848 đến 1883, lâu nhất trong các vua nhà Nguyễn. Ông cho xây lăng ngay khi còn sống, trong một thung lũng hẹp thuộc làng Dương Xuân Thượng. Việc lao dịch quá nặng nhọc khiến dân phu và binh lính nổi dậy năm 1866, sử gọi là loạn Chày Vôi. Sau biến cố đó, nhà vua đổi tên công trình thành **Khiêm Cung**; khi ông mất, nơi này được gọi là Khiêm Lăng. Gần 50 công trình trong lăng đều mang chữ \"Khiêm\" trong tên gọi.\n\nLăng chia làm hai khu song song: khu tẩm điện, nơi vua nghỉ ngơi và làm việc, có cả nhà hát Minh Khiêm; và khu lăng mộ với Bi đình. Vua không có con nối dõi nên tự soạn bài văn bia \"Khiêm Cung Ký\", kể về cuộc đời, công và tội của mình. Tương truyền thi hài thật của ông được chôn ở một nơi bí mật mà đến nay vẫn chưa ai biết.\n\nHãy đi theo vòng hồ, qua cầu sang đồi thông, rồi mới vào khu điện để thấy cách bố cục khéo léo giữa nhà và cảnh.\n\n**Mẹo nhỏ:** lăng nằm cách trung tâm Huế vài cây số; đi buổi sáng sớm cho mát, mang giày đế bằng vì lối đi lát gạch cũ khá trơn sau mưa.",
+  "storyEn": "Sit in the Xung Khiêm pavilion and look across the lotus leaves on Lưu Khiêm Lake, and it is easy to see why Tự Đức loved this place. A gifted poet, the emperor came here to admire flowers, write verse and read.\n\nTự Đức ruled from 1848 to 1883, longer than any other Nguyễn monarch, and began building his tomb while still alive. The forced labour was so harsh that workers and soldiers rose up in 1866 in a failed revolt. Afterwards the emperor renamed the project **Khiêm Cung**, the Palace of Modesty; after his death it became Khiêm Lăng. Nearly fifty buildings on the site carry the word \"Khiêm\" in their names.\n\nThe complex runs along two parallel axes. One holds the halls where he rested and worked, including the Minh Khiêm theatre. The other leads to the tomb itself and a pavilion sheltering a huge stele. Having no son to write his eulogy, Tự Đức composed it himself, an account of his life, his achievements and his failings. Local tradition holds that his body lies somewhere else entirely, in a place no one has found.\n\nWalk the lake shore first, cross to the pine hill, then enter the palace halls.\n\n**A tip:** go early in the morning while it is cool, and wear flat shoes; the old brick paths get slippery after rain.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tomb_of_T%E1%BB%B1_%C4%90%E1%BB%A9c",
+    "https://vi.wikipedia.org/wiki/L%C4%83ng_T%E1%BB%B1_%C4%90%E1%BB%A9c"
+  ],
+  "images": [
+    { "file": "_images/lang-tu-duc-1.jpg", "altVi": "Hồ Lưu Khiêm trong khuôn viên lăng Tự Đức", "altEn": "Lưu Khiêm Lake inside the tomb grounds",
+      "credit": "Uwe Aranas (CEphoto)", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hue_Vietnam_Tomb-of-Emperor-Tu-Duc-05.jpg" },
+    { "file": "_images/lang-tu-duc-2.jpg", "altVi": "Trang trí trên mái một công trình trong lăng Tự Đức", "altEn": "Roof decoration on a building at the tomb",
+      "credit": "Uwe Aranas (CEphoto)", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hue_Vietnam_Tomb-of-Emperor-Tu-Duc-08.jpg" },
+    { "file": "_images/lang-tu-duc-3.jpg", "altVi": "Công trình kiến trúc trong lăng Tự Đức", "altEn": "Buildings in the Tự Đức tomb complex",
+      "credit": "Nowic", "license": "CC BY-SA 3.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hue_-_Tomb_of_Emperor_Tu_Duc_-_001.jpg" }
+  ]
+}

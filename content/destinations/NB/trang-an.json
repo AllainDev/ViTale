@@ -1,0 +1,27 @@
+{
+  "provinceCode": "NB",
+  "slug": "trang-an",
+  "placeType": "vast",
+  "nameVi": "Quần thể danh thắng Tràng An",
+  "nameEn": "Tràng An Landscape Complex",
+  "latitude": 20.2533,
+  "longitude": 105.9184,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến thuyền Tràng An, bên đại lộ Tràng An",
+  "summaryVi": "Thuyền nan đi qua những hang xuyên núi giữa các tháp đá vôi, trong di sản thế giới hỗn hợp đầu tiên của Việt Nam.",
+  "summaryEn": "Rowing boats slip through caves cut under limestone towers in Vietnam's first World Heritage Site listed for both nature and culture.",
+  "storyVi": "Mái chèo khua nhẹ, con thuyền nan lặng lẽ trôi về phía vách núi. Đến chân núi, thuyền chui vào một cửa hang thấp, mọi người cúi đầu, rồi bất ngờ ra lại ánh sáng ở phía bên kia.\n\nTràng An là một vùng karst đá vôi trồi lên giữa đồng bằng, với những ngọn núi hình nón cao khoảng 200 m, xen giữa là thung lũng ngập nước nối với nhau bằng các dòng suối chảy xuyên núi. Các hang động ở đây còn giữ dấu vết người tiền sử thích nghi với biến đổi môi trường trong ít nhất 30.000 năm. Ngày 23 tháng 6 năm 2014, Tràng An được UNESCO công nhận là di sản thế giới hỗn hợp đầu tiên của Việt Nam, vì cả giá trị văn hóa lẫn thiên nhiên. Vùng lõi rộng hơn 6.172 ha, nối khu cố đô Hoa Lư ở phía bắc với Tam Cốc – Bích Động ở phía nam.\n\nTuyến chính của khu sinh thái Tràng An đi theo sông Sào Khê, qua các hang xuyên thủy và những ngôi đền nhỏ dựng sát chân núi. Đường sông còn đi ngang hành cung Vũ Lâm thời Trần và bối cảnh phim trường Kong: Skull Island.\n\n**Mẹo nhỏ:** một vòng thuyền mất vài giờ, nên mang nón, nước uống và mặc áo phao suốt chuyến. Nếu đến vào ngày 17 đến 19 tháng Ba âm lịch, bạn sẽ gặp lễ hội Tràng An với đoàn rước nước trên sông.",
+  "storyEn": "Oars dip quietly and the small boat drifts toward a cliff. At its base the boat slides into a low cave mouth, everyone ducks, and a few minutes later you come out into daylight on the other side.\n\nTràng An is a limestone karst rising out of the delta plain: cone-shaped peaks around 200 metres high, with flooded valleys in between linked by streams that run straight through the mountains. Its caves preserve traces of prehistoric people adapting to a changing environment over at least 30,000 years. On 23 June 2014 UNESCO made it Vietnam's first mixed World Heritage Site, listed for both culture and nature. The core zone covers more than 6,172 hectares, joining the ancient capital of Hoa Lư in the north with Tam Cốc and Bích Động in the south.\n\nThe main boat route follows the Sào Khê river, through water caves and past small temples built against the rock. It also passes the Vũ Lâm palace, a Trần dynasty base, and the film set left from Kong: Skull Island.\n\n**A tip:** the boat loop takes a few hours, so bring a hat and water and keep the life jacket on. Come between the 17th and 19th days of the third lunar month to see the Tràng An festival procession on the river.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Qu%E1%BA%A7n_th%E1%BB%83_danh_th%E1%BA%AFng_Tr%C3%A0ng_An",
+    "https://en.wikipedia.org/wiki/Tr%C3%A0ng_An_Scenic_Landscape_Complex"
+  ],
+  "images": [
+    { "file": "_images/trang-an-1.jpg", "altVi": "Bến thuyền Tràng An với hàng thuyền nan chờ khách", "altEn": "Rowing boats lined up at the Tràng An wharf",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1340_5144.jpg" },
+    { "file": "_images/trang-an-2.jpg", "altVi": "Núi đá vôi soi bóng xuống mặt nước Tràng An", "altEn": "Limestone peaks above the water at Tràng An",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1433_5283.jpg" },
+    { "file": "_images/trang-an-3.jpg", "altVi": "Thuyền đi qua một hang xuyên thủy", "altEn": "A boat passing through a water cave",
+      "credit": "Jakub Hałun", "license": "CC BY 4.0", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Trang_An_Landscape_Complex,_Ninh_Binh_Province,_Vietnam,_20240202_1413_5244.jpg" }
+  ]
+}
