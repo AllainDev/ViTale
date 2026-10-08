@@ -50,6 +50,9 @@ public class Checkpoint
     /// <summary>Chỉ điểm <c>true</c> mới hiện ở API công khai.</summary>
     public bool IsPublished { get; private set; }
 
+    /// <summary>V3-11: khoá nhập nội dung (tên file JSON) — nhập lại cùng slug không tạo trùng.</summary>
+    public string? Slug { get; private set; }
+
     // ── Navigation properties ────────────────────────────────────────────────
     public virtual StoryChapter? StoryChapter { get; private set; }
     public virtual Region? RegionEntity { get; private set; }
@@ -176,4 +179,14 @@ public class Checkpoint
     }
 
     public void Unpublish() => IsPublished = false;
+
+    /// <summary>V3-18: đổi tọa độ (trong khung VN).</summary>
+    public void UpdateCoordinates(decimal latitude, decimal longitude)
+    {
+        ValidateCoordinates(latitude, longitude);
+        Latitude = latitude;
+        Longitude = longitude;
+    }
+
+    public void SetSlug(string? slug) => Slug = string.IsNullOrWhiteSpace(slug) ? null : slug.Trim().ToLowerInvariant();
 }

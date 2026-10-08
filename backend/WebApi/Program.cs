@@ -168,6 +168,7 @@ try
     builder.Services.AddHostedService<MaintenanceCleanupService>();
 
     // ── HTTP Clients ────────────────────────────────────────────────────────
+    builder.Services.AddHttpClient<WebApi.Services.CommonsImageClient>(); // V3-11: nhập ảnh điểm đến từ Commons
     builder.Services.AddHttpClient("Groq", c =>
     {
         c.BaseAddress = new Uri("https://api.groq.com/openai/");

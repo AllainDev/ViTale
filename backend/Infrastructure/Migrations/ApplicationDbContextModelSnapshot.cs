@@ -605,6 +605,10 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("region_id");
 
+                    b.Property<string>("Slug")
+                        .HasColumnType("text")
+                        .HasColumnName("slug");
+
                     b.Property<int>("SortOrder")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
@@ -644,6 +648,11 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CharacterId");
 
                     b.HasIndex("RegionId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ux_checkpoints_slug")
+                        .HasFilter("slug IS NOT NULL");
 
                     b.HasIndex("StoryChapterId");
 

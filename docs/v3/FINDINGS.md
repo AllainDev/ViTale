@@ -136,6 +136,19 @@
 - **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
 - **Trạng thái**: 🆕
 
+### V3-023 — Dữ liệu dev: 32 điểm seed chưa gắn khu vực / tỉnh
+- **Phát hiện khi làm**: TASK-V3-18 (`scripts/audit-locations.sql` trên DB dev)
+- **Mức độ**: 🟢 dev; ❓ production chưa kiểm
+- **Mô tả**: DB dev có 0 khu vực, 32 điểm seed (Hà Nội, TP.HCM, Đà Nẵng) chỉ có cột chữ cũ `region`, `region_id` null, không ảnh/câu chuyện, `sort_order` đều 0. Sau "Đồng bộ 34 tỉnh" vẫn phải gắn tỉnh cho từng điểm (form sửa) hoặc xoá.
+- **Đề xuất**: chủ dự án chạy `scripts/audit-locations.sql` (chỉ SELECT) trên production để biết dữ liệu thật trước khi bấm đồng bộ.
+- **Trạng thái**: 🆕
+
+### V3-022 — PATCH điểm check-in bỏ qua `latitude`/`longitude`
+- **Phát hiện khi làm**: TASK-V3-18
+- **File / dòng**: `PatchCheckpointRequest.cs`, `ContentController.PatchCheckpoint`
+- **Mức độ**: 🟠 — admin sửa tọa độ, báo thành công nhưng không lưu
+- **Trạng thái**: ✅ đã xử lý ở TASK-V3-18 (thêm 2 trường, bắt buộc gửi cùng nhau, kiểm khung VN qua `UpdateCoordinates`).
+
 ### V3-021 — Lỗi khi stream chat chưa bao giờ đọc `errorCode`
 - **Phát hiện khi làm**: TASK-V3-08.1
 - **File / dòng**: frontend/src/context/ChatContext.tsx (nhánh `!res.ok`)

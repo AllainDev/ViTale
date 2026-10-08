@@ -41,11 +41,17 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | GET `/api/v1/destinations/provinces?lang=en\|vi` | công khai | `[{ provinceCode, name, destinationCount, coverThumbUrl }]` — chỉ điểm `is_published`; `Cache-Control: public, max-age=300` | V3-10 |
 | GET `/api/v1/destinations/provinces/{provinceCode}?lang=` | công khai | `{ provinceCode, name, destinations: [{ id, name, placeType, latitude, longitude, radiusMeters, summary, story, images: [{ url, thumbUrl, width, height, alt, credit, license, sourceUrl }] }] }`; không có ⇒ 404 | V3-10 |
 | GET/POST/PATCH `/api/v1/admin/checkpoints*` | Manager | thêm các trường của bảng dưới; PATCH `…/reorder` nhận `[{ id, sortOrder }]` | V3-10, V3-18 |
+| GET `/api/v1/admin/checkpoints` | Manager | lọc thêm `provinceCode`, `isPublished`, `placeType`; `search` khớp cả `nameVi`; sắp theo thứ tự tỉnh rồi `sortOrder`; mỗi dòng có `provinceCode`, `slug`, `imageCount` | V3-18 |
+| GET `/api/v1/admin/checkpoints/{id}` | Manager | chi tiết + `images: [{ id, url, thumbUrl, width, height, altVi, altEn, credit, license, sourceUrl, sortOrder }]`, `provinceCode`, `slug` | V3-18 |
+| PATCH `/api/v1/admin/checkpoints/{id}` | Manager | thêm `latitude`, `longitude` — phải gửi **cùng nhau**, thiếu 1 ⇒ 400 `VALIDATION_ERROR` (trước đây PATCH bỏ qua tọa độ, V3-022) | V3-18 |
+| POST `/api/v1/admin/checkpoints/import` | Manager | body = mảng 1–100 object theo định dạng `content/destinations/<tỉnh>/<slug>.json`; idempotent theo `slug` (đã có ⇒ `skipped`, không ghi đè); điểm mới `is_published=false`; ảnh chỉ nhận link `commons.wikimedia.org/wiki/File:` (tải 1600 + 480 px lên R2). Trả `{ created: [slug], skipped: [slug], errors: [{ slug, message }] }` | V3-11, V3-18 |
+| POST `/api/v1/admin/regions/sync-provinces` | Manager | bảo đảm đúng 1 khu vực / tỉnh trong 34 tỉnh (`Domain/Constants/Provinces.cs`), gắn `province_code`, `sort_order` Bắc → Nam; khu vực cũ cùng tên được tái dùng. Trả `{ provinces, created }` | V3-18 |
+| GET `/api/v1/admin/regions` · `…/regions/options` | Manager | thêm `provinceCode` | V3-18 |
 | POST `/api/v1/admin/checkpoints/{id}/images` · DELETE `…/images/{imageId}` · PATCH `…/images/reorder` | Manager | ảnh điểm đến (presigned R2 như V08, prefix `destinations/`) | V3-10 |
 | GET `/health` (công khai) | — | chỉ `{ status }` + HTTP 200/503 (bỏ `database`, `version`, `timestamp`) | V3-03 |
 
 ## DB mới / đổi
-**`checkpoints`** thêm (V3-10): `place_type` text not null default `'spot'` (CHECK in `spot|complex|town|vast`) · `summary_en` text null · `summary_vi` text null · `story_en` text null · `story_vi` text null · `sort_order` int not null default 0 · `is_published` bool not null default false · `sources` text null (mỗi dòng 1 URL). Ràng buộc bán kính: **50–5000** (thay 10–1000). Tọa độ CHECK lat 8–24, lng 102–118.
+**`checkpoints`** thêm (V3-10): `place_type` text not null default `'spot'` (CHECK in `spot|complex|town|vast`) · `summary_en` text null · `summary_vi` text null · `story_en` text null · `story_vi` text null · `sort_order` int not null default 0 · `is_published` bool not null default false · `sources` text null (mỗi dòng 1 URL). Ràng buộc bán kính: **50–5000** (thay 10–1000). Tọa độ CHECK lat 8–24, lng 102–118. V3-18 thêm `slug` text null + unique index lọc `ux_checkpoints_slug` (`slug IS NOT NULL`) — khoá idempotent của import.
 
 **`checkpoint_images`** (V3-10): `id` uuid PK · `checkpoint_id` uuid FK CASCADE · `r2_key` text · `thumb_r2_key` text · `width` int · `height` int · `alt_en` text · `alt_vi` text · `credit` text not null · `license` text not null · `source_url` text null · `sort_order` int · `created_at`.
 

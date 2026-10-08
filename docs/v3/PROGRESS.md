@@ -22,7 +22,31 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
-## TASK-V3-11 — Nội dung điểm đến EN/VI — ⏸️ chờ duyệt 5 điểm mẫu
+## TASK-V3-18 (+ nhập JSON của V3-11) — Admin: khu vực 34 tỉnh, điểm đến, tọa độ, GPS — ✅
+- Ngày: 2026-10-08
+- Commit: xem `git log --grep "V3-18"`
+- Lý do làm sớm: chủ dự án duyệt giọng văn 5 bài mẫu V3-11 và muốn quản lý điểm đến trong admin.
+- File: BE tạo `Domain/Constants/Provinces.cs` (34 tỉnh Bắc → Nam), `Application/DTOs/Admin/DestinationImportDtos.cs`, `WebApi/Services/CommonsImageClient.cs`, migration `CheckpointSlug`, test `DestinationImportTests` (3); sửa `Checkpoint.cs` (`Slug`, `UpdateCoordinates`), `ApplicationDbContext.cs`, `PatchCheckpointRequest.cs`, `ContentController.cs` (lọc, chi tiết, import, sync-provinces), `Program.cs`. FE tạo `components/admin/content/` (`CheckpointForm`, `CheckpointImages`, `CoordinateInput`, `GpsCheckButton`, `ReorderList`, `parseCoordinates` + test 13); viết lại `app/admin/checkpoints/page.tsx`; sửa `app/admin/regions/page.tsx`, `lib/adminCheckpoints.ts`. Tạo `scripts/audit-locations.sql`.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 531/531; tsc 0; jest 371/371 |
+  | `parseCoordinates.test.ts` | 13 PASS (`@lat,lng,17z`, `?q=`, `!3d!4d`, `query=`, "lat, lng", ngoài VN, rác) |
+  | `DestinationImportTests` | nhập ⇒ nhập lại bị bỏ qua; đồng bộ 34 tỉnh idempotent; chi tiết có ảnh; PATCH tọa độ thiếu 1 trường ⇒ 400 |
+  | eslint (file đã sửa) | 0 lỗi |
+  | migrate.ps1 (DB dev) | áp `CheckpointSlug` OK |
+  | `audit-locations.sql` (DB dev) | 0 khu vực; 32 điểm seed thiếu tỉnh + ảnh + câu chuyện, 13 thiếu tên VI; 0 tọa độ sai khung; `sort_order` trùng (cả 32 = 0) — xem V3-023 |
+- Lệch / quyết định:
+  - Trang Khu vực: bỏ nút "Thêm khu vực" tự do và "Sync từ dữ liệu cũ" (endpoint vẫn giữ) ⇒ chỉ còn "Đồng bộ 34 tỉnh"; khu vực không có mã tỉnh hiện nhãn "ngoài 34 tỉnh". Vẫn sửa / bật tắt / xoá được.
+  - Sắp xếp: chỉ bật khi lọc đúng 1 tỉnh, gửi cả danh sách trong 1 request ⇒ không trùng `sort_order`. Kéo-thả + nút ↑↓.
+  - **"Xem trước như khách" chưa làm** — cần `DestinationPopup` của V3-12; sẽ thêm khi làm V3-12.
+  - Lọc "miền" chưa có (dùng lọc tỉnh) — 34 tỉnh đã xếp Bắc → Nam.
+  - `checkinPointNote` trong JSON chưa lưu (không có cột) — chỉ dùng khi biên tập.
+  - Nhập JSON: chỉ nhận ảnh Wikimedia Commons (server tự tải ảnh 1600/480 px lên R2); ảnh nguồn khác ⇒ báo lỗi, tải tay ở tab Ảnh.
+  - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
+- Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
+
+## TASK-V3-11 — Nội dung điểm đến EN/VI — ⏸️ 5 điểm mẫu đã duyệt, còn các tỉnh khác
 - Ngày: 2026-10-07
 - Commit: xem `git log --grep "V3-11"`
 - File: tạo `content/destinations/{HN,QN,HUE,DN,LCAI}/*.json` (Văn Miếu, Vịnh Hạ Long, Đại Nội Huế, Phố cổ Hội An, Sa Pa), `content/destinations/CREDITS.md` (sinh tự động), `scripts/lint-destinations.mjs`; `.gitignore` thêm `content/destinations/_images/`.
@@ -36,7 +60,7 @@
   - Toạ độ: theo toạ độ Wikipedia và trung vị geotag ảnh Commons (Nominatim/OSM chặn truy vấn tự động) — chủ dự án nên mở bản đồ kiểm 5 điểm.
   - Ảnh: chỉ Wikimedia Commons, CC0 / CC BY / CC BY-SA, ngang, ≥ 1600 px; chưa xem bằng mắt từng ảnh để loại mặt người rõ.
   - Script nhập (idempotent theo `slug`, `is_published=false`, tải ảnh Commons lên R2) **làm sau khi chủ dự án duyệt giọng văn** — tránh làm lại nếu mẫu JSON đổi.
-- Việc chủ dự án: đọc 5 bài (EN + VI) và duyệt giọng văn; xem 14 ảnh qua link trong `CREDITS.md`.
+- Việc chủ dự án: ~~duyệt giọng văn~~ đã duyệt 2026-10-08. Script nhập làm ở V3-18 (`POST /admin/checkpoints/import`, nút "Nhập JSON").
 
 ## TASK-V3-08.1 — Hợp nhất freemium của Dương (origin/main) với giới hạn chat V3-08 — ✅
 - Ngày: 2026-10-07

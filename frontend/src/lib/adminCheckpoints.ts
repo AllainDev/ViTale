@@ -1,7 +1,7 @@
 import { adminFetch } from './adminApi';
 import type { PlaceType } from './destinationsApi';
 
-// V3-10 — kiểu + hàm API admin cho nội dung điểm đến. UI dùng ở V3-18.
+// V3-10/V3-18 — kiểu + hàm API admin cho nội dung điểm đến.
 
 export const DEFAULT_RADIUS: Record<PlaceType, number> = { spot: 150, complex: 400, town: 1500, vast: 3000 };
 export const RADIUS_MIN = 50;
@@ -9,6 +9,9 @@ export const RADIUS_MAX = 5000;
 
 export interface CheckpointContentPatch {
   name?: string;
+  latitude?: number;
+  longitude?: number;
+  isActive?: boolean;
   nameVi?: string;
   regionId?: string;
   radius?: number;
@@ -38,7 +41,42 @@ export interface AddImageInput {
 
 export interface UploadUrl { uploadUrl: string; key: string; contentType: string; expiresAt: string }
 
+
+export interface AdminCheckpointImage {
+  id: string; sortOrder: number; width: number; height: number;
+  altEn: string | null; altVi: string | null; credit: string; license: string; sourceUrl: string | null;
+  url: string; thumbUrl: string | null;
+}
+
+/** GET /admin/checkpoints/{id} — V3-18 */
+export interface AdminCheckpointDetail {
+  id: string; name: string; nameVi: string | null; regionId: string | null; regionName: string;
+  provinceCode: string | null; latitude: number; longitude: number; radius: number; isActive: boolean;
+  placeType: PlaceType; summaryEn: string | null; summaryVi: string | null; storyEn: string | null; storyVi: string | null;
+  sources: string | null; sortOrder: number; isPublished: boolean; slug: string | null;
+  images: AdminCheckpointImage[];
+}
+
+/** Một dòng của GET /admin/checkpoints. */
+export interface AdminCheckpointRow {
+  id: string; name: string; nameVi: string | null; regionId: string | null; regionName: string;
+  provinceCode: string | null; latitude: number; longitude: number; radius: number; isActive: boolean;
+  placeType: PlaceType; summaryEn: string | null; summaryVi: string | null; storyEn: string | null; storyVi: string | null;
+  sortOrder: number; isPublished: boolean; slug: string | null; imageCount: number;
+}
+
+export interface ImportResult { created: string[]; skipped: string[]; errors: { slug: string; message: string }[] }
+
 export const adminCheckpoints = {
+  list: (params: URLSearchParams) =>
+    adminFetch<{ checkpoints: AdminCheckpointRow[]; total: number }>(`/admin/checkpoints?${params}`),
+  get: (id: string) => adminFetch<AdminCheckpointDetail>(`/admin/checkpoints/${id}`),
+  create: (body: CheckpointContentPatch & { name: string; latitude: number; longitude: number; region: string }) =>
+    adminFetch<{ id: string }>('/admin/checkpoints', { method: 'POST', json: body }),
+  remove: (id: string) => adminFetch(`/admin/checkpoints/${id}`, { method: 'DELETE' }),
+  /** V3-11: nhập file JSON trong content/destinations (idempotent theo slug, chưa công khai). */
+  importJson: (items: unknown[]) => adminFetch<ImportResult>('/admin/checkpoints/import', { method: 'POST', json: items }),
+  syncProvinces: () => adminFetch<{ provinces: number; created: number }>('/admin/regions/sync-provinces', { method: 'POST' }),
   patch: (id: string, body: CheckpointContentPatch) =>
     adminFetch(`/admin/checkpoints/${id}`, { method: 'PATCH', json: body }),
   reorder: (items: { id: string; sortOrder: number }[]) =>

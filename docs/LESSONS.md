@@ -85,6 +85,6 @@
 
 ### L-010 — Heredoc dài trong Bash tool vỡ cú pháp
 - **Ngày / task**: 2026-10-07 / TASK-V3-08.1 (Claude Code)
-- **Số lần**: 2
+- **Số lần**: 3 (lần 3: TASK-V3-18 — escape xuống dòng (backslash-r backslash-n) trong chuỗi Python sửa qua heredoc biến thành ký tự xuống dòng thật ⇒ SyntaxError)
 - **Chuyện gì xảy ra**: heredoc `<<'EOF'` chứa code C#/markdown dài báo `unexpected EOF while looking for matching '` dù đã quote delimiter.
-- **Cách phòng tránh (BẮT BUỘC làm)**: nội dung dài (> ~30 dòng) hoặc có backtick/nháy ⇒ ghi bằng Write vào scratchpad / file đích rồi chạy, không nhét vào heredoc.
+- **Cách phòng tránh (BẮT BUỘC làm)**: nội dung dài (> ~30 dòng) hoặc có backtick/nháy ⇒ ghi bằng Write vào scratchpad / file đích rồi chạy, không nhét vào heredoc. File nguồn CRLF: trong script dùng `chr(13) + chr(10)`, không viết escape xuống dòng qua shell.

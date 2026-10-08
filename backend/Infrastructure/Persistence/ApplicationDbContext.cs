@@ -482,6 +482,8 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Sources).HasColumnName("sources").IsRequired(false);
             e.Property(x => x.SortOrder).HasColumnName("sort_order").HasDefaultValue(0);
             e.Property(x => x.IsPublished).HasColumnName("is_published").HasDefaultValue(false);
+            e.Property(x => x.Slug).HasColumnName("slug");
+            e.HasIndex(x => x.Slug).IsUnique().HasFilter("slug IS NOT NULL").HasDatabaseName("ux_checkpoints_slug");
             e.Ignore(x => x.ProvinceCode); // computed từ RegionEntity.ProvinceCode
 
             e.HasOne(x => x.StoryChapter).WithMany(c => c.Checkpoints).HasForeignKey(x => x.StoryChapterId)

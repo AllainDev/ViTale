@@ -11,6 +11,10 @@ public class PatchCheckpointRequest
 
     // V3-10
     public int? Radius { get; set; }
+
+    /// <summary>V3-18: đổi tọa độ — phải gửi cả hai.</summary>
+    public decimal? Latitude { get; set; }
+    public decimal? Longitude { get; set; }
     public string? PlaceType { get; set; }
     public string? SummaryEn { get; set; }
     public string? SummaryVi { get; set; }

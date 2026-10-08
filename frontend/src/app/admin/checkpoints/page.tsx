@@ -1,96 +1,53 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import { MapPin, Search, Edit2, Trash2, X, Plus, Navigation, ToggleLeft, ToggleRight } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { MapPin, Search, Edit2, Trash2, Plus, FileJson, ArrowUpDown, CheckCircle2, CircleDashed } from 'lucide-react';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { adminCheckpoints, type AdminCheckpointRow } from '@/lib/adminCheckpoints';
 import { AdminPagination } from '@/components/admin/AdminPagination';
+import { CheckpointForm, type RegionOption } from '@/components/admin/content/CheckpointForm';
+import { ReorderList } from '@/components/admin/content/ReorderList';
+import { PROVINCES } from '@/components/admin/content/parseCoordinates';
 
-type Checkpoint = {
-  id: string;
-  name: string;
-  region: string;
-  regionId?: string;
-  regionName?: string;
-  latitude: number;
-  longitude: number;
-  radius: number;
-  isActive: boolean;
-  storyAssetUrl?: string;
-  createdAt: string;
-};
+const PLACE_LABEL: Record<string, string> = { spot: 'Điểm', complex: 'Quần thể', town: 'Thị trấn', vast: 'Vùng rộng' };
+const selectCls = 'px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500';
 
-type RegionOption = { id: string; name: string; slug: string };
-
-type CheckpointForm = {
-  name: string;
-  regionId: string;
-  region: string;
-  latitude: string;
-  longitude: string;
-  radius: string;
-  storyAssetUrl: string;
-  isActive: boolean;
-};
-
-const EMPTY_FORM: CheckpointForm = {
-  name: '',
-  regionId: '',
-  region: '',
-  latitude: '',
-  longitude: '',
-  radius: '150',
-  storyAssetUrl: '',
-  isActive: true,
-};
-
-/** Build an OpenStreetMap embed URL centered at given coordinates */
-function buildMapEmbedUrl(lat: string, lng: string) {
-  const latNum = parseFloat(lat);
-  const lngNum = parseFloat(lng);
-  if (isNaN(latNum) || isNaN(lngNum)) return null;
-  // Using OpenStreetMap static embed (iframe bbox) — free, no key needed
-  const delta = 0.005;
-  const bbox = `${lngNum - delta},${latNum - delta},${lngNum + delta},${latNum + delta}`;
-  return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latNum},${lngNum}`;
-}
-
+/** V3-18: điểm check-in / điểm đến — lọc, sửa nội dung VI/EN + ảnh, sắp xếp trong tỉnh, nhập JSON (V3-11). */
 export default function AdminCheckpointsPage() {
-  const [checkpoints, setCheckpoints] = useState<Checkpoint[]>([]);
+  const [rows, setRows] = useState<AdminCheckpointRow[]>([]);
   const [regions, setRegions] = useState<RegionOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
-  const [filterRegion, setFilterRegion] = useState('');
-  const [filterActive, setFilterActive] = useState('all');
+  const [province, setProvince] = useState('');
+  const [published, setPublished] = useState('all');
+  const [placeType, setPlaceType] = useState('');
   const [page, setPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const pageSize = 20;
-
-  const [modalOpen, setModalOpen] = useState(false);
-  const [editing, setEditing] = useState<Checkpoint | null>(null);
-  const [form, setForm] = useState<CheckpointForm>(EMPTY_FORM);
-  const [isSaving, setIsSaving] = useState(false);
-
-  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [reorderMode, setReorderMode] = useState(false);
+  const [editingId, setEditingId] = useState<string | null | undefined>(undefined); // undefined = đóng, null = tạo mới
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const pageSize = reorderMode ? 200 : 20;
 
   const showToast = (text: string, type: 'success' | 'error' = 'success') => {
     setToast({ text, type });
-    setTimeout(() => setToast(null), 3000);
+    setTimeout(() => setToast(null), 5000);
   };
 
-  const fetchCheckpoints = useCallback(async () => {
+  const fetchRows = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
       if (search) params.set('search', search);
-      if (filterRegion) params.set('regionId', filterRegion);
-      if (filterActive !== 'all') params.set('isActive', filterActive);
-      const data = await adminFetch<{ checkpoints: Checkpoint[]; total: number }>(`/admin/checkpoints?${params}`);
-      setCheckpoints(data.checkpoints || []);
+      if (province) params.set('provinceCode', province);
+      if (published !== 'all') params.set('isPublished', published);
+      if (placeType) params.set('placeType', placeType);
+      const data = await adminCheckpoints.list(params);
+      setRows(data.checkpoints || []);
       setTotal(data.total || 0);
-    } catch { /* non-critical */ }
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
     setLoading(false);
-  }, [search, filterRegion, filterActive, page]);
+  }, [search, province, published, placeType, page, pageSize]);
 
   const fetchRegions = useCallback(async () => {
     try {
@@ -99,232 +56,149 @@ export default function AdminCheckpointsPage() {
     } catch { /* non-critical */ }
   }, []);
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
-  useEffect(() => { fetchCheckpoints(); }, [fetchCheckpoints]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi
+  useEffect(() => { fetchRows(); }, [fetchRows]);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount
   useEffect(() => { fetchRegions(); }, [fetchRegions]);
 
-  // Xem trước bản đồ: TÍNH từ lat/lng mỗi lần render (trước đây là state + effect đồng bộ lại).
-  const mapEmbedUrl = buildMapEmbedUrl(form.latitude, form.longitude);
-
-  const openCreate = () => {
-    setEditing(null);
-    setForm(EMPTY_FORM);
-    setModalOpen(true);
-  };
-
-  const openEdit = (c: Checkpoint) => {
-    setEditing(c);
-    setForm({
-      name: c.name,
-      regionId: c.regionId ?? '',
-      region: c.region,
-      latitude: String(c.latitude),
-      longitude: String(c.longitude),
-      radius: String(c.radius),
-      storyAssetUrl: c.storyAssetUrl ?? '',
-      isActive: c.isActive,
-    });
-    setModalOpen(true);
-  };
-
-  const handleRegionChange = (id: string) => {
-    const r = regions.find(r => r.id === id);
-    setForm(f => ({ ...f, regionId: id, region: r?.name ?? '' }));
-  };
-
-  const handleSave = async () => {
-    const lat = parseFloat(form.latitude);
-    const lng = parseFloat(form.longitude);
-    const radius = parseInt(form.radius);
-
-    if (!form.name.trim()) { showToast('Tên địa điểm là bắt buộc.', 'error'); return; }
-    if (isNaN(lat) || lat < -90 || lat > 90) { showToast('Latitude không hợp lệ (-90 đến 90).', 'error'); return; }
-    if (isNaN(lng) || lng < -180 || lng > 180) { showToast('Longitude không hợp lệ (-180 đến 180).', 'error'); return; }
-    if (isNaN(radius) || radius < 50 || radius > 5000) { showToast('Bán kính phải từ 50 đến 5000m.', 'error'); return; }
-
-    setIsSaving(true);
+  const handleImport = async (files: FileList | null) => {
+    if (!files?.length) return;
     try {
-      const body = {
-        name: form.name.trim(),
-        regionId: form.regionId || null,
-        region: form.region.trim(),
-        latitude: lat,
-        longitude: lng,
-        radius,
-        storyAssetUrl: form.storyAssetUrl.trim() || null,
-        isActive: form.isActive,
-      };
-
-      if (editing) {
-        await adminFetch(`/admin/checkpoints/${editing.id}`, { method: 'PATCH', json: body });
-        showToast('Cập nhật địa điểm thành công!'); setModalOpen(false); fetchCheckpoints();
-      } else {
-        await adminFetch('/admin/checkpoints', { method: 'POST', json: body });
-        showToast('Tạo địa điểm thành công!'); setModalOpen(false); fetchCheckpoints();
-      }
-    } catch (e) { showToast(adminErrorText(e), 'error'); }
-    setIsSaving(false);
+      const items = await Promise.all([...files].map(async (f) => JSON.parse(await f.text())));
+      const r = await adminCheckpoints.importJson(items);
+      const errs = r.errors.map((e) => `${e.slug}: ${e.message}`).join(' · ');
+      showToast(`Nhập ${r.created.length} mới, bỏ qua ${r.skipped.length} đã có${errs ? ` — lỗi: ${errs}` : ''}`, errs ? 'error' : 'success');
+      fetchRows(); fetchRegions();
+    } catch (e) { showToast(e instanceof SyntaxError ? `File JSON lỗi: ${e.message}` : adminErrorText(e), 'error'); }
+    if (fileRef.current) fileRef.current.value = '';
   };
 
-  const handleDelete = async () => {
-    if (!deleteConfirmId) return;
-    try {
-      await adminFetch(`/admin/checkpoints/${deleteConfirmId}`, { method: 'DELETE' });
-      showToast('Đã xoá địa điểm.'); fetchCheckpoints();
-    } catch (e) { showToast(adminErrorText(e), 'error'); }
-    setDeleteConfirmId(null);
+  const handleDelete = async (row: AdminCheckpointRow) => {
+    if (!confirm(`Xoá vĩnh viễn "${row.nameVi || row.name}"? Lịch sử check-in tại điểm này có thể bị ảnh hưởng.`)) return;
+    try { await adminCheckpoints.remove(row.id); showToast('Đã xoá.'); fetchRows(); }
+    catch (e) { showToast(adminErrorText(e), 'error'); }
   };
 
-  const toggleActive = async (c: Checkpoint) => {
-    try {
-      await adminFetch(`/admin/checkpoints/${c.id}`, { method: 'PATCH', json: { isActive: !c.isActive } });
-      showToast(`Địa điểm đã ${!c.isActive ? 'bật' : 'tắt'}.`); fetchCheckpoints();
-    } catch (e) { showToast(adminErrorText(e), 'error'); }
-  };
-
-  const totalPages = Math.ceil(total / pageSize);
+  const canReorder = !!province && !search && published === 'all' && !placeType;
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow">
             <MapPin className="w-5 h-5 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Quản lý Địa điểm</h1>
-            <p className="text-sm text-gray-500">{total} địa điểm</p>
+            <h1 className="text-2xl font-bold text-gray-900">Điểm đến &amp; check-in</h1>
+            <p className="text-sm text-gray-500">{total} điểm</p>
           </div>
         </div>
-        <button
-          id="btn-create-checkpoint"
-          onClick={openCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium transition-colors shadow-sm"
-        >
-          <Plus className="w-4 h-4" />
-          Thêm địa điểm
-        </button>
+        <div className="flex gap-2">
+          <input ref={fileRef} type="file" accept="application/json,.json" multiple className="hidden" onChange={(e) => handleImport(e.target.files)} />
+          <button onClick={() => fileRef.current?.click()} title="Chọn các file content/destinations/<tỉnh>/<slug>.json — điểm đã có (cùng slug) được bỏ qua"
+            className="flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm font-medium">
+            <FileJson className="w-4 h-4" /> Nhập JSON
+          </button>
+          <button id="btn-create-checkpoint" onClick={() => setEditingId(null)}
+            className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-sm">
+            <Plus className="w-4 h-4" /> Thêm điểm đến
+          </button>
+        </div>
       </div>
 
-      {/* Filters */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4 flex flex-wrap gap-3">
         <div className="relative flex-1 min-w-[200px]">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-          <input
-            id="checkpoint-search"
-            type="text"
-            placeholder="Tìm theo tên địa điểm..."
-            value={search}
-            onChange={e => { setSearch(e.target.value); setPage(1); }}
-            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-          />
+          <input id="checkpoint-search" type="text" placeholder="Tìm theo tên (VI/EN)…" value={search}
+            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
+            className="w-full pl-9 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
-        <select
-          id="checkpoint-filter-region"
-          value={filterRegion}
-          onChange={e => { setFilterRegion(e.target.value); setPage(1); }}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        >
-          <option value="">Tất cả khu vực</option>
-          {regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+        <select aria-label="Lọc theo tỉnh" value={province} onChange={(e) => { setProvince(e.target.value); setPage(1); setReorderMode(false); }} className={selectCls}>
+          <option value="">Tất cả tỉnh</option>
+          {PROVINCES.map((p) => <option key={p.code} value={p.code}>{p.name}</option>)}
         </select>
-        <select
-          id="checkpoint-filter-active"
-          value={filterActive}
-          onChange={e => { setFilterActive(e.target.value); setPage(1); }}
-          className="px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-        >
-          <option value="all">Tất cả trạng thái</option>
-          <option value="true">Đang hoạt động</option>
-          <option value="false">Không hoạt động</option>
+        <select aria-label="Lọc công khai" value={published} onChange={(e) => { setPublished(e.target.value); setPage(1); }} className={selectCls}>
+          <option value="all">Công khai: tất cả</option>
+          <option value="true">Đang công khai</option>
+          <option value="false">Chưa công khai</option>
         </select>
+        <select aria-label="Lọc loại" value={placeType} onChange={(e) => { setPlaceType(e.target.value); setPage(1); }} className={selectCls}>
+          <option value="">Mọi loại</option>
+          {Object.entries(PLACE_LABEL).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+        </select>
+        <button type="button" disabled={!canReorder} onClick={() => setReorderMode((m) => !m)}
+          title={canReorder ? 'Sắp xếp thứ tự hiển thị trong tỉnh' : 'Chọn 1 tỉnh (bỏ các bộ lọc khác) để sắp xếp'}
+          className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg border disabled:opacity-40 ${reorderMode ? 'bg-emerald-50 border-emerald-400 text-emerald-700' : 'border-gray-300'}`}>
+          <ArrowUpDown className="w-4 h-4" /> Sắp xếp
+        </button>
       </div>
 
-      {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-48 text-gray-400">Đang tải...</div>
-        ) : checkpoints.length === 0 ? (
+        ) : reorderMode && canReorder ? (
+          <div className="p-4">
+            <ReorderList key={rows.map((r) => r.id).join()}
+              items={rows.map((r) => ({ id: r.id, label: r.nameVi || r.name, sub: r.isPublished ? 'công khai' : 'nháp' }))}
+              onSave={async (ids) => {
+                try {
+                  await adminCheckpoints.reorder(ids.map((id, i) => ({ id, sortOrder: i })));
+                  showToast('Đã lưu thứ tự.'); fetchRows();
+                } catch (e) { showToast(adminErrorText(e), 'error'); }
+              }} />
+          </div>
+        ) : rows.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-gray-400 gap-2">
             <MapPin className="w-10 h-10 opacity-30" />
-            <p>Không có địa điểm nào.</p>
+            <p>Không có điểm nào.</p>
           </div>
         ) : (
           <>
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-b border-gray-200">
                 <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Tên địa điểm</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Khu vực</th>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Tọa độ</th>
-                  <th className="px-4 py-3 text-center font-semibold text-gray-600">Bán kính</th>
-                  <th className="px-4 py-3 text-center font-semibold text-gray-600">Trạng thái</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Tên</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Tỉnh</th>
+                  <th className="px-4 py-3 text-left font-semibold text-gray-600">Loại · bán kính</th>
+                  <th className="px-4 py-3 text-center font-semibold text-gray-600">Nội dung</th>
+                  <th className="px-4 py-3 text-center font-semibold text-gray-600">Công khai</th>
                   <th className="px-4 py-3 text-center font-semibold text-gray-600">Hành động</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
-                {checkpoints.map(c => (
-                  <tr key={c.id} className="hover:bg-gray-50 transition-colors">
-                    <td className="px-4 py-3">
-                      <div className="font-semibold text-gray-900">{c.name}</div>
-                      {c.storyAssetUrl && <div className="text-xs text-gray-400 mt-0.5 truncate max-w-[180px]">{c.storyAssetUrl}</div>}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
-                        {c.regionName || c.region}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center gap-1 text-xs text-gray-600 font-mono">
-                        <Navigation className="w-3 h-3 text-gray-400" />
-                        {Number(c.latitude).toFixed(5)}, {Number(c.longitude).toFixed(5)}
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <span className="text-xs text-gray-600 font-mono">{c.radius}m</span>
-                    </td>
-                    <td className="px-4 py-3 text-center">
-                      <button
-                        onClick={() => toggleActive(c)}
-                        title={c.isActive ? 'Tắt địa điểm' : 'Bật địa điểm'}
-                        className="transition-colors"
-                      >
-                        {c.isActive ? (
-                          <span className="inline-flex items-center gap-1 text-emerald-600 text-xs font-medium">
-                            <ToggleRight className="w-5 h-5" /> Hoạt động
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-gray-400 text-xs font-medium">
-                            <ToggleLeft className="w-5 h-5" /> Tắt
-                          </span>
-                        )}
-                      </button>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex items-center justify-center gap-2">
-                        <button
-                          id={`btn-edit-checkpoint-${c.id}`}
-                          onClick={() => openEdit(c)}
-                          className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
-                          title="Chỉnh sửa"
-                        ><Edit2 className="w-4 h-4" /></button>
-                        <button
-                          id={`btn-delete-checkpoint-${c.id}`}
-                          onClick={() => setDeleteConfirmId(c.id)}
-                          className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg transition-colors"
-                          title="Xoá"
-                        ><Trash2 className="w-4 h-4" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {rows.map((c) => {
+                  const missing = [!c.storyVi && 'chuyện VI', !c.storyEn && 'chuyện EN', c.imageCount === 0 && 'ảnh'].filter(Boolean);
+                  return (
+                    <tr key={c.id} className="hover:bg-gray-50">
+                      <td className="px-4 py-3">
+                        <div className="font-semibold text-gray-900">{c.nameVi || c.name}</div>
+                        {c.nameVi && <div className="text-xs text-gray-500">{c.name}</div>}
+                        {!c.isActive && <div className="text-xs text-red-500">Tắt check-in</div>}
+                      </td>
+                      <td className="px-4 py-3 text-gray-700">{c.regionName || '—'}{!c.provinceCode && <span className="ml-1 text-xs text-amber-600">(chưa gắn tỉnh)</span>}</td>
+                      <td className="px-4 py-3 text-gray-600">{PLACE_LABEL[c.placeType] ?? c.placeType} · {c.radius} m</td>
+                      <td className="px-4 py-3 text-center text-xs">
+                        {missing.length ? <span className="text-amber-700">Thiếu {missing.join(', ')}</span> : <span className="text-emerald-700">Đủ · {c.imageCount} ảnh</span>}
+                      </td>
+                      <td className="px-4 py-3 text-center">
+                        {c.isPublished
+                          ? <CheckCircle2 className="inline w-5 h-5 text-emerald-600" aria-label="Đang công khai" />
+                          : <CircleDashed className="inline w-5 h-5 text-gray-400" aria-label="Chưa công khai" />}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center justify-center gap-2">
+                          <button id={`btn-edit-checkpoint-${c.id}`} onClick={() => setEditingId(c.id)} title="Sửa"
+                            className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg"><Edit2 className="w-4 h-4" /></button>
+                          <button id={`btn-delete-checkpoint-${c.id}`} onClick={() => handleDelete(c)} title="Xoá"
+                            className="p-1.5 text-red-500 hover:bg-red-50 rounded-lg"><Trash2 className="w-4 h-4" /></button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
-
-            {/* Pagination — V29 */}
-            {total > 0 && (
+            {total > pageSize && (
               <div className="border-t border-gray-100 px-4 py-2">
                 <AdminPagination page={page} pageSize={pageSize} total={total} onChange={setPage} />
               </div>
@@ -333,178 +207,14 @@ export default function AdminCheckpointsPage() {
         )}
       </div>
 
-      {/* Create/Edit Modal */}
-      {modalOpen && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 sticky top-0 bg-white z-10">
-              <h2 className="font-bold text-gray-900 text-lg">{editing ? 'Chỉnh sửa địa điểm' : 'Thêm địa điểm mới'}</h2>
-              <button onClick={() => setModalOpen(false)} className="p-1 text-gray-400 hover:text-gray-700 rounded-lg">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="px-6 py-4 space-y-4">
-              {/* Basic info */}
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Tên địa điểm *</label>
-                <input
-                  id="checkpoint-form-name"
-                  type="text"
-                  placeholder="VD: Hồ Hoàn Kiếm"
-                  value={form.name}
-                  onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Khu vực</label>
-                <select
-                  id="checkpoint-form-region"
-                  value={form.regionId}
-                  onChange={e => handleRegionChange(e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                >
-                  <option value="">-- Chọn khu vực (tuỳ chọn) --</option>
-                  {regions.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-                </select>
-              </div>
-
-              {/* Coordinates */}
-              <div className="grid grid-cols-3 gap-3">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Latitude *</label>
-                  <input
-                    id="checkpoint-form-lat"
-                    type="number"
-                    step="0.0000001"
-                    placeholder="21.0285"
-                    value={form.latitude}
-                    onChange={e => setForm(f => ({ ...f, latitude: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Longitude *</label>
-                  <input
-                    id="checkpoint-form-lng"
-                    type="number"
-                    step="0.0000001"
-                    placeholder="105.8542"
-                    value={form.longitude}
-                    onChange={e => setForm(f => ({ ...f, longitude: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Bán kính (m) *</label>
-                  <input
-                    id="checkpoint-form-radius"
-                    type="number"
-                    min={50}
-                    max={5000}
-                    value={form.radius}
-                    onChange={e => setForm(f => ({ ...f, radius: e.target.value }))}
-                    className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                  />
-                </div>
-              </div>
-
-              {/* Map Preview — OpenStreetMap, no API key */}
-              {mapEmbedUrl ? (
-                <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm">
-                  <div className="flex items-center gap-2 px-3 py-2 bg-gray-50 border-b border-gray-200">
-                    <MapPin className="w-4 h-4 text-emerald-600" />
-                    <span className="text-xs font-medium text-gray-600">
-                      Xem trước bản đồ — OpenStreetMap
-                    </span>
-                  </div>
-                  <iframe
-                    src={mapEmbedUrl}
-                    width="100%"
-                    height="240"
-                    className="block"
-                    title="Bản đồ địa điểm"
-                    loading="lazy"
-                    referrerPolicy="no-referrer"
-                  />
-                </div>
-              ) : (
-                <div className="rounded-xl border border-dashed border-gray-300 bg-gray-50 flex items-center justify-center h-40 text-gray-400 text-sm gap-2">
-                  <MapPin className="w-5 h-5 opacity-40" />
-                  Nhập latitude và longitude để xem bản đồ
-                </div>
-              )}
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Story Asset URL</label>
-                <input
-                  id="checkpoint-form-story-asset"
-                  type="url"
-                  placeholder="https://..."
-                  value={form.storyAssetUrl}
-                  onChange={e => setForm(f => ({ ...f, storyAssetUrl: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                />
-              </div>
-
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  id="checkpoint-form-is-active"
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={e => setForm(f => ({ ...f, isActive: e.target.checked }))}
-                  className="w-4 h-4 text-emerald-600 rounded"
-                />
-                <span className="text-sm text-gray-700">Địa điểm đang hoạt động (cho phép check-in)</span>
-              </label>
-            </div>
-
-            <div className="px-6 py-4 border-t border-gray-100 flex justify-end gap-3 sticky bottom-0 bg-white">
-              <button onClick={() => setModalOpen(false)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                Huỷ
-              </button>
-              <button
-                id="btn-save-checkpoint"
-                onClick={handleSave}
-                disabled={isSaving}
-                className="px-4 py-2 text-sm bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg transition-colors font-medium disabled:opacity-60"
-              >
-                {isSaving ? 'Đang lưu...' : editing ? 'Cập nhật' : 'Tạo mới'}
-              </button>
-            </div>
-          </div>
-        </div>
+      {editingId !== undefined && (
+        <CheckpointForm checkpointId={editingId} regions={regions}
+          onClose={() => { setEditingId(undefined); fetchRows(); }}
+          onSaved={(msg) => showToast(msg)} />
       )}
 
-      {/* Delete confirm */}
-      {deleteConfirmId && (
-        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-2xl p-6 max-w-sm w-full">
-            <h3 className="font-bold text-gray-900 text-lg mb-2">Xác nhận xoá</h3>
-            <p className="text-sm text-gray-500 mb-6">
-              Bạn có chắc muốn xoá địa điểm này không? Hành động này không thể hoàn tác và sẽ xoá toàn bộ lịch sử check-in liên quan.
-            </p>
-            <div className="flex gap-3 justify-end">
-              <button onClick={() => setDeleteConfirmId(null)} className="px-4 py-2 text-sm text-gray-600 hover:bg-gray-100 rounded-lg transition-colors">
-                Huỷ
-              </button>
-              <button
-                id="btn-confirm-delete-checkpoint"
-                onClick={handleDelete}
-                className="px-4 py-2 text-sm bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors font-medium"
-              >
-                Xoá
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Toast */}
       {toast && (
-        <div className={`fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white transition-all ${toast.type === 'success' ? 'bg-green-500' : 'bg-red-500'}`}>
+        <div role="status" className={`fixed bottom-6 right-6 z-[60] max-w-md px-4 py-3 rounded-xl shadow-lg text-sm font-medium text-white ${toast.type === 'success' ? 'bg-emerald-600' : 'bg-red-600'}`}>
           {toast.text}
         </div>
       )}

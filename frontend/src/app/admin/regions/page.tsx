@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
-import { Map, Search, Edit2, Trash2, X, Plus, ToggleLeft, ToggleRight, ChevronUp, ChevronDown, RefreshCw } from 'lucide-react';
+import { Map, Search, Edit2, Trash2, X, ToggleLeft, ToggleRight, ChevronUp, ChevronDown, RefreshCw } from 'lucide-react';
 import { adminFetch, adminErrorText } from '@/lib/adminApi';
+import { adminCheckpoints } from '@/lib/adminCheckpoints';
 
 type Region = {
   id: string;
@@ -15,6 +16,7 @@ type Region = {
   checkpointCount: number;
   characterCount: number;
   productCount: number;
+  provinceCode: string | null;
 };
 
 type RegionForm = {
@@ -73,13 +75,6 @@ export default function AdminRegionsPage() {
   // eslint-disable-next-line react-hooks/set-state-in-effect -- fetch khi mount/khi bộ lọc đổi — setLoading trước request là chủ ý
   useEffect(() => { fetchRegions(); }, [fetchRegions]);
 
-  const openCreate = () => {
-    setEditing(null);
-    setForm(EMPTY_FORM);
-    setAutoSlug(true);
-    setModalOpen(true);
-  };
-
   const openEdit = (r: Region) => {
     setEditing(r);
     setForm({ name: r.name, slug: r.slug, description: r.description ?? '', sortOrder: r.sortOrder, isActive: r.isActive });
@@ -128,11 +123,11 @@ export default function AdminRegionsPage() {
     } catch (e) { showToast(adminErrorText(e), 'error'); }
   };
 
-  const handleSync = async () => {
+  const handleSyncProvinces = async () => {
     setIsSyncing(true);
     try {
-      const data = await adminFetch<{ regionsCreated: number; entitiesLinked: number }>('/admin/regions/sync-from-legacy', { method: 'POST' });
-      showToast(`Sync xong! Tạo ${data.regionsCreated} khu vực, liên kết ${data.entitiesLinked} địa điểm/nhân vật/sản phẩm.`);
+      const data = await adminCheckpoints.syncProvinces();
+      showToast(`Đủ ${data.provinces} tỉnh — tạo mới ${data.created} khu vực.`);
       fetchRegions();
     } catch (e) { showToast(adminErrorText(e), 'error'); }
     setIsSyncing(false);
@@ -153,22 +148,14 @@ export default function AdminRegionsPage() {
         </div>
         <div className="flex items-center gap-2">
           <button
-            id="btn-sync-regions"
-            onClick={handleSync}
+            id="btn-sync-provinces"
+            onClick={handleSyncProvinces}
             disabled={isSyncing}
-            title="Tự động tạo khu vực từ dữ liệu hiện có"
-            className="flex items-center gap-2 px-3 py-2 border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg font-medium transition-colors text-sm disabled:opacity-60"
+            title="V3-18: bảo đảm có đúng 1 khu vực cho mỗi tỉnh trong 34 tỉnh (gắn mã tỉnh, sắp Bắc → Nam)"
+            className="flex items-center gap-2 px-3 py-2 border border-blue-300 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-lg font-medium transition-colors text-sm disabled:opacity-60"
           >
             <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-            {isSyncing ? 'Đang sync...' : 'Sync từ dữ liệu cũ'}
-          </button>
-          <button
-            id="btn-create-region"
-            onClick={openCreate}
-            className="flex items-center gap-2 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors shadow-sm"
-          >
-            <Plus className="w-4 h-4" />
-            Thêm khu vực
+            Đồng bộ 34 tỉnh
           </button>
         </div>
       </div>
@@ -205,7 +192,7 @@ export default function AdminRegionsPage() {
         ) : regions.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-48 text-gray-400 gap-2">
             <Map className="w-10 h-10 opacity-30" />
-            <p>Chưa có khu vực nào. Hãy tạo mới!</p>
+            <p>Chưa có khu vực nào. Bấm “Đồng bộ 34 tỉnh”.</p>
           </div>
         ) : (
           <table className="w-full text-sm">
@@ -242,7 +229,12 @@ export default function AdminRegionsPage() {
                     </div>
                   </td>
                   <td className="px-4 py-3">
-                    <div className="font-semibold text-gray-900">{r.name}</div>
+                    <div className="font-semibold text-gray-900">
+                      {r.name}
+                      {r.provinceCode
+                        ? <span className="ml-2 px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-xs font-mono">{r.provinceCode}</span>
+                        : <span className="ml-2 text-xs text-amber-600" title="Không thuộc 34 tỉnh — điểm đến trong khu vực này không công khai được">ngoài 34 tỉnh</span>}
+                    </div>
                     {r.description && <div className="text-xs text-gray-400 mt-0.5 line-clamp-1">{r.description}</div>}
                   </td>
                   <td className="px-4 py-3">

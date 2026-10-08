@@ -23,17 +23,20 @@ public class ContentController : StaffControllerBase
     private readonly IUnitOfWork _uow;
     private readonly IStaffAudit _audit;
     private readonly IStorageService _storage;
+    private readonly WebApi.Services.CommonsImageClient _commons;
 
     public ContentController(
         ILogger<ContentController> logger,
         IUnitOfWork uow,
         IStaffAudit audit,
-        IStorageService storage)
+        IStorageService storage,
+        WebApi.Services.CommonsImageClient commons)
     {
         _logger = logger;
         _uow = uow;
         _audit = audit;
         _storage = storage;
+        _commons = commons;
     }
 
     // \u2500\u2500 Checkpoint management \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
@@ -44,16 +47,27 @@ public class ContentController : StaffControllerBase
         [FromQuery] string? search,
         [FromQuery] Guid? regionId,
         [FromQuery] bool? isActive,
+        [FromQuery] string? provinceCode = null,
+        [FromQuery] bool? isPublished = null,
+        [FromQuery] string? placeType = null,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken ct = default)
     {
         var query = _uow.Checkpoints.Query().AsNoTracking();
+        if (!string.IsNullOrWhiteSpace(provinceCode))
+            query = query.Where(c => c.RegionEntity != null && c.RegionEntity.ProvinceCode == provinceCode.ToUpperInvariant());
+        if (isPublished.HasValue)
+            query = query.Where(c => c.IsPublished == isPublished.Value);
+        var pt = ParsePlaceType(placeType);
+        if (pt.HasValue)
+            query = query.Where(c => c.PlaceType == pt.Value);
 
         if (!string.IsNullOrEmpty(search))
         {
             var s = search.ToLower();
-            query = query.Where(c => c.Name.ToLower().Contains(s) || c.Region.ToLower().Contains(s));
+            query = query.Where(c => c.Name.ToLower().Contains(s) || (c.NameVi != null && c.NameVi.ToLower().Contains(s))
+                                     || c.Region.ToLower().Contains(s));
         }
         if (regionId.HasValue)
             query = query.Where(c => c.RegionId == regionId.Value);
@@ -62,7 +76,8 @@ public class ContentController : StaffControllerBase
 
         var total = await query.CountAsync(ct);
         var rows = await query
-            .OrderBy(c => c.Region).ThenBy(c => c.SortOrder).ThenBy(c => c.Name)
+            .OrderBy(c => c.RegionEntity != null ? c.RegionEntity.SortOrder : int.MaxValue)
+            .ThenBy(c => c.Region).ThenBy(c => c.SortOrder).ThenBy(c => c.Name)
             .Skip((page - 1) * pageSize).Take(pageSize)
             .Select(c => new
             {
@@ -71,7 +86,7 @@ public class ContentController : StaffControllerBase
                 RegionName = c.RegionEntity != null ? c.RegionEntity.Name : c.Region,
                 ProvinceCode = c.RegionEntity != null ? c.RegionEntity.ProvinceCode : null,
                 c.PlaceType, c.SummaryEn, c.SummaryVi, c.StoryEn, c.StoryVi, c.Sources,
-                c.SortOrder, c.IsPublished, ImageCount = c.Images.Count
+                c.SortOrder, c.IsPublished, c.Slug, ImageCount = c.Images.Count
             })
             .ToListAsync(ct);
         // V3-10: place_type trả chuỗi thường như hợp đồng (spot|complex|town|vast).
@@ -80,10 +95,33 @@ public class ContentController : StaffControllerBase
             c.Id, c.Name, c.NameVi, c.Region, c.RegionId, c.Latitude, c.Longitude,
             c.Radius, c.IsActive, c.StoryAssetUrl, c.CreatedAt, c.RegionName, c.ProvinceCode,
             PlaceType = c.PlaceType.ToDb(), c.SummaryEn, c.SummaryVi, c.StoryEn, c.StoryVi, c.Sources,
-            c.SortOrder, c.IsPublished, c.ImageCount
+            c.SortOrder, c.IsPublished, c.Slug, c.ImageCount
         });
 
         return Ok(new { checkpoints, total, page, pageSize });
+    }
+
+    /// <summary>GET /api/v1/admin/checkpoints/{id} — V3-18: đủ nội dung + ảnh (kể cả chưa công khai) cho form sửa.</summary>
+    [HttpGet("checkpoints/{id:guid}")]
+    public async Task<IActionResult> GetCheckpoint(Guid id, CancellationToken ct)
+    {
+        var c = await _uow.Checkpoints.Query().AsNoTracking()
+            .Include(x => x.RegionEntity).Include(x => x.Images)
+            .FirstOrDefaultAsync(x => x.Id == id, ct);
+        if (c == null) return NotFound();
+        return Ok(new
+        {
+            c.Id, c.Name, c.NameVi, c.Region, c.RegionId, RegionName = c.RegionEntity?.Name ?? c.Region,
+            ProvinceCode = c.RegionEntity?.ProvinceCode, c.Latitude, c.Longitude, c.Radius, c.IsActive,
+            c.StoryAssetUrl, c.CreatedAt, PlaceType = c.PlaceType.ToDb(), c.SummaryEn, c.SummaryVi,
+            c.StoryEn, c.StoryVi, c.Sources, c.SortOrder, c.IsPublished, c.Slug,
+            Images = c.Images.OrderBy(i => i.SortOrder).Select(i => new
+            {
+                i.Id, i.SortOrder, i.Width, i.Height, i.AltEn, i.AltVi, i.Credit, i.License, i.SourceUrl,
+                Url = _storage.GetPublicUrl(i.R2Key),
+                ThumbUrl = i.ThumbR2Key is null ? null : _storage.GetPublicUrl(i.ThumbR2Key),
+            }),
+        });
     }
 
     /// <summary>POST /api/v1/admin/checkpoints — create a new checkpoint.</summary>
@@ -150,6 +188,9 @@ public class ContentController : StaffControllerBase
 
         checkpoint.Update(req.Name, regionName, req.StoryAssetUrl, req.IsActive, req.RegionId, req.NameVi);
         if (req.Radius.HasValue) checkpoint.UpdateRadius(req.Radius.Value);
+        if (req.Latitude.HasValue != req.Longitude.HasValue)
+            throw new AppException("VALIDATION_ERROR", 400, "latitude and longitude must be sent together.");
+        if (req.Latitude.HasValue) checkpoint.UpdateCoordinates(req.Latitude.Value, req.Longitude!.Value);
         checkpoint.UpdateContent(ParsePlaceType(req.PlaceType), req.SummaryEn, req.SummaryVi,
             req.StoryEn, req.StoryVi, req.Sources, req.SortOrder);
         if (req.IsPublished == true) checkpoint.Publish(newProvinceCode);
@@ -323,6 +364,142 @@ public class ContentController : StaffControllerBase
     }
 
     // \u2500\u2500 Region management \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
+
+    /// <summary>
+    /// POST /api/v1/admin/checkpoints/import — V3-11: nhập file JSON trong <c>content/destinations/</c>.
+    /// Idempotent theo <c>slug</c> (đã có ⇒ bỏ qua, không ghi đè chỉnh sửa của Manager); điểm mới luôn
+    /// <b>chưa công khai</b>; ảnh Commons được tải về R2 (lỗi ảnh không chặn điểm, trả trong <c>errors</c>).
+    /// </summary>
+    [HttpPost("checkpoints/import")]
+    public async Task<IActionResult> ImportDestinations([FromBody] List<DestinationImportItem> items, CancellationToken ct)
+    {
+        if (items is null || items.Count == 0 || items.Count > 100)
+            throw new AppException("VALIDATION_ERROR", 400, "Body must be a list of 1-100 destinations.");
+
+        var regions = await EnsureProvinceRegionsAsync(ct);
+        var created = new List<string>();
+        var skipped = new List<string>();
+        var errors = new List<DestinationImportError>();
+
+        foreach (var item in items)
+        {
+            var slug = item.Slug?.Trim().ToLowerInvariant() ?? "";
+            if (!System.Text.RegularExpressions.Regex.IsMatch(slug, "^[a-z0-9]+(-[a-z0-9]+)*$"))
+            {
+                errors.Add(new(item.Slug ?? "", "slug không hợp lệ (chữ thường, số, gạch nối)."));
+                continue;
+            }
+            if (await _uow.Checkpoints.Query().AnyAsync(c => c.Slug == slug, ct)) { skipped.Add(slug); continue; }
+            if (!regions.TryGetValue(item.ProvinceCode ?? "", out var region))
+            {
+                errors.Add(new(slug, $"Mã tỉnh {item.ProvinceCode} không thuộc 34 tỉnh."));
+                continue;
+            }
+
+            Checkpoint checkpoint;
+            try
+            {
+                var placeType = ParsePlaceType(item.PlaceType) ?? PlaceType.Spot;
+                var nextOrder = await _uow.Checkpoints.Query().Where(c => c.RegionId == region.Id)
+                    .Select(c => (int?)c.SortOrder).MaxAsync(ct) ?? -1;
+                checkpoint = Checkpoint.Create(
+                    item.NameEn, item.Latitude, item.Longitude, item.RadiusMeters ?? placeType.DefaultRadiusMeters(),
+                    region.Name, regionId: region.Id, nameVi: item.NameVi, placeType: placeType,
+                    summaryEn: item.SummaryEn, summaryVi: item.SummaryVi, storyEn: item.StoryEn, storyVi: item.StoryVi,
+                    sources: item.Sources is null ? null : string.Join("\n", item.Sources), sortOrder: nextOrder + 1);
+                checkpoint.SetSlug(slug);
+                _uow.Checkpoints.Add(checkpoint);
+                await _uow.SaveChangesAsync(ct);
+            }
+            catch (AppException ex)
+            {
+                errors.Add(new(slug, ex.Message));
+                continue;
+            }
+            created.Add(slug);
+
+            foreach (var (img, index) in (item.Images ?? []).Select((img, i) => (img, i)))
+            {
+                try { await ImportCommonsImageAsync(checkpoint, img, index, ct); }
+                catch (Exception ex) when (ex is not OperationCanceledException)
+                {
+                    _logger.LogWarning(ex, "Import image failed for {Slug}: {Url}", slug, img.SourceUrl);
+                    errors.Add(new(slug, $"Ảnh {index + 1}: {ex.Message}"));
+                }
+            }
+            await _uow.SaveChangesAsync(ct);
+        }
+
+        await _audit.LogAsync(StaffAuditActions.CheckpointCreated, "checkpoint", "import",
+            $"created {created.Count}, skipped {skipped.Count}, errors {errors.Count}", ct: ct);
+        return Ok(new DestinationImportResult(created, skipped, errors));
+    }
+
+    private async Task ImportCommonsImageAsync(Checkpoint checkpoint, DestinationImportImage img, int index, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(img.Credit) || string.IsNullOrWhiteSpace(img.License))
+            throw new AppException("VALIDATION_ERROR", 400, "Thiếu tác giả hoặc giấy phép.");
+        var title = WebApi.Services.CommonsImageClient.FileTitle(img.SourceUrl)
+            ?? throw new AppException("VALIDATION_ERROR", 400, "Chỉ tự tải được ảnh Wikimedia Commons — ảnh khác hãy tải lên trong trang sửa.");
+
+        var full = await _commons.FetchAsync(title, 1600, ct);
+        var thumb = await _commons.FetchAsync(title, 480, ct);
+        foreach (var data in new[] { full.Data, thumb.Data })
+        {
+            if (!LooksLikeImage(data)) throw new AppException(AppErrors.ImageInvalid, 400, "File tải về không phải ảnh.");
+            if (data.LongLength > MaxImageBytes) throw new AppException(AppErrors.ImageTooLarge, 400, "Ảnh quá lớn.");
+        }
+
+        var stamp = $"{DateTimeOffset.UtcNow.ToUnixTimeSeconds()}-{index}";
+        var key = $"destinations/{checkpoint.Id}/{stamp}.jpg";
+        var thumbKey = $"destinations/{checkpoint.Id}/{stamp}-thumb.jpg";
+        await _storage.UploadAsync(full.Data, key, full.ContentType, ct);
+        await _storage.UploadAsync(thumb.Data, thumbKey, thumb.ContentType, ct);
+        checkpoint.Images.Add(CheckpointImage.Create(checkpoint.Id, key, full.Width, full.Height, img.Credit, img.License,
+            thumbKey, img.AltEn, img.AltVi, img.SourceUrl, sortOrder: index));
+    }
+
+    /// <summary>
+    /// POST /api/v1/admin/regions/sync-provinces — V3-18: bảo đảm có đúng 1 khu vực cho mỗi tỉnh trong 34 tỉnh
+    /// (gắn mã tỉnh vào khu vực cũ cùng tên nếu có, thiếu thì tạo) và đặt thứ tự Bắc → Nam. Gọi lại nhiều lần an toàn.
+    /// </summary>
+    [HttpPost("regions/sync-provinces")]
+    public async Task<IActionResult> SyncProvinceRegions(CancellationToken ct)
+    {
+        var before = await _uow.Regions.Query().CountAsync(ct);
+        var regions = await EnsureProvinceRegionsAsync(ct);
+        var created = await _uow.Regions.Query().CountAsync(ct) - before;
+        await _audit.LogAsync(StaffAuditActions.RegionUpdated, "region", "sync-provinces", $"created {created}", ct: ct);
+        return Ok(new { provinces = regions.Count, created });
+    }
+
+    private async Task<Dictionary<string, Domain.Entities.Region>> EnsureProvinceRegionsAsync(CancellationToken ct)
+    {
+        var all = await _uow.Regions.Query().ToListAsync(ct);
+        var result = new Dictionary<string, Domain.Entities.Region>(StringComparer.OrdinalIgnoreCase);
+        for (var i = 0; i < Provinces.All.Count; i++)
+        {
+            var p = Provinces.All[i];
+            var slug = GenerateSlug(p.NameVi);
+            var region = all.FirstOrDefault(r => string.Equals(r.ProvinceCode, p.Code, StringComparison.OrdinalIgnoreCase))
+                ?? all.FirstOrDefault(r => r.ProvinceCode == null && GenerateSlug(StripCityPrefix(r.Name)) == slug);
+            if (region == null)
+            {
+                if (all.Any(r => r.Slug == slug)) slug = $"{slug}-{p.Code.ToLowerInvariant()}";
+                region = Domain.Entities.Region.Create(p.NameVi, slug, null, i);
+                _uow.Regions.Add(region);
+                all.Add(region);
+            }
+            region.Update(null, null, null, i, null, p.Code);
+            result[p.Code] = region;
+        }
+        await _uow.SaveChangesAsync(ct);
+        return result;
+    }
+
+    private static string StripCityPrefix(string name) =>
+        System.Text.RegularExpressions.Regex.Replace(name.Trim(), @"^(TP\.?|Thành phố|Tỉnh)\s+", "",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     /// <summary>
     /// POST /api/v1/admin/regions/sync-from-legacy
@@ -503,7 +680,7 @@ public class ContentController : StaffControllerBase
         var regions = await query.OrderBy(r => r.SortOrder).ThenBy(r => r.Name)
             .Select(r => new
             {
-                r.Id, r.Name, r.Slug, r.Description, r.SortOrder, r.IsActive, r.CreatedAt,
+                r.Id, r.Name, r.Slug, r.Description, r.SortOrder, r.IsActive, r.CreatedAt, r.ProvinceCode,
                 CheckpointCount = _uow.Checkpoints.Query().Count(c => c.RegionId == r.Id),
                 CharacterCount  = _uow.Characters.Query().Count(c => c.RegionId == r.Id && !c.IsDeleted),
                 ProductCount    = _uow.Products.Query().Count(p => p.RegionId == r.Id && !p.IsDeleted)
@@ -521,7 +698,7 @@ public class ContentController : StaffControllerBase
             .AsNoTracking()
             .Where(r => r.IsActive)
             .OrderBy(r => r.SortOrder).ThenBy(r => r.Name)
-            .Select(r => new { r.Id, r.Name, r.Slug })
+            .Select(r => new { r.Id, r.Name, r.Slug, r.ProvinceCode })
             .ToListAsync(ct);
 
         return Ok(new { regions = options });
