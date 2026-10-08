@@ -1,0 +1,1 @@
+﻿// Historical marker only — content moved to VietnameseWordDictionary.FrequencyList.cs (auto-generated from tabidots/vn-freqs).

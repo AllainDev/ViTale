@@ -4,28 +4,32 @@ using System.Collections.Generic;
 namespace Application.Services;
 
 /// <summary>
-/// V-32 — Từ điển tĩnh các "từ" tiếng Việt dùng cho <see cref="VietnameseWordSplitter"/>.
+/// V-32 + V-32.5 — Từ điển tĩnh các "từ" tiếng Việt dùng cho <see cref="VietnameseWordSplitter"/>.
 ///
 /// Sau khi camelCase đã được xử lý bởi <see cref="ChatTextNormalizer"/>, các đoạn
 /// text CÒN LẠI (lowercase liền) có thể đã "nuốt" spaces giữa 2+ âm tiết — vd:
 /// "trongmộtconhồ" thay vì "trong một con hồ". Forward-greedy longest-match với
 /// dict này sẽ chèn lại space theo boundary là CÁC TỪ CÓ NGHĨA.
 ///
-/// Nguyên tắc build dictionary (an toàn cho forward greedy):
-/// 1. KHÔNG bao gồm 2-char fragment vô nghĩa (vd: "th", "an", "ch") — chúng nằm
-///    trong vô số từ dài hơn (thanh, an, ...) gây split sai. CHỈ giữ particle,
-///    đại từ, trợ động từ 2-char có nghĩa ĐỘC LẬP (ơi, là, có, đã, ...).
-/// 2. Compound word đầy đủ ("thanh", "trong", "không", ...) được add để forward
-///    greedy khớp nguyên từ thay vì fragment + lẻ.
-/// 3. Địa danh + nhân vật lịch sử add riêng (Hà Nội, Huế, Sài Gòn, Lý Thái Tổ, ...).
+/// Cấu trúc (partial class):
+///   - VietnameseWordDictionary.cs            — curated theo category (đọc dễ, maintain dễ)
+///   - VietnameseWordDictionary.FrequencyList.cs — auto-generated 5150 entries từ
+///     tabidots/vn-freqs (https://github.com/tabidots/vn-freqs, dựa trên Leipzig +
+///     OpenSubtitles corpora, top ~5000 single-word 2-8 char).
 ///
-/// Kích thước ~1500 entries, O(n) trên text, sub-ms trên response 2K chars.
+/// Khi LLM M-series drop leading space → response chứa compound "có thể" bị dính
+/// "cothể", "chính vì" bị dính "chínhvì". Forward greedy match length 2-8: longest
+/// match wins → compound words trong frequency list sẽ match ĐỦ (vd "thật sự" không
+/// có vì multi-word, nhưng từng "thật" và "sự" đều có → "thậtsự" → "thật sự" nhờ greedy).
+///
+/// Performance: ~5500 entries × O(1) HashSet lookup × 7 lengths × text length
+/// = ~30K ops / 1ms trên response 2000 chars. Hoàn toàn real-time cho chat.
 ///
 /// Case-SENSITIVE: "Hà" (dấu huyền) ≠ "Ha" (ASCII). LLM hay drop diacritic — nếu
 /// quá cần thiết có thể add 1 dict song song không dấu, nhưng forward greedy đã
 /// fall through sang underthesea nếu dict không match (idempotent re-tokenize).
 /// </summary>
-public static class VietnameseWordDictionary
+public static partial class VietnameseWordDictionary
 {
     public static readonly HashSet<string> Words = new(StringComparer.Ordinal);
 
@@ -40,6 +44,9 @@ public static class VietnameseWordDictionary
         foreach (var w in HistoryAndDynasty) Words.Add(w);
         foreach (var w in CulturalAndCraft) Words.Add(w);
         foreach (var w in FrequentlyStuck) Words.Add(w);
+        // FrequencyList là auto-generated 5150 entries từ tabidots/vn-freqs. Load cuối
+        // để overlap với curated chỉ merge vào HashSet (dedupe tự động).
+        foreach (var w in FrequencyList) Words.Add(w);
     }
 
     public static int Count => Words.Count;
