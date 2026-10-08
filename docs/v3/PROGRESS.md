@@ -46,6 +46,28 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
+## TASK-V3-12 — Bản đồ điểm đến 34 tỉnh tràn viền, popup Ảnh / GPS / Câu chuyện — ✅
+- Ngày: 2026-10-09
+- Commit: `feat(discover): V3-12 bản đồ điểm đến 34 tỉnh tràn viền, vẽ nét, popup ảnh/GPS/câu chuyện`
+- File: TẠO `components/destinations/` (`DestinationMap.tsx`, `DestinationPopup.tsx`, `tabs/PhotosTab.tsx`, `tabs/LocationTab.tsx`, `tabs/StoryTab.tsx`, `useViewBoxZoom.ts`, `placeLabelLayout.ts` + test 7), `e2e/destinations-map.spec.ts`; VIẾT LẠI `journey/VietnamInkMap.tsx` (chỉ tiêu đề + bản đồ tải động); SỬA `locales/en.ts`, `vi.ts` (bỏ `journey.map.places`/miền, thêm chuỗi popup), `lib/destinationsApi.ts` (`pins`), `lib/geolocation.ts` (chuyển `checkinVerdict` từ admin sang, admin re-export), `noHardcodedText.test.ts`; XOÁ `journey/vnMapData.ts`, `journey/placeLabels.ts`, test cũ. BE: `ProvinceSummary` thêm `Pins` (+ assert trong `DestinationsTests`).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `npm run build` | PASS |
+  | verify.ps1 | PASS — build 0 lỗi; BE pass hết; tsc 0; jest 372/372 |
+  | `npx playwright test e2e/destinations-map.spec.ts e2e/passport-map.spec.ts --project=chromium` | 4/4 PASS (lần đầu dính lỗi dev server V3-020, chạy lại PASS) |
+  | Ảnh chụp 360 / 768 / 1440 × EN/VI với 64 điểm thật | đã xem: không nhãn đè, nhãn chủ quyền luôn hiện; sau khi xem đã sửa: nhãn tránh vùng nhãn Hoàng Sa/Trường Sa/Biển Đông, ước lượng bề rộng chữ rộng hơn, viền tỉnh đậm hơn |
+- Lệch / quyết định:
+  - Không có 1 đường viền cả nước trong `vnMap34.json` ⇒ "vẽ viền" = vẽ nét 34 tỉnh so le 25 ms Bắc → Nam (mỗi tỉnh 1,2 s), đảo + nhãn 1,9 s, ghim 2,3 s (tổng < 3 s). Bấm được ngay khi đang vẽ; giảm chuyển động ⇒ hiện ngay.
+  - Bỏ lớp trang trí núi/sóng/sông cũ (toạ độ hệ 620×900 cũ, không khớp bản đồ mới).
+  - Nhãn "Biển Đông" đặt ở (880, 540) thay `seaLabel` của JSON (nằm sát bờ Quy Nhơn, bị nhãn điểm đến đè).
+  - API `/destinations/provinces` thêm `pins` để vẽ ghim toàn quốc mà không phải tải 33 tỉnh.
+  - Popup desktop: panel bên phải trong khung bản đồ; mobile: bottom sheet `fixed`, kéo tay cầm quá 30% ⇒ đóng. Zoom chừa phần bị popup che (`fitViewBox` reserveRight 0.42 / reserveBottom 0.55).
+  - Check-in dùng API có sẵn với `checkpointId`; nút chỉ hiện khi trong bán kính theo đúng công thức server.
+  - Chưa đo Performance (CPU 4× chậm ≥ 50 fps) — zoom ghi thẳng `viewBox` bằng rAF, không render React mỗi khung.
+- STYLE-CHECKLIST: không gradient/glow/emoji ✔ · icon lucide 1.75 ✔ · không chữ "AI" ✔ · ảnh thật (Commons) ✔ · bóng mềm 1 hướng ✔ · Fraunces/Nunito + Dancing Script cho dòng tóm tắt ✔ · vùng bấm ≥ 44 px (ghim, nút popup) ✔ · focus ring ✔ · animation transform/opacity + nhánh giảm chuyển động ✔ · 360/768/1440 × EN/VI ✔ · kính mờ có nền dự phòng khi không hỗ trợ `backdrop-filter` ✔.
+- Việc chủ dự án: deploy BE + FE; sau khi nhập + công khai điểm đến (V3-18) mở `/vi/discover` mục 09 để xem.
+
 ## TASK-V3-11 (đợt 2) — 59 điểm đến còn lại, 33/34 tỉnh — ✅ chờ chủ dự án đọc lại 1 lần
 - Ngày: 2026-10-09
 - Commit: `content(destinations): V3-11 cả nước — 59 điểm đến EN/VI`

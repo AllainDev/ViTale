@@ -61,7 +61,7 @@ public class DestinationsTests
     [Fact]
     public async Task Provinces_CountsOnlyPublished_WithCacheHeader()
     {
-        var (code, _) = await SeedAsync();
+        var (code, publishedId) = await SeedAsync();
         var res = await _host.CreateClient().GetAsync("/api/v1/destinations/provinces?lang=vi");
 
         res.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -70,6 +70,10 @@ public class DestinationsTests
         var mine = list.EnumerateArray().Single(p => p.GetProperty("provinceCode").GetString() == code);
         mine.GetProperty("destinationCount").GetInt32().Should().Be(1);
         mine.GetProperty("coverThumbUrl").GetString().Should().EndWith("a-480.jpg");
+        // V3-12: ghim cho bản đồ toàn quốc — chỉ điểm đã công khai.
+        var pin = mine.GetProperty("pins").EnumerateArray().Single();
+        pin.GetProperty("id").GetGuid().Should().Be(publishedId); pin.GetProperty("name").GetString().Should().Be("Phố cổ");
+        pin.GetProperty("latitude").GetDecimal().Should().BeInRange(8, 24);
     }
 
     [Fact]

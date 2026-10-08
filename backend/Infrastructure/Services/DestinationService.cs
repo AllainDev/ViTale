@@ -37,7 +37,8 @@ public class DestinationService : IDestinationService
             {
                 var cover = g.SelectMany(Ordered).FirstOrDefault(); // rows đã sắp sort_order rồi tên
                 return new ProvinceSummary(g.Key, g.First().RegionEntity!.Name, g.Count(),
-                    Url(cover?.ThumbR2Key ?? cover?.R2Key));
+                    Url(cover?.ThumbR2Key ?? cover?.R2Key),
+                    g.Select(c => new DestinationPin(c.Id, Pick(c.Name, c.NameVi, lang)!, c.Latitude, c.Longitude)).ToList());
             })
             .ToList();
     }

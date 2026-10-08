@@ -9,6 +9,8 @@ export interface ProvinceSummary {
   name: string;
   destinationCount: number;
   coverThumbUrl: string | null;
+  /** V3-12: ghim cho bản đồ toàn quốc. */
+  pins: { id: string; name: string; latitude: number; longitude: number }[];
 }
 
 export interface DestinationImage {

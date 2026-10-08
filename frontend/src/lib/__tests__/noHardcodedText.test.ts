@@ -11,7 +11,6 @@ const SKIP = [
   /\.test\.tsx?$/,
   /[\\/]locales[\\/]/,
   /[\\/]data[\\/]/,
-  /vnMapData\.ts$/,
   /dollsFallback\.ts$/,
   /style-guide/,
   /app[\\/](privacy|terms|data-deletion)[\\/]/, // trang pháp lý tĩnh song ngữ EN/VI cho Facebook/Google; tách i18n khi có bản dịch pháp lý chính thức

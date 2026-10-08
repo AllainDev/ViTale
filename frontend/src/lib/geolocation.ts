@@ -120,3 +120,13 @@ export function haversineDistance(
     Math.cos((lat1 * Math.PI) / 180) * Math.cos((lat2 * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
+
+/** Hằng số check-in — khớp `GamificationConstants` ở backend. */
+export const MAX_ACCURACY_BUFFER_M = 50;
+export const MAX_ACCEPTABLE_ACCURACY_M = 150;
+
+/** Server chấp nhận khi accuracy ≤ 150 và khoảng cách ≤ bán kính + min(accuracy, 50). */
+export function checkinVerdict(distance: number, accuracy: number, radius: number): 'ok' | 'too-far' | 'inaccurate' {
+  if (accuracy > MAX_ACCEPTABLE_ACCURACY_M) return 'inaccurate';
+  return distance <= radius + Math.min(accuracy, MAX_ACCURACY_BUFFER_M) ? 'ok' : 'too-far';
+}

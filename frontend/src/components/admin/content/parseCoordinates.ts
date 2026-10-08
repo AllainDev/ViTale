@@ -38,15 +38,7 @@ export function distanceMeters(a: LatLng, b: LatLng): number {
   return 2 * 6_371_000 * Math.asin(Math.sqrt(h));
 }
 
-/** Hằng số check-in — khớp `GamificationConstants` ở backend. */
-export const MAX_ACCURACY_BUFFER_M = 50;
-export const MAX_ACCEPTABLE_ACCURACY_M = 150;
-
-/** Server chấp nhận khi accuracy ≤ 150 và khoảng cách ≤ bán kính + min(accuracy, 50). */
-export function checkinVerdict(distance: number, accuracy: number, radius: number): 'ok' | 'too-far' | 'inaccurate' {
-  if (accuracy > MAX_ACCEPTABLE_ACCURACY_M) return 'inaccurate';
-  return distance <= radius + Math.min(accuracy, MAX_ACCURACY_BUFFER_M) ? 'ok' : 'too-far';
-}
+export { MAX_ACCURACY_BUFFER_M, MAX_ACCEPTABLE_ACCURACY_M, checkinVerdict } from '@/lib/geolocation';
 
 /** 34 tỉnh theo thứ tự bản đồ (Bắc → Nam). */
 export const PROVINCES: { code: string; name: string }[] = vnMap.provinces.map((p) => ({ code: p.id, name: p.name }));
