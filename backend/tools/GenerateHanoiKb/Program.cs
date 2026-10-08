@@ -64,15 +64,44 @@ static async Task<int> MainAsync(string[] args)
 
     var connectionString = Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
         ?? throw new InvalidOperationException("DB_CONNECTION_STRING not set");
-    var apiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY")
-        ?? throw new InvalidOperationException("GROQ_API_KEY not set");
+
+    // Provider selection: GROQ_API_KEY first (Groq free tier fast), MiniMax fallback.
+    // Cả 2 đều dùng OpenAI-compatible /chat/completions nên code path giống nhau.
+    string providerBaseUrl, providerApiKey, providerModel, providerName, providerPath;
+    if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("GROQ_API_KEY")))
+    {
+        providerName = "Groq";
+        providerBaseUrl = "https://api.groq.com/openai/";
+        providerApiKey = Environment.GetEnvironmentVariable("GROQ_API_KEY")!;
+        providerModel = Environment.GetEnvironmentVariable("GROQ_MODEL")
+            ?? "llama-3.1-8b-instant";
+        providerPath = "v1/chat/completions";
+    }
+    else if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MINIMAX_API_KEY")))
+    {
+        providerName = "MiniMax";
+        providerBaseUrl = (Environment.GetEnvironmentVariable("MINIMAX_BASE_URL")
+            ?? "https://api.minimax.io/v1").TrimEnd('/') + "/";
+        providerApiKey = Environment.GetEnvironmentVariable("MINIMAX_API_KEY")!;
+        providerModel = Environment.GetEnvironmentVariable("MINIMAX_MODEL")
+            ?? "MiniMax-M2.5";
+        // BaseAddress of MiniMax already includes /v1/, so the relative path is just "chat/completions".
+        providerPath = "chat/completions";
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "Need GROQ_API_KEY or MINIMAX_API_KEY (or GROQ_API_KEYS — multi-key rotation is in infra, this single-key tool uses GROQ_API_KEY only)");
+    }
+
+    Console.WriteLine($"Using provider: {providerName} model={providerModel} base={providerBaseUrl} path={providerPath}");
 
     var options = new DbContextOptionsBuilder<ApplicationDbContext>()
         .UseNpgsql(connectionString)
         .Options;
 
-    var http = new HttpClient { BaseAddress = new Uri("https://api.groq.com/openai/") };
-    http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", apiKey);
+    var http = new HttpClient { BaseAddress = new Uri(providerBaseUrl) };
+    http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", providerApiKey);
     http.Timeout = TimeSpan.FromSeconds(30);
 
     int totalInserted = 0, totalErrors = 0;
@@ -82,18 +111,46 @@ static async Task<int> MainAsync(string[] args)
     // Ensure unaccent is installed (idempotent)
     await db.Database.ExecuteSqlRawAsync("CREATE EXTENSION IF NOT EXISTS unaccent;");
 
+    // CLI argument: --only-facts filters to topics that have key-facts entry.
+    // CLI argument: --only-missing filters to topics NOT yet in DB.
+    bool onlyFacts = args.Contains("--only-facts");
+    bool onlyMissing = args.Contains("--only-missing");
+
+    // Pre-warm: read existing topic+language pairs once into a HashSet (rather than per-iteration AnyAsync).
+    var existingSet = new HashSet<(string Topic, string Lang)>();
+    if (onlyMissing)
+    {
+        await foreach (var row in db.HanoiKnowledges.Select(k => new { k.Topic, k.Language }).AsAsyncEnumerable())
+        {
+            existingSet.Add((row.Topic, row.Language));
+        }
+        Console.WriteLine($"Pre-loaded {existingSet.Count} existing (topic, language) pairs.");
+    }
+
+    int topicLoopCount = 0;
     foreach (var topic in topics)
     {
+        if (onlyFacts && (keyFacts?.ContainsKey(topic.Topic) != true)) continue;
         foreach (var lang in new[] { "vi", "en" })
         {
             try
             {
-                var existing = await db.HanoiKnowledges
-                    .AnyAsync(k => k.Topic == topic.Topic && k.Language == lang && k.Category == topic.Category);
-                if (existing)
+                // Fast skip via pre-loaded set when --only-missing is set.
+                if (onlyMissing && existingSet.Contains((topic.Topic, lang)))
                 {
-                    Console.WriteLine($"SKIP: {topic.Topic} ({lang})");
                     continue;
+                }
+
+                // Fall back to per-iteration AnyAsync if not using --only-missing.
+                if (!onlyMissing)
+                {
+                    var existing = await db.HanoiKnowledges
+                        .AnyAsync(k => k.Topic == topic.Topic && k.Language == lang && k.Category == topic.Category);
+                    if (existing)
+                    {
+                        Console.WriteLine($"SKIP: {topic.Topic} ({lang})");
+                        continue;
+                    }
                 }
 
                 KeyFacts? factsForTopic = null;
@@ -103,7 +160,7 @@ static async Task<int> MainAsync(string[] args)
                     keyFactsHit++;
                 }
 
-                var qaPairs = await GenerateQAPairAsync(http, topic, lang, factsForTopic);
+                var qaPairs = await GenerateQAPairAsync(http, topic, lang, factsForTopic, providerModel, providerPath);
                 foreach (var qa in qaPairs)
                 {
                     var entity = HanoiKnowledge.Create(
@@ -121,9 +178,10 @@ static async Task<int> MainAsync(string[] args)
                 await db.SaveChangesAsync();
                 Console.WriteLine($"OK:   {topic.Topic} ({lang}) — {qaPairs.Count} entries ({(factsForTopic != null ? "facts" : "general")})");
 
-                // Be polite to the API — 4s between requests keeps us at 15 req/min,
-                // well under Groq free tier 30 req/min.
-                await Task.Delay(4000);
+                // Be polite to the API — 2s between requests keeps us well under provider rate limits.
+                // During --only-facts and --only-missing batches we use shorter delay because each
+                // call already takes ~3-5s for the model to reason + answer, providing natural pacing.
+                await Task.Delay(onlyFacts || onlyMissing ? 1500 : 4000);
             }
             catch (Exception ex)
             {
@@ -138,7 +196,7 @@ static async Task<int> MainAsync(string[] args)
     return totalErrors == 0 ? 0 : 1;
 }
 
-static async Task<List<QAPair>> GenerateQAPairAsync(HttpClient http, TopicConfig topic, string lang, KeyFacts? facts)
+static async Task<List<QAPair>> GenerateQAPairAsync(HttpClient http, TopicConfig topic, string lang, KeyFacts? facts, string model, string path)
 {
     var langPrompt = lang == "vi"
         ? "Trả lời bằng tiếng Việt. Ngôn ngữ tự nhiên, thân thiện như người Hà Nội chính gốc."
@@ -207,14 +265,14 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
 
     var body = new
     {
-        model = "llama-3.1-8b-instant",
+        model = model,
         messages = new object[]
         {
             new { role = "system", content = "You output only valid JSON. No prose." },
             new { role = "user", content = prompt }
         },
         temperature = 0.5,
-        max_tokens = 800
+        max_tokens = 4000  // M3.1-Flash reasons ~800 tokens internally then outputs ~1000 token answer
     };
 
     var json = JsonSerializer.Serialize(body);
@@ -225,7 +283,7 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
     int delayMs = 2000;
     for (int attempt = 0; attempt < 3; attempt++)
     {
-        response = await http.PostAsync("v1/chat/completions",
+        response = await http.PostAsync(path,
             new StringContent(json, Encoding.UTF8, "application/json"));
         if (response.IsSuccessStatusCode) break;
         if ((int)response.StatusCode >= 500)
@@ -241,14 +299,29 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
     var result = JsonSerializer.Deserialize<GroqResponse>(rawBody, new JsonSerializerOptions
     {
         PropertyNameCaseInsensitive = true
-    }) ?? throw new InvalidOperationException("Empty response body");
+    }) ?? throw new InvalidOperationException("Empty response body: " + rawBody.Substring(0, Math.Min(500, rawBody.Length)));
     var text = result.choices?.FirstOrDefault()?.message?.content
-        ?? throw new InvalidOperationException("Empty content");
+        ?? "";
     if (string.IsNullOrWhiteSpace(text))
-        throw new InvalidOperationException("Empty content");
+    {
+        // Debug: log the raw body so we can diagnose MiniMax reasoning-only responses.
+        var preview = rawBody.Length > 800 ? rawBody.Substring(0, 800) + "..." : rawBody;
+        throw new InvalidOperationException($"Empty content; rawBody preview: {preview}");
+    }
 
     // Strip markdown code fences if present
     text = text.Trim();
+
+    // MiniMax-M2.5 (and similar reasoning-enabled models) wraps the actual content in
+    // an inline <think>...</think> block. The M3.1-Flash alternative puts reasoning in a
+    // separate `reasoning_content` field — but M2.5 returns everything in `content` here.
+    // Strip the inline thinking block so we can parse the remaining JSON.
+    int thinkEnd = text.LastIndexOf("</think>", StringComparison.Ordinal);
+    if (thinkEnd >= 0)
+    {
+        text = text.Substring(thinkEnd + "</think>".Length).TrimStart();
+    }
+
     if (text.StartsWith("```")) text = text.Substring(text.IndexOf('{'));
     if (text.EndsWith("```")) text = text.Substring(0, text.LastIndexOf('}') + 1);
 
