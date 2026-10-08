@@ -27,6 +27,7 @@ public class ChatController : BaseController
     private readonly ChatToolExecutor _toolExecutor;
     private readonly IDollOwnershipService _dolls;
     private readonly IChatQuotaService _quota;
+    private readonly ChatTextPostProcessor _postProcessor;
     private readonly ILogger<ChatController> _logger;
 
     private static readonly Regex ActionTagRegex =
@@ -42,6 +43,7 @@ public class ChatController : BaseController
         ChatToolExecutor toolExecutor,
         IDollOwnershipService dolls,
         IChatQuotaService quota,
+        ChatTextPostProcessor postProcessor,
         ILogger<ChatController> logger)
     {
         _sessions = sessions;
@@ -52,6 +54,7 @@ public class ChatController : BaseController
         _toolExecutor = toolExecutor;
         _dolls = dolls;
         _quota = quota;
+        _postProcessor = postProcessor;
         _logger = logger;
     }
 
@@ -199,6 +202,10 @@ public class ChatController : BaseController
 
         // 8. Sanitize + parse tags
         finalContent = StripHtmlTags(finalContent);
+        // V32: Vietnamese word segmentation (chạy sau strip HTML, trước parse action tags).
+        // Graceful — nếu segmenter lỗi, _postProcessor trả raw + Changed=false.
+        var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
+        finalContent = syncCorrected;
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -385,18 +392,26 @@ public class ChatController : BaseController
 
         // 5. Post-process: strip thinking tags + parse action tags
         var finalContent = StripHtmlTags(contentBuffer.ToString());
-        var tags = ActionTagRegex.Matches(finalContent)
+        // V32: Vietnamese word segmentation (chạy sau strip HTML, trước parse action tags).
+        // Graceful — nếu segmenter lỗi, _postProcessor trả raw + Changed=false.
+        var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
+        var tags = ActionTagRegex.Matches(streamCorrected)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
-        // 6. Save messages
+        // 6. Save messages (dùng corrected để DB khớp với FE)
         var userMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.User, request.Message);
         await _messages.CreateAsync(userMsg, ct);
-        var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
+        var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, streamCorrected);
         await _messages.CreateAsync(assistantMsg, ct);
 
         _logger.LogInformation(
-            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T}",
-            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools));
+            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} segmented={S}",
+            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools), streamChanged);
+
+        // V32: emit corrected_content TRƯỚC done nếu text thực sự đã thay đổi
+        // (frontend thay thế bubble; done chỉ đóng marker)
+        if (streamChanged)
+            await WriteSseEvent("corrected_content", new { content = streamCorrected });
 
         // 7. Done event with session metadata
         await WriteSseEvent("done", new

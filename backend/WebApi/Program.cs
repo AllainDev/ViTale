@@ -124,6 +124,10 @@ try
     builder.Services.AddScoped<IHanoiKnowledgeService, HanoiKnowledgeService>();
     builder.Services.AddScoped<ChatPromptBuilder>();
     builder.Services.AddScoped<ChatToolExecutor>();
+    // V32: Vietnamese word segmenter (F-046 fix). Wire IChatTextSegmenter + PostProcessor
+    // qua DI; service còn graceful fallback khi container down / env thiếu.
+    builder.Services.AddScoped<IChatTextSegmenter, UndertheseaSegmenter>();
+    builder.Services.AddScoped<ChatTextPostProcessor>();
 
     // ── External Services (Scoped) ──────────────────────────────────────────
     builder.Services.AddScoped<ITextToSpeechService, AzureTtsService>();
@@ -161,6 +165,13 @@ try
     builder.Services.AddHttpClient("AzureTts", c =>
     {
         c.Timeout = TimeSpan.FromSeconds(30);
+    });
+
+    // V32: Vietnamese word segmenter — UndertheseaSegmenter factory.CreateClient("Segmenter").
+    // Timeout 3s, BaseAddress set trong ctor từ env SEGMENTER_URL (mặc định vitale_segmenter:5001).
+    builder.Services.AddHttpClient("Segmenter", c =>
+    {
+        c.Timeout = TimeSpan.FromSeconds(3);
     });
 
     // ── Memory Cache ────────────────────────────────────────────────────────

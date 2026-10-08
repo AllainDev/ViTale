@@ -13,6 +13,36 @@
 - Effort đề xuất cho task kế tiếp:
 ```
 
+## TASK-V32 — Wire Vietnamese segmenter vào `ChatController` + emit `corrected_content` SSE event — ✅ (phần code + unit test) / ⏸️ integration test chờ baseline
+- Ngày: 2026-10-09 · Người làm: MCode (root session `mvs_8a75e02…`)
+- Commit: xem `git log` (commit `feat(chat): V32 …`)
+- File đã sửa / tạo:
+  - SỬA `backend/WebApi/Program.cs`: thêm `AddHttpClient("Segmenter", timeout 3s)` + `AddScoped<IChatTextSegmenter, UndertheseaSegmenter>` + `AddScoped<ChatTextPostProcessor>`
+  - SỬA `backend/WebApi/Controllers/ChatController.cs`: thêm `ChatTextPostProcessor` vào constructor; `SendMessage` (sync) gọi `CorrectAsync` sau `StripHtmlTags`, lưu DB với text đã correct; `SendMessageStream` (line 386-410) gọi `CorrectAsync`, lưu DB với corrected, emit SSE event `corrected_content` TRƯỚC `done` khi `Changed = true`
+  - SỬA `backend/WebApi.IntegrationTests/ViTaleApiFactory.cs`: thêm mock `NoopChatTextSegmenter` qua `ConfigureTestServices` (test không cần container thật)
+  - SỬA `.env.example`: thêm block `SEGMENTER_URL` (comment, không set giá trị mặc định vì tuỳ môi trường)
+  - TẠO `backend/Application/Services/ChatTextPostProcessor.cs`: helper wrap `IChatTextSegmenter` với try/catch + log, trả về `(Corrected, Changed)` để controller quyết định có emit event
+  - TẠO `backend/Application.Tests/Services/ChatTextPostProcessorTests.cs`: 8 unit test (NSubstitute) — empty/null input, segmenter throw, segmenter return null/empty/same/different, CT passthrough
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `dotnet build backend/Application/Application.csproj` | 0 lỗi, 0 warning |
+  | `dotnet test backend/Application.Tests/Application.Tests.csproj --filter 'FullyQualifiedName~ChatTextPostProcessorTests'` | **8/8 PASS** (217 ms) |
+  | `dotnet build backend.slnx` | ⛔ BLOCKED bởi baseline pre-existing (xem V-015) — WebApi build fail 5+ lỗi trong `AdminController.cs` (Character.ProductId, IAuthenticationService.GenerateAdminJwt, ITokenService.GenerateTokenForDollAsync) |
+  | `ChatControllerSegmenterTests.cs` (6 integration test) | ⛔ CHƯA VIẾT — cần WebApi build pass |
+  | `scripts/verify.ps1` | ⛔ CHƯA CHẠY — phụ thuộc WebApi build |
+- Lệch so với task:
+  - **Không viết `ChatControllerSegmenterTests.cs`** (mục 6.2 trong plan) vì `WebApi` project không build. Nguyên nhân: baseline pre-existing từ V07/V04 freemium refactor (V-015) — không thuộc V32 scope.
+  - **Không tạo `frontend/src/components/Chat/__tests__/ChatContext.test.tsx`** — plan ghi "nếu scope cho phép". Ưu tiên verify phần backend (nơi rủi ro cao hơn) trước.
+  - **Không chạy end-to-end manual** (mục 8 trong plan) vì cần docker compose + dev account, là việc chủ dự án.
+- FINDINGS mới: V-012 (stream thiếu quota), V-013 (Groq không sanitize), V-014 (normalizer chỉ ở MiniMax), V-015 (build break cũ)
+- Việc còn treo (CHỦ DỰ ÁN + TASK V-XXX tiếp theo):
+  1. **TASK V-XXX fix baseline admin** (estimate L) — xử lý V-015 để WebApi build pass. Sau đó quay lại V32 viết `ChatControllerSegmenterTests.cs` + chạy `verify.ps1` + manual e2e.
+  2. TASK V-33: stream quota + Groq sanitize (V-012 + V-013 + V-014). Estimate M.
+  3. Tắt port 5001 segmenter ở prod compose (L3 từ đánh giá AI). Estimate XS.
+  4. Tái cấu trúc `CHAT/SubscriptionExpirationBackgroundService` + `ChatQuotaService` (xem F-042a…d trong STATUS.md) — race condition quota còn 1.
+- Ghi chú môi trường (không ảnh hưởng V32): file `AGENTS.md` bị reset thành template lúc 00:16:39 trong session này. Đã `git checkout HEAD -- AGENTS.md` khôi phục nguyên trạng. Nếu thấy lặp lại, kiểm tra `git log` để xác định hook hay editor thao tác ngoài ý muốn.
+
 ## TASK-V31 — Chuẩn bị deploy (Cloudflare Pages + Cloud Run + Neon + R2) — ✅ (phần code; mục 6 là việc chủ dự án)
 - Ngày: 2026-10-05 · Người làm: Claude Code (Windows)
 - Commit: xem `git log` (commit `chore(deploy): V31 …`)

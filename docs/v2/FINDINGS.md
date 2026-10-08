@@ -107,3 +107,39 @@
 - **Vì sao không sửa ngay**: ngoài phạm vi V31.
 - **Đề xuất**: đọc danh sách bằng `request.get('/api/v1/collections')` của Playwright thay vì `response.json()` của trang.
 - **Trạng thái**: 🆕 mới
+
+### V-012 — `SendMessageStream` không gọi V26 IP-quota
+- **Phát hiện khi làm**: TASK-V32 (đánh giá AI)
+- **File / dòng**: `backend/WebApi/Controllers/ChatController.cs:236` (`SendMessageStream`)
+- **Mức độ**: 🔴
+- **Mô tả**: `IChatQuotaService.TryConsumeAsync(ipHash, ct)` chỉ được gọi trong `SendMessage` (sync, line 107-108) — guest dùng hết 2/720h vẫn có thể POST `/chat/stream` không giới hạn, đốt token LLM vô ích và vượt IP-quota vô hiệu. Endpoint stream là đường chính trên UI (3D Guide), nên quota bypass này rất dễ khai thác.
+- **Vì sao không sửa ngay**: ngoài phạm vi V32 (chỉ wire segmenter). Cần tách task riêng vì còn 1 quyết định: khi stream bị quota reject, có nên emit SSE event `quota_exceeded` (để UI hiện modal) thay vì trả 403 (HttpClient sẽ ném exception, mất kết nối stream) không.
+- **Đề xuất**: TASK-V33 — gọi `IChatQuotaService.TryConsumeAsync` ngay đầu `SendMessageStream` (trước cả build prompt); khi hết quota, ghi 1 SSE event `quota_exceeded` rồi đóng stream; FE `ChatContext.tsx` xử lý event này tương tự `error`.
+- **Trạng thái**: 🆕 mới
+
+### V-013 — `GroqChatProvider` không sanitize output
+- **Phát hiện khi làm**: TASK-V32 (đánh giá AI)
+- **File / dòng**: `backend/Infrastructure/Services/Providers/GroqChatProvider.cs:208-214` (`CompleteStreamAsync` yield `delta.content` thẳng)
+- **Mức độ**: 🟡
+- **Mô tả**: `MiniMaxChatProvider.SanitizeContent` chạy 4 lớp (think tags, action tags, malformed tables, `ChatTextNormalizer`) trên mỗi chunk. `GroqChatProvider` bỏ trống — yield thẳng. Lý do trong comment: "Groq output sạch". Sai: STATUS F-046 ghi Groq primary `openai/gpt-oss-20b` vẫn có 2521 chars / 443 camelCase boundaries. Action tags `[WAVE]` cũng có thể xuất hiện tuỳ version.
+- **Vì sao không sửa ngay**: ngoài phạm vi V32. Refactor nhỏ: tách `SanitizeContent` ra helper chung trong `Application/Services/`, cả 2 provider gọi chung.
+- **Đề xuất**: TASK-V33 — di chuyển logic sanitize vào `ChatTextPostProcessor` (hoặc helper mới `ChatSanitizeText`), cả `MiniMaxChatProvider` lẫn `GroqChatProvider` đều dùng.
+- **Trạng thái**: 🆕 mới
+
+### V-014 — `ChatTextNormalizer` chỉ chạy ở MiniMax provider
+- **Phát hiện khi làm**: TASK-V32 (đánh giá AI)
+- **File / dòng**: `backend/Infrastructure/Services/Providers/MiniMaxChatProvider.cs:319-340` (chỉ ở MiniMax)
+- **Mức độ**: 🟡
+- **Mô tả**: Normalize camelCase (regex + dictionary Việt ~300 syllable + backward check) chỉ chạy trong `MiniMaxChatProvider.SanitizeContent`. Không chạy ở: (1) `GroqChatProvider` output, (2) greeting LLM, (3) tool result text, (4) KB chunk trong system prompt. Nếu Groq trả camelCase (đã thấy) thì user thấy stuck words kể cả khi primary là Groq.
+- **Vì sao không sửa ngay**: ngoài phạm vi V32. Có overlap với V-013 nên có thể gộp.
+- **Đề xuất**: TASK-V33 — move `ChatTextNormalizer.Normalize` thành 1 bước của `ChatTextPostProcessor` (chạy SAU segmenter), áp dụng cho mọi response. Hiện tại segmenter đã xử lý phần lớn edge case lowercase, nên normalizer chỉ còn áp dụng cho prompt build (KB) — vẫn cần thiết.
+- **Trạng thái**: 🆕 mới
+
+### V-015 — Build break cũ từ V07/V04 freemium refactor (chưa hoàn thành)
+- **Phát hiện khi làm**: TASK-V32 (verify)
+- **File / dòng**: `backend/WebApi/Controllers/AdminController.cs:17, 51, 511, 520, 609, 711` + `backend/Infrastructure/Persistence/ApplicationDbContext.cs` (thiếu 2 DbSet)
+- **Mức độ**: 🔴 (chặn cả solution build)
+- **Mô tả**: Khi V07 (liên kết doll–model 3D–QR) và V04 (nhân viên + 2FA) refactor admin, các commit `6bd4e7d` (V07) và `62897d7` (V04) **đã xoá 5 DTO + 1 attribute** (CommitFilters xoá `CreateCharacterRequest`, `UpdateCharacterRequest`, `CreateDollRequest`, `GenerateDollTokensRequest`, `AdminLoginRequest`, `RequireAdminJwtAttribute`) nhưng KHÔNG cập nhật `AdminController.cs` để bỏ reference. Đồng thời freemium commit `4643d67` thêm 2 repository (`ChatQuotaUsageRepository`, `PremiumSubscriptionRepository`) reference `DbSet ChatQuotaUsages` / `PremiumSubscriptions` mà `ApplicationDbContext` chưa đăng ký. Tổng: 7 lỗi ở `ApplicationDbContext` + `AdminController` ⇒ `dotnet build` fail 7+ lỗi. Khi fix từng cái, mỗi fix lộ thêm 2-3 lỗi mới (`IAuthenticationService.GenerateAdminJwt`, `Character.ProductId`, `ITokenService.GenerateTokenForDollAsync`, ...) ⇒ đây là 1 refactor lớn chưa hoàn thành, không phải fix cơ học.
+- **Vì sao không sửa ngay**: ngoài phạm vi V32. Vượt khỏi khả năng "mechanical fix" của 1 task — cần người hiểu kiến trúc V07/V04 quyết định hướng (khôi phục DTOs cũ hay sửa AdminController sang abstraction mới).
+- **Đề xuất**: TASK-V-XXX (`fix-admin-baseline`) riêng, estimate L. Hai hướng: (a) phục hồi 5 DTO + 1 attribute từ git history + thêm 2 DbSet + 1 method `IAuthenticationService.GenerateAdminJwt` + 1 property `Character.ProductId` + 1 method `ITokenService.GenerateTokenForDollAsync`; (b) refactor `AdminController` sang dùng V07 service layer (gọi `IProductService.CreateCharacterAsync(...)` chứ không tự query DB).
+- **Trạng thái**: 🆕 mới
