@@ -64,7 +64,10 @@ function TableOrSplitContent({ content }: { content: string }) {
 }
 
 export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlayProps) {
-  const { messages, isStreaming, language } = useChat();
+  const { messages, isStreaming, language, quota } = useChat();
+  // V3-024: khách (hoặc chưa biết quota) đã có 3 chip demo của GuestDemo ở đáy khung — chỉ thành viên mới thấy chip gợi ý,
+  // tránh 2 hàng chip chồng nhau (bấm gợi ý khi là khách còn bị 401).
+  const showSuggestions = !!quota && quota.mode !== 'guest_demo';
   const scrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-scroll to bottom on new message
@@ -103,7 +106,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   return (
     <div
       ref={scrollRef}
-      className="absolute bottom-[6.25rem] left-1/2 -translate-x-1/2 z-20
+      className="absolute bottom-full left-1/2 -translate-x-1/2 z-20
                  w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 max-h-[40vh] overflow-y-auto
                  flex flex-col gap-2.5 mai-fade-top
                  [&::-webkit-scrollbar]:w-1.5
@@ -121,7 +124,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             {welcome}
           </div>
           {/* Gợi ý câu hỏi */}
-          <div className="flex flex-wrap gap-2 mt-1">
+          {showSuggestions && <div className="flex flex-wrap gap-2 mt-1">
             {suggestions.map((s, i) => (
               <button
                 key={i}
@@ -139,7 +142,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
                 {s}
               </button>
             ))}
-          </div>
+          </div>}
         </>
       ) : (
         messages.map((m) => {

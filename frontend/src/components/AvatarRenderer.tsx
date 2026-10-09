@@ -427,7 +427,7 @@ export default function AvatarRenderer({
   }
 
   return (
-    <div className="w-full h-full" aria-label={ta.label}>
+    <div className="w-full h-full" role="group" aria-label={ta.label}>
       {modelError && (
         <div className="avatar-error-overlay absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/50 backdrop-blur-sm text-white">
           <p className="font-bold text-lg mb-2">⚠️ {ta.loadFailed}</p>

@@ -14,6 +14,13 @@
 
 ## Danh sách (khảo sát của Claude ngày 2026-10-07, đọc code + gọi thử site thật)
 
+### V3-025 — Secret cũ đã lộ vẫn nằm trong `.env` trên máy dev
+- **Phát hiện khi làm**: TASK-V3-23 (`scripts/check-env.ps1` báo FAIL — script chỉ so khớp, không in giá trị; Claude không mở `.env`)
+- **File / dòng**: `backend/WebApi/.env` (máy chủ dự án) — SMTP password cũ, GROQ key cũ (đã công khai trước đây); `.env` local cũng thiếu `STAFF_SECRET_KEY` nên backend dev không khởi động nếu không đặt biến này
+- **Mức độ**: 🟠 — nếu các giá trị này còn hiệu lực ở nhà cung cấp thì ai cũng dùng được
+- **Đề xuất**: chủ dự án xác nhận đã thu hồi (revoke) ở Brevo/Groq, xoá khỏi `.env`, thêm `STAFF_SECRET_KEY` dev (base64 32 byte) vào `.env` local.
+- **Trạng thái**: 🆕 — việc tay của chủ dự án (đụng secret ⇒ Claude không tự sửa)
+
 ### V3-024 — Trợ lý: chip gợi ý của khung chat chồng lên chip demo khách
 - **Phát hiện khi làm**: TASK-V3-15 (ảnh màn khoá khách 1280/375)
 - **File / dòng**: `components/Chat/CompanionChatOverlay.tsx` (gợi ý sau lời chào) + `GuestDemo.tsx` (3 chip demo) — cả hai đặt tuyệt đối ở đáy khung
@@ -21,7 +28,7 @@
 - **Mô tả**: ở chế độ khách, 6 chip gợi ý của lời chào và 3 chip demo nằm đè lên nhau (có từ V3-08, không do V3-15).
 - **Vì sao không sửa ngay**: đổi bố cục khung chat ngoài phạm vi 4 màn của V3-15.
 - **Đề xuất**: khách chỉ hiện 1 bộ chip (demo), hoặc xếp chip lời chào vào cùng luồng với GuestDemo. Làm ở V3-23.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-23 — khách (hoặc chưa biết quota) chỉ thấy 3 chip demo, thành viên chỉ thấy chip gợi ý thật; khung chat neo `bottom-full` trên cột chip + ô nhập ⇒ không chồng ở 1280 / 375.
 
 ### V3-001 — Có thể mọi khách đang dùng chung 1 "IP" trên Cloud Run
 - **File / dòng**: `backend/WebApi/Program.cs` ~172–220 (`ForwardedHeadersOptions`)
@@ -34,7 +41,7 @@
 - **File / dòng**: trang `/admin/qr` production chỉ có 2 mã (lô `20261006-0915`, `20261006-0013`); `Claude outputs/qr-lo-01-nang-tam/noi-bo/nhap-vao-db.sql` chưa chạy trên production (D17 mục 4)
 - **Mức độ**: 🔴 — khách mua hộp quét sẽ báo mã không hợp lệ
 - **Đề xuất**: V3-01.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 👀 đã báo — công cụ nhập có ở V3-01 (`/admin/qr` → Nhập mã); chủ dự án nhập file lô 01 trên production (không tự ghi DB production).
 
 ### V3-003 — Xuất ZIP mã QR hỏng trên production
 - **File / dòng**: `frontend/src/lib/adminQr.ts` `exportZip` gọi `fetch('/api/v1/admin/qr/export')` (đường dẫn tương đối)
@@ -100,7 +107,7 @@
 - **File / dòng**: `loadtest.js` (k6, `p(95)<200`, bắn 50 VU vào đâu chưa rõ)
 - **Mức độ**: 🟢 — chạy vào production có thể làm Cloud Run bật nhiều instance (tốn tiền)
 - **Đề xuất**: V3-22 thay bằng thư mục `loadtest/`.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ TASK-V3-22 (xoá `loadtest.js`, thay bằng `loadtest/`).
 
 ## Phát hiện khi chạy đợt 3 (Claude Code)
 
@@ -135,7 +142,7 @@
 - **File / dòng**: `frontend/jest.config.js` (không có `moduleNameMapper`)
 - **Mức độ**: 🟢 — component import `@/…` không test được bằng jest; phải dùng đường dẫn tương đối
 - **Đề xuất**: thêm `moduleNameMapper: { '^@/(.*)$': '<rootDir>/src/$1' }` khi có task đụng jest config.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 👀 đã báo — đề xuất task nhỏ kế tiếp (thêm `moduleNameMapper` vào `jest.config.js`); chưa task nào cần.
 
 ### V3-019 — ZIP xuất mã QR không có ảnh QR, không đánh dấu "đã xuất"
 - **Phát hiện khi làm**: TASK-V3-02
@@ -143,14 +150,14 @@
 - **Mức độ**: 🟠 — E8 coi "ZIP PNG/SVG + manifest" là đủ để gửi bên thiết kế, nhưng thực tế ZIP chưa có ảnh QR nào; `isExported` không bao giờ bật ⇒ luật "đã xuất thì không xoá cứng" không có hiệu lực
 - **Vì sao không sửa ngay**: sinh SVG QR ở server cần thư viện QR (backend chưa có, không được tự thêm package)
 - **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 👀 chờ chủ dự án chọn (a) `QRCoder` hay (b) dùng cột `qrUrl` — task kế tiếp sau khi có quyết định.
 
 ### V3-023 — Dữ liệu dev: 32 điểm seed chưa gắn khu vực / tỉnh
 - **Phát hiện khi làm**: TASK-V3-18 (`scripts/audit-locations.sql` trên DB dev)
 - **Mức độ**: 🟢 dev; ❓ production chưa kiểm
 - **Mô tả**: DB dev có 0 khu vực, 32 điểm seed (Hà Nội, TP.HCM, Đà Nẵng) chỉ có cột chữ cũ `region`, `region_id` null, không ảnh/câu chuyện, `sort_order` đều 0. Sau "Đồng bộ 34 tỉnh" vẫn phải gắn tỉnh cho từng điểm (form sửa) hoặc xoá.
 - **Đề xuất**: chủ dự án chạy `scripts/audit-locations.sql` (chỉ SELECT) trên production để biết dữ liệu thật trước khi bấm đồng bộ.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 👀 chủ dự án chạy `scripts/audit-locations.sql` (chỉ SELECT) trên production trước khi bấm "Đồng bộ 34 tỉnh".
 
 ### V3-022 — PATCH điểm check-in bỏ qua `latitude`/`longitude`
 - **Phát hiện khi làm**: TASK-V3-18
@@ -171,4 +178,4 @@
 - **Triệu chứng**: chạy `npm run build` rồi `npx playwright test` ⇒ `SyntaxError: Unexpected non-whitespace character after JSON` từ dev server, trang trả 500 ngẫu nhiên. Lần biên dịch đầu của `next dev` khi nhiều worker gọi song song cũng thỉnh thoảng trả 500.
 - **Cách tránh**: xoá `frontend/.next` trước khi chạy e2e sau một lần build; lần chạy đầu có thể lỗi, chạy lại PASS.
 - **Đề xuất**: e2e chạy trên bản static (`out/`) giống production — cần một static server hiểu `/en` ⇒ `en.html` (chưa có trong package; không tự thêm).
-- **Trạng thái**: 🆕
+- **Trạng thái**: 👀 đã báo — V3-23 gặp lại: lần chạy đầu khi Playwright tự bật dev server (biên dịch nguội) `chat-stability` thỉnh thoảng lỗi `Unable to capture screenshot`; chạy lại / dùng dev server đang chạy ⇒ PASS. Đề xuất giữ nguyên (chỉ ảnh hưởng máy dev).

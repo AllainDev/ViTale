@@ -24,6 +24,9 @@ test.describe('Chat khách (V3-08)', () => {
     await expect(page.getByRole('group', { name: /câu hỏi gợi ý/i })).toBeVisible();
     const chips = page.getByRole('group', { name: /câu hỏi gợi ý/i }).getByRole('button');
     await expect(chips).toHaveCount(3);
+    // V3-024: chip gợi ý của lời chào không hiện cho khách (trước đây chồng lên 3 chip demo).
+    await expect(page.getByText(/Phở nào ngon/i)).toHaveCount(0);
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/guest-chips.png` });
 
     await chips.first().click();
     // Bóng bóng khách xuất hiện + trả lời soạn sẵn hiện dần (trong khi đợi, không có request tới chat/stream|message).

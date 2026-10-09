@@ -63,8 +63,6 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       {/* Overlays */}
       <CompanionTopBar onHistoryClick={() => setIsHistoryOpen(true)} />
 
-      <CompanionChatOverlay onSuggestionClick={(s) => sendMessage(s)} />
-
       {/* Nút mic / chụp / chia sẻ: cột dọc bên phải, không chồng lên khung chat */}
       <div className="absolute right-3 sm:right-5 top-20 sm:top-[38%] sm:-translate-y-1/2 z-25">
         <CompanionControls
@@ -73,7 +71,9 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
         />
       </div>
 
+      {/* V3-024: khung chat neo ngay trên chip demo + ô nhập (bottom-full) ⇒ không chồng nhau dù chip xuống dòng / có banner khoá */}
       <div className="absolute bottom-0 left-0 right-0 z-30">
+        <CompanionChatOverlay onSuggestionClick={(s) => sendMessage(s)} />
         <GuestDemo />
         <CompanionInput
           onSend={(text) => sendMessage(text)}

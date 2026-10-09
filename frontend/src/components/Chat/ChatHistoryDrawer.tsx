@@ -86,7 +86,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
       />
 
       {/* Drawer: w-full on mobile (max-w-sm), w-80 on desktop, slides from left */}
-      <aside
+      <div
         ref={drawerRef}
         role="dialog"
         aria-label={titleLabel}
@@ -198,7 +198,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
             </ul>
           )}
         </div>
-      </aside>
+      </div>
     </>
   );
 }

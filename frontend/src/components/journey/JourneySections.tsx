@@ -140,7 +140,7 @@ function DestinationCard({
         </div>
       </div>
       </div>
-      <p className="mt-8 text-[11px] text-nau-go/80">
+      <p className="mt-8 text-[11px] text-nau-go">
         {photoLabel}{' '}
         <a href={photo.page} target="_blank" rel="noopener noreferrer" className="relative z-20 underline underline-offset-2 hover:text-hong-sen">
           {photo.author} / Unsplash

@@ -57,7 +57,7 @@ export const viewport: Viewport = {
   themeColor: '#B83A72',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
+  // V3-23: không chặn phóng to (WCAG 1.4.4, Lighthouse meta-viewport).
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

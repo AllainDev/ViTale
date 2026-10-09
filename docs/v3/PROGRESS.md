@@ -22,6 +22,21 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-23 — Kiểm tra tổng đợt 3 — ✅
+- Ngày: 2026-10-10
+- Commit: xem `git log --grep "V3-23"`
+- File: tạo `docs/v3/V3-23-REPORT.md`, `backend/WebApi.IntegrationTests/CheckinStampFlowTests.cs`; sửa `frontend/src/app/layout.tsx`, `components/journey/JourneySections.tsx`, `components/AvatarRenderer.tsx`, `components/Chat/{ChatHistoryDrawer,GuestDemo,CompanionChatOverlay,CompanionPanel}.tsx` (+ test), `components/admin/Drawer.tsx`, `e2e/chat-guest.spec.ts`, `FINDINGS.md`.
+- Kiểm chứng: bảng 10 mục trong `V3-23-REPORT.md` — e2e chromium 58/58; Lighthouse a11y mobile 5 trang = 100; verify.ps1 (xem dòng dưới).
+  | verify.ps1 | PASS — build 0 lỗi; BE 562/562; tsc 0; jest 391/391 |
+- Lệch / quyết định:
+  - Mục 3 (quét mã lô 01 thật) chỉ kiểm được ở mức code: lô 01 ký bằng secret production, DB local không có lô ⇒ chủ dự án quét sau khi nhập.
+  - Mục 6 kiểm bằng integration test mới thay cho DevTools Sensors (DB dev không có điểm published).
+  - Chỉ chạy e2e project Chromium.
+  - Backend dev chạy với `STAFF_SECRET_KEY` tạm cho tiến trình (`.env` local thiếu) — không sửa file `.env`.
+- FINDINGS: V3-024 ✅, V3-013 ✅; V3-002/018/019/020/023 👀 kèm việc tiếp; mới V3-025.
+- Việc chủ dự án: mục "Việc chủ dự án làm tay" cuối `V3-23-REPORT.md`.
+- Effort task kế: hết plan v3.
+
 ## TASK-V3-22 — Kiểm thử tải — ✅
 - Ngày: 2026-10-09
 - Commit: xem `git log --grep "V3-22"`

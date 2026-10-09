@@ -8,10 +8,11 @@ jest.mock('react-markdown', () => ({
   default: ({ children }: { children: string }) => <div data-testid="markdown">{children}</div>,
 }));
 
-const useChatMock = jest.fn(() => ({
+const useChatMock = jest.fn((): unknown => ({
   messages: [],
   isStreaming: false,
   language: 'vi',
+  quota: { mode: 'member_trial' },
 }));
 
 jest.mock('../../../context/ChatContext', () => ({
@@ -24,7 +25,8 @@ describe('CompanionChatOverlay', () => {
       messages: [],
       isStreaming: false,
       language: 'vi',
-    });
+      quota: { mode: 'member_trial' },
+    } as never);
   });
 
   it('renders welcome message in Vietnamese when empty', () => {
@@ -35,6 +37,18 @@ describe('CompanionChatOverlay', () => {
   it('renders suggestion chips in empty state', () => {
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
     expect(screen.getByText(/Phở nào ngon/i)).toBeInTheDocument();
+  });
+
+  it('V3-024: khách (guest_demo) chỉ thấy lời chào, chip gợi ý nhường chỗ cho chip demo', () => {
+    useChatMock.mockReturnValue({
+      messages: [],
+      isStreaming: false,
+      language: 'vi',
+      quota: { mode: 'guest_demo' },
+    } as never);
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
+    expect(screen.queryByText(/Phở nào ngon/i)).not.toBeInTheDocument();
   });
 
   it('renders messages from chat context', () => {

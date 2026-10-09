@@ -38,6 +38,8 @@ export function GuestDemo() {
   };
 
   const isGuest = quota?.mode === 'guest_demo';
+  // V3-024: thành viên đã có chip gợi ý thật ở khung chat (CompanionChatOverlay) — chỉ khách (hoặc chưa biết quota) mới thấy 3 chip demo.
+  const showDemo = !quota || isGuest;
   const loginHref = () => `${pathFor(siteLanguage, 'auth')}?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
 
   return (
@@ -53,7 +55,7 @@ export function GuestDemo() {
         </button>
       </div>
     )}
-    <div role="group" aria-label={t.chat?.demoTitle ?? 'Câu hỏi gợi ý'}
+    {showDemo && <div role="group" aria-label={t.chat?.demoTitle ?? 'Câu hỏi gợi ý'}
          className="flex flex-wrap gap-2 px-3 pb-2">
       {DEMO_CHATS.map((qa, i) => {
         const consumed = used.has(i);
@@ -74,7 +76,7 @@ export function GuestDemo() {
           </button>
         );
       })}
-    </div>
+    </div>}
     </>
   );
 }
