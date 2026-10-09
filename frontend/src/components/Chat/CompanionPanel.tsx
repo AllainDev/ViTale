@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import { useChat } from '@/context/ChatContext';
 import { AnimatedBackground } from './AnimatedBackground';
 import { AvatarStage } from './AvatarStage';
@@ -11,6 +11,7 @@ import { ChatHistoryDrawer } from './ChatHistoryDrawer';
 import { GuestQuotaBanner } from './GuestQuotaBanner';
 import { GuestLockOverlay } from './GuestLockOverlay';
 import { ActiveDollProvider } from '@/context/ActiveDollContext';
+import type { AccessoryKey } from '@/lib/accessoryStories';
 
 interface CompanionPanelProps {
   onHistoryToggle?: () => void; // optional now — panel manages its own drawer
@@ -26,7 +27,7 @@ export function CompanionPanel(props: CompanionPanelProps = {}) {
 }
 
 function CompanionPanelInner(_props: CompanionPanelProps) {
-  const { sendMessage, isSpeaking, quota } = useChat();
+  const { sendMessage, isSpeaking, quota, isStreaming, askAboutAccessory } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
@@ -35,6 +36,16 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
   // Khi đang reasoning (isReasoning), avatar giữ idle — tránh "mấp máy miệng"
   // trong lúc model chưa có câu trả lời (fix bug F3).
   const avatarAnim = isSpeaking ? 'talking' : 'idle';
+
+  // V-32.9: Khi user chạm vào hot-zone phụ kiện → gọi askAboutAccessory.
+  // Có isStreaming guard bên trong sendMessage, không cần check thêm ở đây.
+  const handleAccessoryTap = useCallback(
+    (key: AccessoryKey) => {
+      if (isStreaming) return; // safety: skip nếu chat đang stream
+      void askAboutAccessory(key);
+    },
+    [isStreaming, askAboutAccessory],
+  );
 
   // DEBUG tạm — bỏ sau khi xác nhận fix OK
   // console.log('[CompanionPanel] render isSpeaking=', isSpeaking, 'avatarAnim=', avatarAnim);
@@ -54,6 +65,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
         animTag={avatarAnim}
         onAvatarLoaded={() => { /* no-op */ }}
         pointerRef={captureRef}
+        onAccessoryTap={handleAccessoryTap}
         position="fullscreen"
       />
 

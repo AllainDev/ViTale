@@ -4,6 +4,7 @@ import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
+import { getAccessoryPrompt, type AccessoryKey } from '../lib/accessoryStories';
 import {
   listSessions,
   saveSession as persistSession,
@@ -41,6 +42,8 @@ interface ChatContextValue {
   startNewChat: () => void;
   /** V12: búp bê đang chọn — gửi kèm mỗi tin để tên nhân vật theo búp bê (ActiveDollProvider đặt). */
   setDollProductId: (productId: string | null) => void;
+  /** V-32.9: Auto-prompt khi user chạm vào hot-zone phụ kiện trên 3D model. */
+  askAboutAccessory: (key: AccessoryKey) => Promise<void>;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -63,6 +66,7 @@ const ChatContext = createContext<ChatContextValue>({
   removeSessionById: () => {},
   startNewChat: () => {},
   setDollProductId: () => {},
+  askAboutAccessory: async () => {},
 });
 
 /** V26: quota chat (đếm theo IP cho khách chưa sở hữu búp bê). */
@@ -372,11 +376,23 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
 
+  // V-32.9: Auto-ask câu hỏi theo hot-zone accessory được chạm.
+  // Lấy prompt đã viết sẵn (vi/en) theo ngôn ngữ hiện tại, đẩy vào sendMessage.
+  // Vì askAboutAccessory gọi sendMessage (đã có isStreaming + quota guard), không
+  // cần guard lặp lại.
+  const askAboutAccessory = useCallback(async (key: AccessoryKey) => {
+    const prompt = getAccessoryPrompt(key, language);
+    await sendMessage(prompt);
+  // sendMessage captured đã ổn định (useCallback ref), language lấy từ closure.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendMessage, language]);
+
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
+      askAboutAccessory,
       quota, refreshQuota,
     }}>
       {children}

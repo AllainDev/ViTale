@@ -140,6 +140,83 @@
 }
 .animate-caret-blink { animation: caret-blink 900ms steps(1, end) infinite; }
 
+/* ────────────────────────────────────────────────────────────────────────────
+   V-32.9: Tap-on-3D-Accessory hot-zones — pulsing dashed rings overlaid
+   on the avatar canvas. Each zone is a transparent button positioned
+   at (left%, top%) of the avatar stage; tap → fire `onTap(key)`.
+   ──────────────────────────────────────────────────────────────────────────── */
+@keyframes accessory-zone-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.16);
+    opacity: 0.85;
+  }
+}
+@keyframes accessory-zone-ripple {
+  0%   { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
+  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0;   }
+}
+.accessory-zone-hint {
+  position: absolute;
+  border: 2px dashed currentColor;
+  border-radius: 50%;
+  background: transparent;
+  color: rgb(var(--color-hong-phan));
+  cursor: pointer;
+  animation: accessory-zone-pulse 2.4s ease-in-out infinite;
+  /* user-select none tắt selection khi user double-tap vào zone */
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 2; /* trên canvas 3D nhưng dưới gesture overlay */
+  transform: translate(-50%, -50%);
+  /* Reduced-tap-highlight trên mobile (iOS Safari). */
+  outline: none;
+}
+.accessory-zone-hint:hover {
+  opacity: 1;
+  border-style: solid;
+  background: rgba(231, 79, 89, 0.06);
+}
+.accessory-zone-hint:focus-visible {
+  border-style: solid;
+  border-color: rgb(var(--color-muc));
+  outline: 2px solid rgba(231, 79, 89, 0.45);
+  outline-offset: 2px;
+}
+/* Active state khi tap → ripple nở ra + fade, đồng thời scale nhẹ */
+.accessory-zone-active {
+  animation: accessory-zone-ripple 320ms ease-out forwards,
+             accessory-zone-pulse 2.4s ease-in-out infinite;
+}
+.accessory-zone-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--color-muc));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  box-shadow: 0 2px 6px rgba(64, 28, 30, 0.18);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+.accessory-zone-hint:hover .accessory-zone-tooltip,
+.accessory-zone-hint:focus-visible .accessory-zone-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 6px);
+}
+
 @keyframes gentle-bounce {
   0%, 100% { transform: translateY(0) scale(1); }
   50%      { transform: translateY(-4px) scale(1.02); }
@@ -232,7 +309,9 @@
   .animate-caret-blink,
   .animate-slide-up,
   .animate-pulse,
-  .animate-fadeIn {
+  .animate-fadeIn,
+  .accessory-zone-hint,
+  .accessory-zone-active {
     animation: none !important;
   }
 }

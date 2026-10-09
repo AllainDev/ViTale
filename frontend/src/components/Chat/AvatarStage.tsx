@@ -7,6 +7,13 @@ import { useActiveDoll } from '@/context/ActiveDollContext';
 import { format } from '../../lib/i18n';
 
 import type { AvatarGesture } from '../AvatarRenderer';
+import {
+  ACCESSORY_ZONES,
+  ALL_ACCESSORY_KEYS,
+  getAccessoryDisplay,
+  type AccessoryKey,
+} from '@/lib/accessoryStories';
+import { AccessoryHotZones } from './AccessoryHotZones';
 
 const AvatarRenderer = dynamic(
   () => import('../AvatarRenderer'),
@@ -37,6 +44,9 @@ interface AvatarStageProps {
    *                    đè lên (glassmorphism). Dùng cho CompanionPanel.
    */
   position?: 'inline' | 'floating' | 'fullscreen';
+  /** V-32.9: tap-on-accessory handler. Nhận key (hat / ao / dayDeoEo) khi user
+   * chạm vào hot-zone trên 3D model. Nếu không pass, hot-zones bị ẩn. */
+  onAccessoryTap?: (key: AccessoryKey) => void;
 }
 
 /**
@@ -59,6 +69,7 @@ export function AvatarStage({
   compact = false,
   cameraDistance = 4.5,
   position = 'inline',
+  onAccessoryTap,
 }: AvatarStageProps) {
   const { language } = useChat();
   const tc = tr(language).chat;
@@ -221,6 +232,16 @@ export function AvatarStage({
         modelPositionY={(compact ? -1.15 : position === 'fullscreen' ? -1.25 : -1.5) + offsetY}
         cameraDistance={compact ? 3.2 : position === 'fullscreen' ? 4.8 : cameraDistance}
       />
+
+      {/* V-32.9: hot-zones cho phụ kiện (mũ / áo / dây đeo). Hiện chỉ khi parent
+          truyền onAccessoryTap (CompanionPanel mounts handler). */}
+      {onAccessoryTap && (
+        <AccessoryHotZones
+          language={language}
+          enabled={!loadingModel && !!active}
+          onTap={onAccessoryTap}
+        />
+      )}
 
       {/* V12: đang tải model của búp bê vừa chọn */}
       {loadingModel && active && (
