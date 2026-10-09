@@ -61,6 +61,32 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         _db = db;
     }
 
+    /// <summary>
+    /// V-32.9f: Exact-topic lookup for V-32.9 accessory hot-zones. Bypasses
+    /// FTS search — matches `topic` exactly and `language = {language}` exactly,
+    /// returning at most one row (active rows only).
+    /// </summary>
+    public async Task<HanoiKnowledgeChunk?> GetByTopicAsync(
+        string topic, string language, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(topic) || string.IsNullOrWhiteSpace(language))
+            return null;
+
+        var entity = await _db.HanoiKnowledges
+            .Where(h => h.IsActive && h.Topic == topic && h.Language == language)
+            .OrderByDescending(h => h.Id) // ưu tiên row mới nhất nếu duplicate
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+
+        if (entity is null) return null;
+        return new HanoiKnowledgeChunk(
+            entity.Topic,
+            entity.Question,
+            entity.Answer,
+            entity.Source,
+            entity.Category);
+    }
+
     public async Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(
         string query, string language, int topK = 3,
         string? category = null, CancellationToken ct = default)

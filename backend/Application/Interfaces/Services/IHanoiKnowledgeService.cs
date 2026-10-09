@@ -14,4 +14,15 @@ public interface IHanoiKnowledgeService
         int topK = 3,
         string? category = null,
         CancellationToken ct = default);
+
+    /// <summary>
+    /// V-32.9f: Exact-keyword fetch for V-32.9 hot-zone accessory taps. Returns
+    /// the canonical answer for an exact topic match, or `null` if no row matches
+    /// the active language. Used by `/chat/accessory/{key}` to bypass LLM round-trip
+    /// (~17s) for scripted accessory interactions — sub-second response from KB alone.
+    /// </summary>
+    Task<HanoiKnowledgeChunk?> GetByTopicAsync(
+        string topic,
+        string language,
+        CancellationToken ct = default);
 }

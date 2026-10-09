@@ -13,6 +13,10 @@ public class ChatPromptBuilderTests
         public List<HanoiKnowledgeChunk> Chunks { get; set; } = new();
         public Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(string query, string language, int topK = 3, string? category = null, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Chunks);
+
+        // V-32.9f: stub for new GetByTopicAsync — not exercised by ChatPromptBuilder tests.
+        public Task<HanoiKnowledgeChunk?> GetByTopicAsync(string topic, string language, CancellationToken ct = default)
+            => Task.FromResult<HanoiKnowledgeChunk?>(null);
     }
 
     private ChatPromptBuilder MakeSut(List<HanoiKnowledgeChunk>? chunks = null)

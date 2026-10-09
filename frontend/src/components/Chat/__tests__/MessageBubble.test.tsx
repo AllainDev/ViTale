@@ -84,4 +84,51 @@ describe('MessageBubble', () => {
     render(<MessageBubble message={{ ...baseMsg, role: 'assistant', content: 'Hoàn thành' }} />);
     expect(screen.getByText('Hoàn thành')).toBeInTheDocument();
   });
+
+  // ── V-32.9f: Loading indicator (Option D) ─────────────────────────────────
+  it('renders loading indicator when assistant bubble empty + isStreaming', () => {
+    // Scenario: user just clicked accessory hoặc just typed → server chưa trả về
+    // char đầu tiên. Phải có spinner/label để user biết server đang xử lý.
+    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    useChatMock.mockReturnValue({
+      language: 'vi',
+      messages: [msg],
+      isStreaming: true,
+    });
+    const { container } = render(<MessageBubble message={msg} />);
+
+    // Test-id của loading indicator div
+    const indicator = container.querySelector('[data-testid="chat-loading-indicator"]');
+    expect(indicator).toBeInTheDocument();
+    expect(indicator).toHaveTextContent(/đang soạn câu trả lời/);
+    // 3 dot bouncing
+    const dots = container.querySelectorAll('.animate-bounce');
+    expect(dots.length).toBe(3);
+    // KHÔNG render caret-blink khi content rỗng (loading thay thế).
+    expect(container.querySelector('.animate-caret-blink')).not.toBeInTheDocument();
+  });
+
+  it('does NOT render loading indicator when isStreaming=false (idle)', () => {
+    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    useChatMock.mockReturnValue({
+      language: 'vi',
+      messages: [msg],
+      isStreaming: false,
+    });
+    const { container } = render(<MessageBubble message={msg} />);
+    expect(container.querySelector('[data-testid="chat-loading-indicator"]')).not.toBeInTheDocument();
+  });
+
+  it('renders loading indicator in English when language=en', () => {
+    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    useChatMock.mockReturnValue({
+      language: 'en',
+      messages: [msg],
+      isStreaming: true,
+    });
+    const { container } = render(<MessageBubble message={msg} />);
+    const indicator = container.querySelector('[data-testid="chat-loading-indicator"]');
+    expect(indicator).toBeInTheDocument();
+    expect(indicator).toHaveTextContent(/composing reply/);
+  });
 });
