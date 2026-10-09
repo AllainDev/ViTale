@@ -164,7 +164,7 @@
   2. **Đổi sang OR ranking**: `ts_rank` với custom tsquery (bỏ AND, dùng to_tsquery rồi chuyển `&` → `|`). Mạnh hơn, có thể trả về row noise.
   3. **Hybrid**: AND nếu ≤5 token, OR nếu >5 token.
 - **Đề xuất**: TASK-V32.8b — quyết định hướng (đề xuất #1 stop-word list đơn giản nhất); patch `HanoiKnowledgeService.SearchAsync`; re-test Q1/Q3/Q7/Q10 với `scripts/test_chat_v4.ps1`; commit + verify.
-- **Trạng thái**: 🆕 mới (chờ user xác nhận trước khi patch code)
+- **Trạng thái**: ✅ đã xử lý — `d399d03`. Patch `HanoiKnowledgeService.SearchAsync`: thêm `NormalizeQuery()` strip 45 từ dừng Việt + chọn AND (≤3 token) hoặc OR (>3 token). SQL test qua trực tiếp: OR-mode giờ retrieve đúng topic #1 cho cả 4 câu trước đây fail.
 
 ### V-017 — 3 entry KB thiếu cặp ngôn ngữ (chỉ vi hoặc chỉ en)
 - **Phát hiện khi làm**: TASK-V32.8 (sau dedupe)
