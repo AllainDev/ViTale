@@ -1,3 +1,4 @@
+using System.Text;
 using Application.Interfaces.Services;
 using Microsoft.Extensions.Logging;
 
@@ -36,9 +37,24 @@ public class ChatTextPostProcessor
             return (raw ?? string.Empty, false);
 
         // ─────────────────────────────────────────────────────────────
+        // Pass 0 (V-32.8e): strip English reasoning prologue.
+        //
+        // Vấn đề: MiniMax-M2.5-highspeed (và một số model reasoning-enabled) thỉnh
+        // thoảng spill "thinking aloud" bằng tiếng Anh vào content stream thay vì
+        // dùng field `reasoning_content` riêng. Kết quả: chatbot trả response bắt đầu
+        // bằng "The user is asking about... Looking at my rules... I should..."
+        // bằng tiếng Anh, sau đó mới chuyển sang tiếng Việt. UX rất khó chịu.
+        //
+        // Pass này phát hiện & strip các đoạn paragraph tiếng Anh đầu response, giữ lại
+        // từ paragraph VIẾT ĐẦU TIÊN CÓ CHỨA chữ cái tiếng Việt với dấu thanh/dấu mũ.
+        // Nếu cả response toàn English (không tìm thấy VI paragraph) → giữ nguyên.
+        // ─────────────────────────────────────────────────────────────
+        var pass0 = StripEnglishReasoningPrologue(raw);
+
+        // ─────────────────────────────────────────────────────────────
         // Pass 1: ChatTextNormalizer — handles "HồGươm", "HàNội" (camelCase) + backward-check syllable.
         // ─────────────────────────────────────────────────────────────
-        var pass1 = ChatTextNormalizer.Normalize(raw);
+        var pass1 = ChatTextNormalizer.Normalize(pass0);
 
         // ─────────────────────────────────────────────────────────────
         // Pass 2: VietnameseWordSplitter — handles full-lowercase compounds missed
@@ -69,9 +85,77 @@ public class ChatTextPostProcessor
         }
         catch (Exception ex)
         {
-            // Segmenter throw — fallback raw text. Chat KHÔNG BAO GIỜ vỡ.
+            // Segmenter throw — fallback raw text. Chat KHÔNG BAO GIỜ vờ.
             _logger.LogWarning(ex, "Segmenter call failed; using locally-corrected text (length {Len})", pass2.Length);
             return (pass2, !string.Equals(pass2, raw, StringComparison.Ordinal));
         }
+    }
+
+    /// <summary>
+    /// V-32.8e: Strip English reasoning prologue.
+    ///
+    /// <para>Một số LLM (đặc biệt MiniMax-M2.5-highspeed, M3.x) thỉnh thoảng sinh
+    /// reasoning aloud bằng tiếng Anh trong response, ví dụ: "The user is asking
+    /// about X. Let me think... I should politely decline..." trước khi vào
+    /// câu trả lời thật sự bằng tiếng Việt. Pattern này gây UX khó chịu vì
+    /// user thấy pop-in 1 đoạn English rồi mới chuyển sang VI.</para>
+    ///
+    /// <para>Heuristic: split content thành paragraphs (theo \n\n); tìm paragraph
+    /// ĐẦU TIÊN có tỷ lệ chữ cái Việt (ă â ê ô ơ ư đ) ≥ threshold; drop tất cả
+    /// paragraphs phía trước. Nếu cả response không có paragraph VI → trả raw
+    /// (giữ nguyên — coi như response đã là English thật).</para>
+    /// </summary>
+    private const string VietnameseDiacriticLetters = "ăâêôơưđĂÂÊÔƠƯĐ";
+    private const double VietnameseLetterThreshold = 0.08; // 8% letters must be Vietnamese for paragraph to count as VI
+
+    private static bool IsPredominantlyVietnamese(string paragraph)
+    {
+        if (string.IsNullOrWhiteSpace(paragraph)) return false;
+        int viLetters = 0;
+        int totalLetters = 0;
+        foreach (var ch in paragraph)
+        {
+            if (!char.IsLetter(ch)) continue;
+            totalLetters++;
+            if (VietnameseDiacriticLetters.IndexOf(ch) >= 0) viLetters++;
+        }
+        if (totalLetters < 8) return false;  // too few letters to decide; treat as inconclusive
+        return (double)viLetters / totalLetters >= VietnameseLetterThreshold;
+    }
+
+    private static string StripEnglishReasoningPrologue(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw;
+
+        // Split into paragraphs by \n\n (canonical), \r\n\r\n, or single \n breaks.
+        // Keep original separator to preserve whitespace.
+        var paragraphs = raw.Split(new[] { "\n\n", "\r\n\r\n" }, StringSplitOptions.None);
+        if (paragraphs.Length <= 1) return raw;
+
+        // Find first paragraph that looks Vietnamese.
+        int firstViIdx = -1;
+        for (int i = 0; i < paragraphs.Length; i++)
+        {
+            if (IsPredominantlyVietnamese(paragraphs[i].Trim()))
+            {
+                firstViIdx = i;
+                break;
+            }
+        }
+
+        // No Vietnamese found at all → keep entire response (probably English answer).
+        if (firstViIdx <= 0) return raw;
+
+        // Drop English paragraphs before first VI one.
+        var kept = new StringBuilder(raw.Length);
+        for (int i = firstViIdx; i < paragraphs.Length; i++)
+        {
+            if (i > firstViIdx) kept.Append("\n\n");
+            kept.Append(paragraphs[i]);
+        }
+
+        var cleaned = kept.ToString().TrimStart();
+        if (cleaned.Length == 0) return raw;
+        return cleaned;
     }
 }

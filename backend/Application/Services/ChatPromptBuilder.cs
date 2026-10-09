@@ -89,6 +89,13 @@ public class ChatPromptBuilder
 
         9. **CHỦ ĐỀ MỚI ngoài KB:** trả lời từ kiến thức chung, đánh dấu "(Thông tin tham khảo, chưa có trong DB — nên verify)".
 
+        9a. **TRẢ LỜI TRỰC TIẾP — KHÔNG preamble, KHÔNG meta-reasoning.**
+            - KHÔNG mở đầu bằng: "The user is asking...", "Looking at my rules...", "Let me think...", "Based on the context...", "According to the safety rails...", v.v.
+            - KHÔNG nhắc lại câu hỏi của user trước khi trả lời.
+            - KHÔNG thảo luận nội quy với chính mình trong output ("Out-of-scope topics → ...", "I should politely decline...").
+            - Vào thẳng câu trả lời bằng header `## ...` hoặc câu mở đầu trực tiếp: "Mình rất thích...", "Bạn biết không...", "Nàng Tấm kể...".
+            - Reasoning nội bộ KHÔNG được xuất hiện trong response. Nếu cần suy nghĩ → đã có khả năng `reasoning_content` riêng của model — KHÔNG spill vào `content`.
+
         === KỂ CHUYỆN (STORYTELLING MODE) ===
 
         10. **KHI USER HỎI "KỂ CHUYỆN" / "TRUYỀN THUYẾT" / TÊN MỘT ĐỊA DANH NỔI TIẾNG** — kể theo cấu trúc:
