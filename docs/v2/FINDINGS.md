@@ -166,17 +166,18 @@
 - **Đề xuất**: TASK-V32.8b — quyết định hướng (đề xuất #1 stop-word list đơn giản nhất); patch `HanoiKnowledgeService.SearchAsync`; re-test Q1/Q3/Q7/Q10 với `scripts/test_chat_v4.ps1`; commit + verify.
 - **Trạng thái**: ✅ đã xử lý — `d399d03`. Patch `HanoiKnowledgeService.SearchAsync`: thêm `NormalizeQuery()` strip 45 từ dừng Việt + chọn AND (≤3 token) hoặc OR (>3 token). SQL test qua trực tiếp: OR-mode giờ retrieve đúng topic #1 cho cả 4 câu trước đây fail.
 
-### V-017 — 3 entry KB thiếu cặp ngôn ngữ (chỉ vi hoặc chỉ en)
+### V-017 — 2 entry KB thiếu cặp ngôn ngữ (chỉ vi hoặc chỉ en) (PARTIAL CLOSED — V-32.10)
 - **Phát hiện khi làm**: TASK-V32.8 (sau dedupe)
-- **File / dòng**: bảng `hanoi_knowledge`
+- **File / dòng**: bảng `hanoi_knowledge`; script `scripts/insert_kb_v017.sql`
 - **Mức độ**: 🟡
-- **Mô tả**: Sau dedupe, 45 topics / 87 rows, 3 topics chỉ có 1 ngôn ngữ:
-  - `48 Hàng Ngang Independence Declaration 1945` — chỉ en (957 chars), thiếu vi
-  - `Đình Bảo Hà oldest communal house Hanoi` — chỉ en (1054 chars), thiếu vi
-  - `Đền Quán Thánh guardian spirit` — chỉ vi (791 chars), thiếu en
-- **Vì sao không sửa ngay**: cần viết đối xứng chất lượng, mỗi topic ~80-150 từ, nguồn Wikipedia vi/en chính thống. Tốn ~15-20 phút.
-- **Đề xuất**: TASK-V32.8c — viết 3 entry vi/en đối xứng, insert bằng cùng mẫu UTF-8 đã dùng ở accessories.
-- **Trạng thái**: 🆕 mới (chờ user xác nhận)
+- **Mô tả gốc**: Sau dedupe, 45 topics / 87 rows, 3 topics chỉ có 1 ngôn ngữ (1 entry có en, thiếu vi; 1 entry có vi, thiếu en; 1 entry khác nghi vấn).
+- **Quyết định user (ask_user batch 22:13)**:
+  - DROP entry `Đình Bảo Hà oldest communal house Hanoi` — không tìm thấy Wikipedia vi/en cho đình nào cùng tên ở Hà Nội. Entry có trong `key-facts.json` chỉ tồn tại như curated grounding, không có source link đã verify. "Đền Bảo Hà" (Lào Cai) ngoài phạm vi tourism Hà Nội.
+  - KEEP 2 entry còn lại:
+    - `48 Hàng Ngang Independence Declaration 1945` — vi Wikipedia + VNP English (Vietnam Pictorial / english.hochiminh.vn) làm source EN.
+    - `Đền Quán Thánh guardian spirit` — vi+en Wikipedia đều có full article (Đền_Quán_Thánh, Quán_Thánh_Temple).
+- **Fix đã chọn**: `scripts/insert_kb_v017.sql` — DELETE idempotent 2 target topic rows, INSERT 4 net-new rows (2 topics × 2 langs), mỗi answer ~140-180 word (~1200-1500 chars) theo schema cũ; topic string giữ nguyên match `key-facts.json` + `topics.json` để GenerateHanoiKb tool vẫn re-seed được. UTF-8 no-BOM. Run thủ công khi Docker up: `docker exec -i vitale_db psql -U postgres -d vitale < scripts/insert_kb_v017.sql`.
+- **Trạng thái**: ✅ partial closed (V-32.10) — 2/3 entry done; 1 entry (`Đình Bảo Hà`) dropped. Docker daemon down tại lúc viết script nên chưa run SQL end-to-end — verify khi user start Docker Desktop.
 
 ### V-018 — Không có standalone entry `Phở Hà Nội` → chatbot hallucinate cho Q9
 - **Phát hiện khi làm**: TASK-V32.8
