@@ -11,13 +11,15 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { OrbitControls, useGLTF } from '@react-three/drei';
+import { OrbitControls, useGLTF, useProgress } from '@react-three/drei';
 import * as THREE from 'three';
 import { LipsSyncEngine } from '@/lib/lipsSyncEngine';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { tr } from '@/lib/i18n';
 import { useLanguage } from '@/context/LanguageContext';
 import { DEFAULT_MODEL_URL as AVATAR_MODEL_URL } from '@/lib/defaultModel';
+import { HatMark } from '@/components/site/HatMark';
+import { useLoaderTicker } from '@/components/site/BrandLoader';
 
 /** Shape key khẩu hình trong nangtam.glb — xoay vòng ngẫu nhiên khi nhân vật đang "nói". */
 const VISEME_TARGETS = ['Mouth_A,E,I', 'Mouth_O', 'Mouth_U', 'Mouth_C,D,N,S,T,X,Y,Z', 'Mouth_L', 'Mouth_CH,J,SH', 'Mouth_TH'];
@@ -318,12 +320,33 @@ function applyStudioEnvironment(gl: THREE.WebGLRenderer, scene: THREE.Scene, int
 // Loading / Error fallbacks
 // ──────────────────────────────────────────────────────────────────────────────
 
-function LoadingFallback() {
+/** V3-15: màn chờ model — nét nón tự vẽ + % tải THẬT từ loader của three (drei `useProgress`); quá 20 s ⇒ mời thử lại. */
+function ModelLoading({ label, resetKey, onRetry }: { label: string; resetKey: number; onRetry: () => void }) {
+  const { language } = useLanguage();
+  const t = tr(language).pageMeta;
+  const { progress } = useProgress();
+  const { slow } = useLoaderTicker(1, resetKey);
+  const pct = Math.round(progress);
   return (
-    <mesh>
-      <sphereGeometry args={[0.5, 32, 32]} />
-      <meshStandardMaterial color="#EFC75E" wireframe />
-    </mesh>
+    // Đặt ở phần trên khung (chỗ đầu nhân vật) để khung chat / gợi ý phía dưới không che.
+    <div role="status" aria-live="polite" className="absolute inset-x-0 top-[4%] md:top-[14%] z-[5] flex flex-col items-center gap-2 px-4 pointer-events-none">
+      <HatMark size={64} />
+      <p className="rounded-full bg-white/85 px-3 py-1 text-sm text-muc shadow-sm backdrop-blur-sm dark:bg-[#2A2320]/85 dark:text-kem">
+        {label} <span className="tabular-nums text-nau-go dark:text-kem/70">{t.progress.replace('{p}', String(pct))}</span>
+      </p>
+      <div className="h-0.5 w-32 overflow-hidden rounded-full bg-vang-non/30" aria-hidden="true">
+        <div className="h-full bg-hong-sen transition-[width] duration-300" style={{ width: `${pct}%` }} />
+      </div>
+      {slow && (
+        <div className="pointer-events-auto mt-1 flex max-w-[15rem] md:max-w-xs flex-col items-center gap-2 rounded-2xl bg-white/85 px-4 py-3 text-center text-xs text-muc shadow-sm backdrop-blur-sm dark:bg-[#2A2320]/85 dark:text-kem">
+          <p>{t.slow}</p>
+          <button type="button" onClick={onRetry}
+            className="min-h-11 rounded-full border border-muc/20 bg-white px-5 text-sm font-semibold text-muc focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+            {t.retry}
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -344,6 +367,8 @@ interface AvatarRendererProps {
   modelPositionY?: number;
   cameraDistance?: number;
   gesture?: AvatarGesture | null;
+  /** Chữ hiện dưới nét vẽ khi đang tải model (mặc định "Đang mời Nàng Tấm tới…"). */
+  loadingLabel?: string;
 }
 
 export default function AvatarRenderer({
@@ -358,6 +383,7 @@ export default function AvatarRenderer({
   modelPositionY = -1.2,
   cameraDistance = 3,
   gesture = null,
+  loadingLabel,
 }: AvatarRendererProps) {
   const { language } = useLanguage();
   const ta = tr(language).avatar;
@@ -365,6 +391,8 @@ export default function AvatarRenderer({
   const [webglSupported, setWebglSupported] = useState(true);
   const [retryKey, setRetryKey] = useState(0);
   const urlToUse = modelUrl || AVATAR_MODEL_URL;
+  const loadKey = `${urlToUse}#${retryKey}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
 
   // Check WebGL support
   useEffect(() => {
@@ -383,8 +411,9 @@ export default function AvatarRenderer({
 
   const handleModelLoaded = React.useCallback((scene: THREE.Object3D) => {
     setModelError(null);
+    setLoadedKey(loadKey);
     onAvatarLoaded?.(scene);
-  }, [onAvatarLoaded]);
+  }, [onAvatarLoaded, loadKey]);
 
   if (!webglSupported) {
     return (
@@ -410,6 +439,10 @@ export default function AvatarRenderer({
             {ta.retry}
           </button>
         </div>
+      )}
+
+      {!modelError && loadedKey !== loadKey && (
+        <ModelLoading label={loadingLabel ?? ta.loading} resetKey={retryKey} onRetry={() => setRetryKey((k) => k + 1)} />
       )}
 
       <Canvas
@@ -439,14 +472,14 @@ export default function AvatarRenderer({
 
         {/* Avatar */}
         <ErrorBoundary 
-          fallback={<LoadingFallback />}
+          fallback={null}
           onError={(err) => {
             console.error('[AvatarRenderer] ErrorBoundary caught error:', err);
             // This allows us to show the error overlay instead of crashing
             setTimeout(() => setModelError(ta.missingModel), 0);
           }}
         >
-          <React.Suspense fallback={<LoadingFallback />}>
+          <React.Suspense fallback={null}>
             <AvatarMesh
               modelUrl={urlToUse}
               lipsSyncEngine={lipsSyncEngine}

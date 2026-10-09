@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { X, Loader2 } from 'lucide-react';
+import { X } from 'lucide-react';
 import type { Language, Translations } from '../../lib/i18n';
 import type { ProvinceDetail } from '../../lib/destinationsApi';
 import { PhotosTab } from './tabs/PhotosTab';
@@ -124,7 +124,14 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
 
       {loading || !d ? (
         <div className="flex flex-1 items-center justify-center px-6 py-16 text-sm text-nau-go">
-          {error ? t.loadError : <><Loader2 className="mr-2 h-4 w-4 animate-spin" />{t.loading}</>}
+          {error ? t.loadError : (
+            // V3-15: skeleton ảnh + vài dòng chữ thay vòng quay
+            <div role="status" aria-label={t.loading} className="w-full animate-pulse space-y-3 motion-reduce:animate-none">
+              <div className="aspect-[16/9] w-full rounded-xl bg-muc/[0.07]" />
+              <div className="h-3 w-3/4 rounded bg-muc/[0.07]" />
+              <div className="h-3 w-1/2 rounded bg-muc/[0.07]" />
+            </div>
+          )}
         </div>
       ) : (
         <>

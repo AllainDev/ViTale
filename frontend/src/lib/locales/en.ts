@@ -468,6 +468,16 @@ export const en: Messages = {
     loadingTitle: "Thank you for waiting",
     loadingTagline: "Your journey through Vietnam is about to begin.",
     loadingLabel: "Loading",
+    loadingFacts: [
+      "The flat quai thao hat was once worn by the quan họ singers of Kinh Bắc.",
+      "The áo tứ thân is sewn from four panels; the two front ones are tied together.",
+      "Nàng Tấm comes from Tấm Cám, a fairy tale every Vietnamese child grows up with.",
+      "\"A betel quid opens the conversation\" — Vietnamese once offered betel to start a chat.",
+      "Vietnam has 34 provinces and cities after the 2025 reorganisation.",
+    ],
+    progress: "{p}% loaded",
+    slow: "This is taking longer than usual — the network may be slow.",
+    retry: "Try again",
     scene3dLoading: "Thank you for waiting",
   },
   passportUi: {
@@ -634,6 +644,7 @@ export const en: Messages = {
     retry: "Try again",
     graphicsError: "Graphics error. Press Try again.",
     missingModel: "Couldn't load the 3D model.",
+    loading: "Inviting Nàng Tấm over…",
   },
   // Trang chủ "Hành trình qua Việt Nam" (D9)
   journey: {

@@ -117,7 +117,6 @@
 }
 
 .animate-fadeIn { animation: fadeIn 0.35s ease-out both; }
-.spinner { width:2rem; height:2rem; border:2px solid color-mix(in srgb, var(--color-vang-non) 30%, transparent); border-top-color:var(--color-hong-sen); border-radius:50%; animation:spin 0.8s linear infinite; }
 .sync-dot.pulse { animation: pulse-dot 1.5s ease-in-out infinite; }
 .stamp-entrance { animation: stamp-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
 
@@ -499,6 +498,15 @@
   0%   { transform: scale(1.6); opacity: 0; }
   100% { transform: scale(1);   opacity: 1; }
 }
+/* V3-15 — màn chờ: nét nón quai thao / Nàng Tấm tự vẽ rồi mờ đi, lặp lại */
+@keyframes vt-draw {
+  0%       { stroke-dashoffset: 1; opacity: 1; }
+  55%, 88% { stroke-dashoffset: 0; opacity: 1; }
+  100%     { stroke-dashoffset: 0; opacity: 0; }
+}
+.vt-draw path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: vt-draw 3.6s ease-in-out infinite both; }
+@media (prefers-reduced-motion: reduce) { .vt-draw path { animation: none; stroke-dashoffset: 0; } }
+
 .stamp-drop { display: inline-block; animation: stamp-drop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center; }
 @media (prefers-reduced-motion: reduce) { .stamp-drop { animation: none; } }
 

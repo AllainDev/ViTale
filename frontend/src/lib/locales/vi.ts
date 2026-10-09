@@ -471,6 +471,16 @@ export const vi = {
     loadingTitle: "Cảm ơn bạn đã chờ",
     loadingTagline: "Hành trình qua Việt Nam sắp bắt đầu.",
     loadingLabel: "Đang tải",
+    loadingFacts: [
+      "Nón quai thao từng là chiếc nón của các liền chị quan họ Kinh Bắc.",
+      "Áo tứ thân may từ bốn vạt vải, hai vạt trước buộc lại phía trước.",
+      "Nàng Tấm bước ra từ Tấm Cám — truyện cổ tích quen thuộc với mọi đứa trẻ Việt Nam.",
+      "\"Miếng trầu là đầu câu chuyện\" — xưa người Việt mời trầu để bắt đầu trò chuyện.",
+      "Việt Nam có 34 tỉnh, thành sau đợt sắp xếp năm 2025.",
+    ],
+    progress: "Đã tải {p}%",
+    slow: "Tải lâu hơn bình thường — có thể mạng đang chậm.",
+    retry: "Thử lại",
     scene3dLoading: "Cảm ơn bạn đã chờ",
   },
   passportUi: {
@@ -637,6 +647,7 @@ export const vi = {
     retry: "Thử lại",
     graphicsError: "Lỗi đồ hoạ. Bấm Thử lại.",
     missingModel: "Không tải được mô hình 3D.",
+    loading: "Đang mời Nàng Tấm tới…",
   },
   // Trang chủ "Hành trình qua Việt Nam" (D9)
   journey: {

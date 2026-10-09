@@ -58,6 +58,11 @@
 - Kiểm chứng: `ProfileEndpointsTests` 3/3 PASS; jest PASS; ảnh 1280 VI + 375 EN không tràn ngang.
 - Quyết định: "phiên đăng nhập" làm dạng nút thu hồi tất cả (chưa liệt kê từng thiết bị — bảng refresh token không lưu tên thiết bị).
 
+### 3/4 Màn chờ — `style(loading): V3-15 …`
+- Lệch trước khi sửa: màn chờ trang là logo + thanh shimmer, không có tiến độ thật, không có lối thoát khi treo; trong khung 3D là quả cầu lưới vàng (wireframe) + vòng quay; Hộ chiếu / popup điểm đến / `/scan` / callback Facebook quay `Loader2`/`.spinner`; `LoadingSpinner.tsx` không còn ai dùng.
+- Đã làm: `site/HatMark.tsx` — nét nón quai thao + bóng Nàng Tấm tự vẽ (`stroke-dashoffset`, `.vt-draw` trong globals.css, tắt khi reduced-motion) thay mọi vòng quay toàn khối; `BrandLoader` dùng HatMark + câu văn hoá đổi mỗi 4 s (5 câu, song ngữ) + prop `progress` (hiện %) + quá 20 s ⇒ "Tải lâu hơn bình thường" + nút Thử lại; `AvatarRenderer` bỏ quả cầu lưới, hiện nét vẽ + **% tải thật từ drei `useProgress`** ở phần trên khung (không bị khung chat che), quá 20 s ⇒ Thử lại (dựng lại Canvas); overlay "Đang gọi {búp bê}…" của `AvatarStage` gộp vào đó; skeleton cho Hộ chiếu (hình cuốn sổ) và popup điểm đến; xoá `LoadingSpinner.tsx` + class `.spinner`. Spinner nhỏ TRONG nút (đang gửi…) giữ nguyên — đúng chỗ.
+- Kiểm chứng: jest 382/382 (thêm `BrandLoader.test.tsx`); ảnh 1280 VI / 375 EN (model bị giữ chậm 25 s để thấy % và nút Thử lại).
+
 - **Việc chủ dự án**: DB production đã có phụ đề cũ (seeder không ghi đè) ⇒ vào admin Sản phẩm sửa phụ đề Nàng Tấm bỏ chữ "AI".
 
 ## TASK-V3-14 — Animation hướng dẫn mở khoá búp bê — ✅

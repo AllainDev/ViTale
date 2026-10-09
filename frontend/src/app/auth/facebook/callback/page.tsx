@@ -5,6 +5,7 @@ import { authApi } from '../../../../lib/api';
 import { useAuth } from '../../../../context/AuthContext';
 import { useLanguage } from '../../../../context/LanguageContext';
 import { tr } from '../../../../lib/i18n';
+import { HatMark } from '../../../../components/site/HatMark';
 
 export default function FacebookCallbackPage() {
   const router = useRouter();
@@ -51,7 +52,7 @@ export default function FacebookCallbackPage() {
       <div className="container" style={{ maxWidth: 400, paddingTop: '8rem', textAlign: 'center' }}>
         {status === 'loading' ? (
           <>
-            <div className="spinner" style={{ width: 48, height: 48, margin: '0 auto 1.5rem' }} />
+            <HatMark size={72} className="mx-auto mb-6" />
             <h2>{t.authMsg.facebookVerifying}</h2>
             <p style={{ color: 'var(--text-secondary)', marginTop: '0.75rem' }}>{t.authMsg.pleaseWait}</p>
           </>

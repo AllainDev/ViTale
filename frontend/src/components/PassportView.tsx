@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import { gamificationApi, type GamificationStatus, type CheckinResult } from '../lib/api';
 import { destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../lib/destinationsApi';
 import { useLanguage } from '../context/LanguageContext';
@@ -98,9 +97,16 @@ export default function PassportView() {
 
   if (isLoading || !loaded) {
     return (
-      <div className="flex flex-col items-center gap-3 py-16 text-nau-go">
-        <Loader2 className="h-6 w-6 animate-spin" strokeWidth={1.75} />
-        <p className="text-sm">{t.loading}</p>
+      // V3-15: skeleton hình cuốn sổ thay vòng quay toàn trang
+      <div role="status" aria-label={t.loading} className="mx-auto grid max-w-4xl animate-pulse gap-4 px-4 py-10 motion-reduce:animate-none md:grid-cols-2">
+        {[0, 1].map((k) => (
+          <div key={k} className={`aspect-[3/4] rounded-2xl bg-muc/[0.06] p-6 ${k ? 'hidden md:block' : ''}`}>
+            <div className="h-4 w-1/2 rounded bg-muc/10" />
+            <div className="mt-6 grid grid-cols-4 gap-3">
+              {Array.from({ length: 12 }, (_, i) => <div key={i} className="aspect-square rounded-full bg-muc/[0.07]" />)}
+            </div>
+          </div>
+        ))}
       </div>
     );
   }

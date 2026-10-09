@@ -7,6 +7,7 @@ import { useActiveDoll } from '@/context/ActiveDollContext';
 import { format } from '../../lib/i18n';
 
 import type { AvatarGesture } from '../AvatarRenderer';
+import { HatMark } from '../site/HatMark';
 
 const AvatarRenderer = dynamic(
   () => import('../AvatarRenderer'),
@@ -14,7 +15,7 @@ const AvatarRenderer = dynamic(
     ssr: false,
     loading: () => (
       <div className="w-full h-full flex items-center justify-center">
-        <div className="w-6 h-6 rounded-full border-2 border-hong-phan border-t-hong-sen animate-spin" />
+        <HatMark size={72} />
       </div>
     ),
   }
@@ -66,8 +67,6 @@ export function AvatarStage({
   const { active } = useActiveDoll();
   const modelUrl = active?.model?.url;
   const modelKey = modelUrl ?? 'default';
-  const [loadedKey, setLoadedKey] = useState<string | null>(null);
-  const loadingModel = loadedKey !== modelKey;
   const activeName = active ? (language === 'vi' ? (active.nameVi ?? active.nameEn) : active.nameEn) : '';
   // Tỉ lệ / độ cao admin chỉnh (mặc định 2.0 / -1.2) áp TƯƠNG ĐỐI lên khung từng layout,
   // để búp bê mặc định giữ đúng khung cũ.
@@ -140,10 +139,9 @@ export function AvatarStage({
 
   // Vẫy tay chào khi model vừa tải xong.
   const handleLoaded = useCallback(() => {
-    setLoadedKey(modelKey);
     onAvatarLoaded?.();
     setTimeout(() => playGesture('hello'), 450);
-  }, [modelKey, onAvatarLoaded, playGesture]);
+  }, [onAvatarLoaded, playGesture]);
 
   const handleTap = useCallback((e?: React.MouseEvent | React.TouchEvent) => {
     e?.stopPropagation?.();
@@ -214,6 +212,8 @@ export function AvatarStage({
         animationTag={animTag}
         onAvatarLoaded={handleLoaded}
         gesture={gesture}
+        /* V12/V3-15: đang tải model của búp bê vừa chọn ⇒ AvatarRenderer hiện nét vẽ + % tải thật */
+        loadingLabel={active ? format(tr(language).dollSwitcher.loading, { name: activeName }) : undefined}
         lookX={look.x}
         lookY={look.y}
         /* nangtam.glb cao ~1.84 đơn vị, gốc ở chân — các số dưới đặt cả người trong khung. */
@@ -222,15 +222,6 @@ export function AvatarStage({
         cameraDistance={compact ? 3.2 : position === 'fullscreen' ? 4.8 : cameraDistance}
       />
 
-      {/* V12: đang tải model của búp bê vừa chọn */}
-      {loadingModel && active && (
-        <div role="status" className="absolute inset-0 z-[5] flex items-center justify-center bg-white/30 backdrop-blur-[2px] pointer-events-none dark:bg-black/20">
-          <span className="flex items-center gap-2 rounded-full bg-white/85 px-3 py-1.5 text-sm text-muc shadow-sm dark:bg-[#2A2320]/85 dark:text-kem">
-            <span className="h-4 w-4 rounded-full border-2 border-hong-phan border-t-hong-sen animate-spin" aria-hidden="true" />
-            {format(tr(language).dollSwitcher.loading, { name: activeName })}
-          </span>
-        </div>
-      )}
 
       {/* Tap-reaction label (fades above avatar) */}
       {externalReaction && (

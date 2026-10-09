@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Loader2 } from 'lucide-react';
+import { HatMark } from '../../components/site/HatMark';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { AppBackground } from '../../components/AppBackground';
@@ -106,7 +106,7 @@ export default function ScanClient() {
 
           {state === 'claiming' && (
             <div role="status" aria-live="polite" className="flex flex-col items-center gap-3">
-              <Loader2 className="h-8 w-8 animate-spin text-hong-sen" aria-hidden="true" />
+              <HatMark size={72} />
               <p className="font-heading text-lg text-muc">{t.scan.claiming}</p>
             </div>
           )}
