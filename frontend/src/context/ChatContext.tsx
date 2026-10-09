@@ -15,6 +15,11 @@ import { API_BASE_URL } from '@/lib/apiBase';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
+/** V-32.9b: key lưu timestamp user dismiss accessory hint dot. Auto-expire sau 30 ngày. */
+const STORAGE_HINT_DISMISSED = 'vitale.accessoryHint.dismissedAt';
+/** V-32.9b: hint dot chỉ ẩn nếu dismiss < 30 ngày trước. Quá 30 ngày → show lại cho user
+ * (tránh trường hợp user quên tính năng nhưng bị khóa vĩnh viễn). */
+const HINT_DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 interface ChatContextValue {
   language: Language;
@@ -44,6 +49,10 @@ interface ChatContextValue {
   setDollProductId: (productId: string | null) => void;
   /** V-32.9: Auto-prompt khi user chạm vào hot-zone phụ kiện trên 3D model. */
   askAboutAccessory: (key: AccessoryKey) => Promise<void>;
+  /** V-32.9b: đánh dấu user đã "khám phá" tính năng — ẩn hint dot và lưu localStorage 30 ngày. */
+  dismissAccessoryHint: () => void;
+  /** V-32.9b: mirror của persisted dismissed state — CompanionPanel pass xuống AccessoryHotZones. */
+  accessoryHintDismissed: boolean;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -67,6 +76,8 @@ const ChatContext = createContext<ChatContextValue>({
   startNewChat: () => {},
   setDollProductId: () => {},
   askAboutAccessory: async () => {},
+  dismissAccessoryHint: () => {},
+  accessoryHintDismissed: false,
 });
 
 /** V26: quota chat (đếm theo IP cho khách chưa sở hữu búp bê). */
@@ -129,6 +140,28 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
     refreshSessions();
   }, [refreshSessions, hydrateSession]);
+
+  // V-32.9b: hydrated accessoryHintDismissed từ localStorage — check TTL 30 ngày.
+  // Mount-time chỉ chạy một lần; dismiss/clear là explicit qua dismissAccessoryHint.
+  const [accessoryHintDismissed, setAccessoryHintDismissed] = useState<boolean>(false);
+  useEffect(() => {
+    const raw = localStorage.getItem(STORAGE_HINT_DISMISSED);
+    if (!raw) return;
+    const ts = Number(raw);
+    if (!Number.isFinite(ts)) {
+      // Garbage value → xoá, hiển thị lại.
+      localStorage.removeItem(STORAGE_HINT_DISMISSED);
+      return;
+    }
+    if (Date.now() - ts >= HINT_DISMISS_TTL_MS) {
+      // Quá 30 ngày → expire, hiển thị lại hint.
+      localStorage.removeItem(STORAGE_HINT_DISMISSED);
+      return;
+    }
+    // Còn hạn → suppress.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc flag từ localStorage (browser-only) sau khi mount để tránh lệch hydration SSR
+    setAccessoryHintDismissed(true);
+  }, []);
 
   // Auto-save current session to local history whenever messages change
   useEffect(() => {
@@ -375,24 +408,32 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem(STORAGE_SESSION);
   }, []);
 
+  /** V-32.9b: ghi timestamp dismiss + set state → hint dot ẩn ngay. Persist 30 ngày. */
+  const dismissAccessoryHint = useCallback(() => {
+    const ts = Date.now();
+    localStorage.setItem(STORAGE_HINT_DISMISSED, String(ts));
+    setAccessoryHintDismissed(true);
+  }, []);
 
   // V-32.9: Auto-ask câu hỏi theo hot-zone accessory được chạm.
   // Lấy prompt đã viết sẵn (vi/en) theo ngôn ngữ hiện tại, đẩy vào sendMessage.
   // Vì askAboutAccessory gọi sendMessage (đã có isStreaming + quota guard), không
   // cần guard lặp lại.
+  // V-32.9b: tap-zone = user đã "khám phá" tính năng → tự động dismiss hint dot.
   const askAboutAccessory = useCallback(async (key: AccessoryKey) => {
+    dismissAccessoryHint();
     const prompt = getAccessoryPrompt(key, language);
     await sendMessage(prompt);
   // sendMessage captured đã ổn định (useCallback ref), language lấy từ closure.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [sendMessage, language]);
+  }, [sendMessage, language, dismissAccessoryHint]);
 
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
-      askAboutAccessory,
+      askAboutAccessory, dismissAccessoryHint, accessoryHintDismissed,
       quota, refreshQuota,
     }}>
       {children}

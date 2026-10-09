@@ -7,6 +7,7 @@ import {
   getAccessoryDisplay,
   type AccessoryKey,
 } from '@/lib/accessoryStories';
+import { AccessoryHintDot } from './AccessoryHintDot';
 
 interface AccessoryHotZonesProps {
   /** Ngôn ngữ hiện tại — chọn label VI/EN cho aria + tooltip. */
@@ -15,6 +16,14 @@ interface AccessoryHotZonesProps {
   onTap: (key: AccessoryKey) => void;
   /** Bật/tắt hot-zones (mặc định true). False khi assistant locked. */
   enabled?: boolean;
+  /**
+   * V-32.9b: hiển thị hint dot ở mỗi zone sau khoảng idle. False khi:
+   * <list type="bullet">
+   *   <item>User đã dismiss (localStorage vitale.accessoryHint.dismissedAt còn trong 30 ngày).</item>
+   *   <item>User đang streaming (chat locked — không cần discover).</item>
+   * </list>
+   */
+  showHints?: boolean;
 }
 
 /**
@@ -30,6 +39,7 @@ export function AccessoryHotZones({
   language,
   onTap,
   enabled = true,
+  showHints = false,
 }: AccessoryHotZonesProps) {
   // Phản hồi nhịp tap với 1 animation ripple ngắn (180ms) trước khi nhường cho handler.
   const [activeRipple, setActiveRipple] = useState<AccessoryKey | null>(null);
@@ -84,6 +94,11 @@ export function AccessoryHotZones({
           </button>
         );
       })}
+      {/* V-32.9b: hint dots render SAU cùng để nổi lên trên dashed ring (z 3 > 2). */}
+      {showHints &&
+        ALL_ACCESSORY_KEYS.map((key) => (
+          <AccessoryHintDot key={`hint-${key}`} zone={ACCESSORY_ZONES[key]} testId={`accessory-hint-${key}`} />
+        ))}
     </div>
   );
 }

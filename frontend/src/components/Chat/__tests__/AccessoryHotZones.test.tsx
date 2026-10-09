@@ -91,4 +91,44 @@ describe('AccessoryHotZones', () => {
     expect(onTap).toHaveBeenCalledTimes(2);
     expect(onTap).toHaveBeenLastCalledWith('dayDeoEo');
   });
+
+  // V-32.9b: hint dot presence tests
+  it('does NOT render hint dots by default (showHints=false)', () => {
+    const onTap = jest.fn();
+    const { container } = render(<AccessoryHotZones language="vi" onTap={onTap} />);
+    expect(container.querySelector('.accessory-hint-dot')).toBeNull();
+    expect(container.querySelector('[data-testid="accessory-hint-hat"]')).toBeNull();
+    expect(container.querySelector('[data-testid="accessory-hint-ao"]')).toBeNull();
+    expect(container.querySelector('[data-testid="accessory-hint-dayDeoEo"]')).toBeNull();
+  });
+
+  it('renders 3 hint dots when showHints=true', () => {
+    const onTap = jest.fn();
+    const { container } = render(
+      <AccessoryHotZones language="vi" onTap={onTap} showHints />,
+    );
+    expect(container.querySelector('[data-testid="accessory-hint-hat"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="accessory-hint-ao"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="accessory-hint-dayDeoEo"]')).toBeTruthy();
+  });
+
+  it('hint dots have aria-hidden=true (decorative, no SR announcement)', () => {
+    const onTap = jest.fn();
+    const { container } = render(
+      <AccessoryHotZones language="vi" onTap={onTap} showHints />,
+    );
+    const hint = container.querySelector('[data-testid="accessory-hint-hat"]') as HTMLElement;
+    expect(hint).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('hint dots disappear again when showHints reverts to false', () => {
+    const onTap = jest.fn();
+    const { container, rerender } = render(
+      <AccessoryHotZones language="vi" onTap={onTap} showHints />,
+    );
+    expect(container.querySelector('.accessory-hint-dot')).toBeTruthy();
+
+    rerender(<AccessoryHotZones language="vi" onTap={onTap} showHints={false} />);
+    expect(container.querySelector('.accessory-hint-dot')).toBeNull();
+  });
 });

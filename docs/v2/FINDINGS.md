@@ -186,3 +186,23 @@
 - **Vì sao không sửa ngay**: ngoài phạm vi sửa dữ liệu accessories hiện tại (đã xong); thêm food entries mở rộng dữ liệu. Tuy nhiên trả lời user có nguy cơ **sai số liệu** (địa chỉ nhà hàng) ⇒ ưu tiên cao.
 - **Đề xuất**: TASK-V32.8d — thêm entry `Phở Hà Nội origin Hanoi Nam Định` (Wikipedia vi + en), `Bún chả Hà Nội` (Wikipedia vi), viết thận trọng, **không nêu địa chỉ quán ăn riêng lẻ** nếu không có nguồn — chỉ gợi ý khu vực (Hàng Mã, Bát Đàn…).
 - **Trạng thái**: 🆕 mới (chờ user xác nhận)
+
+### V-019 — `MessageBubble.test.tsx` 2 tsc error: `role: string` không gán được vào `ChatMessage.role` union
+- **Phát hiện khi làm**: TASK-V32.9b
+- **File / dòng**: `frontend/src/components/Chat/__tests__/MessageBubble.test.tsx:60` và `:73`
+- **Mức độ**: 🟡
+- **Mô tả**: `tsc --noEmit` báo 2 lỗi TS2322. Cùng pattern, hai test:
+  ```ts
+  const msg = { ...baseMsg, role: 'assistant', content: 'Xin chào' };
+  // baseMsg khai báo ở line 20: const baseMsg = { id: '1', timestamp: Date.now() };
+  // → role type widening thành `string`, không phải literal `"assistant" | "user" | "system"`.
+  render(<MessageBubble message={msg} />); // ERROR
+  ```
+  Ngược lại các test inline literal ở line 24/30/36/44/49 (`message={{ ...baseMsg, role: ..., content: ... }}`) **không báo lỗi** vì TS không widen qua JSX prop.
+- **Vì sao không sửa ngay**: scope V-32.9b (FE + hook `useIdleTimer` + hint dot) không liên quan test của component khác (`MessageBubble`). Lỗi pre-existing từ commit nào đó trước đó (rất có thể đã có sẵn từ trước V-32.9 vì V-32.9 không đụng `MessageBubble`). Verify pre-existing bằng cách stash V-32.9b changes → chạy `npx tsc --noEmit` → vẫn còn 2 lỗi.
+- **Đề xuất**: TASK-V32.9c (riêng, sau V-32.9b commit) — sửa 2 dòng trên bằng một trong:
+  1. Ép kiểu khi khai báo: `const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: 'Xin chào' };`
+  2. Dùng `as const` cho role: `{ ...baseMsg, role: 'assistant' as const, content: 'Xin chào' }`
+  3. Sửa `baseMsg` để có type: `const baseMsg: Pick<ChatMessage, 'id' | 'timestamp'> = ...`
+  Đề xuất #1 (rõ ràng nhất, sửa 2 dòng).
+- **Trạng thái**: 🆕 mới (chờ user xác nhận; KHÔNG cản commit V-32.9b vì `verify.ps1` không pass `test_failed` chỉ fail ở `tsc_errors` vốn so với baseline đã "không có moc baseline")

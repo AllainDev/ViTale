@@ -47,6 +47,11 @@ interface AvatarStageProps {
   /** V-32.9: tap-on-accessory handler. Nhận key (hat / ao / dayDeoEo) khi user
    * chạm vào hot-zone trên 3D model. Nếu không pass, hot-zones bị ẩn. */
   onAccessoryTap?: (key: AccessoryKey) => void;
+  /**
+   * V-32.9b: forward từ CompanionPanel — tín hiệu "user đang idle, hiện hint dots".
+   * Default false → dots ẩn.
+   */
+  accessoryHintsActive?: boolean;
 }
 
 /**
@@ -70,6 +75,7 @@ export function AvatarStage({
   cameraDistance = 4.5,
   position = 'inline',
   onAccessoryTap,
+  accessoryHintsActive = false,
 }: AvatarStageProps) {
   const { language } = useChat();
   const tc = tr(language).chat;
@@ -234,12 +240,14 @@ export function AvatarStage({
       />
 
       {/* V-32.9: hot-zones cho phụ kiện (mũ / áo / dây đeo). Hiện chỉ khi parent
-          truyền onAccessoryTap (CompanionPanel mounts handler). */}
+          truyền onAccessoryTap (CompanionPanel mounts handler).
+          V-32.9b: forward accessoryHintsActive để V-32.9b render hint dots khi idle. */}
       {onAccessoryTap && (
         <AccessoryHotZones
           language={language}
           enabled={!loadingModel && !!active}
           onTap={onAccessoryTap}
+          showHints={accessoryHintsActive}
         />
       )}
 
