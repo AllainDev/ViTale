@@ -1,0 +1,74 @@
+﻿=== 70 DIA DIEM CO STORY TRONG DB (Vietnamese, dedup) ===
+
+STT  | DANH MUC          | TEN DIA DIEM (English + Vietnamese hidden in answer)
+-----
+  1 | culture           | 36 streets of Old Quarter
+  2 | culture           | Bát Tràng pottery village 700 years
+  3 | culture           | Chuyên Mỹ mother-of-pearl village
+  4 | culture           | Hàng Bạc silver street craft
+  5 | culture           | Hàng Bông cotton street history
+  6 | culture           | Hàng Mã funeral paper street
+  7 | culture           | Hanoi 36 phố phường 1000 years crafts
+  8 | culture           | Hanoi calligraphers Tết streets
+  9 | culture           | Làng nghề truyền thống Hanoi craft villages
+ 10 | culture           | Múa rối nước Thủy Cung village origin
+ 11 | culture           | Phố cổ Hà Nội architecture age
+ 12 | culture           | Phố Pháp French Quarter Hanoi
+ 13 | culture           | Sơn Đồng wood carving village
+ 14 | culture           | Tet Nguyen Dan Lunar New Year traditions
+ 15 | culture           | Vạn Phúc silk village 1000 years
+ 16 | culture           | Vietnamese street food etiquette
+ 17 | culture           | Water puppetry múa rối nước
+ 18 | french_colonial   | Bưu điện Hà Nội 1901 General Post Office
+ 19 | french_colonial   | Câu lạc bộ Bách Hợi Cercle Sportif d'Hanoi
+ 20 | french_colonial   | Cầu Long Biên 1902 Eiffel Đông Dương
+ 21 | french_colonial   | Đại học Bách khoa Hà Nội 1956 Hanoi University of Science and Technology
+ 22 | french_colonial   | Ga Hà Nội 1902 Hanoi Railway Station
+ 23 | french_colonial   | Hanoi Citadel French barracks era
+ 24 | french_colonial   | Hanoi urban planning Paul Doumer 1902
+ 25 | french_colonial   | Nhà hát Lớn Hà Nội 1901 Hanoi Opera House
+ 26 | french_colonial   | Nhà thờ Lớn Hà Nội 1887 St Joseph Cathedral
+ 27 | french_colonial   | Phủ Toàn Quyền French Governor's Palace
+ 28 | french_colonial   | Trường Đông Dương Đại học Indochina 1906
+ 29 | history           | 48 Hàng Ngang Independence Declaration 1945
+ 30 | history           | 82 doctor steles Temple of Literature
+ 31 | history           | Ba Đình Square 1945 Declaration of Independence
+ 32 | history           | Bắc Môn citadel north gate
+ 33 | history           | Cột cờ Hà Nội Hanoi Flag Tower
+ 34 | history           | Đền Bạch Mã ancient tutelary god
+ 35 | history           | Đền Đô Lý dynasty temple
+ 36 | history           | Đền Quán Thánh guardian spirit
+ 37 | history           | Đền Trần Hoàn Kiếm
+ 38 | history           | Đình Bảo Hà oldest communal house Hanoi
+ 39 | history           | Hai Ba Trung rebellion 40 AD
+ 40 | history           | Ho Chi Minh Mausoleum
+ 41 | history           | Hồ Tây legends historical sites
+ 42 | history           | Hồ Trúc Bạch Nguyen Hue story
+ 43 | history           | Hoan Kiem Lake
+ 44 | history           | Imperial Citadel of Thang Long
+ 45 | history           | Khởi nghĩa Lam Sơn Lê Lợi
+ 46 | history           | Le Loi and Lam Son uprising
+ 47 | history           | Ly dynasty founding Thang Long
+ 48 | history           | Ly Thai To founding Thang Long 1010
+ 49 | history           | Ly Thuong Kiet 938 victory
+ 50 | history           | Ngoc Son Temple Hoan Kiem
+ 51 | history           | Nguyen Dynasty Imperial Citadel
+ 52 | history           | Ô Quan Chưởng ancient gate
+ 53 | history           | One Pillar Pagoda
+ 54 | history           | Phủ Tây Hồ pagoda-temple complex
+ 55 | history           | Quoc Tử Giám first university Vietnam
+ 56 | history           | Temple of Literature
+ 57 | history           | Tran Hung Dao Bach Dang 1288
+ 58 | history           | Turtle Tower Hoan Kiem Lake
+ 59 | museum            | Bảo tàng Báo chí Journalism Museum
+ 60 | museum            | Bảo tàng Chiến thắng B-52 B-52 Victory Museum 1972
+ 61 | museum            | Bảo tàng Dân tộc học Vietnam Museum of Ethnology
+ 62 | museum            | Bảo tàng Hà Nội Hanoi Museum
+ 63 | museum            | Bảo tàng Hồ Chí Minh Ho Chi Minh Museum
+ 64 | museum            | Bảo tàng Hỏa Lò Hỏa Lò Prison historical site
+ 65 | museum            | Bảo tàng Lịch sử Quân sự Vietnam Military History Museum
+ 66 | museum            | Bảo tàng Lịch sử Quốc gia Vietnam National Museum of History
+ 67 | museum            | Bảo tàng Mỹ thuật Vietnam National Museum of Fine Arts
+ 68 | museum            | Bảo tàng Phụ nữ Vietnam Women's Museum
+ 69 | museum            | Bảo tàng Thiên nhiên Vietnam National Museum of Nature
+ 70 | museum            | Nhà tù Hỏa Lò 'Hilton of Hanoi' history
