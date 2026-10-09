@@ -85,6 +85,84 @@ public class ChatController : BaseController
     }
 
     /// <summary>
+    /// V-32.8c: Phát hiện ngôn ngữ câu hỏi user (priority 1), fallback sang FE toggle (priority 2).
+    ///
+    /// <para>Heuristic: Tiếng Việt được nhận diện bằng (a) chữ có dấu thanh + dấu mũ/hooks (ă, â, ê, ô, ơ, ư, đ)
+    /// HOẶC (b) ≥ 3 trong tập từ khóa Việt phổ biến. Tiếng Anh khi ≥ 70% token là alphabet A-Z.</para>
+    ///
+    /// <para>Quy tắc ưu tiên theo yêu cầu V-32.8c của user:
+    /// <list type="number">
+    ///   <item>Nếu detect từ câu hỏi ra "vi" hoặc "en" → dùng ngôn ngữ đó.</item>
+    ///   <item>Nếu không detect được (câu ngắn, không dấu, không keyword) → fallback FE toggle.</item>
+    ///   <item>Nếu FE toggle cũng trống → mặc định "vi".</item>
+    /// </list></para>
+    /// </summary>
+    internal static string ResolveUserLanguage(string? userMessage, string? toggleLanguage)
+    {
+        var detected = DetectUserLanguage(userMessage);
+        if (detected != null) return detected;
+        if (!string.IsNullOrWhiteSpace(toggleLanguage)) return toggleLanguage!;
+        return "vi";
+    }
+
+    /// <summary>
+    /// Detect primary language of a user message. Returns "vi", "en", or null if uncertain.
+    /// </summary>
+    private static string? DetectUserLanguage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return null;
+        var text = message.Trim();
+
+        // Signal 1: specifically Vietnamese letters (ă, â, ê, ô, ơ, ư, đ).
+        int viSignals = 0;
+        int totalLetters = 0;
+        foreach (var ch in text)
+        {
+            if (!char.IsLetter(ch)) continue;
+            totalLetters++;
+            if (ch == 'đ' || ch == 'Đ' ||
+                ch == 'ă' || ch == 'Ă' || ch == 'â' || ch == 'Â' ||
+                ch == 'ê' || ch == 'Ê' || ch == 'ô' || ch == 'Ô' ||
+                ch == 'ơ' || ch == 'Ơ' || ch == 'ư' || ch == 'Ư')
+            {
+                viSignals++;
+            }
+        }
+        if (totalLetters == 0) return null;
+        // >5% letters are Vietnamese-specific → very likely Vietnamese
+        if (viSignals * 20 >= totalLetters) return "vi";
+
+        // Signal 2: Vietnamese keywords (lowercase match, substring OK).
+        var lower = text.ToLowerInvariant();
+        string[] viKeywords = { "là", "gì", "của", "cho", "tôi", "mình", "về", "với", "không", "được", "có", "một", "những", "này", "kể", "về" };
+        int viHits = 0;
+        foreach (var kw in viKeywords)
+        {
+            if (lower.Contains(kw, StringComparison.Ordinal)) viHits++;
+        }
+        if (viHits >= 3) return "vi";
+
+        // Signal 3: English-dominant (≥70% tokens are pure ASCII letters ≥3 chars).
+        var tokens = text.Split(new[] { ' ', '\t', '.', ',', '?', '!', ';', ':' }, StringSplitOptions.RemoveEmptyEntries);
+        int engHits = 0, engCandidates = 0;
+        foreach (var t in tokens)
+        {
+            var tc = t.Trim();
+            if (tc.Length < 3) continue;
+            engCandidates++;
+            bool allAsciiLetters = true;
+            foreach (var c in tc)
+            {
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) { allAsciiLetters = false; break; }
+            }
+            if (allAsciiLetters) engHits++;
+        }
+        if (engCandidates >= 2 && engHits * 10 >= engCandidates * 7) return "en";
+
+        return null;
+    }
+
+    /// <summary>
     /// V12: tên nhân vật = tên búp bê đang chọn, CHỈ khi khách đã đăng ký và sở hữu búp bê đó;
     /// ngược lại giữ mặc định — không báo lỗi để chat không gãy.
     /// </summary>
@@ -110,7 +188,7 @@ public class ChatController : BaseController
         if (ipHash != null && !await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
             await _quota.TryConsumeAsync(ipHash, ct);
 
-        var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
+        var language = ResolveUserLanguage(request.Message, request.Language);
 
         // 1. Get or create session
         ChatSession session;
@@ -247,7 +325,7 @@ public class ChatController : BaseController
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
 
-        var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
+        var language = ResolveUserLanguage(request.Message, request.Language);
 
         // SSE headers — phải set TRƯỚC khi ghi response body.
         Response.ContentType = "text/event-stream; charset=utf-8";

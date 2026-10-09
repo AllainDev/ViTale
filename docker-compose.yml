@@ -78,7 +78,7 @@ services:
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
       MINIMAX_BASE_URL: ${MINIMAX_BASE_URL:-https://api.minimax.io/v1}
-      MINIMAX_MODEL: ${MINIMAX_MODEL:-MiniMax-M2.5}
+      MINIMAX_MODEL: MiniMax-M2.5-highspeed
       MINIMAX_SUPPORTS_TOOLS: ${MINIMAX_SUPPORTS_TOOLS:-false}
       AZURE_TTS_KEY: ${AZURE_TTS_KEY}
       AZURE_TTS_REGION: ${AZURE_TTS_REGION:-southeastasia}
