@@ -271,11 +271,11 @@ You are a Hanoi tourism expert. Generate 1-2 question-answer pairs about "{{topi
 {{langPrompt}}
 {{factsBlock}}
 
-IMPORTANT - ANSWER LENGTH: Each answer MUST be 200-350 words, written as a TELLABLE STORY the chatbot can speak in 1-2 minutes.
-- Open with a hook that catches attention (date, person, dramatic event).
-- Include specific dates, named persons, places, numbers (concrete facts).
-- Weave facts into a narrative that flows naturally — not a bulleted list.
-- End with a practical tip or "what to see today" line the tourist can act on.
+IMPORTANT - ANSWER LENGTH: Each answer MUST be 140-200 words, written as a TELLABLE STORY the chatbot can speak in 60-90 seconds.
+- Open with a hook (date, person, dramatic event).
+- Include specific dates, named persons, places, numbers.
+- Weave facts into a flowing narrative.
+- End with a practical tip tourists can act on.
 - Stay STRICTLY within the facts provided; do not invent details.
 
 Output STRICT JSON in this exact format (no markdown, no commentary):
@@ -283,7 +283,7 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
   "pairs": [
     {
       "question": "natural question a tourist would ask",
-      "answer": "200-350 word tellable story as described above",
+      "answer": "140-200 word tellable story as described above",
       "keywords": "comma,separated,keywords,synonyms"
     }
   ]
@@ -299,7 +299,7 @@ Output STRICT JSON in this exact format (no markdown, no commentary):
             new { role = "user", content = prompt }
         },
         temperature = 0.5,
-        max_tokens = 6000  // long enough for 200-350 word answer (non-English) + reasoning budget
+        max_tokens = 3500  // tuned for 140-200 word answers: ~250 en words / ~200 vi words fit well
     };
 
     var json = JsonSerializer.Serialize(body);
