@@ -25,6 +25,9 @@ export const emptyContactForm: ContactFormState = {
 
 export type FieldErrors = Partial<Record<keyof ContactFormState, true>>;
 
+/** V3-16: nhận số VN và số quốc tế (+, khoảng trắng, gạch, ngoặc), 7–20 ký tự. */
+export const PHONE_RE = /^\+?[\d\s().-]{7,20}$/;
+
 /** VN hôm nay: en-CA trả YYYY-MM-DD theo timezone VN. */
 export const todayIsoVN = () =>
   new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
@@ -33,7 +36,7 @@ export function validateContact(f: ContactFormState, todayIso: string): FieldErr
   const e: FieldErrors = {};
   if (!f.name.trim()) e.name = true;
   if (!f.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = true;
-  if (f.contactChannel !== 'email' && !f.phone.trim()) e.phone = true;
+  if (f.contactChannel !== 'email' && !PHONE_RE.test(f.phone.trim())) e.phone = true;
   if (f.message.trim().length < 10 || f.message.length > 4000) e.message = true;
 
   if (f.type === 'Order') {

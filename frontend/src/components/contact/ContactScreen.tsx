@@ -1,7 +1,9 @@
 'use client';
 
-import { Check, Copy, Mail, MapPin, Minus, Phone, Plus } from 'lucide-react';
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../../lib/contactInfo';
+import { Check, Copy, HelpCircle, KeyRound, Mail, MapPin, MessageCircle, Minus, Phone, Plus, ShoppingBag } from 'lucide-react';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, SOCIAL_LINKS } from '../../lib/contactInfo';
+import { FacebookIcon, TikTokIcon } from '../ui/SocialIcons';
+import { GlassCard } from '../ui/GlassCard';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -25,11 +27,11 @@ const CHANNELS: { key: 'email' | 'phone' | 'whatsapp' | 'zalo'; label: string }[
   { key: 'zalo', label: 'Zalo' },
 ];
 
-const TYPES: { key: RequestType; icon: string }[] = [
-  { key: 'Order', icon: '🛍️' },
-  { key: 'ProductQuestion', icon: '🎎' },
-  { key: 'AccountSupport', icon: '🔐' },
-  { key: 'Other', icon: '💬' },
+const TYPES: { key: RequestType; Icon: typeof Mail }[] = [
+  { key: 'Order', Icon: ShoppingBag },
+  { key: 'ProductQuestion', Icon: HelpCircle },
+  { key: 'AccountSupport', Icon: KeyRound },
+  { key: 'Other', Icon: MessageCircle },
 ];
 
 const typeLabel = (key: RequestType, t: ReturnType<typeof tr>): string => {
@@ -59,6 +61,7 @@ export default function ContactScreen() {
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState<SentState>(null);
   const [copied, setCopied] = useState(false);
+  const [sendError, setSendError] = useState<string | null>(null);
   const submitRef = useRef<HTMLDivElement>(null);
 
   // Auto-fill từ DollsPage
@@ -81,7 +84,7 @@ export default function ContactScreen() {
   const dollOptions = dolls.filter(d => d.productType === 'Doll' && d.slug);
   const labelId = useId();
   const fieldErr = (key: keyof ContactFormState) => errors[key]
-    ? <p id={`contact-err-${key}`} role="alert" className="text-xs text-do-son">{t.contactPage.fieldRequired}</p>
+    ? <p id={`contact-err-${key}`} role="alert" className="mt-1 text-xs text-do-son">{key === 'phone' && form.phone.trim() ? t.contactPage.phoneInvalid : t.contactPage.fieldRequired}</p>
     : null;
 
   const focusFirstError = (e: FieldErrors) => {
@@ -92,6 +95,8 @@ export default function ContactScreen() {
 
   const handleSubmit = (e: React.FormEvent) => { e.preventDefault(); void submit(); };
   const submit = async () => {
+    if (submitting) return; // chống gửi 2 lần
+    setSendError(null);
     const e = validateContact(form, today);
     setErrors(e);
     if (Object.keys(e).length > 0) { focusFirstError(e); return; }
@@ -107,8 +112,8 @@ export default function ContactScreen() {
         const e2: FieldErrors = { [err.details.field]: true } as FieldErrors;
         setErrors(e2); focusFirstError(e2);
       }
-      // Lỗi khác: hiện toast toàn trang.
-      window.alert(userMessage(err, t));
+      // V3-16: báo ngay dưới nút Gửi, giữ nguyên nội dung đã nhập.
+      setSendError(userMessage(err, t));
     } finally {
       setSubmitting(false);
     }
@@ -117,8 +122,8 @@ export default function ContactScreen() {
   const reset = () => { setForm(emptyContactForm); setSent(null); setErrors({}); setCopied(false); };
 
   const inputCls = (key: keyof ContactFormState) =>
-    'w-full rounded-md border bg-white px-3 py-2 text-sm transition-colors focus:outline-none focus:ring-2 ' +
-    (errors[key] ? 'border-do-son focus:ring-do-son/30' : 'border-stone-300 focus:border-blue-500 focus:ring-blue-300');
+    'min-h-11 w-full rounded-xl border bg-white px-3 py-2 text-sm transition-colors focus:outline-none focus:ring-2 ' +
+    (errors[key] ? 'border-do-son focus:ring-do-son/30' : 'border-stone-300 focus:border-hong-sen focus:ring-hong-phan/50');
 
   if (sent) {
     return (
@@ -158,7 +163,27 @@ export default function ContactScreen() {
             <h1 className="font-heading text-3xl font-bold text-muc">{t.contactTitle}</h1>
             <p className="mt-3 text-sm leading-relaxed text-chu-phu">{t.contactPage.intro}</p>
           </div>
-          <div className="space-y-4 rounded-xl border border-stone-200/80 bg-white p-5 text-xs text-stone-600 shadow-sm">
+          {/* V3-16: mobile = hàng nút lớn Gọi · Email · Facebook · TikTok ở đầu trang (form ngay dưới). */}
+          <ul className="grid list-none grid-cols-4 gap-2 p-0 md:hidden" aria-label={t.contactTitle}>
+            {[
+              { href: CONTACT_PHONE_TEL, label: t.contactPage.quickCall, aria: `${t.contactPage.callUs}: ${CONTACT_PHONE}`, icon: <Phone className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />, ext: false },
+              { href: `mailto:${CONTACT_EMAIL}`, label: t.contactPage.quickEmail, aria: `${t.contactPage.emailUs}: ${CONTACT_EMAIL}`, icon: <Mail className="h-5 w-5" strokeWidth={1.75} aria-hidden="true" />, ext: false },
+              ...SOCIAL_LINKS.map((l) => ({
+                href: l.href, ext: true,
+                label: l.key === 'facebook' ? 'Facebook' : 'TikTok',
+                aria: l.key === 'facebook' ? t.contactPage.onFacebook : t.contactPage.onTiktok,
+                icon: l.key === 'facebook' ? <FacebookIcon /> : <TikTokIcon />,
+              })),
+            ].map((b) => (
+              <li key={b.href}>
+                <a href={b.href} aria-label={b.aria} {...(b.ext ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                  className="flex min-h-16 flex-col items-center justify-center gap-1 rounded-2xl border border-white/60 bg-white/70 text-xs font-semibold text-muc backdrop-blur-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+                  <span className="text-hong-sen">{b.icon}</span>{b.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+          <GlassCard className="hidden space-y-4 p-5 text-xs text-stone-600 md:block">
             <div className="flex items-start gap-3">
               <Mail className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
               <div>
@@ -173,6 +198,22 @@ export default function ContactScreen() {
                 <a href={CONTACT_PHONE_TEL} className="text-sm text-chu-phu hover:underline">{CONTACT_PHONE}</a>
               </div>
             </div>
+            {SOCIAL_LINKS.length > 0 && (
+              <div>
+                <h2 className="text-sm font-bold text-muc">{t.contactPage.followUs}</h2>
+                <ul className="mt-2 flex list-none gap-2 p-0">
+                  {SOCIAL_LINKS.map((l) => (
+                    <li key={l.key}>
+                      <a href={l.href} target="_blank" rel="noopener noreferrer"
+                        aria-label={l.key === 'facebook' ? t.contactPage.onFacebook : t.contactPage.onTiktok}
+                        className="grid h-11 w-11 place-items-center rounded-full border border-muc/15 text-muc transition-colors hover:border-hong-sen hover:text-hong-sen focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+                        {l.key === 'facebook' ? <FacebookIcon /> : <TikTokIcon />}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {t.contactPage.address && (
               <div className="flex items-start gap-3">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-hong-sen" aria-hidden="true" />
@@ -182,22 +223,22 @@ export default function ContactScreen() {
                 </div>
               </div>
             )}
-          </div>
+          </GlassCard>
         </div>
 
         {/* Cột phải: form. */}
         <div className="md:col-span-7">
-          <div className="rounded-2xl border border-stone-200 bg-white/85 p-6 shadow-md backdrop-blur md:p-8">
+          <GlassCard className="p-6 md:p-8">
             <h2 className="font-heading text-lg font-bold text-muc border-b pb-2 mb-6">{t.contactPage.inquiryType}</h2>
             <form noValidate onSubmit={handleSubmit} className="space-y-5 text-sm text-stone-700">
               <div role="radiogroup" aria-labelledby={labelId} className="flex flex-wrap gap-2">
                 <span id={labelId} className="sr-only">{t.contactPage.inquiryType}</span>
-                {TYPES.map(({ key, icon }) => (
+                {TYPES.map(({ key, Icon }) => (
                   <button key={key} type="button" role="radio" aria-checked={form.type === key}
                     onClick={() => setForm(prev => ({ ...prev, type: key }))}
-                    className={'inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ' +
+                    className={'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors ' +
                       (form.type === key ? 'border-hong-sen bg-hong-sen/10 text-hong-sen' : 'border-stone-300 bg-white text-stone-700 hover:border-hong-sen/40')}>
-                    <span aria-hidden="true">{icon}</span> {typeLabel(key, t)}
+                    <Icon className="h-4 w-4" strokeWidth={1.75} aria-hidden="true" /> {typeLabel(key, t)}
                   </button>
                 ))}
               </div>
@@ -320,13 +361,14 @@ export default function ContactScreen() {
 
               <div className="flex items-center justify-between">
                 <Link href="/" className="text-xs text-chu-phu underline-offset-4 hover:underline">← {t.errors.backHome}</Link>
-                <button type="submit" disabled={submitting}
+                <button type="submit" disabled={submitting} aria-busy={submitting}
                   className="inline-flex h-11 items-center justify-center rounded-full bg-hong-sen px-6 text-sm font-semibold text-white shadow-md hover:opacity-90 disabled:opacity-60">
-                  {t.sendBtn}
+                  {submitting ? t.contactPage.sending : t.sendBtn}
                 </button>
               </div>
+              {sendError && <p role="alert" className="text-right text-sm text-do-son">{sendError}</p>}
             </form>
-          </div>
+          </GlassCard>
         </div>
       </div>
     </main>

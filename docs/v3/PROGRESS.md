@@ -46,6 +46,12 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
+## TASK-V3-16 — Liên hệ: Facebook/TikTok, rà form — ✅
+- Ngày: 2026-10-09
+- Lệch trước khi sửa: chưa có Facebook/TikTok; mobile chỉ có khối thông tin nhỏ (không có nút gọi/email lớn); form không nằm trong `GlassCard`; gửi lỗi ⇒ `window.alert`; SĐT chỉ kiểm "không rỗng"; chip loại yêu cầu dùng emoji; viền focus xanh dương (lệch token).
+- Đã làm: `lib/contactInfo.ts` thêm `CONTACT_FACEBOOK_URL`, `CONTACT_TIKTOK_URL` (E7) + `SOCIAL_LINKS` (link rỗng ⇒ không hiện); `components/ui/SocialIcons.tsx` (path Simple Icons CC0, đơn sắc `currentColor`); trang Liên hệ: mobile hàng 4 nút lớn Gọi · Email · Facebook · TikTok ở đầu, desktop 2 cột (thông tin trong `GlassCard` trái, form trong `GlassCard` phải); footer thêm 2 icon (vùng bấm 44 px, `aria-label` "… (mở tab mới)", `target=_blank rel="noopener noreferrer"`); form: chặn gửi 2 lần (`if (submitting) return` + nút "Đang gửi…"), lỗi gửi hiện dưới nút và giữ nguyên nội dung, SĐT nhận số quốc tế (`PHONE_RE`, lỗi riêng "ghi kèm mã nước"), icon lucide thay emoji, focus theo token hồng; nhãn EN "Email address" viết hoa.
+- Kiểm chứng: `grep -rn "facebook.com/profile.php" frontend/src` ⇒ chỉ `contactInfo.ts`; jest PASS (thêm test SĐT quốc tế); `e2e/contact-request.spec.ts` 4/4 (thêm test gửi lỗi giữ nội dung + link mạng xã hội); ảnh 1280 VI / 375 EN, `scrollWidth` = viewport.
+
 ## TASK-V3-15 — Đồng bộ UI "bớt AI" — ✅ (4 commit)
 - Ngày: 2026-10-09 · Chủ dự án dặn "hoàn thiện hết, check lại 1 thể" ⇒ không dừng gửi ảnh sau từng màn; ảnh chụp lưu cục bộ để báo cáo cuối.
 ### 1/4 Búp bê — `style(dolls): V3-15 …`

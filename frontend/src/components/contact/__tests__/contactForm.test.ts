@@ -22,6 +22,16 @@ describe('contactForm.validate', () => {
     expect(validateContact(f, todayIsoVN()).phone).toBeUndefined();
   });
 
+  it('V3-16: SĐT quốc tế hợp lệ, chữ / quá ngắn => lỗi', () => {
+    const f = base(); f.contactChannel = 'phone';
+    for (const ok of ['+1 (415) 555-0100', '+84 912 345 678', '0796028032', '+44 20 7946 0958']) {
+      f.phone = ok; expect(validateContact(f, todayIsoVN()).phone).toBeUndefined();
+    }
+    for (const bad of ['abc', '12345', '+84 91x 345 678']) {
+      f.phone = bad; expect(validateContact(f, todayIsoVN()).phone).toBe(true);
+    }
+  });
+
   it('message 9 ký tự ⇒ lỗi', () => {
     const f = base(); f.message = '123456789';
     expect(validateContact(f, todayIsoVN()).message).toBe(true);

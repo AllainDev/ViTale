@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { Mail, Phone } from 'lucide-react';
 import type { Translations } from '../../lib/i18n';
 import type { ActiveScreen } from '../../types';
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL } from '../../lib/contactInfo';
+import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, SOCIAL_LINKS } from '../../lib/contactInfo';
+import { FacebookIcon, TikTokIcon } from '../ui/SocialIcons';
 import { BrocadeBand } from '../ui/BrocadeBand';
 import { DongSonDrum } from '../ui/DongSonDrum';
 
@@ -67,6 +68,19 @@ export function SiteFooter({ t, onNavigate }: SiteFooterProps) {
           {/* Địa chỉ / giờ mở cửa chưa xác nhận ⇒ chuỗi rỗng ⇒ ẩn. */}
           {f.address && <p className="m-0 mt-2">{f.address}</p>}
           {f.hours && <p className="m-0">{f.hours}</p>}
+          {SOCIAL_LINKS.length > 0 && (
+            <ul className="m-0 mt-2 flex list-none gap-2 p-0" aria-label={t.contactPage.followUs}>
+              {SOCIAL_LINKS.map((l) => (
+                <li key={l.key}>
+                  <a href={l.href} target="_blank" rel="noopener noreferrer"
+                    aria-label={l.key === 'facebook' ? t.contactPage.onFacebook : t.contactPage.onTiktok}
+                    className="grid h-11 w-11 place-items-center rounded-full border border-muc/15 text-muc transition-colors hover:border-hong-sen hover:text-hong-sen focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+                    {l.key === 'facebook' ? <FacebookIcon /> : <TikTokIcon />}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </address>
       </div>
 

@@ -48,4 +48,21 @@ test.describe('Contact request — happy + honeypot', () => {
     await expect(hp).toHaveAttribute('tabindex', '-1');
     await expect(hp).toHaveAttribute('aria-hidden', 'true');
   });
+  test('V3-16: gửi lỗi ⇒ báo dưới nút, giữ nguyên nội dung; có link Facebook/TikTok mở tab mới', async ({ page }) => {
+    let calls = 0;
+    await page.route('**/api/v1/requests', async (route) => { calls++; await route.fulfill({ status: 500, json: { errorCode: 'INTERNAL' } }); });
+    await page.goto('/en/contact');
+    await page.locator('#contact-name').fill('Anna');
+    await page.locator('#contact-email').fill('anna@example.com');
+    await page.locator('#contact-message').fill('Hello, I would like to buy two dolls please.');
+    await page.locator('form button[type="submit"]').click();
+    await expect(page.locator('form [role="alert"]').last()).toBeVisible();
+    await expect(page.locator('#contact-message')).toHaveValue('Hello, I would like to buy two dolls please.');
+    expect(calls).toBe(1);
+    const fb = page.getByRole('link', { name: 'ViTale on Facebook (opens in a new tab)' }).first();
+    await expect(fb).toHaveAttribute('href', /facebook\.com/);
+    await expect(fb).toHaveAttribute('target', '_blank');
+    await expect(fb).toHaveAttribute('rel', 'noopener noreferrer');
+    await expect(page.getByRole('link', { name: 'ViTale on TikTok (opens in a new tab)' }).first()).toHaveAttribute('href', /tiktok\.com\/@vitale\.stories/);
+  });
 });
