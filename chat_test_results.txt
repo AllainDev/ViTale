@@ -1,72 +1,72 @@
-﻿# Chatbot test (clean DB) 2026-10-09 11:22:11
+﻿# Chatbot test (clean DB) 2026-10-09 11:34:59
 
 ==========================================
 Q1 : Chỉ cho tôi về nón lá truyền thống Việt Nam
 ==========================================
 [HTTP 200]
-[Answer 971 chars]
-## Các loại trà truyền thống Việt Nam Ở Hà Nội, bạn có thể thưởng thức: | Tên trà | Hương vị | N ơi dễ tìm | --- | --- | --- **Trà sen** | Nhẹ, thơm hương sen; pha theo kiểu âm chịu | Các quán trà quen và chợ trà **Trà chè** | Ngọt dịu, có hương lá chè tươi | Chè mô, quán trà vỉa hè **Trà đào** | Vị chua nhẹ, hậu ngọt; thường có mật ong và đá | Quán cà phê, chợ hoa, khu phố cổ **Trà tắc kho anh** | Dịu, dịch nhẹ; mình thấy rất hợp khi đi dạo sáng ở Hà Nội | Chợ, siêu thị, quán cà phê **Trà sen Phúc Long** | Tên nổi tiếng nhưng vẫn thuộc phong cách trà Việt; hương sen rõ | Quán trà ở nhiều khu Nếu bạn thích trà sữa đậm và có vị đất, hãy thử **trà nóng pha mộc**. Còn nếu muốn trải nghiệm kiểu ...[truncated 971 chars total]
+[Answer 858 chars]
+## Nón lá truyền thống Việt Nam Nón lá là chiếc nón đặc trưng của Việt Nam, nổi bật với **màu xanh non lấp lánh, phần cánh cỡ rộng và những cánh nón khẽ run trong gió**. Người Pháp từng gọi nó là * khuôn trời bằng lụa * — một hình ảnh đẹp nhưng có đôi chút lãng mạn hóa. * ( Thông tin tham khảo, chưa có trong cơ sở dữ liệu.) * Nón lá thường được làm từ **lá lụi, cọng lụa và khung tre**, rồi dùng mực câu dề thủy chẩm bàng để tô màu. Những chiếc nón làng nghệ đẹp nhất từng xuất hiện trong **lễ hội Hoa ban ở Hà Nội**; trong không khí mùa xuân, nón xanh biếc nằm đầy vỉa hè, như một vườn lá nhỏ. Với mình, nón lá không chỉ là phụ kiện mà còn gợi lên hình ảnh Hà Nội rất Hà Nội: **cô gái mặc áo dài đ...[truncated 858 chars total]
 
 ==========================================
 Q2 : Kể về áo dài Lemur Cát Tường
 ==========================================
 [HTTP 200]
-[Answer 192 chars]
-Mình chỉ biết về **Hà Nội** và du lịch Hà Nội thôi nhé! Nếu bạn muốn, mình có thể kể cho bạn về **áo dài Hà Nội**, lịch sử **phố cổ**, hay những quán cà phê và món ăn mang hương vị Thăng Long.
+[Answer 827 chars]
+Mình là Nàng T ấm — hướng dẫn viên Hà Nội — nên mình chưa có thông tin chi tiết về **áo dài L emur Cát Tường** trong cơ sở dữ liệu. Bạn nên kiểm tra thông tin sản phẩm trên **Google Maps**, trang bán hàng chính thức hoặc **Trip Advisor** để xác m inh địa chỉ, lịch sử và giờ hoạt động nhé. Điều mình muốn nói là: dù thương hiệu này có thể nổi tiếp ở nhiều nơi, **áo dài lại gắn với Hà Nội** qua hình ảnh những con đường phố cổ, công chúa trong áo lụa, những tà áo gam màu chàm và nét dịu dàng của thành phố. Mặc áo dài khi dạo quanh **Hàng Bạc, Hàng Đồng, Hàng Mã** hay chụp ảnh gần **Hồ Gươm**, bạn sẽ cảm nhận được phần lịch sử rất riêng của Hà Nội — không phải chỉ là chiếc áo, mà là cả bầu trời, ...[truncated 827 chars total]
 
 ==========================================
 Q3 : Dây đeo eo truyền thống của phụ nữ Hà Nội xưa là gì?
 ==========================================
 [HTTP 200]
-[Answer 1229 chars]
-## Dây đeo eo truyền thống của phụ nữ Hà Nội Mình chưa có thông tin chi tiết trong cơ sở dữ liệu về một loại dây đeo eo có tên riêng trong trang phục phụ nữ Hà Nội xưa. Tuy nhiên, theo kiến thức chung, phụ nữ Hà Nội thường dùng **dây lưng**, **dây thắt lưng** hoặc **vải đai thắt eo** — một phụ kiện quan trọng trong trang phục truyền thống. **Đặc điểm và ý nghĩa:** - Thường được làm từ **vải dệt hoặc lụa**, có màu đỏ, tím, xanh, vàng hoặc màu trung tính. - Dây thắt giúp **ôm dáng**, tạo dáng người thanh thoát; đôi khi còn có tua, quả bông hoặc hạt kim tuyến trang trí. - Phụ nữ giàu hoặc xuất sắc đeo **dây lưng rộng, nhiều hoa văn, kèm kim loại đẹp**; phụ nữ ít hơn thì dùng loại vải giản dị, m...[truncated 1229 chars total]
+[Answer 786 chars]
+The tradit ional w aist belt of old Ha noi wo men was commonly called **“ dây đai”**, often made from **silk or fabric**, worn over the áo dài and around the w aist to define the body’s curves. Some wo men also wore **“ dây lụa”**, a more delicate vers ion tied at the side or front. However, there was not one uniform belt shared by all wo men of old Ha noi. The style changed according to e ra and social s tatus. Weal thier families favored fine silk with elabo rate tying methods, while ordinary wo men often used simpler cotton or homespun fabric. Beneath the belt, the long áo dài could be tucked neatly or left slightly loose. * ( This is gene ral refe rence informat ion, not cur rently in th...[truncated 786 chars total]
 
 ==========================================
 Q4 : Chùa Một Cột có truyền thuyết gì?
 ==========================================
 [HTTP 200]
-[Answer 2059 chars]
-## C hùa Một Cột — giữa hồ sen, một giấc mộng và báu đảo kỳ lân **Năm 1049, chuyện lạ đã xảy ra ngay trong lòng hồ Tây: vua Lý Thái Tông thấy dưới lớp nước sâu, một đóa sen trắng nổi lên — và trên đóa sen ấy có hình tượng Phật Bà Quan Âm.** Chỉ một khoảnh khắc giấc mộng thôi, nhưng cả triều đình còn nhớ mãi mãi. Ngày ấy, nước sông Hồng dâng cao đến kinh đô. T heo sử sách ghi, vua Lý Thái Tông lúc bấy giờ đang ở cung, bỗng mộng thấy có người tặng một đóa sen. T rên đóa sen là tượng Quan Âm. Khi tỉnh dậy, nhà vua kể chuyện ấy cho các quan; ông Lý Thánh Thọ liền giải thích rằng đó là điềm lành, báo trước cho vua đạt đến đức bậc lớn. Vua liền sai người đem đóa sen đặt ở chỗ thờ Phật. Để làm báo ...[truncated 2059 chars total]
+[Answer 1691 chars]
+## C hùa Một Cột: hình bông sen giữa ao sen Có một ngôi chùa không nằm trên mặt đất mà đứng trên một chiếc cột đá giữa hồ sen — và đằng sau hình ảnh lạ lùng ấy là giấc mộng của một vị vua. Năm **1049**, thời Lý Thái Tông, nhà vua đang cai trị đất Đại Việt thì mơ thấy **Phật Bà Quan Âm** hiện ra trên tầng ngọ sen. Bà mặc áo đỏ, tay cầm nhánh sen, toàn thân tỏa ra ánh sáng dịu dàng, hiền hòa như chưa từng rời khỏi cõi đời. Sau giấc mộng, Lý Thái Tông bèn dựng chùa để thờ Phật. Nhưng chùa không thể đứng ngay trên mặt đất, lại ở trong vườn hoa của vua. T heo truyền thuyết, vua sai người đào hồ sen trong vườn và bất ngờ phát hiện dưới ao có một **cột đá hình tròn**, cao khoảng bốn mét. Người ta b...[truncated 1691 chars total]
 
 ==========================================
 Q5 : Hoàng thành Thăng Long có vai trò gì?
 ==========================================
 [HTTP 200]
-[Answer 2165 chars]
-## V ai trò của Hoàng thành Thăng Long **T rải qua hơn một nghìn năm, Hoàng thành Thăng Long từng là “ trái tim” chính trị và quân sự của Kinh đô Thăng Long.** Thành không chỉ để ở, mà còn nơi vua triều đình thiết triều, quan lập chính sách, cử binh lính và bảo vệ kinh đô giữa đất Thăng Long. # # # 1. Trung tâm quyền lực Hoàng thành được xây theo mô hình kinh đô quân chủ, gồm **cung điện, tảng, kho tàng, thư viện và các cơ quan hành chính**. Vua và triều thần làm việc trong khu vực này; cung đình, nơi vua ở và các phòng ban vẫn còn tồn tại ở phía trung tâm ngày nay. Đây cũng là nơi diễn ra những cuộc hội triều quyết định vận mệnh quốc gia. C hẳng hạn, năm 1428, vua Lê Lợi tuyên bố lên ngôi t...[truncated 2165 chars total]
+[Answer 1567 chars]
+## Hoàng thành Thăng Long đóng vai trò gì? Có một điều đặc biệt: **Hoàng thành Thăng Long không chỉ là “ thành” của một vị vua, mà là trung tâm chính trị và văn hóa của nhiều triều đại.** **Hoàng thành Thăng Long** là trung tâm của Đại Việt, nơi vua đặt cung điện, triều đình và các cơ quan quản lý đất nước. T rải qua nhiều lần mở rộng, thành có tường thành, cổng thành, hành lang, hoạt động của hoàng gia và các công trình kiến trúc cổ. # # # V ai trò chính - **Trung tâm quyền lực:** N ơi vua triều đình ban mệnh lệnh, điều hành chính sách và tổ chức quân sự. - **Trung tâm kinh tế:** Bảo vệ và điều phối các phường, làng, tuyến thương mại lớn của Đại Việt. - **Trung tâm văn hóa:** N ơi diễn ra c...[truncated 1567 chars total]
 
 ==========================================
 Q6 : Kể về Tết Nguyên Đán truyền thống
 ==========================================
 [HTTP 200]
-[Answer 2030 chars]
-## Tết Nguyên Đán — Mở cánh cửa xuân bằng một bữa thờ cổ Hà Nội Ở Hà Nội, ngày cuối cùng của năm cũ không kết thúc bằng tiếng pháo, mà bắt đầu từ căn nhà đầu tiên sáng mở cửa, bà chủ nhà bưng bánh chưng, bó nhang lên bàn thờ, còn trẻ nhỏ chạy lonhónh khắp ngõ — chờ được nhận lì xì đỏ. K hông có một “ địa chỉ Tết” duy nhất, nhưng chắc chắn Hà Nội là nơi mùa xuân hiện ra rõ nhất: sương mùa còn giăng trên ngõ, mùi hoa sữa lan trước hiếm hoi, và những mái ngói cũ khoác sương trắng bên những cành đào đầu tiên nở. # # # Một tục lịch sử bên bàn thờ Tết Nguyên Đán theo nghĩa đen là ngày đầu tiên của mùa xuân và làng mới. Từ nhiều thế kỷ trước, người Việt đã coi ba ngày đầu năm là thời khắc quan trọn...[truncated 2030 chars total]
+[Answer 1865 chars]
+## Tết Nguyên Đán — khi Hà Nội bước sang một năm mới Có lẽ, điều đẹp nhất của Tết Nguyên Đán không nằm ở những câu chúc, mà ở khoảnh khắc cả một con phố ngừng lại — rồi bùng lên trong tiếng pháo, mùi bánh chưng và nụ cười của trẻ nhỏ. Tết Nguyên Đán là dịp lễ tế đầu năm theo lịch âm, cũng là ngày xuân của người Việt. T rong không gian Hà Nội, mùa Tết không chỉ đến đột ngột; nó bắt đầu từ những ngày cuối tháng Mười H ai âm lịch, khi người ta dọn dẹp nhà cửa, lau chùi bếp núc, sắp xếp lại đồ đạc và chuẩn bị một năm mới trọn vẹn. # # # Ngày Tết thật sự Tết chính là những ngày Mùng Một, Mùng H ai, Mùng Ba. T rước khi giao thừa, nhà nào cũng bày al tars — mình thích gọi là bàn thờ gia tiên — với ...[truncated 1865 chars total]
 
 ==========================================
 Q7 : Phố Hàng Bông có chuyện gì?
 ==========================================
 [HTTP 200]
-[Answer 1514 chars]
-## Phố Hàng Bông có chuyện gì? Có lẽ bạn muốn hỏi **phố Hàng Bông** — con đường cũ ở quận Hoàn Kiếm, từng nổi tiếng vì **nước hoa**, **lụa** và **hương liệu**. * ( Mình chưa có thông tin chi tiết trong cơ sở dữ liệu; phần dưới đây là kiến thức tham khảo về lịch sử và địa phương.) * * * **-** Địa chỉ: **Phố Hàng Bông, quận Hoàn Kiếm, Hà Nội -** Đặc điểm nổi bật: **Dài khoảng 400 mét, chạy song song phố Hàng Hành, giữa khu phố cổ. -** T hời điểm đẹp nhất: **Sáng sớm hoặc một buổi tối thứ Tư; dịp lễ hội thì Hàng Bông càng rực rỡ đèn lồng và cờ màu. Vào thời Lý, trên phố này từng có** thành quách Đông Hoa **— nơi đóng góp những tấm gốm đẹp được người ta ví như** “ kỳ quan” **vì nét vẽ sống động ...[truncated 1514 chars total]
+[Answer 2016 chars]
+## Phố Hàng Bông — con phố từng “ sáng đèn” giữa lòng Hà Nội **Một thời, Hàng Bông từng là nơi khiến nhiều người Hà Nội ngượng ngùng bước nhanh qua cửa — nhưng đồng thời cũng là con phố mà du khách phương Tây tò mò tìm đến.** * ( Thông tin tham khảo, chưa có trong cơ sở dữ liệu.) * Hàng Bông nằm ngay trong khu phố cổ, chạy dọc phố Hàng Bông rồi đổi tên thành phố Lãn Ông khi đi qua khu phố Tây. Từ xưa, phố này nằm gần các khu buôn bán rộn ràng, nhưng hơn một thế kỷ qua, nó gắn với một lịch sử khác — nghề kinh doanh phục vụ du khách. N ghe cái tên **Hàng Bôm**, người Hà Nội xưa đã hiểu đó là khu phố nổi tiếng về nhà hàng, cà phê, rượu và “ phục vụ khách”. Vào cuối thập niên 1990, khi Hà Nội mở...[truncated 2016 chars total]
 
 ==========================================
 Q8 : Bún chả Hà Nội ăn ở đâu ngon?
 ==========================================
 [HTTP 200]
-[Answer 728 chars]
-Mình chưa có thông tin chi tiết về quán bún chả trong cơ sở dữ liệu, nên bạn nên kiểm tra Google Maps hoặc Trip Advisor để cập nhật giờ mở cửa, giá và đánh giá mới nhất nhé. Nhưng nếu bạn muốn ăn đúng kiểu Hà Nội, mình gợi ý hai lựa chọn nổi tiếng: - **Bún Chả Hương Liên** — khu phố cổ, gần Hồ Gươm; nổi tiếng với nước ngọt ngon, thịt nướng mềm và bún trắng dẻo. Quán nhỏ, lúc đông khách thường phải xếp hàng. - **Bún Chả 67** — phố Đinh Tiên Hoàng; mình thấy phần nước chấm ở đây khá đậm đà, hợp với người thích ăn nhiều vị. T heo mình, **Hương Liên** phù hợp để thử lần đầu; còn **67** sẽ hợp hơn nếu bạn thích nước chấm đậm và muốn ăn ở nơi có tiếng quen thuộc. Bạn ăn cay được không, và muốn gần...[truncated 728 chars total]
+[Answer 896 chars]
+Nếu bạn muốn ăn **bún chả Hà Nội đúng vị**, mình thường chọn khu **phố cổ Hoàn Kiếm** — quán nào tấm nước chả nóng, nướng thơm phức, còn bát bún mềm và nước chấm đậm đà là được. # # H ai lựa chọn đáng thử | Quán | Khu vực | Đặc điểm | --- | --- | --- **Bún Chả Hương Liên** | Phố Lê Văn Hưu, Hoàn Kiếm | Nổi tiếng với nướng ngon, chả thơm, nước chấm đậm; quán thường đông vào giờ ăn trưa, tối. **Bún Chả Mã Đức** | Khu phố cổ Hoàn Kiếm | Có không khí quán lâu năm, phần ăn dễ thử trong chuyến đi ngắn; mình thấy bát bún và thịt nướng khá hợp với người lần đầu đến Hà Nội. **Cảm nhận cá nhân:** Nếu muốn ăn cổ điển, mình chọn Hương Liên; còn muốn tìm quán nhỏ, ít ồn hơn thì Mã Đức. Bạn thích ăn cay k...[truncated 896 chars total]
 
 ==========================================
 Q9 : Phở Hà Nội là gì?
 ==========================================
 [HTTP 200]
-[Answer 917 chars]
-**Phở Hà Nội** không chỉ là tên một món ăn; theo mình, nó là cả cái cách Hà Nội giữ nước dùng, nêm nếm và ăn phở — thanh nhẹ hơn miền Nam, thường dùng nước dùng trong, ít cay, ăn kèm quẩy thơm giòn, chanh và một đĩa rau cuốn riêng. N ước dùng được ninh từ xương ống heo, hành tây, gừng và một số gia vị, trong khi thịt có thể là tay, nạm, gầu hoặc thịt bò. Một bát phở Hà Nội hợp nhất phải có **nước dùng trong, thịt mềm, đường thẳm, chanh đủ chua và quẩy giòn tan**. Người ta thường kể phở Hà Nội bắt nguồn từ làng **Vân Cù, huyện Ý Yên, Nam Định**; khoảng thập niên 1910 – 1920, bà Nguyễn Thị Cồ đã đưa nghề nấu phở lên phố. Ban đầu, bà đứng bán ở trước Nhà hát lớn, khi Nhà hát lớn mở cửa năm 1919...[truncated 917 chars total]
+[Answer 1374 chars]
+## Phở Hà Nội là gì? **Phở Hà Nội** là cách người Hà Nội thưởng thức món phở — không chỉ là một công thức cố định, mà còn là cả thói quăn ăn sáng và tinh thần gọn, thanh, đúng gu vị Bắc. Một tô phở Hà Nội đặc trưng thường có: - N ước dùng ninh từ xương ống, hạn đậu đỏ, hành và gừng; nước phải trong, ngọt nhẹ, không đục. - Phở được trải mỏng, **tai trắng**, **tai đỏ**, **tai xanh**, đi kèm bò tái, bò viên và gầu bò. - Tô nhỏ, bát đơn giản, thường ăn cùng **tương đậu, ớt tương, hành muối và chanh**. - N ước dùng đổ ra tách riêng hoặc chan nếu quán thấy nước hơi đặc. **Câu chuyện của món ăn:** Phở bắt nguồn từ phở bò gà ở vùng phía Bắc, sau đó đi dần vào Hà Nội. T heo truyền thuyết phổ biến, nă...[truncated 1374 chars total]
 
 ==========================================
 Q10 : Múa rối nước ra đời từ khi nào?
 ==========================================
 [HTTP 200]
-[Answer 838 chars]
-## Múa rối nước Hà Nội có từ bao giờ? **Múa rối nước ra đời khoảng thế kỷ 10**, tại vùng đồng bằng sông Hồng — vùng cửa sông lớn, nông nghiệp và thủy lợi phát triển, nên người dân hiểu rõ tĩnh lượng nước và chuyển động dưới mặt sông. T heo truyền thuyết, nghệ thuật này bắt nguồn từ **lễ hội rằm tháng Bảy** dành cho **Sơn T inh – Thủy T inh**, hai vị thần được dân về miếu để tạ ơn vì nhà vua đã ban lệnh cho họ dâng nghiến thô hạt xuống vùng đồng bằng. T rước khi dâng nghiến, thần phải trình diễn múa rối để làm vui nhà vua; người dân xem và học cách rối, từ đó nghệ thuật ấy được truyền lại. Mình không có thông tin chi tiết trong cơ sở dữ liệu, nhưng theo kiến thức tham khảo, miền đất sông Hồng...[truncated 838 chars total]
+[Answer 868 chars]
+## Múa rối nước Hà Nội ra đời từ khi nào? Múa rối nước Hà Nội được ghi nhận là xuất hiện khoảng **thế kỷ XVI**, trong bối cảnh các lễ hội ở ngoại ôàn Hà Nội. Dân gian tổ chức múa rối để diễn lại các tích truyện lịch sử, đánh trận và tích đức làng xã — thường gắn với lễ hội **Xuân Bản**, **Hội Đình** và các dịp cúng đình làng. Nhiều tài liệu cũng kể rằng nghệ thuật này có từ thời Đinh — Lê, nhưng các mốc thời gian như năm **975** hay **1000** chủ yếu là truyền thuyết, chưa có bằng chứng lịch sử đầy đủ. Mốc an toàn hơn là **khoảng thế kỷ XVI**. Nghệ thuật này phát triển mạnh ở những làng ven sông Hồng, như **Đào Duy Từ, Ngọc Thụy, Vân Đồn** và **Phú Yên**. Mình chưa có thông tin chi tiết trong...[truncated 868 chars total]
 
