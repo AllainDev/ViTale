@@ -84,7 +84,7 @@ static async Task<int> MainAsync(string[] args)
             ?? "https://api.minimax.io/v1").TrimEnd('/') + "/";
         providerApiKey = Environment.GetEnvironmentVariable("MINIMAX_API_KEY")!;
         providerModel = Environment.GetEnvironmentVariable("MINIMAX_MODEL")
-            ?? "MiniMax-M2.5";
+            ?? "MiniMax-M2.5-highspeed";  // 50x faster than M2.5 for long-prompt generation
         // BaseAddress of MiniMax already includes /v1/, so the relative path is just "chat/completions".
         providerPath = "chat/completions";
     }
