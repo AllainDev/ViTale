@@ -43,6 +43,9 @@ public class ApplicationDbContext : DbContext
     public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
     public DbSet<StaffRecoveryCode> StaffRecoveryCodes => Set<StaffRecoveryCode>();
     public DbSet<StaffAuditLog> StaffAuditLogs => Set<StaffAuditLog>();
+    public DbSet<HealthSnapshot> HealthSnapshots => Set<HealthSnapshot>();
+    public DbSet<JobRun> JobRuns => Set<JobRun>();
+    public DbSet<HealthCounter> HealthCounters => Set<HealthCounter>();
     public DbSet<CustomerRequest> CustomerRequests => Set<CustomerRequest>();
     public DbSet<CustomerRequestEvent> CustomerRequestEvents => Set<CustomerRequestEvent>();
     public DbSet<GuestChatUsage> GuestChatUsages => Set<GuestChatUsage>();
@@ -1083,6 +1086,40 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Props).HasColumnName("props").HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb").IsRequired();
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.HasIndex(x => new { x.CreatedAt, x.Name }).HasDatabaseName("idx_analytics_events_created_name");
+        });
+
+        // ── V3-21: sức khoẻ hệ thống ──────────────────────────
+        modelBuilder.Entity<HealthSnapshot>(e =>
+        {
+            e.ToTable("health_snapshots");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.Property(x => x.Overall).HasColumnName("overall").HasMaxLength(8).IsRequired();
+            e.Property(x => x.Items).HasColumnName("items").HasColumnType("jsonb").IsRequired();
+            e.HasIndex(x => x.CreatedAt).HasDatabaseName("idx_health_snapshots_created");
+        });
+
+        modelBuilder.Entity<JobRun>(e =>
+        {
+            e.ToTable("job_runs");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Job).HasColumnName("job").HasMaxLength(40).IsRequired();
+            e.Property(x => x.StartedAt).HasColumnName("started_at");
+            e.Property(x => x.FinishedAt).HasColumnName("finished_at");
+            e.Property(x => x.Ok).HasColumnName("ok");
+            e.Property(x => x.Detail).HasColumnName("detail").HasMaxLength(500);
+            e.HasIndex(x => new { x.Job, x.StartedAt }).HasDatabaseName("idx_job_runs_job_started");
+        });
+
+        modelBuilder.Entity<HealthCounter>(e =>
+        {
+            e.ToTable("health_counters");
+            e.HasKey(x => new { x.Day, x.Key });
+            e.Property(x => x.Day).HasColumnName("day");
+            e.Property(x => x.Key).HasColumnName("key").HasMaxLength(32);
+            e.Property(x => x.Count).HasColumnName("count");
         });
     }
 

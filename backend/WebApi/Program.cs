@@ -167,6 +167,23 @@ try
     builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
     builder.Services.AddHostedService<MaintenanceCleanupService>();
 
+    // ── V3-21: sức khoẻ hệ thống ────────────────────────────────────────────
+    builder.Services.AddSingleton<Infrastructure.Services.Health.IHealthCounter, Infrastructure.Services.Health.HealthCounterService>();
+    builder.Services.AddSingleton(sp => Infrastructure.Services.Health.HealthExternalSettings.FromEnv(builder.Configuration["FrontendUrl"]));
+    builder.Services.AddHttpClient("Health", c => c.Timeout = TimeSpan.FromSeconds(15));
+    // Thứ tự = thứ tự đo; trang admin tự xếp mục đỏ/vàng lên đầu.
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.NeonProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.CloudRunProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.CloudRunQuotaProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.R2Probe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.CloudflareProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.FrontendProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.MiniMaxProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.EmailProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.SecurityProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.IHealthProbe, Infrastructure.Services.Health.JobsProbe>();
+    builder.Services.AddScoped<Infrastructure.Services.Health.HealthSnapshotService>();
+
     // ── HTTP Clients ────────────────────────────────────────────────────────
     builder.Services.AddHttpClient<WebApi.Services.CommonsImageClient>(); // V3-11: nhập ảnh điểm đến từ Commons
     builder.Services.AddHttpClient("Groq", c =>
@@ -260,6 +277,8 @@ try
                 : 60;
 
             context.HttpContext.Response.Headers["Retry-After"] = window.ToString();
+            // V3-21: đếm số lần chặn 429 theo ngày cho trang Sức khoẻ hệ thống.
+            await context.HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.Health.IHealthCounter>().IncrementAsync("rate_limited", CancellationToken.None);
             context.HttpContext.Response.ContentType = "application/json";
 
             context.HttpContext.RequestServices
@@ -318,6 +337,7 @@ try
                 ("/api/v1/me/dolls/claim",           false, 10,  60),
                 ("/api/v1/requests",                 true,  5,   600),
                 ("/api/v1/events",                   true,  60,  60),  // V3-19: beacon thống kê
+                ("/api/v1/internal",                 true,  10,  60),  // V3-21: job snapshot
             ];
 
             foreach (var rule in rules)

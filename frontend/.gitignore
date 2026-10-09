@@ -45,3 +45,6 @@ playwright-report/
 test-results/
 blob-report/
 playwright/.cache/
+
+# V3-21: sinh lúc build (scripts/write-version.mjs)
+/public/version.json

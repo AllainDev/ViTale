@@ -1,0 +1,23 @@
+# V3-21: do suc khoe he thong moi 10 phut (GitHub co the tre vai phut). Goi qua proxy Cloudflare (V3-04).
+# Can GitHub Secret HEALTH_SNAPSHOT_SECRET = gia tri bien HEALTH_SNAPSHOT_SECRET tren Cloud Run.
+name: health-snapshot
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: POST /api/v1/internal/health/snapshot
+        env:
+          HEALTH_SECRET: ${{ secrets.HEALTH_SNAPSHOT_SECRET }}
+        run: |
+          curl -fsS --max-time 90 -X POST \
+            -H "X-Health-Secret: ${HEALTH_SECRET}" \
+            https://vitale.com.vn/api/v1/internal/health/snapshot

@@ -22,6 +22,32 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-21 — Sức khoẻ hệ thống chi tiết — ✅
+- Ngày: 2026-10-09
+- Commit: xem `git log --grep "V3-21"`
+- File: BE tạo `Domain/Entities/HealthSnapshot.cs` (+ `JobRun`, `HealthCounter`), migration `HealthSnapshots`, `Infrastructure/Services/Health/` (`HealthCore.cs` — interface, ngưỡng, `HealthLimits`, bộ đếm; `DatabaseProbes.cs` — Neon, MiniMax, Email, Bảo mật, Job; `ExternalProbes.cs` — Cloud Run, hạn mức free Cloud Run, Cloudflare, R2, Frontend; `HealthSnapshotService.cs`), `WebApi/Controllers/InternalHealthController.cs`, test `SystemHealthTests.cs` (13 unit + 2 integration); sửa `SystemController.cs` (`health/detail`, `health/snapshot`), `Program.cs` (DI, rate limit `/internal`, đếm 429), `SmtpEmailService.cs` + `IEmailService.cs` (đếm thư, mail cảnh báo), `IStorageService.cs` + `R2StorageService.cs` + `FakeStorage.cs` (`GetUsageAsync`), `ApplicationDbContext.cs`. FE tạo `app/admin/system/health/page.tsx`, `components/admin/system/HealthBoard.tsx`, `scripts/write-version.mjs`, `e2e/admin-health.spec.ts`; sửa `adminNav.ts` (+ test), `AdminSidebar.tsx`, `AdminDashboard.tsx` (link "Xem chi tiết"), `lib/adminReports.ts`, `package.json` (`build` ghi `public/version.json`), `.gitignore`. Tạo `.github/workflows/health-snapshot.yml`, `docs/v3/V3-21-HUONG-DAN-SUC-KHOE.md`.
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 559/559; tsc 0; jest 390/390 |
+  | Unit: ngưỡng, ×5/×20, % free tier, Cloud Run với HTTP giả (5xx 10% + instance = max ⇒ đỏ), nguồn chưa cấu hình ⇒ "Chưa đo" không gọi HTTP | PASS |
+  | DB sai connection string (unit, Postgres cổng 1) | thẻ Neon đỏ "Không kết nối được" |
+  | Manager gọi `health/detail` / `health/snapshot` | 403; khách 401 |
+  | `/internal/health/snapshot` thiếu / sai secret | 401; đúng ⇒ 200, có `job_runs` snapshot + dọn dẹp |
+  | e2e `admin-health.spec.ts` | PASS — đỏ lên đầu, sparkline, Đo ngay; Manager không có menu. Ảnh `admin-health.png` |
+  | `npm run build` | PASS, `out/version.json` có commit |
+  | migrate.ps1 (DB dev) | áp `HealthSnapshots` OK |
+- Lệch / quyết định:
+  - Cloud Monitoring gọi REST + token metadata server (không thêm `Google.Cloud.Monitoring.V3`). vCPU/RAM mỗi instance lấy từ biến môi trường để tính free tier.
+  - Đếm thư / 429 bằng bảng `health_counters` (Cloud Run về 0 instance ⇒ không đếm trong RAM được).
+  - Job dọn dẹp 24 h cũng được kích từ job snapshot (timer trong process không chạy khi Cloud Run tắt về 0).
+  - Cloudflare GraphQL (`pagesFunctionsInvocationsAdaptiveGroups`, `httpRequestsAdaptiveGroups`) **chưa thử trên tài khoản thật** — sai tên trường ⇒ thẻ hiện "Không đo được: …", không làm hỏng các thẻ khác.
+  - DB chết: `/health` 503 (V3-03); trang admin mở được nhưng chỉ báo lỗi (phiên nhân viên nằm trong DB); job đo lỗi ⇒ GitHub báo workflow failed — không có mail từ app.
+  - .NET: chỉ instance đang trả lời trang (đo trực tiếp, không lưu snapshot); "lỗi/phút" là toàn hệ thống (`app_error_logs`).
+- FINDINGS mới: không.
+- Việc chủ dự án: làm theo `docs/v3/V3-21-HUONG-DAN-SUC-KHOE.md` (biến môi trường, `roles/monitoring.viewer`, GitHub Secret, token Cloudflare chỉ đọc); deploy BE (migration `HealthSnapshots`) + FE.
+- Effort task kế: V3-22 = M.
+
 ## TASK-V3-20 — Test phiếu yêu cầu end-to-end — ✅
 - Ngày: 2026-10-09
 - Commit: xem `git log --grep "V3-20"`

@@ -32,4 +32,7 @@ public sealed class FakeStorage : IStorageService
 
     public Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default) =>
         Task.FromResult(_objects.TryGetValue(key, out var data) ? data.Take(length).ToArray() : Array.Empty<byte>());
+
+    public Task<(long Bytes, long Objects)> GetUsageAsync(CancellationToken ct = default) =>
+        Task.FromResult(((long)_objects.Values.Sum(v => v.Length), (long)_objects.Count));
 }

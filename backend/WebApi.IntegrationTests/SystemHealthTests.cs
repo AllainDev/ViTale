@@ -1,0 +1,151 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
+using Domain.Enums;
+using Infrastructure.Persistence;
+using Infrastructure.Services.Health;
+using Microsoft.EntityFrameworkCore;
+
+namespace WebApi.IntegrationTests;
+
+/// <summary>V3-21: phân loại ngưỡng, % free tier, probe Cloud Run với HTTP giả (không cần DB).</summary>
+public class HealthProbeUnitTests
+{
+    [Theory]
+    [InlineData(null, "ok")]
+    [InlineData(69.9, "ok")]
+    [InlineData(70.0, "warn")]
+    [InlineData(90.0, "crit")]
+    public void Classify_UsesThresholds(double? v, string expected) =>
+        HealthStatus.Classify(v, 70, 90).Should().Be(expected);
+
+    [Fact]
+    public void Overall_IgnoresSkip_TakesWorst()
+    {
+        var m = new Dictionary<string, double>();
+        HealthStatus.Overall([new("a", "a", "skip", "", m), new("b", "b", "warn", "", m), new("c", "c", "ok", "", m)]).Should().Be("warn");
+        HealthStatus.Overall([HealthItem.Skip("a", "a", "x")]).Should().Be("ok");
+    }
+
+    [Theory]
+    [InlineData(4, 0, "ok")]     // dưới sàn 5 sự kiện
+    [InlineData(10, 1, "warn")]  // ×10
+    [InlineData(30, 1, "crit")]  // ×30
+    [InlineData(10, 5, "ok")]    // ×2
+    public void SecuritySpike(double last, double avg, string expected) => SecurityProbe.Spike(last, avg).Should().Be(expected);
+
+    private static HealthExternalSettings Settings(string? service = "vitale-api") =>
+        new(service, "proj", 1, 0.5, 3, null, null, null, "https://example.test");
+
+    [Fact]
+    public void CloudRunQuota_ComputesFreeTierPercent()
+    {
+        // 1,5 triệu request = 75%; 100.000 s × 1 vCPU = 55,6%; × 0,5 GiB = 13,9% ⇒ vàng.
+        var item = CloudRunQuotaProbe.Build(1_500_000, 100_000, Settings());
+        item.Metrics["requestsPct"].Should().Be(75);
+        item.Metrics["vcpuPct"].Should().Be(55.6);
+        item.Metrics["gibPct"].Should().Be(13.9);
+        item.Status.Should().Be("warn");
+        CloudRunQuotaProbe.Build(1_900_000, 0, Settings()).Status.Should().Be("crit");
+    }
+
+    private sealed class FakeHttp : HttpMessageHandler, IHttpClientFactory
+    {
+        public List<string> Urls { get; } = [];
+        public HttpClient CreateClient(string name) => new(this, disposeHandler: false);
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        {
+            var url = Uri.UnescapeDataString(req.RequestUri!.ToString());
+            Urls.Add(url);
+            string body =
+                url.Contains("/token") ? """{"access_token":"t"}""" :
+                url.Contains("request_count") ? """{"timeSeries":[{"metric":{"labels":{"response_code_class":"2xx"}},"points":[{"value":{"int64Value":"900"}}]},{"metric":{"labels":{"response_code_class":"5xx"}},"points":[{"value":{"int64Value":"100"}}]}]}""" :
+                url.Contains("request_latencies") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":450.0}}]}]}""" :
+                url.Contains("instance_count") ? """{"timeSeries":[{"points":[{"value":{"int64Value":"3"}}]}]}""" :
+                url.Contains("utilizations") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":0.5}}]}]}""" :
+                "{}";
+            if (url.Contains("/token")) req.Headers.GetValues("Metadata-Flavor").Should().Contain("Google");
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+        }
+    }
+
+    [Fact]
+    public async Task CloudRunProbe_ComputesRatesFromMonitoring_AndFlagsMaxInstances()
+    {
+        var http = new FakeHttp();
+        var item = await new CloudRunProbe(http, Settings()).ProbeAsync(CancellationToken.None);
+
+        item.Metrics["requests1h"].Should().Be(1000);
+        item.Metrics["rate5xx"].Should().Be(10);
+        item.Metrics["p95Ms"].Should().Be(450);
+        item.Metrics["memPct"].Should().Be(50);
+        item.Status.Should().Be("crit"); // 5xx 10% > 5% và instance = max 3
+        http.Urls.Should().Contain(u => u.Contains("monitoring.googleapis.com/v3/projects/proj/timeSeries") && u.Contains("service_name=\"vitale-api\""));
+    }
+
+    [Fact]
+    public async Task ExternalProbes_SkipWhenNotConfigured()
+    {
+        var http = new FakeHttp();
+        (await new CloudRunProbe(http, Settings(null)).ProbeAsync(default)).Status.Should().Be("skip");
+        (await new CloudflareProbe(http, Settings()).ProbeAsync(default)).Status.Should().Be("skip");
+        http.Urls.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task NeonProbe_DatabaseDown_IsCrit()
+    {
+        var opts = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseNpgsql("Host=127.0.0.1;Port=1;Database=x;Username=x;Password=x;Timeout=2").Options;
+        await using var db = new ApplicationDbContext(opts);
+        var item = await new NeonProbe(db).ProbeAsync(CancellationToken.None);
+        item.Status.Should().Be("crit");
+        item.Summary.Should().StartWith("Không kết nối được");
+    }
+}
+
+/// <summary>V3-21: endpoint snapshot (secret), trang admin (quyền), job_runs.</summary>
+[Collection("api")]
+public class SystemHealthTests
+{
+    private readonly ViTaleApiFactory _factory;
+    public SystemHealthTests(ViTaleApiFactory factory) => _factory = factory;
+
+    [Fact]
+    public async Task Snapshot_RequiresSecret_ThenSavesAndAdminReads()
+    {
+        var host = _factory.WithWebHostBuilder(b => b.UseSetting("HEALTH_SNAPSHOT_SECRET", "test-health-secret"));
+        var anon = host.CreateClient();
+        (await anon.PostAsync("/api/v1/internal/health/snapshot", null)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+        var wrong = new HttpRequestMessage(HttpMethod.Post, "/api/v1/internal/health/snapshot");
+        wrong.Headers.Add("X-Health-Secret", "nope");
+        (await anon.SendAsync(wrong)).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+
+        var ok = new HttpRequestMessage(HttpMethod.Post, "/api/v1/internal/health/snapshot");
+        ok.Headers.Add("X-Health-Secret", "test-health-secret");
+        var res = await anon.SendAsync(ok);
+        res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
+
+        var jobs = await _factory.WithDbAsync(db => db.JobRuns.Select(j => j.Job).Distinct().ToListAsync());
+        jobs.Should().Contain([HealthSnapshotService.SnapshotJob, HealthSnapshotService.CleanupJob]);
+
+        var (admin, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Admin);
+        var detail = await admin.GetFromJsonAsync<JsonElement>("/api/v1/admin/system/health/detail");
+        var keys = detail.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("key").GetString()).ToList();
+        keys.Should().Contain(["neon", "cloudrun", "cloudrun_quota", "r2", "cloudflare", "frontend", "minimax", "email", "security", "jobs"]);
+        detail.GetProperty("items").EnumerateArray().Single(i => i.GetProperty("key").GetString() == "neon")
+            .GetProperty("status").GetString().Should().NotBe("crit");
+        detail.GetProperty("live").GetProperty("dbLatencyMs").GetDouble().Should().BeGreaterThanOrEqualTo(0);
+        detail.GetProperty("history").GetProperty("neon").GetArrayLength().Should().BeGreaterThan(0);
+    }
+
+    [Fact]
+    public async Task HealthDetail_ManagerForbidden_AnonymousUnauthorized()
+    {
+        var (manager, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Manager);
+        (await manager.GetAsync("/api/v1/admin/system/health/detail")).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await manager.PostAsync("/api/v1/admin/system/health/snapshot", null)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await _factory.CreateClient().GetAsync("/api/v1/admin/system/health/detail")).StatusCode.Should().Be(HttpStatusCode.Unauthorized);
+    }
+}

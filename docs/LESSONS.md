@@ -88,3 +88,9 @@
 - **Số lần**: 3 (lần 3: TASK-V3-18 — escape xuống dòng (backslash-r backslash-n) trong chuỗi Python sửa qua heredoc biến thành ký tự xuống dòng thật ⇒ SyntaxError)
 - **Chuyện gì xảy ra**: heredoc `<<'EOF'` chứa code C#/markdown dài báo `unexpected EOF while looking for matching '` dù đã quote delimiter.
 - **Cách phòng tránh (BẮT BUỘC làm)**: nội dung dài (> ~30 dòng) hoặc có backtick/nháy ⇒ ghi bằng Write vào scratchpad / file đích rồi chạy, không nhét vào heredoc. File nguồn CRLF: trong script dùng `chr(13) + chr(10)`, không viết escape xuống dòng qua shell.
+
+### L-011 — Sửa code task kế trong lúc verify task trước đang chạy
+- **Ngày / task**: 2026-10-09 / TASK-V3-21 → V3-22 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: chạy `verify.ps1` nền cho V3-21 rồi sửa luôn file backend của V3-22 ⇒ `dotnet build` song song báo file DLL bị testhost khoá; nếu verify chưa qua bước build thì kết quả verify sẽ là code lẫn 2 task.
+- **Cách phòng tránh (BẮT BUỘC làm)**: khi verify đang chạy chỉ được ĐỌC (task file, code). Sửa file / build chỉ sau khi verify xong và đã commit task đang làm.

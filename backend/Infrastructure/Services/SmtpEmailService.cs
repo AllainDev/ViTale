@@ -18,6 +18,13 @@ public class SmtpEmailService : IEmailService
     private readonly string _fromName;
     private readonly string _frontendUrl;
     private readonly bool _isConfigured;
+    private readonly Health.IHealthCounter? _counter;
+
+    /// <summary>V3-21: DI dùng hàm dựng này để đếm thư gửi / lỗi theo ngày (trang Sức khoẻ hệ thống).</summary>
+    public SmtpEmailService(IConfiguration config, ILogger<SmtpEmailService> logger, Health.IHealthCounter counter) : this(config, logger)
+    {
+        _counter = counter;
+    }
 
     public SmtpEmailService(IConfiguration config, ILogger<SmtpEmailService> logger)
     {
@@ -145,6 +152,17 @@ public class SmtpEmailService : IEmailService
         return await SendEmailAsync(to, subject, body, ct);
     }
 
+    /// <summary>V3-21: báo mục sức khoẻ chuyển đỏ — gửi HEALTH_ALERT_EMAIL (mặc định = REQUESTS_NOTIFY_EMAIL).</summary>
+    public async Task<bool> SendHealthAlertAsync(IReadOnlyList<string> lines, CancellationToken ct = default)
+    {
+        var to = _config["HEALTH_ALERT_EMAIL"] ?? Environment.GetEnvironmentVariable("HEALTH_ALERT_EMAIL")
+            ?? _config["REQUESTS_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("REQUESTS_NOTIFY_EMAIL") ?? "vitale.vietnam@gmail.com";
+        var list = string.Join("", lines.Select(l => $"<li>{Enc(l)}</li>"));
+        var url = Enc(_frontendUrl.TrimEnd('/') + "/admin/system/health");
+        var body = $"<p>Hệ thống ViTale có mục chuyển <b>đỏ</b>:</p><ul>{list}</ul><p><a href=\"{url}\">Mở trang Sức khoẻ hệ thống</a></p>";
+        return await SendEmailAsync(to, $"[ViTale] Cảnh báo sức khoẻ hệ thống ({lines.Count})", body, ct);
+    }
+
     /// <summary>Gửi thật qua SMTP (hoặc giả lập khi chưa cấu hình). virtual để test bắt nội dung đã dựng.</summary>
     protected virtual async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken ct)
     {
@@ -177,11 +195,13 @@ public class SmtpEmailService : IEmailService
 
             await smtpClient.SendMailAsync(message, ct);
             _logger.LogInformation("Email sent successfully to {Email}", toEmail);
+            if (_counter is not null) await _counter.IncrementAsync("email_sent", CancellationToken.None);
             return true;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Failed to send email to {Email}", toEmail);
+            if (_counter is not null) await _counter.IncrementAsync("email_failed", CancellationToken.None);
             return false;
         }
     }

@@ -64,6 +64,7 @@ export default function AdminDashboard() {
                 {health.status === 'ok' ? 'Bình thường' : 'Suy giảm'}
               </span>
             )}
+            <Link href="/admin/system/health" className="ml-auto text-xs font-normal text-blue-700 hover:underline">Xem chi tiết</Link>
           </h2>
           {!health ? <p className="text-sm text-chu-phu">Đang tải…</p> : (
             <ul className="divide-y divide-stone-100 text-sm">

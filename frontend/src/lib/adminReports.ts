@@ -87,8 +87,23 @@ export const adminReportsApi = {
   },
 };
 
+/** V3-21: trang Sức khoẻ hệ thống. */
+export type HealthLevel = 'ok' | 'warn' | 'crit' | 'skip';
+export interface HealthItem {
+  key: string; title: string; status: HealthLevel; summary: string;
+  metrics: Record<string, number>; primary?: number | null; note?: string | null; lines?: string[] | null;
+}
+export interface HealthDetailResponse {
+  updatedAt: string | null; overall: HealthLevel | null; items: HealthItem[];
+  history: Record<string, { t: string; status: HealthLevel; v: number | null }[]>;
+  live: { gcHeapMb: number; workingSetMb: number; threadPoolQueue: number; threadPoolBusy: number; errorsPerMinute: number;
+    uptimeSeconds: number; dbLatencyMs: number | null; status: HealthLevel };
+}
+
 export const adminSystemApi = {
   health() { return adminFetch<HealthResponse>('/admin/system/health'); },
+  healthDetail() { return adminFetch<HealthDetailResponse>('/admin/system/health/detail'); },
+  snapshotNow() { return adminFetch<{ createdAt: string; overall: HealthLevel }>('/admin/system/health/snapshot', { method: 'POST' }); },
   errors(params: { traceId?: string; source?: string; from?: string; to?: string; page?: number; pageSize?: number } = {}) {
     return adminFetch<{ items: ErrorLogItem[]; total: number }>('/admin/system/errors' + buildQS(params));
   },

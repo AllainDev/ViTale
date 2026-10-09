@@ -66,6 +66,55 @@ public class SystemController : StaffControllerBase
         return Ok(new HealthResponse(overall, dbHealth, storageHealth, emailHealth, aiHealth, ver, uptime, errors24h));
     }
 
+    /// <summary>
+    /// V3-21: trang Sức khoẻ hệ thống — chỉ đọc snapshot mới nhất + 24 h (không gọi ra ngoài), cộng số liệu sống
+    /// của instance đang trả lời (.NET) và độ trễ DB.
+    /// </summary>
+    [HttpGet("health/detail")]
+    public async Task<IActionResult> HealthDetail(CancellationToken ct)
+    {
+        var since = DateTime.UtcNow.AddHours(-24);
+        var snaps = await _db.HealthSnapshots.AsNoTracking().Where(x => x.CreatedAt >= since)
+            .OrderBy(x => x.CreatedAt).Select(x => new { x.CreatedAt, x.Overall, x.Items }).ToListAsync(ct);
+        var latest = snaps.Count > 0 ? snaps[^1] : await _db.HealthSnapshots.AsNoTracking().OrderByDescending(x => x.CreatedAt)
+            .Select(x => new { x.CreatedAt, x.Overall, x.Items }).FirstOrDefaultAsync(ct);
+
+        var history = snaps.SelectMany(sn => Infrastructure.Services.Health.HealthSnapshotService.ReadItems(sn.Items)
+                .Select(i => new { i.Key, Point = new { T = sn.CreatedAt, i.Status, V = i.Primary } }))
+            .GroupBy(x => x.Key).ToDictionary(g => g.Key, g => g.Select(x => x.Point).ToList());
+
+        var sw = Stopwatch.StartNew();
+        double? dbMs;
+        try { await _db.Database.ExecuteSqlRawAsync("SELECT 1", ct); dbMs = sw.ElapsedMilliseconds; } catch { dbMs = null; }
+        ThreadPool.GetAvailableThreads(out var freeWorkers, out _);
+        ThreadPool.GetMaxThreads(out var maxWorkers, out _);
+        var errors10m = dbMs is null ? 0 : await _db.AppErrorLogs.CountAsync(l => l.Source == "server" && l.Level == "Error" && l.CreatedAt >= DateTime.UtcNow.AddMinutes(-10), ct);
+        var queue = ThreadPool.PendingWorkItemCount;
+        var live = new
+        {
+            GcHeapMb = Math.Round(GC.GetGCMemoryInfo().HeapSizeBytes / 1024d / 1024, 1),
+            WorkingSetMb = Math.Round(Environment.WorkingSet / 1024d / 1024, 1),
+            ThreadPoolQueue = queue,
+            ThreadPoolBusy = maxWorkers - freeWorkers,
+            ErrorsPerMinute = Math.Round(errors10m / 10d, 1),
+            UptimeSeconds = (long)(DateTime.UtcNow - Process.GetCurrentProcess().StartTime.ToUniversalTime()).TotalSeconds,
+            DbLatencyMs = dbMs,
+            Status = dbMs is null ? "crit" : Infrastructure.Services.Health.HealthStatus.Classify(queue, 50, 200),
+        };
+
+        var items = latest is null ? [] : Infrastructure.Services.Health.HealthSnapshotService.ReadItems(latest.Items)
+            .OrderBy(i => Infrastructure.Services.Health.HealthStatus.SortRank(i.Status)).ToList();
+        return Ok(new { UpdatedAt = latest?.CreatedAt, Overall = latest?.Overall, Items = items, History = history, Live = live });
+    }
+
+    /// <summary>V3-21: Admin bấm "Đo ngay" (khi chưa bật job GitHub hoặc muốn xem số mới).</summary>
+    [HttpPost("health/snapshot")]
+    public async Task<IActionResult> SnapshotNow([FromServices] Infrastructure.Services.Health.HealthSnapshotService snapshots, CancellationToken ct)
+    {
+        var snap = await snapshots.RunAsync(ct);
+        return Ok(new { snap.CreatedAt, snap.Overall });
+    }
+
     [HttpGet("errors")]
     public async Task<IActionResult> ListErrors([FromQuery] string? traceId, [FromQuery] string? source,
         [FromQuery] DateTime? from, [FromQuery] DateTime? to,

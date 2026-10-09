@@ -26,6 +26,9 @@ public interface IStorageService
 
     /// <summary>Đọc tối đa <paramref name="length"/> byte đầu của object.</summary>
     Task<byte[]> ReadHeadAsync(string key, int length, CancellationToken ct = default);
+
+    /// <summary>V3-21: tổng dung lượng + số object của bucket (liệt kê toàn bộ — job gọi tối đa 1 lần/giờ).</summary>
+    Task<(long Bytes, long Objects)> GetUsageAsync(CancellationToken ct = default);
 }
 
 public sealed record StorageObjectInfo(long SizeBytes, string? ContentType);

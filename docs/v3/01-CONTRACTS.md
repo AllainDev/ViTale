@@ -55,6 +55,9 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | POST `/api/v1/events` | ai cũng gọi (rate limit 60/phút/IP) | `{ name, sessionId, lang?, props? }` gửi bằng `sendBeacon` (`text/plain`). `name` ∈ `guide_open, demo_question, login, unlock, chat_message, destination_open, checkin_attempt`, khác ⇒ 400 `VALIDATION_ERROR`. Props chỉ nhận `mode, result, reason, province, device, source` (≤ 40 ký tự); `device` server tự suy từ User-Agent; quốc gia từ `CF-IPCountry`. Không lưu IP ⇒ 204 | V3-19 |
 | GET `/api/v1/admin/reports/insights?from&to` | Manager | `{ sales: { claimed, claimsByDay, claimsByDoll, batches[{ label, doll, issued, claimed, rate, medianDaysToClaim }] }, funnel[{ step, sessions }], requests: { byType, byStatus, medianFirstResponseHours, over24hRate, overdue[{ id, code, type, createdAt, hoursWaiting }] }, checkins: { total, byProvince, topCheckpoints, attempts, rejected, reasons }, audience: { sessions, lang, country, device }, chat: { byDay[{ date, member, premium, tokens }], dailyTokenBudget, injectionFlags } }` | V3-19 |
 | GET `/api/v1/admin/requests` | Manager / Admin | thêm `from`, `to` (YYYY-MM-DD, ngày VN, gồm cả ngày `to`) lọc theo ngày tạo | V3-20 |
+| POST `/api/v1/internal/health/snapshot` | job GitHub (header `X-Health-Secret` = `HEALTH_SNAPSHOT_SECRET`, so sánh thời gian hằng; thiếu/sai/chưa đặt ⇒ 401; rate limit 10/phút) | đo mọi nguồn, lưu `health_snapshots`, ghi `job_runs`, kích dọn dẹp 24 h, mail khi mục chuyển đỏ ⇒ `{ createdAt, overall }` | V3-21 |
+| GET `/api/v1/admin/system/health/detail` | Admin | `{ updatedAt, overall, items: [{ key, title, status: ok\|warn\|crit\|skip, summary, metrics, primary, note, lines }], history: { [key]: [{ t, status, v }] } (24 h), live: { gcHeapMb, workingSetMb, threadPoolQueue, threadPoolBusy, errorsPerMinute, uptimeSeconds, dbLatencyMs, status } }` — chỉ đọc DB | V3-21 |
+| POST `/api/v1/admin/system/health/snapshot` | Admin | "Đo ngay" — như endpoint internal | V3-21 |
 | GET `/health` (công khai) | — | chỉ `{ status }` + HTTP 200/503 (bỏ `database`, `version`, `timestamp`) | V3-03 |
 
 ## DB mới / đổi
@@ -67,6 +70,8 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 **`chat_quota_usage`** (Dương + V3-08.1): `traveler_id` PK · `daily_count` · `tokens_used` · `window_started_at` · `updated_at` — cửa sổ 24 h từ câu đầu, giữ chỗ nguyên tử bằng `INSERT … ON CONFLICT … WHERE`. **`premium_subscriptions`** (Dương). **`chat_ip_accounts`** (V3-08.1): PK (`ip_hash`, `traveler_id`) · `last_seen_at` — IP băm SHA-256 + `GUEST_IP_HASH_KEY`. Bảng `guest_chat_usage` (D14): ngừng ghi; xoá ở V3-09 sau khi hỏi chủ dự án.
 
 **`analytics_events`** (V3-19): `id` uuid PK · `name` varchar(32) · `traveler_id` uuid null · `session_id` varchar(64) · `lang` varchar(5) null · `country` varchar(2) null · `props` jsonb default `{}` · `created_at`; index (`created_at`, `name`). Không IP / PII; dọn sau 90 ngày.
+
+**`health_snapshots`** (V3-21): `id` · `created_at` · `overall` varchar(8) · `items` jsonb (mảng HealthItem) — giữ 7 ngày. **`job_runs`**: `id` · `job` varchar(40) · `started_at` · `finished_at` · `ok` · `detail` varchar(500) — giữ 30 ngày. **`health_counters`**: PK (`day` date UTC, `key` varchar(32)) · `count` — `email_sent`, `email_failed`, `rate_limited`, tăng bằng upsert nguyên tử.
 
 **`qr_import_previews`** (V3-01): `id` uuid PK · `staff_id` uuid · `product_id` uuid · `payload` jsonb (danh sách mã hợp lệ) · `expires_at` · `committed_at` null. Dọn bản ghi quá hạn khi tạo mới.
 
@@ -87,3 +92,7 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | `PROXY_SECRET` | — | Cloudflare Pages (encrypted) | V3-04 |
 | `NEXT_PUBLIC_API_URL` | — | đổi thành `/api/v1` sau V3-04 | V3-04 |
 | `HEALTH_SNAPSHOT_SECRET` | — | backend + GitHub Secret | V3-21 |
+| `HEALTH_CLOUD_RUN_VCPU` / `HEALTH_CLOUD_RUN_MEMORY_GIB` / `HEALTH_CLOUD_RUN_MAX_INSTANCES` | 1 / 0.5 / — | backend — tính % free tier, đỏ khi chạm trần instance | V3-21 |
+| `CF_ANALYTICS_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID` | — | backend — token Cloudflare **chỉ đọc** Analytics | V3-21 |
+| `HEALTH_ALERT_EMAIL` | = `REQUESTS_NOTIFY_EMAIL` | backend | V3-21 |
+| `HEALTH_NEON_LIMIT_BYTES` / `HEALTH_EMAIL_DAILY_LIMIT` | 1 GiB / 500 | backend | V3-21 |

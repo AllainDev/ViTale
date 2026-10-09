@@ -181,4 +181,21 @@ public class R2StorageService : IStorageService
         if (key.Contains("../") || key.Contains("..\\"))
             throw new ArgumentException("Path traversal is not allowed in object key", nameof(key));
     }
+
+    /// <inheritdoc />
+    // ponytail: liệt kê cả bucket (1000 object/lượt) — ổn tới vài trăm nghìn object; lớn hơn thì đọc metric R2 qua Cloudflare GraphQL.
+    public async Task<(long Bytes, long Objects)> GetUsageAsync(CancellationToken ct = default)
+    {
+        var s3 = S3;
+        long bytes = 0, count = 0;
+        var req = new ListObjectsV2Request { BucketName = _bucket };
+        ListObjectsV2Response res;
+        do
+        {
+            res = await s3.ListObjectsV2Async(req, ct);
+            foreach (var o in res.S3Objects ?? []) { bytes += o.Size ?? 0; count++; }
+            req.ContinuationToken = res.NextContinuationToken;
+        } while (res.IsTruncated == true);
+        return (bytes, count);
+    }
 }
