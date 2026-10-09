@@ -35,6 +35,14 @@ public static partial class ChatTextNormalizer
     [GeneratedRegex(@"[ ]{2,}", RegexOptions.Compiled)]
     private static partial Regex MultiSpaceRegex();
 
+    // V-32.8f: Merge single uppercase + space + lowercase ("T hắt" → "Thắt").
+    // LLM BPE thỉnh thoảng chèn space giữa 1 uppercase letter và phần còn lại của từ.
+    // Pattern: `T hắt`, `T hiền`, `Đ ương`, `C hứ`, etc.
+    // CHỈ merge khi chữ cái đầu tiên sau space là consonant hợp lệ của tiếng Việt
+    // (tránh false positive với English "U S A" acronyms — không tồn tại trong text chat).
+    [GeneratedRegex(@"([A-ZÀ-Ỹ])\s+(\p{Ll}+)", RegexOptions.Compiled)]
+    private static partial Regex UpperSpaceLowerRegex();
+
     // ── Strategy 2: Vietnamese syllable detection (dictionary + greedy) ─
     // Từ điển các syllable phổ biến — dùng để xác định boundary khi camelCase không bắt được.
     // CHỈ chứa syllable 2-5 chữ cái (bắt cả "ơi" 2 char lẫn "nhiều" 5 char).
@@ -56,6 +64,15 @@ public static partial class ChatTextNormalizer
         "ăn", "uống", "ngủ", "làm", "học", "nấu", "sinh", "sống", "chết",
         "hát", "nhảy", "cười", "khóc", "mua", "bán", "gửi", "nhận",
         "chạy", "bay", "bơi", "đứng", "ngồi", "nằm", "rất", "quá", "lắm",
+        // V-32.8f: Common words that LLM BPE breaks đầu từ (single uppercase + space)
+        "thắt", "thiền", "thắng", "thành", "thổ", "thông",
+        "trước", "trong", "trên", "tốt", "tươi", "từng", "thuộc",
+        "chứ", "chỉ", "chuyên", "chỗ",
+        "phương", "phố", "phở",
+        "khách", "không", "khi", "khăn",
+        "nghĩ", "nghề", "nghìn", "nghìa",
+        "như", "nhận",
+        "giải", "giời",
         // Common verbs (length 3)
         "nói", "nghe", "nhìn", "chơi", "viết", "đọc",
         // Common nouns (length 3+ — an toàn hơn 2 char vì ít xuất hiện giữa từ dài)
@@ -105,12 +122,52 @@ public static partial class ChatTextNormalizer
 
         // Pass 1: camelCase (handles "HồGươm", "HàNội" with capital letter)
         var result = CamelCaseBoundaryRegex().Replace(text, " ");
+        // Pass 1.5 (V-32.8f): single uppercase + space + lowercase ("T hắt" → "Thắt")
+        // LLM BPE đôi lúc chèn space giữa 1 uppercase letter còn lại của từ.
+        result = MergeUpperSpaceLower(result);
         // Pass 2: Vietnamese syllable detection (handles "thíchcâu", "hàNội", "nhàhàng")
         result = InsertSyllableBoundaries(result);
         // Pass 3: collapse multi-spaces
         result = MultiSpaceRegex().Replace(result, " ");
         return result;
     }
+
+    /// <summary>
+    /// V-32.8f: Merge `[A-Z] + space + lowercase` thành 1 từ liền. Risk: có thể merge
+    /// cả acronyms "U S A" nhưng text chat tiếng Việt không có acronyms dạng này.
+    /// Pass này xử lý pattern `T hắt`, `T hiền tuệ`, `Đ ương` (LLM BPE thường gặp).
+    /// </summary>
+    private static string MergeUpperSpaceLower(string text)
+    {
+        return UpperSpaceLowerRegex().Replace(text, m =>
+        {
+            var upper = m.Groups[1].Value;
+            var lower = m.Groups[2].Value;
+            var merged = upper + lower;
+            // Đỡ false positive: chỉ merge khi merged là 1 known VI syllable,
+            // hoặc nó BẮT ĐẦU BẰNG 1 cặp initial consonant hợp lệ của tiếng Việt.
+            if (merged.Length <= 1) return m.Value;
+            if (ViSyllables.Contains(merged)) return merged;
+            // Check merged[:2] — nếu là cặp initial consonant Việt → merge
+            if (merged.Length >= 2)
+            {
+                var prefix = merged.Substring(0, 2).ToLowerInvariant();
+                if (ViInitialConsonantPairs.Contains(prefix)) return merged;
+            }
+            return m.Value;  // Keep original (space-preserved)
+        });
+    }
+
+    /// <summary>
+    /// V-32.8f: Cặp phụ âm đầu hợp lệ của tiếng Việt (lowercase). Khi uppercase + space +
+    /// lowercase bắt đầu bằng 1 cặp từ đây → rất có thể là LLM BPE lỗi. Cho phép merge.
+    /// </summary>
+    private static readonly HashSet<string> ViInitialConsonantPairs = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "th", "tr", "ch", "ph", "kh", "gh", "ng", "nh", "qu",
+        "gi", "đ", "b", "v", "t", "x", "s", "k", "l", "h", "m", "n", "p", "c", "y",
+        "đ", "đ", // Đ đ double-listed for safety
+    };
 
     /// <summary>
     /// Thuật toán greedy với BACKWARD CHECK:

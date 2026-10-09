@@ -70,6 +70,10 @@ public class ChatTextPostProcessor
         // thể vẫn giúp (1) re-tokenize cho "phốHàNội" mà local miss; (2) handle Vietnamese
         // contractions LLM hay output. Local pass là FAST PATH dùng dict curated;
         // underthesea là FALLBACK giải quyết phần còn lại.
+        //
+        // V-32.8f: Safety check — nếu segmenter làm text XẤU đi (pass3 stuck-word count
+        // > pass2 * 1.5) → fallback về pass2. Đã thấy trường hợp segmenter chèn Chinese
+        // chars, `# # # thay vì ## thay vì ###, "T rong" thay vì "Trong", v.v.
         // ─────────────────────────────────────────────────────────────
         try
         {
@@ -78,9 +82,21 @@ public class ChatTextPostProcessor
             if (string.IsNullOrEmpty(result))
                 return (pass2, !string.Equals(pass2, raw, StringComparison.Ordinal));
 
+            // V-32.8f: stuck-word quality gate
+            int pass2StuckCount = CountStuckWords(pass2);
+            int pass3StuckCount = CountStuckWords(result);
+            if (pass2StuckCount > 0 && pass3StuckCount > pass2StuckCount * 1.5)
+            {
+                _logger.LogWarning(
+                    "Segmenter output introduced MORE stuck words ({S3} vs {S2} in pass2); falling back to pass2",
+                    pass3StuckCount, pass2StuckCount);
+                return (pass2, !string.Equals(pass2, raw, StringComparison.Ordinal));
+            }
+
             var changed = !string.Equals(result, raw, StringComparison.Ordinal);
             if (changed)
-                _logger.LogDebug("PostProcessor changed text: {RawLen} → {NewLen} chars", raw.Length, result.Length);
+                _logger.LogDebug("PostProcessor changed text: {RawLen} → {NewLen} chars (stuck: {S2}→{S3})",
+                    raw.Length, result.Length, pass2StuckCount, pass3StuckCount);
             return (result, changed);
         }
         catch (Exception ex)
@@ -89,6 +105,43 @@ public class ChatTextPostProcessor
             _logger.LogWarning(ex, "Segmenter call failed; using locally-corrected text (length {Len})", pass2.Length);
             return (pass2, !string.Equals(pass2, raw, StringComparison.Ordinal));
         }
+    }
+
+    /// <summary>
+    /// V-32.8f: Heuristic count of stuck-word patterns trong text. Các pattern này
+    /// thường do LLM BPE-tokenization giữa tiếng Việt liền từ lowercase. Pass 3
+    /// (HTTP segmenter) có thể VÔ TÌNH tạo thêm stuck words qua regex re-collapse
+    /// markdown (vd `## #` từ `# #`), chèn CJK chars lạ, hoặc split token vốn
+    /// đã clean.
+    ///
+    /// <para>Patterns được tính:
+    /// <list type="bullet">
+    ///   <item>Lowercase letter + space + lowercase letter (vd "T rong", "phở h á")</item>
+    ///   <item>Markdown header bị double: `## #`, `# # #`, `### #`, v.v.</item>
+    ///   <item>Bullet bị hỏng: `**-**` hoặc `-**` (split bold mở/đóng)</item>
+    /// </list></para>
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex StuckLowerLower =
+        new(@"[a-zà-ỹ]\s[a-zà-ỹ]{1,4}\b(?=\s|$)", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static readonly System.Text.RegularExpressions.Regex StuckHeader =
+        new(@"#{2,}\s+#{1,}", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static readonly System.Text.RegularExpressions.Regex StuckBullet =
+        new(@"\*{1,2}-\*", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static readonly System.Text.RegularExpressions.Regex StuckBoldSplit =
+        new(@"\*\s\*", System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static int CountStuckWords(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return 0;
+        int count = 0;
+        count += StuckLowerLower.Matches(text).Count;
+        count += StuckHeader.Matches(text).Count;
+        count += StuckBullet.Matches(text).Count;
+        count += StuckBoldSplit.Matches(text).Count;
+        return count;
     }
 
     /// <summary>
