@@ -64,16 +64,16 @@ export default function ContactScreen() {
   // Auto-fill từ DollsPage
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const topic = params.get('topic');
-    let dollSlug: string | null = null;
-    try { dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY); } catch { /* SSR */ }
+    const topic = params.get('type') ?? params.get('topic');
+    let dollSlug: string | null = params.get('doll');
+    if (!dollSlug) try { dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY); } catch { /* SSR */ }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tự điền từ URL/sessionStorage — chỉ đọc được sau khi mount
     setForm(prev => {
       const base = user ? { ...prev, name: user.fullName?.trim() || prev.name, email: user.email?.trim() || prev.email } : prev;
       const typed = topicToType(topic);
-      return applyAskAutoFill(base, typed, dollSlug, t.dolls.askMessage);
+      return applyAskAutoFill(base, typed, dollSlug, t.dolls.askMessage, t.dolls.orderMessage);
     });
-  }, [user, t.dolls.askMessage]);
+  }, [user, t.dolls.askMessage, t.dolls.orderMessage]);
 
   useEffect(() => { fetchDolls().then(setDolls).catch(() => { /* fallback đã có */ }); }, []);
 

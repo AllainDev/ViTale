@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import type { Language, Translations } from '../../lib/i18n';
 import { pickLang } from './types';
 import { useDollRoute } from './useDollRoute';
@@ -94,8 +95,8 @@ export default function DollsScreen({ t, language, onNavigate, isActive = true }
       // sessionStorage có thể không khả dụng (SSR, private mode) — bỏ qua, vẫn chuyển màn được.
     }
     if (!onNavigate) return;
-    const params: Record<string, string> = { topic: 'product' };
-    if (slug) params.doll = slug;
+    // V3-15: có búp bê ⇒ "Liên hệ mua" (form Đặt mua điền sẵn); không ⇒ câu hỏi chung.
+    const params: Record<string, string> = slug ? { type: 'order', doll: slug } : { topic: 'product' };
     onNavigate('contact', params);
   };
 
@@ -119,9 +120,9 @@ export default function DollsScreen({ t, language, onNavigate, isActive = true }
         <button
           type="button"
           onClick={closeDoll}
-          className="bg-hong-sen hover:bg-hong-sen/90 text-white px-5 py-2.5 rounded-full text-sm font-semibold"
+          className="inline-flex items-center gap-1.5 bg-hong-sen hover:bg-hong-sen/90 text-white px-5 py-2.5 rounded-full text-sm font-semibold"
         >
-          ← {t.dolls.backToAll}
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {t.dolls.backToAll}
         </button>
       </div>
     );
@@ -147,7 +148,18 @@ export default function DollsScreen({ t, language, onNavigate, isActive = true }
   return (
     <div className="p-6 md:p-10 screen-enter">
       {loading ? (
-        <p className="text-chu-phu text-center">…</p>
+        // V3-15: skeleton thay vì chữ/vòng quay
+        <div className="mx-auto max-w-[1200px] space-y-6" aria-busy="true" aria-label={t.dolls.title}>
+          <div className="mx-auto h-12 w-64 animate-pulse rounded bg-giay-do-dam" />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+            <div className="aspect-[4/5] animate-pulse rounded-2xl bg-giay-do-dam md:col-span-7 md:aspect-auto md:min-h-[440px]" />
+            <div className="space-y-3 md:col-span-5 md:pt-16">
+              <div className="h-8 w-2/3 animate-pulse rounded bg-giay-do-dam" />
+              <div className="h-4 w-full animate-pulse rounded bg-giay-do-dam" />
+              <div className="h-11 w-40 animate-pulse rounded-full bg-giay-do-dam" />
+            </div>
+          </div>
+        </div>
       ) : (
         <DollList
           dolls={dolls}
@@ -155,7 +167,6 @@ export default function DollsScreen({ t, language, onNavigate, isActive = true }
           language={language}
           onOpen={(s) => openDoll(s)}
           onAsk={goToAsk}
-          onOpenPassport={onNavigate ? () => onNavigate('passport') : undefined}
         />
       )}
     </div>

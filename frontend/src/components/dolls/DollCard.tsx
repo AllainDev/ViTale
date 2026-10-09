@@ -49,7 +49,7 @@ export default function DollCard({ doll, t, language, onOpen, revealIndex = 0, s
         className="block focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded-2xl"
         aria-label={format(t.dolls.meetHer, { name })}
       >
-        <div className="relative h-[240px] bg-giay-do overflow-hidden">
+        <div className="relative aspect-[4/5] bg-giay-do overflow-hidden">
           <img
             src={doll.image || 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400'}
             alt={name}
@@ -70,7 +70,7 @@ export default function DollCard({ doll, t, language, onOpen, revealIndex = 0, s
             </div>
           )}
         </div>
-        <div className="p-5">
+        <div className="p-3 md:p-4">
           <div className="flex justify-between items-start gap-2 mb-1.5">
             <h3 data-testid="product-title" className="font-serif font-bold text-muc text-sm md:text-base leading-tight">
               {name}

@@ -7,7 +7,6 @@ import type { Language, Translations } from '../../lib/i18n';
 import type { DollSummary } from './types';
 import DollCard from './DollCard';
 import FeaturedDoll from './FeaturedDoll';
-import HowSheTalks from './HowSheTalks';
 import GiftBand from './GiftBand';
 import UnlockGuide from './UnlockGuide';
 
@@ -19,8 +18,6 @@ type Props = {
   onOpen: (slug: string) => void;
   /** Click "Ask about her" / "Contact us" → điều hướng màn Contact (topic=product[&doll=slug]). */
   onAsk: (slug?: string) => void;
-  /** Click "Open Digital Passport" trong HowSheTalks. */
-  onOpenPassport?: () => void;
 };
 
 /**
@@ -32,7 +29,7 @@ type Props = {
  * 5. HOW SHE TALKS (3 bước)
  * 6. GIFT BAND (CTA contact)
  */
-export default function DollList({ dolls, t, language, onOpen, onAsk, onOpenPassport }: Props) {
+export default function DollList({ dolls, t, language, onOpen, onAsk }: Props) {
   const featured = useMemo<DollSummary | null>(() => {
     if (dolls.length === 0) return null;
     return dolls.find((d) => d.isHighlight) ?? dolls[0]!;
@@ -126,7 +123,7 @@ export default function DollList({ dolls, t, language, onOpen, onAsk, onOpenPass
       {dolls.length >= 2 ? (
         <section
           data-reveal=""
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4"
           aria-label={t.dolls.title}
         >
           {filteredDolls.map((d, idx) => (
@@ -149,9 +146,6 @@ export default function DollList({ dolls, t, language, onOpen, onAsk, onOpenPass
           {t.dolls.moreComing}
         </p>
       )}
-
-      {/* HOW SHE TALKS */}
-      <HowSheTalks t={t} onOpenPassport={onOpenPassport} />
 
       {/* GIFT BAND */}
       <GiftBand t={t} language={language} onContact={() => onAsk(undefined)} />

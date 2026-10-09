@@ -55,6 +55,19 @@ describe('applyAskAutoFill (P07)', () => {
     expect(next.type).toBe('ProductQuestion'); // type vẫn đổi
   });
 
+  it('V3-15: type=order + doll ⇒ loại Đặt mua, chọn sẵn búp bê, câu đặt mua', () => {
+    const next = applyAskAutoFill(
+      { name: '', email: '', phone: '', contactChannel: 'email' as const, message: '', type: 'Other' as const, productSlug: '', quantity: 1, deliveryPlace: '', desiredDate: '', accountEmail: '', website: '' } satisfies ContactFormState,
+      'Order',
+      'nang-tam',
+      ASK_MESSAGE_TEMPLATE,
+      en.dolls.orderMessage,
+    );
+    expect(next.type).toBe('Order');
+    expect(next.productSlug).toBe('nang-tam');
+    expect(next.message).toBe("Hi ViTale, I'd like to order Nàng Tấm.");
+  });
+
   it('sessionStorage lưu key đúng', () => {
     sessionStorage.setItem(ASK_DOLL_STORAGE_KEY, 'nang-tam');
     expect(sessionStorage.getItem(ASK_DOLL_STORAGE_KEY)).toBe('nang-tam');

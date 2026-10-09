@@ -63,6 +63,7 @@ export default function Canvas({
   const [selectedMaterial, setSelectedMaterial] = useState<string>("All");
 
   const { language: currentLanguage, setLanguage: setCurrentLanguage } = useLanguage();
+  const router = useRouter();
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const { user, logout } = useAuth();
   const [showQRScanner, setShowQRScanner] = useState(false);
@@ -190,9 +191,9 @@ export default function Canvas({
               language={currentLanguage}
               isActive={activeScreen === 'collections'}
               onNavigate={(screen, params) => {
-                setActiveScreen(screen as ActiveScreen);
-                // params (vd topic, doll) sẽ do useEffect URL-sync xử lý; ở đây chỉ đổi màn.
-                void params;
+                // V3-15: giữ query (vd /contact?type=order&doll=<slug>) để form Liên hệ điền sẵn.
+                if (params && Object.keys(params).length) router.push(`${pathFor(currentLanguage, screen as ActiveScreen)}?${new URLSearchParams(params)}`);
+                else setActiveScreen(screen as ActiveScreen);
               }}
             />
           </div>

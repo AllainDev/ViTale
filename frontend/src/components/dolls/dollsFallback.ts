@@ -55,8 +55,8 @@ export const FALLBACK_NANG_TAM_DETAIL: DollDetail = {
   slug: 'nang-tam',
   name: 'Nàng Tấm',
   nameVi: 'Nàng Tấm',
-  subtitleEn: 'AI travel companion · Hand-crocheted in Vietnam',
-  subtitleVi: 'Bạn đồng hành AI · Móc tay tại Việt Nam',
+  subtitleEn: 'A travel companion who talks with you · Hand-crocheted in Vietnam',
+  subtitleVi: 'Bạn đồng hành biết trò chuyện · Móc tay tại Việt Nam',
   descriptionEn:
     "Born from a fairy tale every Vietnamese child grows up with, Nàng Tấm returns in a new form — modern, graceful and full of spirit. Scan the QR card in her gift box, and she becomes your travel companion.",
   descriptionVi:

@@ -19,12 +19,15 @@ export function applyAskAutoFill(
   topic: RequestType | null,
   dollSlug: string | null,
   askMessageTemplate: string,
+  orderMessageTemplate: string = askMessageTemplate,
 ): ContactFormState {
-  let next = form;
-  if (topic === 'ProductQuestion' && form.type !== 'ProductQuestion') next = { ...next, type: 'ProductQuestion' };
-  if (topic === 'ProductQuestion' && dollSlug && form.message.trim() === '') {
-    const tmpl = askMessageTemplate.replace('{name}', dollDisplayName(dollSlug));
-    next = { ...next, message: tmpl };
+  // V3-15: "Liên hệ mua" ⇒ ?type=order&doll=<slug> — loại Đặt mua + chọn sẵn búp bê.
+  if (topic !== 'ProductQuestion' && topic !== 'Order') return form;
+  let next: ContactFormState = form.type === topic ? form : { ...form, type: topic };
+  if (dollSlug && !next.productSlug) next = { ...next, productSlug: dollSlug };
+  if (dollSlug && form.message.trim() === '') {
+    const tmpl = topic === 'Order' ? orderMessageTemplate : askMessageTemplate;
+    next = { ...next, message: tmpl.replace('{name}', dollDisplayName(dollSlug)) };
   }
   return next;
 }

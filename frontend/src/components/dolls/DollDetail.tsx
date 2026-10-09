@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
-import { HandHeart, Leaf, Gift, MapPin } from 'lucide-react';
+import { HandHeart, Leaf, Gift, MapPin, ArrowLeft, ArrowDown } from 'lucide-react';
 import { format, type Language, type Translations } from '../../lib/i18n';
 import { displayVnd } from '../../lib/formatVnd';
 import { pickLang } from './types';
@@ -71,9 +71,9 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
       <button
         type="button"
         onClick={onBack}
-        className="text-hong-sen hover:underline text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded"
+        className="inline-flex min-h-11 items-center gap-1.5 text-hong-sen hover:underline text-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded"
       >
-        ← {t.dolls.backToAll}
+        <ArrowLeft className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {t.dolls.backToAll}
       </button>
 
       {/* 2. Hero 2 cột */}
@@ -101,9 +101,9 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
               const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
               el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
             }}
-            className="text-hong-sen hover:underline text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded"
+            className="inline-flex min-h-11 items-center gap-1.5 text-hong-sen hover:underline text-sm font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen rounded"
           >
-            ↓ {t.dolls.howSheTalks}
+            <ArrowDown className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {t.dolls.howSheTalks}
           </button>
 
           <div className="flex flex-wrap gap-3 pt-2">

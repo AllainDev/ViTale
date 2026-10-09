@@ -46,6 +46,14 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
+## TASK-V3-15 — Đồng bộ UI "bớt AI" — 🔄 (4 commit)
+- Ngày: 2026-10-09 · Chủ dự án dặn "hoàn thiện hết, check lại 1 thể" ⇒ không dừng gửi ảnh sau từng màn; ảnh chụp lưu cục bộ để báo cáo cuối.
+### 1/4 Búp bê — `style(dolls): V3-15 …`
+- Lệch so với checklist trước khi sửa: phụ đề "AI travel companion / Bạn đồng hành AI" (chữ "AI"); mũi tên ký tự ←/↓; lưới các búp bê khác cùng cỡ thẻ lớn; nút "Hỏi về nàng" đưa tới form câu hỏi (không phải đặt mua) và URL bị mất query; khối "How she talks" trùng với hướng dẫn mở khoá; danh sách đang tải chỉ hiện "…".
+- Đã sửa: nút **"Liên hệ mua / Contact to buy"** ⇒ `/{lang}/contact?type=order&doll=<slug>` (Canvas giữ query; `ContactScreen` đọc `type`/`doll`; `applyAskAutoFill` điền loại Đặt mua + búp bê + câu "mình muốn đặt mua …"); búp bê khác hiện thẻ nhỏ (2 cột mobile / 4 cột desktop) dưới búp bê nổi bật; bỏ `HowSheTalks` ở trang danh sách (thay bằng `UnlockGuide`, vẫn giữ ở trang chi tiết vì có nút cuộn tới); icon lucide thay ←/↓ (vùng bấm 44 px); skeleton khi tải danh sách; phụ đề mới "A travel companion who talks with you / Bạn đồng hành biết trò chuyện" ở dữ liệu dự phòng + seeder.
+- Kiểm chứng: jest PASS (thêm test Order trong `Canvas.test.tsx`); `e2e/dolls-order.spec.ts` (mới) + `contact-request.spec.ts` PASS; `showcase.spec.ts` test "lấy từ backend" cần backend chạy (không chạy được ở máy này — có từ trước); ảnh 1280 EN / 375 VI không tràn ngang.
+- **Việc chủ dự án**: DB production đã có phụ đề cũ (seeder không ghi đè) ⇒ vào admin Sản phẩm sửa phụ đề Nàng Tấm bỏ chữ "AI".
+
 ## TASK-V3-14 — Animation hướng dẫn mở khoá búp bê — ✅
 - Ngày: 2026-10-09
 - Commit: `feat(dolls): V3-14 animation hướng dẫn mở khoá búp bê`
