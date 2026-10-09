@@ -3,8 +3,19 @@ import '@testing-library/jest-dom';
 import { MessageBubble } from '../MessageBubble';
 
 jest.mock('../../../context/ChatContext', () => ({
-  useChat: () => ({ language: 'vi' }),
+  useChat: jest.fn(),
 }));
+
+import { useChat } from '../../../context/ChatContext';
+const useChatMock = useChat as jest.Mock;
+
+beforeEach(() => {
+  useChatMock.mockReturnValue({
+    language: 'vi',
+    messages: [] as { id: string; role: string }[],
+    isStreaming: false,
+  });
+});
 
 const baseMsg = { id: '1', timestamp: Date.now() };
 
@@ -39,8 +50,38 @@ describe('MessageBubble', () => {
     expect(screen.getByText('Nguồn')).toBeInTheDocument();
   });
 
-  it('applies animate-pulse-glow when assistant content is empty (streaming)', () => {
-    const { container } = render(<MessageBubble message={{ ...baseMsg, role: 'assistant', content: '' }} />);
+  it('applies animate-pulse-glow when this message is the actively-streaming assistant one', () => {
+    const msg = { ...baseMsg, role: 'assistant', content: 'Xin chào' };
+    useChatMock.mockReturnValue({
+      language: 'vi',
+      messages: [msg],
+      isStreaming: true,
+    });
+    const { container } = render(<MessageBubble message={msg} />);
     expect(container.querySelector('.animate-pulse-glow')).toBeInTheDocument();
+    // Caret blink cũng xuất hiện khi đang stream.
+    expect(container.querySelector('.animate-caret-blink')).toBeInTheDocument();
+  });
+
+  it('does NOT show caret when this is the streaming message but stream has ended', () => {
+    const msg = { ...baseMsg, role: 'assistant', content: 'Xong rồi' };
+    useChatMock.mockReturnValue({
+      language: 'vi',
+      messages: [msg],
+      isStreaming: false,
+    });
+    const { container } = render(<MessageBubble message={msg} />);
+    expect(container.querySelector('.animate-caret-blink')).not.toBeInTheDocument();
+  });
+
+  it('shows full content immediately when stream has ended', () => {
+    // Snapshot khi stream done: toàn bộ content hiển thị không bị cắt cụt.
+    useChatMock.mockReturnValue({
+      language: 'vi',
+      messages: [{ ...baseMsg, role: 'assistant', content: 'Hoàn thành' }],
+      isStreaming: false,
+    });
+    render(<MessageBubble message={{ ...baseMsg, role: 'assistant', content: 'Hoàn thành' }} />);
+    expect(screen.getByText('Hoàn thành')).toBeInTheDocument();
   });
 });

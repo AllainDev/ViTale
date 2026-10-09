@@ -133,6 +133,13 @@
 .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
 .animate-slide-up   { animation: slide-up 200ms ease-out forwards; }
 
+/* V-32.8d: typewriter caret — blinking bar next to active stream */
+@keyframes caret-blink {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 0;   }
+}
+.animate-caret-blink { animation: caret-blink 900ms steps(1, end) infinite; }
+
 @keyframes gentle-bounce {
   0%, 100% { transform: translateY(0) scale(1); }
   50%      { transform: translateY(-4px) scale(1.02); }
@@ -222,6 +229,7 @@
 /* Reduced motion — disable animations for users who request it */
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse-glow,
+  .animate-caret-blink,
   .animate-slide-up,
   .animate-pulse,
   .animate-fadeIn {
