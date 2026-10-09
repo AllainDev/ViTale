@@ -55,9 +55,12 @@ export interface AccessoryZoneLayout {
 }
 
 export const ACCESSORY_ZONES: Record<AccessoryKey, AccessoryZoneLayout> = {
-  hat:      { topPct: 8,  leftPct: 50, sizePx: 70 },
-  ao:       { topPct: 42, leftPct: 50, sizePx: 86 },
-  dayDeoEo: { topPct: 60, leftPct: 50, sizePx: 76 },
+  // V-32.9d: reposition để zone rơi đúng accessory thực tế trên model.
+  // Hình Nàng Tấm có các phụ kiện ở: nón lá (đỉnh đầu), áo dài (thân trên),
+  // dây đeo eo (nơ thắt eo). Vị trí % là top-relative của fullscreen avatar stage.
+  hat:      { topPct: 18, leftPct: 50, sizePx: 84 }, // trên đỉnh nón lá
+  ao:       { topPct: 52, leftPct: 50, sizePx: 96 }, // ngực / thân áo
+  dayDeoEo: { topPct: 66, leftPct: 50, sizePx: 84 }, // nơ thắt eo
 } as const;
 
 export const ALL_ACCESSORY_KEYS: readonly AccessoryKey[] = ['hat', 'ao', 'dayDeoEo'] as const;

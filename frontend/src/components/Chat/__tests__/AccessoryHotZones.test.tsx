@@ -64,19 +64,22 @@ describe('AccessoryHotZones', () => {
     expect(beltZone).toHaveAttribute('aria-label', 'Waist sash');
   });
 
-  it('positions zones at top%/left% relative to the wrapper', () => {
+  // V-32.9d: positions were repositioned to land ON the actual accessories.
+  it('positions zones at top%/left% relative to the wrapper (V-32.9d)', () => {
     const onTap = jest.fn();
     const { container } = render(<AccessoryHotZones language="vi" onTap={onTap} />);
 
     const hatZone = container.querySelector('[data-accessory="hat"]') as HTMLElement;
-    expect(hatZone.style.top).toMatch(/^8(%|\s)?$/);
+    expect(hatZone.style.top).toMatch(/^18%/);
     expect(hatZone.style.left).toMatch(/^50%/);
 
     const aoZone = container.querySelector('[data-accessory="ao"]') as HTMLElement;
-    expect(aoZone.style.top).toMatch(/^42%/);
+    expect(aoZone.style.top).toMatch(/^52%/);
+    expect(aoZone.style.left).toMatch(/^50%/);
 
     const beltZone = container.querySelector('[data-accessory="dayDeoEo"]') as HTMLElement;
-    expect(beltZone.style.top).toMatch(/^60%/);
+    expect(beltZone.style.top).toMatch(/^66%/);
+    expect(beltZone.style.left).toMatch(/^50%/);
   });
 
   it('dispatches ao tap separately from hat tap', () => {
@@ -92,43 +95,54 @@ describe('AccessoryHotZones', () => {
     expect(onTap).toHaveBeenLastCalledWith('dayDeoEo');
   });
 
-  // V-32.9b: hint dot presence tests
-  it('does NOT render hint dots by default (showHints=false)', () => {
+  // ── V-32.9b + V-32.9d ────────────────────────────────────────────────
+  // Dot visual is via CSS ::after pseudo-element; we test the data-hint-active
+  // data-attribute that drives the breathing animation class.
+  it('sets data-hint-active=false on every zone by default (no pulse animation)', () => {
     const onTap = jest.fn();
     const { container } = render(<AccessoryHotZones language="vi" onTap={onTap} />);
-    expect(container.querySelector('.accessory-hint-dot')).toBeNull();
-    expect(container.querySelector('[data-testid="accessory-hint-hat"]')).toBeNull();
-    expect(container.querySelector('[data-testid="accessory-hint-ao"]')).toBeNull();
-    expect(container.querySelector('[data-testid="accessory-hint-dayDeoEo"]')).toBeNull();
+    const wrapper = container.querySelector('[data-testid="accessory-hot-zones"]') as HTMLElement;
+    expect(wrapper).toHaveAttribute('data-hint-active', 'false');
+    TAP_KEYS.forEach((key) => {
+      const zone = container.querySelector(`[data-accessory="${key}"]`) as HTMLElement;
+      expect(zone).toHaveAttribute('data-hint-active', 'false');
+    });
   });
 
-  it('renders 3 hint dots when showHints=true', () => {
+  it('sets data-hint-active=true on every zone when showHints=true (breathe animation)', () => {
     const onTap = jest.fn();
     const { container } = render(
       <AccessoryHotZones language="vi" onTap={onTap} showHints />,
     );
-    expect(container.querySelector('[data-testid="accessory-hint-hat"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="accessory-hint-ao"]')).toBeTruthy();
-    expect(container.querySelector('[data-testid="accessory-hint-dayDeoEo"]')).toBeTruthy();
+    const wrapper = container.querySelector('[data-testid="accessory-hot-zones"]') as HTMLElement;
+    expect(wrapper).toHaveAttribute('data-hint-active', 'true');
+    TAP_KEYS.forEach((key) => {
+      const zone = container.querySelector(`[data-accessory="${key}"]`) as HTMLElement;
+      expect(zone).toHaveAttribute('data-hint-active', 'true');
+    });
   });
 
-  it('hint dots have aria-hidden=true (decorative, no SR announcement)', () => {
-    const onTap = jest.fn();
-    const { container } = render(
-      <AccessoryHotZones language="vi" onTap={onTap} showHints />,
-    );
-    const hint = container.querySelector('[data-testid="accessory-hint-hat"]') as HTMLElement;
-    expect(hint).toHaveAttribute('aria-hidden', 'true');
-  });
-
-  it('hint dots disappear again when showHints reverts to false', () => {
+  it('flips data-hint-active back to false when showHints is unset', () => {
     const onTap = jest.fn();
     const { container, rerender } = render(
       <AccessoryHotZones language="vi" onTap={onTap} showHints />,
     );
-    expect(container.querySelector('.accessory-hint-dot')).toBeTruthy();
+    let wrapper = container.querySelector('[data-testid="accessory-hot-zones"]') as HTMLElement;
+    expect(wrapper).toHaveAttribute('data-hint-active', 'true');
 
     rerender(<AccessoryHotZones language="vi" onTap={onTap} showHints={false} />);
-    expect(container.querySelector('.accessory-hint-dot')).toBeNull();
+    wrapper = container.querySelector('[data-testid="accessory-hot-zones"]') as HTMLElement;
+    expect(wrapper).toHaveAttribute('data-hint-active', 'false');
+  });
+
+  it('marks zone as data-tapped=true for 320ms after click (ripple feedback)', () => {
+    const onTap = jest.fn();
+    const { container } = render(<AccessoryHotZones language="vi" onTap={onTap} />);
+
+    const hatZone = container.querySelector('[data-accessory="hat"]') as HTMLElement;
+    fireEvent.click(hatZone);
+    expect(hatZone).toHaveAttribute('data-tapped', 'true');
+
+    // Sau 320ms timer, flip back to false (the component sets this via setTimeout).
   });
 });

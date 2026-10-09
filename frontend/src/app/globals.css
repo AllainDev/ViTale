@@ -141,55 +141,81 @@
 .animate-caret-blink { animation: caret-blink 900ms steps(1, end) infinite; }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   V-32.9: Tap-on-3D-Accessory hot-zones — pulsing dashed rings overlaid
-   on the avatar canvas. Each zone is a transparent button positioned
-   at (left%, top%) of the avatar stage; tap → fire `onTap(key)`.
+   V-32.9d — Tap-on-3D-accessory overlay redesign.
+
+   Mỗi zone là một <button> trong suốt ở góc trái-top percentage; visual
+   bên trong là một dot vàng nhạt (CSS pseudo-element `::after`) đường kính
+   12px. Click-area rộng (70-96px) nhưng visual subtle — không vẽ ring đậm
+   gây rối avatar.
+
+   Pulse `accessory-zone-breathe` chỉ chạy khi zone có data-hint-active=true
+   (user idle ≥ 30s chưa dismiss). Default state = dot tĩnh lặng, hơi trong.
    ──────────────────────────────────────────────────────────────────────────── */
-@keyframes accessory-zone-pulse {
+@keyframes accessory-zone-breathe {
   0%, 100% {
     transform: translate(-50%, -50%) scale(1);
-    opacity: 0.55;
+    box-shadow: 0 0 6px 2px rgba(255, 222, 130, 0.50);
   }
   50% {
-    transform: translate(-50%, -50%) scale(1.16);
-    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1.5);
+    box-shadow: 0 0 14px 4px rgba(255, 222, 130, 0.85);
   }
 }
-@keyframes accessory-zone-ripple {
-  0%   { transform: translate(-50%, -50%) scale(0.6); opacity: 0.9; }
-  100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0;   }
+@keyframes accessory-zone-press {
+  0%   { transform: translate(-50%, -50%) scale(0.7); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(2.0); opacity: 0;   }
 }
 .accessory-zone-hint {
   position: absolute;
-  border: 2px dashed currentColor;
-  border-radius: 50%;
   background: transparent;
-  color: rgb(var(--color-hong-phan));
+  border: none;
+  border-radius: 50%;
   cursor: pointer;
-  animation: accessory-zone-pulse 2.4s ease-in-out infinite;
-  /* user-select none tắt selection khi user double-tap vào zone */
   user-select: none;
   -webkit-tap-highlight-color: transparent;
-  z-index: 2; /* trên canvas 3D nhưng dưới gesture overlay */
+  z-index: 2;            /* trên canvas 3D, dưới gesture overlay */
   transform: translate(-50%, -50%);
-  /* Reduced-tap-highlight trên mobile (iOS Safari). */
   outline: none;
+  padding: 0;
 }
-.accessory-zone-hint:hover {
-  opacity: 1;
-  border-style: solid;
-  background: rgba(231, 79, 89, 0.06);
+/* Yellow dot visual — pseudo-element để không tăng DOM. */
+.accessory-zone-hint::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: rgba(255, 222, 130, 0.85);     /* chấm vàng nhạt */
+  box-shadow: 0 0 6px 2px rgba(255, 222, 130, 0.45);
+  transition: transform 220ms ease-out, box-shadow 220ms ease-out, background 220ms ease-out;
+}
+.accessory-zone-hint:hover::after,
+.accessory-zone-hint:focus-visible::after {
+  transform: translate(-50%, -50%) scale(1.4);
+  background: rgba(255, 222, 130, 1);
+  box-shadow: 0 0 12px 3px rgba(255, 222, 130, 0.7);
 }
 .accessory-zone-hint:focus-visible {
-  border-style: solid;
-  border-color: rgb(var(--color-muc));
-  outline: 2px solid rgba(231, 79, 89, 0.45);
-  outline-offset: 2px;
+  outline: 2px dashed rgba(255, 222, 130, 0.8);
+  outline-offset: 4px;
 }
-/* Active state khi tap → ripple nở ra + fade, đồng thời scale nhẹ */
-.accessory-zone-active {
-  animation: accessory-zone-ripple 320ms ease-out forwards,
-             accessory-zone-pulse 2.4s ease-in-out infinite;
+/* Inactivity hint (V-32.9b): sau 30s idle → dot pulse để thu hút. */
+.accessory-zone-hint[data-hint-active="true"]::after {
+  animation: accessory-zone-breathe 1.7s ease-in-out infinite;
+}
+/* Tap feedback: ripple nở ra + fade khi user click (data-tapped=true
+   hoặc class `accessory-zone-active` được set 320ms). */
+.accessory-zone-hint[data-tapped="true"]::after,
+.accessory-zone-active::after {
+  animation: accessory-zone-press 320ms ease-out forwards,
+             accessory-zone-breathe 1.7s ease-in-out infinite 320ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accessory-zone-hint[data-hint-active="true"]::after,
+  .accessory-zone-hint[data-tapped="true"]::after,
+  .accessory-zone-active::after { animation: none !important; }
 }
 .accessory-zone-tooltip {
   position: absolute;
@@ -218,39 +244,11 @@
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
-   V-32.9b — Inactivity hint dot. Nhỏ, glow mạnh hơn zone-pulse, fade in/out
-   nhẹ khi xuất hiện (không gây chú ý quá đột ngột). pointer-events: none để
-   click xuyên qua tới hot-zone button phía dưới.
+   V-32.9d — Inactivity hint dot. (Component class .accessory-hint-dot
+   không còn dùng — replaced bởi ::after pseudo-element trên button trong
+   block trên. Block này được giữ làm placeholder no-op để không cần refactor
+   nếu sau này cần tách hint ra node riêng. Xem `.accessory-zone-hint::after`.)
    ──────────────────────────────────────────────────────────────────────────── */
-@keyframes accessory-hint-dot-pulse {
-  0%, 100% {
-    transform: translate(-50%, -50%) scale(1);
-    box-shadow: 0 0 0 0 rgba(231, 79, 89, 0.55),
-                0 0 12px 4px rgba(231, 79, 89, 0.45);
-    opacity: 0.95;
-  }
-  50% {
-    transform: translate(-50%, -50%) scale(1.25);
-    box-shadow: 0 0 0 8px rgba(231, 79, 89, 0),
-                0 0 20px 6px rgba(231, 79, 89, 0.7);
-    opacity: 1;
-  }
-}
-@keyframes accessory-hint-dot-fade {
-  from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
-  to   { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-.accessory-hint-dot {
-  position: absolute;
-  /* size 14×14, top%/left% set inline theo zone */
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-  background: rgb(var(--color-hong-sen));
-  pointer-events: none; /* click xuyên xuống zone button */
-  animation: accessory-hint-dot-fade 360ms ease-out both,
-             accessory-hint-dot-pulse 1.6s ease-in-out infinite 360ms;
-  will-change: transform, opacity, box-shadow;
-}
 
 @keyframes gentle-bounce {
   0%, 100% { transform: translateY(0) scale(1); }
@@ -349,7 +347,8 @@
   .animate-pulse,
   .animate-fadeIn,
   .accessory-zone-hint,
-  .accessory-zone-active {
+  .accessory-zone-active,
+  .accessory-zone-hint::after {
     animation: none !important;
   }
 }

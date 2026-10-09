@@ -4,7 +4,7 @@ import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
-import { getAccessoryPrompt, type AccessoryKey } from '../lib/accessoryStories';
+import { getAccessoryPrompt, getAccessoryDisplay, type AccessoryKey } from '../lib/accessoryStories';
 import {
   listSessions,
   saveSession as persistSession,
@@ -37,7 +37,7 @@ interface ChatContextValue {
   /** True khi model bắt đầu gửi content (deltas). Avatar nên 'talking'. */
   isSpeaking: boolean;
   sessionId: string | null;
-  sendMessage: (text: string) => Promise<void>;
+  sendMessage: (text: string, displayText?: string) => Promise<void>;
   clearChat: () => void;
   /** Local list of past sessions (newest first). */
   sessions: StoredSession[];
@@ -221,13 +221,18 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const sendMessage = useCallback(async (text: string) => {
+  const sendMessage = useCallback(async (text: string, displayText?: string) => {
     if (!text.trim() || isStreaming) return;
+
+    // V-32.9d: `displayText` (optional) cho phép caller (askAboutAccessory) gửi
+    // retrieval prompt đầy đủ cho LLM nhưng chat chỉ hiện short label "Áo dài"
+    // — tránh prompt dài nhiều chữ hiện trong lịch sử chat gây noise.
+    const visible = (displayText ?? text).trim() || text;
 
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
       role: 'user',
-      content: text,
+      content: visible,
       timestamp: Date.now(),
     };
     const assistantId = crypto.randomUUID();
@@ -416,14 +421,16 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // V-32.9: Auto-ask câu hỏi theo hot-zone accessory được chạm.
-  // Lấy prompt đã viết sẵn (vi/en) theo ngôn ngữ hiện tại, đẩy vào sendMessage.
-  // Vì askAboutAccessory gọi sendMessage (đã có isStreaming + quota guard), không
-  // cần guard lặp lại.
+  // V-32.9d: gửi retrieval prompt đầy đủ cho LLM, NHƯNG chat chỉ hiện
+  //   display name "Áo dài" / "Nón lá" / "Dây đeo eo" thay vì prompt dài.
+  // Vì askAboutAccessory gọi sendMessage (đã có isStreaming + quota guard),
+  // không cần guard lặp lại.
   // V-32.9b: tap-zone = user đã "khám phá" tính năng → tự động dismiss hint dot.
   const askAboutAccessory = useCallback(async (key: AccessoryKey) => {
     dismissAccessoryHint();
     const prompt = getAccessoryPrompt(key, language);
-    await sendMessage(prompt);
+    const label = getAccessoryDisplay(key, language);
+    await sendMessage(prompt, label);
   // sendMessage captured đã ổn định (useCallback ref), language lấy từ closure.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sendMessage, language, dismissAccessoryHint]);
