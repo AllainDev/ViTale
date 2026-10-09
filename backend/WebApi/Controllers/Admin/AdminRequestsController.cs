@@ -44,6 +44,7 @@ public class AdminRequestsController : StaffControllerBase
     [HttpGet]
     public async Task<IActionResult> List(
         [FromQuery] string? type, [FromQuery] string? status, [FromQuery] string? assignee, [FromQuery] string? search,
+        [FromQuery] DateOnly? from = null, [FromQuery] DateOnly? to = null,
         [FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
     {
         page = Math.Max(1, page);
@@ -57,6 +58,10 @@ public class AdminRequestsController : StaffControllerBase
                 return Ok(new RequestListResponse([], 0, new Dictionary<string, int>()));
             query = query.Where(r => r.Type == t);
         }
+
+        // V3-20: lọc theo ngày tạo (giờ VN, gồm cả ngày `to`).
+        if (from is { } f) { var fu = DateTime.SpecifyKind(f.ToDateTime(TimeOnly.MinValue).AddHours(-7), DateTimeKind.Utc); query = query.Where(r => r.CreatedAt >= fu); }
+        if (to is { } t2) { var tu = DateTime.SpecifyKind(t2.AddDays(1).ToDateTime(TimeOnly.MinValue).AddHours(-7), DateTimeKind.Utc); query = query.Where(r => r.CreatedAt < tu); }
 
         var counts = (await query.GroupBy(r => r.Status).Select(g => new { g.Key, Count = g.Count() }).ToListAsync(ct))
             .ToDictionary(x => x.Key.ToString(), x => x.Count);

@@ -28,6 +28,8 @@ function PageInner() {
   const [assignee, setAssignee] = useState<'any' | 'me' | 'unassigned'>('any');
   const [search, setSearch] = useState('');
   const [searchInput, setSearchInput] = useState('');
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
   const [page, setPage] = useState(1);
   const [items, setItems] = useState<ListItem[]>([]);
   const [total, setTotal] = useState(0);
@@ -58,10 +60,12 @@ function PageInner() {
       if (status) qs.set('status', status);
       if (assignee !== 'any') qs.set('assignee', assignee);
       if (search) qs.set('search', search);
+      if (from) qs.set('from', from);
+      if (to) qs.set('to', to);
       const res = await adminFetch<{ items: ListItem[]; total: number; counts: Record<string, number> }>(`/admin/requests?${qs.toString()}`);
       setItems(res.items); setTotal(res.total); setCounts(res.counts); setError('');
     } catch (err) { setError(adminErrorText(err)); } finally { setLoading(false); }
-  }, [type, status, assignee, search, page]);
+  }, [type, status, assignee, search, from, to, page]);
 
   // Debounce 300 ms cho search
   useEffect(() => {
@@ -118,6 +122,8 @@ function PageInner() {
           <option value="me">Của tôi</option>
           <option value="unassigned">Chưa ai nhận</option>
         </select>
+        <label className="text-xs text-chu-phu">Từ <input type="date" aria-label="Từ ngày" value={from} max={to || undefined} onChange={e => { setFrom(e.target.value); setPage(1); }} className="ml-1 h-9 rounded-md border border-stone-300 px-2 text-sm" /></label>
+        <label className="text-xs text-chu-phu">Đến <input type="date" aria-label="Đến ngày" value={to} min={from || undefined} onChange={e => { setTo(e.target.value); setPage(1); }} className="ml-1 h-9 rounded-md border border-stone-300 px-2 text-sm" /></label>
         <div className="flex flex-wrap gap-1.5">
           {(['all', ...Object.keys(counts).sort()]).map(s => (
             <button key={s} type="button"

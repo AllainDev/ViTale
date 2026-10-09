@@ -24,13 +24,21 @@ public class RequestsController : ControllerBase
     private readonly ApplicationDbContext _db;
     private readonly IEmailService _email;
     private readonly ILogger<RequestsController> _logger;
+    private readonly IErrorLogWriter _errorLog;
 
-    public RequestsController(ApplicationDbContext db, IEmailService email, ILogger<RequestsController> logger)
+    public RequestsController(ApplicationDbContext db, IEmailService email, ILogger<RequestsController> logger, IErrorLogWriter errorLog)
     {
         _db = db;
         _email = email;
         _logger = logger;
+        _errorLog = errorLog;
     }
+
+    /// <summary>V3-20: SMTP lỗi ⇒ phiếu vẫn lưu, ghi app_error_logs để admin thấy ở Nhật ký lỗi (không ghi email khách).</summary>
+    private Task LogEmailFailureAsync(string code, Exception? ex) => _errorLog.WriteAsync(AppErrorLog.Create(
+        traceId: WebApi.Middleware.TraceIds.Current(HttpContext), source: "server", level: "Warning",
+        message: $"Request {code}: confirmation email not sent", method: Request.Method, path: Request.Path.Value,
+        statusCode: 201, errorCode: "REQUEST_EMAIL_FAILED", exceptionType: ex?.GetType().FullName, stack: null));
 
     internal static string NewCode() =>
         "VT-" + string.Create(6, 0, (span, _) =>
@@ -112,10 +120,12 @@ public class RequestsController : ControllerBase
                 _db.CustomerRequestEvents.Add(CustomerRequestEvent.Create(request.Id, null, "email", null, null, "confirmation sent"));
                 await _db.SaveChangesAsync(ct);
             }
+            else await LogEmailFailureAsync(request.Code, null);
         }
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Sending emails for request {Code} failed", request.Code);
+            await LogEmailFailureAsync(request.Code, ex);
         }
 
         return StatusCode(201, new CreateRequestResponse(request.Code));

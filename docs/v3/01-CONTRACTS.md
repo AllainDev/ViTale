@@ -25,6 +25,7 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | `IMAGE_INVALID` | 400 | Ảnh không phải JPEG/PNG/WebP (kiểm chữ ký file trên R2, sai ⇒ xoá object) | V3-10 |
 | `IMAGE_TOO_LARGE` | 400 | Ảnh > 8 MB; `details: { maxBytes }` | V3-10 |
 | `IMAGE_VERIFY_FAILED` | 400 | Không tìm thấy object đã upload trên R2 | V3-10 |
+| `REQUEST_EMAIL_FAILED` | — (chỉ log) | Gửi email xác nhận phiếu thất bại; ghi `app_error_logs` level Warning, phiếu vẫn 201 | V3-20 |
 
 `GUEST_LIMIT_REACHED` (D14) **bỏ** — thay bằng `CHAT_LOGIN_REQUIRED` + `CHAT_DAILY_LIMIT_REACHED`.
 
@@ -53,6 +54,7 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | POST `/api/v1/auth/logout-all` | đã đăng nhập (tài khoản) | thu hồi mọi refresh token của tài khoản + xoá cookie ⇒ `{ success, revoked }` | V3-15 |
 | POST `/api/v1/events` | ai cũng gọi (rate limit 60/phút/IP) | `{ name, sessionId, lang?, props? }` gửi bằng `sendBeacon` (`text/plain`). `name` ∈ `guide_open, demo_question, login, unlock, chat_message, destination_open, checkin_attempt`, khác ⇒ 400 `VALIDATION_ERROR`. Props chỉ nhận `mode, result, reason, province, device, source` (≤ 40 ký tự); `device` server tự suy từ User-Agent; quốc gia từ `CF-IPCountry`. Không lưu IP ⇒ 204 | V3-19 |
 | GET `/api/v1/admin/reports/insights?from&to` | Manager | `{ sales: { claimed, claimsByDay, claimsByDoll, batches[{ label, doll, issued, claimed, rate, medianDaysToClaim }] }, funnel[{ step, sessions }], requests: { byType, byStatus, medianFirstResponseHours, over24hRate, overdue[{ id, code, type, createdAt, hoursWaiting }] }, checkins: { total, byProvince, topCheckpoints, attempts, rejected, reasons }, audience: { sessions, lang, country, device }, chat: { byDay[{ date, member, premium, tokens }], dailyTokenBudget, injectionFlags } }` | V3-19 |
+| GET `/api/v1/admin/requests` | Manager / Admin | thêm `from`, `to` (YYYY-MM-DD, ngày VN, gồm cả ngày `to`) lọc theo ngày tạo | V3-20 |
 | GET `/health` (công khai) | — | chỉ `{ status }` + HTTP 200/503 (bỏ `database`, `version`, `timestamp`) | V3-03 |
 
 ## DB mới / đổi

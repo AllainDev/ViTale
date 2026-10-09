@@ -22,6 +22,31 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-20 — Test phiếu yêu cầu end-to-end — ✅
+- Ngày: 2026-10-09
+- Commit: xem `git log --grep "V3-20"`
+- File: tạo `WebApi.IntegrationTests/RequestsE2eMatrixTests.cs` (8), `frontend/e2e/requests-matrix.spec.ts` (4). Sửa nhỏ: `RequestsController.cs` (SMTP lỗi ⇒ ghi `app_error_logs` `REQUEST_EMAIL_FAILED`), `AdminRequestsController.cs` + `app/admin/requests/page.tsx` (lọc ngày `from`/`to` — ma trận yêu cầu, trước chưa có).
+- Ma trận:
+  | # | Kịch bản | Kết quả | Test |
+  |---|---|---|---|
+  | 1 | 4 loại: đúng loại + trường riêng, mã `VT-XXXXXX`, email đúng ngôn ngữ, đúng hàng đợi | PASS | `M1_…` + `RequestsTests.Create_Order_Ok` |
+  | 2 | Khách đăng nhập gửi ⇒ gắn traveler, hiện "Phiếu của tôi" | PASS | `M2_…` |
+  | 3 | Danh sách: phân trang, lọc loại/trạng thái/ngày, tìm email/mã | PASS (sau khi thêm lọc ngày) | `M3_…`, e2e `#3` |
+  | 4 | Nhận, đổi trạng thái, ghi chú, lịch sử ai/khi nào; luồng sai bị chặn | PASS | `M4_…`, `RequestsTests.InvalidTransition_409…` |
+  | 5 | Manager không thấy AccountSupport; Admin không thấy Order; khách B không thấy phiếu A | PASS | `RequestsTests.Manager_…404`, `M5_…`, `M2_…` |
+  | 6 | `<img onerror>` hiện dạng chữ; quá dài ⇒ 400 | PASS | `M6_…`, e2e `#6`, `RequestsTests.EmailBody_IsHtmlEncoded` |
+  | 7 | 6 phiếu/10 phút ⇒ 429; bấm Gửi 5 lần ⇒ 1 phiếu | PASS | `RequestsTests.RateLimit_…`, e2e `#7` ×2 |
+  | 8 | SMTP lỗi ⇒ vẫn lưu, khách thấy thành công, có `app_error_logs` | PASS (sau khi sửa — trước chỉ ghi logger) | `M8_…` |
+  | 9 | Phiếu > 24 h chưa nhận ⇒ dashboard | PASS | `M9_…`, e2e `admin-insights` |
+- Kiểm chứng: verify.ps1 PASS (build 0 lỗi; BE 544/544; tsc 0; jest 390/390); 8/8 integration; 4/4 e2e.
+- Lệch so với task:
+  - Giới hạn nội dung thật là **4000** ký tự (form + server cùng số) ⇒ test 4001 ⇒ 400, không phải 2001.
+  - Không dùng Mailpit — dùng `IEmailService` giả có sẵn trong test (dựng từ template thật).
+  - "Khách A đổi id trên URL/API xem phiếu B": không có API công khai xem phiếu theo id; "Phiếu của tôi" chỉ trả phiếu của mình ⇒ kiểm theo cách đó.
+- FINDINGS mới: không.
+- Việc chủ dự án: không.
+- Effort task kế: V3-21 = M.
+
 ## TASK-V3-19 — Thống kê có tác dụng — ✅
 - Ngày: 2026-10-09
 - Commit: xem `git log --grep "V3-19"`
