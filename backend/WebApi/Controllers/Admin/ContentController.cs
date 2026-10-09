@@ -371,6 +371,7 @@ public class ContentController : StaffControllerBase
     /// <b>chưa công khai</b>; ảnh Commons được tải về R2 (lỗi ảnh không chặn điểm, trả trong <c>errors</c>).
     /// </summary>
     [HttpPost("checkpoints/import")]
+    [RequestSizeLimit(10 * 1024 * 1024)] // V3-22: file JSON nhiều tỉnh
     public async Task<IActionResult> ImportDestinations([FromBody] List<DestinationImportItem> items, CancellationToken ct)
     {
         if (items is null || items.Count == 0 || items.Count > 100)

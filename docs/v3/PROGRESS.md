@@ -22,6 +22,27 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-22 — Kiểm thử tải — ✅
+- Ngày: 2026-10-09
+- Commit: xem `git log --grep "V3-22"`
+- File: tạo `loadtest/` (`lib.js`, `smoke.js`, `load.js`, `spike.js`, `soak.js`, `abuse.js`, `slow_client.py`, `prepare-users.sh`, `seed-destinations.sql`, `README.md`), `backend/Infrastructure/Services/Providers/MockChatProvider.cs`, `backend/WebApi.IntegrationTests/LoadHardeningTests.cs`, `docs/v3/LOADTEST-REPORT.md`; xoá `loadtest.js`; sửa `ChatProviderChainBuilder.cs` (`AI_PROVIDER=mock`), `Program.cs` (Kestrel body 100 KB, rate limit register / forgot-password / resend-verification, thứ tự Serilog ↔ exception handler), `ExceptionHandlingMiddleware.cs` (`BadHttpRequestException` ⇒ 413/400, không ghi DB), `ContentController.cs` + `QrController.cs` (`[RequestSizeLimit]`), `ErrorLoggingTests.cs` (+1 test).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | k6 load / spike / abuse / soak + slow client (1 vCPU 512 MiB, mock AI) | lần 2: 0 lỗi; spike 100 VU ≈ 356 RPS p95 71 ms; soak 30 phút RAM ổn định 194 MiB — chi tiết `LOADTEST-REPORT.md` |
+  | abuse lần 2 | đăng ký 10 rồi 429; body 5 MB ⇒ 413; 401/429 log mức INF |
+  | `test ! -e loadtest.js` | OK |
+  | verify.ps1 | PASS — build 0 lỗi; BE 561/561; tsc 0; jest 390/390 |
+- Lệch / quyết định:
+  - Mock provider nhận cả môi trường `LoadTest` (không chỉ Development): Development bật log SQL ra console ⇒ làm sai số đo.
+  - Thêm rate limit `forgot-password` + `resend-verification` (ngoài danh sách task): cùng lỗ hổng gửi email không giới hạn như register.
+  - Sửa thứ tự middleware log (ngoài danh sách): lần 1 thấy mọi 401/429 bị log `ERR 500` + stack trace.
+  - Test 413 viết dạng unit cho middleware — TestServer không áp `MaxRequestBodySize`; giới hạn thật đã kiểm bằng k6 + curl trên container.
+  - DB tải = Postgres local, không phải Neon branch.
+- FINDINGS mới: không.
+- Việc chủ dự án: deploy BE; (tuỳ chọn) đồng ý chạy `smoke.js` lên production; giữ cấu hình Cloud Run theo §3 báo cáo.
+- Effort task kế: V3-23 = M.
+
 ## TASK-V3-21 — Sức khoẻ hệ thống chi tiết — ✅
 - Ngày: 2026-10-09
 - Commit: xem `git log --grep "V3-21"`

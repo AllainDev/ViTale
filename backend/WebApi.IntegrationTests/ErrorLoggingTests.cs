@@ -110,6 +110,28 @@ public class ErrorLoggingTests
     }
 
     [Fact]
+    public async Task OversizedBody_Returns413_AndIsNotLogged()
+    {
+        // V3-22: Kestrel ném BadHttpRequestException(413) khi body vượt giới hạn — trước đây rơi vào catch chung ⇒ 500 + ghi DB.
+        var writer = new CapturingWriter();
+        var mw = new ExceptionHandlingMiddleware(
+            _ => throw new Microsoft.AspNetCore.Http.BadHttpRequestException("too big", StatusCodes.Status413PayloadTooLarge),
+            NullLogger<ExceptionHandlingMiddleware>.Instance,
+            writer,
+            new HostingEnv(false));
+
+        var ctx = new DefaultHttpContext();
+        ctx.Response.Body = new MemoryStream();
+
+        await mw.InvokeAsync(ctx);
+
+        ctx.Response.StatusCode.Should().Be(413);
+        ctx.Response.Body.Position = 0;
+        (await new StreamReader(ctx.Response.Body).ReadToEndAsync()).Should().Contain("\"errorCode\":\"PAYLOAD_TOO_LARGE\"");
+        writer.Entries.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task AppException_MapsCodeAndStatus()
     {
         var writer = new CapturingWriter();

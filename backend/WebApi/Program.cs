@@ -40,6 +40,10 @@ try
     Infrastructure.Services.DollTokenSecret.Resolve(builder.Configuration);
 
     // ── Serilog full configuration ──────────────────────────────────────────
+    // V3-22: body tối đa 100 KB (mặc định Kestrel 30 MB ⇒ 1 IP gửi body 5 MB vẫn được đọc + parse).
+    // Endpoint cần lớn hơn tự khai [RequestSizeLimit] (upload ảnh, import QR/điểm đến, thao tác hàng loạt).
+    builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 100 * 1024);
+
     builder.Host.UseSerilog((ctx, cfg) =>
     {
         cfg
@@ -338,6 +342,11 @@ try
                 ("/api/v1/requests",                 true,  5,   600),
                 ("/api/v1/events",                   true,  60,  60),  // V3-19: beacon thống kê
                 ("/api/v1/internal",                 true,  10,  60),  // V3-21: job snapshot
+                // V3-22: các endpoint gửi email/tạo tài khoản — chặn spam đốt hạn mức email miễn phí.
+                // 10/10 phút/IP vẫn đủ cho cả đoàn khách đăng ký chung wifi khách sạn.
+                ("/api/v1/auth/register",            true,  10,  600),
+                ("/api/v1/auth/forgot-password",     true,  5,   600),
+                ("/api/v1/auth/resend-verification", true,  5,   600),
             ];
 
             foreach (var rule in rules)
@@ -647,21 +656,22 @@ try
     if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")
         app.Use((ctx, next) => { ctx.Request.Scheme = "https"; return next(); });
 
-    // 1. Exception handling — bắt mọi thứ bên dưới
-    app.UseMiddleware<ExceptionHandlingMiddleware>();
-
-    // 1b. Push TraceId vào Serilog LogContext cho mọi log trong request này.
+    // 1. Push TraceId vào Serilog LogContext cho mọi log trong request này.
     app.Use(async (ctx, next) =>
     {
         using (Serilog.Context.LogContext.PushProperty("TraceId", WebApi.Middleware.TraceIds.Current(ctx)))
             await next();
     });
 
-    // 2. Serilog request logging
+    // 1b. Serilog request logging — BỌC NGOÀI exception handling (V3-22): đặt bên trong thì AppException 401/429
+    // bị ghi thành "ERR responded 500" kèm stack trace dù khách nhận đúng mã.
     app.UseSerilogRequestLogging(opts =>
     {
         opts.MessageTemplate = "HTTP {RequestMethod} {RequestPath} responded {StatusCode} in {Elapsed:0.0000}ms";
     });
+
+    // 2. Exception handling — bắt mọi thứ bên dưới
+    app.UseMiddleware<ExceptionHandlingMiddleware>();
 
     // 3. CORS before auth
     app.UseCors("ViTalePolicy");

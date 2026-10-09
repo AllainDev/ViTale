@@ -94,3 +94,9 @@
 - **Số lần**: 1
 - **Chuyện gì xảy ra**: chạy `verify.ps1` nền cho V3-21 rồi sửa luôn file backend của V3-22 ⇒ `dotnet build` song song báo file DLL bị testhost khoá; nếu verify chưa qua bước build thì kết quả verify sẽ là code lẫn 2 task.
 - **Cách phòng tránh (BẮT BUỘC làm)**: khi verify đang chạy chỉ được ĐỌC (task file, code). Sửa file / build chỉ sau khi verify xong và đã commit task đang làm.
+
+### L-012 — `MSYS_NO_PATHCONV=1` làm hỏng đường dẫn `/c/...` của lệnh docker khác
+- **Ngày / task**: 2026-10-09 / TASK-V3-22 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: đặt `export MSYS_NO_PATHCONV=1` để `-v ...:/scripts` của k6 không bị Git Bash đổi; cùng shell đó `docker run --env-file /c/Users/...` không còn được đổi sang `C:\...` ⇒ container API không chạy, cả lượt k6 sau báo lỗi 100 %.
+- **Cách phòng tránh (BẮT BUỘC làm)**: khi đã bật `MSYS_NO_PATHCONV=1`, mọi đường dẫn file truyền cho chương trình Windows phải đổi bằng `cygpath -w` (hoặc `pwd -W`). Sau khi khởi động lại container luôn `curl /health` trước khi chạy tải.

@@ -47,6 +47,7 @@ public class QrController : ControllerBase
 
     /// <summary>V3-01: xác nhận bản xem trước ⇒ tạo lô + mã mới + gắn mã cũ vào lô (1 transaction).</summary>
     [HttpPost("import/commit")]
+    [RequestSizeLimit(2 * 1024 * 1024)] // V3-22: danh sách token dài
     public async Task<IActionResult> ImportCommit([FromBody] QrImportCommitRequest body, CancellationToken ct)
     {
         var result = await _import.CommitAsync(body.PreviewId, body.BatchLabel, body.Note, GetCurrentStaffId(), ct);
@@ -96,6 +97,7 @@ public class QrController : ControllerBase
 
     /// <summary>V27: xuất ZIP — body chỉ định tokenIds HOẶC batchId + includeRevoked.</summary>
     [HttpPost("export")]
+    [RequestSizeLimit(2 * 1024 * 1024)] // V3-22: danh sách token dài
     public async Task<IActionResult> Export([FromBody] QrExportRequest request, CancellationToken ct)
     {
         if (!ModelState.IsValid) throw new ValidationException("Invalid request body.");
@@ -166,6 +168,7 @@ public class QrController : ControllerBase
     public record BulkRevokeBody(IReadOnlyList<Guid> TokenIds, string Reason);
 
     [HttpPost("tokens/bulk-revoke")]
+    [RequestSizeLimit(2 * 1024 * 1024)] // V3-22: danh sách token dài
     public async Task<IActionResult> BulkRevoke([FromBody] BulkRevokeBody body, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(body.Reason)) throw new ValidationException("Reason required.");
@@ -180,6 +183,7 @@ public class QrController : ControllerBase
     public record BulkPrintBody(IReadOnlyList<Guid> TokenIds);
 
     [HttpPost("tokens/bulk-print")]
+    [RequestSizeLimit(2 * 1024 * 1024)] // V3-22: danh sách token dài
     public async Task<IActionResult> BulkPrint([FromBody] BulkPrintBody body, CancellationToken ct)
     {
         var staffId = GetCurrentStaffId();

@@ -80,6 +80,12 @@ public class ExceptionHandlingMiddleware
             await WriteErrorAsync(context, 503, "AI_SERVICE_UNAVAILABLE",
                 "AI service temporarily unavailable");
         }
+        catch (Microsoft.AspNetCore.Http.BadHttpRequestException ex)
+        {
+            // V3-22: Kestrel từ chối body quá lớn / request hỏng — lỗi của khách, không phải 500, không ghi app_error_logs.
+            await WriteErrorAsync(context, ex.StatusCode,
+                ex.StatusCode == StatusCodes.Status413PayloadTooLarge ? "PAYLOAD_TOO_LARGE" : "BAD_REQUEST", "Invalid request body.");
+        }
         catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
         {
             // Client huỷ request — không phải lỗi của server, không ghi DB.

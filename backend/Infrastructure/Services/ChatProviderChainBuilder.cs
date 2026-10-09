@@ -31,6 +31,12 @@ public class ChatProviderChainBuilder
         var providers = new List<IChatProvider>();
         int priority = 0;
 
+        // V3-22: provider giả cho kiểm thử tải — chỉ ở môi trường Development hoặc LoadTest (container đo tải local,
+        // hành vi như production nhưng không log SQL), không bao giờ ở Production.
+        if (string.Equals(Environment.GetEnvironmentVariable("AI_PROVIDER"), "mock", StringComparison.OrdinalIgnoreCase)
+            && Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT") is "Development" or "LoadTest")
+            return new ChatProviderChain([new MockChatProvider()], _loggerFactory.CreateLogger<ChatProviderChain>());
+
         // ── MiniMax (if enabled) — added FIRST so it is the primary (chủ dự án 2026-10-07) ──
         // F-046: MiniMax M-series has BPE issues with Vietnamese conversational
         // data (model layer bug — "Sparse Token Forgetting"). Lỗi dính chữ được sửa bởi segmenter tuỳ chọn
