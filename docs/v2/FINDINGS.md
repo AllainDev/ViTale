@@ -187,25 +187,13 @@
 - **Đề xuất**: TASK-V32.8d — thêm entry `Phở Hà Nội origin Hanoi Nam Định` (Wikipedia vi + en), `Bún chả Hà Nội` (Wikipedia vi), viết thận trọng, **không nêu địa chỉ quán ăn riêng lẻ** nếu không có nguồn — chỉ gợi ý khu vực (Hàng Mã, Bát Đàn…).
 - **Trạng thái**: 🆕 mới (chờ user xác nhận)
 
-### V-019 — `MessageBubble.test.tsx` 2 tsc error: `role: string` không gán được vào `ChatMessage.role` union
-- **Phát hiện khi làm**: TASK-V32.9b
-- **File / dòng**: `frontend/src/components/Chat/__tests__/MessageBubble.test.tsx:60` và `:73`
+### V-019 — `MessageBubble.test.tsx` 5 tsc error: `role: string` không gán được vào `ChatMessage.role` union (CLOSED — V-32.9g)
+- **Phát hiện khi làm**: TASK-V32.9b (2 ban đầu) + TASK-V32.9f (+3 cùng pattern ở loading-state tests).
+- **File / dòng**: `frontend/src/components/Chat/__tests__/MessageBubble.test.tsx` — lines 55/68 (pre-existing) + 93/113/124 (V-32.9f).
 - **Mức độ**: 🟡
-- **Mô tả**: `tsc --noEmit` báo 2 lỗi TS2322. Cùng pattern, hai test:
-  ```ts
-  const msg = { ...baseMsg, role: 'assistant', content: 'Xin chào' };
-  // baseMsg khai báo ở line 20: const baseMsg = { id: '1', timestamp: Date.now() };
-  // → role type widening thành `string`, không phải literal `"assistant" | "user" | "system"`.
-  render(<MessageBubble message={msg} />); // ERROR
-  ```
-  Ngược lại các test inline literal ở line 24/30/36/44/49 (`message={{ ...baseMsg, role: ..., content: ... }}`) **không báo lỗi** vì TS không widen qua JSX prop.
-- **Vì sao không sửa ngay**: scope V-32.9b (FE + hook `useIdleTimer` + hint dot) không liên quan test của component khác (`MessageBubble`). Lỗi pre-existing từ commit nào đó trước đó (rất có thể đã có sẵn từ trước V-32.9 vì V-32.9 không đụng `MessageBubble`). Verify pre-existing bằng cách stash V-32.9b changes → chạy `npx tsc --noEmit` → vẫn còn 2 lỗi.
-- **Đề xuất**: TASK-V32.9c (riêng, sau V-32.9b commit) — sửa 2 dòng trên bằng một trong:
-  1. Ép kiểu khi khai báo: `const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: 'Xin chào' };`
-  2. Dùng `as const` cho role: `{ ...baseMsg, role: 'assistant' as const, content: 'Xin chào' }`
-  3. Sửa `baseMsg` để có type: `const baseMsg: Pick<ChatMessage, 'id' | 'timestamp'> = ...`
-  Đề xuất #1 (rõ ràng nhất, sửa 2 dòng).
-- **Trạng thái**: 🆕 mới (chờ user xác nhận; KHÔNG cản commit V-32.9b vì `verify.ps1` không pass `test_failed` chỉ fail ở `tsc_errors` vốn so với baseline đã "không có moc baseline")
+- **Mô tả**: `tsc --noEmit` báo lỗi TS2322 vì `const msg = { ...baseMsg, role: 'assistant', content: 'X' }` widen literal `'assistant'` thành `string`, không còn tương thích với `ChatMessage.role: 'user' | 'assistant' | 'system'`. Test inline literal ở line 24/30/36/44/49 (trong JSX prop) không bị vì TS contextual typing giữ literal nguyên.
+- **Fix đã chọn (đề xuất #1 từ V-019)**: Annotate tường minh `const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: 'X' }` ở cả 5 sites; thêm `import type { ChatMessage } from '../../../types/chat'`. Tại sao đề xuất #1 thay vì #2/`as const`: rõ ràng intent, không tạo readonly infer, baseMsg có thể vẫn loose (chỉ annotate nơi cần dùng).
+- **Trạng thái**: ✅ đã xử lý — V-32.9g commit. Verify: `tsc --noEmit` 0 error (was 5); jest 376/376 pass (MessageBubble.test.tsx 11/11 pass riêng).
 
 ### V-020 — V-32.9e: Avatar accessory identity + 3 chat-rendering fixes (CLOSED)
 - **Phát hiện khi làm**: TASK-V32.9e (sau screenshot 2026-10-09 14:53)

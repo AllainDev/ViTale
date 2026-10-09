@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
+import type { ChatMessage } from '../../../types/chat';
 import { MessageBubble } from '../MessageBubble';
 
 jest.mock('../../../context/ChatContext', () => ({
@@ -51,7 +52,7 @@ describe('MessageBubble', () => {
   });
 
   it('applies animate-pulse-glow when this message is the actively-streaming assistant one', () => {
-    const msg = { ...baseMsg, role: 'assistant', content: 'Xin chào' };
+    const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: 'Xin chào' };
     useChatMock.mockReturnValue({
       language: 'vi',
       messages: [msg],
@@ -64,7 +65,7 @@ describe('MessageBubble', () => {
   });
 
   it('does NOT show caret when this is the streaming message but stream has ended', () => {
-    const msg = { ...baseMsg, role: 'assistant', content: 'Xong rồi' };
+    const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: 'Xong rồi' };
     useChatMock.mockReturnValue({
       language: 'vi',
       messages: [msg],
@@ -89,7 +90,7 @@ describe('MessageBubble', () => {
   it('renders loading indicator when assistant bubble empty + isStreaming', () => {
     // Scenario: user just clicked accessory hoặc just typed → server chưa trả về
     // char đầu tiên. Phải có spinner/label để user biết server đang xử lý.
-    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: '' };
     useChatMock.mockReturnValue({
       language: 'vi',
       messages: [msg],
@@ -109,7 +110,7 @@ describe('MessageBubble', () => {
   });
 
   it('does NOT render loading indicator when isStreaming=false (idle)', () => {
-    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: '' };
     useChatMock.mockReturnValue({
       language: 'vi',
       messages: [msg],
@@ -120,7 +121,7 @@ describe('MessageBubble', () => {
   });
 
   it('renders loading indicator in English when language=en', () => {
-    const msg = { ...baseMsg, role: 'assistant', content: '' };
+    const msg: ChatMessage = { ...baseMsg, role: 'assistant', content: '' };
     useChatMock.mockReturnValue({
       language: 'en',
       messages: [msg],
