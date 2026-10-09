@@ -232,3 +232,41 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - **Đề xuất**: TASK-V-321 (separate) — either (a) fix the test to reflect correct expectation: input `"thànhphố"` → `"thành phố"` (split IS valid); rename test to `Normalize_SplitsThanhPhoAtBoundary`; or (b) change ViSyllables dict to remove `thành`/`phố` if we want `thànhphố` → `thành phố` to NOT split. Trade-off depending on whether we want Hà Nội place names to trigger sentence-boundary split.
 - **Trạng thái**: 🆕 mới. KHÔNG cản V-32.9e commit (test was failing same way trước V-32.9e too).
 
+### V-023 — V-23c: LLM bỏ qua / ignore low-rank KB chunks (research findings, no fix yet)
+- **Phát hiện khi làm**: TASK-V-23c (user pick 1/3/4/5 — Task 4 = research only, không auto-fix)
+- **File / dòng**:
+  - `backend/Application/Services/ChatPromptBuilder.cs:257` — gọi `_kb.SearchAsync(..., topK: 3)` — **KHÔNG truyền min-rank**.
+  - `backend/Infrastructure/Services/HanoiKnowledgeService.cs:90-148` — `SearchAsync` chỉ có `LIMIT 3`, không có `WHERE ts_rank(...) > threshold`.
+  - `backend/Application/Services/ChatPromptBuilder.cs:279-293` — `BuildKbSection` inlines chunks vào prompt KHÔNG kèm rank score.
+- **Mức độ**: 🟠 (ảnh hưởng chất lượng retrieval + LLM hallucination cho câu hỏi tự nhiên dài)
+- **Mô tả**: Symptom: hỏi "Phở Hà Nội là gì?" / "Bún chả Hà Nội" / câu hỏi tự nhiên dài → retrieval trả 0 rows hoặc 3 rows có rank rất thấp (~0.05-0.15). LLM phản ứng theo 1 trong 2 mode gây hỏng:
+  - **Mode A**: LLM thấy prompt có section `=== KIẾN THỨC THAM KHẢO ===` rỗng (count=0) → fallback rule 9 "trả lời từ kiến thức chung" → bịa chi tiết (V-018 Phở Hà Nội hallucination).
+  - **Mode B**: LLM thấy 3 chunks low-rank (không match mạnh topic user hỏi) → dùng chunks đó làm "ground truth" theo rule 1 "LUÔN DÙNG KB" → trả lời off-topic vì chunk không đúng chủ đề.
+
+**Root cause analysis** (3 problems compounding):
+
+1. **No min-rank threshold** trong `SearchAsync`: `LIMIT 3` chỉ giới hạn số lượng, KHÔNG filter theo score. Chunk rank=0.05 (match 1 token trong 10-token query) vẫn được include. ⇒ Fix cần: thêm `WHERE ts_rank(...) >= MinRank` hoặc post-LIMIT filter rows nếu `MAX(rank) < MinStrictRank` thì trả empty list.
+2. **OR-mode quá permissive**: `NormalizeQuery` flip sang OR khi > 3 tokens còn lại. Query dài nhiều token-syllable → match bất kỳ token nào → trả rows không liên quan. Ví dụ query "Quán ăn ngon ở phố cổ Hà Nội cho buổi tối" sau strip-stop-word còn ~6 tokens OR → có thể match "phố cổ" KB entry dù user hỏi về "ăn tối".
+3. **`BuildKbSection` không expose rank cho LLM**: prompt chỉ hiện `[Chủ đề: X] Q: Y A: Z (Nguồn: ...)` — LLM không biết chunk #1 match 0.95 vs chunk #3 match 0.07. LLM không tự tin từ chối weak chunks → dùng nó theo rule 1 rồi hallucinate khi áp dụng.
+
+**Persona rules interactions** (xung đột nhẹ):
+- Rule 1 VI: "LUÔN DÙNG KB LÀM GROUND TRUTH" → không có escape valve cho weak chunks.
+- Rule 8 Safety: "KHI KB CÓ ENTRY PHÙ HỢP → BẮT BUỘC sử dụng" → "PHÙ HỢP" undefined — LLM tự quyết.
+- Rule 9: "CHỦ ĐỀ MỚI ngoài KB: trả lời từ kiến thức chung, đánh dấu (Thông tin tham khảo...)" → fallback tốt nhưng chỉ trigger khi LLM nhận ra topic ngoài KB; với low-rank chunks, LLM nghĩ là "có trong KB" → không trigger rule 9.
+
+**Proposed fixes (3 options, đề xuất cho V-23c fix sau khi user xác nhận)**:
+
+- **Option A** (cheap, ~30 LOC): thêm `MinRank = 0.1` (configurable) trong `SearchAsync`. Nếu after ORDER BY ts_rank DESC, chunk cao nhất < MinRank → trả empty list (force LLM vào Mode A + rule 9 fallback). Nếu highest chunk > MinRank nhưng ≥1 chunk < MinRank → chỉ trả những chunk ≥ MinRank. An toàn nhất — không tăng false-negative cho query có exactly-1 high-rank match.
+- **Option B** (more aggressive): strict-mode toggle — nếu query > 6 tokens VÀ top-1 rank < 0.3 → switch từ OR-mode sang "AND fallback round 2 with 3 most-important content-words". Cải thiện cả quality lẫn recall nhưng thêm logic đáng kể.
+- **Option C** (smaller risk): chỉ thay đổi rule 1 + 9 wording — thêm escape valve: "Nếu KB chunks chứa nội dung không khớp câu hỏi (khác chủ đề) → bỏ qua, fallback rule 9". Đơn giản nhưng phụ thuộc LLM tự đánh giá relevance.
+
+**Recommended**: **A + minor C** — implement A (deterministic threshold) + adjust persona wording rule 1 + 9 thành *"Nếu KB chunks KHÔNG đúng chủ đề user hỏi → bỏ qua, dùng general knowledge + đánh dấu"*. Backwards-compatible vì chunk hiện rank cao luôn pass threshold mới.
+
+**Verify** (V-23c fix sau):
+- Re-test Q1/Q3/Q7/Q9/Q11 với cùng script test đã dùng V-32.8b.
+- Đo distribution rank: nếu > 50% retrieval trả highest-rank < 0.1 → min-rank threshold giúp ích rõ rệt.
+- Compare hallucination rate trước/sau bằng cách grep `"Thông tin tham khảo, chưa có trong DB"` trong log.
+
+- **Vì sao không sửa ngay**: V-23c là research task user pick; cần user xác nhận Option nào trước khi implement. Auto-fix có thể tăng false-negative (drop valid chunks) hoặc sai persona direction.
+- **Trạng thái**: 🆕 research complete, chờ user chọn Option A/B/C để vào task V-23c-fix (TASK-V-321 successor).
+
