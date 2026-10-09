@@ -52,6 +52,12 @@
 - Lệch so với checklist trước khi sửa: phụ đề "AI travel companion / Bạn đồng hành AI" (chữ "AI"); mũi tên ký tự ←/↓; lưới các búp bê khác cùng cỡ thẻ lớn; nút "Hỏi về nàng" đưa tới form câu hỏi (không phải đặt mua) và URL bị mất query; khối "How she talks" trùng với hướng dẫn mở khoá; danh sách đang tải chỉ hiện "…".
 - Đã sửa: nút **"Liên hệ mua / Contact to buy"** ⇒ `/{lang}/contact?type=order&doll=<slug>` (Canvas giữ query; `ContactScreen` đọc `type`/`doll`; `applyAskAutoFill` điền loại Đặt mua + búp bê + câu "mình muốn đặt mua …"); búp bê khác hiện thẻ nhỏ (2 cột mobile / 4 cột desktop) dưới búp bê nổi bật; bỏ `HowSheTalks` ở trang danh sách (thay bằng `UnlockGuide`, vẫn giữ ở trang chi tiết vì có nút cuộn tới); icon lucide thay ←/↓ (vùng bấm 44 px); skeleton khi tải danh sách; phụ đề mới "A travel companion who talks with you / Bạn đồng hành biết trò chuyện" ở dữ liệu dự phòng + seeder.
 - Kiểm chứng: jest PASS (thêm test Order trong `Canvas.test.tsx`); `e2e/dolls-order.spec.ts` (mới) + `contact-request.spec.ts` PASS; `showcase.spec.ts` test "lấy từ backend" cần backend chạy (không chạy được ở máy này — có từ trước); ảnh 1280 EN / 375 VI không tràn ngang.
+### 2/4 Hồ sơ — `style(profile): V3-15 …`
+- Lệch trước khi sửa: 1 cột, nền gradient hổ phách, ô nhập tự viết (không `NeuInput`), lỗi chung trên form, nút Lưu luôn bật, chữ "..." khi đang lưu, không có búp bê / hộ chiếu / phiên / phiếu / xoá tài khoản.
+- Đã làm: 2 cột desktop / 1 cột mobile trong `GlassCard`; thẻ hồ sơ (avatar, tên, email, chọn ngôn ngữ) với `NeuInput`/`NeuSelect`, nhãn trên ô, lỗi dưới ô, **Lưu chỉ bật khi đổi tên**; Bảo mật: đổi mật khẩu + **"Đăng xuất mọi thiết bị"** (API mới `POST /auth/logout-all`); "Búp bê của tôi" (ảnh nhỏ + "Gặp trong 3D" ⇒ chọn búp bê rồi mở Trợ lý); lối tắt Hộ chiếu số; **"Phiếu yêu cầu của tôi"** + trạng thái (API mới `GET /me/requests`); **Xoá tài khoản**: gõ XÓA/DELETE ⇒ gửi phiếu Hỗ trợ tài khoản (nhân viên xoá trong 30 ngày — KHÔNG tự xoá dữ liệu ngay, đúng luật "xoá dữ liệu phải có người duyệt").
+- Kiểm chứng: `ProfileEndpointsTests` 3/3 PASS; jest PASS; ảnh 1280 VI + 375 EN không tràn ngang.
+- Quyết định: "phiên đăng nhập" làm dạng nút thu hồi tất cả (chưa liệt kê từng thiết bị — bảng refresh token không lưu tên thiết bị).
+
 - **Việc chủ dự án**: DB production đã có phụ đề cũ (seeder không ghi đè) ⇒ vào admin Sản phẩm sửa phụ đề Nàng Tấm bỏ chữ "AI".
 
 ## TASK-V3-14 — Animation hướng dẫn mở khoá búp bê — ✅

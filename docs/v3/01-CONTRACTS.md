@@ -49,6 +49,8 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | GET `/api/v1/admin/regions` · `…/regions/options` | Manager | thêm `provinceCode` | V3-18 |
 | POST `/api/v1/admin/checkpoints/{id}/images` · DELETE `…/images/{imageId}` · PATCH `…/images/reorder` | Manager | ảnh điểm đến (presigned R2 như V08, prefix `destinations/`) | V3-10 |
 | GET `/api/v1/gamification/status` | đã đăng nhập | thêm `memberSince` (ngày tạo traveler = ngày cấp hộ chiếu) và `firstChatAt` (lần chat đầu, `null` nếu chưa) — cho tem "Gặp Nàng Tấm" | V3-13 |
+| GET `/api/v1/me/requests` | khách đã đăng ký | `[{ code, type, status, createdAt, updatedAt }]` — 20 phiếu mới nhất của mọi traveler gắn tài khoản hoặc gửi bằng email tài khoản; không có thì 401 `LOGIN_REQUIRED` | V3-15 |
+| POST `/api/v1/auth/logout-all` | đã đăng nhập (tài khoản) | thu hồi mọi refresh token của tài khoản + xoá cookie ⇒ `{ success, revoked }` | V3-15 |
 | GET `/health` (công khai) | — | chỉ `{ status }` + HTTP 200/503 (bỏ `database`, `version`, `timestamp`) | V3-03 |
 
 ## DB mới / đổi

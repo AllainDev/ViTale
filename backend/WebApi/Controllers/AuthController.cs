@@ -268,6 +268,19 @@ public class AuthController : BaseController
         return Ok(new { success = true, message = "Logged out successfully" });
     }
 
+    /// <summary>V3-15: POST /api/v1/auth/logout-all — thu hồi mọi phiên của tài khoản (mọi thiết bị) rồi xoá cookie.</summary>
+    [Microsoft.AspNetCore.Authorization.Authorize]
+    [HttpPost("auth/logout-all")]
+    public async Task<IActionResult> LogoutAll(CancellationToken ct)
+    {
+        var traveler = await GetCurrentTravelerAsync();
+        if (traveler.LinkedAccountId is not { } accountId) return Unauthorized(new { error = "Account required" });
+        var revoked = await HttpContext.RequestServices.GetRequiredService<Admin.AccountSessionRevoker>().RevokeAllAsync(accountId, ct);
+        _logger.LogInformation("Logout-all: revoked {Count} sessions for account {AccountId}", revoked, accountId);
+        ClearAuthCookies();
+        return Ok(new { success = true, revoked });
+    }
+
     // ══════════════════════════════════════════════════════════════════════════
     // Email/Password Authentication
     // ══════════════════════════════════════════════════════════════════════════
