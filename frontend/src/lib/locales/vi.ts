@@ -636,6 +636,8 @@ export const vi = {
     send: "Gửi",
     inputPlaceholderLocked: "Đăng nhập để trò chuyện với Nàng Tấm",
     demoTitle: "Câu hỏi gợi ý",
+    loginToChat: "Đăng nhập để trò chuyện",
+    signIn: "Đăng nhập",
     inputLabel: "Nhập câu hỏi cho Nàng Tấm",
     connectionLost: "Xin lỗi, kết nối đang gián đoạn. Vui lòng thử lại.",
   },
@@ -756,8 +758,8 @@ export const vi = {
     modal: {
       title: "Hết lượt hỏi hôm nay",
       body: "Bạn đã dùng hết {limit} câu hỏi hôm nay. Lượt mới bắt đầu: {resetsAt}.",
-      premiumTeaser:
-        "💎 Gói Premium — chỉ $3/tháng hoặc $30/năm\n✓ 50 câu hỏi mỗi ngày\n✓ Trợ lý Nàng Tấm trả lời chi tiết hơn",
+      scanTitle: "Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp",
+      scanBody: "Bạn đã trò chuyện đủ {limit} câu hôm nay. Mỗi búp bê ViTale mở 50 câu mỗi ngày — hoặc hẹn bạn lượt mới lúc {resetsAt}.",
       askGreeting: "Xin lời chào từ Nàng Tấm",
       upgrade: "Nâng cấp Premium",
       later: "Để sau",

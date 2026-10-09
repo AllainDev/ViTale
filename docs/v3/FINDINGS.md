@@ -14,6 +14,15 @@
 
 ## Danh sách (khảo sát của Claude ngày 2026-10-07, đọc code + gọi thử site thật)
 
+### V3-024 — Trợ lý: chip gợi ý của khung chat chồng lên chip demo khách
+- **Phát hiện khi làm**: TASK-V3-15 (ảnh màn khoá khách 1280/375)
+- **File / dòng**: `components/Chat/CompanionChatOverlay.tsx` (gợi ý sau lời chào) + `GuestDemo.tsx` (3 chip demo) — cả hai đặt tuyệt đối ở đáy khung
+- **Mức độ**: 🟡
+- **Mô tả**: ở chế độ khách, 6 chip gợi ý của lời chào và 3 chip demo nằm đè lên nhau (có từ V3-08, không do V3-15).
+- **Vì sao không sửa ngay**: đổi bố cục khung chat ngoài phạm vi 4 màn của V3-15.
+- **Đề xuất**: khách chỉ hiện 1 bộ chip (demo), hoặc xếp chip lời chào vào cùng luồng với GuestDemo. Làm ở V3-23.
+- **Trạng thái**: 🆕
+
 ### V3-001 — Có thể mọi khách đang dùng chung 1 "IP" trên Cloud Run
 - **File / dòng**: `backend/WebApi/Program.cs` ~172–220 (`ForwardedHeadersOptions`)
 - **Mức độ**: 🔴

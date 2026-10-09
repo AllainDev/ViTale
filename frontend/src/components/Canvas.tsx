@@ -8,8 +8,7 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
 import ContactScreen from "./contact/ContactScreen";
-import { useRouter } from 'next/navigation';
-import { dollsApi } from "../lib/api";
+import { useRouter, useSearchParams } from 'next/navigation';
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
 import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
 import PassportView from './PassportView';
@@ -26,7 +25,6 @@ import {
   MapPin,
   ArrowRight,
   CheckCircle,
-  Bot,
 } from "lucide-react";
 import QRScanner from "./QRScanner";
 import { useAuth } from "../context/AuthContext";
@@ -68,7 +66,6 @@ export default function Canvas({
   const { user, logout } = useAuth();
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
-  const [chatBlocked, setChatBlocked] = useState(true);
   const [claimNotice, setClaimNotice] = useState(false);
   const { setLanguage: setChatLanguage, refreshQuota } = useChat();
 
@@ -77,12 +74,6 @@ export default function Canvas({
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // V12: chặn chat khi chưa sở hữu búp bê nào — nguồn sự thật là /me/dolls.
-  useEffect(() => {
-    if (activeScreen !== "assistant" || !user) return;
-    dollsApi.mine().then(r => setChatBlocked(r.dolls.length === 0)).catch(() => setChatBlocked(true));
-  }, [activeScreen, user]);
-
   // V26: refresh quota chat khi mở màn Trợ lý.
   const { quota: chatQuota } = useChat();
   useEffect(() => {
@@ -90,6 +81,8 @@ export default function Canvas({
   }, [activeScreen, refreshQuota]);
 
   // V11: ?reason=claim / mã chờ ⇒ dải thông báo trên form đăng nhập; ?scan=1 ⇒ mở máy quét (nút của /scan).
+  // V3-15: theo dõi cả query để link "Quét mã ngay" bấm ngay trên màn Trợ lý cũng mở máy quét.
+  const scanParam = useSearchParams()?.get("scan");
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (activeScreen === "auth") {
@@ -99,7 +92,7 @@ export default function Canvas({
     if (activeScreen === "assistant" && params.get("scan") === "1") {
       setShowQRScanner(true);
     }
-  }, [activeScreen]);
+  }, [activeScreen, scanParam]);
 
   // Tiêu đề tab theo ngôn ngữ (D10-P09). Trang chi tiết búp bê tự đặt tên nàng — không ghi đè.
   // Màn Búp bê tự đặt tiêu đề (DollsScreen, nhận isActive) ⇒ ở đây chỉ lo các màn còn lại.
@@ -207,26 +200,8 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
-          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. */}
-          {activeScreen === "assistant" && chatBlocked && user?.isRegistered && (
-            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
-              <div className="w-20 h-20 rounded-full bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center">
-                <Bot className="w-9 h-9 text-emerald-700" />
-              </div>
-              <div className="space-y-2 max-w-sm">
-                <h2 className="font-serif text-2xl font-bold text-stone-800">{t.gates.guideTitle}</h2>
-                <p className="text-stone-500 text-sm leading-relaxed">{t.gates.guideNoDollDesc}</p>
-              </div>
-              <button
-                onClick={() => setShowQRScanner(true)}
-                className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
-                style={{ backgroundColor: brandTheme.primaryColor }}
-              >
-                {t.ui.scanQrNow}
-              </button>
-            </div>
-          )}
-          {activeScreen === "assistant" && (!user?.isRegistered || !chatBlocked) && (
+          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng 5 câu/ngày rồi mới gặp lớp khoá mời quét QR. */}
+          {activeScreen === "assistant" && (
             <div className="relative w-full h-[calc(100vh-80px)] min-h-[640px] overflow-hidden screen-enter">
 
               <CompanionPanel />

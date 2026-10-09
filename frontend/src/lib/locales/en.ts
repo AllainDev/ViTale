@@ -632,6 +632,8 @@ export const en: Messages = {
     inputPlaceholder: "Ask Nàng Tấm about Hanoi…",
     send: "Send",
     inputPlaceholderLocked: "Sign in to chat with Nàng Tấm",
+    loginToChat: "Sign in to chat",
+    signIn: "Sign in",
     demoTitle: "Suggested questions",
     inputLabel: "Type your message to Nàng Tấm",
     connectionLost: "Sorry, the connection dropped. Please try again.",
@@ -753,8 +755,8 @@ export const en: Messages = {
     modal: {
       title: "Out of questions today",
       body: "You've used all {limit} questions today. Next reset: {resetsAt}.",
-      premiumTeaser:
-        "💎 Premium plan — only $3/month or $30/year\n✓ 50 questions per day\n✓ Detailed responses from Nàng Tấm",
+      scanTitle: "Scan the QR code on your story card to keep chatting",
+      scanBody: "You have used all {limit} chats for today. Every ViTale doll unlocks 50 a day — or see you again at {resetsAt}.",
       askGreeting: "Get a greeting from Nàng Tấm",
       upgrade: "Upgrade to Premium",
       later: "Later",

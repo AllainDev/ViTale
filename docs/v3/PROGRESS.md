@@ -46,7 +46,7 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
-## TASK-V3-15 — Đồng bộ UI "bớt AI" — 🔄 (4 commit)
+## TASK-V3-15 — Đồng bộ UI "bớt AI" — ✅ (4 commit)
 - Ngày: 2026-10-09 · Chủ dự án dặn "hoàn thiện hết, check lại 1 thể" ⇒ không dừng gửi ảnh sau từng màn; ảnh chụp lưu cục bộ để báo cáo cuối.
 ### 1/4 Búp bê — `style(dolls): V3-15 …`
 - Lệch so với checklist trước khi sửa: phụ đề "AI travel companion / Bạn đồng hành AI" (chữ "AI"); mũi tên ký tự ←/↓; lưới các búp bê khác cùng cỡ thẻ lớn; nút "Hỏi về nàng" đưa tới form câu hỏi (không phải đặt mua) và URL bị mất query; khối "How she talks" trùng với hướng dẫn mở khoá; danh sách đang tải chỉ hiện "…".
@@ -62,6 +62,14 @@
 - Lệch trước khi sửa: màn chờ trang là logo + thanh shimmer, không có tiến độ thật, không có lối thoát khi treo; trong khung 3D là quả cầu lưới vàng (wireframe) + vòng quay; Hộ chiếu / popup điểm đến / `/scan` / callback Facebook quay `Loader2`/`.spinner`; `LoadingSpinner.tsx` không còn ai dùng.
 - Đã làm: `site/HatMark.tsx` — nét nón quai thao + bóng Nàng Tấm tự vẽ (`stroke-dashoffset`, `.vt-draw` trong globals.css, tắt khi reduced-motion) thay mọi vòng quay toàn khối; `BrandLoader` dùng HatMark + câu văn hoá đổi mỗi 4 s (5 câu, song ngữ) + prop `progress` (hiện %) + quá 20 s ⇒ "Tải lâu hơn bình thường" + nút Thử lại; `AvatarRenderer` bỏ quả cầu lưới, hiện nét vẽ + **% tải thật từ drei `useProgress`** ở phần trên khung (không bị khung chat che), quá 20 s ⇒ Thử lại (dựng lại Canvas); overlay "Đang gọi {búp bê}…" của `AvatarStage` gộp vào đó; skeleton cho Hộ chiếu (hình cuốn sổ) và popup điểm đến; xoá `LoadingSpinner.tsx` + class `.spinner`. Spinner nhỏ TRONG nút (đang gửi…) giữ nguyên — đúng chỗ.
 - Kiểm chứng: jest 382/382 (thêm `BrandLoader.test.tsx`); ảnh 1280 VI / 375 EN (model bị giữ chậm 25 s để thấy % và nút Thử lại).
+
+### 4/4 Màn khoá — `style(lock): V3-15 …`
+- Lệch trước khi sửa: hộp hết lượt nền trắng đặc + `bg-black/40`, tiêu đề chung "Hết lượt hỏi hôm nay" cho mọi mode, quảng cáo Premium có emoji 💎 + giá, nút cam; khách không có lớp khoá nào ngoài placeholder; `Canvas` còn cổng "chưa có búp bê" với icon `Bot` (V3-08 #12 đã yêu cầu bỏ nhưng mới bỏ một nửa ⇒ tài khoản thường KHÔNG dùng được 5 câu thử).
+- Đã làm: `QuotaExhaustedModal` — nền kính mờ (`bg-white/75 backdrop-blur-xl`), ổ khoá lucide nét 1.25, giọng ấm (không đỏ); tài khoản thường hết 5 câu ⇒ **"Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp"** + `UnlockGuide compact` (bấm "Quét mã ngay" ⇒ đóng lớp khoá, mở máy quét); Premium/chủ búp bê hết 50 câu ⇒ "Hết lượt hỏi hôm nay" + giờ lượt mới; Escape đóng, `aria-modal`, portal ra `body` (khung Trợ lý có transform làm lệch `fixed`). Khách ⇒ dòng kính **"Đăng nhập để trò chuyện"** + nút Đăng nhập (giữ 3 câu demo, không chặn). Bỏ cổng "chưa có búp bê" + icon `Bot` trong `Canvas` ⇒ quota quyết định (đúng V3-08 #12 + quyết định freemium). `?scan=1` giờ mở máy quét cả khi đang ở Trợ lý (theo dõi query).
+- Lệch có chủ đích so với plan: plan ghi "trò chuyện **không giới hạn**", nhưng quyết định freemium 2026-10-07 là búp bê mở **50 câu/ngày** ⇒ chữ nói đúng thực tế ("mở 50 câu mỗi ngày").
+- Kiểm chứng: jest 384/384 (thêm 2 test modal); `e2e/chat-lock.spec.ts` (mới, 2) + `chat-guest.spec.ts` PASS; ảnh member 1280 VI / 375 EN, khách 375 VI / 1280 EN.
+- Phát hiện: V3-024 (chip gợi ý chồng chip demo — có từ trước).
+- **Chủ dự án kiểm**: bỏ cổng "chưa có búp bê" nghĩa là tài khoản mới (đã xác minh email) chat được 5 câu/ngày trước khi có búp bê — đúng plan V3-08; nếu muốn giữ cổng cũ thì báo.
 
 - **Việc chủ dự án**: DB production đã có phụ đề cũ (seeder không ghi đè) ⇒ vào admin Sản phẩm sửa phụ đề Nàng Tấm bỏ chữ "AI".
 

@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Lock, Sparkles } from 'lucide-react';
+import { pathFor } from '../../lib/routes';
 import { useChat } from '../../context/ChatContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEMO_ANSWERS, DEMO_CHATS } from '../../content/demoChat';
@@ -11,7 +12,7 @@ const DEMO_USED_KEY = 'vitale:guestDemoUsed';
 
 /** V3-08: khách chưa đăng nhập thấy 3 chip câu hỏi. Bấm chip ⇒ bong bóng khách + trả lời soạn sẵn hiện dần. */
 export function GuestDemo() {
-  const { language, sendMessage, isStreaming } = useChat();
+  const { language, sendMessage, isStreaming, quota } = useChat();
   const { language: siteLanguage } = useLanguage();
   const t = getTranslation(siteLanguage);
   const [used, setUsed] = useState<Set<number>>(new Set());
@@ -19,6 +20,7 @@ export function GuestDemo() {
   useEffect(() => {
     try {
       const raw = sessionStorage.getItem(DEMO_USED_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ đọc được sau khi mount
       if (raw) setUsed(new Set(JSON.parse(raw) as number[]));
     } catch { /* private mode */ }
   }, []);
@@ -33,7 +35,22 @@ export function GuestDemo() {
     await sendMessage(question, answer);
   };
 
+  const isGuest = quota?.mode === 'guest_demo';
+  const loginHref = () => `${pathFor(siteLanguage, 'auth')}?returnTo=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+
   return (
+    <>
+    {isGuest && (
+      // V3-15: màn khoá của khách — không chặn 3 câu demo, chỉ nói rõ cần đăng nhập để trò chuyện thật.
+      <div className="mx-3 mb-2 flex items-center gap-3 rounded-2xl sm:mx-auto sm:max-w-md border border-white/60 bg-white/70 px-3 py-2 text-sm text-muc backdrop-blur-md dark:border-white/10 dark:bg-[#2A2320]/75 dark:text-kem">
+        <Lock className="h-4 w-4 shrink-0 text-nau-go dark:text-kem/70" strokeWidth={1.25} aria-hidden="true" />
+        <span className="flex-1">{t.chat.loginToChat}</span>
+        <button type="button" onClick={() => window.location.assign(loginHref())}
+          className="min-h-11 shrink-0 rounded-full bg-vang-non px-4 font-semibold text-muc hover:bg-[#F2D27A] focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+          {t.chat.signIn}
+        </button>
+      </div>
+    )}
     <div role="group" aria-label={t.chat?.demoTitle ?? 'Câu hỏi gợi ý'}
          className="flex flex-wrap gap-2 px-3 pb-2">
       {DEMO_CHATS.map((qa, i) => {
@@ -56,5 +73,6 @@ export function GuestDemo() {
         );
       })}
     </div>
+    </>
   );
 }

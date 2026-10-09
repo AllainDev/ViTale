@@ -8,6 +8,9 @@ jest.mock('../../../context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'vi', setLanguage: () => {}, isLoaded: true }),
 }));
 
+// UnlockGuide (gsap + AuthContext) đã có test riêng.
+jest.mock('../../dolls/UnlockGuide', () => ({ __esModule: true, default: () => <div data-testid="unlock-guide" /> }));
+
 const mockStatus: QuotaStatus = {
   used: 10,
   limit: 10,
@@ -59,5 +62,25 @@ describe('QuotaExhaustedModal', () => {
       />
     );
     expect(screen.queryByText('Nâng cấp Premium')).toBeNull();
+  });
+  it('V3-15: tài khoản thường hết lượt ⇒ mời quét QR + hướng dẫn mở khoá; Premium ⇒ hẹn lượt mới, không hướng dẫn', () => {
+    const { unmount } = render(
+      <QuotaExhaustedModal status={mockStatus} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
+    );
+    expect(screen.getByRole('heading', { name: 'Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp' })).toBeInTheDocument();
+    expect(screen.getByTestId('unlock-guide')).toBeInTheDocument();
+    unmount();
+    render(
+      <QuotaExhaustedModal status={{ ...mockStatus, isPremium: true }} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
+    );
+    expect(screen.getByRole('heading', { name: 'Hết lượt hỏi hôm nay' })).toBeInTheDocument();
+    expect(screen.queryByTestId('unlock-guide')).toBeNull();
+  });
+
+  it('Escape ⇒ đóng', () => {
+    const onClose = jest.fn();
+    render(<QuotaExhaustedModal status={mockStatus} onClose={onClose} onUpgrade={() => {}} onAskGreeting={async () => {}} />);
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(onClose).toHaveBeenCalled();
   });
 });
