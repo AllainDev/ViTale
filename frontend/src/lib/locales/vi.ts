@@ -474,6 +474,43 @@ export const vi = {
     dollCollected: "Đã sưu tầm {name}!",
     retroBonus: " +{xp} XP thưởng bù!",
   },
+  // V3-17: SEO từng màn — tiêu đề ≤ 60, mô tả ≤ 155 ký tự (kiểm ở lib/__tests__/seo.test.ts).
+  seo: {
+    assistant: {
+      title: "Nàng Tấm — hướng dẫn viên văn hoá Việt 3D | ViTale",
+      description: "Trò chuyện với Nàng Tấm, hướng dẫn viên 3D đội nón quai thao của ViTale: hỏi về Hà Nội, lễ hội, ẩm thực và câu chuyện sau mỗi búp bê thủ công.",
+    },
+    home: {
+      title: "Khám phá 34 tỉnh thành Việt Nam trên bản đồ | ViTale",
+      description: "Khám phá điểm đến di sản ở 34 tỉnh, thành Việt Nam — ảnh, GPS, câu chuyện ngắn — và đóng dấu son vào Hộ chiếu số ViTale.",
+    },
+    collections: {
+      title: "Búp bê móc len mặc trang phục truyền thống | ViTale",
+      description: "Búp bê móc len mặc trang phục truyền thống Việt Nam, làm thủ công tại Hà Nội. Mỗi hộp có thẻ câu chuyện — quét mã QR để gặp nàng trong 3D.",
+    },
+    passport: {
+      title: "Hộ chiếu số — sưu tầm dấu son di sản | ViTale",
+      description: "Check-in tại các điểm di sản khắp Việt Nam, nhận dấu son và tem thị thực, lưu lại hành trình trong Hộ chiếu số ViTale.",
+    },
+    contact: {
+      title: "Liên hệ ViTale — đặt mua búp bê, hỏi đáp",
+      description: "Đặt mua búp bê ViTale, hỏi về sản phẩm hoặc nhờ hỗ trợ tài khoản. Liên hệ qua email, điện thoại, Facebook, TikTok — phản hồi trong 24 giờ.",
+    },
+    auth: {
+      title: "Đăng nhập | ViTale",
+      description: "Đăng nhập để trò chuyện với Nàng Tấm và giữ Hộ chiếu số của bạn.",
+    },
+    profile: {
+      title: "Tài khoản của tôi | ViTale",
+      description: "Hồ sơ, búp bê, hộ chiếu và phiếu yêu cầu của bạn tại ViTale.",
+    },
+    intro: {
+      title: "Gặp Nàng Tấm — hướng dẫn viên 3D về văn hoá Việt của ViTale",
+      body: "ViTale làm búp bê móc len mặc trang phục truyền thống Việt Nam, thủ công tại Hà Nội. Trong mỗi hộp quà có một thẻ câu chuyện: quét mã QR là Nàng Tấm hiện ra trong 3D, trò chuyện cùng bạn về Hà Nội, lễ hội và ẩm thực. Bạn có thể hỏi thử vài câu, khám phá điểm đến trên bản đồ, hoặc xem các búp bê.",
+      discover: "Khám phá bản đồ",
+      dolls: "Xem búp bê",
+    },
+  },
   pageMeta: {
     loadingTitle: "Cảm ơn bạn đã chờ",
     loadingTagline: "Hành trình qua Việt Nam sắp bắt đầu.",

@@ -1,18 +1,9 @@
 import type { Metadata } from 'next';
 import type { ActiveScreen } from '../../types';
-import { tr } from '../../lib/i18n';
+import { screenSeo } from '../../lib/seo';
 
-/** V3-06: tiêu đề tab theo màn + ngôn ngữ (SEO đầy đủ ở V3-17). */
+/** V3-06 + V3-17: metadata từng màn (tiêu đề, mô tả, canonical, hreflang, OG, Twitter) — chuỗi ở locales `seo`. */
 export async function screenMetadata(params: Promise<{ lang: string }>, screen: ActiveScreen): Promise<Metadata> {
   const { lang } = await params;
-  const s = tr(lang === 'vi' ? 'vi' : 'en').site;
-  const title: Partial<Record<ActiveScreen, string>> = {
-    home: s.nav.home,
-    collections: s.nav.dolls,
-    passport: s.nav.passport,
-    contact: s.nav.contact,
-    auth: s.signIn,
-    profile: s.myProfile,
-  };
-  return title[screen] ? { title: title[screen] } : {};
+  return screenSeo(screen, lang === 'vi' ? 'vi' : 'en');
 }

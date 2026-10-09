@@ -471,6 +471,43 @@ export const en: Messages = {
     dollCollected: "{name} added to your collection!",
     retroBonus: " +{xp} bonus XP!",
   },
+  // V3-17: per-screen SEO — title ≤ 60, description ≤ 155 chars (checked in lib/__tests__/seo.test.ts).
+  seo: {
+    assistant: {
+      title: "Nàng Tấm — your 3D guide to Vietnamese culture | ViTale",
+      description: "Chat with Nàng Tấm, ViTale's 3D guide in a quai thao hat. Ask about Hanoi, festivals, food and the stories behind our handmade dolls.",
+    },
+    home: {
+      title: "Discover Vietnam's 34 provinces on the map | ViTale",
+      description: "Explore heritage places across Vietnam's 34 provinces — photos, GPS and short stories — and collect ink stamps in your ViTale digital passport.",
+    },
+    collections: {
+      title: "Handmade Vietnamese dolls in traditional dress | ViTale",
+      description: "Crochet dolls in traditional Vietnamese dress, handmade in Hanoi. Each box has a story card — scan its QR code to meet her in 3D.",
+    },
+    passport: {
+      title: "Digital Passport — collect heritage stamps | ViTale",
+      description: "Check in at heritage places across Vietnam, earn ink stamps and visa stamps, and keep your journey in the ViTale digital passport.",
+    },
+    contact: {
+      title: "Contact ViTale — order a doll or ask us anything",
+      description: "Order a ViTale doll, ask about our handmade dolls or get account help. Reach us by email, phone, Facebook or TikTok — we reply within 24 hours.",
+    },
+    auth: {
+      title: "Sign in | ViTale",
+      description: "Sign in to chat with Nàng Tấm and keep your digital passport.",
+    },
+    profile: {
+      title: "My account | ViTale",
+      description: "Your ViTale profile, dolls, passport and requests.",
+    },
+    intro: {
+      title: "Meet Nàng Tấm, ViTale's 3D guide to Vietnamese culture",
+      body: "ViTale makes crochet dolls in traditional Vietnamese dress by hand in Hanoi. Every gift box holds a story card: scan its QR code and Nàng Tấm comes alive in 3D to chat with you about Hanoi, festivals and food. Try a few questions, explore heritage places on the map, or meet the dolls.",
+      discover: "Explore the map",
+      dolls: "See the dolls",
+    },
+  },
   pageMeta: {
     loadingTitle: "Thank you for waiting",
     loadingTagline: "Your journey through Vietnam is about to begin.",

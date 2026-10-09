@@ -33,6 +33,8 @@ const dancingScript = Dancing_Script({
 });
 
 export const metadata: Metadata = {
+  // V3-17: URL tuyệt đối cho canonical / OG.
+  metadataBase: new URL('https://vitale.com.vn'),
   title: { default: 'ViTale — Handmade dolls of Vietnam’s peoples', template: '%s | ViTale' },
   description: 'Wool dolls in traditional dress, handmade in Hanoi. Scan the tag to hear her story.',
   keywords: ['ViTale', 'Vietnamese dolls', 'handmade gifts Hanoi', 'ethnic costume dolls', 'búp bê dân tộc', 'quà lưu niệm Hà Nội'],
@@ -60,12 +62,12 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
       <head>
-        {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng) */}
+        {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng). V3-17: trang /vi/* ⇒ <html lang="vi"> trước khi vẽ (root layout tĩnh chỉ ghi được "en"). */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}`,
+            __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}var p=location.pathname;if(p==='/vi'||p.indexOf('/vi/')===0)document.documentElement.lang='vi'`,
           }}
         />
         {/* Favicon/icon: Next tự sinh thẻ từ src/app/favicon.ico, icon.png, apple-icon.png (logo ViTale) */}
