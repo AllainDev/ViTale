@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { refreshSession } from '../lib/api';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { trackOnce } from '@/lib/analytics';
 
 export interface User {
   id: string;
@@ -90,6 +91,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(avatarSeed)}`,
       });
       setIsAuthenticated(data.isRegistered ?? false);
+      if (data.isRegistered) trackOnce('login');
     } catch {
       setUser(null);
       setIsAuthenticated(false);

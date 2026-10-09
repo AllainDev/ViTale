@@ -7,6 +7,7 @@ import type { ProvinceDetail } from '../../lib/destinationsApi';
 import { PhotosTab } from './tabs/PhotosTab';
 import { LocationTab } from './tabs/LocationTab';
 import { StoryTab } from './tabs/StoryTab';
+import { track } from '../../lib/analytics';
 
 type Tab = 'photos' | 'location' | 'story';
 
@@ -41,6 +42,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
   const p = t.popup;
 
   // Hiện: lò xo nhẹ (scale .92→1, y 24→0, mờ→rõ) ~320 ms; giảm chuyển động ⇒ hiện ngay.
+  useEffect(() => { track('destination_open'); }, []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

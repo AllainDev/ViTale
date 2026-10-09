@@ -7,6 +7,7 @@ import { useChat } from '../../context/ChatContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEMO_ANSWERS, DEMO_CHATS } from '../../content/demoChat';
 import { getTranslation } from '../../lib/i18n';
+import { track } from '../../lib/analytics';
 
 const DEMO_USED_KEY = 'vitale:guestDemoUsed';
 
@@ -28,6 +29,7 @@ export function GuestDemo() {
   const pick = async (i: number) => {
     if (used.has(i) || isStreaming) return;
     const next = new Set(used); next.add(i);
+    track('demo_question');
     setUsed(next);
     try { sessionStorage.setItem(DEMO_USED_KEY, JSON.stringify([...next])); } catch { /* private mode */ }
     const question = DEMO_CHATS[i][language === 'en' ? 'en' : 'vi'];

@@ -58,6 +58,33 @@ public class ReportsAndSystemTests
         Assert.Equal(0d, j.GetProperty("tokens").GetProperty("claimRate").GetDouble());
     }
 
+    [Fact]
+    public async Task Events_UnknownName400_ValidCountsInFunnel()
+    {
+        var anon = _factory.CreateClient();
+        var bad = await anon.PostAsync("/api/v1/events", new StringContent("{\"name\":\"hack\",\"sessionId\":\"s\"}"));
+        Assert.Equal(HttpStatusCode.BadRequest, bad.StatusCode);
+
+        var sid = $"it-{Guid.NewGuid():N}";
+        var ok = await anon.PostAsync("/api/v1/events", new StringContent(
+            $"{{\"name\":\"checkin_attempt\",\"sessionId\":\"{sid}\",\"lang\":\"vi\",\"props\":{{\"result\":\"rejected\",\"reason\":\"TOO_FAR\",\"note\":\"drop me\"}}}}"));
+        Assert.Equal(HttpStatusCode.NoContent, ok.StatusCode);
+
+        var (c, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Manager);
+        var j = await Json(await c.GetAsync("/api/v1/admin/reports/insights"));
+        var ck = j.GetProperty("checkins");
+        Assert.True(ck.GetProperty("rejected").GetInt32() >= 1);
+        Assert.Contains(ck.GetProperty("reasons").EnumerateArray(), r => r.GetProperty("reason").GetString() == "TOO_FAR");
+        Assert.Equal(5, j.GetProperty("funnel").GetArrayLength());
+        Assert.Equal(30, j.GetProperty("chat").GetProperty("byDay").GetArrayLength());
+        var props = await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Single(e => e.SessionId == sid).Props));
+        Assert.DoesNotContain("note", props);
+
+        await anon.PostAsync("/api/v1/events", new StringContent($"{{\"name\":\"chat_message\",\"sessionId\":\"{sid}\",\"props\":{{\"mode\":\"premium\"}}}}"));
+        var j2 = await Json(await c.GetAsync("/api/v1/admin/reports/insights"));
+        Assert.True(j2.GetProperty("chat").GetProperty("byDay").EnumerateArray().Sum(d => d.GetProperty("premium").GetInt32()) >= 1);
+    }
+
     [Theory]
     [InlineData("from=2026-02-10&to=2026-02-01")]
     [InlineData("from=2024-01-01&to=2026-01-01")]

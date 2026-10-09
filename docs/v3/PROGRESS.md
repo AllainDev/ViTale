@@ -22,6 +22,28 @@
 | V3-04 | ✅ code — chờ chủ dự án chuyển đổi | 23760da, 2422c84 |
 | V3-05 | ✅ | (commit V3-05) |
 
+## TASK-V3-19 — Thống kê có tác dụng — ✅
+- Ngày: 2026-10-09
+- Commit: xem `git log --grep "V3-19"`
+- File: BE tạo `Domain/Entities/AnalyticsEvent.cs`, migration `AnalyticsEvents`, `WebApi/Controllers/EventsController.cs`; sửa `ApplicationDbContext.cs`, `ReportsController.cs` (`GET insights`), `Program.cs` (rate limit `/events`), `MaintenanceCleanupService.cs` (dọn sự kiện > 90 ngày), test `ReportsAndSystemTests` (+1). FE tạo `lib/analytics.ts` (+ test), `e2e/admin-insights.spec.ts`; sửa `adminReports.ts`, `ManagerDashboard.tsx` (6 nhóm), gắn sự kiện ở `CompanionPanel`, `GuestDemo`, `AuthContext` (login 1 lần/phiên), `PendingClaimRunner` (unlock), `ChatContext` (chat_message + mode), `DestinationPopup`, `LocationTab` (checkin_attempt + lý do). Tạo `scripts/report-crosscheck.sql` (chỉ đọc).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | verify.ps1 | PASS — build 0 lỗi; BE 536/536; tsc 0; jest 390/390 |
+  | `POST /events` tên lạ | 400; hợp lệ ⇒ 204, khoá props lạ bị bỏ (integration test) |
+  | `insights` | có 5 bước phễu, 30 ngày chat, lý do từ chối `TOO_FAR` đếm đúng (integration test) |
+  | e2e `admin-insights.spec.ts` | PASS — 6 nhóm, link phiếu quá hạn `/admin/requests?id=…`; ảnh `admin-insights.png` |
+  | migrate.ps1 (DB dev) + `report-crosscheck.sql` | áp `AnalyticsEvents` OK; SQL chạy được (DB dev rỗng ⇒ 0 dòng) |
+- Lệch / quyết định:
+  - Không viết script seed 90 ngày giả vào DB dev; đối chiếu số bằng integration test (Postgres thật) + `report-crosscheck.sql` để chủ dự án chạy trên production (chỉ đọc). Chưa đo "tải < 1,5 s" với dữ liệu lớn — truy vấn kéo sự kiện của khoảng ngày về RAM (ghi `ponytail:` trong code).
+  - `chat_daily_usage` chỉ còn dòng tổng ⇒ câu hỏi/ngày tách theo `mode` lấy từ sự kiện `chat_message`; token/ngày từ dòng tổng so với `CHAT_GLOBAL_DAILY_TOKENS`.
+  - "login" = phiên có tài khoản đăng nhập (gửi 1 lần/phiên tab), không chỉ lúc bấm đăng nhập.
+  - Bỏ ô "Người dùng mới" khỏi dashboard (endpoint `overview` vẫn trả).
+  - Số phễu chỉ có từ lúc deploy bản này (không có dữ liệu cũ).
+- FINDINGS mới: không.
+- Việc chủ dự án: deploy BE (migration `AnalyticsEvents`) + FE; sau vài ngày mở Tổng quan kiểm phễu; tuỳ chọn chạy `scripts/report-crosscheck.sql` trên production (chỉ đọc).
+- Effort task kế: V3-20 = M.
+
 ## TASK-V3-18 (+ nhập JSON của V3-11) — Admin: khu vực 34 tỉnh, điểm đến, tọa độ, GPS — ✅
 - Ngày: 2026-10-08
 - Commit: xem `git log --grep "V3-18"`

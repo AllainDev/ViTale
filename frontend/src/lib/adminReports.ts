@@ -14,6 +14,35 @@ export interface OverviewResponse {
   newUsersByDay: { date: string; count: number }[];
 }
 
+/** V3-19: số liệu có tác dụng — xem ReportsController.Insights. */
+export interface InsightsResponse {
+  from: string; to: string;
+  sales: {
+    claimed: number;
+    claimsByDay: { date: string; count: number }[];
+    claimsByDoll: { productId: string; name: string; count: number }[];
+    batches: { id: string; label: string; doll: string; createdAt: string; issued: number; claimed: number; rate: number; medianDaysToClaim: number | null }[];
+  };
+  funnel: { step: 'guide_open' | 'demo_question' | 'login' | 'unlock' | 'chat_3'; sessions: number }[];
+  requests: {
+    byType: { type: string; count: number }[];
+    byStatus: { status: string; count: number }[];
+    medianFirstResponseHours: number | null;
+    over24hRate: number;
+    overdue: { id: string; code: string; type: string; createdAt: string; hoursWaiting: number }[];
+  };
+  checkins: {
+    total: number;
+    byProvince: { province: string; count: number }[];
+    topCheckpoints: { id: string; name: string; count: number }[];
+    attempts: number; rejected: number;
+    reasons: { reason: string; count: number }[];
+  };
+  audience: { sessions: number; lang: KeyCount[]; country: KeyCount[]; device: KeyCount[] };
+  chat: { byDay: { date: string; member: number; premium: number; tokens: number }[]; dailyTokenBudget: number; injectionFlags: number };
+}
+export interface KeyCount { key: string; count: number }
+
 export interface HealthResponse {
   status: string;
   database: { status: string; detail: string | null };
@@ -49,6 +78,9 @@ const buildQS = (o: Record<string, unknown>) => {
 export const adminReportsApi = {
   overview(params: { from?: string; to?: string } = {}) {
     return adminFetch<OverviewResponse>('/admin/reports/overview' + buildQS(params));
+  },
+  insights(params: { from?: string; to?: string } = {}) {
+    return adminFetch<InsightsResponse>('/admin/reports/insights' + buildQS(params));
   },
   exportPath(params: { dataset: 'claims' | 'requests' | 'checkins'; from?: string; to?: string }) {
     return '/admin/reports/export.csv' + buildQS(params);

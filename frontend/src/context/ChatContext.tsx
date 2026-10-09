@@ -14,6 +14,7 @@ import { API_BASE_URL } from '@/lib/apiBase';
 import { clearPendingChat, getPendingChat, savePendingChat } from '@/lib/pendingChat';
 import { reportClientError } from '@/lib/clientLog';
 import { getQuotaGreeting } from '@/lib/api/quota';
+import { track } from '@/lib/analytics';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
@@ -227,6 +228,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
 
     let accumulated = '';
+    track('chat_message', { mode: quota?.mode ?? 'unknown' });
     try {
       const res = await fetch(`${API_BASE}/chat/stream`, {
         method: 'POST',
@@ -325,7 +327,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText]);
+  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText, quota?.mode]);
 
   const requestGreeting = useCallback(async () => {
     try {

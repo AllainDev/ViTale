@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { ApiError, dollsApi, type OwnedDoll } from '../../lib/api';
 import { reportClientError } from '../../lib/clientLog';
+import { track } from '../../lib/analytics';
 import { TERMINAL_CLAIM_ERRORS, clearPendingClaim, getPendingClaim, savePendingClaim } from '../../lib/pendingClaim';
 import { pathFor, preferredLang } from '../../lib/routes';
 
@@ -17,6 +18,7 @@ export async function claimToken(token: string): Promise<ClaimOutcome> {
   try {
     const r = await dollsApi.claim(token);
     clearPendingClaim();
+    if (!r.alreadyOwned) track('unlock');
     return { kind: 'ok', alreadyOwned: r.alreadyOwned, doll: r.doll, bonusXp: r.retroactiveBonusXp };
   } catch (err) {
     if (err instanceof ApiError && (err.code === 'LOGIN_REQUIRED' || err.status === 401)) {

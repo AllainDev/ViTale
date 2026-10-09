@@ -51,6 +51,8 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 | GET `/api/v1/gamification/status` | đã đăng nhập | thêm `memberSince` (ngày tạo traveler = ngày cấp hộ chiếu) và `firstChatAt` (lần chat đầu, `null` nếu chưa) — cho tem "Gặp Nàng Tấm" | V3-13 |
 | GET `/api/v1/me/requests` | khách đã đăng ký | `[{ code, type, status, createdAt, updatedAt }]` — 20 phiếu mới nhất của mọi traveler gắn tài khoản hoặc gửi bằng email tài khoản; không có thì 401 `LOGIN_REQUIRED` | V3-15 |
 | POST `/api/v1/auth/logout-all` | đã đăng nhập (tài khoản) | thu hồi mọi refresh token của tài khoản + xoá cookie ⇒ `{ success, revoked }` | V3-15 |
+| POST `/api/v1/events` | ai cũng gọi (rate limit 60/phút/IP) | `{ name, sessionId, lang?, props? }` gửi bằng `sendBeacon` (`text/plain`). `name` ∈ `guide_open, demo_question, login, unlock, chat_message, destination_open, checkin_attempt`, khác ⇒ 400 `VALIDATION_ERROR`. Props chỉ nhận `mode, result, reason, province, device, source` (≤ 40 ký tự); `device` server tự suy từ User-Agent; quốc gia từ `CF-IPCountry`. Không lưu IP ⇒ 204 | V3-19 |
+| GET `/api/v1/admin/reports/insights?from&to` | Manager | `{ sales: { claimed, claimsByDay, claimsByDoll, batches[{ label, doll, issued, claimed, rate, medianDaysToClaim }] }, funnel[{ step, sessions }], requests: { byType, byStatus, medianFirstResponseHours, over24hRate, overdue[{ id, code, type, createdAt, hoursWaiting }] }, checkins: { total, byProvince, topCheckpoints, attempts, rejected, reasons }, audience: { sessions, lang, country, device }, chat: { byDay[{ date, member, premium, tokens }], dailyTokenBudget, injectionFlags } }` | V3-19 |
 | GET `/health` (công khai) | — | chỉ `{ status }` + HTTP 200/503 (bỏ `database`, `version`, `timestamp`) | V3-03 |
 
 ## DB mới / đổi
@@ -61,6 +63,8 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 **`chat_daily_usage`** (V3-08): chỉ còn dùng dòng tổng toàn hệ thống theo ngày VN (ngân sách `CHAT_GLOBAL_DAILY_TOKENS`).
 
 **`chat_quota_usage`** (Dương + V3-08.1): `traveler_id` PK · `daily_count` · `tokens_used` · `window_started_at` · `updated_at` — cửa sổ 24 h từ câu đầu, giữ chỗ nguyên tử bằng `INSERT … ON CONFLICT … WHERE`. **`premium_subscriptions`** (Dương). **`chat_ip_accounts`** (V3-08.1): PK (`ip_hash`, `traveler_id`) · `last_seen_at` — IP băm SHA-256 + `GUEST_IP_HASH_KEY`. Bảng `guest_chat_usage` (D14): ngừng ghi; xoá ở V3-09 sau khi hỏi chủ dự án.
+
+**`analytics_events`** (V3-19): `id` uuid PK · `name` varchar(32) · `traveler_id` uuid null · `session_id` varchar(64) · `lang` varchar(5) null · `country` varchar(2) null · `props` jsonb default `{}` · `created_at`; index (`created_at`, `name`). Không IP / PII; dọn sau 90 ngày.
 
 **`qr_import_previews`** (V3-01): `id` uuid PK · `staff_id` uuid · `product_id` uuid · `payload` jsonb (danh sách mã hợp lệ) · `expires_at` · `committed_at` null. Dọn bản ghi quá hạn khi tạo mới.
 

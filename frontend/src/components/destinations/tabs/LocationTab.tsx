@@ -7,6 +7,7 @@ import { getBestPosition, haversineDistance, checkinVerdict, type GeoErrorCode }
 import { gamificationApi, type CheckinResult } from '../../../lib/api';
 import type { Destination } from '../../../lib/destinationsApi';
 import CheckinResultModal from '../../CheckinResultModal';
+import { track } from '../../../lib/analytics';
 
 interface Props {
   destination: Destination;
@@ -50,9 +51,11 @@ export function LocationTab({ destination: d, isAuthenticated, language, t }: Pr
         latitude: fix.latitude, longitude: fix.longitude, accuracyMeters: fix.accuracy, checkpointId: d.id,
       });
       setResult(r);
+      track('checkin_attempt', r.success ? { result: 'ok' } : { result: 'rejected', reason: r.errorCode ?? 'UNKNOWN' });
       // V3-13: hộ chiếu (nếu đang mở) tải lại và đóng dấu ô tỉnh.
       if (r.success) window.dispatchEvent(new CustomEvent('vitale:checkin', { detail: { ...r, checkpointId: r.checkpointId ?? d.id } }));
     } catch {
+      track('checkin_attempt', { result: 'error', reason: 'NETWORK' });
       setCheckinError(true);
     }
     setChecking(false);

@@ -104,6 +104,157 @@ public class ReportsController : StaffControllerBase
             claimsByDay, claimsByDoll, requestStatus, topCheckpoints, newUsersByDay));
     }
 
+    private static double? Median(List<double> xs)
+    {
+        if (xs.Count == 0) return null;
+        xs.Sort();
+        var mid = xs.Count / 2;
+        return Math.Round(xs.Count % 2 == 1 ? xs[mid] : (xs[mid - 1] + xs[mid]) / 2, 1);
+    }
+
+    /// <summary>
+    /// V3-19: thống kê có tác dụng — mỗi khối trả lời 1 câu hỏi kinh doanh (lô QR, phễu, phiếu quá hạn,
+    /// check-in bị từ chối, khách, chi phí chat). Range giờ VN như <see cref="Overview"/>.
+    /// </summary>
+    // ponytail: sự kiện / dòng chat của khoảng ngày kéo về RAM rồi gom — ổn tới vài trăm nghìn dòng; lớn hơn thì gom bằng SQL.
+    [HttpGet("insights")]
+    public async Task<IActionResult> Insights([FromQuery] DateOnly? from, [FromQuery] DateOnly? to,
+        [FromServices] IConfiguration config, CancellationToken ct)
+    {
+        var (fUtc, tUtc, f, t) = ResolveRange(from, to);
+        var now = DateTime.UtcNow;
+
+        // ── Bán hàng: kích hoạt theo ngày / búp bê; tỉ lệ kích hoạt theo lô (toàn thời gian) ──
+        var claimed = await _db.DollTokens
+            .Where(tk => tk.ClaimedAt != null && tk.ClaimedAt >= fUtc && tk.ClaimedAt < tUtc && tk.RevokedAt == null)
+            .Select(tk => new { At = tk.ClaimedAt!.Value, tk.DollId }).ToListAsync(ct);
+        var dollNames = await _db.Products.ToDictionaryAsync(p => p.Id, p => p.Name, ct);
+        var claimsByDoll = claimed.GroupBy(x => x.DollId)
+            .Select(g => new DollClaim(g.Key, dollNames.GetValueOrDefault(g.Key, "?"), g.Count()))
+            .OrderByDescending(x => x.Count).Take(10).ToList();
+
+        var batches = await _db.DollTokenBatches.Where(b => b.ArchivedAt == null)
+            .Select(b => new { b.Id, b.Label, b.DollId, b.CreatedAt }).ToListAsync(ct);
+        var batchTokens = await _db.DollTokens.Where(tk => tk.BatchId != null && tk.RevokedAt == null)
+            .Select(tk => new { BatchId = tk.BatchId!.Value, tk.ClaimedAt }).ToListAsync(ct);
+        var byBatch = batchTokens.ToLookup(x => x.BatchId);
+        var batchRows = batches.Select(b =>
+        {
+            var rows = byBatch[b.Id].ToList();
+            var claimedAt = rows.Where(r => r.ClaimedAt != null).Select(r => (r.ClaimedAt!.Value - b.CreatedAt).TotalDays).ToList();
+            return new
+            {
+                b.Id, b.Label, Doll = dollNames.GetValueOrDefault(b.DollId, "?"), b.CreatedAt,
+                Issued = rows.Count, Claimed = claimedAt.Count,
+                Rate = rows.Count > 0 ? Math.Round((double)claimedAt.Count / rows.Count, 3) : 0d,
+                MedianDaysToClaim = Median(claimedAt),
+            };
+        }).OrderBy(b => b.Rate).ThenBy(b => b.CreatedAt).ToList();
+
+        // ── Sự kiện (phễu, khách, check-in bị từ chối) ──
+        var events = await _db.AnalyticsEvents.Where(e => e.CreatedAt >= fUtc && e.CreatedAt < tUtc)
+            .Select(e => new { e.Name, e.SessionId, e.Lang, e.Country, e.Props }).ToListAsync(ct);
+        var parsed = events.Select(e => new
+        {
+            e.Name, e.SessionId, e.Lang, e.Country,
+            Props = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string>>(e.Props) ?? new(),
+        }).ToList();
+        int Sessions(string name) => parsed.Where(e => e.Name == name).Select(e => e.SessionId).Distinct().Count();
+        var funnel = new[]
+        {
+            new { Step = "guide_open", Sessions = Sessions("guide_open") },
+            new { Step = "demo_question", Sessions = Sessions("demo_question") },
+            new { Step = "login", Sessions = Sessions("login") },
+            new { Step = "unlock", Sessions = Sessions("unlock") },
+            new { Step = "chat_3", Sessions = parsed.Where(e => e.Name == "chat_message").GroupBy(e => e.SessionId).Count(g => g.Count() >= 3) },
+        };
+
+        var bySession = parsed.GroupBy(e => e.SessionId).Select(g => g.First()).ToList();
+        List<object> Split(Func<dynamic, string?> key, int take) => bySession
+            .GroupBy(e => (string?)key(e) ?? "?").Select(g => (object)new { Key = g.Key, Count = g.Count() })
+            .OrderByDescending(x => ((dynamic)x).Count).Take(take).ToList();
+        var audience = new
+        {
+            Sessions = bySession.Count,
+            Lang = Split(e => e.Lang, 5),
+            Country = Split(e => e.Country, 10),
+            Device = Split(e => ((Dictionary<string, string>)e.Props).GetValueOrDefault("device"), 5),
+        };
+
+        var attempts = parsed.Where(e => e.Name == "checkin_attempt").ToList();
+        var rejected = attempts.Where(e => e.Props.GetValueOrDefault("result") != "ok").ToList();
+        var reasons = rejected.GroupBy(e => e.Props.GetValueOrDefault("reason") ?? "UNKNOWN")
+            .Select(g => new { Reason = g.Key, Count = g.Count() }).OrderByDescending(x => x.Count).ToList();
+
+        // ── Du lịch: check-in thành công theo tỉnh / điểm ──
+        var checkins = await _db.CheckinRecords.Where(c => c.CheckinAt >= fUtc && c.CheckinAt < tUtc)
+            .Join(_db.Checkpoints, c => c.CheckpointId, cp => cp.Id, (c, cp) => new { cp.Id, cp.Name, cp.RegionId })
+            .ToListAsync(ct);
+        var regions = await _db.Regions.ToDictionaryAsync(r => r.Id, r => r.Name, ct);
+        var byProvince = checkins.GroupBy(c => c.RegionId is Guid rid ? regions.GetValueOrDefault(rid, "?") : "?")
+            .Select(g => new { Province = g.Key, Count = g.Count() }).OrderByDescending(x => x.Count).Take(15).ToList();
+        var topCheckpoints = checkins.GroupBy(c => (c.Id, c.Name))
+            .Select(g => new CheckpointCount(g.Key.Id, g.Key.Name, g.Count())).OrderByDescending(x => x.Count).Take(10).ToList();
+
+        // ── Phiếu: theo loại/trạng thái, phản hồi đầu, phiếu quá 24 h chưa ai nhận ──
+        var reqs = await _db.CustomerRequests.Where(r => r.CreatedAt >= fUtc && r.CreatedAt < tUtc)
+            .Select(r => new { r.Id, r.Type, r.Status, r.CreatedAt }).ToListAsync(ct);
+        var reqIds = reqs.Select(r => r.Id).ToList();
+        var firstStatus = await _db.CustomerRequestEvents.Where(e => e.Kind == "status" && reqIds.Contains(e.RequestId))
+            .GroupBy(e => e.RequestId).Select(g => new { g.Key, First = g.Min(x => x.CreatedAt) })
+            .ToDictionaryAsync(x => x.Key, x => x.First, ct);
+        var waits = reqs.Select(r => ((firstStatus.TryGetValue(r.Id, out var fr) ? fr : now) - r.CreatedAt).TotalHours).ToList();
+        var answered = reqs.Where(r => firstStatus.ContainsKey(r.Id)).Select(r => (firstStatus[r.Id] - r.CreatedAt).TotalHours).ToList();
+        var dayAgo = now.AddHours(-24);
+        var overdue = await _db.CustomerRequests
+            .Where(r => r.Status == RequestStatus.New && r.CreatedAt < dayAgo
+                && !_db.CustomerRequestEvents.Any(e => e.RequestId == r.Id && e.Kind == "status"))
+            .OrderBy(r => r.CreatedAt).Take(20)
+            .Select(r => new { r.Id, r.Code, Type = r.Type.ToString(), r.CreatedAt }).ToListAsync(ct);
+        var requests = new
+        {
+            ByType = reqs.GroupBy(r => r.Type).Select(g => new TypeCount(g.Key.ToString(), g.Count())).ToList(),
+            ByStatus = reqs.GroupBy(r => r.Status).Select(g => new StatusCount(g.Key.ToString(), g.Count())).ToList(),
+            MedianFirstResponseHours = Median(answered),
+            Over24hRate = waits.Count > 0 ? Math.Round((double)waits.Count(h => h > 24) / waits.Count, 3) : 0d,
+            Overdue = overdue.Select(r => new { r.Id, r.Code, r.Type, r.CreatedAt, HoursWaiting = Math.Round((now - r.CreatedAt).TotalHours, 1) }),
+        };
+
+        // ── Chi phí chat: câu/ngày theo mode (sự kiện chat_message — chat_daily_usage chỉ còn dòng tổng), token tổng vs ngân sách ──
+        var chatEvents = await _db.AnalyticsEvents.Where(e => e.Name == "chat_message" && e.CreatedAt >= fUtc && e.CreatedAt < tUtc)
+            .Select(e => new { e.CreatedAt, e.Props }).ToListAsync(ct);
+        var chatRows = chatEvents.Select(e => new { Day = VnDate(e.CreatedAt), Premium = e.Props.Contains("\"premium\"") }).ToList();
+        var global = Domain.Entities.ChatDailyUsage.GlobalTravelerId;
+        var tokensByDay = await _db.ChatDailyUsages.Where(u => u.TravelerId == global && u.Day >= f && u.Day <= t)
+            .ToDictionaryAsync(u => u.Day, u => u.Tokens, ct);
+        var budget = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 400000;
+        var chatByDay = new List<object>();
+        for (var d = f; d <= t; d = d.AddDays(1))
+        {
+            var day = d;
+            chatByDay.Add(new
+            {
+                Date = d,
+                Member = chatRows.Count(r => r.Day == day && !r.Premium),
+                Premium = chatRows.Count(r => r.Day == day && r.Premium),
+                Tokens = tokensByDay.GetValueOrDefault(d),
+            });
+        }
+        var injections = await _db.AppErrorLogs
+            .CountAsync(l => l.ErrorCode == "PROMPT_INJECTION_SUSPECT" && l.CreatedAt >= fUtc && l.CreatedAt < tUtc, ct);
+
+        return Ok(new
+        {
+            From = f, To = t,
+            Sales = new { Claimed = claimed.Count, ClaimsByDay = ByDay(claimed.Select(x => x.At), f, t), ClaimsByDoll = claimsByDoll, Batches = batchRows },
+            Funnel = funnel,
+            Requests = requests,
+            Checkins = new { Total = checkins.Count, ByProvince = byProvince, TopCheckpoints = topCheckpoints, Attempts = attempts.Count, Rejected = rejected.Count, Reasons = reasons },
+            Audience = audience,
+            Chat = new { ByDay = chatByDay, DailyTokenBudget = budget, InjectionFlags = injections },
+        });
+    }
+
     /// <summary>Ô CSV an toàn: bọc ngoặc kép khi cần + chặn công thức Excel (=, +, -, @).</summary>
     private static string Csv(string? v)
     {

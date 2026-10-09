@@ -54,6 +54,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<ChatQuotaUsage> ChatQuotaUsages => Set<ChatQuotaUsage>();
     public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
     public DbSet<ChatIpAccount> ChatIpAccounts => Set<ChatIpAccount>();
+    public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -1066,6 +1067,22 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.LastSeenAt).HasColumnName("last_seen_at");
             e.HasOne<Traveler>().WithMany().HasForeignKey(x => x.TravelerId).OnDelete(DeleteBehavior.Cascade);
             e.HasIndex(x => new { x.IpHash, x.LastSeenAt }).HasDatabaseName("idx_chat_ip_accounts_ip_seen");
+        });
+
+        // V3-19: sự kiện hành vi ẩn danh (không IP, không PII).
+        modelBuilder.Entity<AnalyticsEvent>(e =>
+        {
+            e.ToTable("analytics_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Name).HasColumnName("name").HasMaxLength(32).IsRequired();
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id");
+            e.Property(x => x.SessionId).HasColumnName("session_id").HasMaxLength(64).IsRequired();
+            e.Property(x => x.Lang).HasColumnName("lang").HasMaxLength(5);
+            e.Property(x => x.Country).HasColumnName("country").HasMaxLength(2);
+            e.Property(x => x.Props).HasColumnName("props").HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+            e.HasIndex(x => new { x.CreatedAt, x.Name }).HasDatabaseName("idx_analytics_events_created_name");
         });
     }
 
