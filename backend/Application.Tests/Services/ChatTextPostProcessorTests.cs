@@ -145,4 +145,54 @@ public class ChatTextPostProcessorTests
         // Segmenter LUÔN được gọi (không có early-return):
         await seg.Received(1).SegmentAsync("xin chào", Arg.Any<CancellationToken>());
     }
+
+    // ── V-32.9e: StripWholeResponseBold — heuristic phát hiện + unwrap `**...**` ──
+    [Fact]
+    public async Task Correct_V329e_StripsWholeResponseBoldWrap()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // LLM wrap toàn bộ response bằng 1 cặp `**` duy nhất → unwrap.
+        var (text, _) = await sut.CorrectAsync("**Xin chào, đây là nội dung trả lời.**", CancellationToken.None);
+        text.Should().StartWith("Xin");
+        text.Should().EndWith("ời.");
+        text.Should().NotContain("**");
+    }
+
+    [Fact]
+    public async Task Correct_V329e_PreservesInnerEmphasis_DoesNotStrip()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        // No-op mock (chỉ cho segmenter pass-through) để verify các pass trước (Pass -1,
+        // Pass 0, Pass 1, Pass 2) KHÔNG vô tình strip cặp `**` ngoài khi LLM có inner emphasis.
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // LLM có inner `**bold**` emphasis bên trong → heuristic KHÔNG unwrap.
+        var (text, _) = await sut.CorrectAsync(
+            "**Có một bảo tàng tên là **Bảo tàng Lịch sử Việt Nam** rất nổi tiếng.**",
+            CancellationToken.None);
+        // Cặp `**` đầu tiên PHẢI còn nguyên (heuristic giữ khi có inner markers).
+        text.Should().StartWith("**");
+        // Cặp `**` cuối PHẢI còn nguyên — heuristic KHÔNG xoá.
+        text.Should().EndWith("**");
+    }
+
+    [Fact]
+    public async Task Correct_V329e_NoOpForTextWithoutBoldWrap()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // Văn bản không bắt đầu/kết thúc bằng `**` → không thay đổi.
+        var original = "Mình rất thích Hà Nội, bạn biết không?";
+        var (text, _) = await sut.CorrectAsync(original, CancellationToken.None);
+        text.Should().Be(original);
+    }
 }

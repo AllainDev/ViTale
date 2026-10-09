@@ -310,4 +310,49 @@ public class ChatTextNormalizerTests
         // Phải có ít nhất 2 split (sau Hôm và trước/sau nhiều hoặc ơi)
         System.Text.RegularExpressions.Regex.Matches(result, " ").Count.Should().BeGreaterThanOrEqualTo(2);
     }
+
+    // ── V-32.9e: CollapseHashSpaceHash — xử lý `# # #` artifact do LLM emit thay vì `###` ──
+    [Fact]
+    public void Normalize_V329e_CollapsesThreeHashesWithSpaces()
+    {
+        // LLM thỉnh thoảng phát header như "# # # Nón gắn bó" thay vì "### Nón gắn bó".
+        ChatTextNormalizer.Normalize("khác nhau. # # # Nón gắn bó với phố cổ như thế nào?")
+            .Should().Contain("### Nón");
+    }
+
+    [Fact]
+    public void Normalize_V329e_CollapsesFourHashesWithSpaces()
+    {
+        ChatTextNormalizer.Normalize("text # # # # Nón sau").Should().Contain("#### Nón");
+    }
+
+    [Fact]
+    public void Normalize_V329e_DoesNotCollapseTwoHashes()
+    {
+        // Match threshold: 2+ hashes (chính xác `#(\s+#){2,}` = 3 hashes trở lên).
+        // "## text" là H2 hợp lệ — KHÔNG collapse.
+        ChatTextNormalizer.Normalize("## Tiêu đề hợp lệ").Should().Contain("## Tiêu đề");
+    }
+
+    // ── V-32.9e: extend MergeUpperSpaceLower regex để cover [A-Z]{2} + lower + vi-lowercase branch ──
+    [Fact]
+    public void Normalize_V329e_MergesDoubleUpperPlusLower_Khach()
+    {
+        // Pattern `Kh ách` (double-uppercase + space + lowercase syllable).
+        ChatTextNormalizer.Normalize("Chào Kh ách quen").Should().Contain("Khách");
+    }
+
+    [Fact]
+    public void Normalize_V329e_MergesLoneLowerPlusDiacritic_Va()
+    {
+        // Pattern `v à` (lone-lowercase + space + diacritic syllable).
+        ChatTextNormalizer.Normalize("Tôi v à thì bạn").Should().Contain("và");
+    }
+
+    [Fact]
+    public void Normalize_V329e_DoesNotOverMergeUnrelatedSyllables()
+    {
+        // Sanity: từ ghép hợp lệ 2-syllable (đã có space) KHÔNG bị dính.
+        ChatTextNormalizer.Normalize("Hà Nội").Should().Be("Hà Nội");
+    }
 }

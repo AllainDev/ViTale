@@ -1,14 +1,17 @@
 /**
- * V-32.9 — Tap-on-3D-Accessory auto-story prompt templates.
+ * V-32.9e — Tap-on-3D-Accessory auto-story prompt templates.
  *
- * Each key maps to a bẹc phụ kiện (accessory) búp bê + cặp prompt VI/EN ngắn gọn
+ * Avatar Nàng Tấm (`nangtam.glb`) mặc `nón ba tầm` (3-layer conical hat,
+ * vàng nhạt) + `áo tứ thân` (4-panel traditional dress Bắc Bộ, pink +
+ * yellow chest flap) — KHÔNG phải nón lá thường / áo dài Lemur 1934 /
+ * ruột tượng dây đeo eo như V-32.7/V-32.9 nguyên thuỷ đã giả định.
+ * Hot-zone `dayDeoEo` đã XOÁ (model không có dây đeo eo).
+ *
+ * <para>Mỗi key map với 1 accessory trên model + cặp prompt VI/EN ngắn gọn
  * mà chatbot dùng để retrieve KB entry tương ứng qua OR-mode stop-word strip
  * (V-32.8b). Khi user chạm vào hot-zone trên model, ChatContext.askAboutAccessory
  * pick prompt tương ứng với `language` hiện tại và feed vào `sendMessage`
- * (đã có ở V-12+).
- *
- * <para>KHÔNG hard-code "VI only" hay "EN only" — cả hai đều kích hoạt. Prompt
- * viết tự nhiên, không phải lệnh ("Kể về..." chứ không phải "Hãy cho biết...").</para>
+ * (đã có ở V-12+, đã tích hợp displayText ở V-32.9d).</para>
  *
  * <para>Thêm accessory mới:
  * <list type="number">
@@ -19,29 +22,24 @@
  * </list></para>
  */
 
-export type AccessoryKey = 'hat' | 'ao' | 'dayDeoEo';
+export type AccessoryKey = 'nonBaTam' | 'aoTuThan';
 
 /** Prompt tự nhiên cho mỗi accessory, song ngữ vi/en. */
 export const ACCESSORY_STORIES: Record<AccessoryKey, { vi: string; en: string }> = {
-  hat: {
-    vi: 'Kể về chiếc nón lá truyền thống Việt Nam và vì sao nó gắn bó với đời sống phố cổ Hà Nội.',
-    en: 'Tell me about the traditional Vietnamese conical hat (nón lá) and why it is tied to life in the Hanoi Old Quarter.',
+  nonBaTam: {
+    vi: 'Kể về chiếc nón ba tầm truyền thống của phụ nữ Bắc Bộ và vì sao nó đi cùng tứ thân trong đời sống phố cổ Hà Nội.',
+    en: 'Tell me about the Vietnamese nón ba tầm (three-tier conical hat) of Bắc Bộ women and its place beside the áo tứ thân in Hà Nội old-quarter life.',
   },
-  ao: {
-    vi: 'Kể về áo dài Lemur Cát Tường 1934 và vị trí của nó trong lịch sử thời trang Hà Nội.',
-    en: 'Tell me about the Lemur Cát Tường áo dài (1934) and its place in the history of Hanoi fashion.',
-  },
-  dayDeoEo: {
-    vi: 'Giải thích cho mình về ruột tượng — dây đeo eo truyền thống của phụ nữ Hà Nội xưa.',
-    en: 'Tell me about the ruột tượng — the traditional waist-sash of old Hà Nội women.',
+  aoTuThan: {
+    vi: 'Kể về chiếc áo tứ thân — bốn thân vải buộc ngang eo không tay áo — và vai trò của nó trong tà áo Bắc Bộ trước khi áo dài Lemur ra đời 1934.',
+    en: 'Tell me about the áo tứ thân — the four-panel traditional dress tied at the waist without sleeves — and its place in Bắc Bộ dress before Lemur\'s áo dài (1934).',
   },
 } as const;
 
 /** Display name cho tooltip / aria-label. */
 export const ACCESSORY_DISPLAY: Record<AccessoryKey, { vi: string; en: string }> = {
-  hat: { vi: 'Nón lá', en: 'Conical hat' },
-  ao: { vi: 'Áo dài', en: 'Áo dài' },
-  dayDeoEo: { vi: 'Dây đeo eo', en: 'Waist sash' },
+  nonBaTam:  { vi: 'Nón ba tầm', en: 'Three-tier hat' },
+  aoTuThan:  { vi: 'Áo tứ thân', en: 'Four-panel dress' },
 } as const;
 
 /** Vị trí zone trên canvas (relative %-based, không phụ thuộc mesh names). */
@@ -55,15 +53,13 @@ export interface AccessoryZoneLayout {
 }
 
 export const ACCESSORY_ZONES: Record<AccessoryKey, AccessoryZoneLayout> = {
-  // V-32.9d: reposition để zone rơi đúng accessory thực tế trên model.
-  // Hình Nàng Tấm có các phụ kiện ở: nón lá (đỉnh đầu), áo dài (thân trên),
-  // dây đeo eo (nơ thắt eo). Vị trí % là top-relative của fullscreen avatar stage.
-  hat:      { topPct: 18, leftPct: 50, sizePx: 84 }, // trên đỉnh nón lá
-  ao:       { topPct: 52, leftPct: 50, sizePx: 96 }, // ngực / thân áo
-  dayDeoEo: { topPct: 66, leftPct: 50, sizePx: 84 }, // nơ thắt eo
+  // V-32.9e: zones được re-tune dựa trên screenshot thực tế model Nàng Tấm
+  // đội nón ba tầm + mặc áo tứ thân. Iterate nếu user feedback tiếp.
+  nonBaTam: { topPct: 22, leftPct: 50, sizePx: 90 },  // đỉnh nón ba tầm
+  aoTuThan: { topPct: 55, leftPct: 50, sizePx: 100 }, // ngực / thân áo tứ thân
 } as const;
 
-export const ALL_ACCESSORY_KEYS: readonly AccessoryKey[] = ['hat', 'ao', 'dayDeoEo'] as const;
+export const ALL_ACCESSORY_KEYS: readonly AccessoryKey[] = ['nonBaTam', 'aoTuThan'] as const;
 
 /**
  * Trả prompt theo ngôn ngữ user đang dùng. Mặc định 'vi' khi

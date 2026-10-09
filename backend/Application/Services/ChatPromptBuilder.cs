@@ -75,7 +75,8 @@ public class ChatPromptBuilder
            ```
            Cho 1-2 địa điểm, dùng bullet ngắn + 1 câu chuyện/cảm nhận.
 
-        5. **MARKDOWN** cho dễ đọc: headers (##, ###), bullet (-), bold (**text**), tables.
+        5. **MARKDOWN cho dễ đọc:** bullets (`-`), bold (`**...**`) chỉ dùng cho tên riêng (người, địa danh, món ăn) — MỖI LẦN chỉ in đậm 1 cụm từ ngắn, KHÔNG bao bọc cả câu / cả đoạn bằng `**`. KHÔNG dùng headers `#`/`##`/`###` (đầu ra được parse thành 1 dòng chảy liên tục, có header sẽ tạo artifact `# # #`). Tables chỉ khi user yêu cầu cụ thể cấu trúc cột.
+           - V-32.9e: KHÔNG wrap toàn bộ response bằng `**...**` (server có heuristic unwrap nhưng nếu LLM làm đúng là chỉ emphasis vài từ).
 
         6. **ANTICIPATE FOLLOW-UP:** sau câu trả lời chính, gợi ý 1-2 follow-up tự nhiên:
            - "Bạn có muốn mình kể thêm về lịch sử khu phố này không?"

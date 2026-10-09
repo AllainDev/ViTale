@@ -37,6 +37,18 @@ public class ChatTextPostProcessor
             return (raw ?? string.Empty, false);
 
         // ─────────────────────────────────────────────────────────────
+        // Pass -1 (V-32.9e): strip whole-response bold wrap.
+        //
+        // Vấn đề: một số LLM (đặc biệt khi system prompt dùng nhiều `**...**` để
+        // nhấn mạnh rule) wrap TOÀN BỘ response bằng `**...**` 1 cặp duy nhất.
+        // Markdown renderer hiển thị full-bold → khó đọc, lạc visual. Heuristic:
+        // nếu raw text bắt đầu bằng `**` VÀ kết thúc bằng `**` VÀ không có cặp
+        // `**` nào khác bên trong → strip cặp ngoài. Nếu có `**` phía trong (inner
+        // emphasis) → giữ nguyên — chắc chắn là intentional formatting của LLM.
+        // ─────────────────────────────────────────────────────────────
+        var passMinus1 = StripWholeResponseBold(raw);
+
+        // ─────────────────────────────────────────────────────────────
         // Pass 0 (V-32.8e): strip English reasoning prologue.
         //
         // Vấn đề: MiniMax-M2.5-highspeed (và một số model reasoning-enabled) thỉnh
@@ -49,7 +61,7 @@ public class ChatTextPostProcessor
         // từ paragraph VIẾT ĐẦU TIÊN CÓ CHỨA chữ cái tiếng Việt với dấu thanh/dấu mũ.
         // Nếu cả response toàn English (không tìm thấy VI paragraph) → giữ nguyên.
         // ─────────────────────────────────────────────────────────────
-        var pass0 = StripEnglishReasoningPrologue(raw);
+        var pass0 = StripEnglishReasoningPrologue(passMinus1);
 
         // ─────────────────────────────────────────────────────────────
         // Pass 1: ChatTextNormalizer — handles "HồGươm", "HàNội" (camelCase) + backward-check syllable.
@@ -210,5 +222,37 @@ public class ChatTextPostProcessor
         var cleaned = kept.ToString().TrimStart();
         if (cleaned.Length == 0) return raw;
         return cleaned;
+    }
+
+    /// <summary>
+    /// V-32.9e: Detect và strip single-wrap `**...**` bao trùm toàn response.
+    ///
+    /// Điều kiện unwrap:
+    /// <list type="number">
+    ///   <item>raw.StartsWith("**") VÀ raw.EndsWith("**") (1 cặp ngoài).</item>
+    ///   <item>Bên trong raw (raw[2..length-4]) KHÔNG có cặp `**` nào khác.</item>
+    /// </list>
+    ///
+    /// Nếu có `**` phía trong → không unwrap (LLM đang dùng bold cho emphasis nhiều chỗ,
+    /// wrap cả ngoài là cố ý). Nếu wrap mà bên trong rỗng → không unwrap (raw trở về gốc
+    /// thay vì string.Empty gây crash UX).
+    /// </summary>
+    private static string StripWholeResponseBold(string raw)
+    {
+        if (raw.Length < 4) return raw;
+        if (!raw.StartsWith("**", StringComparison.Ordinal)) return raw;
+        if (!raw.EndsWith("**", StringComparison.Ordinal)) return raw;
+        // Cặp ngoài xác nhận. Kiểm tra xem có cặp `**` nào khác bên trong không.
+        var inner = raw.Substring(2, raw.Length - 4);
+        if (inner.Length == 0) return raw;
+        int idx = 0;
+        bool innerHasMarker = false;
+        while ((idx = inner.IndexOf("**", idx, StringComparison.Ordinal)) >= 0)
+        {
+            innerHasMarker = true;
+            break;
+        }
+        if (innerHasMarker) return raw; // LLM có inner emphasis → giữ wrap ngoài
+        return inner;
     }
 }

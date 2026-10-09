@@ -9,28 +9,29 @@ import {
 } from '../accessoryStories';
 
 describe('accessoryStories', () => {
-  const VALID_KEYS = ['hat', 'ao', 'dayDeoEo'] as const;
+  // V-32.9e: chỉ còn 2 accessory (avatar model nàng Tấm đội nón ba tầm +
+  // mặc áo tứ thân). ĐÃ BỎ dây đeo eo (không có trên model).
+  const VALID_KEYS = ['nonBaTam', 'aoTuThan'] as const;
 
   describe('ACCESSORY_STORIES', () => {
-    it('has exactly 3 keys (hat / ao / dayDeoEo)', () => {
+    it('has exactly 2 keys (nonBaTam / aoTuThan)', () => {
       expect(Object.keys(ACCESSORY_STORIES).sort()).toEqual(
         [...VALID_KEYS].sort(),
       );
     });
 
-    it.each(VALID_KEYS)('%s has both vi and en prompts ≥ 20 chars', (key) => {
+    it.each(VALID_KEYS)('%s has both vi and en prompts ≥ 80 chars', (key) => {
       const stories = ACCESSORY_STORIES[key];
-      expect(stories.vi.length).toBeGreaterThanOrEqual(20);
-      expect(stories.en.length).toBeGreaterThanOrEqual(20);
+      expect(stories.vi.length).toBeGreaterThanOrEqual(80);
+      expect(stories.en.length).toBeGreaterThanOrEqual(80);
       expect(typeof stories.vi).toBe('string');
       expect(typeof stories.en).toBe('string');
     });
 
     it.each(VALID_KEYS)('%s prompt contains the accessory keyword', (key) => {
-      // Each prompt should hint at the accessory so LLM doesn't go generic.
-      const keyword = key === 'hat' ? 'nón lá' : key === 'ao' ? 'áo dài' : 'ruột tượng';
+      const keyword = key === 'nonBaTam' ? 'nón ba tầm' : 'áo tứ thân';
       expect(ACCESSORY_STORIES[key].vi).toContain(keyword);
-      const enKey = key === 'hat' ? 'conical' : key === 'ao' ? 'Lemur' : 'ruột tượng';
+      const enKey = key === 'nonBaTam' ? 'three-tier' : 'four-panel';
       expect(ACCESSORY_STORIES[key].en.toLowerCase()).toContain(enKey.toLowerCase());
     });
 
@@ -62,43 +63,48 @@ describe('accessoryStories', () => {
       });
     });
 
-    it('hat is above ao, ao is above dayDeoEo', () => {
-      expect(ACCESSORY_ZONES.hat.topPct).toBeLessThan(ACCESSORY_ZONES.ao.topPct);
-      expect(ACCESSORY_ZONES.ao.topPct).toBeLessThan(ACCESSORY_ZONES.dayDeoEo.topPct);
+    // V-32.9e: thứ tự vẫn nonBaTam trên, aoTuThan dưới.
+    it('nonBaTam is above aoTuThan (topographically consistent)', () => {
+      expect(ACCESSORY_ZONES.nonBaTam.topPct).toBeLessThan(ACCESSORY_ZONES.aoTuThan.topPct);
     });
   });
 
   describe('ALL_ACCESSORY_KEYS', () => {
-    it('exposes the 3 keys', () => {
+    it('exposes the 2 keys', () => {
       expect([...ALL_ACCESSORY_KEYS].sort()).toEqual(
         [...VALID_KEYS].sort(),
       );
+    });
+
+    it('does NOT contain the dropped dayDeoEo', () => {
+      expect([...ALL_ACCESSORY_KEYS]).not.toContain('dayDeoEo');
     });
   });
 
   describe('getAccessoryPrompt', () => {
     it('returns vi prompt by default', () => {
-      expect(getAccessoryPrompt('hat', 'vi')).toBe(ACCESSORY_STORIES.hat.vi);
+      expect(getAccessoryPrompt('nonBaTam', 'vi')).toBe(ACCESSORY_STORIES.nonBaTam.vi);
     });
     it('returns en prompt when language=en', () => {
-      expect(getAccessoryPrompt('hat', 'en')).toBe(ACCESSORY_STORIES.hat.en);
+      expect(getAccessoryPrompt('nonBaTam', 'en')).toBe(ACCESSORY_STORIES.nonBaTam.en);
     });
     it('falls back to vi for unknown language', () => {
-      expect(getAccessoryPrompt('ao', 'fr')).toBe(ACCESSORY_STORIES.ao.vi);
+      expect(getAccessoryPrompt('aoTuThan', 'fr')).toBe(ACCESSORY_STORIES.aoTuThan.vi);
     });
     it('throws on unknown key', () => {
       expect(() => getAccessoryPrompt('xx' as AccessoryKey, 'vi')).toThrow(/Unknown accessory key/);
+    });
+    it('throws on dropped dayDeoEo key', () => {
+      expect(() => getAccessoryPrompt('dayDeoEo' as AccessoryKey, 'vi')).toThrow(/Unknown accessory key/);
     });
   });
 
   describe('getAccessoryDisplay', () => {
     it('returns correct display for vi and en', () => {
-      expect(getAccessoryDisplay('hat', 'vi')).toBe('Nón lá');
-      expect(getAccessoryDisplay('hat', 'en')).toBe('Conical hat');
-      expect(getAccessoryDisplay('ao', 'vi')).toBe('Áo dài');
-      expect(getAccessoryDisplay('ao', 'en')).toBe('Áo dài');
-      expect(getAccessoryDisplay('dayDeoEo', 'vi')).toBe('Dây đeo eo');
-      expect(getAccessoryDisplay('dayDeoEo', 'en')).toBe('Waist sash');
+      expect(getAccessoryDisplay('nonBaTam', 'vi')).toBe('Nón ba tầm');
+      expect(getAccessoryDisplay('nonBaTam', 'en')).toBe('Three-tier hat');
+      expect(getAccessoryDisplay('aoTuThan', 'vi')).toBe('Áo tứ thân');
+      expect(getAccessoryDisplay('aoTuThan', 'en')).toBe('Four-panel dress');
     });
   });
 });
