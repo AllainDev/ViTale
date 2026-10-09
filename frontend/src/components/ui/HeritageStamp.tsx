@@ -25,6 +25,8 @@ export interface HeritageStampProps {
   /** Có ⇒ con dấu là ảnh có nghĩa (role="img"); không ⇒ trang trí (aria-hidden). */
   ariaLabel?: string;
   className?: string;
+  /** Góc xoay cố định (độ); bỏ trống ⇒ lấy từ hash của `label`. */
+  rotation?: number;
 }
 
 const CENTER_STAR = starPoints(60, 60, 17, 6);
@@ -42,13 +44,14 @@ export function HeritageStamp({
   tone = 'onLight',
   ariaLabel,
   className = '',
+  rotation: fixedRotation,
 }: HeritageStampProps) {
   const rid = useId();
   const pathId = toSvgId(rid, 'stamp-ring');
   const filterId = toSvgId(rid, 'stamp-ink');
 
   const hash = stableHash(label);
-  const rotation = (hash % 17) - 8; // −8..+8 độ
+  const rotation = fixedRotation ?? (hash % 17) - 8; // −8..+8 độ
   const seed = hash % 97;
   // Vòng chữ chứa ~34 ký tự; nhãn ngắn thì lặp lại để chữ không bị giãn thưa.
   const unit = `${label.normalize('NFC').toLocaleUpperCase('vi-VN')} • VITALE • `;

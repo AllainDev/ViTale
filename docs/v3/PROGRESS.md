@@ -46,6 +46,27 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
+## TASK-V3-13 — Hộ chiếu số dạng cuốn sổ, dấu son, tem thị thực — ✅
+- Ngày: 2026-10-09
+- Commit: `feat(passport): V3-13 Hộ chiếu số dạng cuốn sổ, dấu son, tem thị thực`
+- File: TẠO `components/passport/` (`PassportBook.tsx`, `PassportPage.tsx`, `StampGrid.tsx`, `VisaStamps.tsx`, `achievements.ts` + test 4, `usePageFlip.ts`), `e2e/passport-book.spec.ts`; VIẾT LẠI `PassportView.tsx`, `CheckinResultModal.tsx` (bỏ emoji, dấu son rơi); SỬA `Canvas.tsx` (bỏ màn chặn khách — khách thấy bìa + trang mẫu), `ui/HeritageStamp.tsx` (prop `rotation`), `destinations/tabs/LocationTab.tsx` (phát sự kiện `vitale:checkin`), `lib/api.ts`, `globals.css` (`stamp-drop`, `visa-perf`), locales (`passportBook`, bỏ emoji ở `checkin.levelUp`); XOÁ `AchievementsView.tsx`, `RegionPanel.tsx`, `passport/PassportMap.tsx`, `e2e/passport-map.spec.ts`. BE: `gamification/status` thêm `memberSince`, `firstChatAt` (+ `GamificationStatusTests`).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | `npm run build` | PASS |
+  | `npx playwright test e2e/passport-book.spec.ts e2e/destinations-map.spec.ts --project=chromium` | 6/6 PASS (lần đầu dính lỗi dev server V3-020, chạy lại PASS) |
+  | `dotnet test --filter GamificationStatusTests` | PASS |
+  | grep emoji trong `passport/`, `PassportView`, `CheckinResultModal` | rỗng |
+  | verify.ps1 | PASS |
+- Lệch / quyết định:
+  - Ô tỉnh dựa vào điểm đến **đã công khai** (`/destinations/provinces` + `pins`) và dấu của user; điểm seed cũ chưa công khai không tính.
+  - Desktop 3 trang đôi (Bìa|Thông tin · Bắc|Trung · Nam|Thị thực); mobile 6 trang. Kéo tay chỉ cho cảm ứng (chuột dùng nút/phím).
+  - Bảng tỉnh → miền nằm trong `achievements.ts` (Bắc 15 · Trung 11 · Nam 8), test kiểm khớp đủ 34 mã `vnMap34.json`.
+  - Bỏ hẳn tab XP/cấp độ cũ (cấp độ vẫn hiện trong `CheckinResultModal`). Tem cũ theo cấp/emoji thay bằng 8 tem thị thực của task.
+  - Avatar dùng ảnh DiceBear sẵn có của `AuthContext`.
+- STYLE-CHECKLIST: không gradient/glow/emoji ✔ · lucide nét 1.5–1.75 ✔ · không chữ "AI" ✔ · bóng 1 hướng ✔ · Fraunces/Nunito ✔ · vùng bấm ≥ 44 px (e2e kiểm ở 360 px) ✔ · focus ring + trả focus về ô tỉnh khi đóng popup ✔ · animation transform/opacity + giảm chuyển động ✔ · 360/1280 × EN/VI (e2e), không tràn ngang ✔.
+- Việc chủ dự án: deploy BE (không có migration) + FE.
+
 ## TASK-V3-12 — Bản đồ điểm đến 34 tỉnh tràn viền, popup Ảnh / GPS / Câu chuyện — ✅
 - Ngày: 2026-10-09
 - Commit: `feat(discover): V3-12 bản đồ điểm đến 34 tỉnh tràn viền, vẽ nét, popup ảnh/GPS/câu chuyện`

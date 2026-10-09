@@ -26,7 +26,6 @@ import {
   MapPin,
   ArrowRight,
   CheckCircle,
-  Lock,
   Bot,
 } from "lucide-react";
 import QRScanner from "./QRScanner";
@@ -201,27 +200,8 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 3: DIGITAL PASSPORT (Màn hình 4) — requires auth         */}
           {/* ========================================================= */}
-          {activeScreen === "passport" && !user?.isRegistered && (
-            <div className="flex flex-col items-center justify-center min-h-[480px] p-10 screen-enter text-center gap-6">
-              <div className="w-20 h-20 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center">
-                <Lock className="w-9 h-9 text-amber-700" />
-              </div>
-              <div className="space-y-2 max-w-xs">
-                <h2 className="font-serif text-2xl font-bold text-stone-800">{t.gates.passportTitle}</h2>
-                <p className="text-stone-500 text-sm leading-relaxed">{t.gates.passportDesc}</p>
-              </div>
-              <button
-                onClick={() => { setActiveScreen("auth"); }}
-                className="px-8 py-3 rounded-full text-sm font-bold text-white shadow-lg hover:scale-105 transition-all"
-                style={{ backgroundColor: brandTheme.primaryColor }}
-              >
-                {t.ui.signInNow}
-              </button>
-            </div>
-          )}
-          {activeScreen === "passport" && user?.isRegistered && (
-            <PassportView />
-          )}
+          {/* V3-13: khách cũng thấy cuốn hộ chiếu (bìa + trang mẫu + nút đăng nhập) */}
+          {activeScreen === "passport" && <PassportView />}
 
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}

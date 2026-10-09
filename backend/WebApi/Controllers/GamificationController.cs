@@ -20,13 +20,16 @@ public class GamificationController : BaseController
     private readonly IGamificationService _gamificationService;
     private readonly Application.Interfaces.Services.IGeolocationService _geo;
     private readonly IUnitOfWork _uow;
+    private readonly Infrastructure.Persistence.ApplicationDbContext _db;
 
     public GamificationController(
         ICheckinService checkinService,
         IGamificationService gamificationService,
         Application.Interfaces.Services.IGeolocationService geo,
-        IUnitOfWork uow)
+        IUnitOfWork uow,
+        Infrastructure.Persistence.ApplicationDbContext db)
     {
+        _db = db;
         _checkinService = checkinService;
         _gamificationService = gamificationService;
         _geo = geo;
@@ -196,7 +199,11 @@ public class GamificationController : BaseController
             BadgesEarned = status.BadgesEarned,
             NextLevelXp = status.NextLevelXp,
             Stamps = stampDetails,
-            OwnedDolls = ownedDolls
+            OwnedDolls = ownedDolls,
+            MemberSince = CurrentTraveler.CreatedAt,
+            FirstChatAt = await _db.ChatSessions.AsNoTracking()
+                .Where(s => s.TravelerId == travelerId && s.TurnCount > 0)
+                .MinAsync(s => (DateTime?)s.StartedAt, ct)
         });
     }
 

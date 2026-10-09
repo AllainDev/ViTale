@@ -1,675 +1,253 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
-import {
-  gamificationApi,
-  type GamificationStatus,
-  type GamificationCheckpoint,
-  type CheckinResult
-} from '../lib/api';
-import { useGeolocation, getBestPosition, type GeoFix } from '../lib/geolocation';
-import CheckinResultModal from './CheckinResultModal';
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useRouter } from 'next/navigation';
+import { Loader2 } from 'lucide-react';
+import { gamificationApi, type GamificationStatus, type CheckinResult } from '../lib/api';
+import { destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../lib/destinationsApi';
 import { useLanguage } from '../context/LanguageContext';
-import { getTranslation, type Translations, tr } from '../lib/i18n';
-import { userMessage } from '../lib/userError';
-import { MapPin, Compass, Award, Book, BookOpen, Map, ExternalLink, X, Globe2 } from 'lucide-react';
-import AchievementsView from './AchievementsView';
-import { PassportMap } from './passport/PassportMap';
-import mapData from '../data/vnMap34.json';
+import { useAuth } from '../context/AuthContext';
+import { format, tr, type Language, type Translations } from '../lib/i18n';
+import { usePrefersReducedMotion } from './journey/ui';
+import { DestinationPopup } from './destinations/DestinationPopup';
+import { PassportBook, type BookPage } from './passport/PassportBook';
+import { PassportPage } from './passport/PassportPage';
+import { StampGrid, Stitch } from './passport/StampGrid';
+import { VisaStamps } from './passport/VisaStamps';
+import {
+  buildCells, computeAchievements, passportNumber, zoneProgress, MAP_PROVINCES, ZONES,
+  type ProvinceCell, type Zone,
+} from './passport/achievements';
 
-type ProvinceShape = { id: string; name: string; nameEn: string; region: string };
-const typedProvinces = (mapData as unknown as { provinces: ProvinceShape[] }).provinces;
-import RegionPanel from './RegionPanel';
+/** Sự kiện LocationTab phát khi check-in thành công ⇒ hộ chiếu tải lại và đóng dấu. */
+export const CHECKIN_EVENT = 'vitale:checkin';
 
-// ── Region display mapping ──────────────────────────────────────────────────
-function getRegionDisplay(region: string, language: string): string {
-  if (language === 'vi') {
-    if (region === 'Ha Noi' || region === 'Hanoi') return 'Hà Nội';
-    if (region === 'Home') return tr('vi').passportUi.regionHome;
-    if (region === 'School') return tr('vi').passportUi.regionSchool;
-    return region; // "Hà Nội", "Hồ Chí Minh", "Đà Nẵng" already correct
-  }
-  // English
-  if (region === 'Hà Nội' || region === 'Ha Noi') return 'Hanoi';
-  if (region === 'Hồ Chí Minh') return 'Ho Chi Minh City';
-  if (region === 'Đà Nẵng') return 'Da Nang';
-  if (region === 'Home') return tr('en').passportUi.regionHome;
-  if (region === 'School') return tr('en').passportUi.regionSchool;
-  return region;
-}
+type Popup = { code: string; detail: ProvinceDetail | null; loading: boolean; error: boolean };
 
-// ── Mini-map modal ──────────────────────────────────────────────────────────
-interface MapModalProps {
-  checkpoint: GamificationCheckpoint;
-  language: string;
-  onClose: () => void;
-}
-
-function MapModal({ checkpoint, language, onClose }: MapModalProps) {
-  const { latitude, longitude, name } = checkpoint;
-  const googleMapsUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
-  // OpenStreetMap embed URL centered on checkpoint with marker
-  const osmUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${longitude - 0.005},${latitude - 0.004},${longitude + 0.005},${latitude + 0.004}&layer=mapnik&marker=${latitude},${longitude}`;
-
-  const displayName = language === 'en' && name === tr('vi').passportUi.regionHome ? tr('en').passportUi.regionHome
-    : language === 'en' && name === tr('vi').passportUi.regionSchool ? tr('en').passportUi.regionSchool
-    : name;
-
-  // Close on Escape key
-  useEffect(() => {
-    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [onClose]);
-
-  return createPortal(
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-stone-900/70 backdrop-blur-sm p-3 animate-fadeIn"
-      onClick={onClose}
-    >
-      <div
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-stone-200 flex flex-col"
-        style={{ maxHeight: '90vh' }}
-        onClick={e => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 p-4 flex items-center justify-between text-white shrink-0">
-          <div className="flex items-center gap-2 min-w-0">
-            <Map className="w-5 h-5 shrink-0" />
-            <h3 className="font-serif font-bold text-base truncate">{displayName}</h3>
-          </div>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors shrink-0 ml-2"
-            aria-label={tr(language).passportUi.closeMap}
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-
-        {/* Map iframe */}
-        <div className="w-full bg-stone-100" style={{ height: '320px' }}>
-          <iframe
-            src={osmUrl}
-            title={`Map of ${displayName}`}
-            width="100%"
-            height="100%"
-            style={{ border: 'none', display: 'block' }}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-          />
-        </div>
-
-        {/* Footer: coords + Google Maps link */}
-        <div className="p-4 bg-stone-50 border-t border-stone-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shrink-0">
-          <p className="text-xs text-stone-500 font-mono">
-            {latitude.toFixed(5)}, {longitude.toFixed(5)}
-          </p>
-          <div className="flex gap-2 w-full sm:w-auto">
-            <button
-              onClick={() => {
-                window.dispatchEvent(new CustomEvent('map-modal-checkin', { detail: checkpoint.id }));
-                onClose();
-              }}
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl transition-colors shadow-sm"
-            >
-              <MapPin className="w-3.5 h-3.5" />
-              {tr(language).passportUi.gpsCheckIn}
-            </button>
-            <a
-              href={googleMapsUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 sm:flex-none flex items-center justify-center gap-1.5 px-4 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 text-sm font-bold rounded-xl transition-colors shadow-sm"
-            >
-              <ExternalLink className="w-3.5 h-3.5" />
-              Google Maps
-            </a>
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-}
-
-// ── Main PassportView ───────────────────────────────────────────────────────
+/**
+ * V3-13: Hộ chiếu số dạng cuốn sổ — Bìa → Thông tin → Dấu Bắc/Trung/Nam → Thị thực.
+ * Khách chưa đăng nhập: bìa + 2 trang mẫu + nút đăng nhập.
+ */
 export default function PassportView() {
   const { language } = useLanguage();
-  const dict = getTranslation(language);
+  const lang = language as Language;
+  const { user, isAuthenticated, isLoading } = useAuth();
+  const reduced = usePrefersReducedMotion();
+  const router = useRouter();
+  const t = tr(lang).passportBook;
+
+  const [provinces, setProvinces] = useState<ProvinceSummary[]>([]);
   const [status, setStatus] = useState<GamificationStatus | null>(null);
-  const [checkpoints, setCheckpoints] = useState<GamificationCheckpoint[]>([]);
-  const [regions, setRegions] = useState<string[]>([]);
-  const [activeRegion, setActiveRegion] = useState<string>('');
+  const [failed, setFailed] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [popup, setPopup] = useState<Popup | null>(null);
+  const [justStamped, setJustStamped] = useState<string | null>(null);
+  const [shake, setShake] = useState(0);
+  const trigger = useRef<HTMLElement | null>(null);
 
-  const [loading, setLoading] = useState(true);
-  const [fetchError, setFetchError] = useState<string | null>(null);
-  const [checkinLoading, setCheckinLoading] = useState(false);
-  const [activeCheckpointId, setActiveCheckpointId] = useState<string | null>(null);
-  const [checkinResult, setCheckinResult] = useState<CheckinResult | null>(null);
-
-  const [activeTab, setActiveTab] = useState<'passport' | 'achievements'>('passport');
-  const [storyPopup, setStoryPopup] = useState<{name: string, contentUrl: string | null} | null>(null);
-  const [mapCheckpoint, setMapCheckpoint] = useState<GamificationCheckpoint | null>(null);
-  const [mounted, setMounted] = useState(false);
-  const [bestFix, setBestFix] = useState<GeoFix | null>(null);
-
-  // Map-specific state
-  const [selectedProvinceId, setSelectedProvinceId] = useState<string | null>(null);
-  const [regionPanelProvince, setRegionPanelProvince] = useState<React.ComponentProps<typeof RegionPanel>['province']>(null);
-  const [regionPanelCheckpoints, setRegionPanelCheckpoints] = useState<GamificationCheckpoint[]>([]);
-
-
-  const geo = useGeolocation();
-
-  const fetchData = useCallback(async () => {
+  const load = useCallback(async () => {
+    setFailed(false);
     try {
-      const [statusRes, cpRes] = await Promise.all([
-        gamificationApi.getStatus(),
-        gamificationApi.getCheckpoints()
+      const [p, s] = await Promise.all([
+        destinationsApi.provinces(lang),
+        isAuthenticated ? gamificationApi.getStatus() : Promise.resolve(null),
       ]);
-      setStatus(statusRes);
-      setCheckpoints(cpRes.checkpoints);
-
-      const uniqueRegions = Array.from(new Set(cpRes.checkpoints.map(c => c.region)));
-      setRegions(uniqueRegions);
-      if (uniqueRegions.length > 0 && !activeRegion) {
-        setActiveRegion(uniqueRegions[0]);
-      }
-      setFetchError(null);
-    } catch (caught) {
-      // API client throw object có status/code/message (không phải lúc nào cũng là Error)
-      const err = caught as { status?: number; code?: string; message?: string };
-      console.error('Failed to load gamification data:', err);
-      // 401 = user chưa đăng ký/login đầy đủ → không crash, set trạng thái riêng
-      if (err.status === 401 || err.status === 403) {
-        setFetchError('UNAUTHORIZED');
-      } else {
-        // V02: câu ngắn theo ngôn ngữ, không lộ err.message
-        setFetchError(userMessage(caught, dict));
-      }
-    } finally {
-      setLoading(false);
+      setProvinces(p);
+      setStatus(s);
+    } catch {
+      setFailed(true);
     }
-  }, [activeRegion, dict]);
+    setLoaded(true);
+  }, [lang, isAuthenticated]);
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- cờ mounted cho portal + fetch khi mount (đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR)
-    setMounted(true);
-    fetchData();
-  }, [fetchData]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu khi biết trạng thái đăng nhập / đổi ngôn ngữ
+    if (!isLoading) void load();
+  }, [isLoading, load]);
 
-  const handleCheckin = async (checkpointId: string) => {
-    setActiveCheckpointId(checkpointId);
-    setCheckinLoading(true);
-    setCheckinResult(null);
+  // Check-in xong (trong popup) ⇒ tải lại dấu, đóng dấu ô tỉnh vừa đạt + rung trang.
+  useEffect(() => {
+    const onCheckin = async (e: Event) => {
+      const id = (e as CustomEvent<CheckinResult>).detail?.checkpointId?.toLowerCase();
+      const code = provinces.find((p) => p.pins.some((x) => x.id.toLowerCase() === id))?.provinceCode ?? null;
+      try { setStatus(await gamificationApi.getStatus()); } catch { /* giữ dữ liệu cũ */ }
+      if (code) { setJustStamped(code); setShake((n) => n + 1); }
+    };
+    window.addEventListener(CHECKIN_EVENT, onCheckin);
+    return () => window.removeEventListener(CHECKIN_EVENT, onCheckin);
+  }, [provinces]);
+
+  const names = useMemo(
+    () => Object.fromEntries(MAP_PROVINCES.map((p) => [p.id, lang === 'vi' ? p.name : p.nameEn])),
+    [lang],
+  );
+
+  const open = async (code: string) => {
+    trigger.current = document.activeElement as HTMLElement | null;
+    setPopup({ code, detail: null, loading: true, error: false });
     try {
-      // V18: dùng getBestPosition — bám sát bản đo chính xác cao (≤ 30 m) trong 12s;
-      // KHÔNG dùng vị trí cache.
-      const resultGeo = await getBestPosition({
-        timeoutMs: 12000,
-        targetAccuracy: 30,
-        onProgress: (fix: GeoFix) => setBestFix(fix),
-      });
-      void geo; // useGeolocation còn được dùng ở UI khác; giữ lại tương thích.
-
-      if (!resultGeo.ok) {
-        const friendly = tr(language).geo[resultGeo.code];
-        setCheckinResult({
-          success: false,
-          errorMessage: friendly,
-          errorCode: resultGeo.code.toUpperCase(),
-          checkpointId,
-          checkpointName: '',
-          checkpointRegion: '',
-          storyAssetUrl: null,
-          xpAwarded: 0,
-          totalXp: 0,
-          currentLevel: 0,
-          nextLevelXp: 0,
-          leveledUp: false,
-          isNewStamp: false,
-          hasDollBonus: false,
-          dollName: null,
-          dollRegion: null
-        });
-        setCheckinLoading(false);
-        setActiveCheckpointId(null);
-        return;
-      }
-
-      const fix = resultGeo.fix;
-      if (fix.accuracy > 150) {
-        setCheckinResult({
-          success: false,
-          errorMessage: tr(language).errors.GPS_INACCURATE,
-          errorCode: 'GPS_INACCURATE',
-          checkpointId,
-          checkpointName: '',
-          checkpointRegion: '',
-          storyAssetUrl: null,
-          xpAwarded: 0,
-          totalXp: 0,
-          currentLevel: 0,
-          nextLevelXp: 0,
-          leveledUp: false,
-          isNewStamp: false,
-          hasDollBonus: false,
-          dollName: null,
-          dollRegion: null
-        });
-        setCheckinLoading(false);
-        setActiveCheckpointId(null);
-        return;
-      }
-
-      const result = await gamificationApi.checkin({
-        latitude: fix.latitude,
-        longitude: fix.longitude,
-        accuracyMeters: Math.round(fix.accuracy),
-        checkpointId
-      });
-      setCheckinResult(result);
-      fetchData(); // Refresh stamps and total xp
-    } catch (caught) {
-      const err = caught as { status?: number; code?: string; message?: string };
-      // V02: ưu tiên câu đã Việt hoá theo mã lỗi; không dùng err.message (có thể lộ SQL/exception)
-      let errorMsg = dict.passportView.connectionError;
-      if (err.code === 'OUT_OF_RANGE') {
-        errorMsg = tr(language).passportUi.tooFar;
-      } else if (err.code === 'ALREADY_COMPLETED') {
-        errorMsg = tr(language).passportUi.alreadyCheckedIn;
-      } else if (err.code === 'INVALID_COORDS') {
-        errorMsg = tr(language).passportUi.noLocation;
-      } else {
-        errorMsg = userMessage(caught, dict);
-      }
-
-      setCheckinResult({
-        success: false,
-        errorMessage: errorMsg,
-        errorCode: err.code || 'ERR',
-        checkpointId,
-        checkpointName: '',
-        checkpointRegion: '',
-        storyAssetUrl: null,
-        xpAwarded: 0,
-        totalXp: 0,
-        currentLevel: 0,
-        nextLevelXp: 0,
-        leveledUp: false,
-        isNewStamp: false,
-        hasDollBonus: false,
-        dollName: null,
-        dollRegion: null
-      });
-    } finally {
-      setCheckinLoading(false);
-      setActiveCheckpointId(null);
+      const detail = await destinationsApi.province(code, lang);
+      setPopup((p) => (p?.code === code ? { code, detail, loading: false, error: !detail } : p));
+    } catch {
+      setPopup((p) => (p?.code === code ? { code, detail: null, loading: false, error: true } : p));
     }
   };
 
-  // Listener đăng ký MỘT lần nhưng luôn gọi handleCheckin MỚI NHẤT qua ref — trước đây
-  // effect [] giữ bản của lần render đầu (geo/ngôn ngữ/dict cũ = stale closure).
-  const handleCheckinRef = useRef(handleCheckin);
-  useEffect(() => {
-    handleCheckinRef.current = handleCheckin;
-  });
-  useEffect(() => {
-    const handleCheckinEvent = (e: Event) => {
-      const id = (e as CustomEvent).detail;
-      if (id) handleCheckinRef.current(id);
-    };
-    window.addEventListener('map-modal-checkin', handleCheckinEvent);
-    return () => window.removeEventListener('map-modal-checkin', handleCheckinEvent);
-  }, []);
+  const close = () => { setPopup(null); trigger.current?.focus(); };
 
-  if (loading) return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 12, padding: '48px 16px', color: '#6b5a40' }}>
-      <div style={{ width: 32, height: 32, border: '2.5px solid #c9a76d', borderTopColor: 'transparent', borderRadius: '50%', animation: 'spin 0.8s linear infinite' }} />
-      <p style={{ fontFamily: 'Noto Serif, serif', fontSize: 14 }}>{dict.passportView.loading}</p>
-    </div>
-  );
-
-  if (fetchError === 'UNAUTHORIZED') {
+  if (isLoading || !loaded) {
     return (
-      <div style={{ textAlign: 'center', padding: '48px 16px', maxWidth: 360, margin: '0 auto' }}>
-        <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'rgba(201,167,109,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 16px' }}>
-          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#c9a76d" strokeWidth="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        </div>
-        <h3 style={{ fontFamily: 'Noto Serif, serif', fontSize: 18, fontWeight: 800, color: '#0f3a2c', marginBottom: 8 }}>
-          {tr(language).passportUi.fullLoginTitle}
-        </h3>
-        <p style={{ fontSize: 13, color: '#8a7a60', lineHeight: 1.6, marginBottom: 20 }}>
-          {tr(language).passportUi.fullLoginDesc}
-        </p>
+      <div className="flex flex-col items-center gap-3 py-16 text-nau-go">
+        <Loader2 className="h-6 w-6 animate-spin" strokeWidth={1.75} />
+        <p className="text-sm">{t.loading}</p>
+      </div>
+    );
+  }
+  if (failed) {
+    return (
+      <div className="mx-auto max-w-sm py-16 text-center">
+        <p className="mb-4 text-sm text-do-son">{t.loadError}</p>
+        <button type="button" onClick={() => void load()} className="min-h-11 rounded-full bg-vang-non px-6 text-sm font-medium text-muc">{t.retry}</button>
       </div>
     );
   }
 
-  if (fetchError) {
-    return (
-      <div style={{ textAlign: 'center', padding: '32px 16px', maxWidth: 360, margin: '0 auto' }}>
-        <p style={{ color: '#c0392b', marginBottom: 16, fontSize: 14 }}>⚠️ {fetchError}</p>
-        <button
-          style={{ padding: '10px 24px', background: '#0f3a2c', color: 'white', border: 'none', borderRadius: 999, fontSize: 13, fontWeight: 700, cursor: 'pointer' }}
-          onClick={fetchData}
-        >
-          {dict.passportView.retry}
-        </button>
-      </div>
-    );
+  const stamps = status?.stamps ?? [];
+  const cells = buildCells(provinces, stamps);
+  const zones = zoneProgress(cells);
+  const zoneTitle: Record<Zone, string> = { north: t.north, central: t.central, south: t.south };
+  const summary = [format(t.progress, { ...zones.all }), ...ZONES.map((z) => format(t.regionShort, { region: zoneTitle[z], ...zones[z] }))].join(' · ');
+  const grid = (z: Zone, list: ProvinceCell[] = cells, onOpen: ((c: string) => void) | undefined = open) => (
+    <StampGrid title={zoneTitle[z]} cells={list.filter((c) => c.zone === z)} progress={zoneProgress(list)[z]}
+      names={names} language={lang} t={t} justStamped={justStamped} onOpen={onOpen} />
+  );
+  const loginHref = `/${lang}/login?returnTo=${encodeURIComponent(`/${lang}/passport`)}`;
+  const loginBtn = (
+    <a href={loginHref} className="inline-flex min-h-11 items-center justify-center rounded-full bg-vang-non px-6 text-sm font-medium text-muc transition-colors hover:bg-vang-lua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hong-sen">
+      {t.login}
+    </a>
+  );
 
+  const cover = (holder: string) => (
+    <PassportPage side="left" tone="cover">
+      <div className="flex h-full flex-col items-center justify-center gap-5 text-center">
+        <Image src="/brand/vitale-mark.png" alt="" width={88} height={88} className="h-20 w-20 object-contain opacity-90" />
+        <p className="font-serif text-3xl tracking-[0.18em] text-vang-non md:text-4xl">{t.coverTitle}</p>
+        <p className="text-sm tracking-widest text-kem/80">{t.coverSub}</p>
+        <div className="mt-8 w-48 border-t border-vang-non/50 pt-3">
+          <p className="text-[11px] uppercase tracking-widest text-kem/70">{t.holder}</p>
+          <p className="mt-1 font-serif text-lg text-kem">{holder}</p>
+        </div>
+      </div>
+    </PassportPage>
+  );
+
+  let pages: BookPage[];
+  if (!isAuthenticated || !status) {
+    // Trang mẫu: dấu giả ở Hà Nội + Huế (chỉ minh hoạ, không bấm).
+    const sample = cells.map((c) => (c.code === 'HN' || c.code === 'HUE'
+      ? { ...c, state: 'stamped' as const, visited: 1, total: Math.max(1, c.total), lastAt: '2026-10-01T00:00:00Z' } : c));
+    pages = [
+      { key: 'cover', node: cover('—') },
+      {
+        key: 'sample-north', node: (
+          <PassportPage>
+            <p className="mb-3 inline-block rounded-full bg-hong-nhat px-3 py-1 text-xs font-medium text-hong-sen">{t.sample}</p>
+            {grid('north', sample, () => router.push(loginHref))}
+          </PassportPage>
+        ),
+      },
+      {
+        key: 'sample-visas', node: (
+          <PassportPage side="left">
+            <p className="mb-3 inline-block rounded-full bg-hong-nhat px-3 py-1 text-xs font-medium text-hong-sen">{t.sample}</p>
+            <VisaStamps items={computeAchievements({ stamps: [{ checkpointId: 'x', unlockedAt: '' }], ownedDolls: [], firstChatAt: '1' }, sample)} t={t} />
+          </PassportPage>
+        ),
+      },
+      {
+        key: 'guest', node: (
+          <PassportPage>
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
+              <h2 className="font-serif text-2xl">{t.guestTitle}</h2>
+              <p className="max-w-xs text-sm text-nau-go">{t.guestDesc}</p>
+              {loginBtn}
+            </div>
+          </PassportPage>
+        ),
+      },
+    ];
+  } else {
+    const holder = user?.fullName || user?.email || '';
+    const issued = status.memberSince
+      ? new Date(status.memberSince).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' })
+      : '—';
+    pages = [
+      { key: 'cover', node: cover(holder) },
+      {
+        key: 'info', node: (
+          <PassportPage>
+            <h2 className="mb-5 font-serif text-2xl">{t.infoTitle}</h2>
+            <div className="flex gap-4">
+              {user?.avatar && (
+                // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện từ dịch vụ ngoài, khung nhỏ
+                <img src={user.avatar} alt="" width={96} height={120} className="h-[120px] w-[96px] shrink-0 rounded-md border border-nau-go/20 bg-kem object-cover" />
+              )}
+              <dl className="grid min-w-0 gap-2 text-sm">
+                <div><dt className="text-[11px] uppercase tracking-wider text-nau-go">{t.holder}</dt><dd className="truncate font-serif text-lg">{holder}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-wider text-nau-go">{t.issued}</dt><dd>{issued}</dd></div>
+                <div><dt className="text-[11px] uppercase tracking-wider text-nau-go">{t.number}</dt><dd className="font-mono tracking-widest">{user ? passportNumber(user.id) : ''}</dd></div>
+              </dl>
+            </div>
+            <div className="mt-6"><Stitch progress={zones.all} label={summary} /></div>
+            <p className="mt-2 text-xs text-nau-go" data-testid="passport-progress">{summary}</p>
+            <h3 className="mb-3 mt-6 text-[11px] uppercase tracking-wider text-nau-go">{t.dolls}</h3>
+            {status.ownedDolls.length === 0 ? <p className="text-sm text-nau-go">{t.noDolls}</p> : (
+              <ul className="flex flex-wrap gap-3">
+                {status.ownedDolls.map((d) => (
+                  <li key={d.id} className="flex w-24 flex-col items-center gap-1 text-center text-xs">
+                    {d.imageUrl
+                      // eslint-disable-next-line @next/next/no-img-element -- ảnh búp bê R2, khung nhỏ
+                      ? <img src={d.imageUrl} alt="" className="h-24 w-24 rounded-md bg-kem object-cover" />
+                      : <span className="h-24 w-24 rounded-md bg-kem" />}
+                    {format(t.dollOf, { region: d.region })}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </PassportPage>
+        ),
+      },
+      { key: 'north', node: <PassportPage side="left">{grid('north')}</PassportPage> },
+      { key: 'central', node: <PassportPage>{grid('central')}</PassportPage> },
+      { key: 'south', node: <PassportPage side="left">{grid('south')}</PassportPage> },
+      { key: 'visas', node: <PassportPage><VisaStamps items={computeAchievements(status, cells)} t={t} /></PassportPage> },
+    ];
   }
 
-  if (!status) return <div className="p-8 text-center text-stone-500 font-medium">{dict.passportView.noData}</div>;
-
-  const activeCheckpoints = checkpoints
-    .filter(c => c.region === activeRegion)
-    .map(c => ({
-      ...c,
-      isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id)
-    }));
-
-  // Check if user owns a doll for the active region
-  const activeRegionDollOwned = activeCheckpoints.some(c => c.regionDollOwned);
-
   return (
-    <div className="w-full max-w-5xl mx-auto p-4 md:p-8 animate-fadeIn">
-      {/* HEADER */}
-      <div className="mb-10 text-center relative z-10">
-        <h2 className="text-3xl md:text-4xl font-serif font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 to-teal-600 mb-3 drop-shadow-sm">
-          {dict.passportView.passportTitle}
-        </h2>
-        <p className="text-stone-500 font-medium text-base md:text-lg max-w-xl mx-auto">
-          {dict.passportView.passportSub}
-        </p>
-      </div>
-
-      {/* TAB NAVIGATION */}
-      <div className="flex justify-center mb-6">
-        <div className="bg-stone-100 p-1.5 rounded-full flex gap-1 shadow-inner border border-stone-200/50">
-          <button
-            onClick={() => setActiveTab('passport')}
-            className={`px-4 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'passport'
-                ? 'bg-white shadow-sm'
-                : 'text-stone-500 hover:text-stone-700'
-            }`}
-            style={activeTab === 'passport' ? { color: '#0f3a2c' } : {}}
-          >
-            <Globe2 className="w-4 h-4" />
-            {tr(language).passportUi.passport}
-          </button>
-          <button
-            onClick={() => setActiveTab('achievements')}
-            className={`px-4 py-2.5 rounded-full text-sm font-bold transition-all flex items-center gap-2 ${
-              activeTab === 'achievements'
-                ? 'bg-white text-amber-600 shadow-sm'
-                : 'text-stone-500 hover:text-stone-700'
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            {dict.passportView.achievementsTab}
-          </button>
-        </div>
-      </div>
-
-      {/* ══ TAB: HỘ CHIẾU (MAP) ══ */}
-      {activeTab === 'passport' && (
-        <div className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12 }}>
-          {/* Map container — V21: 34 tỉnh, Hoàng Sa + Trường Sa, ghim điểm theo provinceCode */}
-          <div className="passport-map-container">
-            <PassportMap
-              checkpoints={checkpoints.map((c) => ({
-                ...c,
-                isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
-              }))}
-              selectedProvinceId={selectedProvinceId}
-              language={language}
-              onSelectProvince={(id) => {
-                const province = typedProvinces.find((p) => p.id === id);
-                if (!province) return;
-                const cps = checkpoints.filter((c) => c.provinceCode === id);
-                setSelectedProvinceId(province.id);
-                setRegionPanelProvince(province);
-                setRegionPanelCheckpoints(cps.map((c) => ({
-                  ...c,
-                  isVisited: c.isVisited || !!status?.stamps.some((s) => s.checkpointId === c.id),
-                })));
-              }}
-              onSelectCheckpoint={() => { /* no-op — RegionPanel mở qua onSelectProvince */ }}
-            />
-          </div>
+    <div className="w-full px-4 py-6 md:px-8 md:py-10">
+      <h1 className="sr-only">{tr(lang).passportView.passportTitle}</h1>
+      <PassportBook pages={pages} t={t} reducedMotion={reduced} shake={shake} />
+      {!isAuthenticated && <div className="mt-6 flex justify-center">{loginBtn}</div>}
+      {popup && (
+        <div className="fixed inset-0 z-[70]">
+          <div className="absolute inset-0 bg-muc/40" onClick={close} aria-hidden />
+          <DestinationPopup
+            provinceName={names[popup.code] ?? popup.code}
+            detail={popup.detail}
+            initialId={null}
+            loading={popup.loading}
+            error={popup.error}
+            language={lang}
+            isAuthenticated={isAuthenticated}
+            reducedMotion={reduced}
+            t={tr(lang).journey.map as Translations['journey']['map']}
+            onClose={close}
+          />
         </div>
       )}
-
-      {/* ══ TAB: THÀNH TỰU ══ */}
-      {activeTab === 'achievements' && (
-        <AchievementsView status={status} dict={dict} />
-      )}
-
-      {/* REGION PANEL — slide-in trên mobile khi bấm vào tỉnh trên bản đồ */}
-      {activeTab === 'passport' && mounted && (
-        <RegionPanel
-          province={regionPanelProvince}
-          checkpoints={regionPanelCheckpoints}
-          onClose={() => { setRegionPanelProvince(null); setSelectedProvinceId(null); }}
-          onItemClick={(cp) => setMapCheckpoint(cp)}
-          primaryColor="#0f3a2c"
-          secondaryColor="#c9a76d"
-        />
-      )}
-
-      {/* CHECK-IN RESULT MODAL */}
-      {checkinResult && (
-        <CheckinResultModal
-          result={checkinResult}
-          onClose={() => {
-            setCheckinResult(null);
-            if (checkinResult.success) {
-              fetchData();
-            }
-          }}
-        />
-      )}
-
-      {/* MINI-MAP MODAL */}
-      {mapCheckpoint && mounted && typeof document !== 'undefined' && (
-        <MapModal
-          checkpoint={mapCheckpoint}
-          language={language}
-          onClose={() => setMapCheckpoint(null)}
-        />
-      )}
-
-      {/* STORY POPUP MODAL */}
-      {storyPopup && mounted && typeof document !== 'undefined' && createPortal(
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-stone-900/60 backdrop-blur-sm p-4 animate-fadeIn"
-          onClick={() => setStoryPopup(null)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-amber-100"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="bg-gradient-to-r from-amber-600 to-orange-600 p-4 flex justify-between items-center text-white">
-              <h3 className="font-serif font-bold text-lg flex items-center gap-2">
-                <BookOpen className="w-5 h-5" />
-                {tr(language).passportUi.storyPrefix} {storyPopup.name}
-              </h3>
-              <button
-                onClick={() => setStoryPopup(null)}
-                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-white/20 transition-colors"
-              >
-                ✕
-              </button>
-            </div>
-            <div className="p-6 text-stone-600 leading-relaxed text-sm max-h-[60vh] overflow-y-auto">
-              {storyPopup.contentUrl ? (
-                <div>
-                  <p className="italic text-stone-500 mb-4">{tr(language).passportUi.openOriginal}</p>
-                  <a href={storyPopup.contentUrl} target="_blank" rel="noreferrer" className="text-amber-600 font-bold hover:underline">
-                    {storyPopup.contentUrl}
-                  </a>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  {language === 'vi' ? (
-                    <>
-                      <p>
-                        <strong>{storyPopup.name}</strong> lưu giữ những dấu ấn vàng son của văn hoá và lịch sử trải qua hàng ngàn năm xây dựng và phát triển.
-                      </p>
-                      <p>
-                        Vào những năm tháng xa xưa, nơi đây không chỉ là điểm dừng chân của các bậc danh sĩ mà còn là trung tâm giao thương sầm uất. Những bức tường, những viên gạch đều thấm đẫm mồ hôi và công sức của thế hệ đi trước.
-                      </p>
-                      <p>
-                        Ngày nay, tuy cảnh vật đã có nhiều đổi thay, nhưng linh hồn của di sản vẫn còn vang vọng, nhắc nhở con cháu đời sau luôn tự hào và gìn giữ truyền thống tốt đẹp của dân tộc.
-                      </p>
-                    </>
-                  ) : (
-                    <>
-                      <p>
-                        <strong>{storyPopup.name}</strong> preserves the golden marks of culture and history through thousands of years of construction and development.
-                      </p>
-                      <p>
-                        In ancient times, this place was not only a stopover for famous scholars but also a bustling trading center. The walls and bricks are imbued with the sweat and effort of the previous generation.
-                      </p>
-                      <p>
-                        Today, although the scenery has changed a lot, the soul of the heritage still echoes, reminding future generations to always be proud of and preserve the nation&apos;s beautiful traditions.
-                      </p>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-            <div className="bg-stone-50 p-4 border-t border-stone-100 text-center">
-              <button
-                onClick={() => setStoryPopup(null)}
-                className="px-6 py-2 bg-stone-200 hover:bg-stone-300 text-stone-700 font-bold rounded-lg transition-colors text-sm"
-              >
-                {tr(language).passportUi.close}
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-    </div>
-  );
-}
-
-// ── CheckpointCard ──────────────────────────────────────────────────────────
-function CheckpointCard({
-  checkpoint,
-  geoLoading,
-  geoError,
-  checkinLoading,
-  isAnyLoading,
-  onCheckin,
-  onReadStory,
-  onShowMap,
-  dict,
-  language
-}: {
-  checkpoint: GamificationCheckpoint;
-  geoLoading: boolean;
-  geoError: string | null;
-  checkinLoading: boolean;
-  isAnyLoading?: boolean;
-  onCheckin: () => void;
-  onReadStory: () => void;
-  onShowMap: () => void;
-  dict: Translations;
-  language: string;
-}) {
-  const displayName = language === 'en' && checkpoint.name === tr('vi').passportUi.regionHome ? tr('en').passportUi.regionHome
-    : language === 'en' && checkpoint.name === tr('vi').passportUi.regionSchool ? tr('en').passportUi.regionSchool
-    : checkpoint.name;
-
-  return (
-    <div className={`relative overflow-hidden rounded-3xl transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col ${
-      checkpoint.isVisited
-        ? 'bg-gradient-to-br from-emerald-50 to-teal-50/50 border border-emerald-100 shadow-emerald-100/50'
-        : 'bg-white border border-stone-200 shadow-md'
-    }`}>
-      {checkpoint.isVisited && (
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-emerald-100 rounded-full blur-2xl opacity-50 pointer-events-none" />
-      )}
-
-      <div className="relative z-10 p-5 flex flex-col flex-1">
-        {/* Title row — fixed min height so all cards are uniform */}
-        <div className="flex justify-between items-start mb-3" style={{ minHeight: '3.5rem' }}>
-          <h3 className="font-serif text-lg font-bold text-stone-800 leading-snug pr-3 flex-1">
-            {displayName}
-          </h3>
-          {checkpoint.isVisited && (
-            <div className="w-7 h-7 rounded-full bg-emerald-100 flex items-center justify-center shrink-0 shadow-sm border border-emerald-200">
-              <span className="text-emerald-600 text-sm font-bold">✓</span>
-            </div>
-          )}
-        </div>
-
-        {/* Status tag */}
-        <div className="flex flex-wrap gap-2 mb-4">
-          {checkpoint.isVisited ? (
-            <span className="px-3 py-1 bg-emerald-100 text-emerald-700 rounded-lg text-xs font-bold tracking-wide">
-              {dict.passportView.visited}
-            </span>
-          ) : (
-            <span className="px-3 py-1 bg-stone-100 text-stone-500 rounded-lg text-xs font-bold tracking-wide">
-              {dict.passportView.undiscovered}
-            </span>
-          )}
-        </div>
-
-        {/* Action buttons — pushed to bottom with mt-auto */}
-        <div className="mt-auto space-y-2">
-          {/* Map button — always visible */}
-          <button
-            onClick={onShowMap}
-            className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-stone-100 text-stone-700 font-bold text-sm hover:bg-stone-200 active:scale-95 transition-all border border-stone-200"
-          >
-            <Map className="w-4 h-4 text-emerald-600" />
-            {tr(language).passportUi.viewMap}
-          </button>
-
-          {/* GPS Check-in or Read Story */}
-          {!checkpoint.isVisited ? (
-            <>
-              <button
-                onClick={onCheckin}
-                disabled={isAnyLoading || !!geoError}
-                className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-stone-900 text-white font-bold text-sm shadow-md hover:bg-stone-800 hover:shadow-lg active:scale-95 disabled:opacity-50 disabled:pointer-events-none transition-all"
-              >
-                <MapPin className="w-4 h-4 shrink-0" />
-                <span>
-                  {checkinLoading
-                    ? dict.passportView.authenticating
-                    : dict.passportView.checkinGps}
-                </span>
-              </button>
-
-              {(geoLoading || geoError) && (
-                <div className="text-center mt-2 text-xs font-medium">
-                  {geoLoading ? (
-                    <span className="text-emerald-600 animate-pulse">{dict.passportView.locatingGps}</span>
-                  ) : (
-                    <span className="text-rose-500 bg-rose-50 px-3 py-1 rounded-full">{dict.passportView.gpsError}: {geoError}</span>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            <button
-              onClick={onReadStory}
-              className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-white font-bold text-sm shadow-md shadow-orange-600/20 hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-all"
-            >
-              <BookOpen className="w-4 h-4 shrink-0" />
-              {tr(language).passportUi.readStory}
-            </button>
-          )}
-        </div>
-      </div>
     </div>
   );
 }

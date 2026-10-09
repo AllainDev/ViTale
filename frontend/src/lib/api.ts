@@ -161,6 +161,10 @@ export interface GamificationStatus {
   nextLevelXp: number;
   stamps: GamificationStamp[];
   ownedDolls: DollDetail[];
+  /** V3-13: ngày cấp hộ chiếu (tạo tài khoản). */
+  memberSince?: string;
+  /** V3-13: lần chat đầu — null nếu chưa chat. */
+  firstChatAt?: string | null;
 }
 
 export interface CheckinResult {

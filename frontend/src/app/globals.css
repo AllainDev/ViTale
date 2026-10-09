@@ -494,6 +494,27 @@
 }
 .stamp-press-hover:hover .stamp-press-target { animation: stamp-rebound 200ms cubic-bezier(0.2, 0.8, 0.2, 1); transform-origin: center; }
 
+/* V3-13 — dấu son rơi xuống ô tỉnh vừa check-in (260 ms) */
+@keyframes stamp-drop {
+  0%   { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1);   opacity: 1; }
+}
+.stamp-drop { display: inline-block; animation: stamp-drop 260ms cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) { .stamp-drop { animation: none; } }
+
+/* V3-13 — tem thị thực: mép răng cưa bằng mask (chỉ là hình, không phải nền gradient) */
+.visa-perf {
+  --r: 5px;
+  padding: calc(1.6 * var(--r));
+  -webkit-mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  mask:
+    radial-gradient(var(--r), #0000 98%, #000) round calc(-1.5 * var(--r)) calc(-1.5 * var(--r)) / calc(3 * var(--r)) calc(3 * var(--r)),
+    linear-gradient(#000 0 0) no-repeat 50% / calc(100% - 3 * var(--r)) calc(100% - 3 * var(--r));
+  filter: drop-shadow(1px 2px 0 rgba(43, 39, 35, 0.08));
+}
+
 /* ══════════════════════════════════════════════════════════════════
    CHUYỂN ĐỘNG (D8, 2026-09-27) — mượt, nhẹ, một đường cong chung.
    Tất cả tự tắt với prefers-reduced-motion (quy tắc toàn cục ở trên).

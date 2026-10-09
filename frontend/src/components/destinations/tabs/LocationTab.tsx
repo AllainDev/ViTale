@@ -46,9 +46,12 @@ export function LocationTab({ destination: d, isAuthenticated, language, t }: Pr
     setChecking(true);
     setCheckinError(false);
     try {
-      setResult(await gamificationApi.checkin({
+      const r = await gamificationApi.checkin({
         latitude: fix.latitude, longitude: fix.longitude, accuracyMeters: fix.accuracy, checkpointId: d.id,
-      }));
+      });
+      setResult(r);
+      // V3-13: hộ chiếu (nếu đang mở) tải lại và đóng dấu ô tỉnh.
+      if (r.success) window.dispatchEvent(new CustomEvent('vitale:checkin', { detail: { ...r, checkpointId: r.checkpointId ?? d.id } }));
     } catch {
       setCheckinError(true);
     }
