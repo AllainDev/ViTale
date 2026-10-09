@@ -9,6 +9,7 @@ import DollCard from './DollCard';
 import FeaturedDoll from './FeaturedDoll';
 import HowSheTalks from './HowSheTalks';
 import GiftBand from './GiftBand';
+import UnlockGuide from './UnlockGuide';
 
 type Props = {
   dolls: DollSummary[];
@@ -114,6 +115,9 @@ export default function DollList({ dolls, t, language, onOpen, onAsk, onOpenPass
           onAsk={() => onAsk(featured.slug ?? undefined)}
         />
       )}
+
+      {/* V3-14: hướng dẫn mở khoá ngay dưới búp bê nổi bật */}
+      <UnlockGuide t={t} language={language} />
 
       {/* Phân cách */}
       <BrocadeBand palette="brand" cell={3} className="h-3 opacity-90" />

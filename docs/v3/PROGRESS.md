@@ -46,6 +46,23 @@
   - Kéo-thả + F5 thủ công trên trình duyệt chưa làm — test API reorder đã có ở V3-10.
 - Việc chủ dự án: deploy BE (migration `CheckpointSlug`) + FE; vào `/admin/regions` bấm "Đồng bộ 34 tỉnh"; `/admin/checkpoints` ⇒ "Nhập JSON" chọn 5 file trong `content/destinations/*/` ⇒ kiểm nội dung + ảnh ⇒ bấm Công khai từng điểm; chạy `audit-locations.sql` trên production (chỉ đọc) nếu muốn biết dữ liệu cũ.
 
+## TASK-V3-14 — Animation hướng dẫn mở khoá búp bê — ✅
+- Ngày: 2026-10-09
+- Commit: `feat(dolls): V3-14 animation hướng dẫn mở khoá búp bê`
+- File: TẠO `components/dolls/UnlockGuide.tsx`, `unlockGuideScenes.tsx`, `__tests__/UnlockGuide.test.tsx` (3 test); SỬA `DollDetail.tsx` (sau "Trong hộp"), `DollList.tsx` (dưới búp bê nổi bật), locales (`unlockGuide`).
+- Kiểm chứng:
+  | Lệnh | Kết quả |
+  |---|---|
+  | jest | 379/379 PASS |
+  | verify.ps1 | PASS |
+  | Ảnh chụp 1280 px (đang chạy, cảnh 2) + 360 px giảm chuyển động (4 hình tĩnh lưới 2×2) | đã xem, đúng |
+- Lệch / quyết định:
+  - GSAP import thẳng `gsap` (không qua `journey/motion` — module đó đăng ký ScrollTrigger, gãy test jsdom); 1 timeline lặp 8 s, bấm bước ⇒ `seek` tới cuối cảnh và dừng, hiện nút "Phát lại".
+  - "Quét mã ngay" = link `/{lang}?scan=1` (Canvas mở `QRScanner`); chưa đăng nhập ⇒ `/{lang}/login?returnTo=…` giữ ý định.
+  - Bản `compact` đã có prop, gắn vào màn khoá chat ở V3-15.
+  - Chưa đo DevTools Performance; animation chỉ đổi `transform`/`opacity` của phần tử SVG.
+- STYLE-CHECKLIST: nét 1.5 px theo token, không gradient/emoji ✔ · lucide 1.75 ✔ · chữ bước là text thật + `role=img` aria-label ✔ · vùng bấm ≥ 44 px ✔ · focus ring ✔ · giảm chuyển động ⇒ hình tĩnh ✔ · chỉ chạy khi trong khung nhìn + tab hiện ✔.
+
 ## TASK-V3-13 — Hộ chiếu số dạng cuốn sổ, dấu son, tem thị thực — ✅
 - Ngày: 2026-10-09
 - Commit: `feat(passport): V3-13 Hộ chiếu số dạng cuốn sổ, dấu son, tem thị thực`

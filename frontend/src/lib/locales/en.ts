@@ -537,6 +537,15 @@ export const en: Messages = {
       all34: { title: "34/34", hint: "Get a stamp in all 34 provinces — {left} to go." },
     },
   },
+  unlockGuide: {
+    title: "Unlock Nàng Tấm in 4 steps",
+    lead: "Every doll comes with a story card. Scan the code on the card and Nàng Tấm appears to chat with you.",
+    steps: ["Open the gift box", "Take out the story card and turn it over", "Scan the QR code on the card", "Nàng Tấm appears in 3D"],
+    qrNote: "The QR code is on the story card inside the gift box.",
+    scanNow: "Scan now",
+    replay: "Play again",
+    aria: "Four steps: open the gift box, take out the story card, scan the QR code on the card, Nàng Tấm appears in 3D.",
+  },
   checkin: {
     levelUp: "Level {level}!",
     close: "Close",

@@ -540,6 +540,15 @@ export const vi = {
       all34: { title: "34/34", hint: "Có dấu ở cả 34 tỉnh, thành — còn {left}." },
     },
   },
+  unlockGuide: {
+    title: "Mở khoá Nàng Tấm trong 4 bước",
+    lead: "Mỗi búp bê đi kèm một thẻ câu chuyện. Quét mã trên thẻ là Nàng Tấm hiện ra trò chuyện cùng bạn.",
+    steps: ["Mở hộp quà", "Lấy thẻ câu chuyện, lật mặt sau", "Quét mã QR trên thẻ", "Nàng Tấm hiện ra trong 3D"],
+    qrNote: "Mã QR nằm trên thẻ câu chuyện trong hộp quà.",
+    scanNow: "Quét mã ngay",
+    replay: "Phát lại",
+    aria: "Hướng dẫn 4 bước: mở hộp quà, lấy thẻ câu chuyện, quét mã QR trên thẻ, Nàng Tấm hiện ra trong 3D.",
+  },
   checkin: {
     levelUp: "Lên cấp {level}!",
     close: "Đóng",

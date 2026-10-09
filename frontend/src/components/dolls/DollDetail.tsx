@@ -11,6 +11,7 @@ import DollGallery from './DollGallery';
 import DollFacts from './DollFacts';
 import DollOutfit from './DollOutfit';
 import DollInTheBox from './DollInTheBox';
+import UnlockGuide from './UnlockGuide';
 import HowSheTalks from './HowSheTalks';
 import StickyAskBar from './StickyAskBar';
 
@@ -175,6 +176,9 @@ export default function DollDetail({ doll, t, language, onBack, onAsk, onOpenPas
 
       {/* 6. IN THE BOX */}
       <DollInTheBox doll={doll} t={t} language={language} />
+
+      {/* V3-14: hướng dẫn mở khoá (hộp → thẻ → quét QR → 3D) */}
+      <UnlockGuide t={t} language={language} />
 
       {/* 7. DETAILS */}
       <DollFacts doll={doll} t={t} language={language} />
