@@ -143,3 +143,46 @@
 - **Vì sao không sửa ngay**: ngoài phạm vi V32. Vượt khỏi khả năng "mechanical fix" của 1 task — cần người hiểu kiến trúc V07/V04 quyết định hướng (khôi phục DTOs cũ hay sửa AdminController sang abstraction mới).
 - **Đề xuất**: TASK-V-XXX (`fix-admin-baseline`) riêng, estimate L. Hai hướng: (a) phục hồi 5 DTO + 1 attribute từ git history + thêm 2 DbSet + 1 method `IAuthenticationService.GenerateAdminJwt` + 1 property `Character.ProductId` + 1 method `ITokenService.GenerateTokenForDollAsync`; (b) refactor `AdminController` sang dùng V07 service layer (gọi `IProductService.CreateCharacterAsync(...)` chứ không tự query DB).
 - **Trạng thái**: 🆕 mới
+
+### V-016 — Search KB dùng `websearch_to_tsquery` AND-toàn-bộ → fail ~70% câu hỏi tự nhiên
+- **Phát hiện khi làm**: TASK-V32.8 (test chatbot trên web)
+- **File / dòng**: `backend/Infrastructure/Services/HanoiKnowledgeService.cs:36-41` (SQL `search_vector @@ websearch_to_tsquery('simple', f_unaccent_immutable({2}))`)
+- **Mức độ**: 🔴
+- **Mô tả**: `websearch_to_tsquery('simple', ...)` mặc định nối token bằng `&` (AND). Câu hỏi tiếng Việt tự nhiên chứa nhiều stop-word (`chỉ`, `cho`, `tôi`, `về`, `là`, `gì`…) hiếm khi xuất hiện nguyên văn trong câu trả lời DB. Query 10-token trở thành AND của 10 token trong khi doc chỉ chứa 1-2 token. Test (`scripts/test_search.sql`):
+
+  | Câu hỏi (vi) | tsquery | Kết quả |
+  |---|---|---|
+  | `Chỉ cho tôi về nón lá truyền thống Việt Nam` | `'chi' & 'cho' & 'toi' & 've' & 'non' & 'la' & 'truyen' & 'thong' & 'viet' & 'nam'` | **0 rows** |
+  | `Kể về áo dài Lemur Cát Tường` | 7 token AND | **1 row** (Lemur — vì keyword hiếm) |
+  | `Dây đeo eo truyền thống của phụ nữ Hà Nội xưa` | 11 token AND | **0 rows** |
+  | `Phố Hàng Bông có chuyện gì?` | 6 token AND | **0 rows** |
+  | `Múa rối nước ra đời từ khi nào?` | 6 token AND | **0 rows** |
+
+  Sau khi DB đã sạch (UTF-8 + dedupe), test chatbot thực tế: **Q1/Q3/Q7/Q10** chatbot trả lời "chưa có thông tin" hoặc hallucinate (Q1 còn trả lời về **trà**!) dù entry thật sự tồn tại. Query đơn giản `nón lá conical hat` (3 token) → search OK ⇒ khẳng định số token AND quá nhiều là root cause.
+- **Vì sao không sửa ngay**: thay đổi C# code `HanoiKnowledgeService.SearchAsync`, nằm ngoài scope data-only hiện tại. Có 3 hướng giải:
+  1. **Strip stop-word trước khi build tsquery** (whitelist ~30 từ dừng tiếng Việt: chỉ, cho, tôi, về, là, gì, của, các, đã, được, một, những, này, đó…). Đơn giản, phải maintain list.
+  2. **Đổi sang OR ranking**: `ts_rank` với custom tsquery (bỏ AND, dùng to_tsquery rồi chuyển `&` → `|`). Mạnh hơn, có thể trả về row noise.
+  3. **Hybrid**: AND nếu ≤5 token, OR nếu >5 token.
+- **Đề xuất**: TASK-V32.8b — quyết định hướng (đề xuất #1 stop-word list đơn giản nhất); patch `HanoiKnowledgeService.SearchAsync`; re-test Q1/Q3/Q7/Q10 với `scripts/test_chat_v4.ps1`; commit + verify.
+- **Trạng thái**: 🆕 mới (chờ user xác nhận trước khi patch code)
+
+### V-017 — 3 entry KB thiếu cặp ngôn ngữ (chỉ vi hoặc chỉ en)
+- **Phát hiện khi làm**: TASK-V32.8 (sau dedupe)
+- **File / dòng**: bảng `hanoi_knowledge`
+- **Mức độ**: 🟡
+- **Mô tả**: Sau dedupe, 45 topics / 87 rows, 3 topics chỉ có 1 ngôn ngữ:
+  - `48 Hàng Ngang Independence Declaration 1945` — chỉ en (957 chars), thiếu vi
+  - `Đình Bảo Hà oldest communal house Hanoi` — chỉ en (1054 chars), thiếu vi
+  - `Đền Quán Thánh guardian spirit` — chỉ vi (791 chars), thiếu en
+- **Vì sao không sửa ngay**: cần viết đối xứng chất lượng, mỗi topic ~80-150 từ, nguồn Wikipedia vi/en chính thống. Tốn ~15-20 phút.
+- **Đề xuất**: TASK-V32.8c — viết 3 entry vi/en đối xứng, insert bằng cùng mẫu UTF-8 đã dùng ở accessories.
+- **Trạng thái**: 🆕 mới (chờ user xác nhận)
+
+### V-018 — Không có standalone entry `Phở Hà Nội` → chatbot hallucinate cho Q9
+- **Phát hiện khi làm**: TASK-V32.8
+- **File / dòng**: bảng `hanoi_knowledge` — chỉ có nhắc `phở Hà Nội` bên trong entry `Văn hoá ẩm thực Hà Nội` (culture/food-etiquette), không có entry riêng
+- **Mức độ**: 🟠
+- **Mô tả**: Q9 `Phở Hà Nội là gì?` → chatbot trả 917 chars **general knowledge** (không phải KB content), kèm chi tiết: "nước dùng ninh từ xương ống heo + hành tây + gừng", "làng Vân Cù - Ý Yên - Nam Định", "bà Nguyễn Thị Cồ" — đây là LLM bịa vì KB không có entry tương ứng. Q6 Tết trước cũng từng lẫn Tết Nguyên Tiêu (đã hết lỗi khi retrieval bắt đúng KB). Q8 Bún chả gợi ý `Hương Liên` + `67 Đinh Tiên Hoàng` — địa chỉ thật nhưng **không có trong DB** ⇒ chatbot đang tự bịa. Nguồn Wikipedia vi có bài `Phở`, `Bún chả` riêng, có thể viết entry chuẩn.
+- **Vì sao không sửa ngay**: ngoài phạm vi sửa dữ liệu accessories hiện tại (đã xong); thêm food entries mở rộng dữ liệu. Tuy nhiên trả lời user có nguy cơ **sai số liệu** (địa chỉ nhà hàng) ⇒ ưu tiên cao.
+- **Đề xuất**: TASK-V32.8d — thêm entry `Phở Hà Nội origin Hanoi Nam Định` (Wikipedia vi + en), `Bún chả Hà Nội` (Wikipedia vi), viết thận trọng, **không nêu địa chỉ quán ăn riêng lẻ** nếu không có nguồn — chỉ gợi ý khu vực (Hàng Mã, Bát Đàn…).
+- **Trạng thái**: 🆕 mới (chờ user xác nhận)
