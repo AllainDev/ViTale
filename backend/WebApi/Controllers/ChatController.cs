@@ -241,7 +241,7 @@ public class ChatController : BaseController
             Tools: supportsTools ? ToolDefinitions.All : null,
             Model: "",
             MaxTokens: 800,
-            Temperature: 0.7
+            Temperature: 0.5
         ), ct);
 
         // 6. Execute tool calls if any
@@ -269,7 +269,7 @@ public class ChatController : BaseController
                 Tools: null,
                 Model: "",
                 MaxTokens: 800,
-                Temperature: 0.7
+                Temperature: 0.5
             ), ct);
             finalContent = secondResp.Content;
         }
@@ -380,7 +380,7 @@ public class ChatController : BaseController
             Tools: supportsTools ? ToolDefinitions.All : null,
             Model: "",
             MaxTokens: 800,
-            Temperature: 0.7
+            Temperature: 0.5
         ), ct);
 
         var invokedTools = new List<string>();

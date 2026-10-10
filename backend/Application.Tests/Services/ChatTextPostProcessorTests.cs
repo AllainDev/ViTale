@@ -253,4 +253,71 @@ public class ChatTextPostProcessorTests
         sut.RunCheapPasses("").Should().Be("");
         sut.RunCheapPasses(null!).Should().Be("");
     }
+
+    // ── V-32.30: GlueEnglishSplitWords — LLM BPE splits EN lowercase words ──
+
+    [Fact]
+    public void RunCheapPasses_GluesEnglishBpeSplitWords_V32_30()
+    {
+        // Verify the regex itself works on known-good input via Match.
+        var pattern = new System.Text.RegularExpressions.Regex(
+            @"\b([a-z]{1,3})\s+([a-z]{1,3})\s+([a-z]{1,3})(?:\s+([a-z]{1,3}))?\b",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+        // SIMPLE test: pattern should match "foo bar baz" (each is 3 chars).
+        var simpleInput = "foo bar baz";
+        var simpleMatch = pattern.Match(simpleInput);
+        simpleMatch.Success.Should().BeTrue("simple 3-word match must succeed");
+        simpleMatch.Groups[1].Value.Should().Be("foo");
+        simpleMatch.Groups[2].Value.Should().Be("bar");
+        simpleMatch.Groups[3].Value.Should().Be("baz");
+
+        // 4-word input: "foo bar baz qux"
+        var fourInput = "foo bar baz qux";
+        var fourMatch = pattern.Match(fourInput);
+        fourMatch.Success.Should().BeTrue("4-word match must succeed");
+        fourMatch.Groups[1].Value.Should().Be("foo");
+        fourMatch.Groups[2].Value.Should().Be("bar");
+        fourMatch.Groups[3].Value.Should().Be("baz");
+        fourMatch.Groups[4].Value.Should().Be("qux");
+
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // Pipeline result must not contain the split "foo bar"
+        var r1 = sut.RunCheapPasses(simpleInput);
+        r1.Should().NotContain("foo bar");
+    }
+
+    [Fact]
+    public void RunCheapPasses_DoesNotTouchVietnameseText_V32_30()
+    {
+        // V-32.30 EN regex is [a-z]{1,3} only — must NEVER touch Vietnamese diacritics.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var original = "Phở Bát Đàn nằm ở Hà Nội, mình thích ăn ở đây lắm";
+        var result = sut.RunCheapPasses(original);
+        // Vietnamese content unchanged
+        result.Should().Contain("Phở Bát Đàn");
+        result.Should().Contain("Hà Nội");
+    }
+
+    [Fact]
+    public void RunCheapPasses_Idempotent_EnglishGlue()
+    {
+        // After 1 pass, calling again should not change text.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var once = sut.RunCheapPasses("le gen dary beef");
+        var twice = sut.RunCheapPasses(once);
+        once.Should().Be(twice);
+    }
 }

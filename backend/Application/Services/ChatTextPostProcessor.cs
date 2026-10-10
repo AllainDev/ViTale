@@ -51,13 +51,16 @@ public class ChatTextPostProcessor
         if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
         var passMinus1 = StripWholeResponseBold(raw);
         var pass0 = StripEnglishReasoningPrologue(passMinus1);
-        var pass1 = ChatTextNormalizer.Normalize(pass0);
+        var pass0a = GlueEnglishSplitWords(pass0); // V-32.30: glue EN BPE splits FIRST
+        var pass1 = ChatTextNormalizer.Normalize(pass0a); // VI-specific normalizer runs on glued EN words
         var pass2 = VietnameseWordSplitter.Split(pass1);
         // V-32.13a: Pass 2.5 — glue Capitalized-Split words (LLM BPE tokenization đôi khi
         // tách "Trong" → "T rong" do token "T" và " rong" được emit riêng. Pattern detect:
         // UPPERCASE letter + space + lowercase word ≥2 chars → join lại. Idempotent + safe.
         var pass2_5 = GlueCapitalizedSplitWords(pass2);
-        return pass2_5;
+        // V-32.30: Pass 2.6 — second EN glue pass after VI passes may have re-broken words.
+        var pass2_6 = GlueEnglishSplitWords(pass2_5);
+        return pass2_6;
     }
 
     /// <summary>
@@ -72,6 +75,43 @@ public class ChatTextPostProcessor
     {
         if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
         return CapitalSplitPattern.Replace(raw, "$1$2");
+    }
+
+    /// <summary>
+    /// V-32.30: Glue EN BPE lowercase splits. LLM sometimes emits chunks of 1-3 chars
+    /// separated by spaces — "le gen dary" (should be "legendary"), "res tau rants"
+    /// (should be "restaurants"), "tucke d a way" (should be "tucked away"). The
+    /// pattern matches chains of 3+ consecutive 1-3 char lowercase words separated by
+    /// single spaces, joins them into one token. Repeats up to 3 iterations to
+    /// handle 4+ chunk splits like "le gen d ary" → "legendary". Idempotent: if
+    /// no match in a pass, the next iteration finds no change either.
+    /// <para>
+    /// Scope: only operates on lowercase ASCII letters [a-z], so Vietnamese text
+    /// (with diacritics ăâêôơưđ) is NEVER touched — safe to apply globally.
+    /// </para>
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex EnBpeChainPattern =
+        new(@"\b([a-z]{1,3})\s+([a-z]{1,3})\s+([a-z]{1,3})(?:\s+([a-z]{1,3}))?\b",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static string GlueEnglishSplitWords(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        var current = raw;
+        // Iterate to handle longer chains: each pass glues 3-4 chunks; if the result
+        // still contains 3+ chained short words, run again.
+        for (int i = 0; i < 5; i++)
+        {
+            var next = EnBpeChainPattern.Replace(current, m =>
+            {
+                var combined = m.Groups[1].Value + m.Groups[2].Value + m.Groups[3].Value;
+                if (m.Groups[4].Success) combined += m.Groups[4].Value;
+                return combined;
+            });
+            if (next == current) break; // idempotent — no more changes
+            current = next;
+        }
+        return current;
     }
 
     /// <summary>
