@@ -293,3 +293,39 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
   - Không thể live-verify LLM typewriter trong browser env (cần Chrome/Docker + dev sign-in); CSS hint-dot có thể verify bằng cách chạy `npm run dev` + mở manual.
 - **Trạng thái**: ✅ CLOSED — V-32.12a commit.
 
+
+### V-025 — MiniMax API stream POST failed (SSL/connection) khiến `/api/v1/chat/stream` trả 200 rỗng sau 31s
+- **Phát hiện khi làm**: V-32.13a/b live verify via Cốc Cốc browser (coccoc-helper + Playwright) — click chip `"Where's the best phở in Hanoi?"` ở `?screen=assistant` (3D Guide) sau khi login dev@vitale.vn. Frontend shows `"Nàng Tấm is thinking..."` ≥ 30s không bao giờ chuyển sang response; `t=30s` vẫn stuck.
+- **File / dòng**:
+  - `docker logs vitale_api --since 1m`:
+    - `MiniMax stream POST failed at System.Net.Security.SslStream.EnsureFullTlsFrameAsync`
+    - `Infrastructure.Services.ChatProviderChain] Provider minimax failed (retryable), trying next provider.`
+    - `app_error_logs`: `AI_SERVICE_UNAVAILABLE - All AI providers are currently unavailable. (The operation was canceled.)`
+    - `HTTP POST /api/v1/chat/stream responded 200 in 31302.5309ms` (200 với body rỗng / error JSON — frontend "thinking" mãi vì không có delta)
+- **Mức độ**: CRITICAL — chat UX broken end-to-end ngay cả khi code backend OK. Frontend cần stall-state UI (timeout + retry button) thay vì "thinking" indefinite.
+- **Vì sao không sửa ngay**: MiniMax external API flaky (giống V-21 đã note trong compacted summary nhưng chưa có trong file). Ngoài V-32.9/32.13 scope. Có thể cần: (a) đợi MiniMax recover, (b) thêm frontend stall-detection (request 30s timeout → "Hỏi lại?" button), (c) check provider chain có Gemini/Groq fallback vẫn hoạt động không.
+- **Trạng thái**: mới. CONFIRMED via `docker logs vitale_api`. Đã note kèm theo: backend image cũ (2026-10-09 build) chưa pick up V-32.13a/b nên dùng MiniMax reasoning_effort="low" (default) — sau rebuild `docker compose up -d --build vitale_api` mới test được V-32.13b "minimal".
+
+### V-026 — Hero "RICE TERRACES" text bị chữ "M" trong "VIET NAM" đè (z-index / overlap)
+- **Phát hiện khi làm**: Cốc Cốc browser screenshot `docs/v2/_home_check.png` @ 1280×800 viewport. Background section `.jn-stage` (height 8000px) có 2 layer text: chữ "VIET NAM" cỡ lớn (hero title, ở layer trên) và label "RICE TERRACES" (location tag) ở phía dưới cùng tầng nhìn — chữ "M" cuối "VIET NAM" overlap trực tiếp lên "RICE TERRACES" ở phía dưới.
+- **File / dòng**: `frontend/src/app/page.tsx` (hoặc home hero component) — chưa xác định chính xác file; visual symptom ở section hero. Có thể là text positioning absolute không tính đến long-word overflow.
+- **Mức độ**: cosmetic, hero — first impression.
+- **Vì sao không sửa ngay**: ngoài V-32.9/32.13 scope. Có thể là intent (text overlap as decorative) hoặc bug (z-index sai). Verify với dev trước khi fix.
+- **Trạng thái**: mới. CONFIRMED via Cốc Cốc screenshot.
+
+### V-027 — Next.js dev mode hydration mismatch ở `<body>` style (shorthand vs longhand)
+- **Phát hiện khi làm**: Cốc Cốc console log khi load `http://localhost:3000`:
+  - `"A tree hydrated but some attributes of the server rendered HTML didn't match the client properties."`
+  - Diff: server `{margin: 0, padding: 0, background: transparent, color: var(--color-muc)}` (shorthand) vs client `{margin-top: 0, margin-right: 0, ..., background-image: initial, background-position-x: initial, ...}` (longhand) — Chrome DevTools chèn longhand expansion khi inspect/edit styles inline.
+- **Mức độ**: dev-only, không ảnh hưởng production build.
+- **Vì sao không sửa ngay**: Next.js dev warning, không reproduce trong `next build` output (static export). User chỉ thấy "1 Issue" đỏ ở dev mode. Pre-existing từ trước V-32.9.
+- **Trạng thái**: mới (CONFIRMED). Note: red "1 Issue" badge góc dưới trái trong mọi screenshot là Next.js dev indicator — không phải bug runtime.
+
+### V-028 — Header "Nàng Tấm" pill bị overlap bởi "Unlock another doll" ở 3D Guide screen
+- **Phát hiện khi làm**: Cốc Cốc browser screenshot `docs/v2/_assistant_auth2.png` @ 1280×800 viewport, `?screen=assistant` authenticated. Header row 1 có 2 elements ở góc trên trái: pill "Nàng Tấm" (active doll indicator) + "Unlock another doll" — 2 element nằm chồng lên nhau, "Unlock another doll" đè lên pill "Nàng Tấm" (text bị che mất 1 phần, chỉ thấy "Nàng Tấm" + half-overlap text).
+- **File / dòng**: chưa xác định — có thể là 3D Guide header component (assistant screen layout). Có thể là z-index issue hoặc flexbox overflow.
+- **Mức độ**: cosmetic, chỉ ở 3D Guide authenticated view.
+- **Vì sao không sửa ngay**: ngoài V-32.9/32.13 scope. Có thể là design intent (Unlock CTA cần prominent) hoặc overflow bug.
+- **Trạng thái**: mới. CONFIRMED via Cốc Cốc screenshot.
+
+---
