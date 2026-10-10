@@ -329,3 +329,24 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - **Trạng thái**: mới. CONFIRMED via Cốc Cốc screenshot.
 
 ---
+
+### V-029 — V-32.9f AccessoryQuickController thiếu `/v1/` prefix: browser click accessory 404 (in-scope V-32.9 series)
+- **Phát hiện khi làm**: Live test 3D Guide (`?screen=assistant`) authenticated as dev@vitale.vn. Click vào accessory zone `nonBaTam` (x=640, y=231) → response status **404 Not Found**, không có body SSE.
+- **File / dòng**:
+  - `backend/WebApi/Controllers/AccessoryQuickController.cs:26` — `[Route("api/chat/accessory")]` (THIẾU `/v1/`)
+  - `frontend/src/context/ChatContext.tsx:447` — `fetch(\`${API_BASE}/chat/accessory/${encodeURIComponent(key)}?language=...\`, { method: 'GET' })`
+  - `frontend/src/lib/apiBase.ts:2` — `API_BASE_URL = http://localhost:5000/api/v1` (default)
+  - → Frontend request: `http://localhost:5000/api/v1/chat/accessory/nonBaTam?language=vi` → 404
+- **Mức độ**: 🟥 CRITICAL — feature V-32.9f (core V-32.9 deliverable) **broken in browser**. User không thể tap accessory để xem quick answer; phải fall back về `/chat/stream` LLM path (đang fail theo V-025).
+- **Verify**:
+  - `curl http://localhost:5000/api/chat/accessory/nonBaTam?language=vi` → **200** SSE char-by-char 31108 bytes (Nón ba tẩm Bắc Bộ...)
+  - `curl http://localhost:5000/api/v1/chat/accessory/nonBaTam?language=vi` → **404** (match frontend URL)
+- **Side effect**: Endpoint cũng KHÔNG có trong rate-limit table `Program.cs:295-314` (tất cả rules prefix `/api/v1/`). Cần thêm rule mới `("/api/v1/chat/accessory", true, 30, 60)` (per-IP, 30 req/phút — đủ cho accessory tap UX, chống abuse).
+- **Vì sao không sửa ngay**: In-scope V-32.9 series. AGENTS.md cho phép tự-fix vấn đề in-scope, nhưng user yêu cầu "test" không yêu cầu "fix" → đợi user approval trước khi commit.
+- **Đề xuất fix** (2 dòng thay đổi, 1 commit):
+  1. `AccessoryQuickController.cs:26`: `[Route("api/chat/accessory")]` → `[Route("api/v1/chat/accessory")]`
+  2. `Program.cs`: thêm `("/api/v1/chat/accessory", true, 30, 60),` vào rules array.
+  3. Update test `AccessoryQuickControllerTests` nếu có hard-code URL.
+- **Trạng thái**: 🆕 mới. CONFIRMED via browser click (404) + direct curl (200 vs 404 theo prefix). Đợi user approval.
+
+---
