@@ -166,15 +166,22 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
                 ORDER BY rk DESC
                 LIMIT {3}
                 """;
-            var rows = await _db.HanoiKnowledges
-                .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK, tsLiteral, MinRankThreshold)
+            // V-32.29: truyền DBNull.Value thay vì "" cho category — empty string không
+            // match category nào trong DB. SQL dùng `({1}::text IS NULL OR category = {1})`
+            // nên khi NULL thì filter được bypass, khi có giá trị thì match chính xác.
+            var orRows = await _db.HanoiKnowledges
+                .FromSqlRaw(sql, language,
+                    category ?? (object)DBNull.Value,
+                    effectiveQuery, topK, tsLiteral, MinRankThreshold)
                 .AsNoTracking()
                 .ToListAsync(ct);
-            return MapRows(rows);
+            return MapRows(orRows);
         }
 
         var strictRows = await _db.HanoiKnowledges
-            .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK, MinRankThreshold)
+            .FromSqlRaw(sql, language,
+                category ?? (object)DBNull.Value,
+                effectiveQuery, topK, MinRankThreshold)
             .AsNoTracking()
             .ToListAsync(ct);
 
