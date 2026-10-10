@@ -69,7 +69,15 @@ public record ChatCompletionRequest(
     double Temperature,
     double? TopP = null,
     double? FrequencyPenalty = null,
-    double? PresencePenalty = null
+    double? PresencePenalty = null,
+    /// <summary>
+    /// V-32.13b: Reasoning effort for MiniMax M3.x (M3, M3.1-Flash-Preview) — "low" | "minimal"
+    /// | "medium" | "high". Default "minimal" (was "low") để giảm thinking time user phàn nàn:
+    /// "nghĩ rất lâu". MiniMax allots ~70% reasoning budget vs content; "minimal" keeps
+    /// structure but bounds think time xuống ~1-3s thay vì 5-10s. Null = use provider default
+    /// (currently "minimal" qua MiniMaxChatProvider).
+    /// </summary>
+    string? ReasoningEffort = null
 );
 
 /// <summary>

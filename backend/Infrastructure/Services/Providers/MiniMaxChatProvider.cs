@@ -284,10 +284,13 @@ public class MiniMaxChatProvider : IChatProvider
             }.MergeWith(extraParams);
         }
 
-        // M3.x dùng reasoning_content natively. Cần `reasoning_effort: "low"` để
-        // giới hạn budget thinking — nếu bỏ thì model dùng hết max_tokens cho
-        // reasoning và content=0. "low" vẫn cho phép reasoning ngắn (~5-10s cho
-        // câu dài) đủ để cấu trúc storytelling tốt.
+        // M3.x dùng reasoning_content natively. V-32.13b: dùng "minimal" thay vì "low"
+        // để giảm thinking time user phàn nàn ("nghĩ rất lâu"). MiniMax M3.x chấp nhận
+        // các giá trị "low"|"minimal"|"medium"|"high"; "minimal" bounds think time
+        // xuống ~1-3s thay vì ~5-10s, vẫn đủ structure cho storytelling. Caller có thể
+        // override qua ChatCompletionRequest.ReasoningEffort (env-configurable từ
+        // ChatController nếu cần).
+        var reasoningEffort = req.ReasoningEffort ?? "minimal";
         return new Dictionary<string, object>
         {
             ["model"] = _model,
@@ -295,7 +298,7 @@ public class MiniMaxChatProvider : IChatProvider
             ["temperature"] = req.Temperature,
             ["max_tokens"] = effectiveMaxTokens,
             ["stream"] = stream,
-            ["reasoning_effort"] = "low",
+            ["reasoning_effort"] = reasoningEffort,
         }.MergeWith(extraParams);
     }
 
