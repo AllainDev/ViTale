@@ -415,6 +415,14 @@ public class ChatController : BaseController
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
             // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
+            // V-32.13a: per-chunk cheap post-processor (passes -1, 0, 1, 2). Tại sao per-chunk:
+            //   1) Fix "all at once" UX — user thấy text đã clean ngay khi stream về, không đợi
+            //      `corrected_content` event ở cuối stream rồi snap-to-full.
+            //   2) Fix markdown leak trong stream — `###`, `**`, `---` markers stripped inline,
+            //      không còn hiện literal vì đã được Pass -1 normalize.
+            //   Pass 3 (segmenter HTTP, expensive) vẫn chỉ chạy cuối stream trong CorrectAsync.
+            var rawBuffer = new StringBuilder();           // accumulates raw LLM output
+            var cleanBuffer = new StringBuilder();         // tracks last sent cleaned version
             await foreach (var chunk in _provider.CompleteStreamAsync(new ChatCompletionRequest(
                 SystemPrompt: systemPrompt,
                 Messages: messagesForStream,
@@ -432,7 +440,21 @@ public class ChatController : BaseController
 
                     case ChatStreamKind.Content:
                         contentBuffer.Append(chunk.Delta);
-                        await WriteSseEvent("content", new { delta = chunk.Delta });
+                        // Per-chunk cheap pass: append raw → RunCheapPasses → diff sent.
+                        rawBuffer.Append(chunk.Delta);
+                        var cleanedNow = _postProcessor.RunCheapPasses(rawBuffer.ToString());
+                        // Send incremental cleaned delta. Clamp commonLen to handle cases where
+                        // post-processor removed chars (e.g., Pass -1 unwrapped outer **...**).
+                        int commonLen = Math.Min(cleanBuffer.Length, cleanedNow.Length);
+                        var cleanedDelta = cleanedNow.Substring(commonLen);
+                        if (cleanedDelta.Length > 0)
+                        {
+                            await WriteSseEvent("content", new { delta = cleanedDelta });
+                        }
+                        // Update cleanBuffer to match latest cleaned output (may be longer or
+                        // shorter — either way we've sent the diff).
+                        cleanBuffer.Clear();
+                        cleanBuffer.Append(cleanedNow);
                         break;
 
                     case ChatStreamKind.ToolCall:

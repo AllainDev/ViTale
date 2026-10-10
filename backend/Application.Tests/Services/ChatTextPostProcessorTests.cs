@@ -195,4 +195,62 @@ public class ChatTextPostProcessorTests
         var (text, _) = await sut.CorrectAsync(original, CancellationToken.None);
         text.Should().Be(original);
     }
+
+    // ── V-32.13a: RunCheapPasses — synchronous version used per-chunk in SSE stream ──
+
+    [Fact]
+    public void RunCheapPasses_GluesCapitalizedSplitWords_V32_13a()
+    {
+        // LLM BPE tokenization đôi khi tách "Trong" → "T rong", "Đánh" → "Đ ánh", "Nghe" → "N ghe".
+        // Pass 2.5 glue lại để "T rong" → "Trong", v.v. — giảm stuck-word count trong render cuối.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("T rong cánh đời khổ ảy, Đ ánh quân Minh tan rã");
+        result.Should().Contain("Trong");
+        result.Should().Contain("Đánh");
+        result.Should().NotContain("T rong");
+        result.Should().NotContain("Đ ánh");
+    }
+
+    [Fact]
+    public void RunCheapPasses_PreservesAlreadyGluedCapitalWords()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var original = "Trong Đánh tan quân Minh";
+        var result = sut.RunCheapPasses(original);
+        // Idempotent: already-glued "Trong" stays "Trong", no double-process.
+        result.Should().Contain("Trong");
+        result.Should().Contain("Đánh");
+    }
+
+    [Fact]
+    public void RunCheapPasses_StripsWholeBoldWrap_Sync()
+    {
+        // V-32.13a: RunCheapPasses (per-chunk) cũng cần strip whole-response bold wrap.
+        // Trước đây chỉ chạy trong CorrectAsync (cuối stream). Fix: cheap passes -1 chạy ở cả sync path.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("**Toàn bộ response được bold.**");
+        result.Should().NotContain("**");
+        result.Should().Contain("Toàn bộ");
+    }
+
+    [Fact]
+    public void RunCheapPasses_EmptyInput_NoThrow_ReturnsEmpty()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        var sut = Build(seg);
+        sut.RunCheapPasses("").Should().Be("");
+        sut.RunCheapPasses(null!).Should().Be("");
+    }
 }
