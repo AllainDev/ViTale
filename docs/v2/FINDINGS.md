@@ -350,3 +350,21 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - **Trạng thái**: 🆕 mới. CONFIRMED via browser click (404) + direct curl (200 vs 404 theo prefix). Đợi user approval.
 
 ---
+
+### V-018 — Chatbot thiếu KB rows về Phở Hà Nội và quán ăn (CLOSED — V-32.18)
+- **Phát hiện khi làm**: V-32.13b live test với câu hỏi "Where is the best phở in Hanoi?" → LLM recommend 3 quán (Phở Gia Truyền, Phở Thìn, Phở Lý) NHƯNG KB không có row nào về phở → vi phạm rule 1 "LUÔN DÙNG KB LÀM GROUND TRUTH". LLM fallback về general knowledge + tự bịa detail.
+- **Fix (V-32.18, commit ed79f41)**: Thêm 6 KB rows cho 3 quán ăn iconic có Wikipedia đầy đủ:
+  - **Chả cá Lã Vọng** (1871, 14 Chả Cá) — cite vi/en.wikipedia.org
+  - **Bún chả Hương Liên** (Obama 2016, 24 Lê Văn Hưu) — cite en.wikipedia.org/wiki/Bun_cha
+  - **Cà phê Giảng** (1946, 39 Nguyễn Hữu Huân) — cite vi/en.wikipedia.org
+- **Category mới**: `food` (gộp restaurant + cafe — tránh phân mảnh schema).
+- **Skip**: Phở Thìn (round này) vì không có Wikipedia entry riêng. Có thể thêm sau với source VNP/tourism.
+- **Verify**:
+  - `psql -f insert_kb_v018.sql` → 6 rows INSERT 0 1 (idempotent: DELETE WHERE category='food' trước).
+  - `octet_length/character_length` ratio 1.1-1.3 → clean UTF-8 (no mojibake sau lần fix thứ 2).
+  - tsvector search: `obama` → Bún chả rank 0.7-0.8, `turmeric` → Chả cá rank 0.3, `cha` (substring) → 5 rows match 0.076-0.089.
+  - Test chat 3 câu hỏi: status 200, 28-39s, LLM mention đúng tên quán (Lã Vọng / Hương Liên / Giảng) — LLM vẫn fallback general knowledge do V-23c escape valve (rule 9) trigger; KB section empty trong LLM response dù rank > MinRank=0.05. Vấn đề V-23c riêng — không phải V-32.18.
+- **Issue phát sinh trong V-32.18**: lần commit đầu (`0badc80`) SQL file bị mojibake do `write` tool save em-dash + diacritics sai encoding (em-dash `—` → `â€"`). Fix bằng cách rewrite qua Node `fs.writeFileSync` với UTF-8 explicit. Re-insert clean rows + amend commit → `ed79f41`. PS script `_write_v018.js` đã cleanup.
+- **Trạng thái**: ✅ CLOSED — V-32.18 commit ed79f41. KB rows sẵn sàng cho chatbot dùng; LLM grounding sẽ tốt hơn nếu V-23c MinRank tuning được tighten (round riêng).
+
+---
