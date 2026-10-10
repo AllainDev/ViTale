@@ -142,6 +142,38 @@ public class HanoiKnowledgeServiceTests
     }
 
     [Fact]
+    public async Task SearchAsync_HandlesNullCategory_AsNoFilter()
+    {
+        // V-32.29 regression: SearchAsync called with category=null (the default
+        // from ChatPromptBuilder) MUST return matching rows across ALL categories.
+        // Previously the code passed `category ?? ""` which became SQL `category = ''`,
+        // matching nothing because no row has an empty category. The fix passes
+        // DBNull.Value so the SQL `({1}::text IS NULL OR category = {1})` predicate
+        // short-circuits to TRUE and the filter is bypassed.
+        var catA = UniqueCategory("nullcat");
+        var catB = UniqueCategory("nullcat2");
+        await using var db = CreateDbContext();
+        await SeedAsync(db,
+            HanoiKnowledge.Create(catA, "Pho in A", "Q pho?", "A pho in category A.", "en", "pho,nullcatA"),
+            HanoiKnowledge.Create(catB, "Pho in B", "Q pho?", "A pho in category B.", "en", "pho,nullcatB"));
+        var sut = new HanoiKnowledgeService(db);
+
+        // category=null must return BOTH rows (not filter them out).
+        var results = await sut.SearchAsync("pho", "en", topK: 10, category: null);
+
+        try
+        {
+            results.Should().HaveCount(2);
+            results.Select(r => r.Category).Should().BeEquivalentTo(new[] { catA, catB });
+        }
+        finally
+        {
+            await CleanupAsync(db, catA);
+            await CleanupAsync(db, catB);
+        }
+    }
+
+    [Fact]
     public async Task SearchAsync_UnaccentInsensitive()
     {
         // "Hoàn Kiếm" (Vietnamese diacritics) should match a query typed without
