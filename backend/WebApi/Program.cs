@@ -296,6 +296,7 @@ try
             [
                 ("/api/v1/products/activate",        true,  5,   60),
                 ("/api/v1/chat/message",             false, 20,  60),
+                ("/api/v1/chat/accessory",           true,  30,  60),  // V-32.9h: per-IP 30 req/phút cho accessory tap UX
                 ("/api/v1/checkins",                 false, 10,  60),
                 ("/api/v1/vouchers/claim",           false, 5,   60),
                 ("/api/v1/auth/link-account",        true,  10,  60),

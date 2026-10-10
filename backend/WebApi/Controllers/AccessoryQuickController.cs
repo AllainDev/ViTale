@@ -16,14 +16,17 @@ namespace WebApi.Controllers;
 /// Frontend dùng CÙNG SSE consumer như /chat/stream — không cần branch mới.
 ///
 /// Usage:
-///   $ curl -N 'http://localhost:5000/api/chat/accessory/nonBaTam?language=vi'
+///   $ curl -N 'http://localhost:5000/api/v1/chat/accessory/nonBaTam?language=vi'
 ///   → SSE stream: "event: content" char-by-char (30ms/char), cuối cùng "event: done".
 ///
 /// Lý do không hardcode answers: KB row được edit qua SQL/admin → endpoint
 /// tự động pick up row mới. Cite Wikipedia vi+en được enforce qua source column.
+/// V-32.9h: route prefix chuẩn hoá thành `/api/v1/...` để khớp convention
+/// toàn project (tất cả controllers khác đều dùng `/api/v1/...`); V-32.9f ban
+/// đầu thiếu `/v1/` khiến frontend gọi `/api/v1/chat/accessory/...` → 404.
 /// </summary>
 [ApiController]
-[Route("api/chat/accessory")]
+[Route("api/v1/chat/accessory")]
 public class AccessoryQuickController : BaseController
 {
     private readonly IHanoiKnowledgeService _kb;
