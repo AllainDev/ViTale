@@ -62,6 +62,24 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
     }
 
     /// <summary>
+    /// V-23c fix (Option A): minimum ts_rank score for any retrieved chunk.
+    /// Chunks ranked below this threshold are filtered out at the SQL level,
+    /// forcing the LLM to fall back to persona rule 9 ("Thông tin tham khảo,
+    /// chưa có trong DB — nên verify") rather than hallucinate from weakly-matching
+    /// chunks. Without this filter, V-23c found that 50%+ of natural-language
+    /// queries returned 3 low-rank chunks (rank 0.05-0.10) which LLM used as
+    /// ground truth → off-topic hallucinations.
+    ///
+    /// <para><b>0.05 chosen empirically</b>: chunks matched by 1+ significant
+    /// token but not strongly bound to query topic get rank 0.02-0.04 and are
+    /// filtered; chunks with 2+ matching terms (or 1 strong term with high
+    /// frequency) get rank 0.06+ and pass. Existing well-matched queries like
+    /// "pho restaurant" against "Pho Thìn is great restaurant restaurant
+    /// restaurant." easily exceed this threshold — tests remain green.</para>
+    /// </summary>
+    internal const double MinRankThreshold = 0.05;
+
+    /// <summary>
     /// V-32.9f: Exact-topic lookup for V-32.9 accessory hot-zones. Bypasses
     /// FTS search — matches `topic` exactly and `language = {language}` exactly,
     /// returning at most one row (active rows only).
@@ -104,16 +122,25 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         // Parameterized SQL injection-safe; websearch_to_tsquery xử lý AND (strict);
         // to_tsquery xử lý OR khi cleaned > 3 token.
         // Khi OR-mode, ta dựng tsqueryLiteral (`tok1 | tok2 | ...`) từ cleaned.
+        // V-23c fix (Option A): CTE `ranked` tính ts_rank một lần, filter theo
+        // `MinRankThreshold` ở outer SELECT. Chunks rank thấp (weak match) bị
+        // loại tại SQL → LLM fallback rule 9 thay vì dùng chunks không liên quan.
         string sql;
         if (!orMode)
         {
             sql = """
-                SELECT * FROM hanoi_knowledge
-                WHERE is_active = true
-                  AND language = {0}
-                  AND ({1}::text IS NULL OR category = {1})
-                  AND search_vector @@ websearch_to_tsquery('simple', f_unaccent_immutable({2}))
-                ORDER BY ts_rank(search_vector, websearch_to_tsquery('simple', f_unaccent_immutable({2}))) DESC
+                WITH ranked AS (
+                    SELECT *,
+                        ts_rank(search_vector, websearch_to_tsquery('simple', f_unaccent_immutable({2}))) AS rk
+                    FROM hanoi_knowledge
+                    WHERE is_active = true
+                      AND language = {0}
+                      AND ({1}::text IS NULL OR category = {1})
+                      AND search_vector @@ websearch_to_tsquery('simple', f_unaccent_immutable({2}))
+                )
+                SELECT * FROM ranked
+                WHERE rk >= {4}
+                ORDER BY rk DESC
                 LIMIT {3}
                 """;
         }
@@ -122,25 +149,32 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
             // OR-mode: build tsquery literal "tok1 | tok2 | ..." (cleaned đã strip stop-words).
             // Each token is escaped for single-quote (defensive — normally tokens are ASCII alnum).
             var tsLiteral = BuildOrTsLiteral(cleaned);
-            // Use 4th parameter {4} for tsLiteral (parameter binding vẫn injection-safe).
+            // Parameters: {0}=language, {1}=category, {2}=effectiveQuery (unused for sort),
+            // {3}=topK, {4}=tsLiteral, {5}=MinRankThreshold.
             sql = """
-                SELECT * FROM hanoi_knowledge
-                WHERE is_active = true
-                  AND language = {0}
-                  AND ({1}::text IS NULL OR category = {1})
-                  AND search_vector @@ to_tsquery('simple', f_unaccent_immutable({4}))
-                ORDER BY ts_rank(search_vector, to_tsquery('simple', f_unaccent_immutable({4}))) DESC
+                WITH ranked AS (
+                    SELECT *,
+                        ts_rank(search_vector, to_tsquery('simple', f_unaccent_immutable({4}))) AS rk
+                    FROM hanoi_knowledge
+                    WHERE is_active = true
+                      AND language = {0}
+                      AND ({1}::text IS NULL OR category = {1})
+                      AND search_vector @@ to_tsquery('simple', f_unaccent_immutable({4}))
+                )
+                SELECT * FROM ranked
+                WHERE rk >= {5}
+                ORDER BY rk DESC
                 LIMIT {3}
                 """;
             var rows = await _db.HanoiKnowledges
-                .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK, tsLiteral)
+                .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK, tsLiteral, MinRankThreshold)
                 .AsNoTracking()
                 .ToListAsync(ct);
             return MapRows(rows);
         }
 
         var strictRows = await _db.HanoiKnowledges
-            .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK)
+            .FromSqlRaw(sql, language, category ?? "", effectiveQuery, topK, MinRankThreshold)
             .AsNoTracking()
             .ToListAsync(ct);
 

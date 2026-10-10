@@ -268,5 +268,5 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - Compare hallucination rate trước/sau bằng cách grep `"Thông tin tham khảo, chưa có trong DB"` trong log.
 
 - **Vì sao không sửa ngay**: V-23c là research task user pick; cần user xác nhận Option nào trước khi implement. Auto-fix có thể tăng false-negative (drop valid chunks) hoặc sai persona direction.
-- **Trạng thái**: 🆕 research complete, chờ user chọn Option A/B/C để vào task V-23c-fix (TASK-V-321 successor).
+- **Trạng thái**: ✅ đã xử lý — V-32.11 commit. User pick Option 1 = "A + C minor". Implementation: SQL CTE `ranked` filter chunks có `ts_rank < 0.05`; persona rule 1 + 9 (VI/EN) thêm escape valve "Nếu KB chunks không khớp chủ đề → bỏ qua, dùng rule 9". Verify: Application.Tests 159/160 pass (1 fail pre-existing V-021 self-contradictory Normalize test, không liên quan); 7 SearchAsync tests pass với MinRank=0.05; 9 ChatPromptBuilder tests pass với wording mới; 1 new MinRankThreshold sanity test passes.
 

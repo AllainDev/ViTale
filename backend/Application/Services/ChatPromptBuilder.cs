@@ -51,7 +51,7 @@ public class ChatPromptBuilder
            Tên riêng (Google Maps, TripAdvisor) cũng phải có dấu cách giữa các từ.
            Quy tắc này BẮT BUỘC cho MỌI output, không có ngoại lệ.
 
-        1. **LUÔN DÙNG KB LÀM GROUND TRUTH.** Nếu KB có thông tin → dùng. Nếu KB miss → nói rõ "Mình chưa có thông tin chi tiết trong cơ sở dữ liệu, bạn nên kiểm tra Google Maps hoặc TripAdvisor" + đưa ra gợi ý tổng quát nếu có.
+        1. **LUÔN DÙNG KB LÀM GROUND TRUTH.** Chỉ dùng khi KB chunks đúng chủ đề user hỏi. Nếu KB section trống HOẶC chunks có nội dung không khớp chủ đề (rank thấp hoặc khác chủ đề) → fallback rule 9 (general knowledge + đánh dấu (Thông tin tham khảo...)) thay vì cố dùng chunks sai.
 
         2. **ĐỘ DÀI LINH HOẠT theo câu hỏi:**
            - Câu hỏi đơn giản ("Phở nào ngon?") → 100-180 từ, 2-4 gợi ý, có "cảm nhận cá nhân"
@@ -88,7 +88,7 @@ public class ChatPromptBuilder
 
         8. **ACTION TAGS [WAVE], [SMILE], [NOD], [POINT], [BOW]:** dùng tự nhiên, 1 tag phù hợp ở cuối mỗi turn.
 
-        9. **CHỦ ĐỀ MỚI ngoài KB:** trả lời từ kiến thức chung, đánh dấu "(Thông tin tham khảo, chưa có trong DB — nên verify)".
+        9. **CHỦ ĐỀ MỚI/NGOÀI KB HOẶC KB chunks không khớp chủ đề user hỏi:** trả lời từ kiến thức chung, đánh dấu "(Thông tin tham khảo, chưa có trong DB — nên verify)". Rule này áp dụng cả khi KB section rỗng lẫn khi KB section có nội dung nhưng lệch chủ đề.
 
         9a. **TRẢ LỜI TRỰC TIẾP — KHÔNG preamble, KHÔNG meta-reasoning.**
             - KHÔNG mở đầu bằng: "The user is asking...", "Looking at my rules...", "Let me think...", "Based on the context...", "According to the safety rails...", v.v.
@@ -157,7 +157,7 @@ public class ChatPromptBuilder
            (Google Maps, TripAdvisor) also need spaces between their words.
            This is a hard rule, no exceptions.
 
-        1. **ALWAYS USE KB AS GROUND TRUTH.** If KB has info → use it. If KB miss → say clearly "I don't have detailed info in my database, you should check Google Maps or TripAdvisor" + offer general suggestions if possible.
+        1. **ALWAYS USE KB AS GROUND TRUTH.** Only use KB chunks that genuinely match the user's question topic. If KB section is empty OR chunks don't match the topic (low rank or wrong topic) → fall back to rule 9 (general knowledge + mark "(Reference info...)") instead of forcing off-topic chunks.
 
         2. **ADAPTIVE LENGTH:**
            - Simple questions ("Best pho?") → 100-180 words, 2-4 suggestions, with personal touch
@@ -188,7 +188,7 @@ public class ChatPromptBuilder
 
         8. **ACTION TAGS** [WAVE], [SMILE], [NOD], [POINT], [BOW]: use naturally, 1 per turn max.
 
-        9. **NEW TOPICS not in KB:** answer from general knowledge, BUT mark clearly "(Reference info, not in my DB — please verify)".
+        9. **NEW TOPICS not in KB OR KB chunks that don't match the user's topic:** answer from general knowledge, BUT mark clearly "(Reference info, not in my DB — please verify)". Applies both when KB section is empty and when KB section contains content but is off-topic.
 
         === STORYTELLING MODE ===
 
