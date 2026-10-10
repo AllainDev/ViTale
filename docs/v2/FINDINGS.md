@@ -414,3 +414,23 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 
 ---
 
+
+
+- **V-32.29 status**: ✅ CLOSED — commit 2a614ed (fix) + e239ba0 (test). Chatbot V-23c bug FIXED. Root cause: SearchAsync() pass 'category ?? ""' → EF bind empty string → SQL 'category = ''' returns FALSE for all rows → SearchAsync returns 0 chunks → KB section empty → LLM falls back to rule 9 general knowledge → fabricated answers.
+
+  Fix: 'category ?? (object)DBNull.Value' in both strict and OR-mode branches. SQL '({1}::text IS NULL OR category = {1})' short-circuits to TRUE on NULL → filter bypassed.
+
+  Verify (4 cases retested on vitale_api after fix):
+  - "Phở Bát Đàn ở đâu?" → 'số 49 phố Bát Đàn, phường Cửa Đông, quận Hoàn Kiếm' (KB V-32.19) ✅
+  - "Bánh cốm Nguyên Ninh" → 'số 11 phố Hàng Than, phường Nguyễn Trung Trực, quận Ba Đình' (KB V-32.23) ✅
+  - "Phở Thìn ở đâu? Giờ mở cửa thế nào?" → 'số 13 phố Lò Đúc, phường Phạm Đình Hổ, quận Hai Bà Trưng, since 1979' (KB V-32.20) ✅
+  - "La Verticale có gì đặc biệt?" → 'chef Didier Corlou, 1930s villa, 600.000-2.000.000 VND' (KB V-32.22) ✅
+
+  New regression test SearchAsync_HandlesNullCategory_AsNoFilter passes; verifies category=null returns rows across all categories (would catch V-23c bug if regressed).
+
+  Build: 0 errors. Application.Tests 167/168 (1 pre-existing V-021 fail documented). Backend image vitale_api rebuilt and healthy.
+
+- **V-32.9h-residual status**: ✅ CLOSED — commit 942aedf. Leftover from V-32.9h session: AccessoryQuickController.cs (route /v1), Program.cs (rate-limit rule), Application.Tests.csproj (ProjectReference). 032d592 only committed the test file, not the actual fix. Now committed separately per AGENTS.md '1 task = 1 commit'.
+
+---
+
