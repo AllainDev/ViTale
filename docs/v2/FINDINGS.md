@@ -368,3 +368,9 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - **Trạng thái**: ✅ CLOSED — V-32.18 commit ed79f41. KB rows sẵn sàng cho chatbot dùng; LLM grounding sẽ tốt hơn nếu V-23c MinRank tuning được tighten (round riêng).
 
 ---
+
+
+- **V-32.21 status**: ✅ CLOSED — commit 9dfd1d3. KB food Tây Hồ (West Lake) 6 venues × vi+en = 12 rows inserted. Sources: vietnammm.com, mia.vn, greensm.com, vinwonders.com, vietnamairlines.com, tripi.vn, bachhoaxanh.com, toplist.vn, bloganchoi.com, hanoireview.vn, arrivalguides.com, mytour.vn, triptap.com, buulong.com.vn. Venues: Bánh tôm Hồ Tây (1 Thanh Niên), Bánh tôm Hoà Nhã (49 ngõ 50 Đặng Thai Mai), Chả cá Hồ Tây (1 Nguyễn Đình Thi), Nhà hàng Sen Tây Hồ (614 Lạc Long Quân), Bún chả Mai Anh (47 Xuân Diệu), Maison de Tet Decor (58 Từ Hoa).
+
+---
+
