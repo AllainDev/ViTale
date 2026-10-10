@@ -178,7 +178,12 @@
   outline: none;
   padding: 0;
 }
-/* Yellow dot visual — pseudo-element để không tăng DOM. */
+/* V-32.12a — Hint dot COMPLETELY HIDDEN by default. The yellow dot visual + pulse
+   animation only appear when [data-hint-active="true"] (set by CompanionPanel
+   after 30s idle AND user hasn't dismissed AND not currently streaming). User
+   feedback (V-32.12a): prior behavior showed subtle dot always-on → confusing
+   during initial activity. Now: dot is fully invisible until the inactivity hint
+   kicks in. Click-area vẫn rộng 70-96px (button overlay) — accessibility OK. */
 .accessory-zone-hint::after {
   content: '';
   position: absolute;
@@ -187,13 +192,18 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: rgba(255, 222, 130, 0.85);     /* chấm vàng nhạt */
+  /* Default state: invisible. Sizing giữ nguyên để click area không bị shift khi
+     active. Khi [data-hint-active="true"]: opacity 0.85 + box-shadow. */
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(255, 222, 130, 0.85);
   box-shadow: 0 0 6px 2px rgba(255, 222, 130, 0.45);
-  transition: transform 220ms ease-out, box-shadow 220ms ease-out, background 220ms ease-out;
+  transition: opacity 220ms ease-out, transform 220ms ease-out, box-shadow 220ms ease-out, background 220ms ease-out;
 }
 .accessory-zone-hint:hover::after,
 .accessory-zone-hint:focus-visible::after {
   transform: translate(-50%, -50%) scale(1.4);
+  opacity: 1;
   background: rgba(255, 222, 130, 1);
   box-shadow: 0 0 12px 3px rgba(255, 222, 130, 0.7);
 }
@@ -201,8 +211,9 @@
   outline: 2px dashed rgba(255, 222, 130, 0.8);
   outline-offset: 4px;
 }
-/* Inactivity hint (V-32.9b): sau 30s idle → dot pulse để thu hút. */
+/* Inactivity hint (V-32.9b): sau 30s idle → dot hiện + pulse. */
 .accessory-zone-hint[data-hint-active="true"]::after {
+  opacity: 0.85;
   animation: accessory-zone-breathe 1.7s ease-in-out infinite;
 }
 /* Tap feedback: ripple nở ra + fade khi user click (data-tapped=true

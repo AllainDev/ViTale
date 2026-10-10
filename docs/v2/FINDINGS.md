@@ -270,3 +270,26 @@ Let me not over-investigate. The point: this test bug pre-exists V-32.9e.
 - **Vì sao không sửa ngay**: V-23c là research task user pick; cần user xác nhận Option nào trước khi implement. Auto-fix có thể tăng false-negative (drop valid chunks) hoặc sai persona direction.
 - **Trạng thái**: ✅ đã xử lý — V-32.11 commit. User pick Option 1 = "A + C minor". Implementation: SQL CTE `ranked` filter chunks có `ts_rank < 0.05`; persona rule 1 + 9 (VI/EN) thêm escape valve "Nếu KB chunks không khớp chủ đề → bỏ qua, dùng rule 9". Verify: Application.Tests 159/160 pass (1 fail pre-existing V-021 self-contradictory Normalize test, không liên quan); 7 SearchAsync tests pass với MinRank=0.05; 9 ChatPromptBuilder tests pass với wording mới; 1 new MinRankThreshold sanity test passes.
 
+### V-024 — V-32.12a: Hint-dot luôn visible + useTypewriter race gây "all-at-once" trên LLM chat (CLOSED — V-32.12a)
+- **Phát hiện khi làm**: User feedback live test V-32.9f (ảnh screenshot kèm).
+- **File / dòng**:
+  - `frontend/src/app/globals.css:182-215` — `.accessory-zone-hint::after` luôn render background/box-shadow (subtle yellow dot), chỉ `animation` mới gate theo `[data-hint-active]`.
+  - `frontend/src/hooks/useTypewriter.ts:84` — useEffect deps `[active, text, revealedLen, charsPerFrame]` — `text` đổi → cancelAnimationFrame mỗi delta → RAF không bao giờ kịp tick.
+  - `frontend/src/components/Chat/MessageBubble.tsx:206-209` — dùng useTypewriter cho content stream.
+- **Mức độ**: 🟠 (UX cốt lõi — cảm giác "đang gõ" mất hoàn toàn với LLM path, dot trang trí gây nhiễu khi user active).
+- **Mô tả**:
+  - **Hint-dot bug**: User đã chạy web, mở chat, tương tác lần đầu — vẫn thấy dot vàng hiện trên accessory zones. Mong muốn dot INVISIBLE hoàn toàn trong 30s đầu (active phase), chỉ xuất hiện (kèm pulse) sau khi user idle 30s. Hiện tại `subtle yellow` background luôn render, pulse animation chỉ bắt đầu khi `[data-hint-active="true"]` — visual dot vẫn "ở đó" gây phân tâm.
+  - **Typewriter race**: User test câu "Phở có có gì đặc biệt?" (regular chat, không phải accessory). Bubble loading dots → bubble full answer xuất hiện 1 lúc, KHÔNG có cảm giác gõ dần. Root cause: MiniMax stream ~10-char chunk mỗi ~20ms; mỗi chunk làm `text` change → useEffect re-run → `cancelAnimationFrame(rafRef.current)` rồi schedule mới; RAF không bao giờ fired. revealedLen stuck ~0 → khi `done` event flip active=false → snap to full → user thấy full text pop in.
+- **Fix**:
+  - **Globals.css**: Default `.accessory-zone-hint::after { opacity: 0; pointer-events: none; }`. Hover/focus-visible override → `opacity: 1`. `[data-hint-active="true"]::after { opacity: 0.85; animation: ...; }`. → Dot hoàn toàn invisible lúc đầu, hover/focus vẫn phản hồi cho accessibility, hint chỉ hiện sau 30s idle.
+  - **useTypewriter.ts**: Tách `text.length` ra `textLenRef`. Effect thứ nhất (track length + corrected_content shrink) deps `[text, active]`. Effect thứ hai (RAF loop) deps `[active, charsPerFrame]` — KHÔNG `text`/`revealedLen` nữa. Mỗi tick đọc `textLenRef.current` qua closure; cancellation flag `let cancelled = false` chỉ latch qua closure cleanup function. → RAF không bị cancel khi SSE delta đến.
+- **Tests added** (2 new):
+  - `useTypewriter.test.ts > V-32.12a: RAF keeps revealing across MANY rapid text updates (race-fix)` — burst 25 rerenders + advance timers 50ms → reveal > 0 (pre-fix stuck at 0).
+  - `useTypewriter.test.ts > V-32.12a: tick does not throw on cancelled effect and stops cleanly` — flip active true → false ngay lập tức không throw, không leak RAF.
+- **Verify**:
+  - jest FE 378/378 pass (was 376 + 2 mới).
+  - tsc 0 error.
+  - useTypewriter 7/7 (5 cũ + 2 mới), useIdleTimer 6/6, MessageBubble 11/11.
+  - Không thể live-verify LLM typewriter trong browser env (cần Chrome/Docker + dev sign-in); CSS hint-dot có thể verify bằng cách chạy `npm run dev` + mở manual.
+- **Trạng thái**: ✅ CLOSED — V-32.12a commit.
+

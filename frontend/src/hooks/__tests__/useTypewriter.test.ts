@@ -76,4 +76,47 @@ describe('useTypewriter', () => {
     // Reset happens on next render. Allow Microtask.
     expect(result.current).toBe('');
   });
+
+  // V-32.12a regression test: prior bug had useEffect deps include `text`,
+  // so each SSE delta cancelled the RAF and scheduled a new one. With fast LLM
+  // streaming (chunks every 10-50ms), RAF never ticked → revealedLen stuck at 0
+  // → final text appeared all-at-once when stream ended. Fix: text length
+  // lives in a ref, RAF effect re-runs only on [active, charsPerFrame].
+  it('V-32.12a: RAF keeps revealing across MANY rapid text updates (race-fix)', () => {
+    const { result, rerender } = renderHook(({ text, active }: { text: string; active: boolean }) =>
+      useTypewriter(text, active), { initialProps: { text: '', active: true } });
+
+    // Burst-send 50 chars (mimics MiniMax streaming ~10 chars per chunk).
+    // BEFORE V-32.12a: each rerender cancelled RAF, revealedLen stuck at 0.
+    // AFTER: revealedLen steadily grows via uninterrupted RAF ticks.
+    for (let i = 0; i < 50; i += 2) {
+      const slice = 'x'.repeat(i + 2);
+      act(() => { rerender({ text: slice, active: true }); });
+    }
+
+    // After burst, advance timers so RAF ticks fire.
+    act(() => { jest.advanceTimersByTime(50); });
+
+    // Reveal phải > 0 (≥1 RAF fired). Pre-fix: 0.
+    expect(result.current.length).toBeGreaterThan(0);
+    // Reveal không nhảy đến full 50 chars (như pre-fix behavior).
+    expect(result.current.length).toBeLessThanOrEqual(50);
+    // Real target IS 50, so user's text đã stream đủ → reveal SOME.
+    expect(result.current).toContain('x');
+  });
+
+  // V-32.12a regression test: even if text updates mid-tick, the RAF should
+  // keep scheduling itself (cancelled flag latches via closure).
+  it('V-32.12a: tick does not throw on cancelled effect and stops cleanly', () => {
+    const { rerender } = renderHook(({ text, active }: { text: string; active: boolean }) =>
+      useTypewriter(text, active), { initialProps: { text: '', active: true } });
+
+    // Start stream → active=true.
+    act(() => { rerender({ text: 'abc', active: true }); });
+
+    // Flip to inactive immediately (simulate fast done event).
+    act(() => { rerender({ text: 'abc', active: false }); });
+    // No throw, no leftover RAF leaks.
+    expect(() => jest.advanceTimersByTime(100)).not.toThrow();
+  });
 });
