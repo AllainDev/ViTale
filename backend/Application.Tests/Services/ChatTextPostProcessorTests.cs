@@ -380,21 +380,24 @@ public class ChatTextPostProcessorTests
     [Fact]
     public void RunCheapPasses_V3231_CollapsesAllHashHeaderVariants()
     {
-        // ChatTextNormalizer CollapseHashSpaceHash: `# # #`, `## #`, `### # #`
-        // all collapse to `###`. Verify via Normalize directly.
+        // ChatTextNormalizer CollapseHashSpaceHash + V-32.35 StripLineStartHashHeaders:
+        // `# # #`, `## #`, `### # #` collapse to clean heading — V-32.35 then strips
+        // the `###` markdown marker from line start so FE shows clean title text.
         var seg = Substitute.For<IChatTextSegmenter>();
         seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
             .Returns(x => Task.FromResult(x[0] as string));
         var sut = Build(seg);
 
-        // ## # (V-32.31 fix)
+        // ## # (V-32.31 collapse + V-32.35 strip marker)
         var r1 = sut.RunCheapPasses("intro\n\n## # Bối cảnh: truyện xưa");
-        r1.Should().Contain("### Bối cảnh");
-        r1.Should().NotContain("## #");
+        r1.Should().Contain("Bối cảnh: truyện xưa");
+        r1.Should().NotContain("##");
+        r1.Should().NotContain("# #");
 
         // # # # (already worked before V-32.31)
         var r2 = sut.RunCheapPasses("intro\n\n# # # Bối cảnh");
-        r2.Should().Contain("### Bối cảnh");
+        r2.Should().Contain("Bối cảnh");
+        r2.Should().NotContain("###");
     }
 
     // ── V-32.34: CollapseMidParagraphDashSeparator ────────────────────────────────
@@ -449,5 +452,38 @@ public class ChatTextPostProcessorTests
         var result = sut.RunCheapPasses(input);
         result.Should().Contain("—"); // em-dash preserved
         result.Should().NotContain("---"); // ASCII triple-dash not present
+    }
+
+    // ── V-32.35: StripLineStartHashHeaders — drop `##` / `###` markers at line start ──
+
+    [Fact]
+    public void RunCheapPasses_V3235_StripsHashHeaderMarkers()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var input = "Hook sentence.\n\n## Bối cảnh: Khi giặc Minh đô hộ\n\nNăm 1418, quân Minh...";
+        var result = sut.RunCheapPasses(input);
+        result.Should().NotContain("##"); // no `## ` markers in cleaned output
+        result.Should().Contain("Bối cảnh: Khi giặc Minh đô hộ"); // title preserved
+        result.Should().Contain("Năm 1418, quân Minh"); // body preserved
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3235_HandlesBpeMissingSpaceHeader()
+    {
+        // `##Bước ngoặt` (no space after ## due to BPE) — same fix
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var input = "Hook.\n\n##Bước ngoặt\n\nSáng nọ...";
+        var result = sut.RunCheapPasses(input);
+        result.Should().NotContain("##Bước");
+        result.Should().NotContain("##");
+        result.Should().Contain("Bước ngoặt");
     }
 }

@@ -74,10 +74,17 @@ public class ChatTextPostProcessor
         // intentional hr like `---` alone on a line — handler preserves line-leading
         // `---` cases via `(?<=^|\s)` lookbehind limited to whitespace anchors).
         var pass2_71 = CollapseMidParagraphDashSeparator(pass2_7);
+        // V-32.35: Pass 2.72 — strip leading `#` markdown header markers at line start.
+        // V-32.31 already collapses '# # #' / '## #' / '### # #' → '###' via Normalize.
+        // But '## ' or '### ' (cleanly emitted by LLM in story mode) survives and renders
+        // as raw markdown in FE (FE doesn't parse markdown, shows literal `##` text).
+        // Drop pure header markers (1-6 # followed by space, or `##` BPE-merged to word)
+        // so user sees clean title text + paragraph break instead of `## Bối cảnh:`.
+        var pass2_72 = StripLineStartHashHeaders(pass2_71);
         // V-32.31: Pass 2.8 — cap response length at MaxWords (default 350) on word boundary
         // to enforce persona rule 2 (length discipline). Truncated responses end with
         // "... (continues nếu cần)" marker so user knows more was available.
-        var pass2_8 = CapLength(pass2_71, MaxResponseWords);
+        var pass2_8 = CapLength(pass2_72, MaxResponseWords);
         return pass2_8;
     }
 
@@ -184,6 +191,27 @@ public class ChatTextPostProcessor
     {
         if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
         return MidParagraphDashSeparator.Replace(raw, "\n\n");
+    }
+
+    /// <summary>
+    /// V-32.35: Strip leading markdown header markers (`#`, `##`, `###`, etc.) at
+    /// start of each line. FE doesn't render markdown so user sees raw `##` text.
+    /// Drop the marker (and trailing whitespace) so the title remains as plain text,
+    /// with the preceding/following `\n\n` paragraph break providing clear visual
+    /// separation. Conservative:
+    ///   - Multiline mode (`(?m)`) applies to each line independently.
+    ///   - Matches `^#{1,6}\s*` only — won't touch mid-text `#` (e.g. "Phở #1").
+    ///   - Doesn't touch `---` (separate pass V-32.34 handles dashes).
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex LineStartHashHeader =
+        new(@"^#{1,6}\s*",
+            System.Text.RegularExpressions.RegexOptions.Compiled
+            | System.Text.RegularExpressions.RegexOptions.Multiline);
+
+    private static string StripLineStartHashHeaders(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        return LineStartHashHeader.Replace(raw, string.Empty);
     }
 
     /// <summary>
