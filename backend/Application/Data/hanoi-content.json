@@ -319,6 +319,97 @@
         "https://vi.wikipedia.org/wiki/T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n",
         "https://en.wikipedia.org/wiki/Tet"
       ]
+    },
+    {
+      "id": "lang-gom-bat-trang",
+      "title_vi": "Làng gốm Bát Tràng — 500 năm ven sông Hồng",
+      "title_en": "Bát Tràng Pottery Village — 500 Years by the Red River",
+      "summary_vi": "Làng gốm 500 tuổi ở Gia Lâm, nổi tiếng men ngọc xanh trắng và gốm hoa lam — du khách có thể vuốt tay trên bàn xoay và mua đồ gốm về nhà.",
+      "summary_en": "500-year pottery village in Gia Lâm, famous for men ngọc celadon and blue-and-white ceramics — visitors can throw clay on the wheel and buy homeware.",
+      "fullText_vi": "Làng gốm Bát Tràng thuộc xã Bát Tràng, huyện Gia Lâm, Hà Nội — nằm bên bờ phải sông Hồng, đối diện phố cổ. Theo truyền thuyết, nghề gốm khởi dựng từ đời Lê Thánh Tông khoảng 1470, khi các thợ gốm Trung Hoa được mời vào Thăng Long dạy nghề — nay đã hơn 500 năm. Sản phẩm trứ danh: gốm men ngọc (xanh nhạt, trắng ngà), gốm hoa lam (xanh cobalt vẽ trên nền trắng), gốm giả cổ mô phỏng thời Lý, Trần. Trải qua thăng trầm cùng đất nước, sau 1986 làng mở cửa du lịch làng nghề — nay đón hàng triệu khách tham quan và trải nghiệm làm gốm. Đến Bát Tràng, du khách đi bộ giữa các xưởng gốm nhỏ ven sông, học vuốt tay trên bàn xoay, mua ấm chén, tượng Phật, đồ thờ cúng về nhà.",
+      "fullText_en": "Bát Tràng pottery village sits in Bát Tràng commune, Gia Lâm district, Hà Nội, on the southern bank of the Red River — facing the Old Quarter. Legend says pottery was brought here by Chinese artisans during the Lê Thánh Tông reign around 1470, making it more than 500 years old. Famous products include men ngọc celadon (pale green and ivory whites), blue-and-white gốm hoa lam (cobalt-on-white) and antique-style pieces imitating Lý and Trần pottery. After the 1986 reforms the village opened to tourism as a craft village — today it welcomes millions each year. A trip means walking between small riverside workshops, learning to throw clay on a wheel, and buying teapots, statues and shrine wares to take home.",
+      "location": "Xã Bát Tràng, huyện Gia Lâm, Hà Nội",
+      "duration_minutes": 3,
+      "tags": ["culture", "craft-village", "must-know"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%A0ng_g%E1%BB%91m_B%C3%A1t_Tr%C3%A0ng"
+      ]
+    },
+    {
+      "id": "lang-lua-van-phuc",
+      "title_vi": "Làng lụa Vạn Phúc — 1000 năm dệt lụa Phùng Xuân",
+      "title_en": "Vạn Phúc Silk Village — 1000 Years of Weaving",
+      "summary_vi": "Làng lụa 1000 năm ở Hà Đông, nổi tiếng lụa đuôi nhện Phùng Xuân và nhuộm chàm — điểm đến cho du khách mua áo dài lụa và xem khung dệt tay.",
+      "summary_en": "1000-year silk village in Hà Đông, famous for spider-thin Phùng Xuân silk and indigo dye — pick an áo dài and watch hand-looms weave.",
+      "fullText_vi": "Làng lụa Vạn Phúc (phường Vạn Phúc, quận Hà Đông, Hà Nội) là một trong những làng lụa lâu đời nhất Việt Nam — theo truyền thuyết hơn 1000 năm tuổi cùng với các làng lân cận Nha Xá, Đông Thọ, Phùng Xá. Sản phẩm truyền thống nổi tiếng: lụa Phùng Xuân dệt từ tơ tằm giã tay mảnh như đuôi nhện, lụa nhuộm chàm cho màu xanh đậm truyền thống, áo dài lụa, khăn vuông, yếm. Năm 1958, Sở Du lịch Liên Xô liệt kê Vạn Phúc trong số 49 làng nghề thủ công tiêu biểu thế giới. Trải qua chiến tranh và đô thị hoá, làng vẫn duy trì nghề — nay mở cửa đón du khách vào khu làng, xem các khung dệt tay, cửa hàng lụa bên đường, show-room áo dài trưng bày các bộ sưu tập cổ.",
+      "fullText_en": "Vạn Phúc silk village (Vạn Phúc ward, Hà Đông district, Hà Nội) is one of Việt Nam''s oldest silk-craft villages — legend says more than 1000 years old, alongside neighbouring villages Nha Xá, Đông Thọ and Phùng. Traditional specialities include Phùng Xuân 'đuôi nhện' silk — finely hand-woven silk so thin it looks like a spider''s thread — and indigo-dyed silk for áo dài, scarves and under-bodice. In 1958 the Soviet tourist office listed Vạn Phúc among 49 notable craft villages worldwide. Through wars and urbanisation the craft endured — today visitors enter the village, watch hand-looms weave silk, browse shops lining the road, and view showrooms of classic áo dài collections.",
+      "location": "Phường Vạn Phúc, quận Hà Đông, Hà Nội",
+      "duration_minutes": 3,
+      "tags": ["culture", "craft-village"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%E1%BB%A5a_V%E1%BA%A1n_Ph%C3%BAc"
+      ]
+    },
+    {
+      "id": "lang-duc-dong-ngu-xa",
+      "title_vi": "Làng đúc đồng Ngũ Xã — 900 năm chuông đồng Thăng Long",
+      "title_en": "Ngũ Xã Bronze Village — 900 Years of Thăng Long Bells",
+      "summary_vi": "Làng đúc đồng 900 năm ở phố Hàng Bồ, Hoàn Kiếm — chuông đồng, đỉnh, lư hương thờ cúng nổi tiếng khắp miền Bắc, du khách xem quy trình đúc thủ công.",
+      "summary_en": "900-year bronze foundry on Hàng Bồ street Hoàn Kiếm — famous for shrine bells, đỉnh, lư hương across Northern Việt Nam; visitors can watch the casting process.",
+      "fullText_vi": "Làng đúc đồng Ngũ Xã (phường Hàng Bồ, quận Hoàn Kiếm, Hà Nội) là một trong những làng đúc đồng lâu đời nhất Việt Nam — tài liệu ghi nhận hơn 900 năm tuổi. Theo truyền thuyết, nghề đúc đồng khởi dựng từ đời Lý (1009-1225), khi nhà vua triệu các thợ đúc hàng đầu về Thăng Long để đúc chuông đền và tượng Phật. Sản phẩm Ngũ Xã trứ danh: đồ đồng thờ cúng (lư hương, đỉnh đồng, tượng Phật), chuông đồng (từ vài chục kg đến hàng tấn), đồ trang trí (tượng, đèn, bình). Đến nay các xưởng đúc đồng vẫn hoạt động tại phố Hàng Bồ và chợ đồ cũ Đông Hồ. Du khách có thể vào các cửa hàng để xem quy trình đúc thủ công và mua đồ đồng.",
+      "fullText_en": "Ngũ Xã bronze-casting village (Hàng Bồ ward, Hoàn Kiếm district, Hà Nội) is one of Việt Nam''s oldest foundry villages — documents suggest more than 900 years of history. Legend says the craft was founded in the Lý dynasty (1009–1225), when master foundrymen were summoned to Thăng Long citadel to cast temple bells and Buddha statues. Ngũ Xã is renowned for shrine bronzes (lư hương, đỉnh đồng), temple bells (some hundreds of kg, others over a ton) and decorative pieces (Buddha statues, lamps, vases). Today the bronze workshops still operate along Hàng Bồ street and at Đông Hồ antique market — visitors can step into workshops to watch the casting and buy bronze items.",
+      "location": "Phường Hàng Bồ, quận Hoàn Kiếm, Hà Nội",
+      "duration_minutes": 2,
+      "tags": ["culture", "craft-village", "history"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ng%C5%A9_X%C3%A3"
+      ]
+    },
+    {
+      "id": "hoa-dao-nhat-tan",
+      "title_vi": "Hoa đào Nhật Tân — Sắc hồng Tết phương Bắc",
+      "title_en": "Nhật Tân Peach Blossom — Tết Pink of the North",
+      "summary_vi": "Làng hoa Nhật Tân ven Hồ Tây — vựa đào Tết lớn nhất miền Bắc với đào phai và đào bích, người trồng tuốt lá để ép hoa nở đúng giao thừa.",
+      "summary_en": "Nhật Tân flower village on West Lake — the largest Tết peach supplier in Northern Việt Nam with pale pink 'phai' and deep pink 'bích' varieties, growers strip leaves to force bloom at lunar new year's eve.",
+      "fullText_vi": "Làng hoa Nhật Tân (phường Nhật Tân, quận Tây Hồ, Hà Nội) là vựa hoa đào Tết lớn nhất miền Bắc, nằm bên bờ Hồ Tây. Người Nhật Tân trồng đào Tết hàng trăm năm với hai giống phổ biến: đào phai (màu hồng nhạt) và đào bích (màu hồng đậm). Hằng năm từ giữa tháng Chạp âm lịch (tháng 12), các nhà vườn tuốt lá để ép đào nở đúng giao thừa và mùng 1 Tết. Hoa đào là biểu tượng Tết phương Bắc (phương Nam chuộng hoa mai). Khách thập phương đến Nhật Tân dạo chơi, chọn cành đào về trưng Tết — có cành cắt giá rẻ và cả gốc đào cổ thụ giá vài triệu đến vài chục triệu đồng. Sắc đào hồng phối với nắng vàng và mùi hương trầm là hình ảnh Tết Hà Nội không thể thiếu.",
+      "fullText_en": "Nhật Tân flower village (Nhật Tân ward, Tây Hồ district, Hà Nội) sits on the shore of West Lake and is the largest peach-blossom (hoa đào) supplier in Northern Việt Nam. Local growers have cultivated Tết peaches for generations — the two famous cultivars are đào phai (pale pink) and đào bích (deep pink). Each year from mid-lunar December, farmers strip the leaves from their trees to 'force' blossoms to bloom precisely at lunar New Year''s Eve and the first days of Tết. Hoa đào is the iconic Tết flower of the North (Southern Việt Nam prefers hoa mai). Visitors from across Việt Nam come to Nhật Tân to wander the trees and pick branches or, for high prices, an entire old potted tree. The pink blooms beside golden sun and incense are an essential image of Hà Nội Tết.",
+      "location": "Phường Nhật Tân, quận Tây Hồ, Hà Nội",
+      "duration_minutes": 3,
+      "tags": ["culture", "tet", "must-know"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Hoa_%C4%91%C3%A0o"
+      ]
+    },
+    {
+      "id": "bun-rieu-cua",
+      "title_vi": "Bún riêu cua — Sắc đỏ vỉa hè Hà Nội",
+      "title_en": "Bún riêu cua — Hà Nội's Red Street Noodle Soup",
+      "summary_vi": "Bún riêu cua Hà Nội — nước dùng cua đồng xay vàng đậm với cà chua, đậu rán, hành mùi — món ký ức mùa hè phố cổ.",
+      "summary_en": "Hà Nội-style bún riêu — freshwater crab pounded into a tangy golden tomato broth, with fried tofu and herbs — a summer alleyway ritual.",
+      "fullText_vi": "Bún riêu cua là món bún cua phổ biến miền Bắc Việt Nam, đặc biệt yêu thích ở Hà Nội. Sợi bún nhỏ ăn kèm nước dùng nấu từ cua đồng xay (lọc lấy gạch và thịt cua, nước cua tự đông thành những miếng 'riêu' vàng đậm nổi lên trên mặt nước), cà chua xay chín tạo màu đỏ ấm, đậu hũ chiên vàng cắt miếng, hành lá, mùi tàu (rau ngò). Quán Bún riêu cua ốc đá là tên gọi chung cho nhiều quán dân dã Hà Nội, gợi vị chua thanh từ hoa cà chua. Món ăn kèm rau sống, ớt, đĩa mắm tôm chấm đậu. Mùa hè Hà Nội ăn bún riêu cùng chanh đá — ký ức vỉa hè phố cổ.",
+      "fullText_en": "Bún riêu cua is a popular Northern Vietnamese noodle soup — especially beloved in Hà Nội. Small rice vermicelli is served in a tangy broth made from freshwater cua đồng (field crab) that is pounded and strained; the crab roe and meat congeal into the iconic riêu (crab curd) floating in golden-red tomato broth. The bowl is topped with golden fried tofu squares, scallion, dill (mùi tàu) and tomato wedges. Many sidewalk stalls brand themselves as 'bún riêu cua ốc đá' — a name hinting at the slightly tart flavour from the tomato. Served with a basket of fresh herbs, sliced chili, lime and a small dish of mắm tôm shrimp paste for the tofu. A summer bowl of bún riêu with crushed ice is a classic Hà Nội ritual.",
+      "location": "Các phố cổ Hoàn Kiếm — quán vỉa hè và lò luyện cua đồng lâu năm",
+      "duration_minutes": 2,
+      "tags": ["food-story", "culture", "soup"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%C3%BAn_ri%C3%AAu",
+        "https://en.wikipedia.org/wiki/Bun_rieu"
+      ]
+    },
+    {
+      "id": "che-ha-noi",
+      "title_vi": "Chè Hà Nội — Đỗ đỏ, đỗ xanh và ký ức vỉa hè",
+      "title_en": "Chè Hà Nội — Red Beans, Mung Beans & Alleyway Memories",
+      "summary_vi": "Chè Hà Nội — món ngọt giải nhiệt bao gồm chè đỗ đỏ, đỗ xanh, chè bắp, chè bưởi, chè khúc bạch — quán chè vỉa hè là nét văn hóa phố cổ mùa hè.",
+      "summary_en": "Hà Nội chè — sweet dessert soups of red bean, mung bean, sweet corn, pomelo pearls and pandan pudding — alley chè stalls are a defining summer ritual of the Old Quarter.",
+      "fullText_vi": "Chè là danh từ chung cho nhóm món tráng miệng ngọt Việt Nam, đặc biệt phong phú ở Hà Nội. Các loại phổ biến: chè đỗ đỏ (nước đỗ đỏ nấu đường, kết hợp bột lọc hoặc nếp); chè đỗ xanh (đỗ xanh đãi vỏ nấu đường); chè ngô / chè bắp (ngô non nấu nước cốt dừa); chè bưởi (cùi bưởi thái nhỏ ngâm nước, nấu cùng đậu); chè khúc bạch (lớp pudding trắng hình vuông nhân phô mai, ăn với nước cốt dừa và dâu tây). Chè Hà Nội được bán rong trên phố cổ vào mùa hè, và có các quán chè nổi tiếng như chè 4 Mùa, chè Bà Thi — vị giải nhiệt vỉa hè với thạch trắng, cốt dừa béo, đậu bùi, ngô ngọt.",
+      "fullText_en": "Chè is the collective name for a family of sweet Vietnamese dessert drinks and soups — especially rich in Hà Nội. Common varieties include: chè đỗ đỏ (red-bean soup sweetened with sugar), chè đỗ xanh (peeled mung-bean soup), chè ngô / chè bắp (sweet corn in coconut cream), chè bưởi (candied pomelo-peel pearls with mung bean) and chè khúc bạch (white pandan-flavour pudding cubes served with coconut cream and fresh strawberry). Vendors push carts of chè through the Old Quarter in summer, and small chè shops (quán chè) like chè 4 Mùa, chè Bà Thi are famous for their chilled glasses with jellies, coconut cream and sticky toppings — a beloved Hà Nội cooling ritual.",
+      "location": "Các phố Phùng Hưng, Hàng Ngang, Tạ Hiện (Hoàn Kiếm)",
+      "duration_minutes": 2,
+      "tags": ["food-story", "culture", "walk"],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ch%C3%A8_(m%C3%B3n_%C4%83n)"
+      ]
     }
   ],
   "foods": [
