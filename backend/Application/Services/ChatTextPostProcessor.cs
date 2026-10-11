@@ -322,7 +322,23 @@ public class ChatTextPostProcessor
     /// paragraphs (theo \n\n); tìm paragraph ĐẦU TIÊN có tỷ lệ chữ cái Việt (ă â ê ô ơ ư đ) ≥
     /// threshold; drop tất cả paragraphs phía trước.
     /// </summary>
-    private const string VietnameseDiacriticLetters = "ăâêôơưđĂÂÊÔƠƯĐ";
+    // V-32.33: Comprehensive VI diacritic set — NOT just `ăâêôơưđ` (which only covers
+    // the 7 special consonants/ligatures, missing all 5 tone-mark sets for a/e/i/o/u/y).
+    // Old set caused false positives like "Bạn có biết không" being classified as English
+    // reasoning prologue because only ~7 of ~80 VI diacritic chars were counted. Result:
+    // StripEnglishReasoningPrologue would DROP legitimate VI content as if it were English
+    // preamble, causing chat bubble to start mid-sentence, lose context, and create
+    // cascading `content_replace` events with startIndex=0 that wipe the FE bubble.
+    // New set: ăâđêôơư (special) + complete tone-mark sets for a/e/i/o/u/y + their
+    // uppercase counterparts. Total ~94 chars.
+    private const string VietnameseDiacriticLetters =
+        "ăâđêôơưĂÂĐÊÔƠƯ" +
+        "àáảãạằắẳẵặầấẩẫậÀÁẢÃẠẰẮẲẴẶẦẤẨẪẬ" +
+        "èéẻẽẹềếểễệÈÉẺẼẸỀẾỂỄỆ" +
+        "ìíỉĩịÌÍỈĨỊ" +
+        "òóỏõọồốổỗộờớởỡợÒÓỎÕỌỒỐỔỖỘỜỚỞỠỢ" +
+        "ùúủũụừứửữựÙÚỦŨỤỪỨỬỮỰ" +
+        "ỳýỷỹỵỲÝỶỸỴ";
     private const double VietnameseLetterThreshold = 0.08; // 8% letters must be VI for paragraph to count
 
     private static bool IsPredominantlyVietnamese(string paragraph)
