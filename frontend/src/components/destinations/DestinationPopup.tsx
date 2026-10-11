@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ChevronRight, MapPinCheck, X } from 'lucide-react';
-import type { Language, Translations } from '../../lib/i18n';
+import { format, type Language, type Translations } from '../../lib/i18n';
 import type { ProvinceDetail } from '../../lib/destinationsApi';
 import { PhotosTab } from './tabs/PhotosTab';
 import { LocationTab } from './tabs/LocationTab';
@@ -109,7 +109,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
             </button>
           )}
           <div className="min-w-0">
-            <p className="jn-meta text-nau-go">{provinceName}</p>
+            <p className="jn-meta text-nau-go">{d ? provinceName : format(t.count, { count: destinations.length })}</p>
             <h3 id="dest-popup-title" className="mt-1 font-serif text-2xl font-light leading-tight text-muc">{d?.name ?? provinceName}</h3>
           </div>
         </div>

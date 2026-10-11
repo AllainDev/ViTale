@@ -46,6 +46,8 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
   const byCode = new Map(provinces.map((p) => [p.provinceCode, p]));
   const unit = VB.w / Math.max(width, 1); // đơn vị viewBox / 1 px
   const fs = LABEL_PX * unit;
+  // Điện thoại: bản đồ hẹp ⇒ chỉ ghi tên tỉnh có điểm check-in (34 tên sẽ đè nhau); chụm 2 ngón để phóng to.
+  const allNames = width >= 640;
 
   return (
     <div ref={ref} className="w-full" data-testid="passport-map">
@@ -102,6 +104,7 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
         <g pointerEvents="none">
           {data.provinces.map((p) => {
             const active = (byCode.get(p.id)?.pins.length ?? 0) > 0;
+            if (!active && !allNames) return null;
             return (
               <text key={p.id} x={p.centroid[0]} y={p.centroid[1]} textAnchor="middle" dominantBaseline="middle"
                 fontSize={active ? fs : fs * 0.85} fontWeight={active ? 600 : 400} fill={active ? INK : '#8A7A66'}
