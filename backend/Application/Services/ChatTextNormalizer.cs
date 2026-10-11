@@ -62,11 +62,13 @@ public static partial class ChatTextNormalizer
         RegexOptions.Compiled)]
     private static partial Regex ExtendedMergeLoneRegex();
 
-    // V-32.9e: Collapse `# # #` (và 4+ hashes) thành `###`. LLM thỉnh thoảng emit
-    // header như `# # # Nón gắn bó với phố cổ` thay vì `### Nón gắn bó…`. Markdown
-    // renderer coi `### text` là H3 nhưng `# # # text` (mid-paragraph) không match
-    // header regex `^(#{1,3})\s+(.+)$` → hiển thị raw `# # #`.
-    [GeneratedRegex(@"#(\s+#){2,}", RegexOptions.Compiled)]
+    // V-32.9e + V-32.31: Collapse `# # #` / `## #` / `### # #` etc. thành `###`.
+    // LLM thỉnh thoảng emit header như `# # # Nón gắn bó với phố cổ` thay vì
+    // `### Nón gắn bó…`. Markdown renderer coi `### text` là H3 nhưng `# # # text`
+    // (mid-paragraph) không match header regex → hiển thị raw `# # #`.
+    // V-32.31 fix: dùng `\s*` (0 hoặc nhiều spaces) thay vì `\s+` để match cả
+    // `## #` (3 hashes, 1 space) mà `# # #` cũng match. Replace bằng ID của hash chính.
+    [GeneratedRegex(@"#(\s*#){2,}", RegexOptions.Compiled)]
     private static partial Regex CollapseHashSpaceHashRegex();
 
     // ── Strategy 2: Vietnamese syllable detection (dictionary + greedy) ─

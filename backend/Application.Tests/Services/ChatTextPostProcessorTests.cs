@@ -320,4 +320,80 @@ public class ChatTextPostProcessorTests
         var twice = sut.RunCheapPasses(once);
         once.Should().Be(twice);
     }
+
+    // ── V-32.31: SoftenAllCapsBody + CapLength + HashSpaceHash collapse ──
+
+    [Fact]
+    public void RunCheapPasses_V3231_SoftensAllCapsBody_PreservesTitle()
+    {
+        // LLM story-mode response: title IN HOA (kept), body IN HOA → Title Case.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var raw = "HỒ GUƠM — TRUYỀN THUYẾT\n\n" +
+                  "HỒ GUƠM CÓ MỘT THANH GƯƠM THẦN 10 NĂM CHÉM GIẶC KHÔNG GÌ " +
+                  "RỒI VUA TRẢ LẠI CHO RÙA VÀNG.";
+        var result = sut.RunCheapPasses(raw);
+        // First line preserved as-is (intentional title)
+        result.Should().StartWith("HỒ GUƠM");
+        // Body blocks converted from ALL CAPS to Title Case
+        result.Should().Contain("Có Một Thanh Gươm Thần");
+        result.Should().NotContain("CÓ MỘT THANH GƯƠM THẦN");
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3231_PreservesAcronyms()
+    {
+        // Acronyms with digits or all-caps single tokens (API, NASA, LLM) must be kept.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var raw = "API Documentation\n\nTHE SYSTEM USES LLM3 AND OPENAI API TO PROCESS USER REQUESTS.";
+        var result = sut.RunCheapPasses(raw);
+        // Acronyms preserved
+        result.Should().Contain("LLM3");
+        result.Should().Contain("API TO PROCESS");
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3231_CapsLengthAtSentenceBoundary()
+    {
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // 30 words, default cap is 350 (won't truncate). For test, build a sentence > 350 words.
+        var sentence = string.Join(" ", Enumerable.Range(0, 400).Select(i => $"word{i}."));
+        var result = sut.RunCheapPasses(sentence);
+        // Should be truncated with marker
+        result.Should().EndWith("(đã rút gọn — hỏi tiếp nếu muốn biết thêm).");
+        var truncated = result.Substring(0, result.Length - "… (đã rút gọn — hỏi tiếp nếu muốn biết thêm).".Length);
+        var wordCount = truncated.Split(' ').Length;
+        wordCount.Should().BeLessThanOrEqualTo(360);
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3231_CollapsesAllHashHeaderVariants()
+    {
+        // ChatTextNormalizer CollapseHashSpaceHash: `# # #`, `## #`, `### # #`
+        // all collapse to `###`. Verify via Normalize directly.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        // ## # (V-32.31 fix)
+        var r1 = sut.RunCheapPasses("intro\n\n## # Bối cảnh: truyện xưa");
+        r1.Should().Contain("### Bối cảnh");
+        r1.Should().NotContain("## #");
+
+        // # # # (already worked before V-32.31)
+        var r2 = sut.RunCheapPasses("intro\n\n# # # Bối cảnh");
+        r2.Should().Contain("### Bối cảnh");
+    }
 }

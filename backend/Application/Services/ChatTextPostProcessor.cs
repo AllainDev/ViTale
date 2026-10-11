@@ -60,7 +60,130 @@ public class ChatTextPostProcessor
         var pass2_5 = GlueCapitalizedSplitWords(pass2);
         // V-32.30: Pass 2.6 — second EN glue pass after VI passes may have re-broken words.
         var pass2_6 = GlueEnglishSplitWords(pass2_5);
-        return pass2_6;
+        // V-32.31: Pass 2.7 — soften aggressive ALL CAPS body. LLM sometimes emits entire
+        // paragraphs in BOLD ALL CAPS for "drama" effect (e.g. story mode) which is hard
+        // to read. Convert sequences of ≥5 ALL-CAPS words in body to Title Case. Skip the
+        // first paragraph (likely intentional title) and skip words with digits (acronyms).
+        var pass2_7 = SoftenAllCapsBody(pass2_6);
+        // V-32.31: Pass 2.8 — cap response length at MaxWords (default 350) on word boundary
+        // to enforce persona rule 2 (length discipline). Truncated responses end with
+        // "... (continues nếu cần)" marker so user knows more was available.
+        var pass2_8 = CapLength(pass2_7, MaxResponseWords);
+        return pass2_8;
+    }
+
+    /// <summary>
+    /// V-32.31: Maximum words for chat response. Persona rule 2 says 100-180 for simple
+    /// questions, 200-400 for storytelling. Default cap 350 stays within storytelling limit
+    /// but rejects 600+ word essays.
+    /// </summary>
+    private const int MaxResponseWords = 350;
+
+    /// <summary>
+    /// V-32.31: Convert sequences of ≥5 consecutive ALL-CAPS words in body text to Title
+    /// Case. Excludes:
+    ///   - First paragraph (likely an intentional H1/title) — body starts after \n\n.
+    ///   - Body without any VI diacritics (ĂÂÊÔƠƯĐ) — likely pure ASCII technical text
+    ///     like "THE SYSTEM USES LLM3 API TO PROCESS…" where acronyms are intentional.
+    ///     Without this guard we would mangle acronyms/technical text into garbled
+    ///     Title Case. VI diacritics only appear in story-mode emphasis (storytelling
+    ///     dramatic text in Vietnamese).
+    ///   - Words with digits (LLM3, API3, M3) — technical identifiers.
+    ///
+    /// Pattern: detect blocks of ≥5 ALL-CAPS letters (Unicode \p{Lu}) with whitespace
+    /// or end-of-string between them.
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex AllCapsBlockPattern =
+        new(@"(?:(?<word>\p{Lu}{2,})(?:\s+|$)){5,}",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>Vietnamese-specific uppercase diacritics used as VI-body marker.</summary>
+    private const string VietnameseUpperDiacritics = "ĂÂÊÔƠƯĐ";
+
+    private static bool BodyHasVietnameseDiacritics(string body)
+    {
+        if (string.IsNullOrEmpty(body)) return false;
+        foreach (var ch in body)
+        {
+            if (VietnameseUpperDiacritics.IndexOf(ch) >= 0) return true;
+        }
+        return false;
+    }
+
+    private static string SoftenAllCapsBody(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        // Preserve first paragraph (likely intentional title) — only apply to body.
+        var firstNewline = raw.IndexOf("\n\n", StringComparison.Ordinal);
+        if (firstNewline < 0) return raw; // single paragraph — leave alone
+        var head = raw.Substring(0, firstNewline);
+        var body = raw.Substring(firstNewline);
+
+        // Guard: if body has no VI diacritics, leave alone. Technical/acronym text
+        // (e.g. "THE SYSTEM USES LLM3 API TO PROCESS…") stays intact.
+        if (!BodyHasVietnameseDiacritics(body)) return raw;
+
+        var softenedBody = AllCapsBlockPattern.Replace(body, m =>
+        {
+            var words = m.Value.Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+            var sb = new System.Text.StringBuilder();
+            foreach (var w in words)
+            {
+                if (w.Length == 0) continue;
+                // Skip words with digits (acronyms like LLM3, API3)
+                bool hasDigit = false;
+                foreach (var ch in w) if (char.IsDigit(ch)) { hasDigit = true; break; }
+                if (hasDigit) { sb.Append(w).Append(' '); continue; }
+                // Title-case: first char upper, rest lower
+                sb.Append(char.ToUpper(w[0])).Append(w.Substring(1).ToLower()).Append(' ');
+            }
+            var replaced = sb.ToString();
+            // Preserve original trailing whitespace so next non-ALL-CAPS word stays
+            // spaced correctly (e.g. "USER REQUESTS." with trailing space before "."
+            // matching group — without this guard, "USER " gets title-cased to "User "
+            // but the trailing space is lost when next group starts with non-letter
+            // like '.', creating "UserREQUESTS.").
+            bool origEndedWithWs = m.Length > 0 && (m.Value[m.Length - 1] == ' '
+                                                  || m.Value[m.Length - 1] == '\t'
+                                                  || m.Value[m.Length - 1] == '\n'
+                                                  || m.Value[m.Length - 1] == '\r');
+            return origEndedWithWs ? replaced : replaced.TrimEnd();
+        });
+        return head + softenedBody;
+    }
+
+    /// <summary>
+    /// V-32.31: Cap response at MaxResponseWords. If exceeded, truncate at last sentence
+    /// boundary (. ! ? or Vietnamese period) before the limit. Append marker so user
+    /// knows content was trimmed.
+    /// </summary>
+    private static string CapLength(string raw, int maxWords)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        var words = raw.Split(new[] { ' ', '\t', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length <= maxWords) return raw;
+
+        // Walk back from word index maxWords-1 to find a sentence boundary (., !, ?, …, \n\n)
+        // within last 20% of cap. If found, truncate there. Otherwise hard cut.
+        int cutoff = maxWords;
+        int searchFrom = Math.Max(0, maxWords - maxWords / 5);
+        for (int i = maxWords - 1; i >= searchFrom; i--)
+        {
+            if (i < words.Length && IsSentenceBoundary(words[i]))
+            {
+                cutoff = i + 1;
+                break;
+            }
+        }
+        var truncated = string.Join(" ", words.Take(cutoff));
+        return truncated + "… (đã rút gọn — hỏi tiếp nếu muốn biết thêm).";
+    }
+
+    private static bool IsSentenceBoundary(string word)
+    {
+        if (word.Length == 0) return false;
+        char c = word[word.Length - 1];
+        return c == '.' || c == '!' || c == '?' || c == '…';
     }
 
     /// <summary>
