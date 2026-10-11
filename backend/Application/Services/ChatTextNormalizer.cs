@@ -161,7 +161,22 @@ public static partial class ChatTextNormalizer
         "lúc", "khắp", "quá", "biên", "ngàn", "cân", "khăn", "trước",
         "khác", "đầu", "tưởng", "đứng", "cùng", "năm", "thế", "tháng",
         "địa", "học", "trên", "triều", "nguyên", "uống", "nhanh", "xanh",
+        // V-32.37: more syllables needed for BPE-VI split fallback (audit 4 cases)
+        "tầng", "khu", "khuya", "cất", "nửa", "lượng", "bước", "kỳ",
+        "tỉnh", "phiên", "thưa", "chuyện", "thiếu", "thắc", "gọn",
+        "lỏng", "khít", "phải", "chỉ", "thấy", "bướng",
     };
+
+    /// <summary>
+    /// V-32.37: Public check whether a syllable is in the VI dictionary. Used by
+    /// ChatTextPostProcessor.BpeViFallbackSplit to validate candidates before
+    /// inserting space between VI-tone letter and following ASCII sequence.
+    /// </summary>
+    public static bool IsViSyllable(string? word)
+    {
+        if (string.IsNullOrEmpty(word)) return false;
+        return ViSyllables.Contains(word);
+    }
 
     /// <summary>
     /// Chuẩn hoá text chat từ LLM.

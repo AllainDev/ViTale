@@ -81,10 +81,21 @@ public class ChatTextPostProcessor
         // Drop pure header markers (1-6 # followed by space, or `##` BPE-merged to word)
         // so user sees clean title text + paragraph break instead of `## Bối cảnh:`.
         var pass2_72 = StripLineStartHashHeaders(pass2_71);
+        // V-32.37: Pass 2.73 — BPE-VI fallback split. InsertSyllableBoundaries (V-32.0
+        // + V-32.36 dict extension) misses BPE-lowercase-VI splits like 'ýthêm',
+        // 'ởkhu', 'ýbạn', 'ởbiên' because backward check requires BOTH sides of
+        // boundary to be known VI syllables. LLM BPE artifacts typically emit
+        // [VI-tone-letter][ASCII-word-start], where the VI letter was stray from
+        // a previous word and the ASCII word is a known syllable. New heuristic:
+        // scan text for VI-tone-letter positions; if next 2-4 chars form a known
+        // ViSyllables dict entry, insert space BEFORE that match. Conservative:
+        // only fire when forward candidate is in dict (avoids false splits on
+        // legitimate VI words whose boundary letters happen to overlap).
+        var pass2_73 = BpeViFallbackSplit(pass2_72);
         // V-32.31: Pass 2.8 — cap response length at MaxWords (default 350) on word boundary
         // to enforce persona rule 2 (length discipline). Truncated responses end with
         // "... (continues nếu cần)" marker so user knows more was available.
-        var pass2_8 = CapLength(pass2_72, MaxResponseWords);
+        var pass2_8 = CapLength(pass2_73, MaxResponseWords);
         return pass2_8;
     }
 
@@ -212,6 +223,86 @@ public class ChatTextPostProcessor
     {
         if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
         return LineStartHashHeader.Replace(raw, string.Empty);
+    }
+
+    /// <summary>
+    /// V-32.37: VI-tone-letter set used by BpeViFallbackSplit. These are lowercase
+    /// Vietnamese letters with diacritic tone marks (ă, â, ê, ô, ơ, ư with tones,
+    /// plus ơ/ư/đ standalones). When one of these is followed immediately by 2-4
+    /// chars forming a known VI syllable (in ViSyllables dictionary), it's almost
+    /// always a BPE merge artifact (legitimate VI text would have a space there).
+    /// </summary>
+    private static bool IsViToneLetter(char ch)
+    {
+        // Covers all Vietnamese tones: àáảãạ (a), ằắẳẵặ (ă), ầấẩẫậ (â),
+        // èéẻẽẹ (e), ềếểễệ (ê), ìíỉĩị (i), òóỏõọ (o), ồốổỗộ (ô),
+        // ờớởỡợ (ơ), ùúủũụ (u), ừứửữự (ư), ỳýỷỹỵ (y).
+        return ch switch
+        {
+            'à' or 'á' or 'ả' or 'ã' or 'ạ' or
+            'ằ' or 'ắ' or 'ẳ' or 'ẵ' or 'ặ' or
+            'ầ' or 'ấ' or 'ẩ' or 'ẫ' or 'ậ' or
+            'è' or 'é' or 'ẻ' or 'ẽ' or 'ẹ' or
+            'ề' or 'ế' or 'ể' or 'ễ' or 'ệ' or
+            'ì' or 'í' or 'ỉ' or 'ĩ' or 'ị' or
+            'ò' or 'ó' or 'ỏ' or 'õ' or 'ọ' or
+            'ồ' or 'ố' or 'ổ' or 'ỗ' or 'ộ' or
+            'ờ' or 'ớ' or 'ở' or 'ỡ' or 'ợ' or
+            'ù' or 'ú' or 'ủ' or 'ũ' or 'ụ' or
+            'ừ' or 'ứ' or 'ử' or 'ữ' or 'ự' or
+            'ỳ' or 'ý' or 'ỷ' or 'ỹ' or 'ỵ' => true,
+            _ => false
+        };
+    }
+
+    /// <summary>
+    /// V-32.37: BPE-VI fallback split. Iterate text positions; at each VI-tone-letter
+    /// position, check if the next 2-4 chars form a known ViSyllables entry. If yes,
+    /// insert space before that match. Conservative:
+    ///   - Forward candidate MUST be in ViSyllables dict (avoids false splits on
+    ///     random char sequences).
+    ///   - Match length 2-4 (BPE artifacts typically merge 2 short syllables; longer
+    ///     matches are already handled by InsertSyllableBoundaries).
+    ///   - Skip if previous char is also a VI-tone letter (rare; would handle mid-word).
+    /// </summary>
+    private static string BpeViFallbackSplit(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        var sb = new System.Text.StringBuilder(raw.Length + 16);
+        int i = 0;
+        while (i < raw.Length)
+        {
+            var ch = raw[i];
+            bool splitHere = false;
+            if (IsViToneLetter(ch) && i + 1 < raw.Length)
+            {
+                // Only consider split if previous char is whitespace OR punctuation
+                // (not in middle of a VI word). This prevents e.g. splitting 'hết' into
+                // 'h ết' if 'ế' happens to match.
+                bool prevIsBoundary = i == 0 || !char.IsLetter(raw[i - 1]);
+                if (prevIsBoundary)
+                {
+                    int maxLen = Math.Min(4, raw.Length - i - 1);
+                    for (int len = maxLen; len >= 2; len--)
+                    {
+                        var candidate = raw.Substring(i + 1, len);
+                        if (ChatTextNormalizer.IsViSyllable(candidate))
+                        {
+                            sb.Append(ch).Append(' ').Append(candidate);
+                            i += 1 + len;
+                            splitHere = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (!splitHere)
+            {
+                sb.Append(ch);
+                i++;
+            }
+        }
+        return sb.ToString();
     }
 
     /// <summary>

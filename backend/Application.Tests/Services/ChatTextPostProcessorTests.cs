@@ -486,4 +486,60 @@ public class ChatTextPostProcessorTests
         result.Should().NotContain("##");
         result.Should().Contain("Bước ngoặt");
     }
+
+    // ── V-32.37: BpeViFallbackSplit — VI-tone-letter + dict syllable insert space ──
+
+    [Fact]
+    public void RunCheapPasses_V3237_SplitsYThemAtViToneBoundary()
+    {
+        // User observed: 'ýthêm' (ý + thêm) — VI-tone-letter + known syllable.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("ýthêm");
+        result.Should().Contain("ý thêm");
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3237_SplitsOBienAtViToneBoundary()
+    {
+        // 'ởbiên' BPE artifact → 'ở biên'
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("ởbiên");
+        result.Should().Contain("ở biên");
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3237_DoesNotSplitMidSyllable_Het()
+    {
+        // 'hết' has 'ế' (VI tone) at position 1 but next char 't' (consonant)
+        // and no known VI syllable follows in dict. Should NOT split.
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("hết");
+        result.Should().Be("hết"); // unchanged
+    }
+
+    [Fact]
+    public void RunCheapPasses_V3237_PreservesAlreadySeparated()
+    {
+        // 'ý thêm' (already separated) should pass through unchanged
+        var seg = Substitute.For<IChatTextSegmenter>();
+        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
+            .Returns(x => Task.FromResult(x[0] as string));
+        var sut = Build(seg);
+
+        var result = sut.RunCheapPasses("ý thêm");
+        result.Should().Contain("ý thêm");
+        result.Should().NotContain("ý  thêm"); // no double space
+    }
 }
