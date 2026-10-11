@@ -1,4 +1,5 @@
 import { API_BASE_URL } from './apiBase';
+import { gamificationApi } from './api';
 
 // V3-10 — API công khai điểm đến theo tỉnh (docs/v3/01-CONTRACTS.md). Chỉ điểm đã công khai.
 
@@ -10,7 +11,7 @@ export interface ProvinceSummary {
   destinationCount: number;
   coverThumbUrl: string | null;
   /** V3-12: ghim cho bản đồ toàn quốc. */
-  pins: { id: string; name: string; latitude: number; longitude: number }[];
+  pins: { id: string; name: string; latitude: number; longitude: number; visited?: boolean }[];
 }
 
 export interface DestinationImage {
@@ -56,3 +57,41 @@ export const destinationsApi = {
   province: (code: string, lang: 'en' | 'vi') =>
     getJson<ProvinceDetail>(`/destinations/provinces/${encodeURIComponent(code)}?lang=${lang}`),
 };
+
+/** Cùng hình dạng API điểm đến, nguồn dữ liệu cho bản đồ (công khai hoặc mọi điểm check-in). */
+export type MapSource = Pick<typeof destinationsApi, 'provinces' | 'province'>;
+
+/**
+ * Hộ chiếu số: MỌI điểm check-in đang hoạt động (kể cả chưa có ảnh/câu chuyện), gom theo tỉnh,
+ * kèm đã ghé hay chưa. Cần đăng nhập. Gọi API một lần cho mỗi nguồn.
+ */
+export function checkpointSource(): MapSource {
+  let all: ReturnType<typeof gamificationApi.getCheckpoints> | null = null;
+  const load = () => (all ??= gamificationApi.getCheckpoints());
+  const name = (c: { name: string; nameVi?: string | null }, lang: 'en' | 'vi') => (lang === 'vi' && c.nameVi) || c.name;
+  return {
+    provinces: async (lang) => {
+      const byCode = new Map<string, ProvinceSummary>();
+      for (const c of (await load()).checkpoints) {
+        if (!c.provinceCode) continue;
+        const p = byCode.get(c.provinceCode)
+          ?? { provinceCode: c.provinceCode, name: c.provinceCode, destinationCount: 0, coverThumbUrl: null, pins: [] };
+        p.destinationCount++;
+        p.pins.push({ id: c.id, name: name(c, lang), latitude: c.latitude, longitude: c.longitude, visited: c.isVisited });
+        byCode.set(c.provinceCode, p);
+      }
+      return [...byCode.values()];
+    },
+    province: async (code, lang) => {
+      const list = (await load()).checkpoints.filter((c) => c.provinceCode === code);
+      if (list.length === 0) return null;
+      return {
+        provinceCode: code, name: code,
+        destinations: list.map((c) => ({
+          id: c.id, name: name(c, lang), placeType: 'spot' as const, latitude: c.latitude, longitude: c.longitude,
+          radiusMeters: c.radiusMeters ?? 100, summary: null, story: null, images: [],
+        })),
+      };
+    },
+  };
+}

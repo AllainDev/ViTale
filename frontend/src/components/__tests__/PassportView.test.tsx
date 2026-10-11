@@ -7,11 +7,13 @@ let mockAuth = { user: null, isAuthenticated: false, isLoading: false };
 
 jest.mock('../../lib/destinationsApi', () => ({
   destinationsApi: { provinces: () => mockProvinces(), province: jest.fn() },
+  checkpointSource: () => ({ provinces: () => mockProvinces(), province: jest.fn() }),
 }));
 jest.mock('../../lib/api', () => ({ gamificationApi: { getStatus: jest.fn().mockResolvedValue(null) } }));
 jest.mock('../../context/AuthContext', () => ({ useAuth: () => mockAuth }));
 jest.mock('../../context/LanguageContext', () => ({ useLanguage: () => ({ language: 'vi' }) }));
 jest.mock('../destinations/DestinationPopup', () => ({ DestinationPopup: () => null }));
+jest.mock('next/dynamic', () => () => () => null);
 jest.mock('../journey/ui', () => ({ usePrefersReducedMotion: () => true }));
 jest.mock('next/navigation', () => ({ useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('next/image', () => ({

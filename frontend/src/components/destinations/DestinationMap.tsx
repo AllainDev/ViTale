@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { geoMercator } from 'd3-geo';
 import mapData from '../../data/vnMap34.json';
 import { format, type Language, type Translations } from '../../lib/i18n';
-import { destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../../lib/destinationsApi';
+import { destinationsApi, type MapSource, type ProvinceDetail, type ProvinceSummary } from '../../lib/destinationsApi';
 import { useAuth } from '../../context/AuthContext';
 import { usePrefersReducedMotion } from '../journey/ui';
 import { DestinationPopup } from './DestinationPopup';
@@ -29,13 +29,22 @@ const PINS_MS = 2300; // ghim nảy lên ⇒ tổng < 3 s
 const INK = '#2C2923';
 const SEA_LABEL: [number, number] = [880, 540]; // giữa Hoàng Sa và Trường Sa, xa bờ (toạ độ vnMap34.seaLabel nằm sát bờ Quy Nhơn)
 
-interface Pin { id: string; name: string; province: string; x: number; y: number }
+interface Pin { id: string; name: string; province: string; x: number; y: number; visited?: boolean }
 
 /**
  * V3-12: bản đồ 34 tỉnh tràn viền. Vẽ nét khi cuộn tới (1 lần), hover tỉnh có điểm đến ⇒ nổi + tooltip,
  * bấm ⇒ zoom vào tỉnh + popup Ảnh / Vị trí & GPS / Câu chuyện. Tỉnh không có điểm đến không bấm được.
  */
-export default function DestinationMap({ t, language }: { t: Translations['journey']['map']; language: Language }) {
+interface MapProps {
+  t: Translations['journey']['map'];
+  language: Language;
+  /** Mặc định: điểm công khai. Hộ chiếu số truyền checkpointSource() ⇒ mọi điểm check-in, tỉnh có điểm tô vàng, điểm đã ghé ghim xanh. */
+  source?: MapSource;
+}
+
+export default function DestinationMap({ t, language, source }: MapProps) {
+  const api = source ?? destinationsApi;
+  const passport = !!source;
   const reduced = usePrefersReducedMotion();
   const { isAuthenticated } = useAuth();
   const wrap = useRef<HTMLDivElement>(null);
@@ -70,12 +79,12 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
   useEffect(() => {
     if (!visible) return;
     let alive = true;
-    destinationsApi.provinces(language)
+    api.provinces(language)
       .then((list) => { if (alive) setSummaries(new Map(list.map((p) => [p.provinceCode, p]))); })
       .catch(() => { if (alive) setLoadError(true); });
     const done = setTimeout(() => setDrawDone(true), reduced ? 0 : PINS_MS + 400);
     return () => { alive = false; clearTimeout(done); };
-  }, [visible, language, reduced]);
+  }, [visible, language, reduced, api]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -92,12 +101,13 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
   const loadDetail = useCallback((code: string) => {
     let p = cache.current.get(code);
     if (!p) {
-      p = destinationsApi.province(code, language);
+      p = api.province(code, language);
       p.catch(() => cache.current.delete(code));
       cache.current.set(code, p);
     }
     return p;
-  }, [language]);
+  }, [language, api]);
+  useEffect(() => { cache.current.clear(); }, [api]);
 
   const open = (code: string, pin: string | null, from: SVGElement | null) => {
     const prov = data.provinces.find((p) => p.id === code);
@@ -133,7 +143,7 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
     for (const s of summaries.values()) {
       for (const p of s.pins ?? []) {
         const xy = projection([p.longitude, p.latitude]);
-        if (xy) out.push({ id: p.id, name: p.name, province: s.provinceCode, x: xy[0], y: xy[1] });
+        if (xy) out.push({ id: p.id, name: p.name, province: s.provinceCode, x: xy[0], y: xy[1], visited: p.visited });
       }
     }
     return out;
@@ -210,7 +220,7 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
                 pathLength={1}
                 data-province={p.id}
                 data-active={active ? 'true' : 'false'}
-                fill={active ? (hover?.id === p.id ? '#F3D9A4' : '#F7EBCB') : '#FFF7E3'}
+                fill={active ? (hover?.id === p.id ? '#F3D9A4' : passport ? '#F1D58A' : '#F7EBCB') : '#FFF7E3'}
                 fillOpacity={shown ? 1 : 0}
                 stroke={INK}
                 strokeOpacity={0.8}
@@ -289,7 +299,7 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
             return (
               <g key={p.id} opacity={dim ? 0.25 : 1} style={popIn}>
                 <circle cx={p.x} cy={p.y} r={4.5 * unit} fill="#B86F50" className={reduced ? undefined : 'jn-dot-pulse'} style={{ animationDelay: `${(i % 8) * 0.3}s` }} pointerEvents="none" />
-                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill={selected?.pin === p.id ? '#B83A72' : '#B86F50'} stroke="#FFF7E3" strokeWidth={1.5 * unit} pointerEvents="none" />
+                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill={selected?.pin === p.id ? '#B83A72' : p.visited ? '#4C7A4F' : '#B86F50'} stroke="#FFF7E3" strokeWidth={1.5 * unit} pointerEvents="none" />
                 <circle
                   cx={p.x} cy={p.y} r={22 * unit} fill="transparent"
                   data-pin={p.id}
@@ -341,6 +351,7 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
           isAuthenticated={isAuthenticated}
           reducedMotion={reduced}
           t={t}
+          initialTab={passport ? 'location' : undefined}
           onClose={close}
         />
       )}

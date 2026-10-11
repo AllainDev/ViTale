@@ -22,6 +22,8 @@ interface Props {
   isAuthenticated: boolean;
   reducedMotion: boolean;
   t: Translations['journey']['map'];
+  /** Hộ chiếu số: điểm chưa có ảnh ⇒ mở thẳng tab Vị trí & check-in. */
+  initialTab?: Tab;
   onClose: () => void;
 }
 
@@ -31,9 +33,9 @@ const FOCUSABLE = 'a[href], button:not([disabled]), iframe, [tabindex]:not([tabi
  * V3-12: popup điểm đến — desktop panel kính mờ bên phải (~40%), mobile bottom sheet kéo xuống để đóng.
  * `role=dialog aria-modal`, bẫy focus, Esc đóng; trả focus do DestinationMap lo.
  */
-export function DestinationPopup({ provinceName, detail, initialId, loading, error, language, isAuthenticated, reducedMotion, t, onClose }: Props) {
+export function DestinationPopup({ provinceName, detail, initialId, loading, error, language, isAuthenticated, reducedMotion, t, initialTab, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<Tab>('photos');
+  const [tab, setTab] = useState<Tab>(initialTab ?? 'photos');
   const [chosen, setChosen] = useState<string | null>(initialId);
   const [drag, setDrag] = useState(0);
   const dragStart = useRef<number | null>(null);
@@ -78,7 +80,9 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
     if (drag > h * 0.3) onClose(); else setDrag(0);
   };
 
-  const tabs: Tab[] = ['photos', 'location', 'story'];
+  // Điểm chưa có ảnh lẫn câu chuyện (bản đồ hộ chiếu) ⇒ chỉ còn tab Vị trí.
+  const tabs: Tab[] = d && d.images.length === 0 && !d.story ? ['location'] : ['photos', 'location', 'story'];
+  const shown = tabs.includes(tab) ? tab : tabs[0];
 
   return (
     <div
@@ -116,7 +120,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
       {destinations.length > 1 && (
         <div className="mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:px-6" role="group" aria-label={p.choose}>
           {destinations.map((x) => (
-            <button key={x.id} type="button" aria-pressed={x.id === d?.id} onClick={() => { setChosen(x.id); setTab('photos'); }}
+            <button key={x.id} type="button" aria-pressed={x.id === d?.id} onClick={() => { setChosen(x.id); setTab(initialTab ?? 'photos'); }}
               className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${x.id === d?.id ? 'border-hong-sen bg-hong-sen text-white' : 'border-muc/15 bg-white text-muc hover:border-muc/40'}`}>
               {x.name}
             </button>
@@ -139,7 +143,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
         <>
           <div role="tablist" aria-label={d.name} className="mt-4 flex shrink-0 gap-1 border-b border-muc/10 px-5 md:px-6">
             {tabs.map((k) => (
-              <button key={k} type="button" role="tab" id={`dest-tab-${k}`} aria-selected={tab === k} aria-controls={`dest-panel-${k}`}
+              <button key={k} type="button" role="tab" id={`dest-tab-${k}`} aria-selected={shown === k} aria-controls={`dest-panel-${k}`}
                 onClick={() => setTab(k)}
                 onKeyDown={(e) => {
                   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
@@ -147,16 +151,16 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
                   setTab(next);
                   document.getElementById(`dest-tab-${next}`)?.focus();
                 }}
-                tabIndex={tab === k ? 0 : -1}
-                className={`-mb-px min-h-11 border-b-2 px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${tab === k ? 'border-hong-sen font-medium text-hong-sen' : 'border-transparent text-nau-go hover:text-muc'}`}>
+                tabIndex={shown === k ? 0 : -1}
+                className={`-mb-px min-h-11 border-b-2 px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${shown === k ? 'border-hong-sen font-medium text-hong-sen' : 'border-transparent text-nau-go hover:text-muc'}`}>
                 {p.tabs[k]}
               </button>
             ))}
           </div>
-          <div role="tabpanel" id={`dest-panel-${tab}`} aria-labelledby={`dest-tab-${tab}`} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-6">
-            {tab === 'photos' && <PhotosTab key={d.id} images={d.images} name={d.name} t={p} language={language} />}
-            {tab === 'location' && <LocationTab key={d.id} destination={d} isAuthenticated={isAuthenticated} language={language} t={p} />}
-            {tab === 'story' && <StoryTab summary={d.summary} story={d.story} t={p} />}
+          <div role="tabpanel" id={`dest-panel-${shown}`} aria-labelledby={`dest-tab-${shown}`} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-6">
+            {shown === 'photos' && <PhotosTab key={d.id} images={d.images} name={d.name} t={p} language={language} />}
+            {shown === 'location' && <LocationTab key={d.id} destination={d} isAuthenticated={isAuthenticated} language={language} t={p} />}
+            {shown === 'story' && <StoryTab summary={d.summary} story={d.story} t={p} />}
           </div>
         </>
       )}

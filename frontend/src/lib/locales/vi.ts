@@ -581,6 +581,8 @@ export const vi = {
     noDollsHint: "Quét mã QR trên búp bê bằng mục “Quét QR búp bê” trong menu tài khoản để thêm vào bộ sưu tập và nhận XP thưởng bù!",
   },
   passportBook: {
+    mapTitle: "Bản đồ check-in",
+    mapLead: "Tỉnh tô vàng là nơi có điểm check-in. Bấm vào để xem các điểm trong tỉnh, chỉ đường và check-in khi bạn đến nơi. Ghim xanh là chỗ bạn đã ghé.",
     coverTitle: "HỘ CHIẾU SỐ",
     coverSub: "Việt Nam · ViTale",
     holder: "Chủ hộ chiếu",

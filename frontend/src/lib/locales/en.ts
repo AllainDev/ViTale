@@ -578,6 +578,8 @@ export const en: Messages = {
     noDollsHint: "Scan the QR code on your doll with “Scan doll QR” in your account menu to add it to your collection and earn bonus XP!",
   },
   passportBook: {
+    mapTitle: "Check-in map",
+    mapLead: "Gold provinces have check-in spots. Tap one to see its places, get directions and check in when you arrive. Green pins are places you have visited.",
     coverTitle: "DIGITAL PASSPORT",
     coverSub: "Viet Nam · ViTale",
     holder: "Holder",

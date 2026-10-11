@@ -207,6 +207,15 @@ public class GamificationController : BaseController
         });
     }
 
+    /// <summary>Điểm cũ chưa gắn tỉnh (chỉ có chữ `region`) ⇒ suy mã tỉnh để vẫn hiện trên bản đồ.</summary>
+    private static string? LegacyProvinceCode(string? region) => region?.Trim().ToLowerInvariant() switch
+    {
+        "hà nội" or "ha noi" or "hanoi" => "HN",
+        "hồ chí minh" or "ho chi minh" or "tp.hcm" or "tp. hồ chí minh" => "HCM",
+        "đà nẵng" or "da nang" => "DN",
+        _ => null,
+    };
+
     // ── GET /api/v1/gamification/checkpoints ─────────────────────────────────────
 
     /// <summary>
@@ -219,6 +228,7 @@ public class GamificationController : BaseController
 
         var checkpoints = await _uow.Checkpoints.Query()
             .AsNoTracking()
+            .Include(c => c.RegionEntity) // thiếu Include ⇒ ProvinceCode luôn null, bản đồ hộ chiếu trống
             .Where(c => c.IsActive)
             .ToListAsync(ct);
 
@@ -254,7 +264,8 @@ public class GamificationController : BaseController
             IsVisited = visitedIds.ContainsKey(c.Id),
             HasDollBonus = visitedIds.GetValueOrDefault(c.Id),
             RegionDollOwned = regionsOwnedByDoll.Contains(c.Region),
-            ProvinceCode = c.RegionEntity?.ProvinceCode
+            ProvinceCode = c.RegionEntity?.ProvinceCode ?? LegacyProvinceCode(c.Region),
+            RadiusMeters = c.Radius
         }).ToList();
 
         return Ok(new { checkpoints = result, count = result.Count });

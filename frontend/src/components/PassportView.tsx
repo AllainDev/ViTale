@@ -4,7 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { gamificationApi, type GamificationStatus, type CheckinResult } from '../lib/api';
-import { destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../lib/destinationsApi';
+import dynamic from 'next/dynamic';
+import { checkpointSource, destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../lib/destinationsApi';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
 import { format, tr, type Language, type Translations } from '../lib/i18n';
@@ -23,6 +24,12 @@ import {
 export const CHECKIN_EVENT = 'vitale:checkin';
 
 type Popup = { code: string; detail: ProvinceDetail | null; loading: boolean; error: boolean };
+
+// Bản đồ tương tác dưới cuốn sổ — tải động, chỉ ở trình duyệt (d3-geo + 34 path).
+const DestinationMap = dynamic(() => import('./destinations/DestinationMap'), {
+  ssr: false,
+  loading: () => <div className="h-[125svw] w-full md:h-[min(100svh,1100px)]" aria-hidden="true" />,
+});
 
 /**
  * V3-13: Hộ chiếu số dạng cuốn sổ — Bìa → Thông tin → Dấu Bắc/Trung/Nam → Thị thực.
@@ -44,13 +51,15 @@ export default function PassportView() {
   const [justStamped, setJustStamped] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const trigger = useRef<HTMLElement | null>(null);
+  // Thành viên: MỌI điểm check-in (kể cả chưa có ảnh). Check-in xong tạo nguồn mới ⇒ bản đồ + dấu tải lại.
+  const [source, setSource] = useState(checkpointSource);
 
   const load = useCallback(async () => {
     setFailed(false);
     try {
       const [p, s] = await Promise.all([
         // Khách chỉ xem sổ mẫu (34 ô tỉnh lấy từ MAP_PROVINCES tĩnh) ⇒ API tỉnh lỗi vẫn hiện sổ + nút đăng nhập.
-        destinationsApi.provinces(lang).catch((e: unknown) => { if (isAuthenticated) throw e; return []; }),
+        isAuthenticated ? source.provinces(lang) : destinationsApi.provinces(lang).catch(() => []),
         isAuthenticated ? gamificationApi.getStatus() : Promise.resolve(null),
       ]);
       setProvinces(p);
@@ -59,7 +68,7 @@ export default function PassportView() {
       setFailed(true);
     }
     setLoaded(true);
-  }, [lang, isAuthenticated]);
+  }, [lang, isAuthenticated, source]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tải dữ liệu khi biết trạng thái đăng nhập / đổi ngôn ngữ
@@ -72,6 +81,7 @@ export default function PassportView() {
       const id = (e as CustomEvent<CheckinResult>).detail?.checkpointId?.toLowerCase();
       const code = provinces.find((p) => p.pins.some((x) => x.id.toLowerCase() === id))?.provinceCode ?? null;
       try { setStatus(await gamificationApi.getStatus()); } catch { /* giữ dữ liệu cũ */ }
+      setSource(checkpointSource());
       if (code) { setJustStamped(code); setShake((n) => n + 1); }
     };
     window.addEventListener(CHECKIN_EVENT, onCheckin);
@@ -87,7 +97,7 @@ export default function PassportView() {
     trigger.current = document.activeElement as HTMLElement | null;
     setPopup({ code, detail: null, loading: true, error: false });
     try {
-      const detail = await destinationsApi.province(code, lang);
+      const detail = await (isAuthenticated ? source.province(code, lang) : destinationsApi.province(code, lang));
       setPopup((p) => (p?.code === code ? { code, detail, loading: false, error: !detail } : p));
     } catch {
       setPopup((p) => (p?.code === code ? { code, detail: null, loading: false, error: true } : p));
@@ -238,6 +248,15 @@ export default function PassportView() {
       <h1 className="sr-only">{tr(lang).passportView.passportTitle}</h1>
       <PassportBook pages={pages} t={t} reducedMotion={reduced} shake={shake} />
       {!isAuthenticated && <div className="mt-6 flex justify-center">{loginBtn}</div>}
+      {isAuthenticated && status && (
+        <section className="mx-auto mt-12 max-w-5xl" aria-labelledby="passport-map-title">
+          <h2 id="passport-map-title" className="font-serif text-2xl text-muc md:text-3xl">{t.mapTitle}</h2>
+          <p className="mt-2 text-sm text-nau-go">{t.mapLead}</p>
+          <div className="mt-4">
+            <DestinationMap t={tr(lang).journey.map as Translations['journey']['map']} language={lang} source={source} />
+          </div>
+        </section>
+      )}
       {popup && (
         <div className="fixed inset-0 z-[70]">
           <div className="absolute inset-0 bg-muc/40" onClick={close} aria-hidden />
@@ -251,6 +270,7 @@ export default function PassportView() {
             isAuthenticated={isAuthenticated}
             reducedMotion={reduced}
             t={tr(lang).journey.map as Translations['journey']['map']}
+            initialTab={isAuthenticated ? 'location' : undefined}
             onClose={close}
           />
         </div>
