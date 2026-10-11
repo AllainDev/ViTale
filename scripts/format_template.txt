@@ -1,0 +1,4 @@
+=== 70 DIA DIEM CO STORY TRONG DB (Vietnamese, dedup) ===
+
+STT  | DANH MUC          | TEN DIA DIEM (English + Vietnamese hidden in answer)
+-----

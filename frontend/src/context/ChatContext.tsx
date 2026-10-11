@@ -4,6 +4,7 @@ import { useLanguage } from './LanguageContext';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
+import { getAccessoryPrompt, getAccessoryDisplay, type AccessoryKey } from '../lib/accessoryStories';
 import {
   listSessions,
   saveSession as persistSession,
@@ -18,6 +19,11 @@ import { track } from '@/lib/analytics';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
+/** V-32.9b: key lưu timestamp user dismiss accessory hint dot. Auto-expire sau 30 ngày. */
+const STORAGE_HINT_DISMISSED = 'vitale.accessoryHint.dismissedAt';
+/** V-32.9b: hint dot chỉ ẩn nếu dismiss < 30 ngày trước. Quá 30 ngày → show lại cho user
+ * (tránh trường hợp user quên tính năng nhưng bị khóa vĩnh viễn). */
+const HINT_DISMISS_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 
 /** V3-08: ~40 ký tự/giây theo mặc định; 200+ thì tăng tốc. `prefers-reduced-motion` ⇒ hiện ngay. */
 function typingSpeedMs(text: string): number {
@@ -43,8 +49,9 @@ interface ChatContextValue {
   /** True khi model bắt đầu gửi content (deltas). Avatar nên 'talking'. */
   isSpeaking: boolean;
   sessionId: string | null;
-  /** V3-08: gọi AI khi `prefillAnswer` rỗng; nếu truyền sẵn, chỉ render mượt (không gọi API). */
-  sendMessage: (text: string, prefillAnswer?: string) => Promise<void>;
+  /** V3-08: gọi AI khi `prefillAnswer` rỗng; nếu truyền sẵn, chỉ render mượt (không gọi API).
+   *  V-32.9d: `displayText` = nhãn ngắn hiện trong chat thay cho prompt dài. */
+  sendMessage: (text: string, prefillAnswer?: string, displayText?: string) => Promise<void>;
   clearChat: () => void;
   /** Local list of past sessions (newest first). */
   sessions: StoredSession[];
@@ -54,6 +61,12 @@ interface ChatContextValue {
   startNewChat: () => void;
   /** V12: búp bê đang chọn — gửi kèm mỗi tin để tên nhân vật theo búp bê (ActiveDollProvider đặt). */
   setDollProductId: (productId: string | null) => void;
+  /** V-32.9: Auto-prompt khi user chạm vào hot-zone phụ kiện trên 3D model. */
+  askAboutAccessory: (key: AccessoryKey) => Promise<void>;
+  /** V-32.9b: đánh dấu user đã "khám phá" tính năng — ẩn hint dot và lưu localStorage 30 ngày. */
+  dismissAccessoryHint: () => void;
+  /** V-32.9b: mirror của persisted dismissed state — CompanionPanel pass xuống AccessoryHotZones. */
+  accessoryHintDismissed: boolean;
 }
 
 const ChatContext = createContext<ChatContextValue>({
@@ -77,6 +90,9 @@ const ChatContext = createContext<ChatContextValue>({
   removeSessionById: () => {},
   startNewChat: () => {},
   setDollProductId: () => {},
+  askAboutAccessory: async () => {},
+  dismissAccessoryHint: () => {},
+  accessoryHintDismissed: false,
 });
 
 /** V3-08 + freemium: limit/remaining null với khách (chỉ demo). premium = gói Premium hoặc đã quét QR búp bê. */
@@ -152,6 +168,29 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     refreshSessions();
   }, [refreshSessions, hydrateSession]);
 
+  // V-32.9b: hydrated accessoryHintDismissed từ localStorage — check TTL 30 ngày.
+  // Mount-time chỉ chạy một lần; dismiss/clear là explicit qua dismissAccessoryHint.
+  const [accessoryHintDismissed, setAccessoryHintDismissed] = useState<boolean>(false);
+  useEffect(() => {
+    const raw = localStorage.getItem(STORAGE_HINT_DISMISSED);
+    if (!raw) return;
+    const ts = Number(raw);
+    if (!Number.isFinite(ts)) {
+      // Garbage value → xoá, hiển thị lại.
+      localStorage.removeItem(STORAGE_HINT_DISMISSED);
+      return;
+    }
+    if (Date.now() - ts >= HINT_DISMISS_TTL_MS) {
+      // Quá 30 ngày → expire, hiển thị lại hint.
+      localStorage.removeItem(STORAGE_HINT_DISMISSED);
+      return;
+    }
+    // Còn hạn → suppress.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc flag từ localStorage (browser-only) sau khi mount để tránh lệch hydration SSR
+    setAccessoryHintDismissed(true);
+  }, []);
+
+  // Auto-save current session to local history whenever messages change
   useEffect(() => {
     if (!sessionId || messages.length === 0) return;
     persistSession(sessionId, messages);
@@ -208,10 +247,150 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const sendMessage = useCallback(async (text: string, prefillAnswer?: string) => {
+  /**
+   * V-32.9f — Shared SSE consumer. Used by both /chat/stream (LLM) and
+   * /chat/accessory/{key} (KB-direct quick answer). Same SSE event schema
+   * (`event: content\ndata: {delta:"x"}\n\n` + `event: done`) on both endpoints.
+   */
+  const consumeSseStream = useCallback(async (
+    reader: ReadableStreamDefaultReader<Uint8Array>,
+    assistantId: string,
+  ): Promise<{ accumulated: string; tags: string[]; toolCalls: string[]; source: string | null }> => {
+    const decoder = new TextDecoder();
+    let buffer = '';
+    let accumulated = '';
+    let tags: string[] = [];
+    let toolCalls: string[] = [];
+    let source: string | null = null;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+
+        // Tách SSE events (kết thúc bằng \n\n)
+        let boundary = buffer.indexOf('\n\n');
+        while (boundary !== -1) {
+          const raw = buffer.substring(0, boundary);
+          buffer = buffer.substring(boundary + 2);
+
+          const eventName = (raw.match(/^event:\s*(.+)$/m)?.[1] ?? 'message').trim();
+          const dataLine = raw.match(/^data:\s*(.+)$/m)?.[1];
+          if (!dataLine) {
+            boundary = buffer.indexOf('\n\n');
+            continue;
+          }
+
+          let payload: { delta?: string; message?: string; sessionId?: string;
+                          action?: string; toolCalls?: string[];
+                          content?: string;     // F-046: corrected_content event
+                          source?: string;     // V-32.9f: KB row source for quick answer
+                          quickAnswer?: boolean; // V-32.9f: phân biệt KB vs LLM
+                          startIndex?: number; removeLen?: number; newText?: string; // V-32.32: content_replace
+                          quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
+          try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
+
+          if (eventName === 'reasoning') {
+            // Model đang suy nghĩ — không tích luỹ, không hiển thị trong chat.
+            // Avatar vẫn 'idle' (chỉ hiện "đang nghĩ..." label).
+          } else if (eventName === 'content') {
+            // React 18 batch tất cả setState trong async callback (SSE loop) →
+            // isSpeaking không commit cho đến khi stream kết thúc, nên avatar
+            // KHÔNG chuyển sang 'talking' trong lúc đang trả lời. flushSync ép
+            // React render ngay từng event content đầu tiên.
+            const wasFirstContent = !accumulated;
+            if (wasFirstContent) {
+              flushSync(() => {
+                setIsReasoning(false);
+                setIsSpeaking(true);
+              });
+            } else {
+              setIsReasoning(false);
+              setIsSpeaking(true);
+            }
+            if (payload.delta) accumulated += payload.delta;
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId ? { ...m, content: accumulated } : m,
+            ));
+          } else if (eventName === 'content_replace') {
+            // V-32.32: in-place replacement for post-processor rewrites (e.g. '# # #'
+            // collapsed to '###', ALL-CAPS body softened, CamelCase word boundary
+            // inserted). Backend computed common-prefix length commonLen; it sends
+            // {startIndex, removeLen, newText} meaning: replace
+            // accumulated[startIndex..startIndex+removeLen] with newText. Frontend
+            // splices in place so user sees corrected text immediately instead of
+            // waiting for the final corrected_content event.
+            const startIndex = typeof payload.startIndex === 'number' ? payload.startIndex : 0;
+            const removeLen = typeof payload.removeLen === 'number' ? payload.removeLen : 0;
+            const newText = typeof payload.newText === 'string' ? payload.newText : '';
+            const safeStart = Math.max(0, Math.min(startIndex, accumulated.length));
+            const safeEnd = Math.max(safeStart, Math.min(startIndex + removeLen, accumulated.length));
+            accumulated = accumulated.substring(0, safeStart) + newText + accumulated.substring(safeEnd);
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId ? { ...m, content: accumulated } : m,
+            ));
+          } else if (eventName === 'done') {
+            setIsReasoning(false);
+            setIsSpeaking(false);
+            if (payload.action) tags = payload.action.split(',');
+            if (payload.toolCalls) toolCalls = payload.toolCalls;
+            if (payload.source) source = payload.source;
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId
+                ? {
+                    ...m,
+                    tags,
+                    toolCalls,
+                    // Tag chip for quick-answer (V-32.9f): show source provenance
+                    // so user knows this came from KB not LLM (no hallucination risk).
+                  }
+                : m,
+            ));
+            if (!sessionId && payload.sessionId) {
+              setSessionId(payload.sessionId);
+              localStorage.setItem(STORAGE_SESSION, payload.sessionId);
+            }
+          } else if (eventName === 'corrected_content') {
+            // Replace streaming bubble with the server's final post-processed text.
+            // Sent AFTER all `content` deltas (just before `done`), only when it differs.
+            const corrected = payload.content;
+            if (typeof corrected === 'string' && corrected.length > 0) {
+              setMessages((prev) => prev.map((m) =>
+                m.id === assistantId ? { ...m, content: corrected } : m,
+              ));
+              accumulated = corrected;
+            }
+          } else if (eventName === 'error') {
+            throw new Error(payload.message ?? 'Stream error');
+          }
+
+          boundary = buffer.indexOf('\n\n');
+        }
+      }
+    } catch (streamErr) {
+      // Signal up to caller: stream consumer bị lỗi giữa chừng.
+      throw streamErr;
+    }
+
+    return { accumulated, tags, toolCalls, source };
+  }, [sessionId]);
+
+
+  const sendMessage = useCallback(async (text: string, prefillAnswer?: string, displayText?: string) => {
     if (!text.trim() || isStreaming) return;
 
-    const userMsg: ChatMessage = { id: crypto.randomUUID(), role: 'user', content: text, timestamp: Date.now() };
+    // V-32.9d: `displayText` (optional) cho phép caller (askAboutAccessory) gửi
+    // retrieval prompt đầy đủ cho LLM nhưng chat chỉ hiện short label "Áo dài"
+    // — tránh prompt dài nhiều chữ hiện trong lịch sử chat gây noise.
+    const visible = (displayText ?? text).trim() || text;
+
+    const userMsg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: visible,
+      timestamp: Date.now(),
+    };
     const assistantId = crypto.randomUUID();
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() }]);
     setIsStreaming(true);
@@ -227,7 +406,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       return;
     }
 
-    let accumulated = '';
     track('chat_message', { mode: quota?.mode ?? 'unknown' });
     try {
       const res = await fetch(`${API_BASE}/chat/stream`, {
@@ -248,58 +426,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         throw Object.assign(new Error(`HTTP ${res.status}`), { code: body?.errorCode });
       }
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        let boundary = buffer.indexOf('\n\n');
-        while (boundary !== -1) {
-          const raw = buffer.substring(0, boundary);
-          buffer = buffer.substring(boundary + 2);
-          const eventName = (raw.match(/^event:\s*(.+)$/m)?.[1] ?? 'message').trim();
-          const dataLine = raw.match(/^data:\s*(.+)$/m)?.[1];
-          if (!dataLine) { boundary = buffer.indexOf('\n\n'); continue; }
-
-          let payload: { delta?: string; message?: string; sessionId?: string;
-                          action?: string; toolCalls?: string[];
-                          content?: string;     // F-046: corrected_content event
-                          quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
-          try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
-
-          if (eventName === 'reasoning') {
-            // Model đang suy nghĩ — không tích luỹ, không hiển thị.
-          } else if (eventName === 'content') {
-            const wasFirstContent = !accumulated;
-            if (wasFirstContent) {
-              flushSync(() => { setIsReasoning(false); setIsSpeaking(true); });
-            } else {
-              setIsReasoning(false); setIsSpeaking(true);
-            }
-            if (payload.delta) accumulated += payload.delta;
-            // V3-08: cập nhật nội dung theo đoạn gộp; hiệu ứng "đang gõ" làm ở UI.
-            setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: accumulated } : m));
-          } else if (eventName === 'done') {
-            setIsReasoning(false); setIsSpeaking(false);
-            setMessages((prev) => prev.map((m) => m.id === assistantId
-              ? { ...m, tags: payload.action ? payload.action.split(',') : [], toolCalls: payload.toolCalls } : m));
-            if (!sessionId && payload.sessionId) { setSessionId(payload.sessionId); localStorage.setItem(STORAGE_SESSION, payload.sessionId); }
-          } else if (eventName === 'corrected_content') {
-            // F-046: bản đã tách từ (segmenter) thay cho chữ stream thô; gửi trước `done`.
-            if (typeof payload.content === 'string' && payload.content.length > 0) {
-              accumulated = payload.content;
-              setMessages((prev) => prev.map((m) => m.id === assistantId ? { ...m, content: accumulated } : m));
-            }
-          } else if (eventName === 'error') {
-            throw new Error(payload.message ?? 'Stream error');
-          }
-          boundary = buffer.indexOf('\n\n');
-        }
-      }
-      await animateAssistantText(assistantId, accumulated);
+      await consumeSseStream(res.body.getReader(), assistantId);
     } catch (err) {
       setIsReasoning(false); setIsSpeaking(false);
       const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
@@ -327,7 +454,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText, quota?.mode]);
+  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText, quota?.mode, consumeSseStream]);
 
   const requestGreeting = useCallback(async () => {
     try {
@@ -343,6 +470,83 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { sendMessageRef.current = sendMessage; }, [sendMessage]);
 
   // (tách ra để accumulated nằm trong scope; tránh khai báo sau khi dùng)
+
+  /**
+   * V-32.9f — Send accessory quick answer (KB-direct, bypass LLM).
+   *
+   * Click nón ba tầm / áo tứ thân → fetch `/chat/accessory/{key}` → SSE stream
+   * đọc thẳng KB row (~80-150 chars), emit char-by-char với 30ms cadence.
+   * Kết quả: sub-second response (vs 17s LLM round-trip) + typewriter UX.
+   *
+   * Nếu backend trả 404 (KB row missing, vd race-condition với SQL insert): fallback
+   * về sendMessage(prompt, label) để vẫn có LLM answer (chậm hơn nhưng không break UX).
+   */
+  const sendQuickAccessory = useCallback(async (key: AccessoryKey, label: string) => {
+    if (isStreaming) return;
+
+    const userMsg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: 'user',
+      content: label,
+      timestamp: Date.now(),
+    };
+    const assistantId = crypto.randomUUID();
+    setMessages((prev) => [
+      ...prev,
+      userMsg,
+      { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() },
+    ]);
+    setIsStreaming(true);
+    setIsReasoning(true);
+    setIsSpeaking(false);
+
+    let quickAnswerOk = false;
+    try {
+      const res = await fetch(
+        `${API_BASE}/chat/accessory/${encodeURIComponent(key)}?language=${encodeURIComponent(language)}`,
+        {
+          method: 'GET',
+          credentials: 'include',
+        },
+      );
+
+      if (res.status === 404) {
+        // KB row missing — fallback to LLM path.
+        const fallbackPrompt = getAccessoryPrompt(key, language);
+        // Inline fallback: chat already has user+assistant bubbles; just trigger
+        // streaming via dedicated LLM call. Will use up quota like regular message.
+        setIsStreaming(false);
+        setIsReasoning(false);
+        // Remove the empty assistant placeholder
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        await sendMessage(fallbackPrompt, undefined, label);
+        return;
+      }
+      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+
+      await consumeSseStream(res.body.getReader(), assistantId);
+      quickAnswerOk = true;
+    } catch (err) {
+      console.warn(`[ChatContext] quick accessory ${key} failed; attempting fallback`, err);
+      // Nếu quick path fail (network, parser, etc.) → fallback to LLM.
+      setIsStreaming(false);
+      setIsReasoning(false);
+      try {
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        const fallbackPrompt = getAccessoryPrompt(key, language);
+        await sendMessage(fallbackPrompt, undefined, label);
+        return;
+      } catch (fallbackErr) {
+        console.warn('[ChatContext] accessory LLM fallback also failed:', fallbackErr);
+      }
+    } finally {
+      if (quickAnswerOk) {
+        setIsStreaming(false);
+        setIsReasoning(false);
+        setIsSpeaking(false);
+      }
+    }
+  }, [isStreaming, language, consumeSseStream, sendMessage]);
 
   const clearChat = useCallback(() => {
     setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION);
@@ -368,11 +572,35 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mode vừa chuyển sang đã đăng nhập
   }, [quota?.mode]);
 
+  /** V-32.9b: ghi timestamp dismiss + set state → hint dot ẩn ngay. Persist 30 ngày. */
+  const dismissAccessoryHint = useCallback(() => {
+    const ts = Date.now();
+    localStorage.setItem(STORAGE_HINT_DISMISSED, String(ts));
+    setAccessoryHintDismissed(true);
+  }, []);
+
+  // V-32.9: Auto-ask câu hỏi theo hot-zone accessory được chạm.
+  // V-32.9d: gửi retrieval prompt đầy đủ cho LLM, NHƯNG chat chỉ hiện
+  //   display name "Áo dài" / "Nón ba tầm" thay vì prompt dài.
+  // Vì askAboutAccessory gọi sendMessage (đã có isStreaming + quota guard),
+  // không cần guard lặp lại.
+  // V-32.9b: tap-zone = user đã "khám phá" tính năng → tự động dismiss hint dot.
+  // V-32.9f: route accessory taps qua sendQuickAccessory (KB-direct, sub-second).
+  // Fallback về sendMessage nếu backend trả 404 hoặc stream fail.
+  const askAboutAccessory = useCallback(async (key: AccessoryKey) => {
+    dismissAccessoryHint();
+    const label = getAccessoryDisplay(key, language);
+    await sendQuickAccessory(key, label);
+  // sendQuickAccessory captured đã ổn định (useCallback ref), language lấy từ closure.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sendQuickAccessory, language, dismissAccessoryHint]);
+
   return (
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
+      askAboutAccessory, dismissAccessoryHint, accessoryHintDismissed,
       quota, refreshQuota, requestGreeting,
     }}>
       {children}

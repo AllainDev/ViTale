@@ -89,7 +89,7 @@ public class MiniMaxChatProvider : IChatProvider
 
         return new ChatCompletionResult(
             Content: content,
-            ToolCalls: Array.Empty<ToolCall>(),
+            ToolCalls: OpenAiToolWire.ParseToolCalls(message?.tool_calls),
             ProviderName: _name,
             PromptTokens: result.usage?.prompt_tokens ?? 0,
             CompletionTokens: result.usage?.completion_tokens ?? 0
@@ -198,20 +198,12 @@ public class MiniMaxChatProvider : IChatProvider
                     Delta: delta.reasoning_content);
             }
 
-            // Content: sanitize khi yield để filter <think>...</think> (M2.x) và
-            // action markers như [WAVE], [POINT], [BOW]… mà MiniMax chèn để trigger
-            // avatar animation. Marker bị API leak vào content stream — strip ở đây
-            // để frontend không hiển thị token thô. Nếu sau sanitize rỗng thì skip
-            // (không yield chunk rỗng gây bubble trống).
+            // V-031: yield delta THÔ. Không sanitize/Trim per-chunk: Trim xoá dấu cách đầu
+            // token BPE (" Gươm") ⇒ "HồGươm"; regex trên mảnh chunk không bắt được tag bị cắt đôi.
+            // Controller làm sạch trên buffer đầy đủ (RunCheapPasses/CorrectAsync); FE tự lọc [WAVE]…
             if (!string.IsNullOrEmpty(delta.content))
             {
-                var sanitized = SanitizeContent(delta.content);
-                if (!string.IsNullOrEmpty(sanitized))
-                {
-                    yield return new ChatStreamChunk(
-                        ChatStreamKind.Content,
-                        Delta: sanitized);
-                }
+                yield return new ChatStreamChunk(ChatStreamKind.Content, Delta: delta.content);
             }
         }
 
@@ -235,20 +227,7 @@ public class MiniMaxChatProvider : IChatProvider
         };
         foreach (var msg in req.Messages)
         {
-            if (msg.Role == "tool" && !string.IsNullOrEmpty(msg.ToolCallId))
-            {
-                messages.Add(new
-                {
-                    role = "tool",
-                    tool_call_id = msg.ToolCallId,
-                    name = msg.ToolName ?? "",
-                    content = msg.Content
-                });
-            }
-            else
-            {
-                messages.Add(new { role = msg.Role, content = msg.Content });
-            }
+            messages.Add(OpenAiToolWire.ToolMessage(msg) ?? new { role = msg.Role, content = msg.Content });
         }
 
         // Ép max_tokens tối thiểu 1200: model dòng M3.x (M3, M3.1-Flash-Preview) dùng
@@ -266,6 +245,14 @@ public class MiniMaxChatProvider : IChatProvider
         if (req.TopP.HasValue) extraParams["top_p"] = req.TopP.Value;
         if (req.FrequencyPenalty.HasValue) extraParams["frequency_penalty"] = req.FrequencyPenalty.Value;
         if (req.PresencePenalty.HasValue) extraParams["presence_penalty"] = req.PresencePenalty.Value;
+        // V-032: không có flag này MiniMax KHÔNG trả usage trong stream ⇒ log tokens=0/0.
+        if (stream) extraParams["stream_options"] = new { include_usage = true };
+        // V-035: trước đây KHÔNG gửi tools ⇒ MINIMAX_SUPPORTS_TOOLS=true vẫn không bao giờ có tool call.
+        if (SupportsToolCalling && req.Tools is { Count: > 0 })
+        {
+            extraParams["tools"] = OpenAiToolWire.Tools(req.Tools);
+            extraParams["tool_choice"] = "auto";
+        }
 
         // Chỉ model M2.x cần reasoning_split=true. M3.x đã trả reasoning_content
         // tách riêng khỏi content một cách tự nhiên — flag này thừa và không ảnh hưởng.
@@ -284,10 +271,13 @@ public class MiniMaxChatProvider : IChatProvider
             }.MergeWith(extraParams);
         }
 
-        // M3.x dùng reasoning_content natively. Cần `reasoning_effort: "low"` để
-        // giới hạn budget thinking — nếu bỏ thì model dùng hết max_tokens cho
-        // reasoning và content=0. "low" vẫn cho phép reasoning ngắn (~5-10s cho
-        // câu dài) đủ để cấu trúc storytelling tốt.
+        // M3.x dùng reasoning_content natively. V-32.13b: dùng "minimal" thay vì "low"
+        // để giảm thinking time user phàn nàn ("nghĩ rất lâu"). MiniMax M3.x chấp nhận
+        // các giá trị "low"|"minimal"|"medium"|"high"; "minimal" bounds think time
+        // xuống ~1-3s thay vì ~5-10s, vẫn đủ structure cho storytelling. Caller có thể
+        // override qua ChatCompletionRequest.ReasoningEffort (env-configurable từ
+        // ChatController nếu cần).
+        var reasoningEffort = req.ReasoningEffort ?? "minimal";
         return new Dictionary<string, object>
         {
             ["model"] = _model,
@@ -295,7 +285,7 @@ public class MiniMaxChatProvider : IChatProvider
             ["temperature"] = req.Temperature,
             ["max_tokens"] = effectiveMaxTokens,
             ["stream"] = stream,
-            ["reasoning_effort"] = "low",
+            ["reasoning_effort"] = reasoningEffort,
         }.MergeWith(extraParams);
     }
 
@@ -312,9 +302,9 @@ public class MiniMaxChatProvider : IChatProvider
     ///      Frontend MessageBubble render thành `<table>` 1 ô khổng lồ, bao cả
     ///      response. Phát hiện pattern: dòng bắt đầu `|`, chứa `|`, kết thúc `|`
     ///      MÀ không có dòng tiếp theo là `| --- |` (separator chuẩn của GFM) → gỡ `|`.
-    ///   4. Chạy <see cref="ChatTextNormalizer"/> để chèn lại dấu cách ở
-    ///      camelCase + Vietnamese syllable boundary mà model BPE đã "nuốt"
-    ///      (vd: "HồGươm" → "Hồ Gươm", "thíchcâu" → "thích câu").
+    /// V-040: BỎ bước 2 cũ (xoá thẻ [WAVE]…) — controller cần thẻ để trả <c>action</c> cho avatar,
+    /// FE MessageBubble tự lọc khi hiển thị. BỎ bước 4 cũ (ChatTextNormalizer) — vá chữ dính do
+    /// V-031, nay chỉ còn tác dụng phụ ("TripAdvisor" → "Trip Advisor").
     /// </summary>
     private static string SanitizeContent(string? content)
     {
@@ -324,17 +314,9 @@ public class MiniMaxChatProvider : IChatProvider
             .Replace(content, @"<think>[\s\S]*?</think>", string.Empty,
                 System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
-        cleaned = System.Text.RegularExpressions.Regex
-            .Replace(cleaned, @"\[[A-Z_]+\]", string.Empty);
-
         // Strip malformed table rows: dòng `| prose | | --- |` → `prose`
         // Chỉ áp dụng khi KHÔNG có dòng kế tiếp là separator chuẩn `| --- |`
         cleaned = StripMalformedTables(cleaned);
-
-        // F-046: Normalizer với BACKWARD CHECK — chỉ split khi CẢ HAI bên đều là
-        // từ đã biết. Tránh tạo stuck words mới (vd: "thanh" không bị split thành "th anh"
-        // vì "th" không có trong dict).
-        cleaned = ChatTextNormalizer.Normalize(cleaned);
 
         return cleaned.Trim();
     }
@@ -352,6 +334,7 @@ public class MiniMaxChatProvider : IChatProvider
         if (lines.Length < 2) return text;  // Không thể kiểm tra separator nếu chỉ 1 dòng
 
         var sb = new System.Text.StringBuilder(text.Length);
+        bool inValidTable = false;
         for (int i = 0; i < lines.Length; i++)
         {
             var line = lines[i];
@@ -361,8 +344,12 @@ public class MiniMaxChatProvider : IChatProvider
             // Pattern 2: dòng `| prose |` mà dòng kế không phải separator chuẩn
             bool isTableRow = trimmed.StartsWith('|') && trimmed.EndsWith('|') && trimmed.Length >= 3;
             bool nextIsSeparator = (i + 1 < lines.Length) && IsTableSeparator(lines[i + 1]);
+            // V-040: header có separator ngay sau ⇒ bảng hợp lệ; separator + các dòng dữ liệu
+            // liền sau thuộc bảng đó (trước đây bị gỡ `|` ⇒ mọi bảng ở /chat/message vỡ).
+            if (nextIsSeparator) inValidTable = true;
+            else if (!isTableRow) inValidTable = false;
 
-            if (isTableRow && !nextIsSeparator)
+            if (isTableRow && !inValidTable)
             {
                 // Strip leading + trailing `|`, giữ lại prose
                 var stripped = trimmed.Trim('|').Trim();
@@ -412,6 +399,7 @@ public class MiniMaxChatProvider : IChatProvider
     {
         public string? content { get; set; }
         public string? reasoning_content { get; set; }
+        public JsonElement[]? tool_calls { get; set; }
     }
     private class MiniMaxUsage
     {

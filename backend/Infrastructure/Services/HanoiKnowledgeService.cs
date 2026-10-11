@@ -1,23 +1,119 @@
 using Application.DTOs;
 using Application.Interfaces.Services;
+using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Persistence;
 
 namespace Infrastructure.Services;
 
 /// <summary>
-/// Postgres full-text search over curated Hà Nội KB.
-/// Uses `websearch_to_tsquery` for natural queries + `ts_rank` for ordering.
-/// `f_unaccent_immutable` makes "hoan kiem" match "Hoàn Kiếm" without breaking
-/// the IMMUTABLE requirement of the generated `search_vector` column.
+/// Tìm kiếm KB Hà Nội bằng Postgres FTS, chấm điểm kiểu IDF (V-041).
+/// <c>f_unaccent_immutable</c> giúp "hoan kiem" khớp "Hoàn Kiếm".
+///
+/// <para>Điểm một row = Σ trọng số × IDF của từng term khớp, với term = token (×1) và cặp
+/// token liền kề (×2, phrase <c>a &lt;-&gt; b</c>). Term khớp trong question/keywords được ×3.
+/// Từ phổ biến ("mở", "cửa", "quán") có IDF thấp nên không lấn át tên riêng hiếm
+/// ("Lăng Bác", "Hồ Gươm"). Row dưới <see cref="MinScore"/> bị loại để LLM không bịa
+/// từ chunk lạc đề. Bản cũ (ts_rank + ngưỡng 0.05) trả 0 row khi câu hỏi có nhiều từ đệm.</para>
 /// </summary>
 public class HanoiKnowledgeService : IHanoiKnowledgeService
 {
     private readonly ApplicationDbContext _db;
 
+    /// <summary>
+    /// Vietnamese stop-words (matched sau khi lowercase, KHÔNG unaccent — vì
+    /// các từ dừng thường đã là ASCII: cho/tôi/là/gì/của…). Từ có dấu hiếm gặp
+    /// trong nhóm này nên không cần xử lý phức tạp.
+    /// </summary>
+    private static readonly HashSet<string> ViStopWords =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            // đại từ + xưng hô
+            "tôi", "mình", "bạn", "em", "anh", "chị", "ông", "bà", "cô", "cậu", "chú",
+            "ta", "nó", "họ", "chúng", "chúng ta", "chúng mình", "chúng tôi",
+            // câu hỏi
+            "gì", "nào", "sao", "thế", "thì", "đâu", "ai", "làm sao",
+            // trợ động từ + tình thái
+            "có", "không", "đã", "được", "sẽ", "đang", "rồi", "vẫn", "còn", "chưa",
+            "nên", "phải", "cần", "muốn", "được", "bị",
+            // giới từ + chỉ phương
+            "và", "hay", "với", "mà", "như", "nếu", "vì", "bởi", "do",
+            "ở", "tại", "trong", "ngoài", "trên", "dưới", "giữa", "sang",
+            "ra", "vào", "lên", "xuống", "đi", "đến", "từ", "về", "theo",
+            // chỉ định + lượng từ
+            "này", "đó", "đây", "kia", "ấy", "vậy", "đấy", "thế",
+            "một", "những", "các", "mọi", "mỗi", "cả", "đều",
+            "chỉ", "riêng", "chung",
+            // trạng từ phổ biến
+            "cũng", "nữa", "thêm", "đã", "còn", "mới", "vừa", "rất", "quá",
+            "đều", "cứ", "thường",
+            // khác
+            "nhé", "ạ", "nha", "ha", "à", "ừ", "dạ", "vâng",
+        };
+
     public HanoiKnowledgeService(ApplicationDbContext db)
     {
         _db = db;
+    }
+
+    /// <summary>
+    /// Điểm tối thiểu: ≈ một term khớp trong keywords/question mà chỉ ~7% row chứa.
+    /// Chọn qua eval 33 câu (scripts tạm, xem V-041): 7 lọt "Ai là tổng thống Mỹ?", 8 làm rơi
+    /// "Is the Mausoleum open on Monday?".
+    /// </summary>
+    internal const double MinScore = 7.5;
+
+    /// <summary>
+    /// Corpus nhỏ hơn mức này thì IDF vô nghĩa (mọi term đều "hiếm" hoặc đều "phổ biến")
+    /// ⇒ bỏ ngưỡng, trả mọi row khớp.
+    /// </summary>
+    internal const int MinCorpusForThreshold = 20;
+
+    /// <summary>Từ đệm trong câu hỏi, không mang chủ đề (V-041).</summary>
+    private static readonly HashSet<string> ViFillerWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "kể", "chuyện", "nghe", "ngắn", "gọn", "thôi", "liệt", "kê", "giới", "thiệu", "hãy", "giúp",
+        "xin", "hỏi", "nói", "tóm", "tắt", "nhất", "cho", "biết", "khi", "hôm", "nay",
+    };
+
+    private static readonly HashSet<string> EnStopWords = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "the", "a", "an", "of", "in", "on", "at", "to", "for", "is", "are", "was", "what", "where",
+        "when", "how", "who", "which", "tell", "me", "about", "please", "can", "you", "i", "my",
+        "do", "does", "some", "any", "and", "or", "with",
+        "open", "opens", "opening", "hours", "hour", "time", "today", "tonight", "now", "best", "good", "should",
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+    };
+
+    /// <summary>Câu hỏi muốn nghe chuyện/lịch sử ⇒ ưu tiên row history/culture hơn quán ăn cùng tên phố.</summary>
+    private static readonly System.Text.RegularExpressions.Regex StoryIntent = new(
+        @"\b(kể|chuyện|truyền thuyết|lịch sử|sự tích|legend|story|history|tale)\b",
+        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    /// <summary>
+    /// V-32.9f: Exact-topic lookup for V-32.9 accessory hot-zones. Bypasses
+    /// FTS search — matches `topic` exactly and `language = {language}` exactly,
+    /// returning at most one row (active rows only).
+    /// </summary>
+    public async Task<HanoiKnowledgeChunk?> GetByTopicAsync(
+        string topic, string language, CancellationToken ct = default)
+    {
+        if (string.IsNullOrWhiteSpace(topic) || string.IsNullOrWhiteSpace(language))
+            return null;
+
+        var entity = await _db.HanoiKnowledges
+            .Where(h => h.IsActive && h.Topic == topic && h.Language == language)
+            .OrderByDescending(h => h.Id) // ưu tiên row mới nhất nếu duplicate
+            .AsNoTracking()
+            .FirstOrDefaultAsync(ct);
+
+        if (entity is null) return null;
+        return new HanoiKnowledgeChunk(
+            entity.Topic,
+            entity.Question,
+            entity.Answer,
+            entity.Source,
+            entity.Category);
     }
 
     public async Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(
@@ -27,23 +123,80 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         if (string.IsNullOrWhiteSpace(query)) return Array.Empty<HanoiKnowledgeChunk>();
         if (topK <= 0) return Array.Empty<HanoiKnowledgeChunk>();
 
-        // Parameterized SQL keeps us injection-safe; websearch_to_tsquery handles
-        // natural-language operators (& | ! "). Using 'simple' config + the
-        // IMMUTABLE wrapper f_unaccent_immutable matches the STORED generated
-        // column on `search_vector`.
+        var tokens = Tokenize(query, language);
+        if (tokens.Count == 0) return Array.Empty<HanoiKnowledgeChunk>();
+
+        // Term: token đơn (×1) + cặp liền kề (×2). phraseto_tsquery an toàn với mọi ký tự
+        // (không cần escape như to_tsquery) và biến "a b" thành "a <-> b".
+        var terms = new List<string>(tokens);
+        var weights = Enumerable.Repeat(1.0, tokens.Count).ToList();
+        for (var i = 0; i + 1 < tokens.Count; i++)
+        {
+            terms.Add(tokens[i] + " " + tokens[i + 1]);
+            weights.Add(2.0);
+        }
+
+        // IDF tính trên toàn corpus của ngôn ngữ (bỏ qua filter category) cho ổn định;
+        // công thức Lucene ln(1 + (N − df + 0.5)/(df + 0.5)) luôn > 0.
+        // ponytail: đếm df bằng quét bảng mỗi query — ổn với vài trăm row; nghìn row trở lên
+        // thì cache df hoặc dùng GIN index + ts_stat.
+        const string sql = """
+            WITH corpus AS (
+                SELECT id, category, search_vector,
+                       to_tsvector('simple', f_unaccent_immutable(coalesce(question, '') || ' ' || coalesce(keywords, ''))) AS head
+                FROM hanoi_knowledge
+                WHERE is_active = true AND language = {0}
+            ),
+            n AS (SELECT count(*)::float8 AS n FROM corpus),
+            terms AS (
+                SELECT u.ord, u.w, phraseto_tsquery('simple', f_unaccent_immutable(u.t)) AS tq
+                FROM unnest({2}::text[], {3}::float8[]) WITH ORDINALITY AS u(t, w, ord)
+            ),
+            idf AS (
+                SELECT t.ord, t.w, t.tq,
+                       ln(1 + ((SELECT n FROM n) - count(c.id) + 0.5) / (count(c.id) + 0.5)) AS idf
+                FROM terms t LEFT JOIN corpus c ON c.search_vector @@ t.tq
+                GROUP BY t.ord, t.w, t.tq
+            ),
+            scored AS (
+                SELECT c.id,
+                       sum(i.w * i.idf * CASE WHEN c.head @@ i.tq THEN 3 ELSE 1 END) AS score,
+                       sum(i.w * i.idf * ts_rank(c.search_vector, i.tq)) AS tiebreak
+                FROM corpus c JOIN idf i ON c.search_vector @@ i.tq
+                WHERE {1}::text IS NULL OR c.category = {1}
+                GROUP BY c.id
+            )
+            SELECT h.* FROM hanoi_knowledge h JOIN scored s ON s.id = h.id
+            WHERE s.score >= {4} OR (SELECT n FROM n) < {5}
+            ORDER BY s.score + CASE WHEN {6} AND h.category IN ('history', 'culture') THEN 3 ELSE 0 END DESC,
+                     s.tiebreak DESC
+            LIMIT {7}
+            """;
+
+        // V-32.29: category null ⇒ DBNull để `{1}::text IS NULL` bỏ qua filter.
         var rows = await _db.HanoiKnowledges
-            .FromSqlRaw("""
-                SELECT * FROM hanoi_knowledge
-                WHERE is_active = true
-                  AND language = {0}
-                  AND ({1}::text IS NULL OR category = {1})
-                  AND search_vector @@ websearch_to_tsquery('simple', f_unaccent_immutable({2}))
-                ORDER BY ts_rank(search_vector, websearch_to_tsquery('simple', f_unaccent_immutable({2}))) DESC
-                LIMIT {3}
-                """, language, category ?? "", query, topK)
+            .FromSqlRaw(sql, language, category ?? (object)DBNull.Value,
+                terms.ToArray(), weights.ToArray(), MinScore, MinCorpusForThreshold,
+                StoryIntent.IsMatch(query), topK)
             .AsNoTracking()
             .ToListAsync(ct);
 
+        return MapRows(rows);
+    }
+
+    /// <summary>Tách token, bỏ dấu câu, stop-word và từ đệm theo ngôn ngữ.</summary>
+    private static List<string> Tokenize(string query, string language)
+    {
+        var separators = new[] { ' ', '\t', '\n', '\r', ',', '.', '?', '!', ';', ':', '"', '\'', '(', ')', '—', '–', '-' };
+        var isEn = language.Equals("en", StringComparison.OrdinalIgnoreCase);
+        return query.Split(separators, StringSplitOptions.RemoveEmptyEntries)
+            .Where(t => t.Any(char.IsLetterOrDigit))
+            .Where(t => isEn ? !EnStopWords.Contains(t) : !ViStopWords.Contains(t) && !ViFillerWords.Contains(t))
+            .ToList();
+    }
+
+    private static IReadOnlyList<HanoiKnowledgeChunk> MapRows(List<HanoiKnowledge> rows)
+    {
         return rows.Select(r => new HanoiKnowledgeChunk(
             r.Topic, r.Question, r.Answer, r.Source, r.Category
         )).ToList();

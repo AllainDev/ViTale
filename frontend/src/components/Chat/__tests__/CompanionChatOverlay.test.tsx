@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { CompanionChatOverlay } from '../CompanionChatOverlay';
 
@@ -65,6 +65,59 @@ describe('CompanionChatOverlay', () => {
     expect(screen.getByText('Chào bạn!')).toBeInTheDocument();
   });
 
+  it('types a new answer gradually, even after the stream has ended', () => {
+    jest.useFakeTimers();
+    const answer = 'Hồ Gươm gắn với truyền thuyết vua Lê Lợi trả gươm cho Rùa Vàng.';
+    const user = { id: '1', role: 'user', content: 'Kể chuyện hồ Gươm' };
+    useChatMock.mockReturnValue({ messages: [user, { id: '2', role: 'assistant', content: '' }] as never, isStreaming: true, language: 'vi' });
+    const { rerender } = render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+
+    // Cả câu tới trong 1 delta rồi stream kết thúc ngay — trước đây hiện cả câu một lúc.
+    useChatMock.mockReturnValue({ messages: [user, { id: '2', role: 'assistant', content: answer }] as never, isStreaming: false, language: 'vi' });
+    rerender(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    act(() => { jest.advanceTimersByTime(300); });
+    const partial = screen.getByTestId('bubble-assistant').textContent ?? '';
+    expect(partial.length).toBeGreaterThan(0);
+    expect(partial.length).toBeLessThan(answer.length);
+
+    act(() => { jest.advanceTimersByTime(3000); });
+    expect(screen.getByTestId('bubble-assistant')).toHaveTextContent(answer);
+    jest.useRealTimers();
+  });
+
+  it('shows a speaker button only on finished assistant answers', () => {
+    useChatMock.mockReturnValue({
+      messages: [
+        { id: '1', role: 'user', content: 'Hỏi' },
+        { id: '2', role: 'assistant', content: 'Đáp xong' },
+        { id: '3', role: 'system', content: 'Mất kết nối' },
+        { id: '4', role: 'assistant', content: 'Đang stream' },
+      ] as never,
+      isStreaming: true,
+      language: 'vi',
+    });
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    expect(screen.getAllByTestId('speak-button')).toHaveLength(1);
+  });
+
+  it('hides avatar action tags from the answer text', () => {
+    useChatMock.mockReturnValue({
+      messages: [{ id: '2', role: 'assistant', content: 'Bạn muốn nghe tiếp không? [POINT]\n\n[WAVE]' }] as never,
+      isStreaming: false,
+      language: 'vi',
+    });
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    const bubble = screen.getByTestId('bubble-assistant');
+    expect(bubble).toHaveTextContent('Bạn muốn nghe tiếp không?');
+    expect(bubble.textContent).not.toMatch(/POINT|WAVE/);
+  });
+
+  it('shows history answers in full immediately', () => {
+    useChatMock.mockReturnValue({ messages: [{ id: '2', role: 'assistant', content: 'Câu trả lời cũ' }] as never, isStreaming: false, language: 'vi' });
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    expect(screen.getByTestId('bubble-assistant')).toHaveTextContent('Câu trả lời cũ');
+  });
+
   it('shows thinking indicator when streaming', () => {
     useChatMock.mockReturnValue({
       messages: [{ id: '1', role: 'assistant', content: '' }] as never,
@@ -73,5 +126,15 @@ describe('CompanionChatOverlay', () => {
     });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
     expect(screen.getByText(/Nàng Tấm đang suy nghĩ/i)).toBeInTheDocument();
+  });
+
+  it('hides thinking indicator once the answer starts arriving', () => {
+    useChatMock.mockReturnValue({
+      messages: [{ id: '1', role: 'assistant', content: 'The nón ba tầm is' }] as never,
+      isStreaming: true,
+      language: 'en',
+    });
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    expect(screen.queryByTestId('streaming-indicator')).not.toBeInTheDocument();
   });
 });

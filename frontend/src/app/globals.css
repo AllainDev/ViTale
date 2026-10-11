@@ -132,6 +132,134 @@
 .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
 .animate-slide-up   { animation: slide-up 200ms ease-out forwards; }
 
+/* V-32.8d: typewriter caret — blinking bar next to active stream */
+@keyframes caret-blink {
+  0%, 100% { opacity: 0.7; }
+  50%      { opacity: 0;   }
+}
+.animate-caret-blink { animation: caret-blink 900ms steps(1, end) infinite; }
+
+/* ────────────────────────────────────────────────────────────────────────────
+   V-32.9d — Tap-on-3D-accessory overlay redesign.
+
+   Mỗi zone là một <button> trong suốt ở góc trái-top percentage; visual
+   bên trong là một dot vàng nhạt (CSS pseudo-element `::after`) đường kính
+   12px. Click-area rộng (70-96px) nhưng visual subtle — không vẽ ring đậm
+   gây rối avatar.
+
+   Pulse `accessory-zone-breathe` chỉ chạy khi zone có data-hint-active=true
+   (user idle ≥ 30s chưa dismiss). Default state = dot tĩnh lặng, hơi trong.
+   ──────────────────────────────────────────────────────────────────────────── */
+@keyframes accessory-zone-breathe {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    box-shadow: 0 0 6px 2px rgba(255, 222, 130, 0.50);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.5);
+    box-shadow: 0 0 14px 4px rgba(255, 222, 130, 0.85);
+  }
+}
+@keyframes accessory-zone-press {
+  0%   { transform: translate(-50%, -50%) scale(0.7); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(2.0); opacity: 0;   }
+}
+.accessory-zone-hint {
+  position: absolute;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 2;            /* trên canvas 3D, dưới gesture overlay */
+  transform: translate(-50%, -50%);
+  outline: none;
+  padding: 0;
+}
+/* V-32.12a — Hint dot COMPLETELY HIDDEN by default. The yellow dot visual + pulse
+   animation only appear when [data-hint-active="true"] (set by CompanionPanel
+   after 30s idle AND user hasn't dismissed AND not currently streaming). User
+   feedback (V-32.12a): prior behavior showed subtle dot always-on → confusing
+   during initial activity. Now: dot is fully invisible until the inactivity hint
+   kicks in. Click-area vẫn rộng 70-96px (button overlay) — accessibility OK. */
+.accessory-zone-hint::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  /* Default state: invisible. Sizing giữ nguyên để click area không bị shift khi
+     active. Khi [data-hint-active="true"]: opacity 0.85 + box-shadow. */
+  opacity: 0;
+  pointer-events: none;
+  background: rgba(255, 222, 130, 0.85);
+  box-shadow: 0 0 6px 2px rgba(255, 222, 130, 0.45);
+  transition: opacity 220ms ease-out, transform 220ms ease-out, box-shadow 220ms ease-out, background 220ms ease-out;
+}
+.accessory-zone-hint:hover::after,
+.accessory-zone-hint:focus-visible::after {
+  transform: translate(-50%, -50%) scale(1.4);
+  opacity: 1;
+  background: rgba(255, 222, 130, 1);
+  box-shadow: 0 0 12px 3px rgba(255, 222, 130, 0.7);
+}
+.accessory-zone-hint:focus-visible {
+  outline: 2px dashed rgba(255, 222, 130, 0.8);
+  outline-offset: 4px;
+}
+/* Inactivity hint (V-32.9b): sau 30s idle → dot hiện + pulse. */
+.accessory-zone-hint[data-hint-active="true"]::after {
+  opacity: 0.85;
+  animation: accessory-zone-breathe 1.7s ease-in-out infinite;
+}
+/* Tap feedback: ripple nở ra + fade khi user click (data-tapped=true
+   hoặc class `accessory-zone-active` được set 320ms). */
+.accessory-zone-hint[data-tapped="true"]::after,
+.accessory-zone-active::after {
+  animation: accessory-zone-press 320ms ease-out forwards,
+             accessory-zone-breathe 1.7s ease-in-out infinite 320ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accessory-zone-hint[data-hint-active="true"]::after,
+  .accessory-zone-hint[data-tapped="true"]::after,
+  .accessory-zone-active::after { animation: none !important; }
+}
+.accessory-zone-tooltip {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, 6px);
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: rgb(var(--color-muc));
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, 4px);
+  box-shadow: 0 2px 6px rgba(64, 28, 30, 0.18);
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+}
+.accessory-zone-hint:hover .accessory-zone-tooltip,
+.accessory-zone-hint:focus-visible .accessory-zone-tooltip {
+  opacity: 1;
+  transform: translate(-50%, 6px);
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   V-32.9d — Inactivity hint dot. (Component class .accessory-hint-dot
+   không còn dùng — replaced bởi ::after pseudo-element trên button trong
+   block trên. Block này được giữ làm placeholder no-op để không cần refactor
+   nếu sau này cần tách hint ra node riêng. Xem `.accessory-zone-hint::after`.)
+   ──────────────────────────────────────────────────────────────────────────── */
+
 @keyframes gentle-bounce {
   0%, 100% { transform: translateY(0) scale(1); }
   50%      { transform: translateY(-4px) scale(1.02); }
@@ -209,6 +337,9 @@
   .app-blob { animation: none !important; }
   .map-province-active { animation: none !important; }
   .map-ping-ring       { animation: none !important; }
+  /* V-32.9b: vẫn hiển thị dot (cần khám phá feature) nhưng tắt pulse/fade animation
+     để tôn trọng prefers-reduced-motion. */
+  .accessory-hint-dot  { animation: none !important; }
 }
 
 
@@ -221,9 +352,13 @@
 /* Reduced motion — disable animations for users who request it */
 @media (prefers-reduced-motion: reduce) {
   .animate-pulse-glow,
+  .animate-caret-blink,
   .animate-slide-up,
   .animate-pulse,
-  .animate-fadeIn {
+  .animate-fadeIn,
+  .accessory-zone-hint,
+  .accessory-zone-active,
+  .accessory-zone-hint::after {
     animation: none !important;
   }
 }

@@ -13,6 +13,10 @@ public class ChatPromptBuilderTests
         public List<HanoiKnowledgeChunk> Chunks { get; set; } = new();
         public Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(string query, string language, int topK = 3, string? category = null, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Chunks);
+
+        // V-32.9f: stub for new GetByTopicAsync — not exercised by ChatPromptBuilder tests.
+        public Task<HanoiKnowledgeChunk?> GetByTopicAsync(string topic, string language, CancellationToken ct = default)
+            => Task.FromResult<HanoiKnowledgeChunk?>(null);
     }
 
     private ChatPromptBuilder MakeSut(List<HanoiKnowledgeChunk>? chunks = null)
@@ -133,7 +137,7 @@ public class ChatPromptBuilderTests
         };
         var sut = MakeSut(chunks);
         var prompt = await sut.BuildSystemPromptAsync(
-            new ChatPromptContext("x", "en", 21.0285, 105.8542, Guid.NewGuid()),
+            new ChatPromptContext("x", "en", 21.0285, 105.8542, Guid.NewGuid()) { ToolsAvailable = true },
             CancellationToken.None);
 
         prompt.Should().ContainEquivalentOf("Safety");
@@ -153,5 +157,32 @@ public class ChatPromptBuilderTests
             prompt.IndexOf(section, StringComparison.Ordinal).Should().BeInRange(0, safetyHeader - 1,
                 "section {0} phải có mặt và đứng trước safety rails", section);
         }
+    }
+
+    // V-035: provider không gửi tool ⇒ prompt không được bảo model "dùng tool".
+    [Fact]
+    public async Task BuildSystemPrompt_NoTools_DoesNotMentionTools()
+    {
+        var prompt = await MakeSut().BuildSystemPromptAsync(
+            new ChatPromptContext("x", "vi", 21.0285, 105.8542, Guid.NewGuid()),
+            CancellationToken.None);
+
+        prompt.Should().Contain("21.0285");
+        prompt.Should().NotContain("tool get_");
+        prompt.Should().NotContain("CHECKPOINT HIỆN TẠI");
+    }
+
+    // V-035: các luật từng mâu thuẫn nhau — giữ một phiên bản duy nhất.
+    [Theory]
+    [InlineData("vi")]
+    [InlineData("en")]
+    public async Task BuildSystemPrompt_HasNoContradictoryRules(string lang)
+    {
+        var prompt = await MakeSut().BuildSystemPromptAsync(
+            new ChatPromptContext("x", lang, null, null, null), CancellationToken.None);
+
+        prompt.Should().NotContain("`## ...`", "từng vừa cấm header vừa bảo mở đầu bằng header");
+        prompt.Should().NotContain("Tables chỉ khi user yêu cầu");
+        prompt.Should().NotContain("HồGươm", "ví dụ từ dính trong prompt chỉ mồi model bắt chước");
     }
 }

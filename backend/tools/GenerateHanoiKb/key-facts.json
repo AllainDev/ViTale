@@ -1,0 +1,609 @@
+{
+  "_doc": "Schema mỗi entry: { confidence: 'history-only'|'mixed'|'legend-only', sources: [URL], vi: 'lịch sử (verified)', en: 'lịch sử (verified)', viLegend: optional truyền thuyết (sources riêng), enLegend: optional. Nguyên tắc: KHÔNG tự bịa; chỗ nào không có nguồn → để confidence='no-source' rồi skip. Lịch sử luôn ưu tiên trước truyền thuyết.",
+  "facts": {
+    "Turtle Tower Hoan Kiem Lake": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm",
+        "https://vi.wikipedia.org/wiki/Th%C3%A1p_R%C3%B9a_(H%C3%A0_N%E1%BB%99i)"
+      ],
+      "vi": "Tháp Rùa xây 1884 trên đảo nhỏ giữa Hồ Hoàn Kiếm, là một phần của quần thể đảo Ngọc Sơn (sơn đảo). Hồ Hoàn Kiếm xưa tên gọi Hồ Thuyền Dịch, từ thời Lê Trung Hưng được gọi là Hồ Hoàn Kiếm. Hồ có 12 ha, nằm ngay trung tâm quận Hoàn Kiếm. Đảo nối với bờ bằng cầu Thê Húc sơn đỏ (trước trụa thế) xây đầu thế kỷ 19. Tháp Rùa hiện tại có 3 tầng, cao 8.6m, xây bằng đá ong trong thời Pháp thuộc.",
+      "en": "Turtle Tower (Thap Rua) was built in 1884 on a small island in Hoan Kiem Lake, part of the Ngoc Son Temple-island complex. Hoan Kiem Lake was originally named Thuyen Dich Lake and renamed Hoan Kiem during the Le Trung Hung era (16th-17th century). The 12-ha lake is in central Hoan Kiem District. The island is connected to the shore by The Huc bridge (a red wooden arched bridge) built in the early 19th century. The current Turtle Tower has 3 floors, is 8.6m tall, built from laterite stone during the French colonial era.",
+      "viLegend": "Theo dân gian, Lê Lợi (Lê Thái Tổ, 1384-1433) mượn gươm thần do rùa vàng hiện lên trong hồ để đánh thắng quân Minh xâm lược 1418-1427; sau thắng lợi ông trả gươm lại hồ. Truyện không có nguồn sử chính thống — phổ biến trong sách vở dân gian thế kỷ 16-19.",
+      "enLegend": "According to legend, Le Loi (Le Thai To, 1384–1433) borrowed a divine sword from a golden turtle in the lake to defeat Ming invaders 1418–1427; he returned the sword to the lake after victory. The story has no official historical source — popular in 16th-19th century folk literature.",
+      "legendSources": [
+        "https://vi.wikipedia.org/wiki/L%C3%AA_L%E1%BB%A3i"
+      ]
+    },
+    "Ngoc Son Temple Hoan Kiem": {
+      "confidence": "mixed",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Ng%E1%BB%8Dc_S%C6%A1n"
+      ],
+      "vi": "Đền Ngọc Sơn xây năm 1843 trên đảo phía Bắc Hồ Hoàn Kiếm, thờ Văn Xương Đế Quân (vị thần văn chương-khoa cử) và Trần Hưng Đạo. Cụm Tháp Bút Đài Nghiên xây năm 1866 trên đảo. Đền có diện tích khoảng 4.475 m², là Di tích Kiến trúc Nghệ thuật Quốc gia. Vào cửa miễn phí.",
+      "en": "Ngoc Son Temple was built in 1843 on the northern island of Hoan Kiem Lake, dedicated to Van Xuong De Quan (god of literature) and Tran Hung Dao. The Pen Tower and Ink Stand were built in 1866 on the island. The temple grounds cover about 4,475 m² and it is a National Architectural-Artistic Heritage site. Entrance is free."
+    },
+    "Nguyen Dynasty Imperial Citadel": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long",
+        "https://whc.unesco.org/en/list/1328"
+      ],
+      "vi": "Tử Cấm Thành Thăng Long (còn gọi 'Cây lim, gạch chẳng lưu danh') nằm trong Hoàng Thành Thăng Long, là khu vực nội cung nơi các vua Nguyễn (1802-1945) sinh sống và làm việc. Năm 1805 Gia Long cho sửa chữa Tử Cấm Thành Thăng Long để làm nơi ở mới. Hoàng Thành Thăng Long được UNESCO công nhận Di sản Thế giới năm 2010.",
+      "en": "Tu Cam Thanh (the Forbidden Palace) within Thang Long Imperial Citadel was the inner palace where Nguyen emperors lived and worked (1802–1945). In 1805 Gia Long had Tu Cam Thanh renovated as his new residence. Thang Long Imperial Citadel was recognized by UNESCO as a World Heritage Site in 2010."
+    },
+    "Ly dynasty founding Thang Long": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%BD_C%C3%B4ng_U%E1%BA%A9n",
+        "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFu_d%E1%BB%9Di_%C4%91%C3%B4_(1010)"
+      ],
+      "vi": "Lý Công Uẩn (Lý Thái Tổ) dời đô từ Hoa Lư (Ninh Bình) ra Thăng Long vào tháng 10 năm Canh Tuất (niên hiệu Thuận Thành năm thứ 9) tức năm 1010. Đoàn Chiếu dời đô do Lý Công Uẩn ban hành chính là một trong những văn kiện lịch sử còn lưu giữ nguyên văn. Châu thành Thăng Long dựng trên nền đất phía Nam sông Hồng, có thành đất, đô cao từ 2-3m, chu vi khoảng 20km, đào hào bao quanh lấy nước sông Hồng.",
+      "en": "Ly Cong Uan (Ly Thai To) moved the capital from Hoa Lu (Ninh Binh) to Thang Long in autumn 1010 (the 9th year of Thuan Thanh era). His 'Doan Chieu doi do' (Edict on Moving the Capital) is one of the historical documents preserved with its full text. Thang Long citadel was built on the south bank of the Red River, with earthen walls 2–3m high and a circumference of about 20km, surrounded by a moat fed from the Red River."
+    },
+    "Le Loi and Lam Son uprising": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%AA_L%E1%BB%A3i",
+        "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Lam_S%C6%A1n"
+      ],
+      "vi": "Lê Lợi (Lê Thái Tổ, 1384-1433) khởi nghĩa chống ách Minh 1418-1427. Khởi nghĩa Lam Sơn bắt đầu tại vùng rừng Lam Sơn (Thanh Hóa) với lực lượng nhỏ ban đầu. Chiến thắng quyết định là trận Chi Lăng - Xương Giang (1427) do Trịnh Khả và Phạm Văn Xảo chỉ huy đánh tan Liễu Thăng. Ngày 12 tháng 12 năm Đinh Mão (1428), Vương Thông dẫn 10 vạn quân Minh về Bắc đầu hàng. Bình Ngô đại cáo do Nguyễn Trãi thay mặt Lê Lợi viết, đọc vào ngày Câu Tiễn năm Mậu Thìn (1428).",
+      "en": "Le Loi (Le Thai To, 1384–1433) launched the uprising against Ming occupation 1418–1427. The Lam Son Uprising began in Lam Son forests (Thanh Hoa) with small forces. The decisive victory was the Chi Lang-Xuong Giang campaign (1427) led by Trinh Kha and Pham Van Xao that defeated Lieu Thang. On the 12th day of the 12th lunar month of Dinh Mao (1428), Vuong Thong withdrew 100,000 Ming troops northward to surrender. Binh Ngo dai cao was written by Nguyen Trai on behalf of Le Loi, read on the day Cau Tien of the Mau Thin year (1428)."
+    },
+    "Tran Hung Dao Bach Dang 1288": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Tr%E1%BA%A7n_H%C6%B0ng_%C4%90%E1%BA%A1o",
+        "https://vi.wikipedia.org/wiki/Tr%E1%BA%ADn_B%E1%BA%A1ch_%C4%90%E1%BA%B1ng_(1288)"
+      ],
+      "vi": "Trần Hưng Đạo (1231-1300, thân phụ Trần Khánh Dư), năm 1288 đời Trần Nhân Tông, tổng chỉ huy lực lượng Đại Việt đánh tan chiến dịch quân sự cuối cùng của nhà Nguyên trên sông Bạch Đằng. Trận Bạch Đằng diễn ra ngày 9 tháng 4 năm Mậu Tý (1288), kết quả đánh chìm chiến thuyền Trương Văn Hổ - Ô Mã Nhi, Từ Nột Hưu, bắt 800 chiến thuyền và 4 vạn quân Mông. Đây là chấm dứt cuộc xâm lược của nhà Nguyên vào Đại Việt, kết thúc quá trình 30 năm ba lần chiến tranh Mông-Nguyên.",
+      "en": "Tran Hung Dao (1231–1300, father of Tran Khanh Du), in 1288 under Tran Nhan Tong, led the Đại Việt forces defeating the Mongol Yuan's final military campaign at the Bach Dang river. The Battle of Bach Dang took place on the 9th day of the 4th lunar month of Mau Ty (1288), sinking the Yuan naval fleet of Truong Van Ho, O Ma Nhi, Tu Not Huu, capturing 800 ships and 40,000 Mongol troops. This ended the Yuan invasion of Đại Việt, concluding the 30-year three-campaign Mongol-Yuan war."
+    },
+    "Ly Thuong Kiet 938 victory": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%BD_Th%C6%B0%E1%BB%9Dng_Ki%E1%BB%87t",
+        "https://vi.wikipedia.org/wiki/Nam_qu%E1%BB%91c_s%C6%A1n_h%C3%A0"
+      ],
+      "vi": "Lý Thường Kiệt (1019-1109) chỉ huy quân Đại Cồ Việt đánh thắng quân Nam Hán của Lưu Hoằng Tháo tại sông Bạch Đằng ngày 30 Tết Canh Tuất (tức 18 tháng 2 năm 938). Đánh bại cuộc xâm lược thứ hai của Nam Hán, chấm dứt 1000 năm thời Bắc thuộc (từ năm 111 TCN Triệu Đà đến 938). Bài thơ 'Nam quốc sơn hà' hiện còn ghi trên bia Tiến sĩ Hội trường Văn Miếu thời Lê, được cho là Lý Thường Kiệt sáng tác sau chiến thắng, được xem là bản tuyên ngôn độc lập đầu tiên của Việt Nam.",
+      "en": "Ly Thuong Kiet (1019–1109) commanded Đại Cồ Việt forces to defeat Southern Han army of Liu Hong Cao at Bach Dang river on the 30th of Tet Canh Tuat (18 Feb 938). Defeated the second Southern Han invasion, ending 1,000 years of Chinese domination (from 111 BC under Trieu Da to 938). The poem 'Nam quoc son ha' (Southern Country's Mountain River) now engraved on a doctoral stela preserved at Văn Miếu (Temple of Literature) from the Lê dynasty, attributed to Ly Thuong Kiet after the victory, is regarded as Vietnam's first declaration of independence."
+    },
+    "Hai Ba Trung rebellion 40 AD": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Hai_B%C3%A0_Tr%C6%B0ng"
+      ],
+      "vi": "Trưng Trắc và Trưng Nhị (Hai Bà Trưng) đều người Mê Linh, khởi nghĩa chống ách Hán 40-43 AD. Cả hai chỉ huy phụ nữ và đàn ông đánh chiếm 65 thành trì Bắc thuộc bao gồm Giao Chỉ và Cửu Chân. Trưng Trắc xưng vương tại Mê Linh, đặt tên nước là 'Lý'. Mã Viện (Ma Yuan), tướng nhà Hán, kéo quân sang, đánh lại. Hai Bà chết tại sông Hát (theo truyền thuyết, năm 43 AD).",
+      "en": "Trung Trac and Trung Nhi (the Trung Sisters) were both from Me Linh, raised the rebellion against Han occupation 40–43 AD. They led mixed forces of men and women to capture 65 Chinese-controlled citadels including Giao Chỉ and Cửu Chân. Trung Trac declared herself queen at Me Linh and named the country 'Ly'. Ma Yuan, a Han general, counterattacked. The sisters died at the Hat river (according to tradition, in 43 AD)."
+    },
+    "Quoc Tử Giám first university Vietnam": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m"
+      ],
+      "vi": "Quốc Tử Giám thành lập năm 1076 đời Lý Nhân Tông (niên hiệu Thái Ninh năm thứ 5), đặt bên Văn Miếu tại kinh thành Thăng Long, ban đầu là nơi đào tạo con em quan lại và hoàng tộc. Đời Trần: trường được mở rộng để đón nhận thêm học trò từ dân thường. Đời Lê Thánh Tông (1460-1497): chính thức xây dựng toàn bộ Quốc Tử Giám đá, tổ chức khoa thi Hội cố định 3 năm/lần. Trải qua nhiều lần sửa chữa, Quốc Tử Giám ngừng hoạt động năm 1919 khi Pháp đóng cửa.",
+      "en": "Quoc Tu Giam (National Academy) was established in 1076 under Lý Nhân Tông (5th year of Thai Ninh era), next to the Temple of Literature in Thang Long Citadel. Initially it trained children of officials and the royal family. Under the Trần dynasty the school expanded to admit students from common backgrounds. Under Lê Thánh Tông (1460–1497): Quoc Tu Giam was rebuilt completely in stone, with the Hội examination held fixed at every 3 years. After multiple repairs, Quoc Tu Giam ceased operating in 1919 when the French closed it."
+    },
+    "82 doctor steles Temple of Literature": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/82_bia_Ti%E1%BA%BFn_s%C4%A9"
+      ],
+      "vi": "Bia Tiến sĩ tại Văn Miếu - Quốc Tử Giám: bia đầu tiên đặt năm 1484 (khoa Kỷ Mùi), bia cuối cùng năm 1779 (khoa Đinh Mão). Tổng cộng 82 bia còn lại đến nay, ghi tên 1.313 Tiến sĩ qua 117 khoa thi. Bia đặt trên lưng rùa, hình tượng thể hiện 'công đức văn hóa là chung cả thiên hạ'. Năm 2010 UNESCO công nhận 82 bia Tiến sĩ là Di sản Tư liệu Thế giới.",
+      "en": "The Doctoral Steles at Văn Miếu - Quốc Tử Giám: the first stele erected in 1484 (Kỷ Mùi term), the last in 1779 (Đinh Mão term). 82 steles remain today, recording the names of 1,313 doctoral laureates across 117 examination terms. Steles rest on turtle backs, symbolizing 'civilization's merit belongs to all under heaven'. In 2010 UNESCO recognized the 82 Doctoral Steles as a World Documentary Heritage."
+    },
+    "Cột cờ Hà Nội Hanoi Flag Tower": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/C%E1%BB%99t_c%E1%BB%9D_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Cột cờ Hà Nội (Kỳ đài) xây năm 1812 cuối thời Nguyễn (thời Gia Long), cao tổng cộng 33.4m (hốt tháp 18.4m + đài sen 8 tầng + bệ tháp 15m). Đỉnh cột có đài hoa sen 8 cánh, ngọn cờ đỏ 144m² treo vào những dịp lễ. Cột cờ nằm trong Hoàng Thành Thăng Long và cao nhất vào năm 1945 đã cắm quốc kỳ Mặt trận Việt Minh (cờ đỏ sao vàng).",
+      "en": "Hanoi Flag Tower (Ky Dai) was built in 1812 at the end of the Nguyen dynasty (during Gia Long), 33.4m total (tower base 15m + 8-tier lotus stand + upper tower 18.4m). The top features an 8-petal lotus platform, with a 144 m² red flag hoisted on ceremonial occasions. The flag tower stands within Thang Long Imperial Citadel and at its highest point in 1945 displayed the Viet Minh (red flag with gold star) national flag."
+    },
+    "Bắc Môn citadel north gate": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long"
+      ],
+      "vi": "Bắc Môn — cổng chính phía Bắc Hoàng Thành Thăng Long, nằm tại khu vực Phan Đình Phùng - Bắc Sơn (Hà Nội). Năm 1898 để làm đường xe lửa Hà Đông, chính quyền Pháp đã cho phá thành lầu và tò vò Bắc Môn; hiện chỉ còn phần đáy kè + thềm đá phía dưới. Là một trong 5 địa điểm đại biểu (5 tác phẩm kiến trúc) trong quyết định xếp hạng Di tích Thăng Long.",
+      "en": "Bac Mon — the northern main gate of Thang Long Imperial Citadel, located in the Phan Dinh Phung - Bac Son area (Hanoi). In 1898 the French colonial administration demolished the tower and arch of Bac Mon to build the Ha Dong railway; only the moat base and stone steps below remain. One of 5 representative sites in the Thang Long Heritage ranking decision."
+    },
+    "Ô Quan Chưởng ancient gate": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C3%94_Quan_Ch%C6%B0%E1%BB%9Fng_(H%C3%A0_N%E1%BB%99i)"
+      ],
+      "vi": "Ô Quan Chưởng xây năm 1749 đời vua Lê Ý Tông (niên hiệu Cảnh Hưng). Là một trong 22 cổng thành xưa của Thăng Long + Hà Nội Pháp thuộc. Sau nhiều lần phá/tái dựng, hiện còn lại hai phần: phần dưới (toà đá ong xây 1749) và phần trên (vọng lâu gỗ xây lại 1898). Đây là cổng thành duy nhất còn sót trong số 22 cổng cổ của Hà Nội xưa. Trùng tu 2009 và được xếp Di tích Kiến trúc Nghệ thuật Quốc gia 2009.",
+      "en": "O Quan Chuong was built in 1749 under Lê Ý Tông (Canh Hung era). One of 22 ancient gates of Thang Long + French Hanoi. After many demolitions and rebuildings, two sections remain: the lower part (laterite stone built 1749) and the upper part (wooden watchtower rebuilt 1898). The only surviving gate of Hanoi's 22 historic gates. Renovated in 2009 and designated a National Architectural-Artistic Heritage site in 2009."
+    },
+    "Ba Đình Square 1945 Declaration of Independence": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_Ba_%C4%90%C3%ACnh"
+      ],
+      "vi": "Quảng trường Ba Đình nằm trước Lăng Chủ tịch Hồ Chí Minh, hướng đông ra phố Nguyễn Tri Phương. Ngày 2 tháng 9 năm 1945 tại đây Chủ tịch Hồ Chí Minh đã đọc bản Tuyên ngôn Độc lập khai sinh nước Việt Nam Dân chủ Cộng hòa. Quảng trường có diện tích rộng 320m (Bắc-Nam) x 180m (Đông-Tây), là nơi tổ chức các buổi lễ Quốc khánh 2/9 hàng năm.",
+      "en": "Ba Dinh Square is in front of Ho Chi Minh Mausoleum, facing east toward Nguyen Tri Phuong street. On September 2, 1945 President Ho Chi Minh read the Declaration of Independence here, founding the Democratic Republic of Vietnam. The square measures 320m (N-S) x 180m (E-W), the location of annual National Day celebrations on September 2."
+    },
+    "Đền Bạch Mã ancient tutelary god": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_B%E1%BA%A1ch_M%C3%A3_(H%C3%A0_N%E1%BB%99i)"
+      ],
+      "vi": "Đền Bạch Mã xây năm 1010 trên nền đình cũ tại phố Hàng Buồm, Hoàn Kiếm. Đền thờ thần Bạch Mã (Long Đỗ Quan), vị thần coi giữ kinh thành Thăng Long. Truyền thuyết gắn liền với việc Lý Thái Tổ trong đêm ba lần thấy thần Bạch Mã hiển linh báo mộng để gieo sự tích xây thành Thăng Long. Hiện tại đền có nội cung một tượng ngựa trắng đi lùi, xem là biểu tượng đặc trưng của đền.",
+      "en": "Bach Ma Temple was built in 1010 on an old communal house site at Hang Buom street, Hoan Kiem district. The temple worships Bach Ma (Long Đỗ Quan) tutelary spirit of Thang Long Citadel. According to tradition, Lý Thái Tổ saw Bach Ma spirit in a dream three nights in a row, prompting him to build Thang Long citadel. The temple currently houses a rear-facing white horse statue in its inner chamber, considered its characteristic symbol.",
+      "viLegend": "Truyền thuyết Lý Thái Tổ mơ ba lần thấy thần Bạch Mã nói 'Xin hãy thành cho đôi'. Ý nghĩa dân gian gắn với sự ra đời kinh đô. Không có nguồn chính thống.",
+      "enLegend": "Tradition that Lý Thái Tổ dreamed three nights of the White Horse Spirit saying 'Please build a citadel here.' Folk-meaning tied to capital's birth. No official source.",
+      "legendSources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_B%E1%BA%A1ch_M%C3%A3_(H%C3%A0_N%E1%BB%99i)"
+      ]
+    },
+    "Đền Đô Lý dynasty temple": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_%C4%90%C3%B4_(H%C3%A0_N%E1%BB%99i)"
+      ],
+      "vi": "Đền Đô (Đền Lý Bát Kể) tại số 36 phố Hàng Bạc, Hoàn Kiếm. Đền thờ 8 vua nhà Lý 1010-1225, là chùa tự viện bảo hộ kinh thành Thăng Long từ thời Lý. Hàng năm đền mở hội ngày 15 tháng Giêng ÂL và các ngày kỷ niệm Lý. Đền được xếp hạng Di tích Kiến trúc Nghệ thuật Quốc gia 1996.",
+      "en": "Den Do (Ly Bat Ky Temple) at 36 Hang Bac street, Hoan Kiem. The temple honors 8 Lý dynasty emperors 1010–1225, a monastery-protector of Thang Long capital since the Lý dynasty. Each year the temple holds a festival on the 15th day of the 1st lunar month. Designated a National Architectural-Artistic Heritage in 1996."
+    },
+    "Đền Quán Thánh guardian spirit": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Qu%C3%A1n_Th%C3%A1nh"
+      ],
+      "vi": "Đền Quán Thánh (đền Trấn Vũ) xây năm 1802 đời Nguyễn (Niên hiệu Gia Long thứ 4) tại phố Quán Thánh. Đền thờ Huyền Vương Công (Huyền Thiên Trấn Vũ Đại Đế), một trong 4 thần thành hoàng bảo hộ Thăng Long: tả phù - hữu bật (Bạch Hổ, Chu Tước, Thanh Long, Huyền Vũ). Tượng Huyền Vương trong đền đúc năm 1677. Đền được xếp hạng Di tích Kiến trúc Nghệ thuật Quốc gia 1962.",
+      "en": "Quan Thanh Temple (Tran Vu Temple) was built in 1802 during the Nguyen dynasty (4th year of Gia Long era) at Quan Thanh street. The temple honors Huyen Vuong Cong (Huyen Thien Tran Vu Dai De), one of 4 guardian spirits of Thang Long: left-aiding, right-helping (White Tiger, Vermilion Bird, Azure Dragon, Dark Warrior). The Huyen Vuong statue inside was cast in 1677. Designated National Architectural-Artistic Heritage in 1962."
+    },
+    "Phủ Tây Hồ pagoda-temple complex": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ph%E1%BB%A7_T%C3%A2y_H%E1%BB%93"
+      ],
+      "vi": "Phủ Tây Hồ (đền Quán Thánh Tây Hồ) xây năm 1586, tọa lạc cuối phố Thanh Niên. Phủ có bốn tòa nhà theo trục: Tiền đình, Trung đình, Thượng đình và Hậu đình. Giếng cổ đá ong tại phủ tương truyền đào năm 1887, có tên 'Liên Tâm Xanh'. Hàng năm lễ hội đền rước kiệu mặt nước Hồ Tây vào tháng 3 ÂL.",
+      "en": "Phu Tay Ho (the Quan Thanh Tay Ho shrine-temple) was built in 1586 at the end of Thanh Nien street. It has 4 buildings on an axis: Front Hall (Tien dinh), Middle Hall (Trung dinh), Upper Hall (Thuong dinh), and Rear Hall (Hau dinh). The ancient laterite well in the shrine grounds is traditionally dated to 1887 and known as 'Lien Tam Xanh' (Blue Lotus Well). Annual festival at Tay Ho shrine features the water procession on West Lake during the 3rd lunar month."
+    },
+    "Đình Bảo Hà oldest communal house Hanoi": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%C3%ACnh_B%E1%BA%A3o_H%C3%A0"
+      ],
+      "vi": "Đình Bảo Hà là đình làng cổ nhất còn lại ở Hà Nội, có cột trụ gỗ đắc dấu bảo tồn niên hiệu Thành Thái năm thứ 19 (1907). Đình tọa lạc tại thôn Bảo Hà (phường Tây Mỗ Nam Địa, quận Bắc Từ Liêm hiện nay). Thờ Thành Hoàng làng và tổ chức lễ hội truyền thống tháng 3 ÂL hàng năm. Đình được xếp hạng Di tích Kiến trúc Nghệ thuật Quốc gia 1996.",
+      "en": "Dinh Bao Ha is the oldest surviving communal house in Hanoi, with wood columns preserved bearing the mark of the 19th year of Thanh Thai (1907). Located in Bao Ha hamlet (current Tay Mo Nam Địa ward, Bac Tu Liem). It honors the village's tutelary spirit and holds the annual traditional festival in the 3rd lunar month. Designated National Architectural-Artistic Heritage in 1996."
+    },
+    "Đền Trần Hoàn Kiếm": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Tr%E1%BA%A7n_(H%C3%A0_N%E1%BB%99i)"
+      ],
+      "vi": "Đền Trần Hưng Đạo Hà Nội tại 21 phố Lý Thường Kiệt, Hoàn Kiếm. Đền khởi dựng từ thời Trần - Lê, trùng tu nhiều lần; hiện tại tọa lạc trên đất 264m² diện tích sân đình 475m². Đền thờ Trần Hưng Đạo và các vua Trần, là nơi cầu nguyện của người HN vào dịp Tiên Vương Quốc Mẫu và các ngày lễ truyền thống khác. Được xếp hạng Di tích Lịch sử cấp Thành phố 2014.",
+      "en": "Tran Hung Dao Temple in Hanoi is at 21 Ly Thuong Kiet street, Hoan Kiem. Founded during the Tran-Le dynasty, restored multiple times; currently occupying 264 m² with a 475 m² courtyard. Dedicated to Tran Hung Dao and Tran emperors, a place of worship during the Hung Kings-Queens Festival and other traditional holidays. Designated City-level Historical Heritage in 2014."
+    },
+    "Hồ Tây legends historical sites": {
+      "confidence": "mixed",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/H%E1%BB%93_T%C3%A2y"
+      ],
+      "vi": "Hồ Tây diện tích 526ha, là hồ tự nhiên lớn nhất nội thành Hà Nội. Hồ được nhắc tới trong nhiều văn bản sử cổ như 'Phủ cổ Hà Nội 1875' của P.N.29. Phủ Tây Hồ nằm ở phía Bắc Đông. Đền Trấn Vũ Hà Nội (Đền Quán Thánh) tọa lạc phía Tây Hồ Tây. Là khu vực có nhiều hoạt động tâm linh và du lịch.",
+      "en": "Ho Tay has an area of 526 ha, the largest natural lake in inner Hanoi. The lake is mentioned in ancient historical texts such as 'P.C. Hà Nội 1875' by P.N.29. Phu Tay Ho shrine is on the north-east. Tran Vu Temple (Quan Thanh Temple) stands west of Ho Tay. The area has many spiritual and tourist activities."
+    },
+    "Hồ Trúc Bạch Nguyen Hue story": {
+      "confidence": "mixed",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/H%E1%BB%93_Tr%C3%BAc_B%E1%BA%A1ch"
+      ],
+      "vi": "Hồ Trúc Bạch nằm ở phía Bắc của Hồ Tây, ngăn cách bởi đường Thanh Niên. Tên hồ xuất phát từ làng Trúc Bạch thời Lý. Trong văn kiện thời Pháp thuộc ghi chép về quân lính Pháp xây trại tại hồ. Là khu vực cư trú của giới nhà giàu Hà Nội đầu thế kỷ 20.",
+      "en": "Ho Truc Bach is north of Ho Tay, separated by Thanh Nien street. The lake is named after the Truc Bach village from the Lý era. During the French colonial period, the lake is documented as the site of French military camps. Since the early 20th century, it has been a residential area for Hanoi's wealthy class."
+    },
+    "48 Hàng Ngang Independence Declaration 1945": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Nh%C3%A0_48_ph%E1%BB%91_H%C3%A0ng_Ngang"
+      ],
+      "vi": "Nhà số 48 phố Hàng Ngang (nay là số 2B Lý Thường Kiệt) là nơi Bác Hồ ở và viết Tuyên ngôn Độc lập vào tháng 8-1945. Ngôi nhà được xây theo kiến trúc Pháp-Đông Dương vào đầu thế kỷ 20, gian lầu 2 tầng, Bác Hồ ở trong ngôi nhà từ tháng 8 đến tháng 9-1945 (khoảng 24 ngày) và viết Tuyên ngôn Độc lập tại đây. Hiện nay là Chi nhánh Bảo tàng Hồ Chí Minh Hà Nội. Di tích Lịch sử cấp Quốc gia 2002.",
+      "en": "Number 48 Hang Ngang (now 2B Ly Thuong Kiet) is where President Ho Chi Minh stayed and wrote the Declaration of Independence in August 1945. The house was built in the early 20th century in French-Indochina architecture, a 2-story building, Bác Hồ stayed there from August to September 1945 (about 24 days) and wrote the Declaration of Independence here. Today it is the Ho Chi Minh Museum Hanoi Branch. Designated National Historical Heritage in 2002."
+    },
+    "Khởi nghĩa Lam Sơn Lê Lợi": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Kh%E1%BB%9Fi_ngh%C4%A9a_Lam_S%C6%A1n"
+      ],
+      "vi": "Khởi nghĩa Lam Sơn (1418-1427) do Lê Lợi lãnh đạo chống ách thuộc nhà Minh. Khởi nghĩa khởi đầu tại Lam Sơn (huyện Thọ Xuân, tỉnh Thanh Hóa) tháng Giêng năm Mậu Tuất (niên hiệu Kiến Tân thứ 2, tức 1418) với ba nghĩa quân ban đầu. Năm 1427 quân Lam Sơn mở chiến dịch Chi Lăng - Xương Giang đánh tan viện binh Minh, kết thúc kháng chiến lần đầu thắng lợi.",
+      "en": "Lam Son Uprising (1418–1427) led by Le Loi against Ming occupation. Started at Lam Son (Tho Xuan district, Thanh Hoa) in the 1st month of Mau Tuat year (2nd year of Kien Tan, 1418) with three initial uprisings. In 1427 Lam Son forces launched the Chi Lang-Xuong Giang campaign to defeat the Ming reinforcements, ending the first resistance war in victory."
+    },
+    "Bát Tràng pottery village 700 years": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%C3%A1t_Tr%C3%A0ng",
+        "https://vi.wikipedia.org/wiki/L%C3%A0ng_g%E1%BB%91m_B%C3%A1t_Tr%C3%A0ng"
+      ],
+      "vi": "Bát Tràng (xã Bát Tràng, huyện Gia Lâm) cách trung tâm Hà Nội 14 km. Nghề gốm hình thành từ thế kỷ XIV (khoảng năm 1300). Làng gốm đầu tiên được ghi nhận phục vụ cung đình từ thời Lý mạt - Trần. 2024 làng gia nhập Mạng lưới Thành phố Thủ công Sáng tạo Thế giới (UNESCO/WCC) cùng với Vạn Phúc. Bảo tàng gốm Bát Tràng có kiến trúc xoáy tựa bàn xoay gốm.",
+      "en": "Bat Trang (Bat Trang commune, Gia Lam district) is 14 km from central Hanoi. The pottery craft originated in the 14th century (c. 1300). The village is the first recorded Vietnamese pottery village serving the royal court in late Ly-Tran dynasties. In 2024 it joined the UNESCO Creative Cities Network (Crafts) together with Van Phuc. Bat Trang Pottery Museum has a spiral architecture resembling a potter's wheel."
+    },
+    "Vạn Phúc silk village 1000 years": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/V%E1%BA%A1n_Ph%C3%BAc_(l%C3%A0ng_l%E1%BB%A5a)"
+      ],
+      "vi": "Làng lụa Vạn Phúc (phường Vạn Phúc, quận Hà Đông) là làng dệt lụa tơ tằm có truyền thống cổ nhất Việt Nam, được ghi nhận là Di sản Văn hóa phi vật thể Quốc gia 2023. Sản phẩm lụa Vạn Phúc được trưng bày tại Hội chợ Marseille (Pháp) năm 1931. 2024 làng gia nhập Mạng lưới Thành phố Thủ công Sáng tạo Thế giới (UNESCO/WCC). Đặc trưng kỹ thuật 'dệt hoa nổi' — hoa văn hình thành khi dệt, không in lên bề mặt.",
+      "en": "Van Phuc silk village (Van Phuc ward, Ha Dong district) has the oldest silk weaving tradition in Vietnam, designated National Intangible Cultural Heritage in 2023. Van Phuc silk products were exhibited at the Marseille Fair (France) in 1931. In 2024 the village joined the UNESCO Creative Cities Network (Crafts). Its specialty is 'raised-flower weaving' — patterns formed during weaving rather than printed on the surface."
+    },
+    "Chuyên Mỹ mother-of-pearl village": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Chuy%C3%AAn_M%C4%A9"
+      ],
+      "vi": "Làng nghề khảm trai sơn mài Chuyên Mỹ (xã Chuyên Mỹ, huyện Phú Xuyên). Làng được hình thành từ thời Võ Chính nhà Nguyễn (chưa xác định chính xác năm). Làng đã hai lần bị suy thoái trong thế kỷ 20 và được phục hồi vào năm 1990. Bộ sưu tập sản phẩm nổi bật: ghế tủ, sập gụ, tranh, khay, tay nắm cửa. Làng đã đăng ký gia nhập WCC năm 2026.",
+      "en": "Chuyen My mother-of-pearl lacquer craft village (Chuyen My commune, Phu Xuyen). The village was established during the Vo Chinh era of the Nguyen dynasty (precise year unverified). The village declined twice during the 20th century and was revived in 1990. Notable products: chairs, cabinets, thrones, paintings, trays, door handles. The village is registered to join the WCC in 2026."
+    },
+    "Sơn Đồng wood carving village": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/S%C6%A1n_%C4%90%E1%BB%93ng"
+      ],
+      "vi": "Làng nghề điêu khắc, sơn mỹ nghệ Sơn Đồng (huyện Hoài Đức). Làng có truyền thống điêu khắc gỗ từ thế kỷ 17. Năm 2011 làng được công nhận làng nghề truyền thống. Ghi nhận là một trong những làng có số lượng nghệ nhân đông nhất tại Hà Nội với khoảng hơn 2000 nghệ nhân. Đã đăng ký WCC năm 2026.",
+      "en": "Son Dong wood carving craft village (Hoai Duc district) has a wood carving tradition since the 17th century. In 2011 the village was recognized as a traditional craft village. It is recorded as one of the craft villages with the most artisans in Hanoi, with over 2,000 artisans. Registered to join the WCC in 2026."
+    },
+    "Làng nghề truyền thống Hanoi craft villages": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%A0ng_ngh%E1%BB%81_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Tính đến 2024 Hà Nội có 337 làng nghề đã được công nhận là làng nghề truyền thống theo tiêu chí của Bộ NN&PTNT; bao gồm các nghề chính: gốm sứ, dệt lụa, khảm trai sơn mài, điêu khắc gỗ, nón lá, đúc đồng, hàng mã, giấy dó. Bốn làng nghề Hà Nội gia nhập Mạng lưới Thành phố Thủ công Sáng tạo (UNESCO/WCC): Bát Tràng (gốm sứ), Vạn Phúc (lụa), 2026 — Chuyên Mỹ (khảm trai sơn mài), Sơn Đồng (điêu khắc gỗ).",
+      "en": "As of 2024 Hanoi has 337 villages recognized as traditional craft villages under the Ministry of Agriculture criteria; main crafts include: pottery, silk weaving, mother-of-pearl lacquerware, wood carving, palm-leaf hat, bronze casting, votive paper, do paper. Four Hanoi villages have joined the UNESCO Creative Cities Network (Crafts) — 2024: Bat Trang (pottery), Van Phuc (silk); 2026: Chuyen My (mother-of-pearl lacquer), Son Dong (wood carving)."
+    },
+    "Bảo tàng Lịch sử Quốc gia Vietnam National Museum of History": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_L%E1%BB%8Bch_s%E1%BB%AD_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Lịch sử Việt Nam tại 1 Phạm Ngũ Lão, Hoàn Kiếm. Bảo tàng được thành lập năm 1958 và trụ sở chính tọa lạc tại tòa nhà được người Pháp xây dựng năm 1925-1932 với phong cách kiến trúc Đông Dương (do hai kiến trúc sư Paul Vellay và André Kévorkian thiết kế). Tòa nhà có 2 tầng, kiến trúc kết hợp Đông-Tây.",
+      "en": "Vietnam National Museum of History at 1 Pham Ngu Lao, Hoan Kiem. Established in 1958, the main building was constructed by the French in 1925–1932 in the Indochina architectural style (designed by architects Paul Vellay and André Kévorkian). The 2-floor building combines East-West architecture."
+    },
+    "Bảo tàng Hồ Chí Minh Ho Chi Minh Museum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_H%E1%BB%93_Ch%C3%AD_Minh"
+      ],
+      "vi": "Bảo tàng Hồ Chí Minh khánh thành ngày 19-5-1987 tại số 3 phố Ngô Quyền, Ba Đình. Diện tích sử dụng 15.000 m² bao gồm cả tòa nhà chính và sân vườn. Bảo tàng trưng bày về cuộc đời và sự nghiệp Hồ Chủ Tịch từ thời niên thiếu đến 1969.",
+      "en": "Ho Chi Minh Museum was inaugurated on May 19, 1987 at 3 Ngo Quyen street, Ba Dinh. Total exhibition area 15,000 m² including main building and grounds. The museum displays the life and career of Ho Chi Minh from childhood to 1969."
+    },
+    "Bảo tàng Lịch sử Quân sự Vietnam Military History Museum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_L%E1%BB%8Bch_s%E1%BB%AD_Qu%C3%A2n_s%E1%BB%B1_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Lịch sử Quân sự Việt Nam tại 28A Điện Biên Phủ, quận Ba Đình, thành lập ngày 22-12-1999 (tiền thân Bảo tàng Quân sự Bảo tàng Lịch sử bộ trưởng quốc phòng tháng 7-1956). Bảo tàng có tổng diện tích 4.500m² với khu trưng bày ngoài trời và trong nhà. Trưng bày máy bay, xe tăng, vũ khí từ chiến tranh Đông Dương đến chiến tranh Việt Nam 1945-1975.",
+      "en": "Vietnam Military History Museum at 28A Dien Bien Phu street, Ba Dinh, established on December 22, 1999 (predecessor the Military History Museum of the Ministry of Defense was July 1956). The museum has total 4,500 m² with indoor and outdoor exhibits, displaying aircraft, tanks, weapons from the Indochina War through the Vietnamese war 1945–1975."
+    },
+    "Bảo tàng Mỹ thuật Vietnam National Museum of Fine Arts": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_M%E1%BB%B9_thu%E1%BA%ADt_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Mỹ thuật Việt Nam tại số 66 Nguyễn Thái Học, Ba Đình. Bảo tàng tọa lạc tại tòa nhà cũ của Bộ Tư pháp xây theo kiểu Đông Dương do hai kiến trúc sư người Pháp thiết kế năm 1938. Tòa nhà là một trong những điển hình của kiến trúc Đông Dương tại Hà Nội. Bảo tàng hiện trưng bày nhiều tác phẩm nghệ thuật các loại: sơn mài, điêu khắc, hội họa.",
+      "en": "Vietnam National Museum of Fine Arts at 66 Nguyen Thai Hoc street, Ba Dinh. Located in the former French Ministry of Justice building built in 1938 in Indochina style by two French architects. The building is one of the typical examples of Indochina architecture in Hanoi. The museum currently displays various art forms: lacquer, sculpture, painting."
+    },
+    "Bảo tàng Phụ nữ Vietnam Women's Museum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Ph%E1%BB%A5_n%E1%BB%AF_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Phụ nữ Việt Nam tại 36 Lý Thường Kiệt, Hoàn Kiếm, thành lập 1987 (theo Quyết định 130/CT ngày 23-5-1985 của Chủ tịch Hội đồng Bộ trưởng). Bảo tàng gồm 4 chủ đề trưng bày chính: Phụ nữ trong gia đình; Phụ nữ trong lịch sử; Phụ nữ trong đời sống hôm nay; Trang phục phụ nữ các dân tộc thiểu số Việt Nam.",
+      "en": "Vietnam Women's Museum at 36 Ly Thuong Kiet, Hoan Kiem, established 1987 (per Decision 130/CT of May 23, 1985 of the Chairman of the Council of Ministers). The museum has 4 main exhibition topics: Women in the Family; Women in History; Women in Modern Life; Costumes of Vietnamese ethnic minority women."
+    },
+    "Bảo tàng Dân tộc học Vietnam Museum of Ethnology": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_D%C3%A2n_t%E1%BB%99c_h%E1%BB%8Dc_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Dân tộc học Việt Nam tại phố Nguyễn Văn Huyên, quận Cầu Giấy. Bảo tàng được thành lập ngày 14-11-1997 theo Quyết định của Thủ tướng Chính phủ. Kiến trúc bảo tàng là công trình của kiến trúc sư Hà Đình Trang và Bülent Arın. Bảo tàng có khu trưng bày trong nhà và ngoài trời.",
+      "en": "Vietnam Museum of Ethnology at Nguyen Van Huyen street, Cau Giay district. Established on November 14, 1997 by government decree. The museum building is designed by architects Ha Đình Trang (Vietnamese) and Bülent Arın (Turkish). The museum has indoor and outdoor exhibition areas."
+    },
+    "Bảo tàng Hà Nội Hanoi Museum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Bảo tàng Hà Nội tại phố Phạm Hùng, Nam Từ Liêm, thành lập năm 2010 (Khánh thành 4-10-2010). Thiết kế kiến trúc tòa nhà hình kim tự tháp ngược do NKB Atelic và Công ty CP Tư vấn Tài nguyên Môi trường Xây dựng thiết kế. Bảo tàng trưng bày từ tiền sử đến lịch sử hiện đại của Thăng Long - Hà Nội.",
+      "en": "Hanoi Museum at Pham Hung street, Nam Tu Liem, established 2010 (inaugurated October 4, 2010). The building is designed as an inverted pyramid by NKB Atelic and a Vietnamese consulting firm. The museum displays history from prehistoric times to modern history of Thang Long - Hanoi."
+    },
+    "Bảo tàng Hỏa Lò Hỏa Lò Prison historical site": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2"
+      ],
+      "vi": "Nhà tù Hỏa Lò (Maison Centrale) tại 1 Hỏa Lò, Hoàn Kiếm. Ngục xây năm 1898 bởi Pháp để giam giữ chính trị phạm Đông Dương. Trong thời kỳ Việt Nam DCCH (1954), tù nhân Mỹ gồm phi công lái máy bay B-52 bị bắn rơi bị giam tại đây từ 1964-1973. Tên 'Hỏa Lò' vẫn ghi rõ trên cổng nhà tù. Trong thời kỳ Mỹ chuyển đổi làm nơi giam phi công, được gọi là 'Hilton Hanoi' bởi phi công Mỹ.",
+      "en": "Hoa Lo Prison (Maison Centrale) at 1 Hoa Lo street, Hoan Kiem. The prison was built in 1898 by the French to hold political prisoners from Indochina. During the Democratic Republic of Vietnam era (1954), American prisoners, including pilots of B-52 aircraft shot down, were held here from 1964–1973. The name 'Hoa Lo' is still inscribed on the prison gate. During the American period, it was called 'Hilton Hanoi' by US prisoners."
+    },
+    "Bảo tàng Thiên nhiên Vietnam National Museum of Nature": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Thi%C3%AAn_nhi%C3%AAn_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Thiên nhiên Việt Nam tại 900 Trần Hưng Đạo, Hà Nội. Là đơn vị sự nghiệp khoa học trực thuộc Viện Hàn lâm Khoa học và Công nghệ Việt Nam. Thành lập năm 2004 từ sự hợp nhất của nhiều bảo tàng chuyên đề thuộc Viện. Bảo tàng có các bộ sưu tập: lưỡng cư-bò sát, động vật có vú, chim, côn trùng, thực vật, san hô v.v.",
+      "en": "Vietnam National Museum of Nature at 900 Tran Hung Dao, Hanoi. A scientific institution under the Vietnam Academy of Science and Technology. Established in 2004 by merging several specialized museums of the Academy. The museum has collections: amphibians-reptiles, mammals, birds, insects, plants, corals, etc."
+    },
+    "Bảo tàng Báo chí Journalism Museum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_B%C3%A1o_ch%C3%AD_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Bảo tàng Báo chí Việt Nam tại 18 Lý Thường Kiệt, Hoàn Kiếm. Bảo tàng mở cửa từ 4-2017 nhân kỷ niệm Ngày Báo chí Cách mạng Việt Nam. Tòa nhà được thiết kế bởi Đoàn Phòng Tư Phòng Công. Bảo tàng trưng bày về lịch sử báo chí Việt Nam từ báo Gia Định 1865 đến nay.",
+      "en": "Vietnam Journalism Museum at 18 Ly Thuong Kiet, Hoan Kiem. Opened in April 2017 marking the anniversary of the Vietnamese Revolutionary Press Day. The building was designed by Doan Phong Tu Phong Cong. The museum displays the history of Vietnamese journalism from Gia Dinh newspaper (1865) to today."
+    },
+    "Bảo tàng Chiến thắng B-52 B-52 Victory Museum 1972": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Chi%E1%BA%BFn_th%E1%BA%AFng_B%E1%BB%95_Khu%C3%B4n_h%C3%A0n_qu%C3%A2n"
+      ],
+      "vi": "Bảo tàng Chiến thắng B-52 tại số 157 Đội Cấn, Ba Đình. Bảo tàng mở cửa ngày 19-5-2014 nhân kỷ niệm 42 năm chiến thắng 'Điện Biên Phủ trên không' (ngày 18 đến 30-12-1972). Bảo tàng trưng bày xác máy bay B-52 bị bắn rơi, bên cạnh đó là hình ảnh các chiến sĩ PAVN và Mỹ tham chiến thời kỳ chống Mỹ cứu nước, đặc biệt trong chiến dịch 12 ngày đêm 12-1972.",
+      "en": "B-52 Victory Museum at 157 Doi Can, Ba Dinh. Opened May 19, 2014 marking the 42nd anniversary of the 'Dien Bien Phu in the Air' victory (December 18–30, 1972). The museum displays the wreckage of B-52 aircraft shot down, along with images of PAVN soldiers and US combatants during the resistance war, particularly in the 12-day-and-night campaign of December 1972."
+    },
+    "Cầu Long Biên 1902 Eiffel Đông Dương": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_Long_Bi%C3%AAn"
+      ],
+      "vi": "Cầu Long Biên (ban đầu gọi là cầu Paul Doumer) khởi công năm 1899 và khánh thành năm 1902. Được thiết kế và thi công bởi hãng Daydé & Pillé (Pháp) với Gustave Eiffel là một trong các nhà thầu gia thép. Cầu dài 1.680m, 19 nhịp thép, vượt sông Hồng. Năm 1902 là cầu cuối cùng nối liền Sài Gòn - Hà Nội (tuyến xe lửa Bắc-Nam). Năm 1972 trong cuộc chiến tranh Việt Nam, cầu bị máy bay B-52 Mỹ oanh tạc, có 4 nhịp và 1 đài quan sát bị hư.",
+      "en": "Long Bien Bridge (originally called Paul Doumer Bridge) was started in 1899 and inaugurated in 1902. Designed and constructed by the French firm Daydé & Pillé with Gustave Eiffel among steel contractors. The bridge is 1,680m long, with 19 steel spans, crossing the Red River. In 1902 it was the final link of the Saigon–Hanoi railway line (North-South railway). In 1972 during the Vietnam War, US B-52 bombers hit it, 4 spans and 1 watchtower were damaged."
+    },
+    "Nhà hát Lớn Hà Nội 1901 Hanoi Opera House": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A1t_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Nhà hát Lớn Hà Nội (1 Tràng Tiền) khởi công ngày 7-6-1901 dưới thời Toàn quyền Paul Doumer (1897-1902). Kiến trúc sư Charles Godon, Bộ trưởng Vườn hoa và Đô thị Pháp (Fédération Nationale des Associations de France d'Outre-mer). Khánh thành năm 1911. Đây là công trình Pháp-Đông Dương quan trọng nhất Hà Nội.",
+      "en": "Hanoi Opera House (1 Trang Tien) was started on June 7, 1901 under Governor-General Paul Doumer (1897–1902). The architect was Charles Godon, Minister of Parks and Urban Affairs of France. Inaugurated in 1911. This is the most important French-Indochina building in Hanoi."
+    },
+    "Nhà thờ Lớn Hà Nội 1887 St Joseph Cathedral": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_L%E1%BB%9Bn_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Nhà thờ Lớn Hà Nội (Nhà thờ Đức Bà) tại số 40 phố Nhà Chung, Hoàn Kiếm. Nhà thờ được khởi công xây dựng năm 1886 và hoàn thành tháng 12-1887, việc xây dựng diễn ra vào đêm Giáng sinh. Kiến trúc Gothic thời Phục Hưng nước Pháp. Mặt phố và phần mặt tiền nhà thờ xây theo kiến trúc thời Pháp thế kỷ 19.",
+      "en": "St Joseph Cathedral at 40 Nha Chung street, Hoan Kiem. The cathedral was started in 1886 and finished in December 1887, with construction concluding on Christmas Eve. The architecture is French Gothic Revival. The street front and facade are built in the 19th-century French style."
+    },
+    "Ga Hà Nội 1902 Hanoi Railway Station": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ga_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Ga Hà Nội tọa lạc tại 120 Lê Duẩn, Hoàn Kiếm, cách Hồ Hoàn Kiếm khoảng 1km. Nhà ga được khởi công năm 1902 và là điểm đầu của tuyến đường sắt Sài Gòn - Hà Nội. Tòa nhà ga ban đầu xây theo kiến trúc Pháp-Đông Dương. Năm 1997 nhà ga được tái thiết với tòa nhà mới kết hợp mái vòm và tính đối xứng chính yếu.",
+      "en": "Hanoi Railway Station at 120 Le Duan, Hoan Kiem, about 1km from Hoan Kiem Lake. The station was started in 1902 as the endpoint of the Saigon-Hanoi railway line. The station building was originally built in French-Indochina style. In 1997 the station was rebuilt with a new building combining vault roofing and symmetrical layout."
+    },
+    "Phủ Toàn Quyền French Governor's Palace": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ph%E1%BB%A7_To%C3%A0n_Quy%E1%BB%81n_%C4%90%C3%B4ng_D%C6%B0%C6%A1ng"
+      ],
+      "vi": "Phủ Toàn quyền Đông Dương tại 19B Lý Thường Kiệt (nay 17 Lý Thường Kiệt). Khởi công ngày 30-9-1900 và khánh thành tháng 8-1906 (chính thức đón Toàn quyền Paul Beau ngày 9-3-1907). Kiến trúc sư thiết kế V.C.Alfred Heymann thuộc Bộ Công chính Đông Dương. Thực hiện bởi Bộ Xây dựng Pháp. Năm 1924 đổi tên thành 'Phủ Toàn quyền Bắc Kỳ'. Năm 1945 là Văn phòng VNNDCCH. Đây là điểm đọc Tuyên ngôn Độc lập của Bác Hồ ngày 2-9-1945.",
+      "en": "French Governor's Palace of Indochina at 19B Ly Thuong Kiet (now 17 Ly Thuong Kiet). Construction began on September 30, 1900 and inaugurated in August 1906 (officially welcomed Governor-General Paul Beau on March 9, 1907). The architect was V.C. Alfred Heymann of the Public Works Department of Indochina. Built by the French Construction Department. In 1924 renamed 'Northern Governor's Palace'. In 1945 it was the office of the Democratic Republic of Vietnam. This is the location of Ho Chi Minh's reading of the Declaration of Independence on September 2, 1945."
+    },
+    "Đại học Bách khoa Hà Nội 1956 Hanoi University of Science and Technology": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1i_h%E1%BB%8Dc_B%C3%A1ch_khoa_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Trường Đại học Bách khoa Hà Nội (HUST) tại số 1 Đại Cồ Việt, Bách Khoa, Hai Bà Trưng. Tiền thân là Trường Cao đẳng Công chính (1909 - École de Travaux Publics), qua các tên gọi 'Université Indochinoise' (đại học Đông Dương 1906), 'Đại học Kỹ thuật' (khu Bắc Kỳ). Đổi tên thành Đại học Bách khoa Hà Nội từ tháng 5-1956.",
+      "en": "Hanoi University of Science and Technology (HUST) at 1 Dai Co Viet, Bach Khoa, Hai Ba Trung. Predecessors include the College of Public Works (1909 - École de Travaux Publics), later named 'Université Indochinoise' (Indochina University 1906), and the Technical University. Renamed Hanoi University of Science and Technology from May 1956."
+    },
+    "Trường Đông Dương Đại học Indochina 1906": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Tr%C6%B0%E1%BB%9Dng_%C4%90%E1%BA%A1i_h%E1%BB%8Dc_%C4%90%C3%B4ng_D%C6%B0%C6%A1ng"
+      ],
+      "vi": "Trường Đại học Đông Dương (Université Indochinoise) thành lập 1906 dưới Toàn quyền Paul Beau, bắt đầu là trường đào tạo công chức Pháp cho ba xứ Đông Dương. Trước đó từ 1900-1904 đã có dạng tiền thân là Hội Học thuật Đông Dương. Năm 1907 bắt đầu giảng dạy. Các con trai xứ Bắc Kỳ đầu tiên được vào học 1908. Đến 1909 trường đổi tên lần đầu. Năm 1954 các hoạt động chuyển vào Đại học Hà Nội.",
+      "en": "Indochina University (Université Indochinoise) was established in 1906 under Governor-General Paul Beau, initially as a school for training French civil servants for the three Indochina territories. Its predecessor was the Indochina Academic Society 1900–1904. Lessons began in 1907. The first northern Vietnamese boys were admitted in 1908. The school had its first renaming in 1909. In 1954 its activities were transferred to Hanoi University."
+    },
+    "Bưu điện Hà Nội 1901 General Post Office": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/B%C6%B0u_%C4%91i%E1%BB%87n_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Bưu điện Hà Nội tại số 6 Đinh Tiên Hoàng, Hoàn Kiếm. Khởi công 1885-1898 do Toàn quyền Paul Doumer phát động, hoàn thành 1901. Bưu điện được thiết kế kiến trúc Beaux-Arts và Đông Dương bởi kiến trúc sư người Pháp Auguste-Henri Vildieu (1868-1945). Đây là tòa nhà hành chính bưu chính thứ 4 của Liên bang Đông Dương sau 3 bưu điện đã có ở Hải Phòng, Sài Gòn, Lạng Sơn (1886, 1893, 1894).",
+      "en": "Hanoi General Post Office at 6 Dinh Tien Hoang, Hoan Kiem. Started 1885–1898 under Governor-General Paul Doumer, completed 1901. The post office is built in Beaux-Arts and Indochina styles by French architect Auguste-Henri Vildieu (1868–1945). This is the 4th official postal building of the Indochinese Federation after the three that already existed in Hai Phong, Sai Gon, Lang Son (1886, 1893, 1894)."
+    },
+    "Câu lạc bộ Bách Hợi Cercle Sportif d'Hanoi": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/C%C3%A2u_l%E1%BA%A1c_b%E1%BB%99_B%C3%A1ch_H%E1%BB%A3i"
+      ],
+      "vi": "Câu lạc bộ Bách Hợi tại 2 Hồ Tây (nay Hùng Vương), Ba Đình. Được xây dựng 1920 theo thiết kế kiến trúc sư H. Vildieu. Câu lạc bộ do chính quyền và người Pháp tại Hà Nội sử dụng để giải trí thể thao từ năm 1920. Tòa nhà được trùng tu giữ dạng kiến trúc Pháp gốc.",
+      "en": "Cercle Sportif d'Hanoi at 2 Ho Tay (now Hung Vuong), Ba Đinh. Built 1920 by architect H. Vildieu. The club was used for sports entertainment by the colonial administration and French people in Hanoi from 1920. The building has been renovated while preserving the original French architecture."
+    },
+    "Hanoi Citadel French barracks era": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long"
+      ],
+      "vi": "Hoàng Thành Thăng Long dưới thời Pháp thuộc (1883-1945): Quân Pháp sử dụng Hoàng Thành làm doanh trại quân đội và hành chính. Hầu hết các tòa nhà cung điện Lê-Nguyễn bị phá để xây doanh trại Pháp. Năm 2004, chính quyền Hà Nội bắt đầu khai quật khảo cổ học dưới nền doanh trại và phát hiện nhiều di vật kiến trúc từ thời Đại La (từ thế kỷ 9 đến thế kỷ 19).",
+      "en": "Thang Long Imperial Citadel under the French colonial period (1883–1945): French military used the citadel as a military barracks and administrative headquarters. Most of the Le-Nguyen palaces were demolished to build French barracks. In 2004 the Hanoi government began archaeological excavations beneath the barracks site and discovered numerous architectural artifacts from the Dai La period (from the 9th to 19th century)."
+    },
+    "Hanoi urban planning Paul Doumer 1902": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/%C6%AF%E1%BB%9Dc_ch%C3%ADnh_s%C3%A0nh_Th%C3%A1i_Tr%E1%BA%A7n_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Kế hoạch quy hoạch thành phố Hà Nội do Paul Doumer (Toàn quyền Đông Dương 1897-1902) phát động từ năm 1898, bắt đầu triển khai thực hiện năm 1902. Quy hoạch bao gồm trục đường thẳng Bắc-Nam (giờ gồm các đường Lê Duẩn - Lý Thường Kiệt - Trần Hưng Đạo - Phan Đình Phùng - Nguyễn Tri Phương) và trục song song. Phố Pháp (Phái Đoàn Nam Định) định dạng theo kiểu Paris.",
+      "en": "The Hanoi city planning scheme was initiated by Paul Doumer (Governor-General of Indochina 1897–1902) from 1898, implemented from 1902. The plan included a North-South axis (now including Le Duan - Ly Thuong Kiet - Tran Hung Dao - Phan Dinh Phung - Nguyen Tri Phuong) and parallel axis. The French Quarter (Southern Delegation area) was modeled after Paris."
+    },
+    "Hoan Kiem Lake": {
+      "confidence": "mixed",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/H%E1%BB%93_Ho%C3%A0n_Ki%E1%BA%BFm",
+        "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake"
+      ],
+      "vi": "Hồ Hoàn Kiếm (12 ha) có tên ban đầu Lục Thủy (hồ nước xanh) hoặc Tả Vọng trong các bản đồ thời Lê. Từ thế kỷ 15, sau sự kiện được cho là rùa vàng lấy lại gươm thần trong hồ, vua Lê Lợi đổi tên thành 'Hoàn Kiếm' (trả gươm). Hồ là trung tâm quận Hoàn Kiếm, xung quanh là các di tích Đền Ngọc Sơn, Tháp Bút - Đài Nghiên (xây 1866), Cầu Thê Húc, và là một trong 5 cảnh quan lịch sử đặc biệt quốc gia.",
+      "en": "Hoan Kiem Lake (12 ha) was originally named Luc Thuy (Green Water Lake) or Ta Voong in Le-dynasty maps. From the 15th century, after the attributed event of a golden turtle reclaiming the divine sword from the lake, Emperor Le Loi renamed it 'Hoan Kiem' (return of the sword). The lake is the center of Hoan Kiem District, surrounded by Ngoc Son Temple, Pen Tower - Ink Stand (built 1866), The Huc Bridge, and is one of Vietnam's 5 special national historical landscapes.",
+      "viLegend": "Theo Đại Việt sử ký toàn thư, cuối năm 1427, vua Lê Lợi đánh đuổi quân Minh thắng lợi, khi chèo thuyền trên hồ, rùa vàng nổi lên xin lại gươm thần 'Thuận Thiên' mà Long Vương cho vua mượn. Vua nhận ra đây là gươm thần đã hoàn thành sứ mệnh nên dâng trả, đổi tên hồ thành Hoàn Kiếm. Truyền thuyết không có nguồn sử chính thống — thường được kể lại qua Đại Việt sử ký toàn thư và 'Lĩnh Nam chích quái' (thế kỷ 15-16), được dân gian lưu truyền rộng rãi.",
+      "enLegend": "According to Dai Viet su ky toan thu, late 1427 after Emperor Le Loi defeated Ming invaders, while boating on the lake a golden turtle surfaced asking for the return of the Heaven's Will divine sword that Long Vuong had lent the emperor. The emperor realized the sword had fulfilled its mission and returned it, renaming the lake Hoan Kiem. The legend has no official historical source — commonly recounted in Dai Viet su ky toan thu and Linh Nam tich quai (15th-16th centuries), widely preserved in folk tradition.",
+      "legendSources": [
+        "https://vi.wikipedia.org/wiki/L%C3%AA_L%E1%BB%A3i"
+      ]
+    },
+    "Temple of Literature": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/V%C4%83n_Mi%E1%BA%BFu_-_Qu%E1%BB%91c_T%E1%BB%AD_Gi%C3%A1m",
+        "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+        "https://vanmieu.gov.vn/vi/inner-temple"
+      ],
+      "vi": "Văn Miếu khởi dựng năm 1070 dưới triều Lý Thánh Tông (niên hiệu Thần Vũ thứ 2) để thờ Khổng Tử và Tứ phối. Đại Việt sử ký toàn thư (tập 1, tr.234): 'Mùa thu tháng 10, làm Văn Miếu, đắp tượng Khổng Tử, Chu Công và Tứ phối, vẽ tượng Thất thập nhị hiền, bốn mùa cúng tế.' Năm 1076, vua Lý Nhân Tông lập Quốc Tử Giám (trường đại học đầu tiên VN) bên cạnh Văn Miếu. Năm 1484 Lê Thánh Tông ra lệnh dựng 82 bia Tiến sĩ — công nhận Di sản Tư liệu Thế giới UNESCO 2010. Pháp đăng ký Di tích lịch sử (Monument historique) 1906. Diện tích quần thể: 54.331m² (hồ Văn, vườn Giám, nội tự).",
+      "en": "Van Mieu was founded in 1070 under Lý Thánh Tông (2nd year of Thần Vũ era) to worship Confucius and the Four Sages. Dai Viet su ky toan thu (vol.1, p.234): 'In autumn the 10th lunar month, the Văn Miếu was built, statues of Confucius, Duke of Zhou and the Four Sages were sculpted, statues of the 72 Wise Men were drawn, four seasons for worship.' In 1076 Emperor Lý Nhân Tông established Quốc Tử Giám (Vietnam's first university) next to Văn Miếu. In 1484 Lê Thánh Tông ordered the erection of 82 doctoral stelae — recognized by UNESCO as World Documentary Heritage in 2010. French registered it as Monument historique in 1906. Total complex area: 54,331 m² (Van Lake, Giam Garden, Inner Temple)."
+    },
+    "Ho Chi Minh Mausoleum": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C4%83ng_Ch%E1%BB%A7_t%E1%BB%8Bch_H%E1%BB%93_Ch%C3%AD_Minh"
+      ],
+      "vi": "Lăng Chủ tịch Hồ Chí Minh đặt tại Quảng trường Ba Đình. Lăng được khởi công ngày 2/9/1973 và chính thức khánh thành ngày 29/8/1975. Lăng cao 21,6 m, rộng 41,2 m, chia 3 lớp: tầng dưới (bậc thềm tam cấp), tầng giữa (kết cấu trung tâm gồm phòng thi hài và hành lang), và tầng trên. Thiết kế do các chuyên gia Liên Xô và Việt Nam phối hợp dựa trên nhiệm vụ thiết kế đã được Bộ Chính trị thông qua. Lăng mở cửa 5 ngày/tuần (thứ 3-5, 7, CN) đón khoảng 15.000 lượt khách/tuần. Hàng năm đóng cửa bảo dưỡng định kỳ (thường vào tháng 6-8).",
+      "en": "Ho Chi Minh Mausoleum is located at Ba Dinh Square. Construction began on September 2, 1973 and was officially inaugurated on August 29, 1975. The mausoleum is 21.6 m tall and 41.2 m wide, divided into 3 layers: the lower (three-tier stair platform), the middle (central structure containing the body chamber and corridors), and the upper. The design was a collaboration between Soviet and Vietnamese experts based on a design charter approved by the Politburo. The mausoleum opens 5 days/week (Tue-Wed-Thu, Sat, Sun) receiving about 15,000 visitors/week. It closes annually for scheduled maintenance (typically June-August)."
+    },
+    "Imperial Citadel of Thang Long": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ho%C3%A0ng_th%C3%A0nh_Th%C4%83ng_Long",
+        "https://whc.unesco.org/en/list/1328"
+      ],
+      "vi": "Hoàng Thành Thăng Long được Lý Công Uẩn (Lý Thái Tổ) dời đô ra Thăng Long và xây dựng năm 1010. Tại các vị trí trung tâm Hoàng Thành đã có nhiều tòa nhà bằng đá/gỗ xuyên qua các triều đại (Lý, Trần, Lê, Mạc, Nguyễn). Quy mô Hoàng Thành: chu vi 20 km, hào nước bao quanh lấy từ sông Hồng. Di tích gồm: Bắc Môn, Đoan Môn, Cột cờ Hà Nội (1812), khu khảo cổ học 18 Hoàng Diệu (phát hiện nhiều di vật thời Đại La thế kỷ 9), Hậu Lâu, Điện Kính Thiên. UNESCO công nhận Di sản Thế giới 2010 với tiêu chí (ii)/(iii)/(vi).",
+      "en": "Thang Long Imperial Citadel was founded by Lý Công Uẩn (Lý Thái Tổ) when he moved the capital to Thang Long in 1010. At the central positions of the citadel, there are stone/wooden buildings spanning multiple dynasties (Lý, Trần, Lê, Mạc, Nguyễn). Citadel scale: 20 km perimeter, surrounded by a moat fed from the Red River. The heritage includes: Bac Mon, Doan Mon, Hanoi Flag Tower (1812), the 18 Hoang Dieu archaeological site (with many Đại La period artifacts from 9th century), Hau Lau, Kinh Thien Palace. UNESCO recognized as World Heritage in 2010 under criteria (ii)/(iii)/(vi)."
+    },
+    "One Pillar Pagoda": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ch%C3%B9a_M%E1%BB%99t_C%E1%BB%99t",
+        "https://csdl.vietnamtourism.gov.vn/dest/?item=54",
+        "https://www.archives.org.vn/tin-tong-hop/chua-mot-cot.htm"
+      ],
+      "vi": "Chùa Một Cột (tên chữ Diên Hựu tự - 延祐寺) khởi công mùa đông năm 1049 dưới triều Lý Thái Tông. Đại Việt sử ký toàn thư quyển 2 (mộc bản triều Nguyễn): 'Mùa đông tháng 10 dựng chùa Diên Hựu. Trước đây vua chiêm bao thấy Phật Quan Âm ngồi trên toà sen, dắt vua lên toà... Vì thế gọi là chùa Diên Hựu (phúc lành dài lâu).' Kiến trúc: đài Liên Hoa hình vuông 3×3 m đặt trên cột đá cao 4 m. Năm 1105 tu bổ dưới Lý Nhân Tông. 11/9/1954 quân Pháp đặt mìn phá chùa trước khi rút. Năm 1955 kiến trúc sư Nguyễn Bá Lăng tôn tạo lại. Di tích lịch sử-văn hoá Quốc gia đợt đầu 1962. Kỷ lục Châu Á 2012 'Ngôi chùa có kiến trúc độc đáo nhất'.",
+      "en": "One Pillar Pagoda (chữ name Diên Hựu Temple - 延祐寺) was begun in winter 1049 under Lý Thái Tông. Đại Việt sử ký toàn thư vol.2 (Nguyễn dynasty woodblocks): 'In the 10th lunar month of winter, the Diên Hựu Temple was built. Previously the emperor dreamed of Quán Âm Bodhisattva seated on a lotus throne, leading the emperor onto the throne... thus named Diên Hựu Temple (long-lasting blessedness).' Architecture: a 3×3 m square lotus pavilion atop a 4 m stone pillar. Renovated in 1105 under Lý Nhân Tông. On September 11, 1954 the French planted mines destroying the pagoda before withdrawing. Architect Nguyễn Bá Lăng rebuilt it in 1955. First-class National Cultural-Historical Heritage in 1962. Asian Record 2012 'Pagoda with the most unique architecture'.",
+      "viLegend": "Theo Đại Việt sử ký toàn thư, vua Lý Thái Tông cao tuổi chưa có hoàng tử, một đêm mơ thấy Đức Phật Bồ Tát Quan Âm ngồi tòa sen ở hồ nước vuông phía tây thành Thăng Long, dắt vua lên tòa trao đứa con trai. Ít lâu sau hoàng hậu sinh hoàng tử. Vua mới cho xây chùa Một Cột mang hình dáng đài sen như giấc mơ để thờ Quan Âm và cầu sống lâu. Truyền thuyết ghi chép trong Đại Việt sử ký toàn thư quyển 2 — sử chính thống. Tương tự thần thoại Lý trần Lê về sự giao tiếp với Phật Bồ Tát.",
+      "enLegend": "According to Đại Việt sử ký toàn thư, Emperor Lý Thái Tông was old but still had no heir; one night he dreamed of Avalokiteshvara Bodhisattva on a lotus throne in a square pool west of Thang Long citadel, leading him onto the throne and handing him a child. Shortly after the empress bore an heir. The emperor then had a pagoda built in the form of a lotus throne as in the dream to venerate Avalokiteshvara and pray for long life. The legend is recorded in Đại Việt sử ký toàn thư vol.2 — the official chronicle.",
+      "legendSources": [
+        "https://vi.wikipedia.org/wiki/Ch%C3%B9a_M%E1%BB%99t_C%E1%BB%99t"
+      ]
+    },
+    "Ly Thai To founding Thang Long 1010": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/L%C3%BD_C%C3%B4ng_U%E1%BA%A9n",
+        "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFu_d%E1%BB%9Di_%C4%91%C3%B4_(1010)"
+      ],
+      "vi": "Năm 1010, Lý Thái Tổ (Lý Công Uẩn) dời đô từ Hoa Lư (Ninh Bình) ra Thăng Long. Tháng 10 năm Canh Tuất, ngày mồng 8 âm lịch tháng 10 năm thứ 9 niên hiệu Thuận Thành, vua viết Chiếu dời đô — một trong những văn kiện chính trị - văn hoá cổ xưa còn bảo tồn nguyên văn. Lý do: 'Hành đô (Thăng Long) ở giữa trời đất, là nơi vua thiên đế hội tụ, đã nhận tận cõi trời, đứng vững được phía Nam sông Cái... thật là chỗ hội tụ của bốn phương. Đấy là nơi đô hội thực tốt đẹp, hơn hẳn các nơi khác'. Lý Công Uẩn xây ba vòng thành (thành ngoài + thành nội + cung điện), tạo nên Hà Nội ngàn năm văn hiến.",
+      "en": "In 1010, Emperor Lý Thái Tổ (Lý Công Uẩn) moved the capital from Hoa Lư (Ninh Binh) to Thang Long. In the 10th lunar month of Canh Tuat year, on the 8th day, 9th year of Thuận Thành era, the emperor wrote the 'Moving the Capital Edict' — one of the oldest preserved political-cultural documents in Vietnam. Reasoning: 'Hành đô (Thang Long) is in the middle of heaven and earth, a place where the celestial emperor assembles, having received the ends of the sky, standing firm south of the Great River... truly the convergence of the four directions. This is the most excellent place for a capital, far superior to others'. Lý Công Uẩn built three concentric walls (outer, inner, palace), creating a millennium of Hanoi's civilization."
+    },
+    "Nhà tù Hỏa Lò 'Hilton of Hanoi' history": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2"
+      ],
+      "vi": "Nhà tù Hỏa Lò (tên ban đầu 'Maison Centrale' theo Pháp) tại 1 phố Hỏa Lò, Hoàn Kiếm. Khởi công xây dựng năm 1886, hoàn thành năm 1898-1902 dưới thời Toàn quyền Paul Doumer. Từ 1886-1954 là trại giam tù chính trị Đông Dương — từng giam các nhà cách mạng VN (Lê Duẩn, Trần Phú, Trường Chinh, Tô Hiệu). Trong chiến tranh Việt Nam (1964-1973) chuyển đổi thành nơi giam tù binh phi công Mỹ lái máy bay B-52 bị bắn rơi, phi công Mỹ gọi là 'Hilton Hà Nội'. Sau 1973 phần lớn ngục bị phá 1993-1997, 1 phần được bảo tồn làm Bảo tàng Hỏa Lò mở cửa 1993 trưng bày hiện vật Pháp-Mỹ giam giữ + xác B-52 vỡ.",
+      "en": "Hoa Lo Prison (original French name 'Maison Centrale') at 1 Hoa Lo street, Hoan Kiem. Construction began 1886, completed 1898–1902 during Governor-General Paul Doumer's tenure. From 1886–1954 it served as the French Indochina political detention camp — it held famous Vietnamese revolutionaries (Lê Duẩn, Trần Phú, Trường Chinh, Tô Hiệu). During the Vietnam War (1964–1973) it was converted to a detention facility for captured US B-52 bomber pilots, who nicknamed it the 'Hilton of Hanoi'. After 1973 most of the prison was demolished 1993–1997, but a portion was preserved as the Hoa Lo Museum which opened in 1993, displaying French-US period detention artifacts and B-52 wreckage."
+    },
+    "36 streets of Old Quarter": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/36_ph%E1%BB%91_ph%C6%B0%E1%BB%9Dng",
+        "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i",
+        "https://en.wikipedia.org/wiki/Old_Quarter,_Hanoi"
+      ],
+      "vi": "Khu 'Hà Nội 36 phố phường' hình thành từ thời Lý - Trần (thế kỷ 11-14) ở phía đông hoàng thành Thăng Long, trải dài đến sông Hồng. Thời Lê (thế kỷ 15), Nguyễn Trãi trong Dư địa chí đã nhắc tới tên các phường nghề. Con số 36 xuất phát từ việc vua Lê Hiển Tông (niên hiệu Cảnh Hưng 1740-1786) chia kinh thành thành 36 khu an ninh — không phải con số phố nghề thực tế. Các thợ thủ công từ làng nghề quanh Thăng Long tụ tập theo từng khu vực, tên phố bắt đầu bằng chữ 'Hàng' kèm mặt hàng (Hàng Bông, Hàng Bạc, Hàng Mã, Hàng Đào…). Năm 2004, 10 phường khu phố cổ được Bộ Văn hoá xếp hạng di tích lịch sử văn hoá cấp quốc gia.",
+      "en": "The '36 streets' quarter formed during the Lý - Trần dynasties (11th-14th c.) east of the Thăng Long Imperial Citadel, stretching to the Red River. Under the Lê dynasty (15th c.), scholar Nguyễn Trãi mentioned craft guilds by name in his Dư địa chí. The number 36 comes from Emperor Lê Hiển Tông (Cảnh Hưng era 1740-1786) dividing the capital into 36 security wards — not the actual count of craft streets. Artisans from villages around Thăng Long clustered by trade; each street got the prefix 'Hàng' (wares) + product (Hàng Bông=cotton, Hàng Bạc=silver, Hàng Mã=funeral paper, Hàng Đào=silk dyeing). In 2004, the Ministry of Culture ranked 10 wards of the Old Quarter as a national-level historical-cultural heritage site."
+    },
+    "Hanoi 36 phố phường 1000 years crafts": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i",
+        "https://baotanglichsu.vn/vi/Articles/3096/17529/djoi-net-ve-pho-nghe-thang-long-ha-noi.html"
+      ],
+      "vi": "Phố nghề Thăng Long - Hà Nội bắt đầu từ năm 1010 khi Lý Thái Tổ dời đô ra Thăng Long, mở rộng đô thị. Tới thời Lý - Trần đã có 61 phường, thời Lê gọn lại còn 36 phường — từ đó có tên gọi '36 phố phường'. Tới đầu thế kỷ 19, thời Nguyễn cấp phường hành chính bị bãi bỏ, Hà Nội lúc này có 249 phường/thôn/trại. Đặc trưng: thợ cùng làng nghề tụ tập buôn bán một mặt hàng, 'phường' vừa là đơn vị hành chính vừa là tổ chức nghề nghiệp, có đình thờ tổ nghề (đình Kim Ngân 42 Hàng Bạc thờ Lưu Xuân Tín tổ nghề kim hoàn, đình Hà Vĩ 11 Hàng Hòm thờ tổ nghề sơn gỗ…).",
+      "en": "Hanoi's craft streets began in 1010 when Emperor Lý Thái Tổ made Thăng Long the capital, expanding the urban area. By the Lý - Trần era there were 61 wards; under the Lê dynasty the count settled to 36 — giving the name '36 phố phường' (36 craft streets). In the early 19th century the Nguyễn dynasty abolished the ward-level administrative unit, expanding Hà Nội to 249 wards/villages/camps. Defining feature: artisans from the same craft village clustered to sell one product; each 'phường' was both an administrative unit AND a craft guild, with a guardian temple (đình) honoring the craft's patron saint — e.g. Đình Kim Ngân at 42 Hàng Bạc honors Lưu Xuân Tín (goldsmithing), Đình Hà Vĩ at 11 Hàng Hòm honors lacquer-wood patrons."
+    },
+    "Hàng Bông cotton street history": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_H%C3%A0ng_B%C3%B4ng",
+        "https://en.wikipedia.org/wiki/H%C3%A0ng_B%C3%B4ng"
+      ],
+      "vi": "Phố Hàng Bông (thời Pháp: Rue du Coton) dài 932 m, nối ngã tư Hàng Bông–Hàng Gai–Hàng Trống–Hàng Hòm đến cửa ô Cửa Nam (Hoàn Kiếm). Xưa gồm 4 đoạn: Hàng Hài (bán giày hài bằng gỗ vông/lụa thêu kim tuyến), Hàng Bông Đệm (làm chăn đệm bật bông), Hàng Bông Lờ (bán đó/lờ đánh cá), Hàng Bông Thợ Nhuộm (nhuộm thâm vải lụa). Vào thế kỷ 17-18 đã là phố sầm uất — sứ đoàn nhà Thanh theo đường Hàng Buồm → Hàng Ngang → Hàng Đào → Hàng Gai → Hàng Bông Đệm → Hàng Bông Lờ vào cửa Đoan Môn. Tên 'Hàng Bông' mới có từ ~80 năm trước (khoảng 1930).",
+      "en": "Hàng Bông street (French era: Rue du Coton) is 932 m long, running from the Hàng Bông–Hàng Gai–Hàng Trống–Hàng Hòm crossroads to the Cửa Nam gate (Hoàn Kiếm). Historically it comprised four segments: Hàng Hài (wooden clog + embroidered silk shoes), Hàng Bông Đệm (cotton batting + blanket making), Hàng Bông Lờ (fishing nets and traps), and Hàng Bông Thợ Nhuộm (dark silk dyeing, mainly by Huê Cầu + Liêu Xá villagers from Hải Hưng). The street was already bustling in the 17th-18th centuries — the Qing imperial emissary route followed it from Hàng Buồm → Hàng Ngang → Hàng Đào → Hàng Gai → Hàng Bông Đệm → Hàng Bông Lờ to the Đoan Môn palace gate. The name 'Hàng Bông' dates only ~80 years (c.1930)."
+    },
+    "Hàng Bạc silver street craft": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_H%C3%A0ng_B%E1%BA%A1c",
+        "https://sovhtt.hanoi.gov.vn/pho-hang-bac-noi-giu-nghe-truyen-thong-cua-kinh-ky/"
+      ],
+      "vi": "Phố Hàng Bạc (thời Pháp: Rue des changeurs, đổi tên từ 1945) dài 0,5 km ở phường Hoàn Kiếm, cách Hồ Hoàn Kiếm 300m về phía Bắc. Hình thành từ thế kỷ 15 thời Lê Thánh Tông: quan Thượng thư Bộ Lại Lưu Xuân Tín (người làng Châu Khê, Bình Giang, Hải Dương) được nhà vua cho phép mở lò đúc bạc nén cho triều đình, kéo người làng ra Thăng Long lập trường đúc ở số 58 Hàng Bạc. Đầu thế kỷ 19 triều Nguyễn chuyển vào Huế mang theo xưởng đúc, phần lớn thợ ở lại tiếp tục nghề kim hoàn. Tới nay Hàng Bạc vẫn là trung tâm kim hoàn với hàng trăm cửa hiệu (Bảo Tín, Hoàng Long…) chế tác nhẫn, vòng, hoa văn Tứ linh/Lưỡng long chầu nguyệt.",
+      "en": "Hàng Bạc street (French era: Rue des changeurs, renamed in 1945) is 0.5 km long in Hoàn Kiếm ward, 300 m north of Hoan Kiem Lake. It formed in the 15th century under Emperor Lê Thánh Tông: Thượng thư (Minister) Lưu Xuân Tín from Châu Khê village, Bình Giang district, Hải Dương province, was authorized to open a royal silver-ingot foundry, bringing villagers to Thăng Long to establish a foundry at No. 58 Hàng Bạc. In the early 19th century the Nguyễn dynasty moved the capital to Huế and took the foundry with it, but most artisans stayed and continued goldsmithing. Today Hàng Bạc remains Hanoi's goldsmithing hub with hundreds of shops (Bảo Tín, Hoàng Long…) crafting rings, bracelets, and motifs such as 'Four Sacred Animals' / 'Twin Dragons Adoring the Moon'."
+    },
+    "Hàng Mã funeral paper street": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Ph%E1%BB%91_H%C3%A0ng_M%C3%A3",
+        "https://vi.wikipedia.org/wiki/V%C3%A0ng_m%C3%A3"
+      ],
+      "vi": "Phố Hàng Mã (thời Pháp: Rue du Cuivre, gộp với phố Hàng Đồng) dài trên 300m chạy Đông-Tây, cách Hồ Hoàn Kiếm 700m về phía Bắc và cách chợ Đồng Xuân 100m về phía Nam (Hoàn Kiếm). Dân ở đây chủ yếu là người làng Tân Khai đến định cư mở cửa hàng làm giấy thờ cúng và đồ vàng mã (tiền âm phủ, vàng giấy, tượng giấy các quan, ô tô, nhà lầu…). Tục 'trần sao âm vậy' — người sống đốt đồ mã tiến cho người âm. Phố cực kỳ đông đúc trước Rằm tháng 7 âm lịch ~1 tháng và từ 24 tháng Chạp đến trưa 30 Tết (sau lễ Ông Công ông Táo). Ngày nay Tết Trung Thu phố ngập đèn ông sao, đầu lân, đồ chơi truyền thống.",
+      "en": "Hàng Mã street (French era: Rue du Cuivre, combined with Hàng Đồng) is over 300 m long, running east-west, 700 m north of Hoan Kiem Lake and 100 m south of Đồng Xuân Market (Hoàn Kiếm). Settlers are mostly from Tân Khai village, who set up shops making ceremonial paper and funeral offerings (ghost money, gold ingot paper, paper effigies of officials, cars, mansions…) — following the folk belief 'as above, so below; the living burn paper offerings for the dead.' The street peaks in the month before the 7th lunar month Ghost Festival and again from the 23rd of the last lunar month (Kitchen Gods day) to noon of New Year's Eve. Today Hàng Mã is Hanoi's iconic Mid-Autumn Festival street, overflowing with star lanterns and traditional toys."
+    },
+    "Phố cổ Hà Nội architecture age": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Khu phố cổ Hà Nội (Old Quarter) thuộc phường Hoàn Kiếm, tổng diện tích ~100 ha, 76 tuyến phố (theo quy định Bộ Xây dựng). Kiến trúc đặc trưng: nhà ống (tube house, 'nhà ống') mặt tiền hẹp 2-4m, sâu có thể tới 100m, mái ngói nghiêng, tầng trệt làm cửa hàng, tầng trên ở, có sân trong (giếng trời) đón sáng thông gió. Đa số nhà cổ hiện còn xây vào thế kỷ 18-19, trước đó phần lớn mái tranh (trừ nhà giàu + Hoa kiều). Thời kháng chiến chống Pháp, dân đục tường nối nhà này sang nhà khác — có thể đi từ đầu đến cuối phố qua các lỗ thông mà không xuống đường. Từ cuối thế kỷ 20 nhiều nhà cổ bị thay bằng nhà ống xây mới cao 5-12 tầng phá vỡ cảnh quan.",
+      "en": "Hanoi's Old Quarter lies in Hoàn Kiếm ward, covering ~100 ha with 76 streets (per Ministry of Construction boundary). Defining architecture: tube houses ('nhà ống') with narrow 2-4 m frontages, depths up to 100 m, tiled sloped roofs, shops on the ground floor and living quarters above, plus an interior courtyard (giếng trời / skylight) for natural light and ventilation. Most surviving old houses were built in the 18th-19th centuries; earlier structures were thatched (except for wealthy households and Chinese immigrants). During the anti-French resistance (1946-1954), residents tunneled through shared walls so people could move from one end of a street to the other without going out to the road. Since the late 20th century many old tube houses have been replaced by 5-12 storey concrete tube buildings, disrupting the quarter's historic landscape."
+    },
+    "Phố Pháp French Quarter Hanoi": {
+      "confidence": "history-only",
+      "sources": [
+        "https://en.wikipedia.org/wiki/Great_Hanoi_Rat_Massacre",
+        "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i",
+        "https://vi.wikipedia.org/wiki/Paul_Doumer"
+      ],
+      "vi": "Khu Phố Pháp (Quartier Européen / khu phố Tây) hình thành từ năm 1882 sau khi Pháp chiếm Thành Hà Nội lần thứ hai, đến 1954 khi Pháp rút theo Hiệp định Genève. Quy hoạch lớn dưới thời Toàn quyền Paul Doumer (1897-1902) biến Hà Nội thành thủ đô Liên bang Đông Dương từ 1902. Kiến trúc theo phong cách Haussmann Paris (đường phố rộng ~28m, vỉa hè lớn, ô bàn cờ, góc ngã tư xén vát, quảng trường cây xanh), kiến trúc sư chủ đạo Henri-Auguste Vildieu. Tổng ~800 ha trải Ba Đình + Hoàn Kiếm + 1 phần Hai Bà Trưng; 157 phố Pháp (theo Phan Phương Thảo), trong đó 74 phố 'đậm chất Tây'. Lối kiến trúc: Gothic cuối thế kỷ 19 → Tân cổ điển đầu 20 → Art Deco 1920-30 → Đông Dương 1925-45.",
+      "en": "The French Quarter (Quartier Européen) formed after the French captured Hanoi a second time in 1882 and lasted until 1954 when France withdrew under the Geneva Accords. Major urban planning took place under Governor-General Paul Doumer (1897-1902), who turned Hanoi into the capital of the Indochina Union from 1902. The architecture follows Haussmann's Paris model (~28 m wide avenues, broad sidewalks, grid layout, chamfered street corners, tree-lined squares), with Henri-Auguste Vildieu as the lead architect. Total area ~800 ha across Ba Đình + Hoàn Kiếm + part of Hai Bà Trưng districts; 157 'French streets' (per Phan Phương Thảo), 74 of which retain the strongest European character. Architectural styles progressed: French Gothic (late 19th c.) → Neoclassical (early 20th c.) → Art Deco (1920s-30s) → Indochinese (1925-1945)."
+    },
+    "Tet Nguyen Dan Lunar New Year traditions": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n",
+        "https://vi.wikipedia.org/wiki/M%C3%A2m_ng%C5%A9_qu%E1%BA%A3"
+      ],
+      "vi": "Tết Nguyên Đán là lễ hội lớn nhất trong năm tại Việt Nam, diễn ra ngày mùng 1 tháng Giêng Âm lịch — đánh dấu khởi đầu chu kỳ canh tác mới và cảm tạ trời đất cho mùa màng bội thu. Theo Trần Văn Giáp, Tết Nguyên Đán ở VN có từ đầu thế kỷ thứ nhất sau CN. Chuẩn bị Tết từ 23 tháng Chạp (lễ Ông Táo / Táo quân, cúng 2 mũ + 3 cá chép). Đêm giao thừa (giờ Tý, thời khắc Chính Tý 0h0m0s mồng 1) có lễ Trừ Tịch: hai mâm cỗ (một cúng gia tiên trong nhà, một cúng thiên địa ngoài sân). Phong tục Bắc: mâm ngũ quả (chuối + bưởi + đào + hồng + quýt, ngũ hành kim-mộc-thủy-hỏa-thổ), 2 cây mía đầu bàn thờ (tổ tiên chống gậy về với con cháu). Xông đất đầu năm rất quan trọng.",
+      "en": "Vietnamese Lunar New Year (Tết Nguyên Đán) is the country's biggest annual festival, held on the 1st of the 1st lunar month — marking the start of a new agricultural cycle and giving thanks to heaven and earth for the harvest. According to scholar Trần Văn Giáp, Tết Nguyên Đán has been celebrated in Vietnam since the early 1st century CE. Tết preparations begin on the 23rd of the 12th lunar month (Kitchen Gods Day / Ông Táo, offerings include 2 hats and 3 carp). New Year's Eve (the exact moment of 0h0m0s on the 1st lunar day) hosts the Trừ Tịch ritual with two offering trays (one for ancestors inside the home, one for heaven-and-earth in the front yard). Northern tradition: 'five-fruit tray' (mâm ngũ quả — banana, pomelo, peach, persimmon, mandarin representing the five elements), two sugar canes flanking the altar (to 'lean' for ancestral spirits descending). The first visitor of the year (xông đất) is considered very important."
+    },
+    "Water puppetry múa rối nước": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/M%C3%BAa_r%E1%BB%91i_n%C6%B0%E1%BB%9Bc"
+      ],
+      "vi": "Múa rối nước là nghệ thuật sân khấu dân gian độc đáo của Việt Nam (chỉ có ở vùng đồng bằng Bắc Bộ, không nơi nào khác trên thế giới). Theo sử sách và văn bia, rối nước ra đời năm 1121 thời Lý — bia tháp Sùng Thiện Diên Linh có đoạn mô tả cảnh rối nước sớm nhất. Đặc trưng: dùng mặt nước ao/hồ làm sân khấu (gọi là 'nhà rối' hay 'thủy đình'), nghệ nhân đứng sau phông che (y môn) điều khiển con rối bằng hệ thống sào/dây ngầm dưới nước. 17 trò cổ điển gồm: Chú Tễu (anh nông dân Bắc Bộ đối thoại hài hước), cấy cấy, đánh cá, múa rồng, múa sư tử, Lê Lợi trả gươm, vinh quy bái tổ. Năm 1992 Nhà hát Múa rối Thăng Long tại Hà Nội phục hồi 17 trò cổ trên cả nước.",
+      "en": "Water puppetry (múa rối nước) is a uniquely Vietnamese folk art form (existing only in the Northern Red River Delta, nowhere else in the world). According to historical records and stele inscriptions, water puppetry originated in 1121 during the Lý dynasty — the Sùng Thiện Diên Linh stele contains the earliest written description of a puppet scene. Defining features: the water surface of ponds/lakes serves as the stage (called 'nhà rối' or 'thủy đình' — puppet house / water pavilion), with artisans hiding behind a screen (y môn), manipulating puppets via a hidden system of long poles and submerged strings. The classical 17-spectacle repertoire includes Chú Tễu (the humorous Northern farmer narrator), plowing, fishing, dragon dance, lion dance, Lê Lợi returning the sword, and scholars passing imperial exams. In 1992 the Thăng Long Water Puppet Theatre in Hanoi restored all 17 classical performances nationwide."
+    },
+    "Múa rối nước Thủy Cung village origin": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/M%C3%BAa_r%E1%BB%91i_n%C6%B0%E1%BB%9Bc",
+        "https://thanglong.chinhphu.vn/gin-giu-gia-tri-di-san-van-hoa-phi-vat-the-roi-nuoc-dao-thuc-103241105134944192.htm"
+      ],
+      "vi": "Làng rối nước Đào Thục thuộc xã Thụy Lâm, huyện Đông Anh, Hà Nội (cách trung tâm Hà Nội ~25 km) — được tôn làm 'cái nôi' của nghệ thuật múa rối nước truyền thống Việt Nam. Nghề rối nước ở làng có từ thời Lê Trung Hưng (~300 năm trước), do ông Đào Đăng Khiêm (tên thật Nguyễn Đăng Vinh, 1658-1732) — đỗ Thám hoa, làm quan Nội giám thời vua Lê Hy Tông — mang nghệ thuật múa rối nước về quê hưởng ở Đào Xá (huyện Yên Phong, Bắc Ninh, nay là Đào Thục). Vì công lớn dân làng đề nghị triều Hậu Lê phong thần lập bia năm 1735. Năm 2023 Bộ VHTT&DL ghi danh nghệ thuật múa rối nước Đào Thục vào Di sản văn hóa phi vật thể quốc gia (12/3/2023).",
+      "en": "Đào Thục puppet village (xã Thụy Lâm, Đông Anh district, ~25 km from central Hanoi) is honored as the 'cradle' of traditional Vietnamese water puppetry. The village's puppet tradition dates from the Lê Trung Hưng period (~300 years ago), brought back by Đào Đăng Khiêm (real name Nguyễn Đăng Vinh, 1658-1732) — a Thám Hoa (3rd-rank laureate) who served as Nội giám (Palace Eunuch Office) minister under Emperor Lê Hy Tông. He brought water puppetry back to his home village Đào Xá (Yên Phong, Bắc Ninh, now Đào Thục). For his great contribution, villagers petitioned the Hậu Lê court to deify him and erect a stone stele in 1735. On 12 March 2023, the Ministry of Culture, Sports and Tourism inscribed Đào Thục water puppetry on the National List of Intangible Cultural Heritage."
+    },
+    "Hanoi calligraphers Tết streets": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Th%C6%B0_ph%C3%A1p_Vi%E1%BB%87t_Nam"
+      ],
+      "vi": "Phong tục xin chữ/cho chữ đầu xuân ở Hà Nội có từ hàng nghìn năm (theo đạo Nho), đỉnh điểm cuối thế kỷ 19 đầu thế kỷ 20 khi các 'ông đồ' (tú tài/Nho sinh nghèo bán chữ) ngồi bên phố bày mực Tàu giấy đỏ cho chữ Tết — nhà thơ Vũ Đình Liên viết bài thơ 'Ông Đồ' đầu thế kỷ 20 nổi tiếng. Từ cuối thập niên 1990 phong tục phục hồi: Văn Miếu - Quốc Tử Giám trở thành 'Phố ông Đồ' truyền thống (~10 năm trở lại), nơi sát hạch ông đồ mùng 6 âm lịch (chỉ 7 ông đồ được viết chữ trong Văn Miếu); bên Hồ Văn thêm gần trăm cụ ông/anh/cô Đồ khác. Chữ phổ biến: An Khang, Khánh Thọ, Phúc Lộc, Đăng Khoa, Trí Thuận, Đại Chí. Lệ Tết ông tổ thư pháp chữ Quốc ngữ: 'Đông Hồ' Lâm Tấn Phác (1906, Hà Tiên), người đầu tiên dùng cọ lông viết chữ Latinh.",
+      "en": "The Tet tradition of calligraphy-gifting (xin chữ, cho chữ) in Hanoi has lasted thousands of years (rooted in Confucianism). It peaked in the late 19th-early 20th century when 'ông đồ' (poor scholars of tú tài / Nho sinh rank) sat on the street with ink stones and red paper, giving Tết calligraphy — immortalized by poet Vũ Đình Liên's famous poem 'Ông Đồ' (early 20th c.). After a half-century wartime hiatus, the custom was revived from the late 1990s. Văn Miếu – Quốc Tử Giám (Hanoi's 1000-year-old Temple of Literature) has become the traditional 'Calligraphers' Street' for ~10 years, where official exam-style calligraphers (only 7 licensed to write inside the Temple) are vetted on the 6th lunar day; around Hồ Văn (Literature Lake) sit nearly 100 additional calligraphers. Common requested characters: An Khang (peace), Khánh Thọ (longevity), Phúc Lộc (blessing-prosperity), Đăng Khoa (success), Trí Thuận (wisdom), Đại Chí (great will). Father of Quốc-ngữ calligraphy: Lâm Tấn Phác (1906, Hà Tiên) — first to use a brush for Latin script."
+    },
+    "Vietnamese street food etiquette": {
+      "confidence": "history-only",
+      "sources": [
+        "https://vi.wikipedia.org/wiki/H%C3%A0_N%E1%BB%99i"
+      ],
+      "vi": "Văn hoá ẩm thực Hà Nội (1.000+ năm) đặc trưng bởi sự tinh tế, cầu kỳ mà đơn giản, hài hoà âm dương ngũ hành, thể hiện qua cách bày biện (mâm cỗ 1 bát nước mắm chính giữa + các món mặn/nhạt/ướt/khô xung quanh), cách dùng đũa (lịch sự, khẽ lép), cách mời (trẻ mời ông bà bố mẹ trước khi ăn, 'so đũa' lau bát cho người lớn). Đặc sản: phở Hà Nội (bánh phở dẹp to hơn phở Nam, ăn kèm quẩy), bún chả, bánh cuốn Thanh Trì, cốm làng Vòng, bún Phú Đô, đậu Mai Động, tương Bần, húng Láng, rượu làng Kẻ Mơ, cốm Vòng ('Cốm Vòng gạo tám Mễ Trì'). Trước khi ăn mời 'Xin mời' / chạm ly 'Một hai ba dô'. Thưởng thức ẩm thực Hà Nội là gu nghệ thuật cảm nhận vị giác + thị giác.",
+      "en": "Hanoi's culinary culture (1,000+ years) is characterized by refinement — 'elaborate yet simple, balancing yin-yang and the five elements' — expressed through careful presentation (offering tray centered on one bowl of nước chấm dipping sauce surrounded by wet/dry/savory/mild dishes), chopstick etiquette (polite and graceful), and the family-to-elder hierarchy (children invite elders first, 'pairing chopsticks' / wiping elders' bowls before eating). Famous dishes: Hà Nội phở (wider flat rice noodles than Southern phở, served with quẩy fried dough sticks), bún chả, Thanh Trì steamed rolls, Vòng village cốm (green rice flakes), Phú Đô bún, Mai Động tofu, Bần soy sauce, Láng basil. Classic invocation before eating: 'Xin mời!' and on toasting 'Một hai ba, dô!' (1-2-3, bottoms up). Enjoying Hanoian food is treated as both gastronomic and visual art."
+    }
+  }
+}

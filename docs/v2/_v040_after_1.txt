@@ -1,0 +1,27 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 2.7s | words 95 | issues 0
+  Text: '**Phở Bát Đàn** nằm ở số **49 phố Bát Đàn**, phường **Cửa Đông**, quận **Hoàn Kiếm**, Hà Nội. Từ **Hồ Gươm**, bạn đi bộ khoảng 800 m về hướng tây-bắc là tới.\n\n- Địa chỉ: 49 phố Bát Đàn, Hoàn Kiếm\n- Giờ mở: 6:00–10:00 và 18:00–20:30\n- Giá th'
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 4.0s | words 195 | issues 0
+  Text: 'Một sáng Hà Nội còn se se, ly **Cà phê Giảng** ấm trong lòng bạn là chuyện thật dễ thương: lớp kem trứng vàng sánh nổi lên trên mặt cà phê đen đậm, thơm như trứng sống và sữa nóng.\n\n**Cà phê Giảng – Nguyễn Hữu Huân**  \n- Địa chỉ: 39 Nguyễn '
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 5.8s | words 196 | issues 0
+  Text: 'Một chiếc gươm rơi xuống đáy hồ, cứ lại làm mặt nước sóng đầng — vì sao **Hồ Gươm** lại mang cái tên kỳ lạ ấy?\n\nNgày xưa, khi **Lê Lợi** lên xứng đóng vai minh quân, ông đã chiến đấu hơn tám năm chống quân **Ming**. Sau khi đánh tan giặc Mi'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 5.0s | words 159 | issues 0
+  Text: 'Mình gợi ý quán phở này gần khu phố cổ Hà Nội, dù địa chỉ thuộc **Ba Đình** hơn là khu phố Hoàn Kiếm:\n\n- **Phở cuốn Hưng Bền** — 118 Trấn Vũ, phường Trúc Bạch, quận Ba Đình; mở 09:00–23:00; khoảng 60.000–100.000đ/suất. Phở cuốn cuốn chặt, n'
+
+======================================================================
+SUMMARY:
+  A1-pho: CLEAN | 2.7s | 95 words
+  A3-caphe: CLEAN | 4.0s | 195 words
+  Story-hoguom: CLEAN | 5.8s | 196 words
+  List-pho: CLEAN | 5.0s | 159 words
+
+Total: 0 issues

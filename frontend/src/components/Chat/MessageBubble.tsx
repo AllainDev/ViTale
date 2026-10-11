@@ -1,6 +1,7 @@
 'use client';
 import { useChat } from '@/context/ChatContext';
 import type { ChatMessage } from '@/types/chat';
+import { useTypewriter } from '@/hooks/useTypewriter';
 
 const TAG_EMOJI: Record<string, string> = {
   WAVE: '👋', SMILE: '😊', NOD: '👍', POINT: '👉', BOW: '🙇', DANCE: '💃',
@@ -188,16 +189,32 @@ function parseRow(line: string): string[] {
 }
 
 export function MessageBubble({ message }: { message: ChatMessage }) {
-  const { language } = useChat();
+  const { language, messages, isStreaming } = useChat();
   const isUser = message.role === 'user';
   const isSystem = message.role === 'system';
-  const isStreaming = message.role === 'assistant' && !message.content;
 
-  // Strip [WAVE], [SMILE]... action tags from display content
+  // V-32.8d: typewriter effect cho assistant message ĐANG stream. Xác định
+  // "đang stream" = message này là assistant cuối cùng + global isStreaming=true.
+  const isCurrentStreamingAssistant =
+    !isUser &&
+    !isSystem &&
+    isStreaming &&
+    messages.length > 0 &&
+    messages[messages.length - 1]?.id === message.id;
+  const isPendingEmpty = message.role === 'assistant' && !message.content;
+
+  // useTypewriter reveal từng ký tự khi stream; ngược lại hiện full ngay.
+  const displayContent = useTypewriter(
+    message.content || '',
+    isCurrentStreamingAssistant,
+  );
+
+  // Strip [WAVE], [SMILE]... action tags from displayed content. Tags phải lấy
+  // từ RAW content (không phải typewriter'd) để hiển thị emoji phía dưới.
   const contentStr = message.content || '';
-  const displayContent = contentStr.replace(/\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]/g, '');
   const tagsInContent = (contentStr.match(/\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]/g) || [])
     .map((t) => t.replace(/[\[\]]/g, ''));
+  const cleanedForRender = displayContent.replace(/\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]/g, '');
 
   if (isSystem) {
     return (
@@ -219,10 +236,35 @@ export function MessageBubble({ message }: { message: ChatMessage }) {
              text-stone-800 dark:text-gray-100
              border border-[var(--color-mai-silk)]/30 dark:border-white/15
              shadow-md rounded-2xl rounded-bl-sm
-             ${isStreaming ? 'animate-pulse-glow' : ''}`
+             ${isCurrentStreamingAssistant ? 'animate-pulse-glow' : ''}`
       }`}>
         <div className="leading-relaxed">
-          {renderMarkdown(displayContent.trim(), isUser)}
+          {/* V-32.9f: Loading indicator khi assistant message CÒN TRỐNG + global isStreaming.
+              Trước đây, assistant bubble chỉ hiện caret-blink với empty content — user
+              không biết server đang xử lý. 3 bouncing dots + label giúp nhận biết
+              immediate. Tự ẩn khi char đầu tiên stream về (renderMarkdown + caret-blink). */}
+          {isPendingEmpty && isStreaming ? (
+            <div
+              className="flex items-center gap-1.5 text-sm text-stone-500 dark:text-gray-400"
+              data-testid="chat-loading-indicator"
+              aria-live="polite"
+            >
+              <span>{language === 'vi' ? 'đang soạn câu trả lời' : 'composing reply'}</span>
+              <span className="flex gap-0.5" aria-hidden="true">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-70 animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-70 animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-current opacity-70 animate-bounce" style={{ animationDelay: '300ms' }} />
+              </span>
+            </div>
+          ) : (
+            <>
+              {renderMarkdown(cleanedForRender.trim(), isUser)}
+              {isCurrentStreamingAssistant && (
+                <span className="inline-block w-2 h-4 ml-0.5 align-baseline
+                                 bg-current opacity-70 animate-caret-blink" />
+              )}
+            </>
+          )}
         </div>
 
         {!isUser && tagsInContent.length > 0 && (

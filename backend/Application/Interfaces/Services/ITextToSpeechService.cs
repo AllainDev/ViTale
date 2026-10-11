@@ -2,5 +2,9 @@ namespace Application.Interfaces.Services;
 
 public interface ITextToSpeechService
 {
-    Task<string?> GenerateAudioAsync(string text, string languageCode, string sessionId, CancellationToken ct = default);
+    /// <summary>
+    /// Đọc <paramref name="text"/> (Việt, Anh hoặc trộn cả hai) thành MP3, không lưu file. Ném
+    /// <see cref="Domain.Exceptions.AiServiceException"/> nếu chưa cấu hình hoặc nhà cung cấp lỗi.
+    /// </summary>
+    Task<byte[]> SynthesizeAsync(string text, CancellationToken ct = default);
 }

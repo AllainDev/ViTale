@@ -31,6 +31,12 @@ public class Character
     /// <summary>Các Product đang dùng Character này làm model (P03a — D10). Unique filter ở DB.</summary>
     public virtual ICollection<Product> ProductsAsModel { get; private set; } = new List<Product>();
 
+    /// <summary>V-XXX fix-admin-baseline: FK inverse của Product.ModelId. Cho phép
+    /// query `Character.Query().Where(c => c.ProductId == p.Id)` ở AdminController.GetDolls.
+    /// Hiện tại 1 Character là model cho 1 Doll (1:1 với P03a); để nullable để giữ
+    /// backward compat với các character "global" không gắn Doll.</summary>
+    public Guid? ProductId { get; private set; }
+
     protected Character() { }
 
     public static Character Create(string name, string region, string modelUrl, string animationClips, string? description = null, Guid? regionId = null)

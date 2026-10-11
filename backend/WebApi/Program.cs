@@ -121,12 +121,6 @@ try
     builder.Services.AddScoped<IQuotaService, QuotaService>();
     builder.Services.AddScoped<ISubscriptionService, SubscriptionService>();
     builder.Services.AddHostedService<SubscriptionExpirationBackgroundService>();
-    // F-046 (Dương): tách từ tiếng Việt (underthesea) — CHỈ bật khi có SEGMENTER_URL; thiếu ⇒ ChatController bỏ qua.
-    if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("SEGMENTER_URL")))
-    {
-        builder.Services.AddHttpClient("Segmenter");
-        builder.Services.AddScoped<IChatTextSegmenter, UndertheseaSegmenter>();
-    }
     builder.Services.AddScoped<IDestinationService, DestinationService>();
     builder.Services.AddScoped<IQrTokenAdminService, QrTokenAdminService>();
     builder.Services.AddScoped<IQrExportService, QrExportService>();
@@ -144,9 +138,10 @@ try
     builder.Services.AddScoped<IHanoiKnowledgeService, HanoiKnowledgeService>();
     builder.Services.AddScoped<ChatPromptBuilder>();
     builder.Services.AddScoped<ChatToolExecutor>();
+    builder.Services.AddScoped<ChatTextPostProcessor>();
 
     // ── External Services (Scoped) ──────────────────────────────────────────
-    builder.Services.AddScoped<ITextToSpeechService, AzureTtsService>();
+    builder.Services.AddScoped<ITextToSpeechService, MiniMaxTtsService>();
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
@@ -196,7 +191,7 @@ try
         c.Timeout = TimeSpan.FromSeconds(20);
     });
 
-    builder.Services.AddHttpClient("AzureTts", c =>
+    builder.Services.AddHttpClient("MiniMaxTts", c =>
     {
         c.Timeout = TimeSpan.FromSeconds(30);
     });
@@ -318,13 +313,19 @@ try
             // JwtSecurityTokenHandler đổi tên "tid" thành claim tenantid khi đọc (giống BaseController).
             var tidClaim = ctx.User.FindFirst("tid")?.Value
                 ?? ctx.User.FindFirst("http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
-            var travelerKey = tidClaim ?? traveler?.Id.ToString();
+            // V-033: traveler ẩn danh do AnonymousIdentityMiddleware cấp MỚI cho mỗi request
+            // không cookie ⇒ phân vùng theo nó = mỗi request một bucket (bypass mọi luật).
+            // Chỉ tin traveler đã đăng ký; còn lại rơi về IP.
+            var travelerKey = tidClaim ?? (traveler?.IsRegistered == true ? traveler.Id.ToString() : null);
 
             // (prefix, theo IP?, limit, cửa sổ giây) — giữ nguyên bảng luật cũ
             (string Prefix, bool ByIp, int Limit, int Window)[] rules =
             [
                 ("/api/v1/products/activate",        true,  5,   60),
                 ("/api/v1/chat/message",             false, 20,  60),
+                ("/api/v1/chat/stream",              false, 20,  60),  // V-033: FE chỉ dùng stream
+                ("/api/v1/chat/accessory",           true,  30,  60),  // V-32.9h: per-IP 30 req/phút cho accessory tap UX
+                ("/api/v1/chat/tts",                 true,  20,  60),  // nút loa: mỗi lần bấm = 1 lượt gọi TTS trả phí
                 ("/api/v1/checkins",                 false, 10,  60),
                 ("/api/v1/vouchers/claim",           false, 5,   60),
                 ("/api/v1/auth/link-account",        true,  10,  60),
@@ -357,7 +358,8 @@ try
                 var limit = rule.Limit;
 
                 // Người dùng đã đăng ký được chat nhiều hơn
-                if (rule.Prefix == "/api/v1/chat/message" && (traveler?.IsRegistered == true || tidClaim != null))
+                if ((rule.Prefix == "/api/v1/chat/message" || rule.Prefix == "/api/v1/chat/stream")
+                    && (traveler?.IsRegistered == true || tidClaim != null))
                     limit = 30;
 
                 string partitionKey;

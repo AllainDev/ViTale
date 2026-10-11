@@ -1,0 +1,27 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 3.2s | words 96 | issues 0
+  Text: '**Phở Bát Đàn** nằm ở **số 49 phố Bát Đàn, phường Cửa Đông, quận Hoàn Kiếm**, cách **Hồ Gươm khoảng 800 mét** về hướng tây bắc. - **Giờ mở:** khoảng **6 h - 10 h sáng** và **18 h - 20 h30 tối**. - **Giá tham khảo:** khoảng **50.000 - 60.000'
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 5.3s | words 303 | issues 0
+  Text: '**Cà phê Giảng** là nơi sinh ra ly cà phê trứng nổi tiếng của Hà Nội. Công thức do ông Nguyễn Văn Giảng sáng tạo năm 1946, khi còn làm pha chế tại khách sạn Me tropole; thời ấy sữa tươi khan hiếm, nên ông đánh bông lòng đỏ trứng với sữa đặc'
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 4.8s | words 196 | issues 0
+  Text: 'Một thanh gươm thần chém giặc mười năm không gỉ, nhưng chính ngài thắng trận, vua Lê Lợi lại trả nó về cho rùa vàng giữa hồ nước. Hồ Gươm vốn có tên **Đầm Hoàng Kiếm**. Theo truyền thuyết, vua Lê Lợi nhận được thanh gươm do rùa vàng dâng lê'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 5.0s | words 180 | issues 0
+  Text: 'Mình gợi ý vài quán phở nổi tiếng trong khu phố cổ Hà Nội: | Tên quán | Địa chỉ | Đặc điểm | | --- | --- | --- | | **Phở Thìn** | 1 phố Lò Đúc, quận Hoàn Kiếm | Nước dùng ngọt thanh, bò viên khá đặc trưng; quán nhỏ, thường đông. | | **Phở G'
+
+======================================================================
+SUMMARY:
+  A1-pho: CLEAN | 3.2s | 96 words
+  A3-caphe: CLEAN | 5.3s | 303 words
+  Story-hoguom: CLEAN | 4.8s | 196 words
+  List-pho: CLEAN | 5.0s | 180 words
+
+Total: 0 issues

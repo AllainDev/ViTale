@@ -1,0 +1,27 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 4.1s | words 112 | issues 0
+  Text: '**Phở Bát Đàn** nằm ở **số 49 phố Bát Đàn, phường Cửa Đông, quận Hoàn Kiến**, cách **Hồ Gươm** khoảng 800 mét. Quán bán hai ca: **6:00–10:00** và **18:00–20:30**, thường hết bát phở khá sớm nên bạn đi từ 6:30–7:30 sáng là đẹp nhất. Giá tham'
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 9.0s | words 187 | issues 0
+  Text: 'Năm 1946, khi sữa tươi sau chiến tranh còn khan hiếm, ông **Nguyễn Văn Giản** đã nâng lòng đỏ trứng với sữa đặc và đường, đánh nóng rồi đổ lên cà phê phin. Thế là ra đời ly **cà phê trứng Giảng** đậm thơm, lớp kem vàng mịn nổi trên mặt cà p'
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 6.1s | words 193 | issues 0
+  Text: 'Một chiếc gươm đã trả lại sau mười năm, còn con rùa thì biến mất chỉ trong một đêm — chuyện lạ ấy gắn với cả cuộc kháng chiến chống quân Minh.\n\nNăm 1418, **Lê Lợi** lên ngôi làm vua, rồi cầm gương bái lên Nam đô. Mười năm sau, quân Minh đầu'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 5.1s | words 126 | issues 0
+  Text: 'Mình có thể gợi ý một địa chỉ phở nổi tiếp gần khu vực trung tâm Hà Nội:\n\n- **Phở cuốn Hưng Bền** – 118 Trấn Vũ, Ba Đình; mở 09:00–23:00; khoảng 60.000–100.000 VND/suất. Phở cuốn cuốn chặt tay, phở chiên phồng và phở chiên trứng đều ngon, q'
+
+======================================================================
+SUMMARY:
+  A1-pho: CLEAN | 4.1s | 112 words
+  A3-caphe: CLEAN | 9.0s | 187 words
+  Story-hoguom: CLEAN | 6.1s | 193 words
+  List-pho: CLEAN | 5.1s | 126 words
+
+Total: 0 issues

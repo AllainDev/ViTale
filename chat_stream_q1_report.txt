@@ -1,0 +1,15 @@
+=== Q1 ===
+Question: Chỉ cho tôi về nón lá truyền thống Việt Nam
+Total time: 0.03s
+First delta at: -1s
+Number of content deltas: 0
+Avg delta size: 0 chars
+Min delta size: 0
+Max delta size: 0
+Final content length: 0 chars
+
+--- Final content (first 1200 chars) ---
+
+
+--- Last 400 chars ---
+

@@ -28,9 +28,10 @@ public class ChatController : BaseController
     private readonly ChatToolExecutor _toolExecutor;
     private readonly IDollOwnershipService _dolls;
     private readonly IChatQuotaService _quota;
+    private readonly ChatTextPostProcessor _postProcessor;
+    private readonly ITextToSpeechService _tts;
     private readonly ILogger<ChatController> _logger;
     private readonly IErrorLogWriter _errorLog;
-    private readonly IChatTextSegmenter? _segmenter;
 
     private static readonly Regex ActionTagRegex =
         new(@"\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]", RegexOptions.Compiled);
@@ -47,10 +48,10 @@ public class ChatController : BaseController
         IChatQuotaService quota,
         ILogger<ChatController> logger,
         IErrorLogWriter errorLog,
-        IChatTextSegmenter? segmenter = null)
+        ChatTextPostProcessor postProcessor,
+        ITextToSpeechService tts)
     {
         _errorLog = errorLog;
-        _segmenter = segmenter; // F-046 (Dương): chỉ có khi đặt SEGMENTER_URL
         _sessions = sessions;
         _messages = messages;
         _checkpoints = checkpoints;
@@ -59,6 +60,8 @@ public class ChatController : BaseController
         _toolExecutor = toolExecutor;
         _dolls = dolls;
         _quota = quota;
+        _postProcessor = postProcessor;
+        _tts = tts;
         _logger = logger;
     }
 
@@ -130,6 +133,84 @@ public class ChatController : BaseController
     }
 
     /// <summary>
+    /// V-32.8c: Phát hiện ngôn ngữ câu hỏi user (priority 1), fallback sang FE toggle (priority 2).
+    ///
+    /// <para>Heuristic: Tiếng Việt được nhận diện bằng (a) chữ có dấu thanh + dấu mũ/hooks (ă, â, ê, ô, ơ, ư, đ)
+    /// HOẶC (b) ≥ 3 trong tập từ khóa Việt phổ biến. Tiếng Anh khi ≥ 70% token là alphabet A-Z.</para>
+    ///
+    /// <para>Quy tắc ưu tiên theo yêu cầu V-32.8c của user:
+    /// <list type="number">
+    ///   <item>Nếu detect từ câu hỏi ra "vi" hoặc "en" → dùng ngôn ngữ đó.</item>
+    ///   <item>Nếu không detect được (câu ngắn, không dấu, không keyword) → fallback FE toggle.</item>
+    ///   <item>Nếu FE toggle cũng trống → mặc định "vi".</item>
+    /// </list></para>
+    /// </summary>
+    internal static string ResolveUserLanguage(string? userMessage, string? toggleLanguage)
+    {
+        var detected = DetectUserLanguage(userMessage);
+        if (detected != null) return detected;
+        if (!string.IsNullOrWhiteSpace(toggleLanguage)) return toggleLanguage!;
+        return "vi";
+    }
+
+    /// <summary>
+    /// Detect primary language of a user message. Returns "vi", "en", or null if uncertain.
+    /// </summary>
+    private static string? DetectUserLanguage(string? message)
+    {
+        if (string.IsNullOrWhiteSpace(message)) return null;
+        var text = message.Trim();
+
+        // Signal 1: specifically Vietnamese letters (ă, â, ê, ô, ơ, ư, đ).
+        int viSignals = 0;
+        int totalLetters = 0;
+        foreach (var ch in text)
+        {
+            if (!char.IsLetter(ch)) continue;
+            totalLetters++;
+            if (ch == 'đ' || ch == 'Đ' ||
+                ch == 'ă' || ch == 'Ă' || ch == 'â' || ch == 'Â' ||
+                ch == 'ê' || ch == 'Ê' || ch == 'ô' || ch == 'Ô' ||
+                ch == 'ơ' || ch == 'Ơ' || ch == 'ư' || ch == 'Ư')
+            {
+                viSignals++;
+            }
+        }
+        if (totalLetters == 0) return null;
+        // >5% letters are Vietnamese-specific → very likely Vietnamese
+        if (viSignals * 20 >= totalLetters) return "vi";
+
+        // Signal 2: Vietnamese keywords (lowercase match, substring OK).
+        var lower = text.ToLowerInvariant();
+        string[] viKeywords = { "là", "gì", "của", "cho", "tôi", "mình", "về", "với", "không", "được", "có", "một", "những", "này", "kể", "về" };
+        int viHits = 0;
+        foreach (var kw in viKeywords)
+        {
+            if (lower.Contains(kw, StringComparison.Ordinal)) viHits++;
+        }
+        if (viHits >= 3) return "vi";
+
+        // Signal 3: English-dominant (≥70% tokens are pure ASCII letters ≥3 chars).
+        var tokens = text.Split(new[] { ' ', '\t', '.', ',', '?', '!', ';', ':' }, StringSplitOptions.RemoveEmptyEntries);
+        int engHits = 0, engCandidates = 0;
+        foreach (var t in tokens)
+        {
+            var tc = t.Trim();
+            if (tc.Length < 3) continue;
+            engCandidates++;
+            bool allAsciiLetters = true;
+            foreach (var c in tc)
+            {
+                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) { allAsciiLetters = false; break; }
+            }
+            if (allAsciiLetters) engHits++;
+        }
+        if (engCandidates >= 2 && engHits * 10 >= engCandidates * 7) return "en";
+
+        return null;
+    }
+
+    /// <summary>
     /// V12: tên nhân vật = tên búp bê đang chọn, CHỈ khi khách đã đăng ký và sở hữu búp bê đó;
     /// ngược lại giữ mặc định — không báo lỗi để chat không gãy.
     /// </summary>
@@ -162,7 +243,7 @@ public class ChatController : BaseController
     private async Task<IActionResult> SendMessageCoreAsync(
         SendChatMessageRequest request, Traveler traveler, ChatTicket ticket, CancellationToken ct)
     {
-        var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
+        var language = ResolveUserLanguage(request.Message, request.Language);
 
         // 1. Get or create session (chỉ dùng phiên của chính mình)
         var session = await GetOrCreateSessionAsync(request, traveler, ct);
@@ -176,7 +257,8 @@ public class ChatController : BaseController
             CurrentCheckpointId: request.CurrentCheckpointId
         )
         {
-            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
+            ToolsAvailable = _provider.SupportsToolCalling
         };
 
         // 3. Build system prompt (retrieves KB, formats sections)
@@ -194,7 +276,7 @@ public class ChatController : BaseController
             Tools: supportsTools ? ToolDefinitions.All : null,
             Model: "",
             MaxTokens: 800,
-            Temperature: 0.7
+            Temperature: 0.5
         ), ct);
 
         // 6. Execute tool calls if any
@@ -203,6 +285,8 @@ public class ChatController : BaseController
         string finalContent;
         if (firstResp.ToolCalls.Count > 0 && supportsTools)
         {
+            // V-035: API kiểu OpenAI bắt buộc message assistant có tool_calls trước message "tool".
+            messages.Add(new ChatMessage("assistant", firstResp.Content, ToolCalls: firstResp.ToolCalls));
             foreach (var call in firstResp.ToolCalls)
             {
                 invokedTools.Add(call.Name);
@@ -222,7 +306,7 @@ public class ChatController : BaseController
                 Tools: null,
                 Model: "",
                 MaxTokens: 800,
-                Temperature: 0.7
+                Temperature: 0.5
             ), ct);
             finalContent = secondResp.Content;
             tokensUsed += secondResp.PromptTokens + secondResp.CompletionTokens;
@@ -234,7 +318,9 @@ public class ChatController : BaseController
 
         // 8. Sanitize + parse tags
         finalContent = StripHtmlTags(finalContent);
-        if (_segmenter is not null && language == "vi") finalContent = await _segmenter.SegmentAsync(finalContent, ct);
+        // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
+        var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
+        finalContent = syncCorrected;
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -292,7 +378,7 @@ public class ChatController : BaseController
     private async Task<bool> StreamCoreAsync(
         SendChatMessageRequest request, Traveler traveler, ChatTicket ticket, CancellationToken ct)
     {
-        var language = string.IsNullOrWhiteSpace(request.Language) ? "vi" : request.Language;
+        var language = ResolveUserLanguage(request.Message, request.Language);
 
         // SSE headers — phải set TRƯỚC khi ghi response body.
         Response.ContentType = "text/event-stream; charset=utf-8";
@@ -311,50 +397,62 @@ public class ChatController : BaseController
             GpsLon: request.GpsLon,
             CurrentCheckpointId: request.CurrentCheckpointId)
         {
-            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
+            ToolsAvailable = _provider.SupportsToolCalling
         };
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
         var messages = BuildMessages(history, request.Message);
 
-        // 3. First non-streaming call (decide tools). Không stream vì cần full tool_calls.
-        var supportsTools = _provider.SupportsToolCalling;
-        var firstResp = await _provider.CompleteAsync(new ChatCompletionRequest(
-            SystemPrompt: systemPrompt,
-            Messages: messages,
-            Tools: supportsTools ? ToolDefinitions.All : null,
-            Model: "",
-            MaxTokens: 800,
-            Temperature: 0.7
-        ), ct);
-
         var invokedTools = new List<string>();
         IReadOnlyList<ChatMessage> messagesForStream = messages;
+        var totalPrompt = 0;
+        var totalCompletion = 0;
+        string finalProvider = _provider.Name;
 
-        if (firstResp.ToolCalls.Count > 0 && supportsTools)
+        // 3. Non-streaming call để quyết định tool — CHỈ khi provider hỗ trợ tool.
+        // V-032: trước đây luôn gọi, rồi vứt kết quả khi không có tool call ⇒ mỗi tin nhắn
+        // tốn 2 lần LLM (latency + chi phí ~x2).
+        // ponytail: provider có tool vẫn gọi 2 lần; parse tool_calls ngay trong stream nếu cần nhanh hơn.
+        if (_provider.SupportsToolCalling)
         {
-            foreach (var call in firstResp.ToolCalls)
+            var firstResp = await _provider.CompleteAsync(new ChatCompletionRequest(
+                SystemPrompt: systemPrompt,
+                Messages: messages,
+                Tools: ToolDefinitions.All,
+                Model: "",
+                MaxTokens: 800,
+                Temperature: 0.5
+            ), ct);
+            totalPrompt = firstResp.PromptTokens;
+            totalCompletion = firstResp.CompletionTokens;
+            finalProvider = firstResp.ProviderName;
+
+            if (firstResp.ToolCalls.Count > 0)
             {
-                invokedTools.Add(call.Name);
-                var result = await _toolExecutor.ExecuteAsync(call.Name, call.ArgumentsJson, language, ct);
-                messagesForStream = messagesForStream.Concat(new[]
+                // V-035: message assistant có tool_calls phải đứng trước các message "tool".
+                var withTools = new List<ChatMessage>(messages)
                 {
-                    new ChatMessage(
+                    new("assistant", firstResp.Content, ToolCalls: firstResp.ToolCalls)
+                };
+                foreach (var call in firstResp.ToolCalls)
+                {
+                    invokedTools.Add(call.Name);
+                    var result = await _toolExecutor.ExecuteAsync(call.Name, call.ArgumentsJson, language, ct);
+                    withTools.Add(new ChatMessage(
                         Role: "tool",
                         Content: JsonSerializer.Serialize(result),
                         ToolCallId: call.Id,
-                        ToolName: call.Name)
-                }).ToList();
+                        ToolName: call.Name));
+                }
+                messagesForStream = withTools;
             }
         }
 
         // 4. Stream the final response (câu trả lời thực sự)
         var contentBuffer = new StringBuilder();
-        var firstCallTokens = firstResp.PromptTokens + firstResp.CompletionTokens;
-        var totalPrompt = 0;
-        var totalCompletion = 0;
-        string finalProvider = firstResp.ProviderName;
+        var firstCallTokens = totalPrompt + totalCompletion; // V3-08: hoàn lượt vẫn tính token lượt gọi đầu
         bool streamOk = true;
         string? streamError = null;
 
@@ -362,12 +460,24 @@ public class ChatController : BaseController
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
             // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
+            // V-32.13a: per-chunk post-processor (RunCheapPasses). Tại sao per-chunk:
+            //   1) Fix "all at once" UX — user thấy text đã clean ngay khi stream về, không đợi
+            //      `corrected_content` event ở cuối stream rồi snap-to-full.
+            //   2) Fix markdown leak trong stream — `###`, `**`, `---` markers stripped inline,
+            //      không còn hiện literal vì đã được Pass -1 normalize.
+            var rawBuffer = new StringBuilder();           // accumulates raw LLM output
+            var cleanBuffer = new StringBuilder();         // tracks last sent cleaned version
             await foreach (var chunk in _provider.CompleteStreamAsync(new ChatCompletionRequest(
                 SystemPrompt: systemPrompt,
                 Messages: messagesForStream,
                 Tools: null,
                 Model: "",
-                MaxTokens: 800, // F-046 (Dương): ≥ 1000 làm MiniMax lạc sang chữ Trung/Ả Rập ở cuối
+                // V-32.36: giảm 1200 → 600 để accelerate LLM first-byte latency. Story mode
+                // dùng persona rule 2 limit (300-500 từ → ~600-800 tokens). 600 budget
+                // cut khi content đạt 350-word CapLength V-32.31. Trade-off: câu chuyện
+                // dài sẽ bị mid-truncation trước khi CapLength fire.
+                ReasoningEffort: null, // V-32.13b: MiniMax provider dùng default "minimal".
+                MaxTokens: 600,
                 Temperature: 0.5
             ), ct))
             {
@@ -379,7 +489,51 @@ public class ChatController : BaseController
 
                     case ChatStreamKind.Content:
                         contentBuffer.Append(chunk.Delta);
-                        await WriteSseEvent("content", new { delta = chunk.Delta });
+                        // Per-chunk cheap pass: append raw → RunCheapPasses → diff sent.
+                        rawBuffer.Append(chunk.Delta);
+                        var cleanedNow = _postProcessor.RunCheapPasses(rawBuffer.ToString());
+                        // V-32.32: per-chunk diff with rewrite support.
+                        // Old logic only handled append-only diff (clamp commonLen to min length).
+                        // When post-processor REWRITES mid-text (e.g. V-32.31 CollapseHashSpace
+                        // '# # #' → '###', SoftenAllCapsBody, CamelCaseBoundary 'HàNội' →
+                        // 'Hà Nội'), the rewrite happens earlier in the string than the
+                        // common-prefix boundary, so Substring(commonLen) drops the rewrite on
+                        // the floor and frontend keeps showing stale chunks.
+                        // Fix: detect non-append rewrites and emit a 'content_replace' SSE
+                        // event with explicit {startIndex, removeLen, newText} so frontend can
+                        // splice the corrected suffix in place. Pure-append cases still emit
+                        // 'content' with delta as before.
+                        var prevClean = cleanBuffer.ToString();
+                        if (!string.Equals(cleanedNow, prevClean, StringComparison.Ordinal))
+                        {
+                            int commonLen = 0;
+                            int minLen = Math.Min(prevClean.Length, cleanedNow.Length);
+                            while (commonLen < minLen
+                                   && prevClean[commonLen] == cleanedNow[commonLen])
+                                commonLen++;
+                            if (commonLen == prevClean.Length)
+                            {
+                                // Append-only — emit delta suffix.
+                                var appendDelta = cleanedNow.Substring(commonLen);
+                                if (appendDelta.Length > 0)
+                                    await WriteSseEvent("content", new { delta = appendDelta });
+                            }
+                            else
+                            {
+                                // Rewrite at or before prevClean prefix boundary — emit
+                                // replace event so frontend splices in place.
+                                int removeLen = prevClean.Length - commonLen;
+                                string newSuffix = cleanedNow.Substring(commonLen);
+                                await WriteSseEvent("content_replace", new
+                                {
+                                    startIndex = commonLen,
+                                    removeLen = removeLen,
+                                    newText = newSuffix
+                                });
+                            }
+                        }
+                        cleanBuffer.Clear();
+                        cleanBuffer.Append(cleanedNow);
                         break;
 
                     case ChatStreamKind.ToolCall:
@@ -417,32 +571,29 @@ public class ChatController : BaseController
             return false;
         }
 
-        await _quota.RecordTokensAsync(ticket, firstCallTokens + totalPrompt + totalCompletion, ct);
+        await _quota.RecordTokensAsync(ticket, totalPrompt + totalCompletion, ct);
 
         // 5. Post-process: strip thinking tags + parse action tags
         var finalContent = StripHtmlTags(contentBuffer.ToString());
-        if (_segmenter is not null && language == "vi")
-        {
-            // F-046 (Dương): tách lại từ tiếng Việt bị dính; khác bản stream ⇒ gửi bản sửa cho UI thay thế.
-            var segmented = await _segmenter.SegmentAsync(finalContent, ct);
-            if (segmented != finalContent)
-            {
-                finalContent = segmented;
-                await WriteSseEvent("corrected_content", new { content = finalContent });
-            }
-        }
-        var tags = ActionTagRegex.Matches(finalContent)
+        // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
+        var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
+        var tags = ActionTagRegex.Matches(streamCorrected)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
-        // 6. Save messages
+        // 6. Save messages (dùng corrected để DB khớp với FE)
         var userMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.User, request.Message);
         await _messages.CreateAsync(userMsg, ct);
-        var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, finalContent);
+        var assistantMsg = Domain.Entities.ChatMessage.Create(session.Id, MessageRole.Assistant, streamCorrected);
         await _messages.CreateAsync(assistantMsg, ct);
 
         _logger.LogInformation(
-            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T}",
-            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools));
+            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} postprocessed={S}",
+            finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools), streamChanged);
+
+        // V32: emit corrected_content TRƯỚC done nếu text thực sự đã thay đổi
+        // (frontend thay thế bubble; done chỉ đóng marker)
+        if (streamChanged)
+            await WriteSseEvent("corrected_content", new { content = streamCorrected });
 
         // 7. Done event with session metadata
         await WriteSseEvent("done", new
@@ -469,6 +620,24 @@ public class ChatController : BaseController
         var session = ChatSession.Create(traveler.Id, request.CurrentCheckpointId);
         await _sessions.CreateAsync(session, ct);
         return session;
+    }
+
+    /// <summary>
+    /// POST /api/v1/chat/tts — nút loa: đọc to một câu trả lời, trả MP3 (không lưu).
+    /// Markdown/URL/thẻ action được bỏ trước khi gửi TTS. Rate limit 20/phút/IP (Program.cs).
+    /// </summary>
+    [HttpPost("chat/tts")]
+    public async Task<IActionResult> TextToSpeech([FromBody] TextToSpeechRequest request, CancellationToken ct)
+    {
+        // Chặn trước khi chạy regex trên input lớn bất thường.
+        if (request.Text is null || request.Text.Length > SpeechText.MaxChars * 4)
+            throw new ValidationException("Text is empty or too long");
+
+        var text = SpeechText.ForSpeech(request.Text);
+        if (text.Length == 0) throw new ValidationException("Text is empty or too long");
+
+        var audio = await _tts.SynthesizeAsync(text, ct);
+        return File(audio, "audio/mpeg");
     }
 
     /// <summary>

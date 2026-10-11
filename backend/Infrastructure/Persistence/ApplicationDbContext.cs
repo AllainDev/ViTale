@@ -441,6 +441,9 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.ModelScale).HasColumnName("model_scale").HasDefaultValue(2.0);
             e.Property(x => x.ModelPositionY).HasColumnName("model_position_y").HasDefaultValue(-1.2);
             e.Property(x => x.UpdatedAt).HasColumnName("updated_at").HasDefaultValueSql("now()");
+            // Origin V-XXX fix-admin-baseline: FK ngược tới Product (migration AddCharacterProductId).
+            e.Property(x => x.ProductId).HasColumnName("product_id");
+            e.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.SetNull);
             e.Ignore(x => x.HasFile);
         });
 

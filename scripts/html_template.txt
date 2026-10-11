@@ -1,0 +1,56 @@
+<html><head><meta charset="utf-8"><title>ViTale KB - 70 entries</title>
+<style>
+body{font-family:'Segoe UI',Arial,sans-serif;max-width:1200px;margin:20px auto;padding:0 20px;color:#2d3748}
+h1{color:#1a202c}
+h2{color:#2d3748;border-bottom:2px solid #e2e8f0;padding-bottom:6px;margin-top:40px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid #edf2f7;vertical-align:top;text-align:left}
+th{background:#2c5282;color:white;font-weight:600}
+tr:hover{background:#f7fafc}
+.cat{display:inline-block;font-size:11px;padding:2px 8px;border-radius:4px;color:white;font-weight:600}
+.cat-history{background:#3182ce}.cat-culture{background:#d69e2e}
+.cat-museum{background:#b83280}.cat-french_colonial{background:#38a169}
+.snip{color:#4a5568;font-size:12px;line-height:1.45}
+.warn{background:#fef5e7;border-left:4px solid #d69e2e;padding:12px 16px;margin:12px 0;border-radius:4px}
+ul li{margin:4px 0}
+.t{font-weight:600;color:#2d3748}
+.foodrec{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px}
+.foodrec .card{background:#f7fafc;padding:10px 14px;border-radius:6px;border:1px solid #e2e8f0}
+.foodrec .card b{color:#2b6cb0}
+</style></head>
+<body>
+<h1>ViTale KB - 70 địa điểm Hà Nội (Vietnamese, dedup)</h1>
+<p>DB hiện có <strong>139 entries</strong> (70 topics × 2 ngôn ngữ). Bảng dưới liệt kê 70 địa điểm distinct kèm câu chuyện (snippet ~220 chars).</p>
+
+<h2>A. 70 địa điểm có câu chuyện / lịch sử / fact</h2>
+<table>
+<tr><th style="width:50px">STT</th><th style="width:130px">Danh mục</th><th style="width:280px">Tên địa điểm</th><th>Câu hỏi (Q)</th><th>Câu chuyện (A - 220 chars đầu)</th></tr>
+__ROWS__
+</table>
+
+<h2>B. Địa điểm ăn uống (Food venues) - ĐỀ XUẤT CHƯA SEED</h2>
+<div class="warn">
+  <b>Tình trạng:</b> Hiện <strong>CHƯA CÓ data trong DB</strong> cho 28 topic thuộc category food / transport / nightlife (Groq general knowledge mode).
+  Topic trong <code>topics.json</code>:
+  <ul>
+    <li><code>food / Egg coffee ca phe trung</code></li>
+    <li><code>neighborhood / Hidden cafes West Lake</code></li>
+  </ul>
+</div>
+
+<p>Đề xuất các <strong>quán thật</strong> (địa điểm cụ thể có tên tuổi) cần research + seed từ Wikipedia / Google Maps / review web:</p>
+
+<div class="foodrec">
+<div class="card"><b>Phở</b><br>Phở Thìn (13 Lò Đúc)<br>Phở Bát Đàn (49 Bát Đàn)<br>Phở Gió Bò (Hàng Bông)<br>Phở Hà (Cầu Gồ)</div>
+<div class="card"><b>Bún chả</b><br>Bún chả Hàng Mành (67 Hàng Mành)<br>Bún chả 74 Hàng Quạt<br>Bún chả Sinh Từ (Hoàn Kiếm)</div>
+<div class="card"><b>Bánh cuốn</b><br>Bánh cuốn Thanh Trì (Hải Triều)<br>Bánh cuốn Bà Hoành (Hàng Bồ)</div>
+<div class="card"><b>Cốm / Mùa thu</b><br>Cốm Làng Vòng (36 Hàng Than)<br>Cốm Mễ Trì (Túy Loan)</div>
+<div class="card"><b>Chả cá</b><br>Chả cá Lã Vọng (Chả cá 14)</div>
+<div class="card"><b>Bún đậu mắm tôm</b><br>Bún Đậu Nắng (Lý Quốc Sư)<br>Bún Đậu 12 Phố Huế</div>
+<div class="card"><b>Cà phê trứng</b><br>Cafe Giảng (39 Nguyễn Hữu Huân)<br>Café Đinh (13 Đinh Tiên Hoàng)</div>
+<div class="card"><b>Ăn vặt phố cổ</b><br>Kem Tràng Tiền<br>Xôi Xéo Cửa Bắc<br>Bánh mì Pate (Bami King)</div>
+<div class="card"><b>Đồ uống khác</b><br>Trà đá các ngõ phố cổ<br>Bia hơi góc phố (Tạ Hiện)</div>
+<div class="card"><b>Đặc sản Hà Nội</b><br>Bún thang (Hàng Cót)<br>Phở cuốn (Hàng Bông)</div>
+</div>
+
+</body></html>
