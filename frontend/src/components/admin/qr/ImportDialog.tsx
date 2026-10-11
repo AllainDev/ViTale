@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { X } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { FileSpreadsheet, ImageIcon, Upload, X } from 'lucide-react';
+import { pickCodes, type PickedCodes } from './qrFiles';
 import {
   adminQrApi,
   type QrImportCommitResultDto,
@@ -44,7 +45,12 @@ export function suggestBatchLabel(fileName: string): string {
 /** V3-01: nhập mã QR đã in — (1) chọn búp bê + CSV, (2) xem trước, (3) kết quả. */
 export function ImportDialog({ open, products, onClose, onImported }: ImportDialogProps) {
   const [productId, setProductId] = useState('');
-  const [file, setFile] = useState<File | null>(null);
+  const [picked, setPicked] = useState<PickedCodes | null>(null);
+  const [reading, setReading] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const hostId = `qr-decode-${useId().replace(/:/g, '')}`;
+  const file = picked?.file ?? null;
   const [preview, setPreview] = useState<QrImportPreviewDto | null>(null);
   const [label, setLabel] = useState('');
   const [note, setNote] = useState('');
@@ -60,6 +66,20 @@ export function ImportDialog({ open, products, onClose, onImported }: ImportDial
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const accept = async (list: FileList | null) => {
+    if (!list || list.length === 0) return;
+    setError('');
+    setReading(true);
+    try {
+      const r = await pickCodes(Array.from(list), hostId);
+      if (!r) setError('Chỉ nhận file .csv hoặc ảnh QR (.png, .jpg).');
+      else if (r.decoded === 0 && r.failed.length > 0) setError('Không đọc được mã QR nào trong các ảnh đã chọn.');
+      setPicked(r && (r.decoded > 0 || r.failed.length === 0) ? r : null);
+    } finally {
+      setReading(false);
+    }
+  };
 
   const run = async (fn: () => Promise<void>) => {
     setBusy(true);
@@ -102,11 +122,43 @@ export function ImportDialog({ open, products, onClose, onImported }: ImportDial
                 </select>
               </div>
               <div>
-                <label htmlFor="import-file" className="mb-1 block text-xs font-medium text-muc">File danh sách mã (.csv) *</label>
-                <input id="import-file" type="file" accept=".csv,text/csv"
-                  onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-                  className="w-full text-sm" />
-                <p className="mt-1 text-xs text-chu-phu">Cần cột <code>token</code> hoặc <code>url_trong_qr</code>. Tối đa 1000 dòng, 2 MB.</p>
+                <p className="mb-1 text-xs font-medium text-muc">Mã cần nhập *</p>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  aria-describedby="import-drop-hint"
+                  onClick={() => inputRef.current?.click()}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inputRef.current?.click(); } }}
+                  onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={(e) => { e.preventDefault(); setDragging(false); void accept(e.dataTransfer.files); }}
+                  className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-8 text-center transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${dragging ? 'border-hong-sen bg-hong-sen/5' : 'border-stone-300 bg-stone-50 hover:border-hong-sen/60'}`}
+                >
+                  <Upload className="h-7 w-7 text-hong-sen" aria-hidden />
+                  {reading ? <p className="font-medium text-muc">Đang đọc mã trong ảnh…</p> : (
+                    <>
+                      <p className="font-medium text-muc">Kéo thả vào đây, hoặc bấm để chọn</p>
+                      <p id="import-drop-hint" className="text-xs text-chu-phu">
+                        1 file <strong>.csv</strong> (cột <code>token</code> hoặc <code>url_trong_qr</code>) — hoặc nhiều <strong>ảnh QR</strong> .png/.jpg cùng lúc
+                      </p>
+                    </>
+                  )}
+                  <input ref={inputRef} id="import-file" aria-label="File danh sách mã hoặc ảnh QR" type="file" multiple accept=".csv,text/csv,image/png,image/jpeg,image/webp"
+                    className="sr-only" tabIndex={-1} onChange={(e) => { void accept(e.target.files); e.target.value = ''; }} />
+                </div>
+                {picked && (
+                  <div role="status" className="mt-2 flex items-start gap-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
+                    {picked.decoded > 0 ? <ImageIcon className="h-4 w-4 shrink-0" aria-hidden /> : <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden />}
+                    <span>
+                      {picked.decoded > 0 ? `Đọc được ${picked.decoded} mã từ ảnh QR.` : `Đã chọn ${picked.file.name}.`}
+                      {picked.failed.length > 0 && <span className="block text-do-son">Không đọc được: {picked.failed.join(', ')}</span>}
+                    </span>
+                  </div>
+                )}
+                <p className="mt-2 text-xs text-chu-phu">
+                  Lô 01 có sẵn file CSV ở <code>Claude outputs\qr-lo-01-nang-tam\noi-bo\danh-sach-ma.csv</code>, hoặc kéo cả 50 ảnh trong thư mục <code>gui-designer\png</code>.
+                </p>
+                <div id={hostId} className="hidden" aria-hidden />
               </div>
             </>
           )}
@@ -170,7 +222,7 @@ export function ImportDialog({ open, products, onClose, onImported }: ImportDial
               className="rounded-md border border-stone-300 px-4 py-1.5 text-sm">{preview ? 'Chọn lại file' : 'Huỷ'}</button>
           )}
           {!preview && !result && (
-            <button type="button" onClick={onPreview} disabled={busy || !file || !productId}
+            <button type="button" onClick={onPreview} disabled={busy || reading || !file || !productId}
               className="rounded-md bg-hong-sen px-4 py-1.5 text-sm font-semibold text-white disabled:opacity-60">
               {busy ? 'Đang đọc…' : 'Xem trước'}
             </button>
