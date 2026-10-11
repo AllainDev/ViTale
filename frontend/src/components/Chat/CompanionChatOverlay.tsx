@@ -1,10 +1,10 @@
 'use client';
 import { tr } from '../../lib/i18n';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
 import { useTypewriter } from '@/hooks/useTypewriter';
-import { stopSpeech } from '@/lib/tts';
+import { revealLimit, stopSpeech, subscribeSpeech } from '@/lib/tts';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 
@@ -69,8 +69,11 @@ function TableOrSplitContent({ content }: { content: string }) {
 // Thẻ action ([POINT]...) chỉ để điều khiển avatar — không hiển thị. Nhánh sau bỏ thẻ đang gõ dở ở cuối ("[PO").
 const ACTION_TAGS = /\s*\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]|\s*\[[A-Z]{0,5}$/g;
 
-function AssistantContent({ content, animate }: { content: string; animate: boolean }) {
-  const shown = preprocessTables(useTypewriter(content, animate).replace(ACTION_TAGS, ''));
+function AssistantContent({ id, content, animate }: { id: string; content: string; animate: boolean }) {
+  // Đang đọc to câu trả lời này ⇒ chữ chỉ hiện tới chỗ giọng đã đọc (null = không ghìm).
+  const limit = useSyncExternalStore(subscribeSpeech, () => revealLimit(id), () => null);
+  const capped = limit == null ? content : content.slice(0, limit);
+  const shown = preprocessTables(useTypewriter(capped, animate || limit != null).replace(ACTION_TAGS, ''));
   return looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />;
 }
 
@@ -185,7 +188,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             ) : (
               <>
                 {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
-                <AssistantContent content={m.content} animate={isStreaming && i === messages.length - 1} />
+                <AssistantContent id={m.id} content={m.content} animate={isStreaming && i === messages.length - 1} />
               </>
             )}
           </div>

@@ -1,4 +1,4 @@
-import { feedSpeech, sentenceCut, stopSpeech } from '../tts';
+import { feedSpeech, revealLimit, sentenceCut, stopSpeech } from '../tts';
 
 describe('sentenceCut', () => {
   it('chưa đủ câu dài ⇒ chờ', () => {
@@ -34,5 +34,13 @@ describe('feedSpeech', () => {
     feedSpeech('m1', a + b, true);
     feedSpeech('m1', a + b, true);
     expect(bodies).toEqual([a.trim(), b]);
+  });
+
+  it('chữ chờ giọng: chưa đọc câu nào ⇒ ghìm ở 0; câu trả lời khác hoặc đã dừng ⇒ không ghìm', () => {
+    feedSpeech('m2', 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. Sáng sớm', false);
+    expect(revealLimit('m2')).toBe(0);
+    expect(revealLimit('khac')).toBeNull();
+    stopSpeech();
+    expect(revealLimit('m2')).toBeNull();
   });
 });
