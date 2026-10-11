@@ -15,6 +15,7 @@ import { PassportBook, type BookPage } from './passport/PassportBook';
 import { PassportPage } from './passport/PassportPage';
 import { StampGrid, Stitch } from './passport/StampGrid';
 import { VisaStamps } from './passport/VisaStamps';
+import { DefaultAvatar } from './site/AccountMenu';
 import {
   buildCells, computeAchievements, passportNumber, zoneProgress, MAP_PROVINCES, ZONES,
   type ProvinceCell, type Zone,
@@ -207,10 +208,10 @@ export default function PassportView() {
           <PassportPage>
             <h2 className="mb-5 font-serif text-2xl">{t.infoTitle}</h2>
             <div className="flex gap-4">
-              {user?.avatar && (
-                // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện từ dịch vụ ngoài, khung nhỏ
-                <img src={user.avatar} alt="" width={96} height={120} className="h-[120px] w-[96px] shrink-0 rounded-md border border-nau-go/20 bg-kem object-cover" />
-              )}
+              {user?.avatar
+                // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện trên R2, khung nhỏ
+                ? <img src={user.avatar} alt="" width={96} height={120} className="h-[120px] w-[96px] shrink-0 rounded-md border border-nau-go/20 bg-kem object-cover" />
+                : <DefaultAvatar className="h-[120px] w-[96px] shrink-0 overflow-hidden rounded-md border border-nau-go/20" />}
               <dl className="grid min-w-0 gap-2 text-sm">
                 <div><dt className="text-[11px] uppercase tracking-wider text-nau-go">{t.holder}</dt><dd className="truncate font-serif text-lg">{holder}</dd></div>
                 <div><dt className="text-[11px] uppercase tracking-wider text-nau-go">{t.issued}</dt><dd>{issued}</dd></div>

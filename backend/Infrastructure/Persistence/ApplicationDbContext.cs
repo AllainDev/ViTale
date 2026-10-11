@@ -88,6 +88,7 @@ public class ApplicationDbContext : DbContext
             e.ToTable("passport_accounts");
             e.HasKey(x => x.Id);
             e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.AvatarKey).HasColumnName("avatar_key").HasMaxLength(200);
             e.Property(x => x.OAuthProvider).HasColumnName("oauth_provider")
              .HasConversion(
                 v => v.HasValue ? v.Value.ToString() : null,

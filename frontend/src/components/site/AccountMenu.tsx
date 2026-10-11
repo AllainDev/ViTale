@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { ChevronDown, LogOut, QrCode, User as UserIcon } from 'lucide-react';
 import type { User } from '../../context/AuthContext';
 
@@ -20,22 +20,25 @@ export interface AccountMenuProps {
   onLogout: () => void;
 }
 
+/** Ảnh mặc định khi chưa có ảnh đại diện: bóng đầu + vai trên nền kem. */
+export function DefaultAvatar({ className, style }: { className?: string; style?: CSSProperties }) {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true" className={className} style={style}>
+      <rect width="64" height="64" fill="#EDE4D3" />
+      <circle cx="32" cy="25" r="11" fill="#B9A88E" />
+      <path d="M12 60c2-12 10-18 20-18s18 6 20 18z" fill="#B9A88E" />
+    </svg>
+  );
+}
+
 export function AccountAvatar({ user, size = 28 }: { user: User; size?: number }) {
   if (user.avatar) {
     return (
-      // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện Google/Facebook, host không cố định, không cần tối ưu
+      // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện trên R2, khung nhỏ
       <img src={user.avatar} alt="" width={size} height={size} className="shrink-0 rounded-full object-cover" style={{ width: size, height: size }} />
     );
   }
-  return (
-    <span
-      aria-hidden="true"
-      className="flex shrink-0 items-center justify-center rounded-full bg-hong-sen font-heading text-sm font-semibold text-white"
-      style={{ width: size, height: size }}
-    >
-      {user.email[0]?.toUpperCase()}
-    </span>
-  );
+  return <DefaultAvatar className="shrink-0 overflow-hidden rounded-full" style={{ width: size, height: size }} />;
 }
 
 export function displayName(user: User): string {

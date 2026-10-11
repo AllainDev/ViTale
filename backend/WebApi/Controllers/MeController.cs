@@ -1,5 +1,6 @@
 using Application.DTOs.Dolls;
 using Application.Interfaces.Services;
+using Domain.Common;
 using Domain.Exceptions;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -18,12 +19,73 @@ public class MeController : BaseController
     private readonly IDollOwnershipService _svc;
     private readonly IConfiguration _config;
     private readonly ApplicationDbContext _db;
+    private readonly IStorageService _storage;
+    private readonly ILogger<MeController> _log;
 
-    public MeController(IDollOwnershipService svc, IConfiguration config, ApplicationDbContext db)
+    public MeController(IDollOwnershipService svc, IConfiguration config, ApplicationDbContext db,
+        IStorageService storage, ILogger<MeController> log)
     {
         _svc = svc;
         _config = config;
         _db = db;
+        _storage = storage;
+        _log = log;
+    }
+
+    // ── Ảnh đại diện: mỗi tài khoản 1 ảnh trên R2. Trình duyệt đã cắt vuông 256 px trước khi gửi. ──
+    private const int MaxAvatarBytes = 512 * 1024;
+    private static readonly string[] AvatarExts = { ".webp", ".png", ".jpg" };
+
+    private async Task<Domain.Entities.PassportAccount> RequireAccountAsync(CancellationToken ct)
+    {
+        var t = await GetCurrentTravelerAsync();
+        if (!t.IsRegistered || t.LinkedAccountId is null) throw new AppException("LOGIN_REQUIRED", 401, "Sign in first.");
+        return await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == t.LinkedAccountId, ct)
+            ?? throw new AppException("LOGIN_REQUIRED", 401, "Sign in first.");
+    }
+
+    /// <summary>Đổi ảnh: lưu ảnh mới + cập nhật DB TRƯỚC, rồi mới xoá ảnh cũ (lỗi giữa chừng không mất ảnh).</summary>
+    [HttpPost("avatar")]
+    [RequestSizeLimit(MaxAvatarBytes + 16 * 1024)]
+    public async Task<IActionResult> UploadAvatar(IFormFile? file, CancellationToken ct)
+    {
+        var account = await RequireAccountAsync(ct);
+        if (file is null || file.Length == 0 || file.Length > MaxAvatarBytes)
+            throw new AppException("AVATAR_INVALID", 400, "Image must be PNG, JPEG or WebP, up to 512 KB.");
+
+        using var ms = new MemoryStream();
+        await file.CopyToAsync(ms, ct);
+        var bytes = ms.ToArray();
+        // Nhận dạng theo magic bytes, không tin tên/Content-Type do client gửi.
+        var (ext, contentType) = AvatarExts
+            .Select(e => (e, r: FileValidator.ValidateImage(bytes, "avatar" + e)))
+            .Where(x => x.r.IsSuccess).Select(x => (x.e, x.r.Value!)).FirstOrDefault();
+        if (ext is null) throw new AppException("AVATAR_INVALID", 400, "Image must be PNG, JPEG or WebP, up to 512 KB.");
+
+        var key = $"avatars/{account.Id:N}/{Guid.CreateVersion7():N}{ext}";
+        var url = await _storage.UploadAsync(bytes, key, contentType, ct)
+            ?? throw new AppException("STORAGE_NOT_CONFIGURED", 503, "Storage is not configured.");
+        var old = account.SetAvatar(key);
+        await _db.SaveChangesAsync(ct);
+        await DeleteQuietlyAsync(old);
+        return Ok(new { avatarUrl = url });
+    }
+
+    [HttpDelete("avatar")]
+    public async Task<IActionResult> DeleteAvatar(CancellationToken ct)
+    {
+        var account = await RequireAccountAsync(ct);
+        var old = account.SetAvatar(null);
+        await _db.SaveChangesAsync(ct);
+        await DeleteQuietlyAsync(old);
+        return NoContent();
+    }
+
+    private async Task DeleteQuietlyAsync(string? key)
+    {
+        if (key is null) return;
+        try { await _storage.DeleteAsync(key); }
+        catch (Exception ex) { _log.LogWarning(ex, "Avatar delete failed for {Key} (object left orphaned)", key); }
     }
 
     /// <summary>Khách ẩn danh (hoặc không có phiên) ⇒ 401 LOGIN_REQUIRED — không mở khoá vào phiên ẩn danh.</summary>

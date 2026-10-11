@@ -34,6 +34,8 @@ public class AuthController : BaseController
     private readonly ILogger<AuthController> _logger;
     private readonly ApplicationDbContext _db;
 
+    private readonly Application.Interfaces.Services.IStorageService _storage;
+
     public AuthController(
         IPassportAccountRepository accounts,
         ITravelerRepository travelers,
@@ -43,8 +45,10 @@ public class AuthController : BaseController
         IEmailValidationService emailValidation,
         IConfiguration config,
         ILogger<AuthController> logger,
-        ApplicationDbContext db)
+        ApplicationDbContext db,
+        Application.Interfaces.Services.IStorageService storage)
     {
+        _storage = storage;
         _accounts = accounts;
         _travelers = travelers;
         _refreshTokens = refreshTokens;
@@ -641,7 +645,12 @@ public class AuthController : BaseController
             return Unauthorized(new { error = "Account not found" });
         }
 
-        return Ok(new { id = traveler.Id, isRegistered = true, fullName = account.FullName, email = account.Email, hasPassword = account.PasswordHash != null });
+        return Ok(new
+        {
+            id = traveler.Id, isRegistered = true, fullName = account.FullName, email = account.Email,
+            hasPassword = account.PasswordHash != null,
+            avatarUrl = account.AvatarKey is null ? null : _storage.GetPublicUrl(account.AvatarKey),
+        });
     }
 
     // ════════════════════════════════════════════════════════════════════

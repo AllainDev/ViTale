@@ -14,6 +14,9 @@ public class PassportAccount
     public string Email { get; private set; } = string.Empty;
     public string? PasswordHash { get; private set; }
     public string? FullName { get; private set; }
+
+    /// <summary>Khoá R2 của ảnh đại diện (mỗi tài khoản 1 ảnh); null ⇒ ảnh mặc định.</summary>
+    public string? AvatarKey { get; private set; }
     
     // Email verification
     public bool IsEmailVerified { get; private set; }
@@ -195,10 +198,19 @@ public class PassportAccount
         LockedAt = null;
     }
 
+    /// <summary>Đặt (hoặc xoá khi null) ảnh đại diện; trả khoá cũ để caller xoá file trên R2.</summary>
+    public string? SetAvatar(string? key)
+    {
+        var old = AvatarKey;
+        AvatarKey = key;
+        return old;
+    }
+
     public void Anonymize(DateTime nowUtc)
     {
         if (!IsDeleted) throw new InvalidOperationException("Must soft-delete before anonymize.");
         FullName = null;
+        AvatarKey = null;
         PasswordHash = null;
         OAuthProvider = null;
         OAuthUserId = null;

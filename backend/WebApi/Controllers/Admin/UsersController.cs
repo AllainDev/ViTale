@@ -25,9 +25,12 @@ public class UsersController : StaffControllerBase
     private readonly AccountSessionRevoker _sessionRevoker;
     private readonly ISubscriptionService _subs;
 
+    private readonly IStorageService _storage;
+
     public UsersController(ApplicationDbContext db, IEmailService email, IStaffAudit audit, AccountSessionRevoker sessionRevoker,
-        ISubscriptionService subs)
+        ISubscriptionService subs, IStorageService storage)
     {
+        _storage = storage;
         _db = db;
         _email = email;
         _audit = audit;
@@ -279,8 +282,10 @@ public class UsersController : StaffControllerBase
         var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
         if (!acc.IsDeleted) throw new AppException("CONFLICT", 409, "Soft-delete the account before anonymizing.");
         if (acc.AnonymizedAt is not null) return Ok(new { id = acc.Id });
+        var avatar = acc.AvatarKey;
         acc.Anonymize(DateTime.UtcNow);
         await _db.SaveChangesAsync(ct);
+        if (avatar is not null) await _storage.DeleteAsync(avatar, ct); // ảnh đại diện là dữ liệu cá nhân
         await _sessionRevoker.RevokeAllAsync(acc.Id, ct);
         await _audit.LogAsync(StaffAuditActions.UserAnonymized, "user", acc.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = acc.Id });

@@ -81,14 +81,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         }
       }
 
-      const avatarSeed = data.email || data.fullName || data.id || 'anonymous';
       setUser({
         id: data.id ?? 'unknown_id',
         email: data.email || 'Khách',
         fullName: data.fullName,
         isRegistered: data.isRegistered ?? false,
         hasPassword: data.hasPassword,
-        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${encodeURIComponent(avatarSeed)}`,
+        avatar: data.avatarUrl || undefined, // không có ⇒ hình mặc định (DefaultAvatar)
       });
       setIsAuthenticated(data.isRegistered ?? false);
       if (data.isRegistered) trackOnce('login');

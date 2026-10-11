@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BookOpen, ChevronRight, LogOut, ShieldCheck, Trash2, Inbox, Gem } from 'lucide-react';
 import { useLanguage } from '../../context/LanguageContext';
 import { format, tr, type Language } from '../../lib/i18n';
@@ -10,6 +10,8 @@ import { API_BASE_URL } from '@/lib/apiBase';
 import { request, dollsApi, type OwnedDoll } from '../../lib/api';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
+import { DefaultAvatar } from '../site/AccountMenu';
+import { avatarApi } from '../../lib/avatar';
 
 const extractCode = (data: Record<string, unknown>): string | undefined =>
   typeof data.code === 'string' ? data.code : undefined;
@@ -63,6 +65,15 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
   const [deleting, setDeleting] = useState(false);
   const [deleteText, setDeleteText] = useState('');
   const [deleteResult, setDeleteResult] = useState<string | null>(null);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const [avatarError, setAvatarError] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const changeAvatar = async (run: () => Promise<void>) => {
+    setAvatarBusy(true);
+    setAvatarError(false);
+    try { await run(); await refreshProfile(); } catch { setAvatarError(true); } finally { setAvatarBusy(false); }
+  };
 
   useEffect(() => {
     if (!user?.isRegistered) return;
@@ -199,13 +210,30 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       <div className="space-y-5">
         <GlassCard strong className={card}>
           <div className="mb-5 flex items-center gap-4">
-            {user.avatar
-              // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện từ dịch vụ ngoài, khung nhỏ
-              ? <img src={user.avatar} alt={p.avatarAlt} className="h-16 w-16 rounded-full bg-kem object-cover" />
-              : <div className="flex h-16 w-16 items-center justify-center rounded-full bg-hong-sen font-serif text-2xl text-white">{user.email[0].toUpperCase()}</div>}
+            <div className="flex shrink-0 flex-col items-center gap-1">
+              {user.avatar
+                // eslint-disable-next-line @next/next/no-img-element -- ảnh đại diện trên R2, khung nhỏ
+                ? <img src={user.avatar} alt={p.avatarAlt} className="h-16 w-16 rounded-full bg-kem object-cover" />
+                : <DefaultAvatar className="h-16 w-16 overflow-hidden rounded-full" />}
+            </div>
             <div className="min-w-0">
               <h1 className="truncate font-serif text-2xl text-muc">{savedName || user.email.split('@')[0]}</h1>
               <p className="truncate text-sm text-chu-phu">{user.email}</p>
+              <div className="mt-2 flex flex-wrap gap-3 text-sm">
+                <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" tabIndex={-1}
+                  onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void changeAvatar(() => avatarApi.upload(f)); }} />
+                <button type="button" disabled={avatarBusy} onClick={() => fileRef.current?.click()}
+                  className="min-h-11 font-medium text-hong-sen underline-offset-4 hover:underline disabled:opacity-50">
+                  {avatarBusy ? p.saving : p.avatarChange}
+                </button>
+                {user.avatar && (
+                  <button type="button" disabled={avatarBusy} onClick={() => void changeAvatar(avatarApi.remove)}
+                    className="min-h-11 text-chu-phu underline-offset-4 hover:underline disabled:opacity-50">
+                    {p.avatarRemove}
+                  </button>
+                )}
+              </div>
+              {avatarError && <p role="status" className="text-sm text-do-son">{p.avatarError}</p>}
             </div>
           </div>
           <form onSubmit={onUpdate} noValidate className="space-y-3">
