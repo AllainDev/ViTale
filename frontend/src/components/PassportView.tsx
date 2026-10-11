@@ -49,7 +49,8 @@ export default function PassportView() {
     setFailed(false);
     try {
       const [p, s] = await Promise.all([
-        destinationsApi.provinces(lang),
+        // Khách chỉ xem sổ mẫu (34 ô tỉnh lấy từ MAP_PROVINCES tĩnh) ⇒ API tỉnh lỗi vẫn hiện sổ + nút đăng nhập.
+        destinationsApi.provinces(lang).catch((e: unknown) => { if (isAuthenticated) throw e; return []; }),
         isAuthenticated ? gamificationApi.getStatus() : Promise.resolve(null),
       ]);
       setProvinces(p);
