@@ -83,14 +83,17 @@ export function checkpointSource(): MapSource {
       return [...byCode.values()];
     },
     province: async (code, lang) => {
-      const list = (await load()).checkpoints.filter((c) => c.provinceCode === code);
+      // Điểm đã công khai có ảnh + câu chuyện ⇒ lấy bản đầy đủ; điểm chưa công khai chỉ có tên + toạ độ.
+      const [all, published] = await Promise.all([load(), destinationsApi.province(code, lang).catch(() => null)]);
+      const full = new Map((published?.destinations ?? []).map((d) => [d.id, d]));
+      const list = all.checkpoints.filter((c) => c.provinceCode === code);
       if (list.length === 0) return null;
       return {
-        provinceCode: code, name: code,
-        destinations: list.map((c) => ({
+        provinceCode: code, name: published?.name ?? code,
+        destinations: list.map((c) => full.get(c.id) ?? {
           id: c.id, name: name(c, lang), placeType: 'spot' as const, latitude: c.latitude, longitude: c.longitude,
           radiusMeters: c.radiusMeters ?? 100, summary: null, story: null, images: [],
-        })),
+        }),
       };
     },
   };

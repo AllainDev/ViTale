@@ -325,7 +325,7 @@ try
                 ("/api/v1/chat/message",             false, 20,  60),
                 ("/api/v1/chat/stream",              false, 20,  60),  // V-033: FE chỉ dùng stream
                 ("/api/v1/chat/accessory",           true,  30,  60),  // V-32.9h: per-IP 30 req/phút cho accessory tap UX
-                ("/api/v1/chat/tts",                 true,  20,  60),  // nút loa: mỗi lần bấm = 1 lượt gọi TTS trả phí
+                ("/api/v1/chat/tts",                 true,  60,  60),  // giọng đọc theo câu: 1 câu trả lời ≈ 3–8 lượt TTS
                 ("/api/v1/me/avatar",                false, 10,  60),  // đổi/xoá ảnh đại diện
                 ("/api/v1/checkins",                 false, 10,  60),
                 ("/api/v1/vouchers/claim",           false, 5,   60),

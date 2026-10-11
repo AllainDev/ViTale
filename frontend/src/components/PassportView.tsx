@@ -4,7 +4,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { gamificationApi, type GamificationStatus, type CheckinResult } from '../lib/api';
-import dynamic from 'next/dynamic';
 import { checkpointSource, destinationsApi, type ProvinceDetail, type ProvinceSummary } from '../lib/destinationsApi';
 import { useLanguage } from '../context/LanguageContext';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +14,7 @@ import { PassportBook, type BookPage } from './passport/PassportBook';
 import { PassportPage } from './passport/PassportPage';
 import { StampGrid, Stitch } from './passport/StampGrid';
 import { VisaStamps } from './passport/VisaStamps';
+import { PassportMap } from './passport/PassportMap';
 import { DefaultAvatar } from './site/AccountMenu';
 import {
   buildCells, computeAchievements, passportNumber, zoneProgress, MAP_PROVINCES, ZONES,
@@ -26,11 +26,6 @@ export const CHECKIN_EVENT = 'vitale:checkin';
 
 type Popup = { code: string; detail: ProvinceDetail | null; loading: boolean; error: boolean };
 
-// Bản đồ tương tác dưới cuốn sổ — tải động, chỉ ở trình duyệt (d3-geo + 34 path).
-const DestinationMap = dynamic(() => import('./destinations/DestinationMap'), {
-  ssr: false,
-  loading: () => <div className="h-[125svw] w-full md:h-[min(100svh,1100px)]" aria-hidden="true" />,
-});
 
 /**
  * V3-13: Hộ chiếu số dạng cuốn sổ — Bìa → Thông tin → Dấu Bắc/Trung/Nam → Thị thực.
@@ -88,6 +83,11 @@ export default function PassportView() {
     window.addEventListener(CHECKIN_EVENT, onCheckin);
     return () => window.removeEventListener(CHECKIN_EVENT, onCheckin);
   }, [provinces]);
+
+  const visitedIds = useMemo(
+    () => new Set(provinces.flatMap((p) => p.pins.filter((x) => x.visited).map((x) => x.id))),
+    [provinces],
+  );
 
   const names = useMemo(
     () => Object.fromEntries(MAP_PROVINCES.map((p) => [p.id, lang === 'vi' ? p.name : p.nameEn])),
@@ -250,11 +250,11 @@ export default function PassportView() {
       <PassportBook pages={pages} t={t} reducedMotion={reduced} shake={shake} />
       {!isAuthenticated && <div className="mt-6 flex justify-center">{loginBtn}</div>}
       {isAuthenticated && status && (
-        <section className="mx-auto mt-12 max-w-5xl" aria-labelledby="passport-map-title">
+        <section className="mx-auto mt-12 max-w-6xl" aria-labelledby="passport-map-title">
           <h2 id="passport-map-title" className="font-serif text-2xl text-muc md:text-3xl">{t.mapTitle}</h2>
           <p className="mt-2 text-sm text-nau-go">{t.mapLead}</p>
           <div className="mt-4">
-            <DestinationMap t={tr(lang).journey.map as Translations['journey']['map']} language={lang} source={source} />
+            <PassportMap provinces={provinces} language={lang} t={tr(lang).journey.map as Translations['journey']['map']} onOpen={open} />
           </div>
         </section>
       )}
@@ -271,7 +271,7 @@ export default function PassportView() {
             isAuthenticated={isAuthenticated}
             reducedMotion={reduced}
             t={tr(lang).journey.map as Translations['journey']['map']}
-            initialTab={isAuthenticated ? 'location' : undefined}
+            visitedIds={visitedIds}
             onClose={close}
           />
         </div>

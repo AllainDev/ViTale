@@ -1,15 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { X } from 'lucide-react';
+import { ArrowLeft, ChevronRight, MapPinCheck, X } from 'lucide-react';
 import type { Language, Translations } from '../../lib/i18n';
 import type { ProvinceDetail } from '../../lib/destinationsApi';
 import { PhotosTab } from './tabs/PhotosTab';
 import { LocationTab } from './tabs/LocationTab';
 import { StoryTab } from './tabs/StoryTab';
 import { track } from '../../lib/analytics';
-
-type Tab = 'photos' | 'location' | 'story';
 
 interface Props {
   provinceName: string;
@@ -22,8 +20,8 @@ interface Props {
   isAuthenticated: boolean;
   reducedMotion: boolean;
   t: Translations['journey']['map'];
-  /** Hộ chiếu số: điểm chưa có ảnh ⇒ mở thẳng tab Vị trí & check-in. */
-  initialTab?: Tab;
+  /** Điểm đã check-in (hiện dấu ✓ trong danh sách). */
+  visitedIds?: ReadonlySet<string>;
   onClose: () => void;
 }
 
@@ -33,14 +31,14 @@ const FOCUSABLE = 'a[href], button:not([disabled]), iframe, [tabindex]:not([tabi
  * V3-12: popup điểm đến — desktop panel kính mờ bên phải (~40%), mobile bottom sheet kéo xuống để đóng.
  * `role=dialog aria-modal`, bẫy focus, Esc đóng; trả focus do DestinationMap lo.
  */
-export function DestinationPopup({ provinceName, detail, initialId, loading, error, language, isAuthenticated, reducedMotion, t, initialTab, onClose }: Props) {
+export function DestinationPopup({ provinceName, detail, initialId, loading, error, language, isAuthenticated, reducedMotion, t, visitedIds, onClose }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [tab, setTab] = useState<Tab>(initialTab ?? 'photos');
   const [chosen, setChosen] = useState<string | null>(initialId);
   const [drag, setDrag] = useState(0);
   const dragStart = useRef<number | null>(null);
   const destinations = detail?.destinations ?? [];
-  const d = destinations.find((x) => x.id === chosen) ?? destinations[0];
+  // Danh sách điểm (cuộn dọc) ⇒ bấm một điểm mở chi tiết; tỉnh chỉ có 1 điểm ⇒ mở thẳng chi tiết.
+  const d = destinations.find((x) => x.id === chosen) ?? (destinations.length === 1 ? destinations[0] : undefined);
   const p = t.popup;
 
   // Hiện: lò xo nhẹ (scale .92→1, y 24→0, mờ→rõ) ~320 ms; giảm chuyển động ⇒ hiện ngay.
@@ -80,10 +78,6 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
     if (drag > h * 0.3) onClose(); else setDrag(0);
   };
 
-  // Điểm chưa có ảnh lẫn câu chuyện (bản đồ hộ chiếu) ⇒ chỉ còn tab Vị trí.
-  const tabs: Tab[] = d && d.images.length === 0 && !d.story ? ['location'] : ['photos', 'location', 'story'];
-  const shown = tabs.includes(tab) ? tab : tabs[0];
-
   return (
     <div
       ref={ref}
@@ -107,9 +101,17 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
       </div>
 
       <div className="flex items-start justify-between gap-3 px-5 pt-1 md:px-6 md:pt-6">
-        <div className="min-w-0">
-          <p className="jn-meta text-nau-go">{provinceName}</p>
-          <h3 id="dest-popup-title" className="mt-1 font-serif text-2xl font-light leading-tight text-muc">{d?.name ?? provinceName}</h3>
+        <div className="flex min-w-0 items-start gap-2">
+          {d && destinations.length > 1 && (
+            <button type="button" onClick={() => setChosen(null)} aria-label={p.back}
+              className="-ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muc hover:bg-muc/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+              <ArrowLeft className="h-5 w-5" strokeWidth={1.75} />
+            </button>
+          )}
+          <div className="min-w-0">
+            <p className="jn-meta text-nau-go">{provinceName}</p>
+            <h3 id="dest-popup-title" className="mt-1 font-serif text-2xl font-light leading-tight text-muc">{d?.name ?? provinceName}</h3>
+          </div>
         </div>
         <button type="button" onClick={onClose} aria-label={p.close}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muc hover:bg-muc/5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
@@ -117,18 +119,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
         </button>
       </div>
 
-      {destinations.length > 1 && (
-        <div className="mt-3 flex gap-2 overflow-x-auto px-5 pb-1 md:px-6" role="group" aria-label={p.choose}>
-          {destinations.map((x) => (
-            <button key={x.id} type="button" aria-pressed={x.id === d?.id} onClick={() => { setChosen(x.id); setTab(initialTab ?? 'photos'); }}
-              className={`min-h-11 shrink-0 rounded-full border px-4 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${x.id === d?.id ? 'border-hong-sen bg-hong-sen text-white' : 'border-muc/15 bg-white text-muc hover:border-muc/40'}`}>
-              {x.name}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {loading || !d ? (
+      {loading || destinations.length === 0 ? (
         <div className="flex flex-1 items-center justify-center px-6 py-16 text-sm text-nau-go">
           {error ? t.loadError : (
             // V3-15: skeleton ảnh + vài dòng chữ thay vòng quay
@@ -140,29 +131,39 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
           )}
         </div>
       ) : (
-        <>
-          <div role="tablist" aria-label={d.name} className="mt-4 flex shrink-0 gap-1 border-b border-muc/10 px-5 md:px-6">
-            {tabs.map((k) => (
-              <button key={k} type="button" role="tab" id={`dest-tab-${k}`} aria-selected={shown === k} aria-controls={`dest-panel-${k}`}
-                onClick={() => setTab(k)}
-                onKeyDown={(e) => {
-                  if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-                  const next = tabs[(tabs.indexOf(k) + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-                  setTab(next);
-                  document.getElementById(`dest-tab-${next}`)?.focus();
-                }}
-                tabIndex={shown === k ? 0 : -1}
-                className={`-mb-px min-h-11 border-b-2 px-3 text-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen ${shown === k ? 'border-hong-sen font-medium text-hong-sen' : 'border-transparent text-nau-go hover:text-muc'}`}>
-                {p.tabs[k]}
-              </button>
-            ))}
-          </div>
-          <div role="tabpanel" id={`dest-panel-${shown}`} aria-labelledby={`dest-tab-${shown}`} className="min-h-0 flex-1 overflow-y-auto px-5 py-5 md:px-6">
-            {shown === 'photos' && <PhotosTab key={d.id} images={d.images} name={d.name} t={p} language={language} />}
-            {shown === 'location' && <LocationTab key={d.id} destination={d} isAuthenticated={isAuthenticated} language={language} t={p} />}
-            {shown === 'story' && <StoryTab summary={d.summary} story={d.story} t={p} />}
-          </div>
-        </>
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4 md:px-6">
+          {!d ? (
+            <ul aria-label={p.choose} className="space-y-2">
+              {destinations.map((x) => {
+                const thumb = x.images[0]?.thumbUrl ?? x.images[0]?.url;
+                const visited = visitedIds?.has(x.id);
+                return (
+                  <li key={x.id}>
+                    <button type="button" onClick={() => setChosen(x.id)}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-muc/10 bg-white/70 p-2 pr-3 text-left transition-colors hover:border-hong-sen/40 hover:bg-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen">
+                      {thumb
+                        // eslint-disable-next-line @next/next/no-img-element -- ảnh nhỏ R2
+                        ? <img src={thumb} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-xl bg-kem object-cover" />
+                        : <span aria-hidden className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-vang-non/30 font-serif text-xl text-nau-go">{x.name[0]}</span>}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium text-muc">{x.name}</span>
+                        {x.summary && <span className="mt-0.5 line-clamp-2 block text-sm text-nau-go">{x.summary}</span>}
+                      </span>
+                      {visited && <MapPinCheck aria-label={p.visited} className="h-5 w-5 shrink-0 text-xanh-la" strokeWidth={1.75} />}
+                      <ChevronRight aria-hidden className="h-5 w-5 shrink-0 text-nau-go" strokeWidth={1.75} />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div key={d.id} className="space-y-6">
+              {d.images.length > 0 && <PhotosTab images={d.images} name={d.name} t={p} language={language} />}
+              <StoryTab summary={d.summary} story={d.story} t={p} />
+              <LocationTab destination={d} isAuthenticated={isAuthenticated} language={language} t={p} />
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

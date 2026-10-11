@@ -585,7 +585,7 @@ export const vi = {
   },
   passportBook: {
     mapTitle: "Bản đồ check-in",
-    mapLead: "Tỉnh tô vàng là nơi có điểm check-in. Bấm vào để xem các điểm trong tỉnh, chỉ đường và check-in khi bạn đến nơi. Ghim xanh là chỗ bạn đã ghé.",
+    mapLead: "Tỉnh tô vàng là nơi có điểm check-in, vàng đậm là nơi bạn đã ghé. Bấm vào tỉnh để xem các điểm, câu chuyện, chỉ đường và check-in khi đến nơi.",
     coverTitle: "HỘ CHIẾU SỐ",
     coverSub: "Việt Nam · ViTale",
     holder: "Chủ hộ chiếu",
@@ -734,6 +734,8 @@ export const vi = {
       count: "{count} điểm đến",
       mapLabel: "Bản đồ 34 tỉnh, thành Việt Nam. Tỉnh có điểm đến bấm được.",
       popup: {
+        back: "Quay lại danh sách",
+        visited: "Đã check-in",
         close: "Đóng",
         choose: "Điểm đến trong tỉnh",
         tabs: { photos: "Ảnh", location: "Vị trí & GPS", story: "Câu chuyện" },

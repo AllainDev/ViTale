@@ -5,7 +5,6 @@ import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
 import { useTypewriter } from '@/hooks/useTypewriter';
 import { stopSpeech } from '@/lib/tts';
-import { SpeakButton } from './SpeakButton';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 
@@ -187,10 +186,6 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
               <>
                 {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
                 <AssistantContent content={m.content} animate={isStreaming && i === messages.length - 1} />
-                {/* Nút loa khi câu trả lời đã nhận đủ (không hiện cho bubble lỗi 'system'). */}
-                {m.role === 'assistant' && m.content && !(isStreaming && i === messages.length - 1) && (
-                  <SpeakButton id={m.id} text={m.content} language={language} />
-                )}
               </>
             )}
           </div>

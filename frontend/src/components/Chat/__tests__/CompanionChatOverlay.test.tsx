@@ -85,7 +85,7 @@ describe('CompanionChatOverlay', () => {
     jest.useRealTimers();
   });
 
-  it('shows a speaker button only on finished assistant answers', () => {
+  it('không còn nút loa nghe lại (giọng đọc tự chạy 1 lần lúc trả lời)', () => {
     useChatMock.mockReturnValue({
       messages: [
         { id: '1', role: 'user', content: 'Hỏi' },
@@ -97,7 +97,7 @@ describe('CompanionChatOverlay', () => {
       language: 'vi',
     });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getAllByTestId('speak-button')).toHaveLength(1);
+    expect(screen.queryAllByTestId('speak-button')).toHaveLength(0);
   });
 
   it('hides avatar action tags from the answer text', () => {

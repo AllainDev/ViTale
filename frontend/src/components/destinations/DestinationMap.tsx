@@ -1,14 +1,12 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { geoMercator } from 'd3-geo';
 import mapData from '../../data/vnMap34.json';
 import { format, type Language, type Translations } from '../../lib/i18n';
-import { destinationsApi, type MapSource, type ProvinceDetail, type ProvinceSummary } from '../../lib/destinationsApi';
-import { useAuth } from '../../context/AuthContext';
+import { destinationsApi, type ProvinceSummary } from '../../lib/destinationsApi';
 import { usePrefersReducedMotion } from '../journey/ui';
-import { DestinationPopup } from './DestinationPopup';
-import { fitViewBox, layoutLabels, type Box } from './placeLabelLayout';
+import { layoutLabels, type Box } from './placeLabelLayout';
 import { useViewBoxZoom } from './useViewBoxZoom';
 
 interface Province { id: string; name: string; nameEn: string; d: string; centroid: [number, number]; bbox: [number, number, number, number] }
@@ -29,26 +27,16 @@ const PINS_MS = 2300; // ghim nảy lên ⇒ tổng < 3 s
 const INK = '#2C2923';
 const SEA_LABEL: [number, number] = [880, 540]; // giữa Hoàng Sa và Trường Sa, xa bờ (toạ độ vnMap34.seaLabel nằm sát bờ Quy Nhơn)
 
-interface Pin { id: string; name: string; province: string; x: number; y: number; visited?: boolean }
+interface Pin { id: string; name: string; province: string; x: number; y: number }
 
 /**
- * V3-12: bản đồ 34 tỉnh tràn viền. Vẽ nét khi cuộn tới (1 lần), hover tỉnh có điểm đến ⇒ nổi + tooltip,
- * bấm ⇒ zoom vào tỉnh + popup Ảnh / Vị trí & GPS / Câu chuyện. Tỉnh không có điểm đến không bấm được.
+ * V3-12: bản đồ 34 tỉnh tràn viền. Vẽ nét khi cuộn tới (1 lần), hover tỉnh có điểm đến ⇒ nổi + tooltip.
+ * Chỉ để ngắm — không bấm, không popup (chi tiết điểm + check-in nằm ở bản đồ Hộ chiếu số).
  */
-interface MapProps {
-  t: Translations['journey']['map'];
-  language: Language;
-  /** Mặc định: điểm công khai. Hộ chiếu số truyền checkpointSource() ⇒ mọi điểm check-in, tỉnh có điểm tô vàng, điểm đã ghé ghim xanh. */
-  source?: MapSource;
-}
-
-export default function DestinationMap({ t, language, source }: MapProps) {
-  const api = source ?? destinationsApi;
-  const passport = !!source;
+export default function DestinationMap({ t, language }: { t: Translations['journey']['map']; language: Language }) {
   const reduced = usePrefersReducedMotion();
-  const { isAuthenticated } = useAuth();
   const wrap = useRef<HTMLDivElement>(null);
-  const { svgRef, box, zoomTo } = useViewBoxZoom(FULL, reduced ? 0 : 450);
+  const { svgRef, box } = useViewBoxZoom(FULL, reduced ? 0 : 450);
 
   const [visible, setVisible] = useState(false);
   const [drawDone, setDrawDone] = useState(false);
@@ -56,12 +44,6 @@ export default function DestinationMap({ t, language, source }: MapProps) {
   const [summaries, setSummaries] = useState<Map<string, ProvinceSummary>>(new Map());
   const [loadError, setLoadError] = useState(false);
   const [hover, setHover] = useState<{ id: string; x: number; y: number } | null>(null);
-  const [selected, setSelected] = useState<{ province: string; pin: string | null } | null>(null);
-  const [detail, setDetail] = useState<ProvinceDetail | null>(null);
-  const [detailState, setDetailState] = useState<'idle' | 'loading' | 'error'>('idle');
-  const cache = useRef(new Map<string, Promise<ProvinceDetail | null>>());
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const returnFocus = useRef<SVGElement | null>(null);
 
   // Vào viewport ⇒ vẽ + tải danh sách tỉnh (1 lần).
   useEffect(() => {
@@ -79,12 +61,12 @@ export default function DestinationMap({ t, language, source }: MapProps) {
   useEffect(() => {
     if (!visible) return;
     let alive = true;
-    api.provinces(language)
+    destinationsApi.provinces(language)
       .then((list) => { if (alive) setSummaries(new Map(list.map((p) => [p.provinceCode, p]))); })
       .catch(() => { if (alive) setLoadError(true); });
     const done = setTimeout(() => setDrawDone(true), reduced ? 0 : PINS_MS + 400);
     return () => { alive = false; clearTimeout(done); };
-  }, [visible, language, reduced, api]);
+  }, [visible, language, reduced]);
 
   useEffect(() => {
     const el = wrap.current;
@@ -96,54 +78,14 @@ export default function DestinationMap({ t, language, source }: MapProps) {
 
   // Đơn vị viewBox / 1 px màn hình (preserveAspectRatio meet).
   const unit = Math.max(box.w / Math.max(size.w, 1), box.h / Math.max(size.h, 1));
-  const isDesktop = size.w >= 768;
 
-  const loadDetail = useCallback((code: string) => {
-    let p = cache.current.get(code);
-    if (!p) {
-      p = api.province(code, language);
-      p.catch(() => cache.current.delete(code));
-      cache.current.set(code, p);
-    }
-    return p;
-  }, [language, api]);
-  useEffect(() => { cache.current.clear(); }, [api]);
-
-  const open = (code: string, pin: string | null, from: SVGElement | null) => {
-    const prov = data.provinces.find((p) => p.id === code);
-    if (!prov) return;
-    returnFocus.current = from;
-    setSelected({ province: code, pin });
-    setHover(null);
-    setDetail(null);
-    setDetailState('loading');
-    zoomTo(fitViewBox(prov.bbox, size.w / Math.max(size.h, 1), 0.15, isDesktop ? 0.42 : 0, isDesktop ? 0 : 0.55));
-    loadDetail(code)
-      .then((d) => { setDetail(d); setDetailState(d ? 'idle' : 'error'); })
-      .catch(() => setDetailState('error'));
-  };
-
-  const close = useCallback(() => {
-    setSelected(null);
-    zoomTo(FULL);
-    const el = returnFocus.current;
-    if (el) setTimeout(() => el.focus(), 0);
-  }, [zoomTo]);
-
-  // Esc khi focus không nằm trong popup (vd vừa bấm bằng chuột).
-  useEffect(() => {
-    if (!selected) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [selected, close]);
 
   const pins: Pin[] = useMemo(() => {
     const out: Pin[] = [];
     for (const s of summaries.values()) {
       for (const p of s.pins ?? []) {
         const xy = projection([p.longitude, p.latitude]);
-        if (xy) out.push({ id: p.id, name: p.name, province: s.provinceCode, x: xy[0], y: xy[1], visited: p.visited });
+        if (xy) out.push({ id: p.id, name: p.name, province: s.provinceCode, x: xy[0], y: xy[1] });
       }
     }
     return out;
@@ -151,8 +93,7 @@ export default function DestinationMap({ t, language, source }: MapProps) {
 
   const labels = useMemo(() => {
     if (!drawDone && !reduced) return [];
-    const inside = pins.filter((p) => p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y && p.y <= box.y + box.h
-      && (!selected || p.province === selected.province));
+    const inside = pins.filter((p) => p.x >= box.x && p.x <= box.x + box.w && p.y >= box.y && p.y <= box.y + box.h);
     // Vùng cấm: nhãn Hoàng Sa / Trường Sa (2 dòng) + Biển Đông.
     const fs = 11 * unit;
     const isl = (k: 'hoangSa' | 'truongSa', text: string): Box => {
@@ -164,28 +105,23 @@ export default function DestinationMap({ t, language, source }: MapProps) {
     const obstacles = [isl('hoangSa', t.hoangsa), isl('truongSa', t.truongsa),
       { x: SEA_LABEL[0] - seaW / 2, y: SEA_LABEL[1] - 16 * unit, w: seaW, h: 20 * unit }];
     return layoutLabels(inside.map((p) => ({ id: p.id, x: p.x, y: p.y, text: p.name })), 13 * unit, box, 10 * unit, obstacles);
-  }, [pins, box, unit, drawDone, reduced, selected, t]);
+  }, [pins, box, unit, drawDone, reduced, t]);
 
   const nameOf = (p: Province) => (language === 'vi' ? p.name : p.nameEn);
   const shown = visible || reduced;
   const animate = !reduced;
   const hovered = hover ? data.provinces.find((p) => p.id === hover.id) : null;
-  const selectedProv = selected ? data.provinces.find((p) => p.id === selected.province) : null;
   const pinById = new Map(pins.map((p) => [p.id, p]));
 
   const onEnter = (p: Province, e: React.PointerEvent | React.FocusEvent) => {
-    if (selected) return;
     const rect = wrap.current!.getBoundingClientRect();
     const pt = 'clientX' in e ? { x: e.clientX - rect.left, y: e.clientY - rect.top } : {
       x: ((p.centroid[0] - box.x) / unit), y: ((p.centroid[1] - box.y) / unit),
     };
     setHover({ id: p.id, ...pt });
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    hoverTimer.current = setTimeout(() => { void loadDetail(p.id).catch(() => undefined); }, 150);
   };
   const onLeave = () => {
     setHover(null);
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
   };
 
   const fade = (delay: number): React.CSSProperties => (animate
@@ -203,13 +139,11 @@ export default function DestinationMap({ t, language, source }: MapProps) {
         aria-label={t.mapLabel}
       >
         {/* biển — bấm ⇒ đóng popup, về toàn quốc */}
-        <rect x={-5000} y={-5000} width={11000} height={11100} fill="transparent" onClick={() => selected && close()} />
 
         <g>
           {data.provinces.map((p, i) => {
             const s = summaries.get(p.id);
             const active = !!s && s.destinationCount > 0;
-            const dim = selected && selected.province !== p.id;
             const drawStyle: React.CSSProperties = animate && !drawDone
               ? { strokeDasharray: 1, strokeDashoffset: shown ? 0 : 1, transition: `stroke-dashoffset ${DRAW_MS}ms ease ${i * 25}ms, fill-opacity 900ms ease ${600 + i * 25}ms, opacity 300ms` }
               : { transition: 'opacity 300ms, fill 200ms' };
@@ -220,37 +154,31 @@ export default function DestinationMap({ t, language, source }: MapProps) {
                 pathLength={1}
                 data-province={p.id}
                 data-active={active ? 'true' : 'false'}
-                fill={active ? (hover?.id === p.id ? '#F3D9A4' : passport ? '#F1D58A' : '#F7EBCB') : '#FFF7E3'}
+                fill={active ? (hover?.id === p.id ? '#F3D9A4' : '#F7EBCB') : '#FFF7E3'}
                 fillOpacity={shown ? 1 : 0}
                 stroke={INK}
                 strokeOpacity={0.8}
                 strokeWidth={drawDone || !animate ? 0.9 : 0.9 * unit}
                 strokeLinejoin="round"
                 vectorEffect={drawDone || !animate ? 'non-scaling-stroke' : undefined}
-                opacity={dim ? 0.35 : 1}
-                style={{ ...drawStyle, cursor: active ? 'pointer' : 'default', outline: 'none' }}
-                role={active ? 'button' : undefined}
+                style={{ ...drawStyle, cursor: 'default', outline: 'none' }}
                 tabIndex={active ? 0 : undefined}
                 aria-label={active ? `${nameOf(p)} · ${format(t.count, { count: s!.destinationCount })}` : undefined}
                 onPointerEnter={active ? (e) => onEnter(p, e) : undefined}
-                onPointerMove={active && !selected ? (e) => {
+                onPointerMove={active ? (e) => {
                   const rect = wrap.current!.getBoundingClientRect();
                   setHover({ id: p.id, x: e.clientX - rect.left, y: e.clientY - rect.top });
                 } : undefined}
                 onPointerLeave={active ? onLeave : undefined}
                 onFocus={active ? (e) => onEnter(p, e) : undefined}
                 onBlur={active ? onLeave : undefined}
-                onClick={active ? (e) => open(p.id, null, e.currentTarget) : undefined}
-                onKeyDown={active ? (e) => {
-                  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(p.id, null, e.currentTarget); }
-                } : undefined}
               />
             );
           })}
         </g>
 
         {/* tỉnh đang hover / chọn: vẽ lại phía trên, nổi 3 px + bóng mềm (chỉ trang trí) */}
-        {[hovered, selectedProv].filter((p, i, a): p is Province => !!p && a.indexOf(p) === i).map((p) => (
+        {[hovered].filter((p): p is Province => !!p).map((p) => (
           <path
             key={`lift-${p.id}`}
             d={p.d}
@@ -292,22 +220,17 @@ export default function DestinationMap({ t, language, source }: MapProps) {
         {/* ghim điểm đến */}
         <g>
           {pins.map((p, i) => {
-            const dim = selected && selected.province !== p.province;
             const popIn: React.CSSProperties = animate
               ? { transformBox: 'fill-box', transformOrigin: 'center', transform: shown ? 'scale(1)' : 'scale(0)', transition: `transform 420ms cubic-bezier(.34,1.56,.64,1) ${PINS_MS + Math.min(i, 30) * 15}ms, opacity 300ms` }
               : {};
             return (
-              <g key={p.id} opacity={dim ? 0.25 : 1} style={popIn}>
+              <g key={p.id} style={popIn}>
                 <circle cx={p.x} cy={p.y} r={4.5 * unit} fill="#B86F50" className={reduced ? undefined : 'jn-dot-pulse'} style={{ animationDelay: `${(i % 8) * 0.3}s` }} pointerEvents="none" />
-                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill={selected?.pin === p.id ? '#B83A72' : p.visited ? '#4C7A4F' : '#B86F50'} stroke="#FFF7E3" strokeWidth={1.5 * unit} pointerEvents="none" />
+                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill="#B86F50" stroke="#FFF7E3" strokeWidth={1.5 * unit} pointerEvents="none" />
                 <circle
                   cx={p.x} cy={p.y} r={22 * unit} fill="transparent"
                   data-pin={p.id}
-                  role="button"
-                  tabIndex={-1}
                   aria-label={p.name}
-                  style={{ cursor: 'pointer' }}
-                  onClick={(e) => { e.stopPropagation(); open(p.province, p.id, e.currentTarget); }}
                 />
               </g>
             );
@@ -325,7 +248,7 @@ export default function DestinationMap({ t, language, source }: MapProps) {
         </g>
       </svg>
 
-      {hover && !selected && (() => {
+      {hover && (() => {
         const p = data.provinces.find((x) => x.id === hover.id);
         const s = summaries.get(hover.id);
         if (!p || !s) return null;
@@ -339,22 +262,6 @@ export default function DestinationMap({ t, language, source }: MapProps) {
 
       {loadError && <p className="absolute inset-x-0 bottom-4 text-center text-sm text-nau-go">{t.loadError}</p>}
 
-      {selected && selectedProv && (
-        <DestinationPopup
-          key={`${selected.province}-${selected.pin ?? ''}`}
-          provinceName={nameOf(selectedProv)}
-          detail={detail}
-          initialId={selected.pin}
-          loading={detailState === 'loading'}
-          error={detailState === 'error'}
-          language={language}
-          isAuthenticated={isAuthenticated}
-          reducedMotion={reduced}
-          t={t}
-          initialTab={passport ? 'location' : undefined}
-          onClose={close}
-        />
-      )}
     </div>
   );
 }

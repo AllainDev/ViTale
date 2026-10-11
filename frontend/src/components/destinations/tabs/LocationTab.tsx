@@ -67,12 +67,6 @@ export function LocationTab({ destination: d, isAuthenticated, language, t }: Pr
 
   return (
     <div className="space-y-5">
-      <iframe
-        title={d.name}
-        loading="lazy"
-        className="h-48 w-full rounded-xl border border-muc/10"
-        src={`https://www.openstreetmap.org/export/embed.html?bbox=${d.longitude - 0.02},${d.latitude - 0.015},${d.longitude + 0.02},${d.latitude + 0.015}&layer=mapnik&marker=${d.latitude},${d.longitude}`}
-      />
 
       <div className="flex flex-wrap gap-3">
         <button type="button" onClick={locate} disabled={busy} className={`${btn} border border-muc/20 bg-white text-muc hover:bg-kem disabled:opacity-60`}>

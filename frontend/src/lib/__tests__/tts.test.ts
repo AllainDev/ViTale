@@ -1,0 +1,38 @@
+import { feedSpeech, sentenceCut, stopSpeech } from '../tts';
+
+describe('sentenceCut', () => {
+  it('chưa đủ câu dài ⇒ chờ', () => {
+    expect(sentenceCut('Ừ. Hồ Gươm', false)).toBe(0);
+  });
+  it('cắt ở dấu kết câu đầu tiên sau 40 ký tự', () => {
+    const s = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. Sáng sớm';
+    expect(s.slice(0, sentenceCut(s, false))).toBe('Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi.');
+  });
+  it('xong stream ⇒ đọc hết phần còn lại', () => {
+    expect(sentenceCut('Hết', true)).toBe(3);
+  });
+});
+
+describe('feedSpeech', () => {
+  const bodies: string[] = [];
+  beforeEach(() => {
+    bodies.length = 0;
+    global.fetch = jest.fn(async (_url, init) => {
+      bodies.push(JSON.parse(String((init as RequestInit).body)).text);
+      return { ok: true, blob: async () => new Blob() } as Response;
+    }) as unknown as typeof fetch;
+    global.URL.createObjectURL = jest.fn(() => 'blob:x');
+    global.URL.revokeObjectURL = jest.fn();
+  });
+  afterEach(() => stopSpeech());
+
+  it('chữ stream tới đâu đọc tới câu đó, mỗi câu đúng 1 lần', () => {
+    const a = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. ';
+    const b = 'Sáng sớm người ta đi bộ quanh hồ và uống trà đá.';
+    feedSpeech('m1', a, false);
+    feedSpeech('m1', a + 'Sáng', false);
+    feedSpeech('m1', a + b, true);
+    feedSpeech('m1', a + b, true);
+    expect(bodies).toEqual([a.trim(), b]);
+  });
+});

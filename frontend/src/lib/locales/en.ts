@@ -582,7 +582,7 @@ export const en: Messages = {
   },
   passportBook: {
     mapTitle: "Check-in map",
-    mapLead: "Gold provinces have check-in spots. Tap one to see its places, get directions and check in when you arrive. Green pins are places you have visited.",
+    mapLead: "Gold provinces have check-in spots; darker gold means you have visited. Tap a province to see its places, stories, directions and check in when you arrive.",
     coverTitle: "DIGITAL PASSPORT",
     coverSub: "Viet Nam · ViTale",
     holder: "Holder",
@@ -731,6 +731,8 @@ export const en: Messages = {
       count: "{count} places",
       mapLabel: "Map of Vietnam's 34 provinces. Provinces with places can be opened.",
       popup: {
+        back: "Back to list",
+        visited: "Checked in",
         close: "Close",
         choose: "Places in this province",
         tabs: { photos: "Photos", location: "Location & GPS", story: "Story" },

@@ -16,6 +16,7 @@ import { clearPendingChat, getPendingChat, savePendingChat } from '@/lib/pending
 import { reportClientError } from '@/lib/clientLog';
 import { getQuotaGreeting } from '@/lib/api/quota';
 import { track } from '@/lib/analytics';
+import { feedSpeech } from '@/lib/tts';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
@@ -218,6 +219,15 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   // Không đọc sessionStorage lúc khởi tạo: HTML dựng sẵn không có quota ⇒ lệch hydration
   // (chip gợi ý hiện ở client mà không có ở server). Đọc bản lưu tạm sau khi mount.
   const [quota, setQuota] = useState<ChatQuota | null>(null);
+  // Câu trả lời đang được đọc to (mỗi câu trả lời chỉ đọc 1 lần, lúc vừa sinh ra).
+  const liveReplyRef = useRef<string | null>(null);
+  useEffect(() => {
+    const id = liveReplyRef.current;
+    if (!id) return;
+    const m = messages.find((x) => x.id === id);
+    if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming);
+    if (!isStreaming) liveReplyRef.current = null;
+  }, [messages, isStreaming]);
   // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
   useEffect(() => { setQuota((q) => q ?? readServerQuota()); }, []);
 
@@ -396,6 +406,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       timestamp: Date.now(),
     };
     const assistantId = crypto.randomUUID();
+    liveReplyRef.current = assistantId;
     setMessages((prev) => [...prev, userMsg, { id: assistantId, role: 'assistant', content: '', timestamp: Date.now() }]);
     setIsStreaming(true);
     setIsReasoning(true);
@@ -495,6 +506,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       timestamp: Date.now(),
     };
     const assistantId = crypto.randomUUID();
+    liveReplyRef.current = assistantId;
     setMessages((prev) => [
       ...prev,
       userMsg,
