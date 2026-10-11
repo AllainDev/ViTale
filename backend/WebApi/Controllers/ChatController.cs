@@ -447,16 +447,46 @@ public class ChatController : BaseController
                         // Per-chunk cheap pass: append raw → RunCheapPasses → diff sent.
                         rawBuffer.Append(chunk.Delta);
                         var cleanedNow = _postProcessor.RunCheapPasses(rawBuffer.ToString());
-                        // Send incremental cleaned delta. Clamp commonLen to handle cases where
-                        // post-processor removed chars (e.g., Pass -1 unwrapped outer **...**).
-                        int commonLen = Math.Min(cleanBuffer.Length, cleanedNow.Length);
-                        var cleanedDelta = cleanedNow.Substring(commonLen);
-                        if (cleanedDelta.Length > 0)
+                        // V-32.32: per-chunk diff with rewrite support.
+                        // Old logic only handled append-only diff (clamp commonLen to min length).
+                        // When post-processor REWRITES mid-text (e.g. V-32.31 CollapseHashSpace
+                        // '# # #' → '###', SoftenAllCapsBody, CamelCaseBoundary 'HàNội' →
+                        // 'Hà Nội'), the rewrite happens earlier in the string than the
+                        // common-prefix boundary, so Substring(commonLen) drops the rewrite on
+                        // the floor and frontend keeps showing stale chunks.
+                        // Fix: detect non-append rewrites and emit a 'content_replace' SSE
+                        // event with explicit {startIndex, removeLen, newText} so frontend can
+                        // splice the corrected suffix in place. Pure-append cases still emit
+                        // 'content' with delta as before.
+                        var prevClean = cleanBuffer.ToString();
+                        if (!string.Equals(cleanedNow, prevClean, StringComparison.Ordinal))
                         {
-                            await WriteSseEvent("content", new { delta = cleanedDelta });
+                            int commonLen = 0;
+                            int minLen = Math.Min(prevClean.Length, cleanedNow.Length);
+                            while (commonLen < minLen
+                                   && prevClean[commonLen] == cleanedNow[commonLen])
+                                commonLen++;
+                            if (commonLen == prevClean.Length)
+                            {
+                                // Append-only — emit delta suffix.
+                                var appendDelta = cleanedNow.Substring(commonLen);
+                                if (appendDelta.Length > 0)
+                                    await WriteSseEvent("content", new { delta = appendDelta });
+                            }
+                            else
+                            {
+                                // Rewrite at or before prevClean prefix boundary — emit
+                                // replace event so frontend splices in place.
+                                int removeLen = prevClean.Length - commonLen;
+                                string newSuffix = cleanedNow.Substring(commonLen);
+                                await WriteSseEvent("content_replace", new
+                                {
+                                    startIndex = commonLen,
+                                    removeLen = removeLen,
+                                    newText = newSuffix
+                                });
+                            }
                         }
-                        // Update cleanBuffer to match latest cleaned output (may be longer or
-                        // shorter — either way we've sent the diff).
                         cleanBuffer.Clear();
                         cleanBuffer.Append(cleanedNow);
                         break;

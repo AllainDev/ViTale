@@ -364,6 +364,23 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             setMessages((prev) => prev.map((m) =>
               m.id === assistantId ? { ...m, content: accumulated } : m,
             ));
+          } else if (eventName === 'content_replace') {
+            // V-32.32: in-place replacement for post-processor rewrites (e.g. '# # #'
+            // collapsed to '###', ALL-CAPS body softened, CamelCase word boundary
+            // inserted). Backend computed common-prefix length commonLen; it sends
+            // {startIndex, removeLen, newText} meaning: replace
+            // accumulated[startIndex..startIndex+removeLen] with newText. Frontend
+            // splices in place so user sees corrected text immediately instead of
+            // waiting for the final corrected_content event.
+            const startIndex = typeof payload.startIndex === 'number' ? payload.startIndex : 0;
+            const removeLen = typeof payload.removeLen === 'number' ? payload.removeLen : 0;
+            const newText = typeof payload.newText === 'string' ? payload.newText : '';
+            const safeStart = Math.max(0, Math.min(startIndex, accumulated.length));
+            const safeEnd = Math.max(safeStart, Math.min(startIndex + removeLen, accumulated.length));
+            accumulated = accumulated.substring(0, safeStart) + newText + accumulated.substring(safeEnd);
+            setMessages((prev) => prev.map((m) =>
+              m.id === assistantId ? { ...m, content: accumulated } : m,
+            ));
           } else if (eventName === 'done') {
             setIsReasoning(false);
             setIsSpeaking(false);
