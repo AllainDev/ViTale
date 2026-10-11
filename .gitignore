@@ -51,3 +51,31 @@ docs/fix-plan/_*
 
 # Python wheels / build artifacts rơi vào repo khi dev chạy pip ngoài venv
 *.whl
+
+# ── File rác khi debug/audit chatbot (dọn 2026-10-11) ───────────────────────
+# Dump dữ liệu & output chẩn đoán ở gốc repo
+/answer_lengths.txt
+/chat_test_output.txt
+/list_stdout.txt
+/segmenter_resp.json
+/corrected_*
+/data_*
+/diag_*
+# Ảnh chụp màn hình khi verify, file nghe thử TTS
+docs/v2/_*.png
+docs/v2/tts_samples/
+# Script/payload thử nghiệm dùng một lần (script dùng lâu dài thì đặt tên khác rồi commit)
+scripts/_*
+scripts/chat_payloads/
+scripts/diag_*
+scripts/test_*
+scripts/time_*
+scripts/retest_*
+scripts/*_audit.py
+scripts/*_payload.json
+scripts/db_v327_check.sh
+scripts/v327_check_v2.ps1
+scripts/categorize_rules.txt
+scripts/probe_replace.py
+scripts/seed_topup_highspeed.ps1
+scripts/api_smoke_test.ps1
