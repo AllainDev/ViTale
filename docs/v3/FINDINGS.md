@@ -150,7 +150,7 @@
 - **Mức độ**: 🟠 — E8 coi "ZIP PNG/SVG + manifest" là đủ để gửi bên thiết kế, nhưng thực tế ZIP chưa có ảnh QR nào; `isExported` không bao giờ bật ⇒ luật "đã xuất thì không xoá cứng" không có hiệu lực
 - **Vì sao không sửa ngay**: sinh SVG QR ở server cần thư viện QR (backend chưa có, không được tự thêm package)
 - **Đề xuất**: chủ dự án quyết: (a) thêm package `QRCoder` (MIT, miễn phí) để sinh SVG/PNG trong ZIP; hoặc (b) cho bên thiết kế dùng cột `qrUrl` trong `manifest.csv` để tự sinh QR. Dù chọn gì cũng nên gọi `MarkExported` khi xuất.
-- **Trạng thái**: 👀 chờ chủ dự án chọn (a) `QRCoder` hay (b) dùng cột `qrUrl` — task kế tiếp sau khi có quyết định.
+- **Trạng thái**: ✅ chủ dự án chọn (a). ZIP giờ có `svg/`, `png/` (~1080 px, ECC Q — cùng quy cách lô 01), `HUONG-DAN-DESIGNER.txt`, print-sheet nhúng QR thật; xuất xong gọi `MarkExported`. Test `QrExportZip_HasPngSvgAndGuide`.
 
 ### V3-023 — Dữ liệu dev: 32 điểm seed chưa gắn khu vực / tỉnh
 - **Phát hiện khi làm**: TASK-V3-18 (`scripts/audit-locations.sql` trên DB dev)

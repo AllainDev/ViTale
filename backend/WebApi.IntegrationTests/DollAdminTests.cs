@@ -325,6 +325,38 @@ public class DollAdminTests
     }
 
     [Fact]
+    public async Task QrExportZip_HasPngSvgAndGuide()
+    {
+        var dollId = await SeedDollAsync(await SeedModelAsync(true));
+        var a = await SeedTokenAsync(dollId);
+        var b = await SeedTokenAsync(dollId);
+        var (client, _) = await ManagerAsync();
+
+        var res = await client.PostAsJsonAsync("/api/v1/admin/qr/export", new { tokenIds = new[] { a.Id, b.Id } });
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var zip = new System.IO.Compression.ZipArchive(await res.Content.ReadAsStreamAsync());
+        var names = zip.Entries.Select(e => e.FullName).ToList();
+        names.Should().Contain(new[] { "manifest.csv", "print-sheet.html", "HUONG-DAN-DESIGNER.txt" });
+        names.Count(n => n.StartsWith("png/") && n.EndsWith(".png")).Should().Be(2);
+        names.Count(n => n.StartsWith("svg/") && n.EndsWith(".svg")).Should().Be(2);
+        var aPng = $"-{a.Token[^6..]}.png";
+        names.Should().Contain(n => n.EndsWith(aPng));
+
+        using (var png = zip.GetEntry(names.First(n => n.StartsWith("png/")))!.Open())
+        {
+            var sig = new byte[8];
+            await png.ReadExactlyAsync(sig);
+            sig.Should().Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A });
+        }
+        using var sheet = new StreamReader(zip.GetEntry("print-sheet.html")!.Open());
+        (await sheet.ReadToEndAsync()).Should().Contain("<svg");
+
+        // V3-019: đã xuất ⇒ không xoá cứng được nữa.
+        var del = await client.DeleteAsync($"/api/v1/admin/qr/tokens/{a.Id}");
+        del.StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
     public async Task QrDelete_Fresh_Ok_AndExported_409()
     {
         var dollId = await SeedDollAsync(await SeedModelAsync(true));
