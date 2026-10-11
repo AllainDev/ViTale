@@ -73,6 +73,15 @@ export default function AdminCheckpointsPage() {
     if (fileRef.current) fileRef.current.value = '';
   };
 
+  const handlePublishReady = async () => {
+    if (!confirm('Công khai tất cả điểm chưa công khai đã đủ tỉnh, câu chuyện EN/VI và ảnh?')) return;
+    try {
+      const r = await adminCheckpoints.publishReady();
+      showToast(`Đã công khai ${r.published} điểm${r.skipped ? ` · ${r.skipped} điểm còn thiếu nội dung, chưa công khai` : ''}.`);
+      fetchRows();
+    } catch (e) { showToast(adminErrorText(e), 'error'); }
+  };
+
   const handleDelete = async (row: AdminCheckpointRow) => {
     if (!confirm(`Xoá vĩnh viễn "${row.nameVi || row.name}"? Lịch sử check-in tại điểm này có thể bị ảnh hưởng.`)) return;
     try { await adminCheckpoints.remove(row.id); showToast('Đã xoá.'); fetchRows(); }
@@ -98,6 +107,10 @@ export default function AdminCheckpointsPage() {
           <button onClick={() => fileRef.current?.click()} title="Chọn các file content/destinations/<tỉnh>/<slug>.json — điểm đã có (cùng slug) được bỏ qua"
             className="flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm font-medium">
             <FileJson className="w-4 h-4" /> Nhập JSON
+          </button>
+          <button onClick={handlePublishReady} title="Công khai mọi điểm đã đủ tỉnh, câu chuyện EN/VI và ít nhất 1 ảnh"
+            className="flex items-center gap-2 px-4 py-2 border border-emerald-600 text-emerald-700 hover:bg-emerald-50 rounded-lg text-sm font-medium">
+            <CheckCircle2 className="w-4 h-4" /> Công khai điểm đủ nội dung
           </button>
           <button id="btn-create-checkpoint" onClick={() => setEditingId(null)}
             className="flex items-center gap-2 px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium shadow-sm">

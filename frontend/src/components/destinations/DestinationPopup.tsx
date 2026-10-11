@@ -87,7 +87,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
       tabIndex={-1}
       onKeyDown={onKeyDown}
       style={drag ? { transform: `translateY(${drag}px)` } : undefined}
-      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85svh] flex-col rounded-t-3xl border border-white/60 bg-[#FFFCF5] shadow-[0_-12px_40px_rgba(43,39,35,0.18)] outline-none supports-[backdrop-filter]:bg-[#FFFCF5]/90 supports-[backdrop-filter]:backdrop-blur-xl md:absolute md:inset-y-6 md:bottom-auto md:left-auto md:right-6 md:max-h-none md:w-[min(40%,520px)] md:rounded-3xl md:shadow-[0_18px_50px_rgba(43,39,35,0.18)]"
+      className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85svh] flex-col rounded-t-3xl border border-white/60 bg-[#FFFCF5] shadow-[0_-12px_40px_rgba(43,39,35,0.18)] outline-none supports-[backdrop-filter]:bg-[#FFFCF5]/90 supports-[backdrop-filter]:backdrop-blur-xl md:absolute md:inset-y-6 md:left-auto md:right-6 md:max-h-none md:w-[min(40%,520px)] md:rounded-3xl md:shadow-[0_18px_50px_rgba(43,39,35,0.18)]"
     >
       <div
         className="flex h-6 shrink-0 cursor-grab touch-none items-center justify-center md:hidden"
@@ -131,7 +131,7 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
           )}
         </div>
       ) : (
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6 pt-4 md:px-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 pt-4 md:px-6">
           {!d ? (
             <ul aria-label={p.choose} className="space-y-2">
               {destinations.map((x) => {

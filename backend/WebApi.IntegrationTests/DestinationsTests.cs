@@ -154,4 +154,34 @@ public class DestinationsTests
         res.StatusCode.Should().Be(HttpStatusCode.Created, await res.Content.ReadAsStringAsync());
         (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("radius").GetInt32().Should().Be(3000);
     }
+
+    [Fact]
+    public async Task PublishReady_PublishesCompleteDrafts_SkipsIncomplete()
+    {
+        var code = NewProvinceCode();
+        var (ready, missing) = await _factory.WithDbAsync(async db =>
+        {
+            var region = Region.Create($"Tỉnh {code}", $"tinh-{code.ToLowerInvariant()}");
+            region.Update(null, null, null, null, null, code);
+            db.Regions.Add(region);
+            var ok = Checkpoint.Create("Ready", 21.03m, 105.85m, 300, region.Name, regionId: region.Id,
+                storyEn: "Story EN", storyVi: "Chuyện VI");
+            ok.Images.Add(CheckpointImage.Create(ok.Id, $"destinations/{ok.Id}/a.jpg", 1200, 800, "Ảnh: ViTale", "CC BY 4.0"));
+            var noImage = Checkpoint.Create("No image", 21.04m, 105.86m, 300, region.Name, regionId: region.Id,
+                storyEn: "Story EN", storyVi: "Chuyện VI");
+            db.Checkpoints.AddRange(ok, noImage);
+            await db.SaveChangesAsync();
+            return (ok.Id, noImage.Id);
+        });
+
+        var (client, _) = await StaffTestAuth.CreateClientAsync(_factory, _host, StaffRole.Manager);
+        var res = await client.PostAsync("/api/v1/admin/checkpoints/publish-ready", null);
+        res.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await res.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("published").GetInt32().Should().BeGreaterThanOrEqualTo(1);
+
+        var states = await _factory.WithDbAsync(db => db.Checkpoints.AsNoTracking()
+            .Where(c => c.Id == ready || c.Id == missing).ToDictionaryAsync(c => c.Id, c => c.IsPublished));
+        states[ready].Should().BeTrue();
+        states[missing].Should().BeFalse();
+    }
 }

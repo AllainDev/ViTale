@@ -76,6 +76,8 @@ export const adminCheckpoints = {
   remove: (id: string) => adminFetch(`/admin/checkpoints/${id}`, { method: 'DELETE' }),
   /** V3-11: nhập file JSON trong content/destinations (idempotent theo slug, chưa công khai). */
   importJson: (items: unknown[]) => adminFetch<ImportResult>('/admin/checkpoints/import', { method: 'POST', json: items }),
+  /** Công khai mọi điểm nháp đã đủ tỉnh + câu chuyện EN/VI + ảnh. */
+  publishReady: () => adminFetch<{ published: number; skipped: number }>('/admin/checkpoints/publish-ready', { method: 'POST' }),
   syncProvinces: () => adminFetch<{ provinces: number; created: number }>('/admin/regions/sync-provinces', { method: 'POST' }),
   patch: (id: string, body: CheckpointContentPatch) =>
     adminFetch(`/admin/checkpoints/${id}`, { method: 'PATCH', json: body }),

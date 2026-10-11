@@ -107,6 +107,14 @@ export default function PassportView() {
 
   const close = () => { setPopup(null); trigger.current?.focus(); };
 
+  // Popup mở ⇒ khoá cuộn trang phía sau (lăn chuột trong popup chỉ cuộn danh sách).
+  useEffect(() => {
+    if (!popup) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [popup]);
+
   if (isLoading || !loaded) {
     return (
       // V3-15: skeleton hình cuốn sổ thay vòng quay toàn trang

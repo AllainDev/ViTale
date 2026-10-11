@@ -7,7 +7,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { adminFetch, adminErrorText, AdminApiError, type StaffMe } from '@/lib/adminApi';
 import { useStaff } from '@/context/StaffContext';
-import { HOME_BY_ROLE } from '@/components/admin/adminNav';
+import { HOME_BY_ROLE, rolesForPath } from '@/components/admin/adminNav';
 import RecoveryCodesView from '@/components/admin/RecoveryCodesView';
 
 type Step = 'credentials' | 'totp' | 'enroll' | 'recovery';
@@ -57,7 +57,10 @@ function LoginContent() {
       router.replace('/admin/account?force=1');
       return;
     }
-    router.replace(safeNext(params.get('next')) ?? HOME_BY_ROLE[me.role]);
+    // `next` là trang người trước (vd Admin) đang mở khi phiên hết hạn ⇒ chỉ quay lại nếu vai trò này được xem.
+    const next = safeNext(params.get('next'));
+    const allowed = next && (rolesForPath(next) ?? ['Admin', 'Manager']).includes(me.role);
+    router.replace(allowed ? next : HOME_BY_ROLE[me.role]);
   };
 
   const handleError = (err: unknown) => {

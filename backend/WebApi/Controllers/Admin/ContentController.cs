@@ -366,6 +366,26 @@ public class ContentController : StaffControllerBase
     // \u2500\u2500 Region management \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500
 
     /// <summary>
+    /// POST /api/v1/admin/checkpoints/publish-ready — công khai MỌI điểm chưa công khai đã đủ điều kiện
+    /// (gắn tỉnh + câu chuyện EN/VI + ≥ 1 ảnh). Điểm thiếu thì bỏ qua, trả số lượng để Manager biết.
+    /// </summary>
+    [HttpPost("checkpoints/publish-ready")]
+    public async Task<IActionResult> PublishReady(CancellationToken ct)
+    {
+        var drafts = await _uow.Checkpoints.Query()
+            .Include(c => c.RegionEntity).Include(c => c.Images)
+            .Where(c => c.IsActive && !c.IsPublished)
+            .ToListAsync(ct);
+        var ready = drafts.Where(c => c.ProvinceCode.Length > 0 && c.Images.Count > 0
+            && !string.IsNullOrWhiteSpace(c.StoryEn) && !string.IsNullOrWhiteSpace(c.StoryVi)).ToList();
+        foreach (var c in ready) c.Publish();
+        await _uow.SaveChangesAsync(ct);
+        await _audit.LogAsync(StaffAuditActions.CheckpointUpdated, "checkpoint", "publish-ready",
+            $"Công khai {ready.Count} điểm, bỏ qua {drafts.Count - ready.Count}", ct: ct);
+        return Ok(new { published = ready.Count, skipped = drafts.Count - ready.Count });
+    }
+
+    /// <summary>
     /// POST /api/v1/admin/checkpoints/import — V3-11: nhập file JSON trong <c>content/destinations/</c>.
     /// Idempotent theo <c>slug</c> (đã có ⇒ bỏ qua, không ghi đè chỉnh sửa của Manager); điểm mới luôn
     /// <b>chưa công khai</b>; ảnh Commons được tải về R2 (lỗi ảnh không chặn điểm, trả trong <c>errors</c>).
