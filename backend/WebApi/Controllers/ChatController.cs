@@ -428,11 +428,12 @@ public class ChatController : BaseController
                 Messages: messagesForStream,
                 Tools: null,
                 Model: "",
-                // V-32.13b: giảm 1500 → 1200 để accelerate first-byte (giảm budget
-                // cho cả reasoning + content). 1200 vẫn đủ cho "kể chuyện" mode
-                // (300-500 từ theo persona rule 2). ReasoningEffort = null → MiniMax
-                // provider dùng default "minimal" (was "low") để giảm thinking time.
-                MaxTokens: 1200,
+                // V-32.36: giảm 1200 → 600 để accelerate LLM first-byte latency. Story mode
+                // dùng persona rule 2 limit (300-500 từ → ~600-800 tokens). 600 budget
+                // cut khi content đạt 350-word CapLength V-32.31. Trade-off: câu chuyện
+                // dài sẽ bị mid-truncation trước khi CapLength fire.
+                ReasoningEffort: null, // V-32.13b: MiniMax provider dùng default "minimal".
+                MaxTokens: 600,
                 Temperature: 0.5
             ), ct))
             {

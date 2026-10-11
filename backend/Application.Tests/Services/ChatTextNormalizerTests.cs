@@ -355,4 +355,31 @@ public class ChatTextNormalizerTests
         // Sanity: từ ghép hợp lệ 2-syllable (đã có space) KHÔNG bị dính.
         ChatTextNormalizer.Normalize("Hà Nội").Should().Be("Hà Nội");
     }
+
+    // ── V-32.36: 2-hash collapse + BPE VI syllable dict extension ────────────────
+
+    [Fact]
+    public void Normalize_V3236_CollapsesDoubleHashBeforeLabel()
+    {
+        // V-32.36: '# #' (2-hash) mid-paragraph + uppercase label → \n\n paragraph break.
+        // Old V-32.31 fix only matched 3+ hashes; 2-hash case leaked.
+        var input = "thờ ngay. # # Bối cảnh: Khi giặc Minh tràn xuống Hơn sáu trăm năm";
+        var result = ChatTextNormalizer.Normalize(input);
+        result.Should().NotContain("# #");
+        result.Should().Contain("Bối cảnh:");
+    }
+
+    [Fact]
+    public void Normalize_V3236_PreservesHashNumberingStyle()
+    {
+        // Sanity: '# 1' (digit after) and '#a' (lowercase) MUST NOT collapse — only
+        // uppercase label fires V-32.36 regex.
+        ChatTextNormalizer.Normalize("Quán số # 1 ở đây").Should().Contain("# 1");
+        ChatTextNormalizer.Normalize("Poly #A trong tiếng Việt").Should().Contain("#A");
+    }
+
+    // Note: V-32.36c (extend ViSyllables dict) does NOT auto-fix BPE word splits like
+    // 'ởbiên' → 'ở biên' because InsertSyllableBoundaries requires BOTH sides of
+    // boundary known via backward check. Relaxing this needs an algorithm change —
+    // tracked as V-027 for V-32.37 follow-up.
 }

@@ -71,6 +71,20 @@ public static partial class ChatTextNormalizer
     [GeneratedRegex(@"#(\s*#){2,}", RegexOptions.Compiled)]
     private static partial Regex CollapseHashSpaceHashRegex();
 
+    // V-32.36: Collapse '# #' (2-hash) separator. V-32.31 fix matched 3+ hashes only
+    // via #(\s*#){2,}. Real LLM output sometimes emits just '# #' (2 hashes) before
+    // uppercase section label (e.g. 'thờ ngay. # # Bối cảnh:'). Conservative:
+    //   - Lookbehind (?<=[^\w]|^) requires non-word char (whitespace, sentence-end
+    //     punctuation) or start of string BEFORE the '#' — won't touch '# Phở #1' or
+    //     mid-text hashes.
+    //   - Lookahead (?=\s+[A-ZÀ-Ỹ]) requires whitespace + uppercase letter AFTER —
+    //     won't fire on '# 1' (digit) or '#a' (lowercase).
+    // Match only 2 hashes (1 separator), as 3+ hashes already handled by
+    // CollapseHashSpaceHashRegex. Replace with `\n\n` paragraph break (same UX as
+    // V-32.34 `---` collapse).
+    [GeneratedRegex(@"(?<=[^\w]|^)#\s+#(?=\s+[A-ZÀ-Ỹ])", RegexOptions.Compiled)]
+    private static partial Regex CollapseDoubleHashSeparatorRegex();
+
     // ── Strategy 2: Vietnamese syllable detection (dictionary + greedy) ─
     // Từ điển các syllable phổ biến — dùng để xác định boundary khi camelCase không bắt được.
     // CHỈ chứa syllable 2-5 chữ cái (bắt cả "ơi" 2 char lẫn "nhiều" 5 char).
@@ -139,6 +153,14 @@ public static partial class ChatTextNormalizer
         "mọi", "mỗi", "tất", "toàn", "đều", "cả",
         // Misc
         "quan", "dân", "cậu", "bác",
+        // V-32.36: Curated VI syllables observed in user-output BPE word splits.
+        // Target: catch 'ýbạn' (ý+bạn), 'ởbiên' (ở+biên), 'Bấy giờ' (Bấy+giờ),
+        // 'lúc ngàn cân', 'khắp', 'quá'. InsertSyllableBoundaries's backward check
+        // ensures these don't cause false-positive splits (e.g. 'thành phố' — pre-existing
+        // V-019 baseline fail, separate concern).
+        "lúc", "khắp", "quá", "biên", "ngàn", "cân", "khăn", "trước",
+        "khác", "đầu", "tưởng", "đứng", "cùng", "năm", "thế", "tháng",
+        "địa", "học", "trên", "triều", "nguyên", "uống", "nhanh", "xanh",
     };
 
     /// <summary>
@@ -150,6 +172,10 @@ public static partial class ChatTextNormalizer
 
         // Pass 0.5 (V-32.9e): collapse "# # #" → "###" trước khi CamelCase làm nát `#`.
         var result = CollapseHashSpaceHashRegex().Replace(text, m => new string('#', m.Value.Count(c => c == '#')));
+        // V-32.36 Pass 0.6: collapse '# #' (2-hash) separator. After Pass 0.5 already
+        // collapsed any 3+ hash patterns, leftover mid-paragraph '# #' between sections
+        // gets replaced with paragraph break. See CollapseDoubleHashSeparatorRegex.
+        result = CollapseDoubleHashSeparatorRegex().Replace(result, "\n\n");
         // Pass 1: camelCase (handles "HồGươm", "HàNội" with capital letter)
         result = CamelCaseBoundaryRegex().Replace(result, " ");
         // Pass 1.5 (V-32.8f): single uppercase + space + lowercase ("T hắt" → "Thắt")
