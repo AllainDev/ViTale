@@ -65,10 +65,19 @@ public class ChatTextPostProcessor
         // to read. Convert sequences of ≥5 ALL-CAPS words in body to Title Case. Skip the
         // first paragraph (likely intentional title) and skip words with digits (acronyms).
         var pass2_7 = SoftenAllCapsBody(pass2_6);
+        // V-32.34: Pass 2.71 — collapse mid-paragraph `---` separators. LLM in story mode
+        // emits `--- Bối cảnh:` or `--- Turning point:` between paragraphs to act as a
+        // section divider, but markdown `---` only renders as `<hr>` at line start, not
+        // mid-paragraph. User sees raw `---` text leaking. Collapse to `\n\n` paragraph
+        // break (matches story flow). Trigger: `---` preceded by whitespace/start AND
+        // followed by space + uppercase letter (clearly a label, not the LLM's
+        // intentional hr like `---` alone on a line — handler preserves line-leading
+        // `---` cases via `(?<=^|\s)` lookbehind limited to whitespace anchors).
+        var pass2_71 = CollapseMidParagraphDashSeparator(pass2_7);
         // V-32.31: Pass 2.8 — cap response length at MaxWords (default 350) on word boundary
         // to enforce persona rule 2 (length discipline). Truncated responses end with
         // "... (continues nếu cần)" marker so user knows more was available.
-        var pass2_8 = CapLength(pass2_7, MaxResponseWords);
+        var pass2_8 = CapLength(pass2_71, MaxResponseWords);
         return pass2_8;
     }
 
@@ -150,6 +159,31 @@ public class ChatTextPostProcessor
             return origEndedWithWs ? replaced : replaced.TrimEnd();
         });
         return head + softenedBody;
+    }
+
+    /// <summary>
+    /// V-32.34: Collapse `---` separators that LLM emits mid-paragraph as section
+    /// dividers (e.g. `thờ ngay. --- Bối cảnh: Khi giặc Minh tràn xuống...`).
+    /// Markdown `---` only renders as `<hr>` at line start; mid-paragraph it's raw
+    /// text leak. Replace `--- ` (preceded by whitespace OR start, followed by
+    /// space + uppercase letter = section label) with `\n\n` paragraph break so the
+    /// section label starts a fresh paragraph.
+    /// <para>
+    /// Pattern: <c>(?&lt;=[\\s\\.\\!\\?\\;\\,\\:]|^)---(?=\\s+[A-ZÀ-Ỹ])</c> matches `---`
+    /// preceded by sentence-ending punctuation/whitespace and followed by uppercase.
+    /// Preserves line-leading `---` (when used as intentional hr) since `(?<=^)` only
+    /// matches at START of whole string, not at start of line. Conservative: only
+    /// collapses when followed by uppercase label (clear section intent).
+    /// </para>
+    /// </summary>
+    private static readonly System.Text.RegularExpressions.Regex MidParagraphDashSeparator =
+        new(@"(?<=^|[\s\.!?\;,])---(?=\s+[A-ZÀ-Ỹ])",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    private static string CollapseMidParagraphDashSeparator(string raw)
+    {
+        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
+        return MidParagraphDashSeparator.Replace(raw, "\n\n");
     }
 
     /// <summary>

@@ -106,6 +106,8 @@ public class ChatPromptBuilder
             - **NGÔN NGỮ CỤ THỂ, CÓ HÌNH ẢNH:** thay vì "rất nổi tiếng" → "mỗi năm hút hàng triệu du khách, đặc biệt vào mùa thu lá vàng rơi như mưa".
             - **KẾT BẰNG CHI TIẾT GỢI MỞ** để user muốn đến: "Nếu bạn đi vào sáng sớm, sương còn vương trên mặt hồ — đó là Hà Nội đẹp nhất mà mình từng thấy."
             - **KỂ CÓ ARC:** setup → conflict/turning point → resolution. Không liệt kê sự kiện rời rạc.
+            - **V-32.34: KHÔNG dùng `---` làm section divider mid-paragraph** (markdown chỉ render `---` thành hr khi ở line-start; mid-paragraph hiển thị raw `---` gây leak). Dùng `\n\n` paragraph break để phân đoạn giữa các phần (Bối cảnh → Sự kiện → Ý nghĩa).
+            - **V-32.34: 100% TIẾNG VIỆT trong body — KHÔNG lẫn EN labels mid-text.** Không viết `Turning point:`, `Background:`, `Setup:`, `Resolution:` — dùng VI: `Bước ngoặt:`, `Bối cảnh:`, `Mở đầu:`, `Kết thúc:`. Tiếng Anh chỉ dùng cho proper nouns (`Lý Thái Tông`, `Phở Bát Đàn`) hoặc cụm ngắn unavoidable.
 
         11. **CÁC TRUYỆN NỔI BẬT CẦN KỂ ĐƯỢC** (dùng kiến thức chung của bạn, KHÔNG cần KB):
             - Hồ Gươm: vua Lê Lợi trả gươm thần cho rùa vàng, kết thúc 10 năm kháng chiến chống Minh
