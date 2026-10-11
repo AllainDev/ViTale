@@ -12,6 +12,7 @@ import {
   type StoredSession,
 } from '@/components/Chat/chatHistory';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { ApiError } from '@/lib/api';
 
 const API_BASE = API_BASE_URL;
 const STORAGE_SESSION = 'vitale_chat_session_id';
@@ -259,7 +260,12 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           dollProductId: dollProductIdRef.current ?? undefined,
         }),
       });
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        // V-033: giữ errorCode (vd GUEST_LIMIT_REACHED) để nhánh catch bên dưới khoá input.
+        const body = await res.json().catch(() => ({})) as { errorCode?: string; message?: string };
+        throw new ApiError(res.status, body.message ?? `HTTP ${res.status}`, body.errorCode);
+      }
+      if (!res.body) throw new Error('Empty stream body');
 
       await consumeSseStream(res.body.getReader(), assistantId);
     } catch (err) {
@@ -403,10 +409,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
               localStorage.setItem(STORAGE_SESSION, payload.sessionId);
             }
           } else if (eventName === 'corrected_content') {
-            // F-046: replace streaming bubble with segmenter-corrected text.
-            // Sent AFTER all `content` deltas (i.e., just before `done`). The user
-            // sees raw stuck-word text during streaming, then it gets replaced with
-            // the underthesea-segmented version (proper Vietnamese word boundaries).
+            // Replace streaming bubble with the server's final post-processed text.
+            // Sent AFTER all `content` deltas (just before `done`), only when it differs.
             const corrected = payload.content;
             if (typeof corrected === 'string' && corrected.length > 0) {
               setMessages((prev) => prev.map((m) =>

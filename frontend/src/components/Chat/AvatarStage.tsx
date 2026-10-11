@@ -14,6 +14,7 @@ import {
   type AccessoryKey,
 } from '@/lib/accessoryStories';
 import { AccessoryHotZones } from './AccessoryHotZones';
+import { playSpeechUrl } from '@/lib/tts';
 
 const AvatarRenderer = dynamic(
   () => import('../AvatarRenderer'),
@@ -58,9 +59,8 @@ interface AvatarStageProps {
  * AvatarStage — Nàng Tấm 3D companion. Always interactive:
  *   • Pointer-tracking: head/eyes follow finger/cursor anywhere on the page
  *     (or scoped to a `pointerRef` parent container).
- *   • Tap reactions:    tap avatar → random wave/smile/bow/talking animation
- *     (3-second cooldown, label appears above).
- *   • Speech synthesis: first tap also says "Chào bạn, mình là Nàng Tấm" in VN.
+ *   • Lời chào:        model tải xong ⇒ vẫy tay + hiện câu chào + đọc bằng giọng MiniMax
+ *     (MP3 tạo sẵn ở public/audio, theo ngôn ngữ đang chọn) — một lần mỗi lần vào màn hình.
  *   • Visual scale:    full (~260-340px wide) or compact (~80-160px mobile).
  *
  * Designed to live INSIDE the chat layout — never `fixed`, never in a modal
@@ -141,50 +141,55 @@ export function AvatarStage({
     };
   }, [pointerRef]);
 
-  // ── Tap reactions: mỗi lần chạm, nhân vật vẫy tay hoặc chắp tay chào (clip trong model).
+  // ── Lời chào khi vào: vẫy tay + câu chào + giọng đọc. Thay cho phản ứng chạm-bất-kỳ cũ
+  // (nhãn "đang vẫy tay" + Web Speech của trình duyệt đọc tiếng Việt rất tệ).
   const [reactionLabel, setReactionLabel] = useState<string | null>(null);
   const [gesture, setGesture] = useState<AvatarGesture | null>(null);
-  const tapDebounceRef = useRef(0);
-  const tapCountRef = useRef(0);
   const greetedRef = useRef(false);
   const labelTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const retryGreetRef = useRef<(() => void) | null>(null);
 
-  useEffect(() => () => { if (labelTimerRef.current) clearTimeout(labelTimerRef.current); }, []);
+  useEffect(() => () => {
+    if (labelTimerRef.current) clearTimeout(labelTimerRef.current);
+    if (retryGreetRef.current) {
+      window.removeEventListener('pointerdown', retryGreetRef.current);
+      window.removeEventListener('keydown', retryGreetRef.current);
+    }
+  }, []);
 
   const playGesture = useCallback((name: AvatarGesture['name']) => {
     setGesture((g) => ({ name, id: (g?.id ?? 0) + 1 }));
   }, []);
 
-  // Vẫy tay chào khi model vừa tải xong.
+  const greet = useCallback(() => {
+    if (greetedRef.current) return;
+    greetedRef.current = true;
+    setReactionLabel(tc.greetingSpeech);
+    if (labelTimerRef.current) clearTimeout(labelTimerRef.current);
+    labelTimerRef.current = setTimeout(() => setReactionLabel(null), 5000);
+
+    const url = `/audio/greeting-${language === 'en' ? 'en' : 'vi'}.mp3`;
+    void playSpeechUrl('greeting', url).then((ok) => {
+      if (ok) return;
+      // Trình duyệt chặn autoplay (vào thẳng bằng link, chưa click gì) ⇒ chào ở thao tác đầu tiên.
+      const retry = () => {
+        window.removeEventListener('pointerdown', retry);
+        window.removeEventListener('keydown', retry);
+        retryGreetRef.current = null;
+        void playSpeechUrl('greeting', url);
+      };
+      retryGreetRef.current = retry;
+      window.addEventListener('pointerdown', retry);
+      window.addEventListener('keydown', retry);
+    });
+  }, [tc, language]);
+
+  // Vẫy tay chào khi model vừa tải xong (đổi búp bê thì chỉ vẫy, không đọc lại).
   const handleLoaded = useCallback(() => {
     setLoadedKey(modelKey);
     onAvatarLoaded?.();
-    setTimeout(() => playGesture('hello'), 450);
-  }, [modelKey, onAvatarLoaded, playGesture]);
-
-  const handleTap = useCallback((e?: React.MouseEvent | React.TouchEvent) => {
-    e?.stopPropagation?.();
-    const now = Date.now();
-    if (now - tapDebounceRef.current < 1200) return;
-    tapDebounceRef.current = now;
-
-    const isWave = tapCountRef.current % 2 === 0;
-    tapCountRef.current += 1;
-    playGesture(isWave ? 'hello' : 'no');
-    setReactionLabel(isWave ? tc.reactWave : tc.reactBow);
-    if (labelTimerRef.current) clearTimeout(labelTimerRef.current);
-    labelTimerRef.current = setTimeout(() => setReactionLabel(null), 2400);
-
-    // One-shot greeting via Web Speech API.
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window && !greetedRef.current) {
-      try {
-        const u = new SpeechSynthesisUtterance(tc.greetingSpeech);
-        u.lang = language === 'vi' ? 'vi-VN' : 'en-US'; u.rate = 1; u.pitch = 1.2; u.volume = 0.6;
-        speechSynthesis.speak(u);
-        greetedRef.current = true;
-      } catch { /* ignore */ }
-    }
-  }, [tc, language, playGesture]);
+    setTimeout(() => { playGesture('hello'); greet(); }, 450);
+  }, [modelKey, onAvatarLoaded, playGesture, greet]);
 
   // ── Visual scale: if external animTag is 'talking', show that label.
   const externalReaction = animTag === 'talking' && !reactionLabel
@@ -261,7 +266,7 @@ export function AvatarStage({
         </div>
       )}
 
-      {/* Tap-reaction label (fades above avatar) */}
+      {/* Nhãn phía trên nhân vật: câu chào / "đang trả lời" */}
       {externalReaction && (
         <div
           key={externalReaction}
@@ -270,18 +275,12 @@ export function AvatarStage({
                      border border-hong-phan text-hong-sen dark:text-hong-phan
                      font-hand text-base leading-6 shadow-sm
                      animate-[slide-up_240ms_ease-out] pointer-events-none
-                     whitespace-nowrap`}
+                     max-w-[90vw] w-max text-center`}
         >
           {externalReaction}
         </div>
       )}
 
-      {/* Invisible tap overlay (handles whole-area tap → reaction) */}
-      <button
-        onClick={handleTap}
-        className="absolute inset-0 cursor-pointer bg-transparent"
-        aria-label={tc.tapToInteract}
-      />
       </div>
     </div>
   );

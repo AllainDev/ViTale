@@ -109,7 +109,7 @@ public class AccessoryQuickController : BaseController
             await Task.Delay(CharIntervalMs, ct);
         }
 
-        // 4. Final: emit corrected_content (giống /chat/stream semantics — segmenter pass)
+        // 4. Final: (corrected_content chỉ dùng ở /chat/stream khi post-processor đổi text)
         //    rồi 'done' với metadata. Skip corrected_content cho KB-direct — content đã clean.
         await WriteSseEventAsync("done", new
         {

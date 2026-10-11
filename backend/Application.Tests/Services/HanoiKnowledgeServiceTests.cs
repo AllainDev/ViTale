@@ -13,7 +13,7 @@ namespace Application.Tests.Services;
 /// These run against a real, throwaway Postgres container (Testcontainers, see
 /// <see cref="PostgresFixture"/>) because EF Core's InMemory provider does not
 /// support <c>FromSqlRaw</c>, and Postgres is the only provider that can evaluate
-/// <c>tsvector @@ websearch_to_tsquery(...)</c>. The dev database is never touched.
+/// <c>tsvector @@ tsquery</c>. The dev database is never touched.
 /// Each test seeds its own rows under a unique category so tests do not collide.
 /// </summary>
 [Collection("postgres")]
@@ -38,10 +38,8 @@ public class HanoiKnowledgeServiceTests
     [Fact]
     public async Task SearchAsync_ReturnsTopK_OrderedByRank()
     {
-        // 'websearch_to_tsquery' joins multi-word queries with AND, so the
-        // 'Pho' row must out-rank the 'Bun cha' row when both match the
-        // multi-word query. Use a 2-word query that matches both rows,
-        // boosting rank on Pho (more mentions of "restaurant").
+        // Both rows match both words with equal IDF score; the ts_rank
+        // tie-break puts 'Pho' first (more mentions of "restaurant").
         var category = UniqueCategory("topk");
         await using var db = CreateDbContext();
         await SeedAsync(db,
@@ -103,7 +101,6 @@ public class HanoiKnowledgeServiceTests
         await SeedAsync(db, HanoiKnowledge.Create(category, "Pho", "Pho?", "Yum.", "en"));
         var sut = new HanoiKnowledgeService(db);
 
-        // Websearch combines tokens with AND — every word must be in the document.
         var results = await sut.SearchAsync("completely unrelated query xyz123", "en", category: category);
 
         try
@@ -237,6 +234,89 @@ public class HanoiKnowledgeServiceTests
         {
             await CleanupAsync(db, catA);
             await CleanupAsync(db, catB);
+        }
+    }
+
+    /// <summary>
+    /// V-041: corpus đủ lớn (≥ 20 row) để IDF có ý nghĩa — 22 quán ăn cùng câu "mở cửa ... giá
+    /// bình dân" (từ phổ biến) + 1 row Lăng Bác + 1 row Hồ Gươm (từ hiếm).
+    /// </summary>
+    private static async Task<string> SeedIdfCorpusAsync(ApplicationDbContext db, string category)
+    {
+        var rows = Enumerable.Range(1, 22).Select(i => HanoiKnowledge.Create(category, $"Quán {i}",
+            $"Quán {i} ở đâu?", $"Quán {i} mở cửa từ 7 giờ sáng, giá bình dân, khi nào cũng đông.", "vi",
+            $"quán {i}, mở cửa, giá bình dân")).ToList();
+        rows.Add(HanoiKnowledge.Create(category, "Ho Chi Minh Mausoleum",
+            "Lăng Chủ tịch Hồ Chí Minh được xây khi nào?", "Lăng khánh thành năm 1975 ở Ba Đình.", "vi",
+            "Lăng Bác, Ba Đình, 1975"));
+        rows.Add(HanoiKnowledge.Create(category, "Hoan Kiem Lake",
+            "Hồ Hoàn Kiếm có truyền thuyết gì?", "Vua Lê Lợi trả gươm cho Rùa Vàng.", "vi",
+            "Hồ Gươm, Rùa Vàng, Lê Lợi"));
+        return await SeedAsync(db, rows.ToArray());
+    }
+
+    [Fact]
+    public async Task SearchAsync_RareEntityOutranksCommonWords()
+    {
+        // V-041: "mở/cửa/khi" có ở 22/24 row ⇒ IDF thấp; "Lăng Bác" chỉ ở 1 row ⇒ phải đứng đầu.
+        var category = UniqueCategory("idf_rare");
+        await using var db = CreateDbContext();
+        await SeedIdfCorpusAsync(db, category);
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync("Lăng Bác mở cửa khi nào?", "vi", category: category);
+
+        try
+        {
+            results.Should().NotBeEmpty();
+            results[0].Topic.Should().Be("Ho Chi Minh Mausoleum");
+        }
+        finally
+        {
+            await CleanupAsync(db, category);
+        }
+    }
+
+    [Fact]
+    public async Task SearchAsync_FillerWordsDoNotHideMatch()
+    {
+        // V-041: trước đây "kể chuyện ... ngắn gọn thôi" pha loãng ts_rank xuống dưới ngưỡng ⇒ 0 row.
+        var category = UniqueCategory("idf_filler");
+        await using var db = CreateDbContext();
+        await SeedIdfCorpusAsync(db, category);
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync("Kể chuyện hồ Gươm ngắn gọn thôi", "vi", category: category);
+
+        try
+        {
+            results.Should().NotBeEmpty();
+            results[0].Topic.Should().Be("Hoan Kiem Lake");
+        }
+        finally
+        {
+            await CleanupAsync(db, category);
+        }
+    }
+
+    [Fact]
+    public async Task SearchAsync_OnlyCommonWordsMatched_ReturnsEmpty()
+    {
+        // V-041: câu ngoài phạm vi chỉ trùng từ phổ biến ("giá") ⇒ không trả chunk rác.
+        var category = UniqueCategory("idf_common");
+        await using var db = CreateDbContext();
+        await SeedIdfCorpusAsync(db, category);
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync("Giá xăng hôm nay thế nào?", "vi", category: category);
+
+        try
+        {
+            results.Should().BeEmpty();
+        }
+        finally
+        {
+            await CleanupAsync(db, category);
         }
     }
 

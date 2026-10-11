@@ -1,0 +1,32 @@
+===== Kể chuyện hồ Gươm ngắn gọn thôi
+Một chi tiết bất ngờ: con rùa vàng trong truyền thuyết không nổi lên giữa hồ ngẫu nhiên, mà là để trả lại một vật định mệnh.
+
+Năm **1427**, sau mười năm chống quân Minh, vua **Lê Lợi** chèo thuyền trên một hồ lớn giữa Thăng Long. Bỗng chốc, con rùa vàng hiện lên, xin trả thanh gươm thần **Thuận Thiên** mà vua đã dùng để đánh giặc. Thấy cuộc chiến đã thắng, **Lê Lợi** nhận gươm lại và dâng lên. Từ đó, hồ mang tên **Hồ Hoàn Kiếm** — “hồ trả gươm”.
+
+Ngày nay, nơi ấy vẫn còn **Tháp Rùa** và **cầu Thê Húc**, đỏ rực dưới nắng chiều, khiến mình muốn ngồi yên bên mặt nước để nghe truyện xưa.
+
+Bạn muốn mình kể tiếp chuyện **Tháp Rùa** không? [WAVE]
+--- done.action=WAVE
+
+===== Văn Miếu ở đâu, mở cửa mấy giờ?
+**Văn Miếu** nằm trong khu di tích **Văn Miếu – Quốc Tử Giám**, ngay trung tâm Hà Nội. Đây là nơi thờ **Khổng Tử** và các bậc hiền triết, được vua **Lý Thánh Tông** cho xây dựng năm 1070.
+
+Còn giờ mở cửa có thể thay đổi theo mùa và chính sách bảo tồn, nên mình chưa muốn nói sai giờ cụ thể. Bạn nên kiểm tra trực tiếp trên **Google Maps** trước khi đi, nhất là vào cuối tuần; buổi sáng thường yên hơn, thích hợp để ngắm mái ngói, hành lang cổ và khu bia Tiến sĩ.
+
+※ Lưu ý: Hãy xem Google Maps hoặc TripAdvisor (https://www.tripadvisor.com.vn/Tourism-g293924-Hanoi-Vacations.html) để cập nhật địa chỉ và giờ mở cửa mới nhất.
+
+Bạn định ghé Văn Miếu vào buổi sáng hay chiều để mình gợi ý lịch đi thuận tiện nhất? [POINT]
+--- done.action=POINT
+
+===== Lăng Bác mở cửa khi nào?
+Theo thông tin mình có, **Lăng Chủ tịch Hồ Chí Minh** mở cửa từ **thứ Ba đến Chủ nhật hằng tuần**, thường đón khoảng **15.000 lượt khách mỗi tuần**. Lăng đóng cửa bảo dưỡng hằng năm trong khoảng **tháng 6 đến tháng 8**.
+
+Mình chưa có giờ mở cửa cụ thể từng ngày, nên trước khi đi bạn nên kiểm tra thông báo chính thức hoặc Google Maps để tránh gặp lúc đang bảo trì nhé. Bạn đang tính đi lăng Bác vào ngày nào để mình gợi ý lịch đi cho hợp lý? [NOD]
+--- done.action=NOD
+
+===== Giá vàng hôm nay thế nào?
+Mình chỉ biết về Hà Nội thôi, hỏi mình về du lịch Hà Nội nhé!
+
+[SMILE]
+--- done.action=SMILE
+

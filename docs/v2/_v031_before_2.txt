@@ -1,0 +1,30 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 6.2s | words 133 | issues 0
+  Text: '**Phở Bát Đàn** nằmở số **49 phố Bát Đàn**, phường Cửa Đông, quận Hoàn Kiếm, Hà Nội — cách Hồ Gươm khoảng 800 mét, trong lòng khu phố cổ. - **Giờ mở:** khoảng6h – 10 h sáng và 18 h – 20 h30 tối - **Giá tham khảo:** 50.000 – 60.000 đồng một '
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 11.0s | words 224 | issues 1
+    1. BPE-VI splits: ['ịnvà']
+  Text: '**Cà phê trứng Giảng** làn ơi mình thường nhớ đến Hà Nội bằng vị béo ngậy của lòng đỏ trứng, lớp kem vàng mịnvà ly cà phê phin đậm pha bên dưới. - **Địa chỉ cơ sở chính:** số 39 Nguyễn Hữu Huân, Hoàn Kiếm. - **Cơ sở thứ hai:** số 106Y ên Ph'
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 11.4s | words 164 | issues 1
+    1. BPE-VI splits: ['ónhư', 'ìnhan']
+  Text: 'Có một thanh gươm thần theo truyền thuyết chém giặc mười năm mà không gỉ — nhưng ngày giặc tan, vua Lê Lợi lại trả nó về cho rùa vàng giữa hồ. Bạn biết không, truyền thuyết kể rằng Lê Lợi lên đường đánh quân Minh, ông nhặt được thanh gươm s'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 14.4s | words 254 | issues 1
+    1. BPE-VI splits: ['éthử', 'ịnhẹ', 'ậmđà', 'ợpđể']
+  Text: 'Mình gợiý vài quán phở quen thuộcở khu phố cổ Hà Nội, phù hợp để bạn ghéthử trong một buổi sáng: | Tên | Khu vực | Gợi ý | --- | ------ | | **Phở Thìn** | Phố Lò Đúc, Hoàn Kiếm | Nổi tiếng với nước dùng ngọt than, thịt bò mềm và nội tượng đ'
+
+======================================================================
+SUMMARY:
+  A1-pho: CLEAN | 6.2s | 133 words
+  A3-caphe: 1 ISSUES | 11.0s | 224 words
+  Story-hoguom: 1 ISSUES | 11.4s | 164 words
+  List-pho: 1 ISSUES | 14.4s | 254 words
+
+Total: 3 issues

@@ -1,0 +1,31 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 7.5s | words 96 | issues 1
+    1. BPE-VI splits: ['ấtlà']
+  Text: '**Phở Bát Đàn** nằmở số 49 phố Bát Đàn, phường Cửa Đông, quận Hoàn Kiến, Hà Nội — cách Hồ Gươm khoảng800 mét, trong không gian phố cổ. - **Giờ mở:** khoảng 6 h - 10 h sáng và 18 h - 20 h30 tối - **Giá tham khảo:** 50.000 - 60.000 đồng một b'
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 13.2s | words 243 | issues 1
+    1. BPE-VI splits: ['ữngly', 'ơngvị']
+  Text: 'Cà phê trứng Giảng là một trong nhữngly cà phê mà mình nghĩ Hà Nội phải thử — không phải vì quán mới, mà vì hươngvị ấy đã gắn với phố cổ gần nửa thếkỷ. - **Quán chính:** 39 Nguyễn Hữu Huân, Hoàn Kiếm. - **Cơsở thứ hai:** 106Y ên Phụ, Hoàn K'
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 8.3s | words 138 | issues 1
+    1. BPE-VI splits: ['ểhuấn', 'ầntếlễ', 'ẩndụ', 'ếtơn']
+  Text: 'Một thanh gươm thần không gỉ suốt mười năm, nhưng khi Lê Lợi chiến thắng, vua lại trả nó về cho rùa vàng giữa hồ nước. Hồ ấy vốn là **Đầm Rơi**, nơi vua Lê Thái Tổ dùng đểhuấn luyện binh lính. Năm1428, sau khi đánh tan quân Minh, Lê Lợi cùn'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 14.1s | words 162 | issues 1
+    1. BPE-VI splits: ['Ởphố', 'ậmđà', 'ầngũi', 'ăntô']
+  Text: 'Ởphố cổ, mình thấy **Phở Gia Truyền**, **Phở Thìn** và **Phở Bính** là ba chỗ đáng ghé, mỗi quán một chất: - **Phở Gia Truyền** – **Địa chỉ:** 26 Lõ Gánh, phố cổ, Hoàn Kiếm. Nước dùng trong, vị bò đậmđà, tôi thích đặc biệt dấu gừng và hành '
+
+======================================================================
+SUMMARY:
+  A1-pho: 1 ISSUES | 7.5s | 96 words
+  A3-caphe: 1 ISSUES | 13.2s | 243 words
+  Story-hoguom: 1 ISSUES | 8.3s | 138 words
+  List-pho: 1 ISSUES | 14.1s | 162 words
+
+Total: 4 issues

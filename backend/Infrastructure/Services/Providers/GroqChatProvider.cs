@@ -56,16 +56,7 @@ public class GroqChatProvider : IChatProvider
                 messages,
                 temperature = req.Temperature,
                 max_tokens = req.MaxTokens,
-                tools = req.Tools.Select(t => new
-                {
-                    type = "function",
-                    function = new
-                    {
-                        name = t.Name,
-                        description = t.Description,
-                        parameters = t.Parameters
-                    }
-                }).ToArray(),
+                tools = OpenAiToolWire.Tools(req.Tools),
                 tool_choice = "auto"
             };
         }
@@ -95,7 +86,7 @@ public class GroqChatProvider : IChatProvider
             ?? throw new InvalidOperationException("Empty Groq response");
         var choice = result.choices.First();
         var text = choice.message?.content ?? "";
-        var toolCalls = ParseToolCalls(choice.message?.tool_calls);
+        var toolCalls = OpenAiToolWire.ParseToolCalls(choice.message?.tool_calls);
 
         return new ChatCompletionResult(
             Content: text,
@@ -245,24 +236,9 @@ public class GroqChatProvider : IChatProvider
         };
         foreach (var msg in req.Messages)
         {
-            if (msg.Role == "tool" && !string.IsNullOrEmpty(msg.ToolCallId))
+            if (OpenAiToolWire.ToolMessage(msg) is { } toolMsg)
             {
-                messages.Add(new
-                {
-                    role = "tool",
-                    tool_call_id = msg.ToolCallId,
-                    name = msg.ToolName ?? "",
-                    content = msg.Content
-                });
-            }
-            else if (msg.Role == "assistant" && !string.IsNullOrEmpty(msg.ToolCallId))
-            {
-                messages.Add(new
-                {
-                    role = "assistant",
-                    content = msg.Content,
-                    tool_call_id = msg.ToolCallId
-                });
+                messages.Add(toolMsg);
             }
             else
             {
@@ -281,16 +257,6 @@ public class GroqChatProvider : IChatProvider
     {
         if (toolCalls == null || toolCalls.Length == 0) return null;
         return toolCalls[0].function?.arguments;
-    }
-
-    private static IReadOnlyList<ToolCall> ParseToolCalls(JsonElement[]? calls)
-    {
-        if (calls == null || calls.Length == 0) return Array.Empty<ToolCall>();
-        return calls.Select(c => new ToolCall(
-            Id: c.GetProperty("id").GetString() ?? "",
-            Name: c.GetProperty("function").GetProperty("name").GetString() ?? "",
-            ArgumentsJson: c.GetProperty("function").GetProperty("arguments").GetString() ?? "{}"
-        )).ToList();
     }
 
     // Internal response DTOs

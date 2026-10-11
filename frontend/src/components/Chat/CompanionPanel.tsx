@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState, useCallback } from 'react';
+import { useRef, useState, useCallback, useSyncExternalStore } from 'react';
 import { useChat } from '@/context/ChatContext';
 import { AnimatedBackground } from './AnimatedBackground';
 import { AvatarStage } from './AvatarStage';
@@ -12,6 +12,7 @@ import { GuestQuotaBanner } from './GuestQuotaBanner';
 import { GuestLockOverlay } from './GuestLockOverlay';
 import { ActiveDollProvider } from '@/context/ActiveDollContext';
 import { useIdleTimer } from '@/hooks/useIdleTimer';
+import { isSpeechPlaying, subscribeSpeech } from '@/lib/tts';
 import type { AccessoryKey } from '@/lib/accessoryStories';
 
 interface CompanionPanelProps {
@@ -42,7 +43,9 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
   // Avatar lip-sync chỉ chạy khi model thực sự sinh content (isSpeaking).
   // Khi đang reasoning (isReasoning), avatar giữ idle — tránh "mấp máy miệng"
   // trong lúc model chưa có câu trả lời (fix bug F3).
-  const avatarAnim = isSpeaking ? 'talking' : 'idle';
+  // Nút loa đang phát giọng đọc ⇒ avatar cũng mấp máy miệng.
+  const ttsPlaying = useSyncExternalStore(subscribeSpeech, isSpeechPlaying, () => false);
+  const avatarAnim = isSpeaking || ttsPlaying ? 'talking' : 'idle';
 
   // V-32.9: Khi user chạm vào hot-zone phụ kiện → gọi askAboutAccessory.
   // Có isStreaming guard bên trong sendMessage, không cần check thêm ở đây.

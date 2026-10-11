@@ -1,159 +1,54 @@
-using Application.Interfaces.Services;
 using Application.Services;
 using FluentAssertions;
-using Microsoft.Extensions.Logging.Abstractions;
-using NSubstitute;
 using Xunit;
 
 namespace Application.Tests.Services;
 
-/// <summary>V32: unit test cho ChatTextPostProcessor (graceful fallback).</summary>
+/// <summary>Unit test cho ChatTextPostProcessor.</summary>
 public class ChatTextPostProcessorTests
 {
-    private static ChatTextPostProcessor Build(IChatTextSegmenter segmenter) =>
-        new(segmenter, NullLogger<ChatTextPostProcessor>.Instance);
+    private static ChatTextPostProcessor Build() => new();
 
     [Fact]
-    public async Task Correct_EmptyString_ReturnsEmpty_NoSegmenterCall()
+    public async Task Correct_EmptyString_ReturnsEmpty()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        var sut = Build(seg);
+        var sut = Build();
 
         var (text, changed) = await sut.CorrectAsync(string.Empty, CancellationToken.None);
 
         text.Should().Be(string.Empty);
         changed.Should().BeFalse();
-        await seg.DidNotReceive().SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
     [Fact]
-    public async Task Correct_Null_ReturnsEmpty_NoSegmenterCall()
+    public async Task Correct_Null_ReturnsEmpty()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        var sut = Build(seg);
+        var sut = Build();
 
         var (text, changed) = await sut.CorrectAsync(null!, CancellationToken.None);
 
         text.Should().Be(string.Empty);
         changed.Should().BeFalse();
-        await seg.DidNotReceive().SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>());
     }
 
+    // V-035b/V-039: segmenter từng xoá mọi xuống dòng (vỡ bảng/bullet) và biến "[NOD]" thành "[ NOD]".
     [Fact]
-    public async Task Correct_SegmenterThrows_ReturnsRaw_AndChangedFalse()
+    public async Task Correct_KeepsNewlinesAndActionTags()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromException<string>(new HttpRequestException("down")));
-        var sut = Build(seg);
+        var sut = Build();
+        const string md = "Mình gợi ý:\n\n| Tên | Giá |\n| --- | --- |\n| **Phở Thìn** | 50k |\n\nBạn đi lúc nào? [NOD]";
 
-        var (text, changed) = await sut.CorrectAsync("xin chào", CancellationToken.None);
+        var (text, changed) = await sut.CorrectAsync(md, CancellationToken.None);
 
-        text.Should().Be("xin chào");
+        text.Should().Be(md);
         changed.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Correct_SegmenterReturnsNull_ReturnsRaw_AndChangedFalse()
-    {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult<string>(null!));
-        var sut = Build(seg);
-
-        var (text, changed) = await sut.CorrectAsync("xin chào", CancellationToken.None);
-
-        text.Should().Be("xin chào");
-        changed.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Correct_SegmenterReturnsEmpty_ReturnsRaw_AndChangedFalse()
-    {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult(string.Empty));
-        var sut = Build(seg);
-
-        var (text, changed) = await sut.CorrectAsync("xin chào", CancellationToken.None);
-
-        text.Should().Be("xin chào");
-        changed.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Correct_SegmenterReturnsSame_ReturnsRaw_AndChangedFalse()
-    {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult("Hà Nội"));
-        var sut = Build(seg);
-
-        var (text, changed) = await sut.CorrectAsync("Hà Nội", CancellationToken.None);
-
-        text.Should().Be("Hà Nội");
-        changed.Should().BeFalse();
-    }
-
-    [Fact]
-    public async Task Correct_SegmenterReturnsDifferent_ReturnsResult_AndChangedTrue()
-    {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult("Hồ Gươm"));
-        var sut = Build(seg);
-
-        var (text, changed) = await sut.CorrectAsync("HồGươm", CancellationToken.None);
-
-        text.Should().Be("Hồ Gươm");
-        changed.Should().BeTrue();
-    }
-
-    [Fact]
-    public async Task Correct_PassesCancellationToken_ToSegmenter_WhenLocalPassChanged()
-    {
-        // "HồGươm" — Normalize sẽ split → "Hồ Gươm" → localChanged=true → mới gọi segmenter.
-        // Verify CT được pass qua đúng. (Early-return logic: nếu local pass không thay
-        // đổi gì, segmenter được skip để tránh HTTP overhead 50-200ms.)
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult("Hồ Gươm"));
-        var sut = Build(seg);
-
-        using var cts = new CancellationTokenSource();
-        await sut.CorrectAsync("HồGươm", cts.Token);
-
-        // Segmenter nhận text ĐÃ QUA Local pass (post Normalize + WordSplitter), không phải raw
-        await seg.Received(1).SegmentAsync("Hồ Gươm", cts.Token);
-    }
-
-    [Fact]
-    public async Task Correct_AlwaysCallsSegmenter_EvenWhenLocalPassDidNotChange()
-    {
-        // Sau khi bỏ early-return: underthesea LUÔN chạy (cheap insurance cho những
-        // case mà local pass KHÔNG bắt được nhưng underthesea có thể re-tokenize đúng).
-        // "xin chào" — đã clean → segmenter cũng trả về y nguyên → changed=false.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-           .Returns(Task.FromResult("xin chào"));
-        var sut = Build(seg);
-
-        var (text, changed) = await sut.CorrectAsync("xin chào", CancellationToken.None);
-
-        text.Should().Be("xin chào");
-        changed.Should().BeFalse();
-        // Segmenter LUÔN được gọi (không có early-return):
-        await seg.Received(1).SegmentAsync("xin chào", Arg.Any<CancellationToken>());
     }
 
     // ── V-32.9e: StripWholeResponseBold — heuristic phát hiện + unwrap `**...**` ──
     [Fact]
     public async Task Correct_V329e_StripsWholeResponseBoldWrap()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // LLM wrap toàn bộ response bằng 1 cặp `**` duy nhất → unwrap.
         var (text, _) = await sut.CorrectAsync("**Xin chào, đây là nội dung trả lời.**", CancellationToken.None);
@@ -165,12 +60,8 @@ public class ChatTextPostProcessorTests
     [Fact]
     public async Task Correct_V329e_PreservesInnerEmphasis_DoesNotStrip()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        // No-op mock (chỉ cho segmenter pass-through) để verify các pass trước (Pass -1,
-        // Pass 0, Pass 1, Pass 2) KHÔNG vô tình strip cặp `**` ngoài khi LLM có inner emphasis.
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        // Verify các pass KHÔNG vô tình strip cặp `**` ngoài khi LLM có inner emphasis.
+        var sut = Build();
 
         // LLM có inner `**bold**` emphasis bên trong → heuristic KHÔNG unwrap.
         var (text, _) = await sut.CorrectAsync(
@@ -185,10 +76,7 @@ public class ChatTextPostProcessorTests
     [Fact]
     public async Task Correct_V329e_NoOpForTextWithoutBoldWrap()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // Văn bản không bắt đầu/kết thúc bằng `**` → không thay đổi.
         var original = "Mình rất thích Hà Nội, bạn biết không?";
@@ -199,29 +87,9 @@ public class ChatTextPostProcessorTests
     // ── V-32.13a: RunCheapPasses — synchronous version used per-chunk in SSE stream ──
 
     [Fact]
-    public void RunCheapPasses_GluesCapitalizedSplitWords_V32_13a()
-    {
-        // LLM BPE tokenization đôi khi tách "Trong" → "T rong", "Đánh" → "Đ ánh", "Nghe" → "N ghe".
-        // Pass 2.5 glue lại để "T rong" → "Trong", v.v. — giảm stuck-word count trong render cuối.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
-
-        var result = sut.RunCheapPasses("T rong cánh đời khổ ảy, Đ ánh quân Minh tan rã");
-        result.Should().Contain("Trong");
-        result.Should().Contain("Đánh");
-        result.Should().NotContain("T rong");
-        result.Should().NotContain("Đ ánh");
-    }
-
-    [Fact]
     public void RunCheapPasses_PreservesAlreadyGluedCapitalWords()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var original = "Trong Đánh tan quân Minh";
         var result = sut.RunCheapPasses(original);
@@ -235,10 +103,7 @@ public class ChatTextPostProcessorTests
     {
         // V-32.13a: RunCheapPasses (per-chunk) cũng cần strip whole-response bold wrap.
         // Trước đây chỉ chạy trong CorrectAsync (cuối stream). Fix: cheap passes -1 chạy ở cả sync path.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var result = sut.RunCheapPasses("**Toàn bộ response được bold.**");
         result.Should().NotContain("**");
@@ -248,8 +113,7 @@ public class ChatTextPostProcessorTests
     [Fact]
     public void RunCheapPasses_EmptyInput_NoThrow_ReturnsEmpty()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        var sut = Build(seg);
+        var sut = Build();
         sut.RunCheapPasses("").Should().Be("");
         sut.RunCheapPasses(null!).Should().Be("");
     }
@@ -257,48 +121,10 @@ public class ChatTextPostProcessorTests
     // ── V-32.30: GlueEnglishSplitWords — LLM BPE splits EN lowercase words ──
 
     [Fact]
-    public void RunCheapPasses_GluesEnglishBpeSplitWords_V32_30()
-    {
-        // Verify the regex itself works on known-good input via Match.
-        var pattern = new System.Text.RegularExpressions.Regex(
-            @"\b([a-z]{1,3})\s+([a-z]{1,3})\s+([a-z]{1,3})(?:\s+([a-z]{1,3}))?\b",
-            System.Text.RegularExpressions.RegexOptions.Compiled);
-
-        // SIMPLE test: pattern should match "foo bar baz" (each is 3 chars).
-        var simpleInput = "foo bar baz";
-        var simpleMatch = pattern.Match(simpleInput);
-        simpleMatch.Success.Should().BeTrue("simple 3-word match must succeed");
-        simpleMatch.Groups[1].Value.Should().Be("foo");
-        simpleMatch.Groups[2].Value.Should().Be("bar");
-        simpleMatch.Groups[3].Value.Should().Be("baz");
-
-        // 4-word input: "foo bar baz qux"
-        var fourInput = "foo bar baz qux";
-        var fourMatch = pattern.Match(fourInput);
-        fourMatch.Success.Should().BeTrue("4-word match must succeed");
-        fourMatch.Groups[1].Value.Should().Be("foo");
-        fourMatch.Groups[2].Value.Should().Be("bar");
-        fourMatch.Groups[3].Value.Should().Be("baz");
-        fourMatch.Groups[4].Value.Should().Be("qux");
-
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
-
-        // Pipeline result must not contain the split "foo bar"
-        var r1 = sut.RunCheapPasses(simpleInput);
-        r1.Should().NotContain("foo bar");
-    }
-
-    [Fact]
     public void RunCheapPasses_DoesNotTouchVietnameseText_V32_30()
     {
         // V-32.30 EN regex is [a-z]{1,3} only — must NEVER touch Vietnamese diacritics.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var original = "Phở Bát Đàn nằm ở Hà Nội, mình thích ăn ở đây lắm";
         var result = sut.RunCheapPasses(original);
@@ -311,10 +137,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_Idempotent_EnglishGlue()
     {
         // After 1 pass, calling again should not change text.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var once = sut.RunCheapPasses("le gen dary beef");
         var twice = sut.RunCheapPasses(once);
@@ -327,10 +150,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3231_SoftensAllCapsBody_PreservesTitle()
     {
         // LLM story-mode response: title IN HOA (kept), body IN HOA → Title Case.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var raw = "HỒ GUƠM — TRUYỀN THUYẾT\n\n" +
                   "HỒ GUƠM CÓ MỘT THANH GƯƠM THẦN 10 NĂM CHÉM GIẶC KHÔNG GÌ " +
@@ -347,10 +167,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3231_PreservesAcronyms()
     {
         // Acronyms with digits or all-caps single tokens (API, NASA, LLM) must be kept.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var raw = "API Documentation\n\nTHE SYSTEM USES LLM3 AND OPENAI API TO PROCESS USER REQUESTS.";
         var result = sut.RunCheapPasses(raw);
@@ -362,10 +179,7 @@ public class ChatTextPostProcessorTests
     [Fact]
     public void RunCheapPasses_V3231_CapsLengthAtSentenceBoundary()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // 30 words, default cap is 350 (won't truncate). For test, build a sentence > 350 words.
         var sentence = string.Join(" ", Enumerable.Range(0, 400).Select(i => $"word{i}."));
@@ -383,10 +197,7 @@ public class ChatTextPostProcessorTests
         // ChatTextNormalizer CollapseHashSpaceHash + V-32.35 StripLineStartHashHeaders:
         // `# # #`, `## #`, `### # #` collapse to clean heading — V-32.35 then strips
         // the `###` markdown marker from line start so FE shows clean title text.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // ## # (V-32.31 collapse + V-32.35 strip marker)
         var r1 = sut.RunCheapPasses("intro\n\n## # Bối cảnh: truyện xưa");
@@ -405,10 +216,7 @@ public class ChatTextPostProcessorTests
     [Fact]
     public void RunCheapPasses_V3234_CollapsesMidParagraphDashSeparator()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // Story-mode case: 'thờ ngay. --- Bối cảnh: ...' mid-paragraph
         var input = "Truyền thuyết kể rằng có đúng 36 phố phường.\n" +
@@ -424,10 +232,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3234_PreservesLineLeadingHr()
     {
         // Intentional hr at start of line should NOT be collapsed (markdown hr semantic)
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         // After run, the test verifies our conservative regex only fires on mid-paragraph cases.
         var input = "First paragraph text here.\n\n---\n\nSecond paragraph after hr.";
@@ -443,10 +248,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3234_PreservesEmDash()
     {
         // Em-dash `—` (U+2014) is NOT ASCII triple-dash. Must be preserved.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var input = "Title\n\nBạn có biết không — có một thanh gươm thần.";
         var result = sut.RunCheapPasses(input);
@@ -459,10 +261,7 @@ public class ChatTextPostProcessorTests
     [Fact]
     public void RunCheapPasses_V3235_StripsHashHeaderMarkers()
     {
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var input = "Hook sentence.\n\n## Bối cảnh: Khi giặc Minh đô hộ\n\nNăm 1418, quân Minh...";
         var result = sut.RunCheapPasses(input);
@@ -475,10 +274,7 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3235_HandlesBpeMissingSpaceHeader()
     {
         // `##Bước ngoặt` (no space after ## due to BPE) — same fix
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var input = "Hook.\n\n##Bước ngoặt\n\nSáng nọ...";
         var result = sut.RunCheapPasses(input);
@@ -490,40 +286,11 @@ public class ChatTextPostProcessorTests
     // ── V-32.37: BpeViFallbackSplit — VI-tone-letter + dict syllable insert space ──
 
     [Fact]
-    public void RunCheapPasses_V3237_SplitsYThemAtViToneBoundary()
-    {
-        // User observed: 'ýthêm' (ý + thêm) — VI-tone-letter + known syllable.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
-
-        var result = sut.RunCheapPasses("ýthêm");
-        result.Should().Contain("ý thêm");
-    }
-
-    [Fact]
-    public void RunCheapPasses_V3237_SplitsOBienAtViToneBoundary()
-    {
-        // 'ởbiên' BPE artifact → 'ở biên'
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
-
-        var result = sut.RunCheapPasses("ởbiên");
-        result.Should().Contain("ở biên");
-    }
-
-    [Fact]
     public void RunCheapPasses_V3237_DoesNotSplitMidSyllable_Het()
     {
         // 'hết' has 'ế' (VI tone) at position 1 but next char 't' (consonant)
         // and no known VI syllable follows in dict. Should NOT split.
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var result = sut.RunCheapPasses("hết");
         result.Should().Be("hết"); // unchanged
@@ -533,13 +300,51 @@ public class ChatTextPostProcessorTests
     public void RunCheapPasses_V3237_PreservesAlreadySeparated()
     {
         // 'ý thêm' (already separated) should pass through unchanged
-        var seg = Substitute.For<IChatTextSegmenter>();
-        seg.SegmentAsync(Arg.Any<string>(), Arg.Any<CancellationToken>())
-            .Returns(x => Task.FromResult(x[0] as string));
-        var sut = Build(seg);
+        var sut = Build();
 
         var result = sut.RunCheapPasses("ý thêm");
         result.Should().Contain("ý thêm");
         result.Should().NotContain("ý  thêm"); // no double space
     }
+
+    // V-036: pass 2.5 dùng [A-ZÀ-Ỹ] — dải này chứa cả chữ thường có dấu (ý, ở) ⇒ ghép nhầm.
+    [Theory]
+    [InlineData("Mình gợi ý những quán phở ngon.")]
+    [InlineData("Quán nằm ở số 39 Nguyễn Hữu Huân.")]
+    [InlineData("Bạn chú ý mấy giờ mở cửa nhé.")]
+    [InlineData("Ở khu phố cổ có nhiều quán.")]
+    [InlineData("I love it.")]
+    public void RunCheapPasses_KeepsSingleLetterVietnameseWords(string input)
+    {
+        var sut = Build();
+
+        sut.RunCheapPasses(input).Should().Be(input);
+    }
+
+    // V-040 / V-037: văn bản sạch từ model (lấy từ corpus 15 câu trả lời thật) phải giữ nguyên.
+    // Các pass sửa chữ (viết để vá chữ dính do V-031) từng làm hỏng đúng những chuỗi này.
+    [Theory]
+    [InlineData("Theo mình, **Chùa Một Cột** đáng ghé.")]
+    [InlineData("Xem thêm trên TripAdvisor (https://www.tripadvisor.com.vn/Tourism-g293924-Hanoi-Vacations.html).")]
+    [InlineData("Giờ mở cửa cần xác minh; phở có topping trứng.")]
+    [InlineData("Go early if you can; the air is cool and the lake remembers everything.")]
+    [InlineData("I love Hanoi and Hoan Kiem Lake.")]
+    public void RunCheapPasses_LeavesCleanModelTextUntouched(string input)
+    {
+        var sut = Build();
+
+        sut.RunCheapPasses(input).Should().Be(input);
+    }
+
+    // V-040: câu trả lời tiếng Anh có đoạn sau chứa tên Việt ("Hàng Bạc") từng bị xoá đoạn đầu
+    // như thể là "reasoning prologue".
+    [Fact]
+    public void RunCheapPasses_KeepsEnglishAnswerWithVietnameseNames()
+    {
+        var sut = Build();
+        const string en = "The Old Quarter is best explored on foot.\n\nWalk down Hàng Bạc, Hàng Đồng và Hàng Mã nhé.";
+
+        sut.RunCheapPasses(en).Should().Be(en);
+    }
+
 }

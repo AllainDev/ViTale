@@ -1,102 +1,39 @@
 using System.Text;
-using Application.Interfaces.Services;
-using Microsoft.Extensions.Logging;
 
 namespace Application.Services;
 
 /// <summary>
-/// V32 + V-32-stuck-words + V-32.13a — wrapper xử lý text chat LLM.
-/// <para>
-/// Cấu trúc tách làm hai phần:
-/// <list type="bullet">
-///   <item><b>Cheap passes</b> (-1, 0, 1, 2): regex/string ops, đồng bộ, không cần IO. Chạy
-///         per-chunk trong SSE stream loop để user thấy text đã clean ngay khi LLM stream
-///         về — fix V-32.13a "all at once" + "markdown leak" do trước đây chỉ chạy 1 lần
-///         cuối stream.</item>
-///   <item><b>Segmenter pass</b> (3): HTTP underthesea, async, expensive. Chỉ chạy 1 lần
-///         cuối stream trong <c>CorrectAsync</c> để cung cấp <c>corrected_content</c> event.</item>
-/// </list>
-/// Khi segmenter lỗi → fallback raw text + log warning. Chat KHÔNG BAO GIỜ vỡ vì post-processor.
-/// Tách khỏi controller để test độc lập với HTTP/SSE.
-/// </para>
+/// Làm sạch định dạng text chat LLM bằng regex/string ops (đồng bộ, không IO). Chạy per-chunk
+/// trong SSE stream loop để user thấy text đã sạch ngay khi stream về (V-32.13a).
+/// Segmenter underthesea đã gỡ hẳn ở V-039; các pass "sửa chữ" đã bỏ ở V-040.
 /// </summary>
 public class ChatTextPostProcessor
 {
-    private readonly IChatTextSegmenter _segmenter;
-    private readonly ILogger<ChatTextPostProcessor> _logger;
-
-    public ChatTextPostProcessor(IChatTextSegmenter segmenter, ILogger<ChatTextPostProcessor> logger)
-    {
-        _segmenter = segmenter;
-        _logger = logger;
-    }
 
     /// <summary>
-    /// V-32.13a: Cheap passes (-1, 0, 1, 2) — chạy per-chunk trong SSE stream loop để user
-    /// thấy text đã clean ngay khi LLM stream về (không phải đợi <c>corrected_content</c> ở cuối
-    /// stream → gây "all at once").
+    /// V-32.13a: Cheap passes — chạy per-chunk trong SSE stream loop để user thấy text đã
+    /// clean ngay khi LLM stream về.
     ///
-    /// <para>Passes:
-    /// <list type="number">
-    ///   <item><b>-1</b> <see cref="StripWholeResponseBold"/>: chỉ fire khi raw bắt đầu + kết
-    ///         thúc bằng <c>**</c> và inner không có cặp <c>**</c> nào — không ảnh hưởng chunk nhỏ.</item>
-    ///   <item><b>0</b> <see cref="StripEnglishReasoningPrologue"/>: chỉ fire khi có ≥2
-    ///         paragraphs và đoạn đầu là English.</item>
-    ///   <item><b>1</b> <see cref="ChatTextNormalizer.Normalize"/>: camelCase + 300-syllable dict.</item>
-    ///   <item><b>2</b> <see cref="VietnameseWordSplitter.Split"/>: forward greedy word split.</item>
-    /// </list></para>
+    /// <para>V-040/V-037: BỎ toàn bộ pass sửa chữ (GlueEnglishSplitWords, ChatTextNormalizer,
+    /// VietnameseWordSplitter, GlueCapitalizedSplitWords, BpeViFallbackSplit). Chúng được viết
+    /// để vá chữ dính do server tự xoá dấu cách (V-031). Đo trên 15 câu trả lời thật sau V-031:
+    /// sửa đúng 1 chỗ, làm hỏng ~100 chỗ ("Theo" → "T heo", "TripAdvisor" → "Trip Advisor",
+    /// "if you can" → "ifyoucan", "Hanoi" → "Ha noi", link TripAdvisor gãy). Chỉ giữ pass
+    /// định dạng.</para>
     /// </summary>
     public string RunCheapPasses(string raw)
     {
         if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
-        var passMinus1 = StripWholeResponseBold(raw);
-        var pass0 = StripEnglishReasoningPrologue(passMinus1);
-        var pass0a = GlueEnglishSplitWords(pass0); // V-32.30: glue EN BPE splits FIRST
-        var pass1 = ChatTextNormalizer.Normalize(pass0a); // VI-specific normalizer runs on glued EN words
-        var pass2 = VietnameseWordSplitter.Split(pass1);
-        // V-32.13a: Pass 2.5 — glue Capitalized-Split words (LLM BPE tokenization đôi khi
-        // tách "Trong" → "T rong" do token "T" và " rong" được emit riêng. Pattern detect:
-        // UPPERCASE letter + space + lowercase word ≥2 chars → join lại. Idempotent + safe.
-        var pass2_5 = GlueCapitalizedSplitWords(pass2);
-        // V-32.30: Pass 2.6 — second EN glue pass after VI passes may have re-broken words.
-        var pass2_6 = GlueEnglishSplitWords(pass2_5);
-        // V-32.31: Pass 2.7 — soften aggressive ALL CAPS body. LLM sometimes emits entire
-        // paragraphs in BOLD ALL CAPS for "drama" effect (e.g. story mode) which is hard
-        // to read. Convert sequences of ≥5 ALL-CAPS words in body to Title Case. Skip the
-        // first paragraph (likely intentional title) and skip words with digits (acronyms).
-        var pass2_7 = SoftenAllCapsBody(pass2_6);
-        // V-32.34: Pass 2.71 — collapse mid-paragraph `---` separators. LLM in story mode
-        // emits `--- Bối cảnh:` or `--- Turning point:` between paragraphs to act as a
-        // section divider, but markdown `---` only renders as `<hr>` at line start, not
-        // mid-paragraph. User sees raw `---` text leaking. Collapse to `\n\n` paragraph
-        // break (matches story flow). Trigger: `---` preceded by whitespace/start AND
-        // followed by space + uppercase letter (clearly a label, not the LLM's
-        // intentional hr like `---` alone on a line — handler preserves line-leading
-        // `---` cases via `(?<=^|\s)` lookbehind limited to whitespace anchors).
-        var pass2_71 = CollapseMidParagraphDashSeparator(pass2_7);
-        // V-32.35: Pass 2.72 — strip leading `#` markdown header markers at line start.
-        // V-32.31 already collapses '# # #' / '## #' / '### # #' → '###' via Normalize.
-        // But '## ' or '### ' (cleanly emitted by LLM in story mode) survives and renders
-        // as raw markdown in FE (FE doesn't parse markdown, shows literal `##` text).
-        // Drop pure header markers (1-6 # followed by space, or `##` BPE-merged to word)
-        // so user sees clean title text + paragraph break instead of `## Bối cảnh:`.
-        var pass2_72 = StripLineStartHashHeaders(pass2_71);
-        // V-32.37: Pass 2.73 — BPE-VI fallback split. InsertSyllableBoundaries (V-32.0
-        // + V-32.36 dict extension) misses BPE-lowercase-VI splits like 'ýthêm',
-        // 'ởkhu', 'ýbạn', 'ởbiên' because backward check requires BOTH sides of
-        // boundary to be known VI syllables. LLM BPE artifacts typically emit
-        // [VI-tone-letter][ASCII-word-start], where the VI letter was stray from
-        // a previous word and the ASCII word is a known syllable. New heuristic:
-        // scan text for VI-tone-letter positions; if next 2-4 chars form a known
-        // ViSyllables dict entry, insert space BEFORE that match. Conservative:
-        // only fire when forward candidate is in dict (avoids false splits on
-        // legitimate VI words whose boundary letters happen to overlap).
-        var pass2_73 = BpeViFallbackSplit(pass2_72);
-        // V-32.31: Pass 2.8 — cap response length at MaxWords (default 350) on word boundary
-        // to enforce persona rule 2 (length discipline). Truncated responses end with
-        // "... (continues nếu cần)" marker so user knows more was available.
-        var pass2_8 = CapLength(pass2_73, MaxResponseWords);
-        return pass2_8;
+        var text = StripWholeResponseBold(raw);
+        text = StripEnglishReasoningPrologue(text);
+        // V-32.31: soften ≥5 từ ALL CAPS liên tiếp ở thân bài (story mode hay "hét").
+        text = SoftenAllCapsBody(text);
+        // V-32.34: `--- Bối cảnh:` giữa đoạn ⇒ ngắt đoạn (markdown chỉ render `---` đầu dòng).
+        text = CollapseMidParagraphDashSeparator(text);
+        // V-32.35: bỏ marker `#`/`##` đầu dòng (prompt cấm header, đây là lưới an toàn).
+        text = StripLineStartHashHeaders(text);
+        // V-32.31: cắt ở MaxResponseWords trên ranh giới câu.
+        return CapLength(text, MaxResponseWords);
     }
 
     /// <summary>
@@ -226,86 +163,6 @@ public class ChatTextPostProcessor
     }
 
     /// <summary>
-    /// V-32.37: VI-tone-letter set used by BpeViFallbackSplit. These are lowercase
-    /// Vietnamese letters with diacritic tone marks (ă, â, ê, ô, ơ, ư with tones,
-    /// plus ơ/ư/đ standalones). When one of these is followed immediately by 2-4
-    /// chars forming a known VI syllable (in ViSyllables dictionary), it's almost
-    /// always a BPE merge artifact (legitimate VI text would have a space there).
-    /// </summary>
-    private static bool IsViToneLetter(char ch)
-    {
-        // Covers all Vietnamese tones: àáảãạ (a), ằắẳẵặ (ă), ầấẩẫậ (â),
-        // èéẻẽẹ (e), ềếểễệ (ê), ìíỉĩị (i), òóỏõọ (o), ồốổỗộ (ô),
-        // ờớởỡợ (ơ), ùúủũụ (u), ừứửữự (ư), ỳýỷỹỵ (y).
-        return ch switch
-        {
-            'à' or 'á' or 'ả' or 'ã' or 'ạ' or
-            'ằ' or 'ắ' or 'ẳ' or 'ẵ' or 'ặ' or
-            'ầ' or 'ấ' or 'ẩ' or 'ẫ' or 'ậ' or
-            'è' or 'é' or 'ẻ' or 'ẽ' or 'ẹ' or
-            'ề' or 'ế' or 'ể' or 'ễ' or 'ệ' or
-            'ì' or 'í' or 'ỉ' or 'ĩ' or 'ị' or
-            'ò' or 'ó' or 'ỏ' or 'õ' or 'ọ' or
-            'ồ' or 'ố' or 'ổ' or 'ỗ' or 'ộ' or
-            'ờ' or 'ớ' or 'ở' or 'ỡ' or 'ợ' or
-            'ù' or 'ú' or 'ủ' or 'ũ' or 'ụ' or
-            'ừ' or 'ứ' or 'ử' or 'ữ' or 'ự' or
-            'ỳ' or 'ý' or 'ỷ' or 'ỹ' or 'ỵ' => true,
-            _ => false
-        };
-    }
-
-    /// <summary>
-    /// V-32.37: BPE-VI fallback split. Iterate text positions; at each VI-tone-letter
-    /// position, check if the next 2-4 chars form a known ViSyllables entry. If yes,
-    /// insert space before that match. Conservative:
-    ///   - Forward candidate MUST be in ViSyllables dict (avoids false splits on
-    ///     random char sequences).
-    ///   - Match length 2-4 (BPE artifacts typically merge 2 short syllables; longer
-    ///     matches are already handled by InsertSyllableBoundaries).
-    ///   - Skip if previous char is also a VI-tone letter (rare; would handle mid-word).
-    /// </summary>
-    private static string BpeViFallbackSplit(string raw)
-    {
-        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
-        var sb = new System.Text.StringBuilder(raw.Length + 16);
-        int i = 0;
-        while (i < raw.Length)
-        {
-            var ch = raw[i];
-            bool splitHere = false;
-            if (IsViToneLetter(ch) && i + 1 < raw.Length)
-            {
-                // Only consider split if previous char is whitespace OR punctuation
-                // (not in middle of a VI word). This prevents e.g. splitting 'hết' into
-                // 'h ết' if 'ế' happens to match.
-                bool prevIsBoundary = i == 0 || !char.IsLetter(raw[i - 1]);
-                if (prevIsBoundary)
-                {
-                    int maxLen = Math.Min(4, raw.Length - i - 1);
-                    for (int len = maxLen; len >= 2; len--)
-                    {
-                        var candidate = raw.Substring(i + 1, len);
-                        if (ChatTextNormalizer.IsViSyllable(candidate))
-                        {
-                            sb.Append(ch).Append(' ').Append(candidate);
-                            i += 1 + len;
-                            splitHere = true;
-                            break;
-                        }
-                    }
-                }
-            }
-            if (!splitHere)
-            {
-                sb.Append(ch);
-                i++;
-            }
-        }
-        return sb.ToString();
-    }
-
-    /// <summary>
     /// V-32.31: Cap response at MaxResponseWords. If exceeded, truncate at last sentence
     /// boundary (. ! ? or Vietnamese period) before the limit. Append marker so user
     /// knows content was trimmed.
@@ -340,132 +197,26 @@ public class ChatTextPostProcessor
     }
 
     /// <summary>
-    /// V-32.13a (V-23c followup): glue UPPERCASE+space+lowercase that LLM BPE tokenization
-    /// sometimes splits — "Trong" → "T rong", "Đánh" → "Đ ánh", "Nghe" → "N ghe". Pattern
-    /// <c>\b([A-ZÀ-Ỹ])\s+([a-zà-ỹ]{2,})</c> matches the broken form; replace with <c>$1$2</c>.
-    /// </summary>
-    private static readonly System.Text.RegularExpressions.Regex CapitalSplitPattern =
-        new(@"\b([A-ZÀ-Ỹ])\s+([a-zà-ỹ]{2,})", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static string GlueCapitalizedSplitWords(string raw)
-    {
-        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
-        return CapitalSplitPattern.Replace(raw, "$1$2");
-    }
-
-    /// <summary>
-    /// V-32.30: Glue EN BPE lowercase splits. LLM sometimes emits chunks of 1-3 chars
-    /// separated by spaces — "le gen dary" (should be "legendary"), "res tau rants"
-    /// (should be "restaurants"), "tucke d a way" (should be "tucked away"). The
-    /// pattern matches chains of 3+ consecutive 1-3 char lowercase words separated by
-    /// single spaces, joins them into one token. Repeats up to 3 iterations to
-    /// handle 4+ chunk splits like "le gen d ary" → "legendary". Idempotent: if
-    /// no match in a pass, the next iteration finds no change either.
-    /// <para>
-    /// Scope: only operates on lowercase ASCII letters [a-z], so Vietnamese text
-    /// (with diacritics ăâêôơưđ) is NEVER touched — safe to apply globally.
-    /// </para>
-    /// </summary>
-    private static readonly System.Text.RegularExpressions.Regex EnBpeChainPattern =
-        new(@"\b([a-z]{1,3})\s+([a-z]{1,3})\s+([a-z]{1,3})(?:\s+([a-z]{1,3}))?\b",
-            System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static string GlueEnglishSplitWords(string raw)
-    {
-        if (string.IsNullOrEmpty(raw)) return raw ?? string.Empty;
-        var current = raw;
-        // Iterate to handle longer chains: each pass glues 3-4 chunks; if the result
-        // still contains 3+ chained short words, run again.
-        for (int i = 0; i < 5; i++)
-        {
-            var next = EnBpeChainPattern.Replace(current, m =>
-            {
-                var combined = m.Groups[1].Value + m.Groups[2].Value + m.Groups[3].Value;
-                if (m.Groups[4].Success) combined += m.Groups[4].Value;
-                return combined;
-            });
-            if (next == current) break; // idempotent — no more changes
-            current = next;
-        }
-        return current;
-    }
-
-    /// <summary>
     /// Trả về (Corrected, Changed). Caller dùng <c>Changed</c> để quyết định emit
     /// <c>corrected_content</c> SSE event ở cuối stream.
     /// </summary>
-    public async Task<(string Corrected, bool Changed)> CorrectAsync(string raw, CancellationToken ct)
+    public Task<(string Corrected, bool Changed)> CorrectAsync(string raw, CancellationToken ct)
     {
         if (string.IsNullOrEmpty(raw))
-            return (raw ?? string.Empty, false);
+            return Task.FromResult((raw ?? string.Empty, false));
 
-        // Cheap passes (-1, 0, 1, 2) — sync, nhanh. Có thể chạy per-chunk ở SSE stream.
+        // V-035b: chỉ còn cheap passes. Pass 3 (segmenter HTTP) đã bỏ: sau V-031 nó không sửa
+        // thêm chữ dính nào (0/6 câu live) nhưng nối token bằng dấu cách ⇒ mất mọi xuống dòng
+        // (vỡ bảng/bullet) và "[NOD]" → "[ NOD]" (avatar mất action, FE hiện thẻ thô).
         var cheap = RunCheapPasses(raw);
-
-        // Pass 3: segmenter HTTP — chỉ chạy cuối stream.
-        try
-        {
-            var result = await _segmenter.SegmentAsync(cheap, ct);
-            if (string.IsNullOrEmpty(result))
-                return (cheap, !string.Equals(cheap, raw, StringComparison.Ordinal));
-
-            int cheapStuckCount = CountStuckWords(cheap);
-            int segStuckCount = CountStuckWords(result);
-            if (cheapStuckCount > 0 && segStuckCount > cheapStuckCount * 1.5)
-            {
-                _logger.LogWarning(
-                    "Segmenter output introduced MORE stuck words ({S3} vs {S2} in cheap); falling back to cheap",
-                    segStuckCount, cheapStuckCount);
-                return (cheap, !string.Equals(cheap, raw, StringComparison.Ordinal));
-            }
-
-            var changed = !string.Equals(result, raw, StringComparison.Ordinal);
-            if (changed)
-            {
-                _logger.LogDebug("PostProcessor changed text: {RawLen} → {NewLen} chars (stuck: {S2}→{S3})",
-                    raw.Length, result.Length, cheapStuckCount, segStuckCount);
-            }
-            return (result, changed);
-        }
-        catch (Exception ex)
-        {
-            _logger.LogWarning(ex, "Segmenter call failed; using cheap-corrected text (length {Len})", cheap.Length);
-            return (cheap, !string.Equals(cheap, raw, StringComparison.Ordinal));
-        }
-    }
-
-    // ─────────────── Stuck-word counting helpers (unchanged) ───────────────
-
-    /// <summary>
-    /// V-32.8f: Heuristic count of stuck-word patterns trong text. Các pattern này thường do
-    /// LLM BPE-tokenization giữa tiếng Việt liền từ lowercase. Pass 3 (HTTP segmenter) có thể
-    /// VÔ TÌNH tạo thêm stuck words qua regex re-collapse markdown (vd <c>## #</c> từ <c># #</c>),
-    /// chèn CJK chars lạ, hoặc split token vốn đã clean.
-    /// </summary>
-    private static readonly System.Text.RegularExpressions.Regex StuckLowerLower =
-        new(@"[a-zà-ỹ]\s[a-zà-ỹ]{1,4}\b(?=\s|$)", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static readonly System.Text.RegularExpressions.Regex StuckHeader =
-        new(@"#{2,}\s+#{1,}", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static readonly System.Text.RegularExpressions.Regex StuckBullet =
-        new(@"\*{1,2}-\*", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static readonly System.Text.RegularExpressions.Regex StuckBoldSplit =
-        new(@"\*\s\*", System.Text.RegularExpressions.RegexOptions.Compiled);
-
-    private static int CountStuckWords(string text)
-    {
-        if (string.IsNullOrEmpty(text)) return 0;
-        int count = 0;
-        count += StuckLowerLower.Matches(text).Count;
-        count += StuckHeader.Matches(text).Count;
-        count += StuckBullet.Matches(text).Count;
-        count += StuckBoldSplit.Matches(text).Count;
-        return count;
+        return Task.FromResult((cheap, !string.Equals(cheap, raw, StringComparison.Ordinal)));
     }
 
     // ─────────────── Pass 0 helper ───────────────
+
+    private static readonly System.Text.RegularExpressions.Regex ReasoningMarker =
+        new(@"\b(the user|user is asking|user asks|let me|I should|I need to|I will|I'll|looking at|based on (the|my)|according to (the|my)|my rules|safety rails)\b",
+            System.Text.RegularExpressions.RegexOptions.Compiled | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
     /// <summary>
     /// V-32.8e: Strip English reasoning prologue. Một số LLM (đặc biệt MiniMax-M2.5-highspeed,
@@ -525,6 +276,10 @@ public class ChatTextPostProcessor
             }
         }
         if (firstViIdx <= 0) return raw;
+        // V-040: chỉ xoá khi các đoạn đầu THẬT là suy luận nội bộ. Trước đây câu trả lời tiếng
+        // Anh có đoạn sau chứa tên Việt ("Hàng Bạc…") bị mất toàn bộ đoạn đầu.
+        for (int i = 0; i < firstViIdx; i++)
+            if (!ReasoningMarker.IsMatch(paragraphs[i])) return raw;
 
         var kept = new StringBuilder(raw.Length);
         for (int i = firstViIdx; i < paragraphs.Length; i++)

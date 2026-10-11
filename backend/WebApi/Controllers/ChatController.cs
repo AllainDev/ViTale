@@ -28,6 +28,7 @@ public class ChatController : BaseController
     private readonly IDollOwnershipService _dolls;
     private readonly IChatQuotaService _quota;
     private readonly ChatTextPostProcessor _postProcessor;
+    private readonly ITextToSpeechService _tts;
     private readonly ILogger<ChatController> _logger;
 
     private static readonly Regex ActionTagRegex =
@@ -44,6 +45,7 @@ public class ChatController : BaseController
         IDollOwnershipService dolls,
         IChatQuotaService quota,
         ChatTextPostProcessor postProcessor,
+        ITextToSpeechService tts,
         ILogger<ChatController> logger)
     {
         _sessions = sessions;
@@ -55,6 +57,7 @@ public class ChatController : BaseController
         _dolls = dolls;
         _quota = quota;
         _postProcessor = postProcessor;
+        _tts = tts;
         _logger = logger;
     }
 
@@ -176,6 +179,33 @@ public class ChatController : BaseController
         return doll is null ? ChatPromptBuilder.DefaultPersonaName : doll.NameVi ?? doll.NameEn;
     }
 
+    /// <summary>
+    /// V-034: chỉ dùng lại session của CHÍNH traveler này. SessionId của người khác (IDOR —
+    /// lộ 10 tin gần nhất qua prompt + ghi vào lịch sử họ) hoặc không tồn tại (trước đây
+    /// Create mà không lưu ⇒ lỗi FK khi ghi message) ⇒ tạo session mới.
+    /// </summary>
+    private async Task<ChatSession> GetOrCreateOwnSessionAsync(
+        Guid? sessionId, Guid? checkpointId, CancellationToken ct)
+    {
+        if (sessionId.HasValue)
+        {
+            var existing = await _sessions.GetByIdAsync(sessionId.Value, ct);
+            if (existing != null && existing.TravelerId == CurrentTraveler.Id) return existing;
+        }
+        var session = ChatSession.Create(CurrentTraveler.Id, checkpointId);
+        await _sessions.CreateAsync(session, ct);
+        return session;
+    }
+
+    /// <summary>V26: khách bị đếm theo IP, chủ búp bê miễn trừ. Trả ipHash đã trừ lượt (để hoàn khi lỗi).</summary>
+    private async Task<string?> ConsumeGuestQuotaAsync(CancellationToken ct)
+    {
+        var ipHash = HashClientIp();
+        if (ipHash == null || await _quota.IsOwnerAsync(CurrentTraveler.Id, ct)) return null;
+        await _quota.TryConsumeAsync(ipHash, ct);
+        return ipHash;
+    }
+
     [HttpPost("chat/message")]
     public async Task<IActionResult> SendMessage(
         [FromBody] SendChatMessageRequest request, CancellationToken ct)
@@ -183,25 +213,12 @@ public class ChatController : BaseController
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
 
-        // V26: chủ búp bê miễn trừ; khách bị đếm theo IP.
-        var ipHash = HashClientIp();
-        if (ipHash != null && !await _quota.IsOwnerAsync(CurrentTraveler.Id, ct))
-            await _quota.TryConsumeAsync(ipHash, ct);
+        await ConsumeGuestQuotaAsync(ct);
 
         var language = ResolveUserLanguage(request.Message, request.Language);
 
         // 1. Get or create session
-        ChatSession session;
-        if (request.SessionId.HasValue)
-        {
-            session = await _sessions.GetByIdAsync(request.SessionId.Value, ct)
-                      ?? ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-        }
-        else
-        {
-            session = ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-            await _sessions.CreateAsync(session, ct);
-        }
+        var session = await GetOrCreateOwnSessionAsync(request.SessionId, request.CurrentCheckpointId, ct);
 
         // 2. Build context
         var ctx = new ChatPromptContext(
@@ -212,7 +229,8 @@ public class ChatController : BaseController
             CurrentCheckpointId: request.CurrentCheckpointId
         )
         {
-            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
+            ToolsAvailable = _provider.SupportsToolCalling
         };
 
         // 3. Build system prompt (retrieves KB, formats sections)
@@ -250,6 +268,8 @@ public class ChatController : BaseController
         string finalContent;
         if (firstResp.ToolCalls.Count > 0 && supportsTools)
         {
+            // V-035: API kiểu OpenAI bắt buộc message assistant có tool_calls trước message "tool".
+            messages.Add(new ChatMessage("assistant", firstResp.Content, ToolCalls: firstResp.ToolCalls));
             foreach (var call in firstResp.ToolCalls)
             {
                 invokedTools.Add(call.Name);
@@ -280,8 +300,7 @@ public class ChatController : BaseController
 
         // 8. Sanitize + parse tags
         finalContent = StripHtmlTags(finalContent);
-        // V32: Vietnamese word segmentation (chạy sau strip HTML, trước parse action tags).
-        // Graceful — nếu segmenter lỗi, _postProcessor trả raw + Changed=false.
+        // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
         finalContent = syncCorrected;
         var tags = ActionTagRegex.Matches(finalContent)
@@ -325,6 +344,10 @@ public class ChatController : BaseController
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
 
+        // V-033: quota PHẢI chạy trước khi set SSE header — để middleware còn ghi được
+        // 403 GUEST_LIMIT_REACHED dạng JSON (trước đây stream không bị đếm lượt).
+        var consumedIpHash = await ConsumeGuestQuotaAsync(ct);
+
         var language = ResolveUserLanguage(request.Message, request.Language);
 
         // SSE headers — phải set TRƯỚC khi ghi response body.
@@ -334,17 +357,7 @@ public class ChatController : BaseController
         Response.Headers["X-Accel-Buffering"] = "no"; // disable proxy buffering
 
         // 1. Session
-        ChatSession session;
-        if (request.SessionId.HasValue)
-        {
-            session = await _sessions.GetByIdAsync(request.SessionId.Value, ct)
-                      ?? ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-        }
-        else
-        {
-            session = ChatSession.Create(CurrentTraveler.Id, request.CurrentCheckpointId);
-            await _sessions.CreateAsync(session, ct);
-        }
+        var session = await GetOrCreateOwnSessionAsync(request.SessionId, request.CurrentCheckpointId, ct);
 
         // 2. Context + history
         var ctx = new ChatPromptContext(
@@ -354,7 +367,8 @@ public class ChatController : BaseController
             GpsLon: request.GpsLon,
             CurrentCheckpointId: request.CurrentCheckpointId)
         {
-            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct)
+            PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
+            ToolsAvailable = _provider.SupportsToolCalling
         };
         var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
 
@@ -372,42 +386,53 @@ public class ChatController : BaseController
         }
         messages.Add(new ChatMessage("user", request.Message));
 
-        // 3. First non-streaming call (decide tools). Không stream vì cần full tool_calls.
-        var supportsTools = _provider.SupportsToolCalling;
-        var firstResp = await _provider.CompleteAsync(new ChatCompletionRequest(
-            SystemPrompt: systemPrompt,
-            Messages: messages,
-            Tools: supportsTools ? ToolDefinitions.All : null,
-            Model: "",
-            MaxTokens: 800,
-            Temperature: 0.5
-        ), ct);
-
         var invokedTools = new List<string>();
         IReadOnlyList<ChatMessage> messagesForStream = messages;
+        var totalPrompt = 0;
+        var totalCompletion = 0;
+        string finalProvider = _provider.Name;
 
-        if (firstResp.ToolCalls.Count > 0 && supportsTools)
+        // 3. Non-streaming call để quyết định tool — CHỈ khi provider hỗ trợ tool.
+        // V-032: trước đây luôn gọi, rồi vứt kết quả khi không có tool call ⇒ mỗi tin nhắn
+        // tốn 2 lần LLM (latency + chi phí ~x2).
+        // ponytail: provider có tool vẫn gọi 2 lần; parse tool_calls ngay trong stream nếu cần nhanh hơn.
+        if (_provider.SupportsToolCalling)
         {
-            foreach (var call in firstResp.ToolCalls)
+            var firstResp = await _provider.CompleteAsync(new ChatCompletionRequest(
+                SystemPrompt: systemPrompt,
+                Messages: messages,
+                Tools: ToolDefinitions.All,
+                Model: "",
+                MaxTokens: 800,
+                Temperature: 0.5
+            ), ct);
+            totalPrompt = firstResp.PromptTokens;
+            totalCompletion = firstResp.CompletionTokens;
+            finalProvider = firstResp.ProviderName;
+
+            if (firstResp.ToolCalls.Count > 0)
             {
-                invokedTools.Add(call.Name);
-                var result = await _toolExecutor.ExecuteAsync(call.Name, call.ArgumentsJson, language, ct);
-                messagesForStream = messagesForStream.Concat(new[]
+                // V-035: message assistant có tool_calls phải đứng trước các message "tool".
+                var withTools = new List<ChatMessage>(messages)
                 {
-                    new ChatMessage(
+                    new("assistant", firstResp.Content, ToolCalls: firstResp.ToolCalls)
+                };
+                foreach (var call in firstResp.ToolCalls)
+                {
+                    invokedTools.Add(call.Name);
+                    var result = await _toolExecutor.ExecuteAsync(call.Name, call.ArgumentsJson, language, ct);
+                    withTools.Add(new ChatMessage(
                         Role: "tool",
                         Content: JsonSerializer.Serialize(result),
                         ToolCallId: call.Id,
-                        ToolName: call.Name)
-                }).ToList();
+                        ToolName: call.Name));
+                }
+                messagesForStream = withTools;
             }
         }
 
         // 4. Stream the final response (câu trả lời thực sự)
         var contentBuffer = new StringBuilder();
-        var totalPrompt = firstResp.PromptTokens;
-        var totalCompletion = firstResp.CompletionTokens;
-        string finalProvider = firstResp.ProviderName;
         bool streamOk = true;
         string? streamError = null;
 
@@ -415,12 +440,11 @@ public class ChatController : BaseController
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
             // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
-            // V-32.13a: per-chunk cheap post-processor (passes -1, 0, 1, 2). Tại sao per-chunk:
+            // V-32.13a: per-chunk post-processor (RunCheapPasses). Tại sao per-chunk:
             //   1) Fix "all at once" UX — user thấy text đã clean ngay khi stream về, không đợi
             //      `corrected_content` event ở cuối stream rồi snap-to-full.
             //   2) Fix markdown leak trong stream — `###`, `**`, `---` markers stripped inline,
             //      không còn hiện literal vì đã được Pass -1 normalize.
-            //   Pass 3 (segmenter HTTP, expensive) vẫn chỉ chạy cuối stream trong CorrectAsync.
             var rawBuffer = new StringBuilder();           // accumulates raw LLM output
             var cleanBuffer = new StringBuilder();         // tracks last sent cleaned version
             await foreach (var chunk in _provider.CompleteStreamAsync(new ChatCompletionRequest(
@@ -520,6 +544,8 @@ public class ChatController : BaseController
 
         if (!streamOk)
         {
+            // V-033: LLM lỗi ⇒ hoàn lượt (khách không mất câu hỏi vì lỗi hệ thống).
+            if (consumedIpHash != null) await _quota.RefundAsync(consumedIpHash, CancellationToken.None);
             // Không lưu message, đóng stream.
             await Response.Body.FlushAsync();
             return;
@@ -527,8 +553,7 @@ public class ChatController : BaseController
 
         // 5. Post-process: strip thinking tags + parse action tags
         var finalContent = StripHtmlTags(contentBuffer.ToString());
-        // V32: Vietnamese word segmentation (chạy sau strip HTML, trước parse action tags).
-        // Graceful — nếu segmenter lỗi, _postProcessor trả raw + Changed=false.
+        // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
         var tags = ActionTagRegex.Matches(streamCorrected)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
@@ -540,7 +565,7 @@ public class ChatController : BaseController
         await _messages.CreateAsync(assistantMsg, ct);
 
         _logger.LogInformation(
-            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} segmented={S}",
+            "Chat stream: provider={Provider} lang={Lang} tokens={P}/{C} tools={T} postprocessed={S}",
             finalProvider, language, totalPrompt, totalCompletion, string.Join(",", invokedTools), streamChanged);
 
         // V32: emit corrected_content TRƯỚC done nếu text thực sự đã thay đổi
@@ -559,6 +584,24 @@ public class ChatController : BaseController
             completionTokens = totalCompletion
         });
         await Response.Body.FlushAsync();
+    }
+
+    /// <summary>
+    /// POST /api/v1/chat/tts — nút loa: đọc to một câu trả lời, trả MP3 (không lưu).
+    /// Markdown/URL/thẻ action được bỏ trước khi gửi TTS. Rate limit 20/phút/IP (Program.cs).
+    /// </summary>
+    [HttpPost("chat/tts")]
+    public async Task<IActionResult> TextToSpeech([FromBody] TextToSpeechRequest request, CancellationToken ct)
+    {
+        // Chặn trước khi chạy regex trên input lớn bất thường.
+        if (request.Text is null || request.Text.Length > SpeechText.MaxChars * 4)
+            throw new ValidationException("Text is empty or too long");
+
+        var text = SpeechText.ForSpeech(request.Text);
+        if (text.Length == 0) throw new ValidationException("Text is empty or too long");
+
+        var audio = await _tts.SynthesizeAsync(text, ct);
+        return File(audio, "audio/mpeg");
     }
 
     /// <summary>

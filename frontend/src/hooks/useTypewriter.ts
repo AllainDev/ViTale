@@ -16,81 +16,58 @@ import { useEffect, useRef, useState } from 'react';
  * revealedLen bị kẹt gần 0 trong suốt stream → done event snap full → user
  * thấy cả câu trả lời xuất hiện một lúc.</para>
  *
- * <para>Hai chế độ:
+ * <para>Gõ chữ cho MỌI câu trả lời mới:
  * <list type="number">
- *   <item><b>active=true</b> (đang stream): RAF loop đọc <c>text.length</c> qua ref
- *         (không retrigger effect), reveal từng batch <c>charsPerFrame</c> chars. Loop
- *         KHÔNG bị cancel khi text đổi — chỉ chỉnh target length.</item>
- *   <item><b>active=false</b> (đã xong): snap to full ngay.</item>
+ *   <item>Bubble mount khi <c>animate=true</c> (vừa gửi câu hỏi) ⇒ gõ dần, và gõ TIẾP đến hết
+ *         kể cả khi stream đã xong. Trước đây <c>done</c> làm snap ra cả đoạn ⇒ câu trả lời
+ *         ngắn/nhanh (quota, từ chối, KB nhanh) hiện một lúc.</item>
+ *   <item>Bubble mount khi <c>animate=false</c> (lịch sử) ⇒ hiện ngay.</item>
+ *   <item>Tốc độ tính theo THỜI GIAN, không theo frame: trước đây 3 ký tự/frame ⇒ màn 165Hz
+ *         ~500 ký tự/giây, gần như hiện tức thì. Còn tồn nhiều thì tăng tốc để xả trong ~2s.</item>
+ *   <item>corrected_content ngắn hơn phần đã hiện ⇒ kẹp lại, không gõ lại từ đầu.</item>
  * </list></para>
  *
- * <para>Edge case: corrected_content event thay thế text bằng bản segmenter đã sửa
- * (thường NGẮN hơn bản thô). Hook so sánh <c>text.length</c> giảm &gt; 2 chars → reset
- * reveal về 0. User thấy lại typewriter từ đầu với text mới (thường &lt;100ms).</para>
- *
  * @param text Full text cần hiển thị (đã stream xong hoặc đang stream).
- * @param active True nếu đang stream; false khi đã finalize.
- * @param charsPerFrame Số ký tự reveal mỗi animation frame (mặc định 3, ~180 chars/sec @60fps).
+ * @param animate Chỉ đọc lúc mount: true nếu bubble sinh ra cho câu hỏi vừa gửi.
+ * @param charsPerSecond Tốc độ gõ tối thiểu.
  */
 export function useTypewriter(
   text: string,
-  active: boolean,
-  charsPerFrame = 3,
+  animate: boolean,
+  charsPerSecond = 60,
 ): string {
-  const [revealedLen, setRevealedLen] = useState(0);
-  const textLenRef = useRef(text.length);
+  const [animated] = useState(animate);
+  const [revealedLen, setRevealedLen] = useState(animated ? 0 : text.length);
+  const targetRef = useRef(text.length);
+  const posRef = useRef(animated ? 0 : text.length);
   const rafRef = useRef<number | null>(null);
 
-  // V-32.12a: update text length via ref WITHOUT retriggering RAF effect.
-  // The race fix: previously `text` was in the RAF-deps list, so each SSE
-  // delta cancelled the RAF and scheduled a new one — RAF never had time
-  // to tick before the next delta. Now: text length lives in a ref; RAF
-  // reads it via closure on every tick.
   useEffect(() => {
-    const newLen = text.length;
-    const prevLen = textLenRef.current;
-
-    // V-32.12a: corrected_content (shrink) → reset reveal so user sees typewriter again.
-    if (active && newLen < prevLen - 2) {
-      setRevealedLen(0);
-    }
-    textLenRef.current = newLen;
-  }, [text, active]);
-
-  // V-32.12a: only [active, charsPerFrame] in RAF deps. NO `text`, NO `revealedLen`.
-  // This way SSE deltas don't kill the RAF loop.
-  useEffect(() => {
-    if (!active) {
-      // Stream done — snap to full text on next paint.
-      setRevealedLen(textLenRef.current);
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
+    targetRef.current = text.length;
+    if (!animated || posRef.current > text.length) {
+      posRef.current = text.length;
+      setRevealedLen(text.length);
       return;
     }
+    // V-32.12a: loop đang chạy thì chỉ cập nhật target, KHÔNG cancel (delta SSE tới liên tục).
+    if (rafRef.current !== null || posRef.current >= text.length) return;
 
-    let cancelled = false;
-    const tick = () => {
-      if (cancelled) return;
-      setRevealedLen((prev) => {
-        const target = textLenRef.current;
-        if (prev >= target) return prev;
-        return Math.min(target, prev + charsPerFrame);
-      });
-      // Schedule unconditionally; cleanup handles abort if needed.
-      rafRef.current = requestAnimationFrame(tick);
+    let last = performance.now();
+    const tick = (now: number) => {
+      const backlog = targetRef.current - posRef.current;
+      const speed = Math.max(charsPerSecond, backlog / 2);
+      posRef.current = Math.min(targetRef.current, posRef.current + (speed * Math.max(0, now - last)) / 1000);
+      last = now;
+      setRevealedLen(Math.floor(posRef.current));
+      rafRef.current = posRef.current < targetRef.current ? requestAnimationFrame(tick) : null;
     };
     rafRef.current = requestAnimationFrame(tick);
+  }, [text, animated, charsPerSecond]);
 
-    return () => {
-      cancelled = true;
-      if (rafRef.current !== null) {
-        cancelAnimationFrame(rafRef.current);
-        rafRef.current = null;
-      }
-    };
-  }, [active, charsPerFrame]);
+  useEffect(() => () => {
+    if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
+    rafRef.current = null;
+  }, []);
 
   return text.slice(0, revealedLen);
 }

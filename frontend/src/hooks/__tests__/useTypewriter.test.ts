@@ -45,36 +45,39 @@ describe('useTypewriter', () => {
     expect(result.current).toBe('Hello world');
   });
 
-  it('snaps to full when active flips to false mid-reveal', () => {
+  it('keeps typing after the stream ends instead of snapping to full', () => {
+    // Trước đây done ⇒ snap ⇒ câu trả lời ngắn/nhanh hiện một lúc, không có hiệu ứng gõ.
+    const text = 'x'.repeat(60);
     const { result, rerender } = renderHook(({ text, active }: { text: string; active: boolean }) =>
-      useTypewriter(text, active), { initialProps: { text: 'long message for typewriter', active: true } });
+      useTypewriter(text, active), { initialProps: { text, active: true } });
 
-    // Let some reveal happen.
-    for (let i = 0; i < 3; i++) {
-      act(() => { jest.advanceTimersByTime(20); });
-    }
-    const before = result.current.length;
-    expect(before).toBeGreaterThan(0);
+    act(() => { jest.advanceTimersByTime(100); });
+    rerender({ text, active: false });
+    const afterDone = result.current.length;
+    expect(afterDone).toBeGreaterThan(0);
+    expect(afterDone).toBeLessThan(text.length);
 
-    // Flip active=false → snap to full.
-    rerender({ text: 'long message for typewriter', active: false });
-    expect(result.current).toBe('long message for typewriter');
+    act(() => { jest.advanceTimersByTime(3000); });
+    expect(result.current).toBe(text);
   });
 
-  it('resets reveal when text shrinks (corrected_content replacement)', () => {
+  it('types at a time-based pace, independent of frame rate', () => {
+    // 60 ký tự/giây tối thiểu: sau ~0,5s chỉ hiện khoảng 30 ký tự của câu 60 ký tự.
+    const { result } = renderHook(() => useTypewriter('y'.repeat(60), true));
+    act(() => { jest.advanceTimersByTime(500); });
+    expect(result.current.length).toBeGreaterThan(15);
+    expect(result.current.length).toBeLessThan(45);
+  });
+
+  it('clamps instead of restarting when text shrinks (corrected_content replacement)', () => {
     const { result, rerender } = renderHook(({ text, active }: { text: string; active: boolean }) =>
       useTypewriter(text, active), { initialProps: { text: 'Original longer text', active: true } });
 
-    for (let i = 0; i < 20; i++) {
-      act(() => { jest.advanceTimersByTime(20); });
-    }
-    const before = result.current.length;
-    expect(before).toBeGreaterThan(0);
+    act(() => { jest.advanceTimersByTime(1000); });
+    expect(result.current).toBe('Original longer text');
 
-    // Corrected text shorter than revealed portion → reset.
     rerender({ text: 'New', active: true });
-    // Reset happens on next render. Allow Microtask.
-    expect(result.current).toBe('');
+    expect(result.current).toBe('New');
   });
 
   // V-32.12a regression test: prior bug had useEffect deps include `text`,

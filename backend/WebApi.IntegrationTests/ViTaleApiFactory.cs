@@ -67,12 +67,6 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         {
             services.RemoveAll<IEmailValidationService>();
             services.AddSingleton<IEmailValidationService, AcceptAllEmailValidation>();
-
-            // V32: mock segmenter để test không cần container thật. Mặc định trả input
-            // (giống graceful fallback). Các test muốn assert "segmenter đã chạy" thì
-            // dùng factory.WithWebHostBuilder(...) để override.
-            services.RemoveAll<IChatTextSegmenter>();
-            services.AddSingleton<IChatTextSegmenter, NoopChatTextSegmenter>();
         });
     }
 
@@ -92,14 +86,6 @@ public class ViTaleApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
     {
         public bool IsValidEmailFormat(string email) => email.Contains('@');
         public Task<bool> IsValidEmailDomainAsync(string email, CancellationToken ct = default) => Task.FromResult(true);
-    }
-
-    /// <summary>V32: mock segmenter — trả input không đổi (no-op). Test muốn verify
-    /// segmenter được gọi thì dùng factory.WithWebHostBuilder(...).</summary>
-    private sealed class NoopChatTextSegmenter : IChatTextSegmenter
-    {
-        public Task<string> SegmentAsync(string text, CancellationToken ct) =>
-            Task.FromResult(text ?? string.Empty);
     }
 
     private sealed class CookieHandler : DelegatingHandler

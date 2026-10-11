@@ -3,6 +3,9 @@ import { tr } from '../../lib/i18n';
 import { useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
+import { useTypewriter } from '@/hooks/useTypewriter';
+import { stopSpeech } from '@/lib/tts';
+import { SpeakButton } from './SpeakButton';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 
@@ -63,6 +66,15 @@ function TableOrSplitContent({ content }: { content: string }) {
   );
 }
 
+/** Câu trả lời của Mai: gõ dần nếu sinh ra cho câu hỏi vừa gửi, lịch sử thì hiện ngay. */
+// Thẻ action ([POINT]...) chỉ để điều khiển avatar — không hiển thị. Nhánh sau bỏ thẻ đang gõ dở ở cuối ("[PO").
+const ACTION_TAGS = /\s*\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]|\s*\[[A-Z]{0,5}$/g;
+
+function AssistantContent({ content, animate }: { content: string; animate: boolean }) {
+  const shown = preprocessTables(useTypewriter(content, animate).replace(ACTION_TAGS, ''));
+  return looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />;
+}
+
 export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlayProps) {
   const { messages, isStreaming, language } = useChat();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -76,6 +88,24 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
       });
     }
   }, [messages.length, isStreaming]);
+
+  // Rời khung chat thì dừng đọc.
+  useEffect(() => stopSpeech, []);
+
+  // Chữ gõ dần làm bubble cao lên mà messages.length không đổi ⇒ bám đáy theo kích thước,
+  // trừ khi user đã cuộn lên đọc lại.
+  const stickRef = useRef(true);
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const onScroll = () => { stickRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; };
+    const ro = new ResizeObserver(() => { if (stickRef.current) el.scrollTop = el.scrollHeight; });
+    Array.from(el.children).forEach((c) => ro.observe(c));
+    const mo = new MutationObserver(() => { ro.disconnect(); Array.from(el.children).forEach((c) => ro.observe(c)); });
+    mo.observe(el, { childList: true });
+    el.addEventListener('scroll', onScroll, { passive: true });
+    return () => { ro.disconnect(); mo.disconnect(); el.removeEventListener('scroll', onScroll); };
+  }, []);
 
   const isEmpty = messages.length === 0;
   const tc = tr(language).chat;
@@ -142,32 +172,30 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
           </div>
         </>
       ) : (
-        messages.map((m) => {
-          // Preprocess assistant messages: rewrite pseudo-tables into proper markdown.
-          // preprocessTables is a pure function — no need for useMemo here.
-          const displayContent = m.role === 'user' ? m.content : preprocessTables(m.content);
-
-          return (
-            <div
-              key={m.id}
-              data-testid={`bubble-${m.role}`}
-              className={m.role === 'user' ? userBubble : assistantBubble}
-            >
-              {m.role === 'user' ? (
-                displayContent
-              ) : looksLikeTable(m.content) ? (
-                // Split into intro + table + closing. Render each with appropriate component.
-                <TableOrSplitContent content={displayContent} />
-              ) : (
-                <MarkdownContent content={displayContent} />
-              )}
-            </div>
-          );
-        })
+        messages.map((m, i) => (
+          <div
+            key={m.id}
+            data-testid={`bubble-${m.role}`}
+            className={m.role === 'user' ? userBubble : assistantBubble}
+          >
+            {m.role === 'user' ? (
+              m.content
+            ) : (
+              <>
+                {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
+                <AssistantContent content={m.content} animate={isStreaming && i === messages.length - 1} />
+                {/* Nút loa khi câu trả lời đã nhận đủ (không hiện cho bubble lỗi 'system'). */}
+                {m.role === 'assistant' && m.content && !(isStreaming && i === messages.length - 1) && (
+                  <SpeakButton id={m.id} text={m.content} language={language} />
+                )}
+              </>
+            )}
+          </div>
+        ))
       )}
 
-      {/* Đang soạn câu trả lời */}
-      {isStreaming && (
+      {/* "Đang suy nghĩ" chỉ khi chưa có chữ nào — có chữ rồi thì bubble đang gõ là đủ. */}
+      {isStreaming && !messages[messages.length - 1]?.content && (
         <div
           data-testid="streaming-indicator"
           className="self-start flex items-center gap-2.5 px-4 py-2.5 rounded-2xl rounded-bl-md

@@ -1,0 +1,27 @@
+V-32.36 POST-FIX AUDIT
+======================================================================
+
+> A1-pho: Phở Bát Đàn ở đâu?
+  elapsed 7.1s | words 135 | issues 0
+  Text: '**Phở Bát Đàn** nằm ở số 49 phố Bát Đàn, phường Cửa Đông, quận Hoàn Kiếm, Hà Nội — cách Hồ Gươm khoảng 800 m, nằm trong khu phố cổ. - **Giờ mở:** khoảng 6 h - 10 h sáng và 18 h - 20 h30 tối. - **Giá tham khảo:** 50.000 - 60.000 đ / bát. - *'
+
+> A3-caphe: Cà phê trứng Giảng
+  elapsed 8.5s | words 241 | issues 0
+  Text: '**Cà phê Giảng** là nơi mình thích giới thiệu nhất khi bạn muốn nếm trọn hương vị cà phê trứng Hà Nội. - **Địa chỉ cơ sở chính:** 39 Nguyễn Hữu Huân, Hoàn Kiếm - **Cơ sở thứ hai:** 106 Yên Phụ - **Giờ mở:** từ sáng sớm đến tối, hằng ngày - '
+
+> Story-hoguom: Kể chuyện hồ Gươm ngắn gọn thôi
+  elapsed 3.1s | words 137 | issues 0
+  Text: 'Có một thanh gươm thần chém giặc mười năm không gỉ, nhưng ngày đánh thắng giặc Minh, vua Lê Lợi đã trả nó lại cho rùa vàng giữa hồ nước. Năm 1428, sau khi đánh đuổi quân Minh khỏi Đại Việt, vua Lê Lợi đưa thanh gươm đến hồ nước giữa kinh đô'
+
+> List-pho: Liệt kê quán phở phố cổ
+  elapsed 8.2s | words 260 | issues 0
+  Text: 'Mình chưa có đầy đủ dữ liệu về các quán phở trong phố cổ trong cơ sở dữ liệu, nên bạn nên kiểm tra Google Maps hoặc trang chính thức trước khi ghé nhé. Nhưng theo kinh nghiệm ăn uống của mình, mấy quán này khá nổi tiếng và đáng thử: | Quán '
+
+======================================================================
+SUMMARY:
+  A1-pho: CLEAN | 7.1s | 135 words
+  A3-caphe: CLEAN | 8.5s | 241 words
+  Story-hoguom: CLEAN | 3.1s | 137 words
+  List-pho: CLEAN | 8.2s | 260 words
+
+Total: 0 issues

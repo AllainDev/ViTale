@@ -88,7 +88,10 @@ public record ChatMessage(
     string Role,
     string Content,
     string? ToolCallId = null,
-    string? ToolName = null
+    string? ToolName = null,
+    // V-035: message assistant chứa tool_calls — API kiểu OpenAI bắt buộc có message này
+    // NGAY TRƯỚC các message role "tool", nếu thiếu sẽ trả 400.
+    IReadOnlyList<ToolCall>? ToolCalls = null
 );
 
 public record ChatCompletionResult(
