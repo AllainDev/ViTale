@@ -12,81 +12,54 @@ interface QRScannerProps {
 export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
   const { language } = useLanguage();
   const dict = getTranslation(language);
-  const scannerRef = useRef<Html5Qrcode | null>(null);
+  const hostRef = useRef<HTMLDivElement>(null);
+  const onScanRef = useRef(onScanSuccess);
+  useEffect(() => { onScanRef.current = onScanSuccess; }, [onScanSuccess]);
   // Chỉ có một loại lỗi (camera bị chặn) — lưu dạng cờ để câu báo lỗi đổi theo ngôn ngữ.
   const [cameraBlocked, setCameraBlocked] = useState(false);
 
+  // Chạy MỘT lần mỗi lần mở. Trước đây effect phụ thuộc onScanSuccess (hàm inline của Canvas)
+  // ⇒ mỗi lần Canvas render lại mở thêm một luồng camera, đóng máy quét vẫn còn luồng cũ chạy.
+  // Mỗi lần chạy dùng một div riêng để stop()/clear() của lần trước không xoá video lần sau.
   useEffect(() => {
-    let mounted = true;
-    let isScanned = false;
-    
-    const startScanner = async () => {
-      try {
-        const html5QrCode = new Html5Qrcode("qr-reader");
-        scannerRef.current = html5QrCode;
+    const host = hostRef.current;
+    if (!host) return;
+    const el = document.createElement('div');
+    el.id = `qr-reader-${Math.random().toString(36).slice(2)}`;
+    el.className = 'h-full w-full';
+    host.appendChild(el);
 
-        await html5QrCode.start(
-          { facingMode: "environment" },
-          {
-            fps: 10,
-            qrbox: { width: 250, height: 250 }
-          },
-          async (decodedText) => {
-            if (mounted && !isScanned) {
-              isScanned = true; // prevent multiple triggers
-              try {
-                await html5QrCode.stop();
-                html5QrCode.clear();
-              } catch (e) {
-                console.error("Error stopping scanner", e);
-              }
-              onScanSuccess(decodedText);
-            }
-          },
-          (errorMessage) => {
-            // ignore continuous scanning errors
-          }
-        );
-        
-        // If unmounted while starting, stop immediately
-        if (!mounted) {
-          try {
-            if (html5QrCode.getState() === 2) {
-              await html5QrCode.stop();
-            }
-            html5QrCode.clear();
-          } catch (e) {
-            // ignore cleanup errors
-          }
-        }
-      } catch (err) {
-        if (mounted) {
-          console.error("Failed to start QR scanner", err);
-          setCameraBlocked(true);
-        }
-      }
-    };
+    let active = true;
+    const scanner = new Html5Qrcode(el.id);
+    const started = scanner
+      .start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 250, height: 250 } },
+        (decodedText) => {
+          if (!active) return;
+          active = false;
+          void shutdown();
+          onScanRef.current(decodedText);
+        },
+        () => { /* lỗi quét liên tục — bỏ qua */ },
+      )
+      .catch((err) => {
+        if (active) { console.error('Failed to start QR scanner', err); setCameraBlocked(true); }
+      });
 
-    startScanner();
+    // Tắt hẳn camera: đợi start() xong (kể cả khi đang chờ quyền) rồi stop; dừng luôn mọi track còn sót.
+    async function shutdown() {
+      await started;
+      try { if (scanner.isScanning) await scanner.stop(); } catch { /* đã dừng */ }
+      el.querySelectorAll('video').forEach((v) => {
+        (v.srcObject as MediaStream | null)?.getTracks().forEach((t) => t.stop());
+      });
+      try { scanner.clear(); } catch { /* đã dọn */ }
+      el.remove();
+    }
 
-    return () => {
-      mounted = false;
-      try {
-        if (scannerRef.current) {
-          const state = scannerRef.current.getState();
-          if (state === 2) { // 2 = SCANNING
-            scannerRef.current.stop().then(() => {
-              scannerRef.current?.clear();
-            }).catch(console.error);
-          } else {
-             scannerRef.current.clear();
-          }
-        }
-      } catch (e) {
-        console.error("Cleanup stop error", e);
-      }
-    };
-  }, [onScanSuccess]);
+    return () => { active = false; void shutdown(); };
+  }, []);
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 backdrop-blur-sm">
@@ -110,7 +83,7 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
           {cameraBlocked ? (
             <div className="text-red-400 p-4 text-center text-sm">{dict.qrScanner.cameraBlocked}</div>
           ) : (
-            <div id="qr-reader" className="w-full h-full [&>video]:object-cover" />
+            <div ref={hostRef} className="qr-host w-full h-full" />
           )}
 
           {/* Scanner Overlay UI */}
@@ -145,18 +118,18 @@ export default function QRScanner({ onScanSuccess, onClose }: QRScannerProps) {
           90% { opacity: 1; }
           100% { top: 90%; opacity: 0; }
         }
-        #qr-reader video {
+        .qr-host video {
           object-fit: cover !important;
           width: 100% !important;
           height: 100% !important;
         }
-        #qr-reader__scan_region {
+        .qr-host [id$="__scan_region"] {
           min-height: 100% !important;
         }
-        #qr-reader__dashboard_section_csr span, #qr-reader__dashboard_section_csr button {
+        .qr-host [id$="__dashboard_section_csr"] span, .qr-host [id$="__dashboard_section_csr"] button {
           display: none !important;
         }
-        #qr-reader__dashboard_section_swaplink {
+        .qr-host [id$="__dashboard_section_swaplink"] {
           display: none !important;
         }
       `}} />

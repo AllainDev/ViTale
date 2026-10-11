@@ -215,7 +215,11 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const [quota, setQuota] = useState<ChatQuota | null>(() => readServerQuota());
+  // Không đọc sessionStorage lúc khởi tạo: HTML dựng sẵn không có quota ⇒ lệch hydration
+  // (chip gợi ý hiện ở client mà không có ở server). Đọc bản lưu tạm sau khi mount.
+  const [quota, setQuota] = useState<ChatQuota | null>(null);
+  // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
+  useEffect(() => { setQuota((q) => q ?? readServerQuota()); }, []);
 
   const refreshQuota = useCallback(async () => {
     try {
