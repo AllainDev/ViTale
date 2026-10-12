@@ -603,7 +603,14 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     return true;
   }, []);
 
-  const removeSessionById = useCallback((id: string) => { removeSession(id); refreshSessions(); }, [refreshSessions]);
+  const removeSessionById = useCallback((id: string) => {
+    removeSession(id);
+    refreshSessions();
+    // Xoá cả bản trên server (404 = phiên chưa từng lưu / không phải của mình ⇒ bỏ qua).
+    void fetch(`${API_BASE}/chat/sessions/${encodeURIComponent(id)}`, { method: 'DELETE', credentials: 'include' }).catch(() => {});
+    // Xoá đúng cuộc đang mở ⇒ về khung chat trống, nếu không auto-save sẽ ghi nó lại.
+    if (id === sessionId) { setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION); }
+  }, [refreshSessions, sessionId]);
   const startNewChat = useCallback(() => { setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION); }, []);
 
   /** V3-08: sau đăng nhập, gửi 1 lần câu hỏi đã lưu (nếu có), rồi xoá. */

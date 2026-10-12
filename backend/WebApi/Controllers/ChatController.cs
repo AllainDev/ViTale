@@ -625,7 +625,8 @@ public class ChatController : BaseController
             throw new ValidationException("Text is empty or too long");
 
         var text = SpeechText.ForSpeech(request.Text);
-        if (text.Length == 0) throw new ValidationException("Text is empty or too long");
+        // Câu chỉ có nguồn / link / thẻ action (FE gửi theo từng câu) ⇒ không có gì để đọc, không phải lỗi.
+        if (text.Length == 0) return NoContent();
 
         var audio = await _tts.SynthesizeAsync(text, ct);
         return File(audio, "audio/mpeg");
@@ -679,6 +680,19 @@ public class ChatController : BaseController
                 createdAt = m.CreatedAt
             })
         });
+    }
+
+    /// <summary>DELETE /api/v1/chat/sessions/{id} — người dùng xoá cuộc trò chuyện trong lịch sử. Chỉ chủ phiên.</summary>
+    [HttpDelete("chat/sessions/{sessionId:guid}")]
+    public async Task<IActionResult> DeleteSession(Guid sessionId, CancellationToken ct)
+    {
+        var session = await _sessions.GetByIdAsync(sessionId, ct);
+        // Không có / không phải của mình ⇒ cùng 404 (không lộ phiên của người khác tồn tại).
+        if (session == null || session.TravelerId != TryGetTraveler()?.Id)
+            return NotFound(new { error = "Session not found" });
+
+        await _sessions.DeleteAsync(session, ct);
+        return NoContent();
     }
 
     private static string StripHtmlTags(string text)

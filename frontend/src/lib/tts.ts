@@ -66,7 +66,7 @@ async function fetchTts(text: string): Promise<string | null> {
       credentials: 'include',
       body: JSON.stringify({ text }),
     });
-    if (!res.ok) return null;
+    if (!res.ok || res.status === 204) return null; // 204: câu chỉ có nguồn/link ⇒ không đọc
     return URL.createObjectURL(await res.blob());
   } catch {
     return null;

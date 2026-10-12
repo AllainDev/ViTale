@@ -668,6 +668,7 @@ export const en: Messages = {
     close: "Close",
     messagesShort: "messages",
     delete: "Delete",
+    deleteConfirm: "Delete this conversation? This cannot be undone.",
     maiThinking: "Nàng Tấm is thinking…",
     listen: "Listen",
     stopListening: "Stop reading",

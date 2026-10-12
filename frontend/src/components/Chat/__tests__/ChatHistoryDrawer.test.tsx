@@ -124,10 +124,19 @@ describe('ChatHistoryDrawer', () => {
       removeSessionById,
       startNewChat: jest.fn(),
     });
+    const confirmSpy = jest.spyOn(window, 'confirm');
     render(<ChatHistoryDrawer isOpen={true} onClose={jest.fn()} />);
     const deleteBtn = screen.getByRole('button', { name: /xoá/i });
+
+    // Huỷ ở hộp xác nhận ⇒ không xoá.
+    confirmSpy.mockReturnValueOnce(false);
+    fireEvent.click(deleteBtn);
+    expect(removeSessionById).not.toHaveBeenCalled();
+
+    confirmSpy.mockReturnValueOnce(true);
     fireEvent.click(deleteBtn);
     expect(removeSessionById).toHaveBeenCalledWith('x');
+    confirmSpy.mockRestore();
   });
 
   it('calls onClose when close button clicked', () => {

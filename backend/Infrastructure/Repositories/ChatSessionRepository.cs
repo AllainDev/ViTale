@@ -25,4 +25,10 @@ public class ChatSessionRepository : IChatSessionRepository
         _db.ChatSessions.Update(session);
         await _db.SaveChangesAsync(ct);
     }
+
+    public async Task DeleteAsync(ChatSession session, CancellationToken ct = default)
+    {
+        _db.ChatSessions.Remove(session);
+        await _db.SaveChangesAsync(ct);
+    }
 }

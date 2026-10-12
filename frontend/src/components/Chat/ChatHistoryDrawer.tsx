@@ -66,6 +66,7 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
 
   const handleDelete = (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
+    if (!window.confirm(tr(language).chat.deleteConfirm)) return;
     removeSessionById(id);
   };
 
@@ -152,6 +153,8 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
                       tabIndex={0}
                       onClick={() => handleSelect(s)}
                       onKeyDown={(e) => {
+                        // Enter trên nút xoá bên trong không được mở luôn cuộc trò chuyện.
+                        if (e.target !== e.currentTarget) return;
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           handleSelect(s);
@@ -183,8 +186,9 @@ export function ChatHistoryDrawer({ isOpen, onClose }: ChatHistoryDrawerProps) {
                         <button
                           onClick={(e) => handleDelete(e, s.id)}
                           aria-label={tr(language).chat.delete}
-                          className="opacity-0 group-hover:opacity-100 sm:opacity-0 sm:group-hover:opacity-100
-                                     w-7 h-7 rounded-full flex items-center justify-center
+                          title={tr(language).chat.delete}
+                          // Luôn hiện (trước: chỉ hiện khi hover ⇒ điện thoại không bao giờ thấy).
+                          className="w-8 h-8 rounded-full flex items-center justify-center
                                      text-stone-400 hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20
                                      transition-all touch-manipulation shrink-0"
                         >

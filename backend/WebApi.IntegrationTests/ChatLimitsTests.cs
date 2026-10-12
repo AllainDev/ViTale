@@ -152,6 +152,21 @@ public class ChatLimitsTests
     }
 
     [Fact]
+    public async Task DeleteSession_OnlyOwner_RemovesSessionAndMessages()
+    {
+        using var host = Host(new FakeProvider());
+        var (owner, _) = await ChatTestAuth.RegisteredClientAsync(host);
+        var (other, _) = await ChatTestAuth.RegisteredClientAsync(host);
+        var sid = (await Json(await Ask(owner))).GetProperty("sessionId").GetString();
+
+        (await other.DeleteAsync($"/api/v1/chat/sessions/{sid}")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await owner.GetAsync($"/api/v1/chat/sessions/{sid}/messages")).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        (await owner.DeleteAsync($"/api/v1/chat/sessions/{sid}")).StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await owner.GetAsync($"/api/v1/chat/sessions/{sid}/messages")).StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
     public async Task Member_FiveUnits_SixthIs403WithResetAt()
     {
         using var host = Host(new FakeProvider());

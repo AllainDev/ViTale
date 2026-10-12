@@ -32,6 +32,21 @@ public class SpeechTextTests
     }
 
     [Fact]
+    public void ForSpeech_DropsSourcesCitationsAndBareDomains()
+    {
+        var md = "Áo tứ thân không có tay áo[1]. Sau năm 1934 lui về lễ phục (Nguồn: Wikipedia). Xem thêm wikipedia.org nhé. Nguồn: vi.wikipedia.org/wiki/Áo_tứ_thân\nSource: [Wiki](https://en.wikipedia.org)";
+
+        SpeechText.ForSpeech(md).Should().Be("Áo tứ thân không có tay áo. Sau năm 1934 lui về lễ phục. Xem thêm nhé.");
+    }
+
+    [Fact]
+    public void ForSpeech_SourceOnlyChunk_ReturnsEmpty()
+    {
+        // Frontend gửi TTS theo từng câu ⇒ câu cuối thường chỉ còn dòng nguồn.
+        SpeechText.ForSpeech("Nguồn: vi.wikipedia.org/wiki/Áo_tứ_thân").Should().BeEmpty();
+    }
+
+    [Fact]
     public void ForSpeech_OnlyTagsAndLinks_ReturnsEmpty()
     {
         SpeechText.ForSpeech("[SMILE] https://example.com").Should().BeEmpty();

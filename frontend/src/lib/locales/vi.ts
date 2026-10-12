@@ -671,6 +671,7 @@ export const vi = {
     close: "Đóng",
     messagesShort: "tin nhắn",
     delete: "Xoá",
+    deleteConfirm: "Xoá cuộc trò chuyện này? Không khôi phục được.",
     maiThinking: "Nàng Tấm đang suy nghĩ…",
     listen: "Nghe Nàng Tấm đọc",
     stopListening: "Dừng đọc",
