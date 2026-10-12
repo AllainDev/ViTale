@@ -96,7 +96,7 @@ const ChatContext = createContext<ChatContextValue>({
   accessoryHintDismissed: false,
 });
 
-/** V3-08 + freemium: limit/remaining null với khách (chỉ demo). premium = gói Premium hoặc đã quét QR búp bê. */
+/** V3-08 + freemium: khách chưa đăng nhập có vài câu/ngày theo IP (guest_demo). premium = gói Premium hoặc đã quét QR búp bê. */
 export interface ChatQuota {
   mode: 'guest_demo' | 'member_trial' | 'premium';
   limit: number | null;
@@ -104,13 +104,13 @@ export interface ChatQuota {
   resetAt: string | null;
   used?: number;
   isPremium?: boolean;
-  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
+  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED / GUEST_LIMIT_REACHED. */
   locked: boolean;
 }
 
 type ServerQuota = Omit<ChatQuota, 'locked'>;
 
-const isLocked = (q: ServerQuota) => q.mode !== 'guest_demo' && q.remaining === 0;
+const isLocked = (q: ServerQuota) => q.remaining === 0;
 
 function readServerQuota(): ChatQuota | null {
   try {
@@ -228,9 +228,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming);
     if (!isStreaming) liveReplyRef.current = null;
   }, [messages, isStreaming]);
-  // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
-  useEffect(() => { setQuota((q) => q ?? readServerQuota()); }, []);
-
   const refreshQuota = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });
@@ -240,6 +237,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setQuota({ ...data, locked: isLocked(data) });
     } catch { setQuota(null); writeServerQuota(null); }
   }, []);
+
+  // Cache sessionStorage cho hiện ngay sau hydration, rồi luôn lấy số mới (cache có thể đã cũ / khác cấu trúc).
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
+    setQuota((q) => q ?? readServerQuota());
+    void refreshQuota();
+  }, [refreshQuota]);
 
   /** V3-08: hiện chữ mượt bằng rAF (chunk ~40 ký tự/giây; dồn cục thì tăng tốc). */
   const animateAssistantText = useCallback(async (assistantId: string, fullText: string) => {
@@ -391,6 +395,41 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [sessionId]);
 
 
+  /**
+   * Lỗi chat (/chat/stream hoặc chạm mũ/áo): đổi bubble trống thành thông báo; hết lượt ⇒ khoá + lưu câu hỏi
+   * để gửi tiếp sau khi đăng nhập (pendingText null ⇒ không lưu, vd. chạm mũ/áo).
+   */
+  const showChatError = useCallback((err: unknown, assistantId: string, pendingText: string | null) => {
+    setIsReasoning(false); setIsSpeaking(false);
+    const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
+    const errorsT = tr(language).quota.errors;
+    const notice = (code && errorsT[code as keyof typeof errorsT]) || tr(language).chat.connectionLost;
+    setMessages((prev) => {
+      const assistant = prev.find((m) => m.id === assistantId);
+      if (assistant && assistant.content === '') {
+        return prev.map((m) => m.id === assistantId
+          ? { ...m, role: 'system' as const, content: notice } : m);
+      }
+      return [...prev, { id: crypto.randomUUID(), role: 'system' as const, content: notice, timestamp: Date.now() }];
+    });
+    console.warn('[ChatContext] chat error:', err);
+    if (code === 'CHAT_LOGIN_REQUIRED') {
+      if (pendingText) savePendingChat(pendingText);
+    } else if (code === 'GUEST_LIMIT_REACHED') {
+      // Đăng nhập xong câu hỏi này được gửi tiếp (pendingChat).
+      if (pendingText) savePendingChat(pendingText);
+      setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+      void refreshQuota();
+    } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
+      setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+      void refreshQuota();
+    } else if (code && code in errorsT) {
+      void refreshQuota();
+    } else {
+      reportClientError({ message: `chat_stream_error ${code ?? 'unknown'}` });
+    }
+  }, [language, refreshQuota]);
+
   const sendMessage = useCallback(async (text: string, prefillAnswer?: string, displayText?: string) => {
     if (!text.trim() || isStreaming) return;
 
@@ -442,34 +481,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       }
 
       await consumeSseStream(res.body.getReader(), assistantId);
+      void refreshQuota(); // số câu còn lại trên banner
     } catch (err) {
-      setIsReasoning(false); setIsSpeaking(false);
-      const code = err && typeof err === 'object' && 'code' in err ? (err as { code?: string }).code : undefined;
-      const errorsT = tr(language).quota.errors;
-      const notice = (code && errorsT[code as keyof typeof errorsT]) || tr(language).chat.connectionLost;
-      setMessages((prev) => {
-        const assistant = prev.find((m) => m.id === assistantId);
-        if (assistant && assistant.content === '') {
-          return prev.map((m) => m.id === assistantId
-            ? { ...m, role: 'system' as const, content: notice } : m);
-        }
-        return [...prev, { id: crypto.randomUUID(), role: 'system' as const, content: notice, timestamp: Date.now() }];
-      });
-      console.warn('[ChatContext] sendMessage error:', err);
-      if (code === 'CHAT_LOGIN_REQUIRED') {
-        savePendingChat(text);
-      } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
-        setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
-        void refreshQuota();
-      } else if (code && code in errorsT) {
-        void refreshQuota();
-      } else {
-        reportClientError({ message: `chat_stream_error ${code ?? 'unknown'}` });
-      }
+      showChatError(err, assistantId, text);
     } finally {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
     }
-  }, [language, gps, sessionId, isStreaming, refreshQuota, animateAssistantText, quota?.mode, consumeSseStream]);
+  }, [language, gps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
 
   const requestGreeting = useCallback(async () => {
     try {
@@ -538,10 +556,20 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         await sendMessage(fallbackPrompt, undefined, label);
         return;
       }
-      if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok || !res.body) {
+        // Hết lượt / chưa xác minh email… ⇒ báo như câu gõ tay, KHÔNG rơi xuống nhánh hỏi AI bên dưới.
+        const body = await res.json().catch(() => null) as { errorCode?: string } | null;
+        if (body?.errorCode && body.errorCode in tr(language).quota.errors) {
+          showChatError(Object.assign(new Error(`HTTP ${res.status}`), { code: body.errorCode }), assistantId, null);
+          setIsStreaming(false);
+          return;
+        }
+        throw new Error(`HTTP ${res.status}`);
+      }
 
       await consumeSseStream(res.body.getReader(), assistantId);
       quickAnswerOk = true;
+      void refreshQuota(); // chạm mũ/áo cũng tính 1 lượt
     } catch (err) {
       console.warn(`[ChatContext] quick accessory ${key} failed; attempting fallback`, err);
       // Nếu quick path fail (network, parser, etc.) → fallback to LLM.
@@ -562,7 +590,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setIsSpeaking(false);
       }
     }
-  }, [isStreaming, language, consumeSseStream, sendMessage]);
+  }, [isStreaming, language, consumeSseStream, sendMessage, showChatError, refreshQuota]);
 
   const clearChat = useCallback(() => {
     setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION);

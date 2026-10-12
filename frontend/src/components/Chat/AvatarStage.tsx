@@ -254,7 +254,8 @@ export function AvatarStage({
       {onAccessoryTap && (
         <AccessoryHotZones
           language={language}
-          enabled={!loadingModel && !!active}
+          // Khách chưa có búp bê (active null) vẫn thấy Nàng Tấm mặc định ⇒ vẫn chạm được (tính lượt như câu hỏi).
+          enabled={!loadingModel}
           onTap={onAccessoryTap}
           showHints={accessoryHintsActive}
         />
@@ -270,7 +271,7 @@ export function AvatarStage({
                      border border-hong-phan text-hong-sen dark:text-hong-phan
                      font-hand text-base leading-6 shadow-sm
                      animate-[slide-up_240ms_ease-out] pointer-events-none
-                     max-w-[90vw] w-max text-center`}
+                     max-w-[calc(100vw-8rem)] sm:max-w-[90vw] w-max text-center`}
         >
           {externalReaction}
         </div>

@@ -68,40 +68,31 @@ public class ChatController : BaseController
     /// <summary>V3-08: lịch sử đưa vào model — tối đa 6 tin nhắn gần nhất.</summary>
     private const int HistoryTurns = 6;
 
-    /// <summary>Khách hiện tại hoặc null (không có cookie/JWT) — chat không ném 401 chung chung.</summary>
-    private Traveler? TryGetTraveler()
-    {
-        try { return CurrentTraveler; }
-        catch (UnauthorizedException) { return null; }
-    }
-
     /// <summary>GET /api/v1/chat/quota — V3-08: { mode, limit, remaining, resetAt } (không tốn lượt).</summary>
     [HttpGet("chat/quota")]
     public async Task<IActionResult> GetQuota(CancellationToken ct)
     {
-        var q = await _quota.GetStatusAsync(TryGetTraveler(), ct);
+        var q = await _quota.GetStatusAsync(TryGetTraveler(), ClientIpHash(), ct);
         return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, used = q.Used, resetAt = q.ResetAt, isPremium = q.IsPremium });
     }
 
     /// <summary>
-    /// V3-08: kiểm tra chung cho /message và /stream — rỗng/quá dài ⇒ 400, chưa đăng nhập ⇒ 401,
-    /// hết lượt/ngân sách ⇒ 403/503. Gọi TRƯỚC khi mở SSE để lỗi trả JSON.
+    /// V3-08: kiểm tra chung cho /message và /stream — rỗng/quá dài ⇒ 400, không có danh tính ⇒ 401,
+    /// hết lượt/ngân sách ⇒ 403/503. Khách chưa đăng nhập dùng traveler ẩn danh (cookie) + lượt theo IP.
+    /// Gọi TRƯỚC khi mở SSE để lỗi trả JSON.
     /// </summary>
     private async Task<(Traveler Traveler, ChatTicket Ticket)> BeginChatAsync(SendChatMessageRequest request, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
-        var traveler = TryGetTraveler();
-        if (traveler is not { IsRegistered: true })
-            throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
+        var traveler = TryGetTraveler()
+            ?? throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
         var max = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<int?>("CHAT_MAX_INPUT_CHARS") ?? 500;
         if (request.Message.Length > max)
             throw new AppException("CHAT_MESSAGE_TOO_LONG", 400, $"Câu hỏi tối đa {max} ký tự.",
                 new Dictionary<string, object> { ["max"] = max });
 
-        var config = HttpContext.RequestServices.GetRequiredService<IConfiguration>();
-        var ipHash = WebApi.Security.ClientIpHasher.HashOrNull(HttpContext.Connection.RemoteIpAddress?.ToString(), config);
-        var ticket = await _quota.BeginAsync(traveler, ipHash, ct);
+        var ticket = await _quota.BeginAsync(traveler, ClientIpHash(), ct);
 
         if (ChatPromptBuilder.IsInjectionSuspect(request.Message))
         {

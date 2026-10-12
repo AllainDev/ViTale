@@ -5,9 +5,8 @@ import { CompanionInput } from '../CompanionInput';
 jest.mock('../../../context/ChatContext', () => ({
   useChat: jest.fn(() => ({ isStreaming: false, language: 'vi', quota: { mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false } })),
 }));
-jest.mock('../../../context/AuthContext', () => ({
-  useAuth: () => ({ user: { id: 't1', email: 'a@b.c', isRegistered: true, hasPassword: true } }),
-}));
+const savePendingChat = jest.fn();
+jest.mock('../../../lib/pendingChat', () => ({ savePendingChat: (t: string) => savePendingChat(t) }));
 
 describe('CompanionInput', () => {
   it('renders Vietnamese placeholder when language is vi', () => {
@@ -58,5 +57,32 @@ describe('CompanionInput', () => {
     const label = container.querySelector('label[for="chat-input"]');
     expect(label).toHaveTextContent('Nhập câu hỏi cho Nàng Tấm');
     expect(label).toHaveClass('sr-only');
+  });
+
+  const guest = (remaining: number) => ({ mode: 'guest_demo', limit: 3, remaining, resetAt: null, locked: remaining === 0 });
+
+  it('khách còn lượt: Enter gửi câu hỏi thật (không bắt đăng nhập)', () => {
+    const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
+    useChatMock.mockReturnValue({ isStreaming: false, language: 'vi', quota: guest(2) });
+    const onSend = jest.fn();
+    render(<CompanionInput onSend={onSend} />);
+    const input = screen.getByPlaceholderText(/Hỏi Nàng Tấm về Hà Nội/i);
+    fireEvent.change(input, { target: { value: 'Phở ở đâu ngon?' } });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+    expect(onSend).toHaveBeenCalledWith('Phở ở đâu ngon?');
+    expect(savePendingChat).not.toHaveBeenCalled();
+  });
+
+  it('khách hết lượt: Enter lưu câu hỏi để gửi sau khi đăng nhập, không gọi AI', () => {
+    const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
+    useChatMock.mockReturnValue({ isStreaming: false, language: 'vi', quota: guest(0) });
+    jest.spyOn(console, 'error').mockImplementation(() => {}); // jsdom: "Not implemented: navigation"
+    const onSend = jest.fn();
+    render(<CompanionInput onSend={onSend} />);
+    const input = screen.getByPlaceholderText(/Đăng nhập để trò chuyện/i);
+    fireEvent.change(input, { target: { value: 'Câu thứ tư' } });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+    expect(onSend).not.toHaveBeenCalled();
+    expect(savePendingChat).toHaveBeenCalledWith('Câu thứ tư');
   });
 });

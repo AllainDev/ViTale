@@ -78,9 +78,10 @@ endpoint nhân viên dưới `/api/v1/admin/*` cần header `X-ViTale-Staff: 1` 
 ## Biến môi trường mới
 | Biến | Mặc định | Ở đâu | Task |
 |---|---|---|---|
-| `CHAT_MEMBER_DAILY_LIMIT` | 5 | backend | V3-08 |
+| `CHAT_GUEST_DAILY_LIMIT` | 3 | backend — khách chưa đăng nhập, theo IP | 2026-10-12 |
+| `CHAT_MEMBER_DAILY_LIMIT` | 10 | backend | V3-08 |
 | `CHAT_MAX_INPUT_CHARS` | 500 | backend | V3-08 |
-| `CHAT_PREMIUM_DAILY_LIMIT` | 50 | backend | V3-08.1 |
+| `CHAT_PREMIUM_DAILY_LIMIT` | 30 | backend | V3-08.1 |
 | `CHAT_TOKENS_PER_QUESTION` | 5000 | backend — 1 lượt = bấy nhiêu token | V3-08.1 |
 | `CHAT_QUOTA_WINDOW_HOURS` | 24 | backend | V3-08.1 |
 | `CHAT_FREE_ACCOUNTS_PER_IP` | 3 | backend | V3-08.1 |

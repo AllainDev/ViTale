@@ -16,7 +16,7 @@ public class QuotaServiceTests
         var chatQuota = Substitute.For<IChatQuotaService>();
         var travelers = Substitute.For<ITravelerRepository>();
         travelers.GetByIdAsync(traveler.Id, Arg.Any<CancellationToken>()).Returns(traveler);
-        chatQuota.GetStatusAsync(traveler, Arg.Any<CancellationToken>()).Returns(status);
+        chatQuota.GetStatusAsync(traveler, Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(status);
         return (new QuotaService(chatQuota, travelers), traveler);
     }
 

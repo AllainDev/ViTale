@@ -136,11 +136,12 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
     'text-sm leading-relaxed whitespace-pre-wrap mai-bubble-in';
 
   return (
+    // Phần đệm/khe trống trong suốt cho chạm xuyên xuống mũ/áo (điện thoại: chấm áo nằm sau pt-8); bubble vẫn bấm + cuộn được.
     <div
       ref={scrollRef}
       className="absolute bottom-full left-1/2 -translate-x-1/2 z-20
-                 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 max-h-[40vh] overflow-y-auto
-                 flex flex-col gap-2.5 mai-fade-top
+                 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 pb-2 max-h-[40vh] overflow-y-auto
+                 flex flex-col gap-2.5 mai-fade-top pointer-events-none [&>*]:pointer-events-auto
                  [&::-webkit-scrollbar]:w-1.5
                  [&::-webkit-scrollbar-track]:bg-transparent
                  [&::-webkit-scrollbar-thumb]:bg-hong-phan/70

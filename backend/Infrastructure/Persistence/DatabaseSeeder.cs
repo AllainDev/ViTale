@@ -106,7 +106,8 @@ public static class DatabaseSeeder
                  NULL, NULL,
                  NULL, NULL,
                  {4}, false)
-            ON CONFLICT (id) DO NOTHING
+            -- Ai đổi mật khẩu / khoá tài khoản dev (thử tính năng) thì lần chạy sau trả về DevPassword.
+            ON CONFLICT (id) DO UPDATE SET password_hash = EXCLUDED.password_hash, is_locked = false
             """,
             DevAccountId, DevEmail, passwordHash, "Dev User", now);
 

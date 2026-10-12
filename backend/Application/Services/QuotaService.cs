@@ -47,7 +47,7 @@ public class QuotaService : IQuotaService
     public async Task<QuotaStatusDto> GetStatusAsync(Guid travelerId, CancellationToken ct)
     {
         var traveler = await _travelerRepo.GetByIdAsync(travelerId, ct);
-        var q = await _chatQuota.GetStatusAsync(traveler, ct);
+        var q = await _chatQuota.GetStatusAsync(traveler, null, ct);
         var registered = traveler is { IsRegistered: true };
         return new QuotaStatusDto(
             Used: q.Used ?? 0,

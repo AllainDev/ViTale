@@ -32,7 +32,7 @@ public class QuotaServiceGreetingTests
         var travelers = Substitute.For<ITravelerRepository>();
         var provider = Substitute.For<IChatProvider>();
         travelers.GetByIdAsync(traveler.Id, Arg.Any<CancellationToken>()).Returns(traveler);
-        chatQuota.GetStatusAsync(traveler, Arg.Any<CancellationToken>()).Returns(status);
+        chatQuota.GetStatusAsync(traveler, Arg.Any<string?>(), Arg.Any<CancellationToken>()).Returns(status);
         provider.CompleteAsync(Arg.Do<ChatCompletionRequest>(r => capture?.Invoke(r)), Arg.Any<CancellationToken>())
                 .Returns(_ => (reply ?? (() => new ChatCompletionResult("Greeting from mock.", new List<ToolCall>(), "test", 0, 0)))());
         return (new QuotaService(chatQuota, travelers, provider, NullLogger<QuotaService>.Instance), provider, traveler.Id);

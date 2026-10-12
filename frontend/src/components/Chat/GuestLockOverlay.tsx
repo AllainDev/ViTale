@@ -13,7 +13,8 @@ export function GuestLockOverlay() {
   const { language } = useLanguage();
   const [dismissedAt, setDismissedAt] = useState<string | null>(null);
 
-  if (quota === null || !quota.locked || dismissedAt === (quota.resetAt ?? '')) return null;
+  // Khách hết lượt: thanh mời đăng nhập ngay trên ô nhập (GuestDemo) là đủ — không mở modal nâng cấp.
+  if (quota === null || !quota.locked || quota.mode === 'guest_demo' || dismissedAt === (quota.resetAt ?? '')) return null;
 
   const close = () => setDismissedAt(quota.resetAt ?? '');
   return (

@@ -30,6 +30,7 @@ namespace WebApi.Controllers;
 public class AccessoryQuickController : BaseController
 {
     private readonly IHanoiKnowledgeService _kb;
+    private readonly IChatQuotaService _quota;
     private readonly ILogger<AccessoryQuickController> _logger;
 
     /// <summary>
@@ -50,9 +51,11 @@ public class AccessoryQuickController : BaseController
 
     public AccessoryQuickController(
         IHanoiKnowledgeService kb,
+        IChatQuotaService quota,
         ILogger<AccessoryQuickController> logger)
     {
         _kb = kb;
+        _quota = quota;
         _logger = logger;
     }
 
@@ -86,7 +89,12 @@ public class AccessoryQuickController : BaseController
             return;
         }
 
-        // 2. SSE headers
+        // 2. Tính 1 lượt như câu hỏi gõ tay (khách 3 / tài khoản 10 / Premium 30) — trước đây chạm mũ/áo
+        //    kể chuyện không giới hạn. Gọi TRƯỚC khi mở SSE để lỗi hết lượt trả JSON (403 GUEST_LIMIT_REACHED…).
+        //    Không chốt ticket: lượt giữ nguyên, không cộng ngân sách token hệ thống vì không gọi AI.
+        await _quota.BeginAsync(TryGetTraveler(), ClientIpHash(), ct);
+
+        // 3. SSE headers
         Response.ContentType = "text/event-stream; charset=utf-8";
         Response.Headers.CacheControl = "no-cache";
         Response.Headers.Connection = "keep-alive";
@@ -97,7 +105,7 @@ public class AccessoryQuickController : BaseController
             "Accessory quick answer: key={Key} lang={Lang} length={Len}",
             key, lang, chunk.Answer.Length);
 
-        // 3. Stream char-by-char (UI typewriter cadence).
+        // 4. Stream char-by-char (UI typewriter cadence).
         var buffer = new StringBuilder(chunk.Answer.Length);
         foreach (var ch in chunk.Answer)
         {
@@ -109,7 +117,7 @@ public class AccessoryQuickController : BaseController
             await Task.Delay(CharIntervalMs, ct);
         }
 
-        // 4. Final: (corrected_content chỉ dùng ở /chat/stream khi post-processor đổi text)
+        // 5. Final: (corrected_content chỉ dùng ở /chat/stream khi post-processor đổi text)
         //    rồi 'done' với metadata. Skip corrected_content cho KB-direct — content đã clean.
         await WriteSseEventAsync("done", new
         {

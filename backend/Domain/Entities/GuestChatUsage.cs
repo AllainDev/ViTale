@@ -1,8 +1,8 @@
 namespace Domain.Entities;
 
 /// <summary>
-/// V26: đếm số câu chat đã dùng của khách (theo IP hash, không lưu IP thô).
-/// Atomic update trên 1 hàng/IP. Reset sau <c>WindowHours</c> nếu quá cũ.
+/// Số câu chat khách chưa đăng nhập đã dùng trong cửa sổ hiện tại (theo IP hash, không lưu IP thô).
+/// Ghi bằng upsert SQL nguyên tử trong <c>GuestChatUsageRepository</c>.
 /// </summary>
 public class GuestChatUsage
 {
@@ -13,30 +13,4 @@ public class GuestChatUsage
     public DateTime LastAt { get; private set; }
 
     protected GuestChatUsage() { }
-
-    public static GuestChatUsage Create(string ipHash, DateTime now)
-    {
-        return new GuestChatUsage
-        {
-            Id = Guid.CreateVersion7(),
-            IpHash = ipHash,
-            Count = 0,
-            FirstAt = now,
-            LastAt = now,
-        };
-    }
-
-    public void Increment(DateTime now)
-    {
-        Count++;
-        LastAt = now;
-    }
-
-    /// <summary>Reset cửa sổ — giữ Id, đặt Count=0, đẩy FirstAt/LastAt về now.</summary>
-    public void ResetWindow(DateTime now)
-    {
-        Count = 0;
-        FirstAt = now;
-        LastAt = now;
-    }
 }

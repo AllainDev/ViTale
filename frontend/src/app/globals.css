@@ -210,6 +210,10 @@
   outline: 2px dashed rgba(255, 222, 130, 0.8);
   outline-offset: 4px;
 }
+/* Màn cảm ứng không có hover ⇒ chấm luôn hiện, không thì không ai biết chạm được mũ/áo. */
+@media (hover: none) {
+  .accessory-zone-hint::after { opacity: 0.85; }
+}
 /* Inactivity hint (V-32.9b): sau 30s idle → dot hiện + pulse. */
 .accessory-zone-hint[data-hint-active="true"]::after {
   opacity: 0.85;

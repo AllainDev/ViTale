@@ -3,7 +3,6 @@ import { tr } from '../../lib/i18n';
 import { useState, useRef, useEffect } from 'react';
 import { Send, Lock } from 'lucide-react';
 import { useChat } from '@/context/ChatContext';
-import { useAuth } from '@/context/AuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { savePendingChat } from '@/lib/pendingChat';
 import { pathFor } from '../../lib/routes';
@@ -16,7 +15,6 @@ interface CompanionInputProps {
 
 export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProps) {
   const { isStreaming, language, quota } = useChat();
-  const { user } = useAuth();
   const { language: siteLanguage } = useLanguage();
   const [text, setText] = useState(initialValue);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -29,12 +27,12 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   }, [initialValue]);
 
-  // V3-08: khách chưa đăng nhập gõ Enter ⇒ lưu pending + sang login?returnTo=/.
-  const isGuest = quota?.mode === 'guest_demo';
+  // Khách hỏi thật được vài câu; hết lượt mà gõ Enter ⇒ lưu pending + sang login?returnTo=/.
+  const guestLocked = quota?.mode === 'guest_demo' && quota.locked;
   const handleSend = () => {
     const trimmed = text.trim();
     if (!trimmed || isStreaming) return;
-    if (isGuest || !user) {
+    if (guestLocked) {
       savePendingChat(trimmed);
       const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : pathFor(siteLanguage, 'assistant');
       window.location.assign(`${pathFor(siteLanguage, 'auth')}?returnTo=${encodeURIComponent(returnTo)}`);
@@ -51,7 +49,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   };
 
-  const placeholder = isGuest
+  const placeholder = guestLocked
     ? (tr(language).chat.inputPlaceholderLocked ?? tr(language).chat.inputPlaceholder)
     : tr(language).chat.inputPlaceholder;
   const sendLabel = tr(language).chat.send;
@@ -71,7 +69,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
         <label htmlFor="chat-input" className="sr-only">
           {inputLabel}
         </label>
-        {isGuest && (
+        {guestLocked && (
           <span className="grid h-7 w-7 place-items-center text-chu-phu" aria-hidden="true">
             <Lock className="h-4 w-4" />
           </span>

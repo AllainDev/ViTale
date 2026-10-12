@@ -38,6 +38,18 @@ public abstract class BaseController : ControllerBase
         }
     }
 
+    /// <summary>Khách hiện tại hoặc null (không có cookie/JWT) — chat không ném 401 chung chung.</summary>
+    protected Traveler? TryGetTraveler()
+    {
+        try { return CurrentTraveler; }
+        catch (Domain.Exceptions.UnauthorizedException) { return null; }
+    }
+
+    /// <summary>IP client đã băm — đếm lượt chat của khách chưa đăng nhập.</summary>
+    protected string? ClientIpHash() => WebApi.Security.ClientIpHasher.HashOrNull(
+        HttpContext.Connection.RemoteIpAddress?.ToString(),
+        HttpContext.RequestServices.GetRequiredService<IConfiguration>());
+
     /// <summary>
     /// Async compatibility shim — wraps the synchronous <see cref="CurrentTraveler"/> property.
     /// Prefer <c>CurrentTraveler</c> in new code.

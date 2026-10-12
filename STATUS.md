@@ -4,6 +4,19 @@
 
 ## Recent completions
 
+### Chat cho khách + giới hạn 3/10/30 + chặn ngoài phạm vi — ✅ (chưa commit)
+- **Date**: 2026-10-12
+- **Hạn mức**: khách chưa đăng nhập 3 câu / 24 h theo IP (trước: không được chat, chỉ 3 câu demo soạn sẵn), tài khoản 10 (trước 5), Premium / đã quét QR 30 (trước 50). Env `CHAT_GUEST_DAILY_LIMIT` / `CHAT_MEMBER_DAILY_LIMIT` / `CHAT_PREMIUM_DAILY_LIMIT`
+- **Backend**: `ChatQuotaService` thêm nhánh khách (ticket theo IP, hoàn lượt khi AI lỗi, chịu ngân sách token hệ thống), lỗi `GUEST_LIMIT_REACHED` 403; `GuestChatUsageRepository` viết lại bằng upsert SQL nguyên tử (bản cũ đọc-rồi-ghi ⇒ gửi song song vượt hạn mức); `/chat/quota` trả limit/remaining cho khách
+- **Frontend**: khách gõ hỏi thật; thanh "Còn n/3 câu… Đăng nhập" → hết lượt thì thanh khoá + ô nhập khoá, Enter lưu câu hỏi rồi sang đăng nhập (gửi tiếp sau khi đăng nhập). Quota tải lại sau mỗi câu và khi vào trang (trước chỉ đọc cache sessionStorage ⇒ số cũ). Điện thoại: chip demo 1 hàng vuốt ngang, khung chat cách thanh trạng thái
+- **Sửa giao diện màn rộng (user gửi ảnh)**: thanh khách + chip demo nằm cùng cột giữa `max-w-2xl` với khung chat và ô nhập (trước: chip dạt mép trái, thanh hẹp hơn bubble); chip xuống dòng căn giữa trên desktop. Điện thoại: nhãn lời chào giới hạn `100vw − 8rem` ⇒ xuống 2 dòng, không đè nút mic
+- **Chạm mũ/áo tính lượt (user báo)**: `/chat/accessory/{key}` (đọc thẳng KB, không gọi AI) trước đây không đụng quota ⇒ khách hết 3 câu vẫn chạm mũ/áo nghe kể vô hạn. Giờ gọi `BeginAsync` trước khi mở SSE (khách 3 / tài khoản 10 / Premium 30), không cộng ngân sách token hệ thống. FE: lỗi hết lượt hiện thông báo + khoá như câu gõ tay (trước rơi xuống nhánh "lỗi mạng → hỏi AI"). `TryGetTraveler`/`ClientIpHash` chuyển lên `BaseController`. Test: `Guest_AccessoryTaps_CountTowardQuota_FourthIs403`; live: chạm 4 ⇒ 403 `GUEST_LIMIT_REACHED`. Khách trước đó KHÔNG thấy vùng chạm (AvatarStage chỉ bật khi có búp bê đang chọn `!!active`, khách không có) ⇒ bỏ điều kiện đó; live: khách di vào mũ hiện chấm vàng + nhãn "Nón ba tầm", bấm ⇒ kể chuyện, thanh 3/3 → 2/3. Điện thoại: không có hover ⇒ chấm vàng luôn hiện trên màn cảm ứng (`@media (hover: none)`, trước chỉ hiện sau 30 s idle); chấm áo bị phần đệm `pt-8` trong suốt của khung chat đè ⇒ khung chat `pointer-events-none`, bubble `pointer-events-auto` (vẫn cuộn được). Live 375×812: chạm áo ⇒ kể chuyện, 3/3 → 2/3
+- **Tài khoản dev không đăng nhập được (user báo)**: mật khẩu `dev@vitale.vn` trong DB bị đổi sau lần đăng nhập 2026-10-10, seeder dùng `ON CONFLICT DO NOTHING` nên không trả lại. Seeder (chỉ Development) giờ `DO UPDATE SET password_hash, is_locked = false` ⇒ mỗi lần API khởi động mật khẩu về `DevPass123!`. Live: login 200
+- **Phạm vi chủ đề**: safety rails ghi rõ 2 nhóm được nói (câu chuyện văn hoá/lịch sử, hướng dẫn du lịch) + danh sách ngoài phạm vi + 1 câu từ chối cố định. Đo 10 câu ngoài phạm vi: 8/10 → 10/10 từ chối ("Write me a love poem" từng được làm thơ); 4/4 câu trong phạm vi vẫn trả lời
+- **Còn mở**: model (MiniMax-M3.1-Flash-Preview) bịa nặng ở câu đúng phạm vi khi KB không có (Thánh Gióng sai hoàn toàn, lịch trình có "Lăng Bảo Đại"); nút loa/đọc theo câu gọi `/chat/tts` ~10 lần mỗi câu trả lời ⇒ chạm rate limit 20/phút/IP sau ~2 câu
+- **Test**: Application 149/149, integration 253/253 (chạy được lại), jest 464/464 — mới: `Guest_ThreeQuestionsPerIp_FourthIs403_GUEST_LIMIT_REACHED`, `GuestDemo.test.tsx`, 2 test khách trong `CompanionInput.test.tsx`
+
+
 ### V-031: Stream dính từ — root cause ở server (per-chunk `.Trim()`) — ✅ (chưa commit)
 - **Date**: 2026-10-11
 - **Root cause**: `MiniMaxChatProvider.CompleteStreamAsync` gọi `SanitizeContent` (kết thúc `.Trim()`) trên TỪNG delta ⇒ xoá dấu cách đầu token BPE (`" Gươm"` → `"HồGươm"`); tag `[WAVE]` bị cắt đôi qua 2 chunk thì lọt, tag nguyên thì bị xoá trước khi controller parse action
