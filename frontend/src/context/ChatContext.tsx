@@ -1,6 +1,7 @@
 'use client';
 import { tr } from '../lib/i18n';
 import { useLanguage } from './LanguageContext';
+import { useAuth } from './AuthContext';
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import type { ChatMessage, Language } from '@/types/chat';
@@ -96,7 +97,7 @@ const ChatContext = createContext<ChatContextValue>({
   accessoryHintDismissed: false,
 });
 
-/** V3-08 + freemium: khách chưa đăng nhập có vài câu/ngày theo IP (guest_demo). premium = gói Premium hoặc đã quét QR búp bê. */
+/** V3-08 + freemium: khách chưa đăng nhập không hỏi AI thật (guest_demo, chỉ chip demo). premium = gói Premium hoặc đã quét QR búp bê. */
 export interface ChatQuota {
   mode: 'guest_demo' | 'member_trial' | 'premium';
   limit: number | null;
@@ -104,7 +105,7 @@ export interface ChatQuota {
   resetAt: string | null;
   used?: number;
   isPremium?: boolean;
-  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED / GUEST_LIMIT_REACHED. */
+  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
   locked: boolean;
 }
 
@@ -239,11 +240,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Cache sessionStorage cho hiện ngay sau hydration, rồi luôn lấy số mới (cache có thể đã cũ / khác cấu trúc).
+  // Đăng nhập / đăng xuất trong SPA (router.push, không tải lại trang) ⇒ lấy lại quota ⇒ câu hỏi đang chờ được gửi.
+  const { isAuthenticated } = useAuth();
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
     setQuota((q) => q ?? readServerQuota());
     void refreshQuota();
-  }, [refreshQuota]);
+  }, [refreshQuota, isAuthenticated]);
 
   /** V3-08: hiện chữ mượt bằng rAF (chunk ~40 ký tự/giây; dồn cục thì tăng tốc). */
   const animateAssistantText = useCallback(async (assistantId: string, fullText: string) => {
@@ -414,12 +417,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     });
     console.warn('[ChatContext] chat error:', err);
     if (code === 'CHAT_LOGIN_REQUIRED') {
-      if (pendingText) savePendingChat(pendingText);
-    } else if (code === 'GUEST_LIMIT_REACHED') {
       // Đăng nhập xong câu hỏi này được gửi tiếp (pendingChat).
       if (pendingText) savePendingChat(pendingText);
-      setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
-      void refreshQuota();
     } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
       setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
       void refreshQuota();
@@ -569,7 +568,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
 
       await consumeSseStream(res.body.getReader(), assistantId);
       quickAnswerOk = true;
-      void refreshQuota(); // chạm mũ/áo cũng tính 1 lượt
     } catch (err) {
       console.warn(`[ChatContext] quick accessory ${key} failed; attempting fallback`, err);
       // Nếu quick path fail (network, parser, etc.) → fallback to LLM.
@@ -590,7 +588,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setIsSpeaking(false);
       }
     }
-  }, [isStreaming, language, consumeSseStream, sendMessage, showChatError, refreshQuota]);
+  }, [isStreaming, language, consumeSseStream, sendMessage, showChatError]);
 
   const clearChat = useCallback(() => {
     setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION);

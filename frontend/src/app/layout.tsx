@@ -57,6 +57,8 @@ export const viewport: Viewport = {
   themeColor: '#B83A72',
   width: 'device-width',
   initialScale: 1,
+  // iPhone tai thỏ / thanh home: nội dung tràn mép, header + ô chat tự chừa env(safe-area-inset-*).
+  viewportFit: 'cover',
   // V3-23: không chặn phóng to (WCAG 1.4.4, Lighthouse meta-viewport).
 };
 

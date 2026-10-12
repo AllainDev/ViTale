@@ -78,50 +78,33 @@ public class ChatLimitsTests
         (await Json(await c.GetAsync("/api/v1/chat/quota"))).GetProperty("remaining").GetInt32();
 
     [Fact]
-    public async Task GuestWithoutIp_MessageAndStream_Return401_CHAT_LOGIN_REQUIRED()
+    public async Task Guest_EvenWithIp_Return401_CHAT_LOGIN_REQUIRED_AndQuotaIsNull()
     {
-        // TestServer không có RemoteIpAddress ⇒ không đếm được lượt khách ⇒ buộc đăng nhập.
+        // Khách chưa đăng nhập không hỏi AI thật (chỉ chip demo soạn sẵn) — có IP cũng phải đăng nhập.
         using var host = Host(new FakeProvider());
+        HttpClient Guest()
+        {
+            var c = host.CreateClient();
+            c.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, "203.0.113.77");
+            return c;
+        }
+
+        var quota = await Json(await Guest().GetAsync("/api/v1/chat/quota"));
+        quota.GetProperty("mode").GetString().Should().Be("guest_demo");
+        quota.GetProperty("limit").ValueKind.Should().Be(JsonValueKind.Null);
+
         foreach (var path in new[] { "/api/v1/chat/message", "/api/v1/chat/stream" })
         {
-            var res = await host.CreateClient().PostAsJsonAsync(path, new { message = "hi" });
+            var res = await Guest().PostAsJsonAsync(path, new { message = "hi" });
             res.StatusCode.Should().Be(HttpStatusCode.Unauthorized, path);
             (await Code(res)).Should().Be("CHAT_LOGIN_REQUIRED");
         }
     }
 
     [Fact]
-    public async Task Guest_ThreeQuestionsPerIp_FourthIs403_GUEST_LIMIT_REACHED()
+    public async Task AccessoryTaps_AreFree_ForGuestsAndMembers()
     {
-        using var host = Host(new FakeProvider());
-        HttpClient Guest()
-        {
-            // Mỗi client không giữ cookie ⇒ traveler ẩn danh mới — lượt vẫn phải tính theo IP.
-            var c = host.CreateClient();
-            c.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, "203.0.113.77");
-            return c;
-        }
-
-        var before = await Json(await Guest().GetAsync("/api/v1/chat/quota"));
-        before.GetProperty("mode").GetString().Should().Be("guest_demo");
-        before.GetProperty("limit").GetInt32().Should().Be(3);
-        before.GetProperty("remaining").GetInt32().Should().Be(3);
-
-        for (var i = 0; i < 3; i++)
-            (await Ask(Guest())).StatusCode.Should().Be(HttpStatusCode.OK, $"câu {i + 1}");
-        (await Remaining(Guest())).Should().Be(0);
-
-        var fourth = await Ask(Guest());
-        fourth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        var body = await Json(fourth);
-        body.GetProperty("errorCode").GetString().Should().Be("GUEST_LIMIT_REACHED");
-        body.GetProperty("details").GetProperty("limit").GetInt32().Should().Be(3);
-    }
-
-    [Fact]
-    public async Task Guest_AccessoryTaps_CountTowardQuota_FourthIs403()
-    {
-        // Chạm mũ/áo đọc thẳng KB (không gọi AI) nhưng vẫn tính lượt — trước đây khách chạm vô hạn.
+        // Chạm nón/áo đọc thẳng KB (không gọi AI) ⇒ không tính lượt, khách cũng dùng được.
         using var host = Host(new FakeProvider());
         _ = host.CreateClient();
         using (var scope = host.Services.CreateScope())
@@ -131,24 +114,30 @@ public class ChatLimitsTests
                 "Nón ba tầm là gì?", "Nón.", "vi"));
             await db.SaveChangesAsync();
         }
-        HttpClient Guest()
-        {
-            var c = host.CreateClient();
-            c.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, "203.0.113.88");
-            return c;
-        }
 
-        for (var i = 0; i < 3; i++)
+        for (var i = 0; i < 4; i++)
         {
-            var tap = await Guest().GetAsync("/api/v1/chat/accessory/nonBaTam?language=vi");
-            tap.StatusCode.Should().Be(HttpStatusCode.OK, $"chạm {i + 1}");
+            var tap = await host.CreateClient().GetAsync("/api/v1/chat/accessory/nonBaTam?language=vi");
+            tap.StatusCode.Should().Be(HttpStatusCode.OK, $"khách chạm {i + 1}");
             (await tap.Content.ReadAsStringAsync()).Should().Contain("event: done");
         }
-        (await Remaining(Guest())).Should().Be(0);
 
-        var fourth = await Guest().GetAsync("/api/v1/chat/accessory/nonBaTam?language=vi");
-        fourth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        (await Code(fourth)).Should().Be("GUEST_LIMIT_REACHED");
+        var (member, _) = await ChatTestAuth.RegisteredClientAsync(host);
+        (await member.GetAsync("/api/v1/chat/accessory/nonBaTam?language=vi")).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Remaining(member)).Should().Be(5);
+    }
+
+    [Fact]
+    public async Task ShortAnswers_StillCostOneUnitEach()
+    {
+        // FakeProvider mặc định tốn rất ít token — trước đây phần dư được trả lại ⇒ hỏi vượt 5 câu.
+        using var host = Host(new FakeProvider { PromptTokens = 5, CompletionTokens = 5 });
+        var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+
+        for (var i = 0; i < 5; i++)
+            (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK, $"câu {i + 1}");
+        (await Remaining(client)).Should().Be(0);
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
     }
 
     [Fact]

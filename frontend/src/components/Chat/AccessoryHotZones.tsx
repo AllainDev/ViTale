@@ -87,7 +87,6 @@ export function AccessoryHotZones({
             data-tapped={isActive ? 'true' : 'false'}
             aria-label={label}
             title={label}
-            onPointerDown={handleActivate(key)}
             onClick={handleActivate(key)}
             className={`accessory-zone-hint pointer-events-auto ${isActive ? 'accessory-zone-active' : ''}`}
             style={{

@@ -12,9 +12,9 @@ namespace Infrastructure.Services;
 
 /// <summary>
 /// Giới hạn chat — hợp nhất V3-08 với freemium của Dương (bảng chat_quota_usage + premium_subscriptions).
-/// Lượt tính theo TOKEN: hạn mức = số câu × <c>CHAT_TOKENS_PER_QUESTION</c>, câu dài/nhiều ý tốn nhiều lượt hơn.
-/// Khách chưa đăng nhập: CHAT_GUEST_DAILY_LIMIT câu / cửa sổ, đếm theo IP (bảng guest_chat_usages).
-/// Env: CHAT_GUEST_DAILY_LIMIT (3) · CHAT_MEMBER_DAILY_LIMIT (10) · CHAT_PREMIUM_DAILY_LIMIT (30) · CHAT_TOKENS_PER_QUESTION (5000) ·
+/// Lượt: mỗi câu hỏi trừ ít nhất 1 lượt (= <c>CHAT_TOKENS_PER_QUESTION</c> token); câu trả lời dài hơn mức đó trừ thêm.
+/// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
+/// Env: CHAT_MEMBER_DAILY_LIMIT (5) · CHAT_PREMIUM_DAILY_LIMIT (30) · CHAT_TOKENS_PER_QUESTION (5000) ·
 /// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (400000).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
@@ -26,13 +26,11 @@ public class ChatQuotaService : IChatQuotaService
     private static readonly TimeZoneInfo VnZone = FindVnZone();
 
     private readonly IChatQuotaUsageRepository _quota;
-    private readonly IGuestChatUsageRepository _guest;
     private readonly IChatDailyUsageRepository _global;
     private readonly IPremiumSubscriptionRepository _subs;
     private readonly IDollOwnershipService _dolls;
     private readonly ApplicationDbContext _db;
     private readonly ILogger<ChatQuotaService> _logger;
-    private readonly int _guestLimit;
     private readonly int _memberLimit;
     private readonly int _premiumLimit;
     private readonly int _tokensPerQuestion;
@@ -42,7 +40,6 @@ public class ChatQuotaService : IChatQuotaService
 
     public ChatQuotaService(
         IChatQuotaUsageRepository quota,
-        IGuestChatUsageRepository guest,
         IChatDailyUsageRepository global,
         IPremiumSubscriptionRepository subs,
         IDollOwnershipService dolls,
@@ -51,14 +48,12 @@ public class ChatQuotaService : IChatQuotaService
         ILogger<ChatQuotaService> logger)
     {
         _quota = quota;
-        _guest = guest;
         _global = global;
         _subs = subs;
         _dolls = dolls;
         _db = db;
         _logger = logger;
-        _guestLimit = config.GetValue<int?>("CHAT_GUEST_DAILY_LIMIT") ?? 3;
-        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 10;
+        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 5;
         _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 30;
         _tokensPerQuestion = Math.Max(1, config.GetValue<int?>("CHAT_TOKENS_PER_QUESTION") ?? 5000);
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
@@ -101,13 +96,7 @@ public class ChatQuotaService : IChatQuotaService
 
     public async Task<ChatQuotaDto> GetStatusAsync(Traveler? traveler, string? ipHash, CancellationToken ct)
     {
-        if (traveler is not { IsRegistered: true })
-        {
-            var usage = ipHash is null ? null : await _guest.GetAsync(ipHash, DateTime.UtcNow, _window, ct);
-            var guestUsed = Math.Min(_guestLimit, usage?.Count ?? 0);
-            return new ChatQuotaDto(GuestDemo, _guestLimit, _guestLimit - guestUsed,
-                usage is { } u ? u.FirstAt + _window : null, guestUsed);
-        }
+        if (traveler is not { IsRegistered: true }) return new ChatQuotaDto(GuestDemo, null, null, null);
         var premium = await IsPremiumAsync(traveler.Id, ct);
         var limit = premium ? _premiumLimit : _memberLimit;
         var (remaining, used, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, DateTime.UtcNow);
@@ -116,8 +105,7 @@ public class ChatQuotaService : IChatQuotaService
 
     public async Task<ChatTicket> BeginAsync(Traveler? traveler, string? ipHash, CancellationToken ct)
     {
-        // Khách không có IP thì không đếm được lượt ⇒ buộc đăng nhập.
-        if (traveler is not { IsRegistered: true } && ipHash is null)
+        if (traveler is not { IsRegistered: true })
             throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
 
         var now = DateTime.UtcNow;
@@ -128,20 +116,6 @@ public class ChatQuotaService : IChatQuotaService
             _logger.LogWarning("CHAT_BUDGET_EXHAUSTED: globalTokens={Global}/{GlobalMax}", globalUsed, _globalTokens);
             throw new AppException("CHAT_BUDGET_EXHAUSTED", 503, "Nàng Tấm đang nghỉ một chút. Bạn quay lại sau nhé.",
                 new Dictionary<string, object> { ["resetAt"] = globalResetAt });
-        }
-
-        if (traveler is not { IsRegistered: true })
-        {
-            var firstAt = await _guest.TryIncrementAsync(ipHash!, _guestLimit, now, _window, ct);
-            if (firstAt is null)
-            {
-                var usage = await _guest.GetAsync(ipHash!, now, _window, ct);
-                throw new AppException("GUEST_LIMIT_REACHED", 403,
-                    $"Bạn đã dùng hết {_guestLimit} câu hỏi miễn phí. Đăng nhập để có {_memberLimit} câu mỗi ngày.",
-                    new Dictionary<string, object?> { ["limit"] = _guestLimit, ["memberLimit"] = _memberLimit,
-                        ["resetAt"] = usage is { } u ? u.FirstAt + _window : null });
-            }
-            return new ChatTicket(traveler?.Id ?? Guid.Empty, day, _tokensPerQuestion) { GuestIpHash = ipHash };
         }
 
         var premium = await IsPremiumAsync(traveler.Id, ct);
@@ -180,8 +154,9 @@ public class ChatQuotaService : IChatQuotaService
     {
         if (ticket.Settled) return;
         ticket.Settled = true;
-        // Provider không trả usage (0) ⇒ giữ nguyên mức giữ chỗ làm chi phí ước lượng.
-        if (tokens > 0 && ticket.GuestIpHash is null) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
+        // Mỗi câu tốn ít nhất 1 lượt (mức giữ chỗ); chỉ trả lời dài hơn mức đó mới trừ thêm.
+        // Trước đây câu ngắn (~1500 token) được trả lại phần dư ⇒ "5 lượt" thành ~15 câu.
+        if (tokens > ticket.ReservedTokens) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, tokens > 0 ? tokens : ticket.ReservedTokens, ct);
     }
 
@@ -189,8 +164,7 @@ public class ChatQuotaService : IChatQuotaService
     {
         if (ticket.Settled) return;
         ticket.Settled = true;
-        if (ticket.GuestIpHash is { } ipHash) await _guest.RefundAsync(ipHash, ct);
-        else await _quota.AdjustAsync(ticket.TravelerId, -ticket.ReservedTokens, -1, ct);
+        await _quota.AdjustAsync(ticket.TravelerId, -ticket.ReservedTokens, -1, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, spentTokens, ct);
     }
 }

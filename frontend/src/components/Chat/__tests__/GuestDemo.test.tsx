@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GuestDemo } from '../GuestDemo';
 
@@ -8,25 +8,22 @@ jest.mock('../../../context/LanguageContext', () => ({
   useLanguage: () => ({ language: 'vi', setLanguage: () => {}, isLoaded: true }),
 }));
 
-const chat = (quota: object | null) => ({ language: 'vi', sendMessage: jest.fn(), isStreaming: false, quota });
+const askAboutAccessory = jest.fn();
+const chat = (quota: object | null) => ({ language: 'vi', sendMessage: jest.fn(), isStreaming: false, quota, askAboutAccessory });
 
-describe('GuestDemo — thanh lượt hỏi của khách', () => {
-  it('còn lượt: hiện số câu còn lại + nút đăng nhập', () => {
-    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: 3, remaining: 2, resetAt: null, locked: false }));
+describe('GuestDemo — hàng chip trên ô nhập', () => {
+  it('khách: không còn hộp "Sign in", có chip demo + chip phụ kiện', () => {
+    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: null, remaining: null, resetAt: null, locked: false }));
     render(<GuestDemo />);
-    expect(screen.getByTestId('guest-quota-bar')).toHaveTextContent('Còn 2/3 câu hỏi miễn phí hôm nay');
-    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Đăng nhập' })).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').length).toBe(5);
   });
 
-  it('hết lượt: mời đăng nhập để trò chuyện tiếp', () => {
-    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: 3, remaining: 0, resetAt: null, locked: true }));
+  it('thành viên: chỉ còn 2 chip phụ kiện; bấm ⇒ hỏi về phụ kiện đó', () => {
+    useChatMock.mockReturnValue(chat({ mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false }));
     render(<GuestDemo />);
-    expect(screen.getByTestId('guest-quota-bar')).toHaveTextContent('Bạn đã dùng hết 3 câu hỏi miễn phí');
-  });
-
-  it('thành viên: không hiện thanh của khách', () => {
-    useChatMock.mockReturnValue(chat({ mode: 'member_trial', limit: 10, remaining: 10, resetAt: null, locked: false }));
-    render(<GuestDemo />);
-    expect(screen.queryByTestId('guest-quota-bar')).not.toBeInTheDocument();
+    expect(screen.getAllByRole('button').length).toBe(2);
+    fireEvent.click(screen.getByTestId('accessory-chip-aoTuThan'));
+    expect(askAboutAccessory).toHaveBeenCalledWith('aoTuThan');
   });
 });

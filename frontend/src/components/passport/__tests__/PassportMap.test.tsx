@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
-import { PassportMap } from '../PassportMap';
+import { PassportMap, visibleLabels } from '../PassportMap';
 import { tr, type Translations } from '../../../lib/i18n';
 
 beforeAll(() => {
@@ -28,4 +28,14 @@ it('34 tỉnh có tên, không vẽ ghim; tỉnh có điểm bấm được, t�
   expect(onOpen).toHaveBeenCalledWith('HN');
   fireEvent.click(container.querySelector('[data-province="HUE"]')!);
   expect(onOpen).toHaveBeenCalledTimes(1);
+});
+
+it('nhãn chạm nhau thì bỏ nhãn sau; phóng to (chữ nhỏ hơn theo đơn vị bản đồ) thì hiện đủ', () => {
+  const items = [
+    { id: 'a', x: 100, y: 100, text: 'Hai Phong' },
+    { id: 'b', x: 110, y: 105, text: 'Hung Yen' },
+    { id: 'c', x: 400, y: 400, text: 'Hue' },
+  ];
+  expect([...visibleLabels(items, 20)]).toEqual(['a', 'c']);
+  expect([...visibleLabels(items, 2)]).toEqual(['a', 'b', 'c']);
 });

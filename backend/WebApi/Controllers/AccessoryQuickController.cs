@@ -30,7 +30,6 @@ namespace WebApi.Controllers;
 public class AccessoryQuickController : BaseController
 {
     private readonly IHanoiKnowledgeService _kb;
-    private readonly IChatQuotaService _quota;
     private readonly ILogger<AccessoryQuickController> _logger;
 
     /// <summary>
@@ -51,11 +50,9 @@ public class AccessoryQuickController : BaseController
 
     public AccessoryQuickController(
         IHanoiKnowledgeService kb,
-        IChatQuotaService quota,
         ILogger<AccessoryQuickController> logger)
     {
         _kb = kb;
-        _quota = quota;
         _logger = logger;
     }
 
@@ -89,10 +86,7 @@ public class AccessoryQuickController : BaseController
             return;
         }
 
-        // 2. Tính 1 lượt như câu hỏi gõ tay (khách 3 / tài khoản 10 / Premium 30) — trước đây chạm mũ/áo
-        //    kể chuyện không giới hạn. Gọi TRƯỚC khi mở SSE để lỗi hết lượt trả JSON (403 GUEST_LIMIT_REACHED…).
-        //    Không chốt ticket: lượt giữ nguyên, không cộng ngân sách token hệ thống vì không gọi AI.
-        await _quota.BeginAsync(TryGetTraveler(), ClientIpHash(), ct);
+        // 2. Không tính lượt: câu trả lời soạn sẵn trong KB, không gọi AI ⇒ khách chưa đăng nhập cũng chạm được.
 
         // 3. SSE headers
         Response.ContentType = "text/event-stream; charset=utf-8";

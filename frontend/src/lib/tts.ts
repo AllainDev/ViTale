@@ -163,7 +163,9 @@ function playUntilEnd(l: Live, chunk: Chunk, url: string): Promise<void> {
     a.onended = () => resolve();
     a.onerror = () => resolve();
     a.onpause = () => resolve(); // stopSpeech() ⇒ pause ⇒ vòng phát thoát ra
-    a.ontimeupdate = notify; // ~4 lần/giây ⇒ chữ hiện dần theo giọng
+    // Báo mỗi khung hình (không dùng timeupdate ~4 lần/giây ⇒ chữ nhảy từng cục) ⇒ chữ chạy đều theo giọng.
+    const tick = () => { if (audio !== a || a.paused || a.ended) return; notify(); requestAnimationFrame(tick); };
+    a.onplaying = () => requestAnimationFrame(tick);
     a.play().then(() => { if (audio === a) setCurrent({ id: l.id, state: 'playing' }); }, reject);
   });
 }

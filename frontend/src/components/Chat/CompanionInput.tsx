@@ -27,13 +27,14 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     }
   }, [initialValue]);
 
-  // Khách hỏi thật được vài câu; hết lượt mà gõ Enter ⇒ lưu pending + sang login?returnTo=/.
-  const guestLocked = quota?.mode === 'guest_demo' && quota.locked;
+  // Khách chưa đăng nhập không hỏi AI thật: nút gửi / Enter ⇒ lưu câu đang gõ (nếu có) + sang đăng nhập;
+  // đăng nhập xong quay lại đây và ChatContext tự gửi câu đó.
+  const guestLocked = quota?.mode === 'guest_demo';
   const handleSend = () => {
     const trimmed = text.trim();
-    if (!trimmed || isStreaming) return;
+    if (isStreaming || (!trimmed && !guestLocked)) return;
     if (guestLocked) {
-      savePendingChat(trimmed);
+      if (trimmed) savePendingChat(trimmed);
       const returnTo = typeof window !== 'undefined' ? window.location.pathname + window.location.search : pathFor(siteLanguage, 'assistant');
       window.location.assign(`${pathFor(siteLanguage, 'auth')}?returnTo=${encodeURIComponent(returnTo)}`);
       return;
@@ -56,7 +57,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
   const inputLabel = tr(language).chat.inputLabel;
 
   return (
-    <div className="w-full px-3 sm:px-4 pb-4 pt-6 z-30
+    <div className="w-full px-3 sm:px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-6 z-30
                     bg-gradient-to-t from-hong-nhat via-hong-nhat/80 to-transparent
                     dark:from-[#26191E] dark:via-[#26191E]/80">
       <div className="flex items-center gap-2 max-w-2xl mx-auto p-1.5 pl-2 rounded-full
@@ -91,8 +92,8 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
         />
         <button
           onClick={handleSend}
-          disabled={isStreaming || !text.trim()}
-          aria-label={sendLabel}
+          disabled={isStreaming || (!guestLocked && !text.trim())}
+          aria-label={guestLocked ? placeholder : sendLabel}
           className="w-11 h-11 shrink-0 rounded-full
                      bg-vang-non text-muc
                      hover:bg-[#F2D27A] hover:-translate-y-0.5 hover:shadow-md

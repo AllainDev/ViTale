@@ -72,7 +72,7 @@ export default function ContactScreen() {
     if (!dollSlug) try { dollSlug = sessionStorage.getItem(ASK_DOLL_STORAGE_KEY); } catch { /* SSR */ }
     // eslint-disable-next-line react-hooks/set-state-in-effect -- tự điền từ URL/sessionStorage — chỉ đọc được sau khi mount
     setForm(prev => {
-      const base = user ? { ...prev, name: user.fullName?.trim() || prev.name, email: user.email?.trim() || prev.email } : prev;
+      const base = user?.isRegistered ? { ...prev, name: user.fullName?.trim() || prev.name, email: user.email?.trim() || prev.email } : prev;
       const typed = topicToType(topic);
       return applyAskAutoFill(base, typed, dollSlug, t.dolls.askMessage, t.dolls.orderMessage);
     });

@@ -73,8 +73,22 @@ function AssistantContent({ id, content, animate }: { id: string; content: strin
   // Đang đọc to câu trả lời này ⇒ chữ chỉ hiện tới chỗ giọng đã đọc (null = không ghìm).
   const limit = useSyncExternalStore(subscribeSpeech, () => revealLimit(id), () => null);
   const capped = limit == null ? content : content.slice(0, limit);
-  const shown = preprocessTables(useTypewriter(capped, animate || limit != null).replace(ACTION_TAGS, ''));
+  const typed = useTypewriter(capped, animate || limit != null).replace(ACTION_TAGS, '');
+  // Đang chờ giọng câu đầu ⇒ ba chấm trong bubble (không để bubble trống rồi chữ bật ra).
+  if (!typed.trim()) return <ThinkingDots />;
+  // Chữ đậm đang gõ dở ("**Hà N") ⇒ đóng tạm để không hiện dấu ** rồi bật thành chữ đậm.
+  const shown = preprocessTables((typed.match(/\*\*/g)?.length ?? 0) % 2 ? typed + '**' : typed);
   return looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />;
+}
+
+function ThinkingDots() {
+  return (
+    <span className="flex h-5 items-center gap-1" aria-hidden="true">
+      <span className="w-1.5 h-1.5 bg-hong-sen rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+      <span className="w-1.5 h-1.5 bg-vang-non rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+      <span className="w-1.5 h-1.5 bg-xanh-ngoc rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+    </span>
+  );
 }
 
 export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlayProps) {
@@ -157,13 +171,14 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             {welcome}
           </div>
           {/* Gợi ý câu hỏi */}
-          {showSuggestions && <div className="flex flex-wrap gap-2 mt-1">
+          {/* Điện thoại: 1 hàng vuốt ngang (7 chip xếp dọc che hết nhân vật); sm+: xuống dòng. */}
+          {showSuggestions && <div className="-mx-3 mt-1 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
             {suggestions.map((s, i) => (
               <button
                 key={i}
                 onClick={() => onSuggestionClick(s)}
                 style={{ animationDelay: `${120 + i * 70}ms` }}
-                className="mai-bubble-in px-3.5 py-1.5 text-xs font-medium rounded-full
+                className="mai-bubble-in shrink-0 whitespace-nowrap px-3.5 py-1.5 text-xs font-medium rounded-full
                            bg-vang-nhat/95 dark:bg-white/10 backdrop-blur
                            border border-vang-non/70 dark:border-vang-non/30
                            text-muc dark:text-kem
@@ -180,9 +195,12 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
       ) : (
         messages.map((m, i) => (
           <div
+            // Chưa có chữ ⇒ ẩn (ba chấm "đang nghĩ" bên dưới thay) nhưng vẫn mount để gõ dần khi chữ tới.
+            hidden={m.role === 'assistant' && !m.content}
             key={m.id}
             data-testid={`bubble-${m.role}`}
-            className={m.role === 'user' ? userBubble : assistantBubble}
+            // Bubble trả lời rộng cố định (không co giãn theo từng chữ đang gõ ⇒ không giật).
+            className={m.role === 'user' ? userBubble : assistantBubble + ' w-full'}
           >
             {m.role === 'user' ? (
               m.content
