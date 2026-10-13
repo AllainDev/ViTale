@@ -82,8 +82,9 @@ describe('CompanionPanel', () => {
     expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
     expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
     expect(screen.getByPlaceholderText(/Hỏi Nàng Tấm về Hà Nội/i)).toBeInTheDocument();
-    expect(screen.getByTestId('camera-button')).toBeInTheDocument();
-    expect(screen.getByTestId('share-button')).toBeInTheDocument();
+    // Bỏ cột nút mic / chụp / chia sẻ bên phải.
+    expect(screen.queryByTestId('camera-button')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('share-button')).not.toBeInTheDocument();
   });
 
   it('calls sendMessage when input + Enter', () => {

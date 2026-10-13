@@ -5,7 +5,6 @@ import { AnimatedBackground } from './AnimatedBackground';
 import { AvatarStage } from './AvatarStage';
 import { CompanionTopBar } from './CompanionTopBar';
 import { CompanionChatOverlay } from './CompanionChatOverlay';
-import { CompanionControls } from './CompanionControls';
 import { CompanionInput } from './CompanionInput';
 import { GuestDemo } from './GuestDemo';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
@@ -33,7 +32,6 @@ export function CompanionPanel(props: CompanionPanelProps = {}) {
 function CompanionPanelInner(_props: CompanionPanelProps) {
   const { sendMessage, isSpeaking, quota, isStreaming, askAboutAccessory, accessoryHintDismissed } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
-  const [voiceTranscript, setVoiceTranscript] = useState('');
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
   // V-32.9b: after 30s no user activity → suggest the new tap-on-accessory feature
@@ -82,22 +80,14 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       {/* Overlays */}
       <CompanionTopBar onHistoryClick={() => setIsHistoryOpen(true)} />
 
-      {/* Nút mic / chụp / chia sẻ: cột dọc bên phải, không chồng lên khung chat */}
-      <div className="absolute right-3 sm:right-5 top-20 sm:top-[38%] sm:-translate-y-1/2 z-25">
-        <CompanionControls
-          onTranscript={(t) => setVoiceTranscript(t)}
-          targetRef={captureRef}
-        />
-      </div>
-
-      {/* V3-024: khung chat neo ngay trên chip demo + ô nhập (bottom-full) ⇒ không chồng nhau dù chip xuống dòng / có banner khoá */}
-      <div className="absolute bottom-0 left-0 right-0 z-30">
+      {/* Cột đáy bắt đầu ngay dưới cổ áo (nhân vật đứng yên theo chiều cao khung, fov dọc cố định ⇒ % đúng cả điện thoại lẫn PC):
+          khung chat co lại + cuộn trong phần còn lại, chip demo + ô nhập luôn ở đáy. */}
+      <div className="absolute top-[50%] bottom-0 left-0 right-0 z-30 flex flex-col justify-end pointer-events-none [&>*]:pointer-events-auto">
         <CompanionChatOverlay onSuggestionClick={(s) => sendMessage(s)} />
-        <GuestDemo />
-        <CompanionInput
-          onSend={(text) => sendMessage(text)}
-          initialValue={voiceTranscript}
-        />
+        <div className="shrink-0">
+          <GuestDemo />
+          <CompanionInput onSend={(text) => sendMessage(text)} />
+        </div>
       </div>
 
       {/* Chat history drawer (Gemini/GPT style) */}

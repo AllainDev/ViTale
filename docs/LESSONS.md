@@ -36,7 +36,7 @@
 
 ### L-003 — Ghi lại file làm đổi kiểu xuống dòng
 - **Ngày / task**: 2026-10-07 / ad-hoc (Claude Cowork sửa `AGENTS.md`)
-- **Số lần**: 1
+- **Số lần**: 2 (lần 2: 2026-10-14, ad-hoc sửa chatbot — xem L-013)
 - **Chuyện gì xảy ra**: sửa file bằng script Python ở chế độ text ⇒ file CRLF thành LF.
 - **Nguyên nhân gốc**: `open(..., 'w')` mặc định đổi xuống dòng.
 - **Cách phòng tránh (BẮT BUỘC làm)**: sửa file có sẵn bằng công cụ Edit, hoặc Python `open(p, newline='')` đọc–ghi giữ nguyên `\r\n`. File `.ps1` vẫn phải ASCII (xem `AGENTS.md`).
@@ -100,3 +100,14 @@
 - **Số lần**: 1
 - **Chuyện gì xảy ra**: đặt `export MSYS_NO_PATHCONV=1` để `-v ...:/scripts` của k6 không bị Git Bash đổi; cùng shell đó `docker run --env-file /c/Users/...` không còn được đổi sang `C:\...` ⇒ container API không chạy, cả lượt k6 sau báo lỗi 100 %.
 - **Cách phòng tránh (BẮT BUỘC làm)**: khi đã bật `MSYS_NO_PATHCONV=1`, mọi đường dẫn file truyền cho chương trình Windows phải đổi bằng `cygpath -w` (hoặc `pwd -W`). Sau khi khởi động lại container luôn `curl /health` trước khi chạy tải.
+
+### L-013 — Commit làm đổi kiểu xuống dòng cả file (diff 1.300 dòng cho 20 dòng sửa)
+- **Ngày / task**: 2026-10-14 / ad-hoc sửa chatbot (Claude Cowork) — lặp lại họ lỗi L-002/L-003
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: sửa file trong container (đổi CRLF thành LF để sửa, rồi đổi ngược bằng sed thêm ký tự CR vào cuối MỌI dòng) ⇒ dòng cuối không có xuống dòng bị thêm 1 ký tự CR lẻ. Git thấy file "lẫn kiểu xuống dòng" nên `autocrlf` không chuyển, lưu nguyên CRLF vào commit ⇒ `ChatContext.tsx` hiện 1.330 dòng thay đổi. Phải amend lại.
+- **Nguyên nhân gốc**: (1) không đọc HẾT `docs/LESSONS.md` trước khi làm (chỉ đọc đoạn cuối, bỏ qua L-001..L-003); (2) chuyển xuống dòng bằng lệnh thô thay vì giữ nguyên byte gốc; (3) commit mà không xem `--stat` trước.
+- **Cách phòng tránh (BẮT BUỘC làm)**:
+  1. Đầu mỗi task: đọc TOÀN BỘ `docs/LESSONS.md` (không `tail`).
+  2. Sửa file CRLF: sửa trực tiếp trên máy bằng Python đọc–ghi dạng bytes (`open(p,'rb')` / `open(p,'wb')`), thay đúng đoạn cần sửa, dùng xuống dòng của chính file đó. Không đổi cả file sang LF rồi đổi ngược.
+  3. Sau khi sửa, so số ký tự CR với số dòng (`grep -c` CR vs `wc -l`) và đuôi file (`tail -c 4 | od -c`) phải giống bản gốc.
+  4. TRƯỚC `git commit`: chạy `git -c core.autocrlf=true diff --cached --stat`. Số dòng đổi phải khớp với phần mình sửa; file nào đổi hàng trăm dòng bất thường ⇒ dừng, sửa, không commit.

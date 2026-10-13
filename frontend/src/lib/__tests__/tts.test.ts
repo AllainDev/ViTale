@@ -1,4 +1,4 @@
-import { feedSpeech, revealLimit, sentenceCut, stopSpeech } from '../tts';
+import { feedSpeech, revealLimit, sentenceCut, setSpeechEnabled, stopSpeech } from '../tts';
 
 describe('sentenceCut', () => {
   it('chưa đủ câu dài ⇒ chờ', () => {
@@ -23,6 +23,7 @@ describe('feedSpeech', () => {
     }) as unknown as typeof fetch;
     global.URL.createObjectURL = jest.fn(() => 'blob:x');
     global.URL.revokeObjectURL = jest.fn();
+    setSpeechEnabled(true);
   });
   afterEach(() => stopSpeech());
 
@@ -42,5 +43,17 @@ describe('feedSpeech', () => {
     expect(revealLimit('khac')).toBeNull();
     stopSpeech();
     expect(revealLimit('m2')).toBeNull();
+  });
+
+  it('rời màn chat ⇒ không đọc; câu đã bị dừng thì không đọc lại từ đầu', () => {
+    const a = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. ';
+    feedSpeech('m3', a, false);
+    setSpeechEnabled(false);
+    feedSpeech('m3', a + 'Sáng sớm người ta đi bộ quanh hồ.', true);
+    feedSpeech('m4', a, true);
+    setSpeechEnabled(true);
+    feedSpeech('m3', a + 'Sáng sớm người ta đi bộ quanh hồ.', true);
+    expect(bodies).toEqual([a.trim()]);
+    expect(revealLimit('m3')).toBeNull();
   });
 });

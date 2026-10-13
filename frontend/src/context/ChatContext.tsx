@@ -135,6 +135,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isStreaming, setIsStreaming] = useState(false);
+  // Khoá đồng bộ: 2 lần chạm nhanh (chấm vàng / nút gửi) xảy ra trước khi state isStreaming kịp cập nhật ⇒ chặn lần thứ 2.
+  const busyRef = useRef(false);
   const [isReasoning, setIsReasoning] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [sessions, setSessions] = useState<StoredSession[]>([]);
@@ -430,7 +432,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [language, refreshQuota]);
 
   const sendMessage = useCallback(async (text: string, prefillAnswer?: string, displayText?: string) => {
-    if (!text.trim() || isStreaming) return;
+    if (!text.trim() || isStreaming || busyRef.current) return;
+    busyRef.current = true;
 
     // V-32.9d: `displayText` (optional) cho phép caller (askAboutAccessory) gửi
     // retrieval prompt đầy đủ cho LLM nhưng chat chỉ hiện short label "Áo dài"
@@ -456,6 +459,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsReasoning(false); setIsSpeaking(true);
       await animateAssistantText(assistantId, prefillAnswer);
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
+      busyRef.current = false;
       return;
     }
 
@@ -485,6 +489,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       showChatError(err, assistantId, text);
     } finally {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
+      busyRef.current = false;
     }
   }, [language, gps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
 
@@ -514,7 +519,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
    * về sendMessage(prompt, label) để vẫn có LLM answer (chậm hơn nhưng không break UX).
    */
   const sendQuickAccessory = useCallback(async (key: AccessoryKey, label: string) => {
-    if (isStreaming) return;
+    if (isStreaming || busyRef.current) return;
+    busyRef.current = true;
 
     const userMsg: ChatMessage = {
       id: crypto.randomUUID(),
@@ -550,8 +556,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         // streaming via dedicated LLM call. Will use up quota like regular message.
         setIsStreaming(false);
         setIsReasoning(false);
-        // Remove the empty assistant placeholder
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        // Bỏ cả câu hỏi lẫn bubble trống — sendMessage tự thêm lại câu hỏi (trước đây chỉ bỏ bubble ⇒ câu hỏi hiện 2 lần).
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id));
+        busyRef.current = false;
         await sendMessage(fallbackPrompt, undefined, label);
         return;
       }
@@ -561,6 +568,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         if (body?.errorCode && body.errorCode in tr(language).quota.errors) {
           showChatError(Object.assign(new Error(`HTTP ${res.status}`), { code: body.errorCode }), assistantId, null);
           setIsStreaming(false);
+          busyRef.current = false;
           return;
         }
         throw new Error(`HTTP ${res.status}`);
@@ -574,7 +582,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsStreaming(false);
       setIsReasoning(false);
       try {
-        setMessages((prev) => prev.filter((m) => m.id !== assistantId));
+        setMessages((prev) => prev.filter((m) => m.id !== assistantId && m.id !== userMsg.id));
+        busyRef.current = false;
         const fallbackPrompt = getAccessoryPrompt(key, language);
         await sendMessage(fallbackPrompt, undefined, label);
         return;
@@ -586,6 +595,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         setIsStreaming(false);
         setIsReasoning(false);
         setIsSpeaking(false);
+        busyRef.current = false;
       }
     }
   }, [isStreaming, language, consumeSseStream, sendMessage, showChatError]);

@@ -56,7 +56,7 @@ export const ACCESSORY_ZONES: Record<AccessoryKey, AccessoryZoneLayout> = {
   // V-32.9e: zones được re-tune dựa trên screenshot thực tế model Nàng Tấm
   // đội nón ba tầm + mặc áo tứ thân. Iterate nếu user feedback tiếp.
   nonBaTam: { topPct: 22, leftPct: 50, sizePx: 90 },  // đỉnh nón ba tầm
-  aoTuThan: { topPct: 55, leftPct: 50, sizePx: 100 }, // ngực / thân áo tứ thân
+  aoTuThan: { topPct: 43, leftPct: 50, sizePx: 80 },  // cổ áo — trên mép khung chat (CompanionPanel: top-[50%])
 } as const;
 
 export const ALL_ACCESSORY_KEYS: readonly AccessoryKey[] = ['nonBaTam', 'aoTuThan'] as const;

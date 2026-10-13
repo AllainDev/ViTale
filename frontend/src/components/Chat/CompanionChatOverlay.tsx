@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
 import { useTypewriter } from '@/hooks/useTypewriter';
-import { revealLimit, stopSpeech, subscribeSpeech } from '@/lib/tts';
+import { revealLimit, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 
@@ -108,8 +108,13 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
     }
   }, [messages.length, isStreaming]);
 
-  // Rời khung chat thì dừng đọc.
-  useEffect(() => stopSpeech, []);
+  // Chỉ đọc khi đang ở màn chat: rời màn (đổi trang) hoặc ẩn tab/app ⇒ thôi đọc; chữ vẫn trả lời nốt ở ChatContext.
+  useEffect(() => {
+    setSpeechEnabled(true);
+    const onHide = () => { if (document.hidden) stopSpeech(); };
+    document.addEventListener('visibilitychange', onHide);
+    return () => { document.removeEventListener('visibilitychange', onHide); setSpeechEnabled(false); };
+  }, []);
 
   // Chữ gõ dần làm bubble cao lên mà messages.length không đổi ⇒ bám đáy theo kích thước,
   // trừ khi user đã cuộn lên đọc lại.
@@ -150,12 +155,11 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
     'text-sm leading-relaxed whitespace-pre-wrap mai-bubble-in';
 
   return (
-    // Phần đệm/khe trống trong suốt cho chạm xuyên xuống mũ/áo (điện thoại: chấm áo nằm sau pt-8); bubble vẫn bấm + cuộn được.
+    // Nằm trong cột đáy của CompanionPanel (bắt đầu dưới cổ áo) ⇒ co lại + cuộn khi dài; overscroll-contain: cuộn hết không kéo cả trang.
     <div
       ref={scrollRef}
-      className="absolute bottom-full left-1/2 -translate-x-1/2 z-20
-                 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 pb-2 max-h-[40vh] overflow-y-auto
-                 flex flex-col gap-2.5 mai-fade-top pointer-events-none [&>*]:pointer-events-auto
+      className="mx-auto min-h-0 w-full max-w-[95vw] sm:max-w-2xl px-3 sm:px-4 pt-8 pb-2 overflow-y-auto overscroll-contain
+                 flex flex-col gap-2.5 mai-fade-top
                  [&::-webkit-scrollbar]:w-1.5
                  [&::-webkit-scrollbar-track]:bg-transparent
                  [&::-webkit-scrollbar-thumb]:bg-hong-phan/70

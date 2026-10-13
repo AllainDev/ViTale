@@ -79,7 +79,7 @@ describe('AccessoryHotZones', () => {
     expect(hatZone.style.left).toMatch(/^50%/);
 
     const aoZone = container.querySelector('[data-accessory="aoTuThan"]') as HTMLElement;
-    expect(aoZone.style.top).toMatch(/^55%/);
+    expect(aoZone.style.top).toMatch(/^43%/);
     expect(aoZone.style.left).toMatch(/^50%/);
   });
 

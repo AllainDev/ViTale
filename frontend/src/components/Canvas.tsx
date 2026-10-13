@@ -130,7 +130,8 @@ export default function Canvas({
 
   return (
     <div 
-      className="w-full min-h-screen flex flex-col relative"
+      /* Trợ lý: cao đúng 100svh (header + khung chat) — min-h-screen (=100lvh trên điện thoại) dư một khoảng trống cuộn xuống được. */
+      className={`w-full ${activeScreen === "assistant" ? "min-h-svh" : "min-h-screen"} flex flex-col relative`}
     >
       
       {/* Dynamic Toast Feedback Notification — V23: glass-strong, góc dưới phải/giữa */}

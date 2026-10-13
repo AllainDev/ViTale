@@ -123,6 +123,8 @@ export function revealLimit(id: string): number | null {
  * Gọi với id mới ⇒ dừng câu trả lời cũ.
  */
 export function feedSpeech(id: string, text: string, done: boolean): void {
+  // Không ở màn chat, hoặc câu trả lời này đã bị dừng đọc (rời màn rồi quay lại) ⇒ không đọc (lại từ đầu).
+  if (!enabled || id === silenced) return;
   if (!live || live.id !== id) {
     stopSpeech();
     live = { id, offset: 0, queue: [], pumping: false, urls: [], revealed: 0, playing: null, done: false, blocked: false };
@@ -144,10 +146,19 @@ export function feedSpeech(id: string, text: string, done: boolean): void {
   else notify();
 }
 
+/** Chỉ màn chat bật giọng đọc; rời màn ⇒ tắt + dừng câu đang đọc (chữ vẫn stream tiếp ở ChatContext). */
+let enabled = false;
+let silenced: string | null = null;
+export function setSpeechEnabled(on: boolean): void {
+  enabled = on;
+  if (!on) stopSpeech();
+}
+
 export function stopSpeech(): void {
   audio?.pause();
   audio = null;
   if (live) {
+    silenced = live.id;
     live.urls.forEach((u) => URL.revokeObjectURL(u));
     live = null;
   }
