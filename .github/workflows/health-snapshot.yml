@@ -1,10 +1,12 @@
-# V3-21: do suc khoe he thong moi 10 phut (GitHub co the tre vai phut). Goi qua proxy Cloudflare (V3-04).
+# V3-21: do suc khoe he thong. V4-T0: 12 gio/lan (tiet kiem phut Actions + gio chay Neon).
+# Goi thang api.vitale.com.vn vi proxy vitale.com.vn/api chua chay (V4-T7). Khi T7 bat REQUIRE_PROXY_SECRET=true
+# thi doi URL ve https://vitale.com.vn/api/v1/internal/health/snapshot.
 # Can GitHub Secret HEALTH_SNAPSHOT_SECRET = gia tri bien HEALTH_SNAPSHOT_SECRET tren Cloud Run.
 name: health-snapshot
 
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 */12 * * *"
   workflow_dispatch:
 
 permissions: {}
@@ -20,4 +22,4 @@ jobs:
         run: |
           curl -fsS --max-time 90 -X POST \
             -H "X-Health-Secret: ${HEALTH_SECRET}" \
-            https://vitale.com.vn/api/v1/internal/health/snapshot
+            https://api.vitale.com.vn/api/v1/internal/health/snapshot
