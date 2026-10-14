@@ -41,3 +41,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: ngoài phạm vi V4-02.
 - **Đề xuất**: V4-24 xoá trang `auth/facebook/callback`, `authApi.linkAccount`, dòng rate limit; bỏ `/auth/link-account` khỏi L1.
 - **Trạng thái**: 🆕
+
+### V4-004 — Thông báo hết lượt ghi cứng "50 câu" cho chủ búp bê, mặc định thật là 30
+- **Phát hiện khi làm**: TASK-V4-04
+- **File / dòng**: `frontend/src/lib/locales/vi.ts:843` (`scanBody`), câu tương ứng ở `en.ts`; chú thích `QuotaExhaustedModal.tsx:19`, `Canvas.tsx:204` còn ghi "5 câu"
+- **Mức độ**: 🟡
+- **Mô tả**: `CHAT_PREMIUM_DAILY_LIMIT` mặc định 30 (`ChatQuotaService.cs`), nhưng modal hết lượt hứa "Mỗi búp bê ViTale mở 50 câu mỗi ngày". V4-04 đổi tài khoản thường thành 3 câu (chủ dự án chốt 15/10) — chú thích FE vẫn ghi 5.
+- **Vì sao không sửa ngay**: ngoài phạm vi V4-04; số Premium nên lấy từ API (`premiumDailyLimit`, D14 ở V4-15/V4-18).
+- **Đề xuất**: V4-18 thay số cứng bằng `{premiumLimit}` từ API; sửa 2 chú thích.
+- **Trạng thái**: 🆕

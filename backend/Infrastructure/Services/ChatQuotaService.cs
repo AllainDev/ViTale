@@ -12,9 +12,11 @@ namespace Infrastructure.Services;
 
 /// <summary>
 /// Giới hạn chat — hợp nhất V3-08 với freemium của Dương (bảng chat_quota_usage + premium_subscriptions).
-/// Lượt: mỗi câu hỏi trừ ít nhất 1 lượt (= <c>CHAT_TOKENS_PER_QUESTION</c> token); câu trả lời dài hơn mức đó trừ thêm.
+/// Lượt (V4-04, F11): mỗi câu hỏi gửi thành công trừ ĐÚNG 1 lượt, dài ngắn như nhau; câu lỗi được hoàn.
+/// Token chỉ để thống kê (<c>chat_quota_usage.tokens_used</c>) và ngân sách toàn hệ thống (<c>chat_daily_usage</c>);
+/// <c>CHAT_TOKENS_PER_QUESTION</c> = mức giữ chỗ token khi chưa biết số thật, không quyết định số lượt.
 /// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
-/// Env: CHAT_MEMBER_DAILY_LIMIT (5) · CHAT_PREMIUM_DAILY_LIMIT (30) · CHAT_TOKENS_PER_QUESTION (5000) ·
+/// Env: CHAT_MEMBER_DAILY_LIMIT (3) · CHAT_PREMIUM_DAILY_LIMIT (30) · CHAT_TOKENS_PER_QUESTION (5000) ·
 /// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (400000).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
@@ -53,7 +55,7 @@ public class ChatQuotaService : IChatQuotaService
         _dolls = dolls;
         _db = db;
         _logger = logger;
-        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 5;
+        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 3;
         _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 30;
         _tokensPerQuestion = Math.Max(1, config.GetValue<int?>("CHAT_TOKENS_PER_QUESTION") ?? 5000);
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
@@ -82,16 +84,12 @@ public class ChatQuotaService : IChatQuotaService
         await _subs.GetActiveByTravelerAsync(travelerId, DateTime.UtcNow, ct) is not null
         || (await _dolls.GetMineAsync(travelerId, ct)).Dolls.Count > 0;
 
-    /// <summary>(còn, đã dùng) theo câu quy đổi; cửa sổ hết hạn ⇒ coi như mới.</summary>
+    /// <summary>(còn, đã dùng) theo số câu; cửa sổ hết hạn ⇒ coi như mới.</summary>
     private (int Remaining, int Used, DateTime? ResetAt) Compute(ChatQuotaUsage? usage, int limit, DateTime now)
     {
         if (usage?.WindowStartedAt is not { } start || start <= now - _window) return (limit, 0, null);
-        var limitTokens = limit * _tokensPerQuestion;
-        var remaining = usage.TokensUsed >= limitTokens
-            ? 0
-            : (int)Math.Ceiling((limitTokens - usage.TokensUsed) / (double)_tokensPerQuestion);
-        remaining = Math.Min(limit, remaining);
-        return (remaining, limit - remaining, DateTime.SpecifyKind(start, DateTimeKind.Utc) + _window);
+        var used = Math.Min(limit, usage.DailyCount);
+        return (limit - used, used, DateTime.SpecifyKind(start, DateTimeKind.Utc) + _window);
     }
 
     public async Task<ChatQuotaDto> GetStatusAsync(Traveler? traveler, string? ipHash, CancellationToken ct)
@@ -137,7 +135,7 @@ public class ChatQuotaService : IChatQuotaService
         }
 
         var limit = premium ? _premiumLimit : _memberLimit;
-        if (await _quota.TryReserveAsync(traveler.Id, _tokensPerQuestion, limit * _tokensPerQuestion, now, _window, ct) is null)
+        if (await _quota.TryReserveAsync(traveler.Id, _tokensPerQuestion, limit, now, _window, ct) is null)
         {
             var (_, _, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, now);
             throw new AppException("CHAT_DAILY_LIMIT_REACHED", 403,
@@ -154,9 +152,9 @@ public class ChatQuotaService : IChatQuotaService
     {
         if (ticket.Settled) return;
         ticket.Settled = true;
-        // Mỗi câu tốn ít nhất 1 lượt (mức giữ chỗ); chỉ trả lời dài hơn mức đó mới trừ thêm.
-        // Trước đây câu ngắn (~1500 token) được trả lại phần dư ⇒ "5 lượt" thành ~15 câu.
-        if (tokens > ticket.ReservedTokens) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
+        // Lượt đã trừ lúc giữ chỗ (1 câu); ở đây chỉ chỉnh tokens_used về số thật cho thống kê
+        // (0 = provider không báo ⇒ giữ mức ước lượng, như dòng ngân sách bên dưới).
+        if (tokens > 0 && tokens != ticket.ReservedTokens) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, tokens > 0 ? tokens : ticket.ReservedTokens, ct);
     }
 

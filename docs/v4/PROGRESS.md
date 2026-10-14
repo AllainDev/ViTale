@@ -18,12 +18,26 @@
 | V4-00 | ✅ đã commit (chưa push) — chủ dự án đặt secret mục G rồi push + Run workflow | `01fbf61` |
 | V4-01 | ✅ | `ae49659` |
 | V4-02 | ✅ | `067db65` |
-| V4-03 | ✅ | xem mục dưới |
-| V4-04 … V4-28 | ⬜ chưa làm | — |
+| V4-03 | ✅ | `5797de5` |
+| V4-04 | ✅ | xem mục dưới |
+| V4-05 … V4-28 | ⬜ chưa làm | — |
+
+## TASK-V4-04 — Mỗi câu hỏi trừ đúng 1 lượt — ✅
+- Ngày: 2026-10-15
+- Commit: commit `fix(chat): V4-04 …` (hash ghi ở mục task kế tiếp)
+- File đã sửa / tạo: `backend/Infrastructure/Services/ChatQuotaService.cs` (`Compute` theo `DailyCount`, `TryReserveAsync(…, limit, …)`, `RecordTokensAsync` chỉnh token thật, chú thích đầu file, **mặc định `CHAT_MEMBER_DAILY_LIMIT` 5 → 3**), `Infrastructure/Repositories/ChatQuotaUsageRepository.cs` (`limitQuestions`, `daily_count <`, bỏ chú thích `ponytail:` cũ), `Application/Interfaces/Repositories/IChatQuotaUsageRepository.cs`, `.env.example`, `docker-compose.yml` (mặc định dev 3), TẠO `WebApi.IntegrationTests/ChatQuotaPerQuestionTests.cs`, sửa `ChatLimitsTests.cs` (`LongAnswers_CostMoreUnits` ⇒ `LongAnswers_StillCostOneUnitEach`), `Repositories/ChatQuotaUsageRepositoryTests.cs` (đối số hạn mức token ⇒ số câu, assertion giữ nguyên)
+- Kiểm chứng: test mới khi chưa sửa | 5/5 FAIL (limit 5, used 6) · `dotnet test --filter "ChatQuota|ChatLimits"` | 24/24 PASS (+10 Domain) · `verify.ps1` | PASS
+- Lệch so với task (chủ dự án chốt 15/10):
+  - **Tài khoản thường 3 câu / 24 giờ** (task ghi 5): đổi mặc định trong code + `.env.example` + `docker-compose.yml`. Test mới dùng mặc định sản phẩm (3 / 30), không ghim env.
+  - Sửa 2 file test ngoài phạm vi (đã duyệt): `LongAnswers_CostMoreUnits` khẳng định quy tắc cũ ⇒ viết lại thành `LongAnswers_StillCostOneUnitEach` (ghim 3 câu, câu 4 bị 403); `ChatQuotaUsageRepositoryTests` truyền hạn mức theo số câu.
+  - `RecordTokensAsync`: `tokens > 0 && tokens != Reserved` (0 = provider không báo ⇒ giữ mức ước lượng, khớp dòng ngân sách hệ thống).
+- FINDINGS mới: V4-004 (modal hết lượt ghi cứng "50 câu" cho chủ búp bê, mặc định là 30)
+- Việc chủ dự án phải làm tay: deploy BE. Kiểm biến Cloud Run: `gcloud run services describe vitale-api --region asia-southeast1 --format=yaml | grep -A1 "name: CHAT_"` — có `CHAT_MEMBER_DAILY_LIMIT` thì phải đặt **3** (`gcloud run services update vitale-api --region asia-southeast1 --update-env-vars CHAT_MEMBER_DAILY_LIMIT=3`), không có thì mặc định đã là 3. Thử tay: tài khoản thường hỏi 1 câu dài ⇒ đồng hồ "1 / 3".
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-03 — Thông báo lỗi đăng nhập/đăng ký EN/VI + gửi lại email xác minh — ✅
 - Ngày: 2026-10-15
-- Commit: commit `fix(auth): V4-03 …` (hash ghi ở mục task kế tiếp)
+- Commit: `5797de5`
 - File đã sửa / tạo: TẠO `frontend/src/lib/authErrors.ts` (+ `__tests__/authErrors.test.ts`), TẠO `frontend/src/components/auth/PasswordChecklist.tsx`, TẠO `frontend/src/components/__tests__/AuthScreen.test.tsx`; sửa `AuthScreen.tsx`, `ProfileScreen.tsx`, `app/auth/{callback,forgot-password,reset-password,verify-email}/page.tsx`, `callback/__tests__/page.test.tsx`, `lib/__tests__/passwordPolicy.test.ts`, `lib/locales/{en,vi}.ts` (khối `authErrors`, `auth.maxChars`, chuỗi OAuth theo bảng V4-03, bỏ `authMsg.backToLogin` trùng ⇒ dùng `auth.backToLogin`); BE `AuthController.Register` (2 mã `AUTH_EMAIL_INVALID` / `AUTH_EMAIL_DOMAIN_INVALID`), `AuthFlowTests.cs` (test email tạm thời)
 - Kiểm chứng: test BE mới khi chưa sửa | FAIL (`VALIDATION_ERROR`) → PASS (AuthFlowTests 7/7) · Jest AuthScreen khi chưa sửa | 3/3 FAIL → PASS · `npm test -- authErrors passwordPolicy AuthScreen` | 37/37 PASS · tsc | 0 · eslint | 0 lỗi (6 cảnh báo có từ trước) · `verify.ps1` | PASS (487 jest)
 - Lệch so với task (chủ dự án duyệt 15/10):

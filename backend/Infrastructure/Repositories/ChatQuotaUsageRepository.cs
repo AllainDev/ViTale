@@ -14,12 +14,10 @@ public class ChatQuotaUsageRepository : IChatQuotaUsageRepository
     public Task<ChatQuotaUsage?> GetAsync(Guid travelerId, CancellationToken ct) =>
         _db.ChatQuotaUsages.AsNoTracking().FirstOrDefaultAsync(u => u.TravelerId == travelerId, ct);
 
-    public async Task<DateTime?> TryReserveAsync(Guid travelerId, int reserveTokens, int limitTokens,
+    public async Task<DateTime?> TryReserveAsync(Guid travelerId, int reserveTokens, int limitQuestions,
         DateTime utcNow, TimeSpan window, CancellationToken ct)
     {
         var expiredBefore = utcNow - window;
-        // ponytail: kiểm "tokens_used < limit" trước khi cộng ⇒ câu cuối có thể vượt hạn mức tối đa 1 lượt
-        // (≤ max_tokens + 500 ký tự đầu vào). Đổi sang "tokens_used + reserve <= limit" nếu cần chặn cứng.
         var rows = await _db.Database.SqlQuery<DateTime>($"""
             INSERT INTO chat_quota_usage (traveler_id, daily_count, tokens_used, window_started_at, updated_at)
             VALUES ({travelerId}, 1, {reserveTokens}, {utcNow}, {utcNow})
@@ -33,7 +31,7 @@ public class ChatQuotaUsageRepository : IChatQuotaUsageRepository
               updated_at = {utcNow}
             WHERE chat_quota_usage.window_started_at IS NULL
                OR chat_quota_usage.window_started_at <= {expiredBefore}
-               OR chat_quota_usage.tokens_used < {limitTokens}
+               OR chat_quota_usage.daily_count < {limitQuestions}
             RETURNING window_started_at AS "Value"
             """).ToListAsync(ct);
         return rows.Count == 0 ? null : DateTime.SpecifyKind(rows[0], DateTimeKind.Utc);

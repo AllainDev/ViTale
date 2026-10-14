@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace WebApi.IntegrationTests.Repositories;
 
-/// <summary>Lượt chat theo token, cửa sổ 24 h, giữ chỗ nguyên tử + giới hạn tài khoản / IP — trên Postgres thật.</summary>
+/// <summary>Lượt chat theo số câu (V4-04), cửa sổ 24 h, giữ chỗ nguyên tử + giới hạn tài khoản / IP — trên Postgres thật.</summary>
 [Collection("api")]
 public class ChatQuotaUsageRepositoryTests
 {
@@ -34,8 +34,8 @@ public class ChatQuotaUsageRepositoryTests
         var now = DateTime.UtcNow;
 
         for (var i = 0; i < 3; i++)
-            (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 3000, now, Window, default))).Should().NotBeNull();
-        (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 3000, now, Window, default))).Should().BeNull();
+            (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 3, now, Window, default))).Should().NotBeNull();
+        (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 3, now, Window, default))).Should().BeNull();
 
         var usage = await WithRepoAsync(r => r.GetAsync(id, default));
         usage!.TokensUsed.Should().Be(3000);
@@ -49,7 +49,7 @@ public class ChatQuotaUsageRepositoryTests
         var now = DateTime.UtcNow;
 
         var results = await Task.WhenAll(Enumerable.Range(0, 10)
-            .Select(_ => WithRepoAsync(r => r.TryReserveAsync(id, 1000, 5000, now, Window, default))));
+            .Select(_ => WithRepoAsync(r => r.TryReserveAsync(id, 1000, 5, now, Window, default))));
 
         results.Count(r => r is not null).Should().Be(5);
     }
@@ -59,10 +59,10 @@ public class ChatQuotaUsageRepositoryTests
     {
         var id = await NewTravelerAsync();
         var t0 = DateTime.UtcNow.AddHours(-25);
-        await WithRepoAsync(r => r.TryReserveAsync(id, 3000, 3000, t0, Window, default));
+        await WithRepoAsync(r => r.TryReserveAsync(id, 3000, 1, t0, Window, default));
 
         var now = DateTime.UtcNow;
-        (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 3000, now, Window, default))).Should().NotBeNull();
+        (await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 1, now, Window, default))).Should().NotBeNull();
 
         var usage = await WithRepoAsync(r => r.GetAsync(id, default));
         usage!.TokensUsed.Should().Be(1000);
@@ -73,7 +73,7 @@ public class ChatQuotaUsageRepositoryTests
     public async Task Adjust_SettlesActualTokens_AndRefund()
     {
         var id = await NewTravelerAsync();
-        await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 9000, DateTime.UtcNow, Window, default));
+        await WithRepoAsync(r => r.TryReserveAsync(id, 1000, 9, DateTime.UtcNow, Window, default));
 
         await WithRepoAsync(async r => { await r.AdjustAsync(id, 2500, 0, default); return 0; }); // thật 3500
         (await WithRepoAsync(r => r.GetAsync(id, default)))!.TokensUsed.Should().Be(3500);

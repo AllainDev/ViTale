@@ -178,18 +178,19 @@ public class ChatLimitsTests
     }
 
     [Fact]
-    public async Task LongAnswers_CostMoreUnits()
+    public async Task LongAnswers_StillCostOneUnitEach()
     {
-        // 250 token / câu = 2,5 lượt ⇒ chỉ hỏi được 2 câu thay vì 5.
-        using var host = Host(new FakeProvider { PromptTokens = 150, CompletionTokens = 100 });
+        // V4-04 (F11): 250 token / câu (gấp 2,5 mức giữ chỗ) vẫn chỉ trừ 1 lượt ⇒ hỏi đủ 3 câu, câu 4 bị chặn.
+        using var host = Host(new FakeProvider { PromptTokens = 150, CompletionTokens = 100 }, ("CHAT_MEMBER_DAILY_LIMIT", "3"));
         var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
 
         (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
-        (await Remaining(client)).Should().Be(3);
+        (await Remaining(client)).Should().Be(2);
         (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
-        var third = await Ask(client);
-        third.StatusCode.Should().Be(HttpStatusCode.Forbidden);
-        (await Code(third)).Should().Be("CHAT_DAILY_LIMIT_REACHED");
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
+        var fourth = await Ask(client);
+        fourth.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        (await Code(fourth)).Should().Be("CHAT_DAILY_LIMIT_REACHED");
     }
 
     [Fact]
