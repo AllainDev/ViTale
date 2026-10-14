@@ -30,6 +30,9 @@ public class ChatController : BaseController
     private readonly IChatQuotaService _quota;
     private readonly ChatTextPostProcessor _postProcessor;
     private readonly ITextToSpeechService _tts;
+    private readonly IChatDailyUsageRepository _dailyUsage;
+    private readonly int _ttsUserCap;
+    private readonly int _ttsGlobalCap;
     private readonly ILogger<ChatController> _logger;
     private readonly IErrorLogWriter _errorLog;
 
@@ -49,8 +52,13 @@ public class ChatController : BaseController
         ILogger<ChatController> logger,
         IErrorLogWriter errorLog,
         ChatTextPostProcessor postProcessor,
-        ITextToSpeechService tts)
+        ITextToSpeechService tts,
+        IChatDailyUsageRepository dailyUsage,
+        IConfiguration config)
     {
+        _dailyUsage = dailyUsage;
+        _ttsUserCap = config.GetValue<int?>("TTS_DAILY_CHARS_PER_USER") ?? 20000;
+        _ttsGlobalCap = config.GetValue<int?>("TTS_GLOBAL_DAILY_CHARS") ?? 300000;
         _errorLog = errorLog;
         _sessions = sessions;
         _messages = messages;
@@ -628,6 +636,22 @@ public class ChatController : BaseController
         // Câu chỉ có nguồn / link / thẻ action (FE gửi theo từng câu) ⇒ không có gì để đọc, không phải lỗi.
         if (text.Length == 0) return NoContent();
 
+        // V4-07 (F5–F8): chỉ tài khoản đã đăng ký; trần ký tự theo người + toàn hệ thống mỗi ngày (giờ VN).
+        var traveler = TryGetTraveler();
+        if (traveler is null || !traveler.IsRegistered)
+            throw new AppException("TTS_LOGIN_REQUIRED", 401, "Sign in to hear Nàng Tấm.");
+
+        var (day, resetAt) = ChatQuotaService.VnToday(DateTime.UtcNow);
+        var n = text.Length;
+        if (!await _dailyUsage.TryAddTtsCharsAsync(traveler.Id, day, n, _ttsUserCap, ct))
+            throw new AppException("TTS_BUDGET_EXHAUSTED", 429, "Today's voice limit is used up.", new { scope = "user", resetAt });
+        if (!await _dailyUsage.TryAddTtsCharsAsync(ChatDailyUsage.GlobalTravelerId, day, n, _ttsGlobalCap, ct))
+        {
+            await _dailyUsage.SubtractTtsCharsAsync(traveler.Id, day, n, ct);
+            throw new AppException("TTS_BUDGET_EXHAUSTED", 429, "Today's voice limit is used up.", new { scope = "global", resetAt });
+        }
+
+        // ponytail: lỗi nhà cung cấp không hoàn ký tự đã trừ; thêm hoàn khi lỗi MiniMax thường xuyên.
         var audio = await _tts.SynthesizeAsync(text, ct);
         return File(audio, "audio/mpeg");
     }

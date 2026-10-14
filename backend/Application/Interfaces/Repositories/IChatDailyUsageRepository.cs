@@ -11,4 +11,10 @@ public interface IChatDailyUsageRepository
 
     /// <summary>Cộng token vào hàng tổng hệ thống (nguyên tử).</summary>
     Task AddGlobalTokensAsync(DateOnly day, int tokens, CancellationToken ct = default);
+
+    /// <summary>V4-07: cộng <paramref name="chars"/> ký tự giọng đọc nếu tổng sau cộng ≤ <paramref name="cap"/> (nguyên tử); vượt ⇒ false, không cộng.</summary>
+    Task<bool> TryAddTtsCharsAsync(Guid travelerId, DateOnly day, int chars, int cap, CancellationToken ct = default);
+
+    /// <summary>V4-07: hoàn ký tự giọng đọc (không xuống dưới 0).</summary>
+    Task SubtractTtsCharsAsync(Guid travelerId, DateOnly day, int chars, CancellationToken ct = default);
 }

@@ -390,6 +390,12 @@ namespace Infrastructure.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("tokens");
 
+                    b.Property<int>("TtsChars")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("tts_chars");
+
                     b.HasKey("TravelerId", "Day");
 
                     b.ToTable("chat_daily_usage", (string)null);

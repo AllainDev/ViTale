@@ -646,6 +646,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Day).HasColumnName("day");
             e.Property(x => x.Questions).HasColumnName("questions").HasDefaultValue(0);
             e.Property(x => x.Tokens).HasColumnName("tokens").HasDefaultValue(0);
+            e.Property(x => x.TtsChars).HasColumnName("tts_chars").HasDefaultValue(0);
         });
 
         // ── GuestChatUsage ──────────────────────────────────────────

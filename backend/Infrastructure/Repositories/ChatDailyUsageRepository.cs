@@ -26,4 +26,23 @@ public class ChatDailyUsageRepository : IChatDailyUsageRepository
             ON CONFLICT (traveler_id, day) DO UPDATE SET tokens = chat_daily_usage.tokens + EXCLUDED.tokens
             """, ct);
     }
+
+    public async Task<bool> TryAddTtsCharsAsync(Guid travelerId, DateOnly day, int chars, int cap, CancellationToken ct = default)
+    {
+        if (chars > cap) return false; // hàng mới chèn thẳng, không qua WHERE của DO UPDATE
+        var rows = await _db.Database.SqlQuery<int>($"""
+            INSERT INTO chat_daily_usage (traveler_id, day, questions, tokens, tts_chars)
+            VALUES ({travelerId}, {day}, 0, 0, {chars})
+            ON CONFLICT (traveler_id, day) DO UPDATE SET tts_chars = chat_daily_usage.tts_chars + EXCLUDED.tts_chars
+            WHERE chat_daily_usage.tts_chars + EXCLUDED.tts_chars <= {cap}
+            RETURNING tts_chars AS "Value"
+            """).ToListAsync(ct);
+        return rows.Count > 0;
+    }
+
+    public async Task SubtractTtsCharsAsync(Guid travelerId, DateOnly day, int chars, CancellationToken ct = default) =>
+        await _db.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE chat_daily_usage SET tts_chars = GREATEST(0, tts_chars - {chars})
+            WHERE traveler_id = {travelerId} AND day = {day}
+            """, ct);
 }
