@@ -6,6 +6,7 @@ import { Loader2, CheckCircle2, XCircle, ArrowRight } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { pathFor } from '../../../lib/routes';
 import { getTranslation } from '../../../lib/i18n';
+import { authErrorMessage } from '../../../lib/authErrors';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { API_BASE_URL } from '@/lib/apiBase';
 
@@ -20,13 +21,14 @@ function VerifyEmailContent() {
   
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   // Lưu KHOÁ thông báo, không lưu chuỗi — để đổi EN/VI sau khi tải vẫn dịch đúng (D10-P09).
-  const [errorKey, setErrorKey] = useState<'invalidTokenDesc' | 'invalidTokenMsg' | 'networkError' | null>(null);
+  // V4-03: lỗi API lưu status + body, câu tính lúc render bằng authErrorMessage (status 0 = mất mạng).
+  const [failure, setFailure] = useState<{ status: number; data: unknown } | 'missingToken' | null>(null);
 
   useEffect(() => {
     if (!token) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- kiểm tra token từ URL khi mount rồi mới gọi API xác minh
       setStatus('error');
-      setErrorKey('invalidTokenDesc');
+      setFailure('missingToken');
       return;
     }
 
@@ -45,13 +47,11 @@ function VerifyEmailContent() {
         } else {
           const data = await res.json().catch(() => ({}));
           setStatus('error');
-          // Thông báo lỗi của backend là tiếng Anh ⇒ luôn dùng câu đã dịch (D10-P09).
-          void data;
-          setErrorKey('invalidTokenMsg');
+          setFailure({ status: res.status, data });
         }
-      } catch (err) {
+      } catch {
         setStatus('error');
-        setErrorKey('networkError');
+        setFailure({ status: 0, data: undefined });
       }
     };
 
@@ -73,7 +73,7 @@ function VerifyEmailContent() {
       <div className="flex flex-col items-center justify-center space-y-4 text-center">
         <XCircle className="h-16 w-16 text-red-500" />
         <h2 className="text-2xl font-bold text-stone-900">{t.auth.verifyFailTitle}</h2>
-        <p className="text-stone-600 max-w-sm">{errorKey ? t.auth[errorKey] : ''}</p>
+        <p className="text-stone-600 max-w-sm">{failure === 'missingToken' ? t.auth.invalidTokenDesc : failure ? authErrorMessage(failure.status, failure.data, language) : ''}</p>
         <button
           onClick={() => router.push(pathFor(language, 'auth'))}
           className="mt-6 flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-orange-600 hover:bg-orange-700"

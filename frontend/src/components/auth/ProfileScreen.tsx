@@ -7,23 +7,14 @@ import { format, tr, type Language } from '../../lib/i18n';
 import { useAuth } from '../../context/AuthContext';
 import type { ActiveScreen } from '../../types';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { authErrorCode, authErrorMessage } from '../../lib/authErrors';
+import { isPasswordValid } from '../../lib/passwordPolicy';
+import { PasswordChecklist } from './PasswordChecklist';
 import { request, dollsApi, type OwnedDoll } from '../../lib/api';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
 import { DefaultAvatar } from '../site/AccountMenu';
 import { avatarApi } from '../../lib/avatar';
-
-const extractCode = (data: Record<string, unknown>): string | undefined =>
-  typeof data.code === 'string' ? data.code : undefined;
-
-const mapAuthCode = (code: string | undefined, lang: string): string | null => {
-  if (lang !== 'vi') return null;
-  const vi: Record<string, string> = {
-    AUTH_INVALID_CREDENTIALS: 'Mật khẩu hiện tại không đúng.',
-    AUTH_SOCIAL_ONLY: 'Tài khoản đăng nhập bằng mạng xã hội — không thể đổi mật khẩu.',
-  };
-  return code && vi[code] ? vi[code] : null;
-};
 
 /** Tên ngôn ngữ viết bằng chính ngôn ngữ đó (không dịch). */
 const LANG_NAMES: Record<Language, string> = { vi: 'Tiếng Việt', en: 'English' };
@@ -126,14 +117,14 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) {
-        setUpdateMsg({ text: mapAuthCode(extractCode(data), lang) || t.profile_alt.authError, type: 'error' });
+        setUpdateMsg({ text: authErrorMessage(res.status, data, lang), type: 'error' });
         return;
       }
       setSavedName(fullName);
       setUpdateMsg({ text: t.profile_alt.infoUpdated, type: 'success' });
       await refreshProfile();
     } catch {
-      setUpdateMsg({ text: t.profile_alt.authError, type: 'error' });
+      setUpdateMsg({ text: authErrorMessage(0, undefined, lang), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -144,6 +135,11 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
     const errs = { current: !currentPassword, next: !newPassword };
     setPwErrors(errs);
     if (errs.current || errs.next) return;
+    // V4-03: kiểm chính sách mật khẩu trước khi gửi (danh sách điều kiện hiện dưới ô).
+    if (!isPasswordValid(newPassword)) {
+      setPwMsg({ text: t.authErrors.FIELD_PASSWORD, type: 'error' });
+      return;
+    }
     setLoading(true);
     setPwMsg({ text: '', type: '' });
     try {
@@ -153,14 +149,18 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) {
-        setPwMsg({ text: mapAuthCode(extractCode(data), lang) || t.profile_alt.authError, type: 'error' });
+        // Đổi mật khẩu: AUTH_INVALID_CREDENTIALS nghĩa là sai mật khẩu HIỆN TẠI (không phải sai email).
+        const text = authErrorCode(data) === 'AUTH_INVALID_CREDENTIALS'
+          ? t.authErrors.CURRENT_PASSWORD_WRONG
+          : authErrorMessage(res.status, data, lang);
+        setPwMsg({ text, type: 'error' });
         return;
       }
       setPwMsg({ text: t.profile_alt.passwordUpdated, type: 'success' });
       setCurrentPassword('');
       setNewPassword('');
     } catch {
-      setPwMsg({ text: t.profile_alt.authError, type: 'error' });
+      setPwMsg({ text: authErrorMessage(0, undefined, lang), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -259,6 +259,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
                 value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} error={pwErrors.current ? t.profile_alt.passwordRequired : null} className="min-h-11" />
               <NeuInput id="profile-new-pw" type="password" autoComplete="new-password" label={t.profile_alt.newPassword}
                 value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={pwErrors.next ? t.profile_alt.passwordRequired : null} hint={p.passwordHint} className="min-h-11" />
+              <PasswordChecklist password={newPassword} t={t} />
               {msg(pwMsg)}
               <button type="submit" disabled={loading} className={btnLine}>{t.profile_alt.changePassword}</button>
             </form>

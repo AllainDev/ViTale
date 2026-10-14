@@ -22,7 +22,7 @@ describe('/auth/callback', () => {
     expect(screen.getByText(
       'Tài khoản Facebook của bạn không chia sẻ email. Hãy cho phép chia sẻ email, hoặc đăng nhập bằng Google / email.',
     )).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Quay lại đăng nhập/ })).toHaveAttribute('href', '/vi/login');
+    expect(screen.getByRole('link', { name: /Trở về trang đăng nhập/ })).toHaveAttribute('href', '/vi/login');
     expect(push).not.toHaveBeenCalled();
   });
 
@@ -30,7 +30,7 @@ describe('/auth/callback', () => {
     mockParams = new URLSearchParams('error=weird');
     render(<AuthCallbackPage />);
 
-    expect(screen.getByText('Đăng nhập thất bại. Vui lòng thử lại.')).toBeInTheDocument();
+    expect(screen.getByText('Đăng nhập bằng Google/Facebook không thành công. Vui lòng thử lại.')).toBeInTheDocument();
     expect(push).not.toHaveBeenCalled();
   });
 });

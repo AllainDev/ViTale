@@ -11,24 +11,12 @@ import { hasPendingClaim } from '../../lib/pendingClaim';
 import { safeReturnTo } from '../../lib/routes';
 import type { ActiveScreen, BrandTheme } from '../../types';
 import { API_BASE_URL } from '@/lib/apiBase';
+import { authErrorCode, authErrorMessage } from '../../lib/authErrors';
+import { isPasswordValid } from '../../lib/passwordPolicy';
+import { PasswordChecklist } from './PasswordChecklist';
 
-/** V20: map backend mã lỗi sang câu tiếng Việt; ngôn ngữ khác giữ message gốc. */
-const mapAuthCode = (code: string | undefined, lang: string): string | null => {
-  if (lang !== 'vi') return null;
-  const vi: Record<string, string> = {
-    AUTH_INVALID_CREDENTIALS: 'Email hoặc mật khẩu không chính xác.',
-    AUTH_ACCOUNT_LOCKED: 'Tài khoản đang bị khoá. Vui lòng liên hệ CSKH.',
-    AUTH_EMAIL_NOT_VERIFIED: 'Vui lòng xác thực email trước khi đăng nhập.',
-    AUTH_EMAIL_TAKEN: 'Email này đã được đăng ký từ trước.',
-    AUTH_TOKEN_INVALID: 'Mã xác thực không hợp lệ hoặc đã hết hạn.',
-    AUTH_SOCIAL_ONLY: 'Tài khoản đăng nhập bằng mạng xã hội — không thể đổi mật khẩu.',
-  };
-  return code && vi[code] ? vi[code] : null;
-};
-
-/** Backend trả { error: string, code?: string } — trích code nếu có. */
-const extractCode = (data: Record<string, unknown>): string | undefined =>
-  typeof data.code === 'string' ? data.code : undefined;
+/** V4-03: chống bấm liên tục nút gửi lại email xác minh. */
+const RESEND_COOLDOWN_MS = 60_000;
 
 interface AuthScreenProps {
   brandTheme: BrandTheme;
@@ -42,6 +30,7 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
   const router = useRouter();
   const { language: currentLanguage } = useLanguage();
   const t = tr(currentLanguage);
+  const lang = currentLanguage === 'vi' ? 'vi' : 'en';
   const { refreshProfile } = useAuth();
 
   const [mode, setMode] = useState<'login' | 'register'>('login');
@@ -50,11 +39,17 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
   const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  // Mã lỗi của lần gửi gần nhất — quyết định nút phụ (gửi lại email xác minh / đăng nhập / quên mật khẩu).
+  const [errorCode, setErrorCode] = useState<string | undefined>();
   const [success, setSuccess] = useState('');
+  const [resendMsg, setResendMsg] = useState('');
+  const [resendLocked, setResendLocked] = useState(false);
 
   const reset = (next: 'login' | 'register') => {
     setMode(next);
     setError('');
+    setErrorCode(undefined);
+    setResendMsg('');
     setSuccess('');
     setEmail('');
     setPassword('');
@@ -87,12 +82,9 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
 
       if (!res.ok) {
-        const code = extractCode(data);
-        const mapped = mapAuthCode(code, currentLanguage);
-        // Lỗi validate: hiện thông báo cụ thể của trường đầu tiên (vd. "Password must contain at least one number")
-        const fields = (data.details as { fields?: Record<string, string[]> } | undefined)?.fields;
-        const firstField = fields ? Object.values(fields).flat()[0] : undefined;
-        setError(mapped || firstField || (typeof data.error === 'string' ? data.error : '') || (mode === 'login' ? t.auth.loginError : t.auth.registerError));
+        setError(authErrorMessage(res.status, data, lang));
+        setErrorCode(authErrorCode(data));
+        setResendMsg('');
         setLoading(false);
         return;
       }
@@ -116,10 +108,34 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
         reset('login');
       }
     } catch {
-      setError(t.auth.networkError);
+      setError(authErrorMessage(0, undefined, lang));
+      setErrorCode(undefined);
     } finally {
       setLoading(false);
     }
+  };
+
+  const resendVerification = async () => {
+    setResendLocked(true);
+    setTimeout(() => setResendLocked(false), RESEND_COOLDOWN_MS);
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/resend-verification`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      if (res.ok) setResendMsg(t.authErrors.resendSent);
+      else setError(authErrorMessage(res.status, await res.json().catch(() => ({})), lang));
+    } catch {
+      setError(authErrorMessage(0, undefined, lang));
+    }
+  };
+
+  const loginWithSameEmail = () => {
+    setMode('login');
+    setError('');
+    setPassword('');
   };
 
   return (
@@ -166,7 +182,24 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
               <span>{t.scan.loginToUnlock}</span>
             </div>
           )}
-          {error && <div className="bg-red-50 text-red-600 p-2 text-[10px] rounded border border-red-200">{error}</div>}
+          {error && (
+            <div role="alert" className="bg-red-50 text-red-600 p-2 text-[10px] rounded border border-red-200 space-y-2">
+              <p>{error}</p>
+              {errorCode === 'AUTH_EMAIL_NOT_VERIFIED' && (
+                <button type="button" onClick={resendVerification} disabled={resendLocked}
+                  className="font-bold underline disabled:opacity-50 disabled:no-underline">
+                  {t.authErrors.resendVerification}
+                </button>
+              )}
+              {errorCode === 'AUTH_EMAIL_TAKEN' && (
+                <div className="flex gap-4">
+                  <button type="button" onClick={loginWithSameEmail} className="font-bold underline">{t.auth.loginBtn}</button>
+                  <button type="button" onClick={() => router.push('/auth/forgot-password')} className="font-bold underline">{t.auth.forgotPasswordText}</button>
+                </div>
+              )}
+            </div>
+          )}
+          {resendMsg && <div role="status" className="bg-emerald-50 text-emerald-600 p-2 text-[10px] rounded border border-emerald-200">{resendMsg}</div>}
           {success && <div className="bg-emerald-50 text-emerald-600 p-2 text-[10px] rounded border border-emerald-200">{success}</div>}
 
           <div className="grid grid-cols-2 gap-3 mb-6">
@@ -232,11 +265,12 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
               placeholder={t.auth.passwordPlaceholder}
               className="w-full bg-stone-50 border-0 border-b-2 border-stone-200 focus:border-amber-600 px-3 py-2 rounded focus:outline-none focus:bg-white text-xs"
             />
+            {mode === 'register' && <PasswordChecklist password={password} t={t} />}
           </div>
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (mode === 'register' && !isPasswordValid(password))}
             className="w-full text-white font-bold py-3 mt-4 rounded-full transition-all hover:scale-102 active:scale-98 shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
             style={{ backgroundColor: brandTheme.primaryColor }}
           >

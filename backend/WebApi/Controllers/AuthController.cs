@@ -261,12 +261,12 @@ public class AuthController : BaseController
     {
         // 1. Validate email format
         if (!_emailValidation.IsValidEmailFormat(request.Email))
-            throw new AppException("VALIDATION_ERROR", 400, "Invalid email format or disposable email not allowed");
+            throw new AppException("AUTH_EMAIL_INVALID", 400, "Invalid email format or disposable email not allowed");
 
         // 2. Check if email domain is valid (DNS MX check)
         var isValidDomain = await _emailValidation.IsValidEmailDomainAsync(request.Email, ct);
         if (!isValidDomain)
-            throw new AppException("VALIDATION_ERROR", 400, "Email domain does not exist");
+            throw new AppException("AUTH_EMAIL_DOMAIN_INVALID", 400, "Email domain does not exist");
 
         // 3. Check if email already exists
         var existingAccount = await _accounts.GetByEmailAsync(request.Email, ct);

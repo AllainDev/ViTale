@@ -9,6 +9,7 @@ import { useLanguage } from '../../../context/LanguageContext';
 import { tr } from '../../../lib/i18n';
 import { hasPendingClaim } from '../../../lib/pendingClaim';
 import { pathFor } from '../../../lib/routes';
+import { authErrorMessage } from '../../../lib/authErrors';
 
 function CallbackContent() {
   const router = useRouter();
@@ -37,16 +38,16 @@ function CallbackContent() {
   }, [error, status, router, refreshProfile]);
 
   if (error) {
-    const messages: Record<string, string> = t.authMsg.oauthErrors;
+    const lang = language === 'vi' ? 'vi' : 'en';
     return (
       <div role="alert" className="flex h-screen w-full flex-col items-center justify-center gap-4 bg-stone-50 px-6 text-center text-stone-700">
         <p className="text-base font-semibold">{t.authMsg.loginFailedTitle}</p>
-        <p className="max-w-md text-sm">{messages[error] ?? t.authMsg.oauthErrors.generic}</p>
+        <p className="max-w-md text-sm">{authErrorMessage(400, { errorCode: error }, lang)}</p>
         <Link
-          href={pathFor(language === 'vi' ? 'vi' : 'en', 'auth')}
+          href={pathFor(lang, 'auth')}
           className="rounded-full bg-orange-500 px-5 py-2 text-sm font-medium text-white hover:bg-orange-600"
         >
-          {t.authMsg.backToLogin}
+          {t.auth.backToLogin}
         </Link>
       </div>
     );

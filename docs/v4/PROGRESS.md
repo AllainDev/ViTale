@@ -17,12 +17,27 @@
 |---|---|---|
 | V4-00 | ✅ đã commit (chưa push) — chủ dự án đặt secret mục G rồi push + Run workflow | `01fbf61` |
 | V4-01 | ✅ | `ae49659` |
-| V4-02 | ✅ | xem mục dưới |
-| V4-03 … V4-28 | ⬜ chưa làm | — |
+| V4-02 | ✅ | `067db65` |
+| V4-03 | ✅ | xem mục dưới |
+| V4-04 … V4-28 | ⬜ chưa làm | — |
+
+## TASK-V4-03 — Thông báo lỗi đăng nhập/đăng ký EN/VI + gửi lại email xác minh — ✅
+- Ngày: 2026-10-15
+- Commit: commit `fix(auth): V4-03 …` (hash ghi ở mục task kế tiếp)
+- File đã sửa / tạo: TẠO `frontend/src/lib/authErrors.ts` (+ `__tests__/authErrors.test.ts`), TẠO `frontend/src/components/auth/PasswordChecklist.tsx`, TẠO `frontend/src/components/__tests__/AuthScreen.test.tsx`; sửa `AuthScreen.tsx`, `ProfileScreen.tsx`, `app/auth/{callback,forgot-password,reset-password,verify-email}/page.tsx`, `callback/__tests__/page.test.tsx`, `lib/__tests__/passwordPolicy.test.ts`, `lib/locales/{en,vi}.ts` (khối `authErrors`, `auth.maxChars`, chuỗi OAuth theo bảng V4-03, bỏ `authMsg.backToLogin` trùng ⇒ dùng `auth.backToLogin`); BE `AuthController.Register` (2 mã `AUTH_EMAIL_INVALID` / `AUTH_EMAIL_DOMAIN_INVALID`), `AuthFlowTests.cs` (test email tạm thời)
+- Kiểm chứng: test BE mới khi chưa sửa | FAIL (`VALIDATION_ERROR`) → PASS (AuthFlowTests 7/7) · Jest AuthScreen khi chưa sửa | 3/3 FAIL → PASS · `npm test -- authErrors passwordPolicy AuthScreen` | 37/37 PASS · tsc | 0 · eslint | 0 lỗi (6 cảnh báo có từ trước) · `verify.ps1` | PASS (487 jest)
+- Lệch so với task (chủ dự án duyệt 15/10):
+  - `lib/passwordPolicy.ts` **đã có** từ TASK-21 (`checkPassword` trả object, có test, `reset-password` đã hiện checklist + chặn gửi) ⇒ giữ nguyên API và khoá `t.auth.minChars/upperCase/…`, chỉ thêm `t.auth.maxChars`; thêm ca của task vào test cũ. Tách checklist thành `PasswordChecklist.tsx` (file ngoài phạm vi) dùng chung cho đăng ký / đặt lại / đổi mật khẩu.
+  - Đổi mật khẩu: `AUTH_INVALID_CREDENTIALS` hiện "Mật khẩu hiện tại không đúng." (khoá `authErrors.CURRENT_PASSWORD_WRONG`) thay vì "Email hoặc mật khẩu không đúng".
+  - `reset-password`: 400 `VALIDATION_ERROR` hiện câu theo trường thay vì màn "link hết hạn" (400 khác vẫn như cũ).
+  - Mã OAuth chữ thường lạ ⇒ câu chung của Google/Facebook; mã chữ hoa lạ / 5xx ⇒ câu chung mục 1.4.
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy BE + FE; thử tay `/en/login` và `/vi/login`: sai mật khẩu, chưa xác minh (bấm gửi lại), email đã có, mật khẩu yếu khi đăng ký, tắt mạng.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-02 — Sửa luồng OAuth — ✅
 - Ngày: 2026-10-15
-- Commit: commit `fix(auth): V4-02 …` (hash ghi ở mục task kế tiếp)
+- Commit: `067db65`
 - File đã sửa / tạo: `Domain/Entities/PassportAccount.cs` (`ClaimByOAuth`), TẠO `Application/Interfaces/Services/IOAuthSignInService.cs` (+ record `OAuthIdentity`), TẠO `Infrastructure/Services/OAuthSignInService.cs`, `WebApi/Controllers/AuthController.cs` (`Login(provider)` chỉ nhận Google/Facebook, `Callback` gọi service + `SignOutAsync` scheme Cookies, `ClearAuthCookies` xoá `.AspNetCore.Cookies`, `MigrateAnonymousDataAsync` chuyển nguyên văn sang service), `WebApi/Program.cs` (DI + map `email_verified`), TẠO `WebApi.IntegrationTests/OAuthSignInTests.cs`, `frontend/src/app/auth/callback/page.tsx` + TẠO `__tests__/page.test.tsx`, `frontend/src/lib/locales/{en,vi}.ts` (`authMsg.oauthErrors.*`, `authMsg.backToLogin`)
 - Kiểm chứng: test mới khi chưa cài đặt | 7/7 FAIL (500 / NotImplemented), Jest 2/2 FAIL · `dotnet test --filter "OAuthSignIn|AuthFlowTests"` | 13/13 PASS · `npx jest src/app/auth/callback` | 2/2 PASS · eslint | sạch · `verify.ps1` | PASS (459 jest, 0 tsc, 0 backend fail)
 - Lệch so với task (chủ dự án duyệt 15/10):

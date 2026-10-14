@@ -1,6 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace WebApi.IntegrationTests;
 
@@ -158,6 +161,24 @@ public class AuthFlowTests
         var relogin = await _factory.CreateCookieClient().PostAsJsonAsync("/api/v1/auth/login",
             account with { password = newPassword });
         relogin.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Register_DisposableEmail_Returns400_AUTH_EMAIL_INVALID()
+    {
+        // Host riêng dùng bộ kiểm email THẬT (factory mặc định nhận mọi email có '@').
+        using var host = _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+        {
+            s.RemoveAll<Application.Interfaces.Services.IEmailValidationService>();
+            s.AddSingleton<Application.Interfaces.Services.IEmailValidationService, Infrastructure.Services.EmailValidationService>();
+        }));
+
+        var res = await host.CreateClient().PostAsJsonAsync("/api/v1/auth/register",
+            new Account($"itest-{Guid.NewGuid():N}@mailinator.com", "IntegrationTest123!", "Integration Test"));
+
+        res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        json.RootElement.GetProperty("errorCode").GetString().Should().Be("AUTH_EMAIL_INVALID");
     }
 
     [Fact]
