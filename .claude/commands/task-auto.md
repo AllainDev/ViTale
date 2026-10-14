@@ -1,18 +1,9 @@
 ---
-description: Thực hiện một TASK trong docs/fix-plan không cần xác nhận giữa chừng — chỉ dùng cho TASK rủi ro thấp (ví dụ /task-auto 23)
-argument-hint: <số TASK, ví dụ 23>
+description: Như /task nhưng không dừng hỏi giữa chừng — chỉ dừng khi bắt buộc (vd /task-auto V3-16)
+argument-hint: <mã task và/hoặc lời dặn của tôi>
 ---
 
-Thực hiện **TASK-$ARGUMENTS** trong `docs/fix-plan/` giống hệt quy trình của lệnh `/task`, với **một** khác biệt: bỏ qua "Giai đoạn 2 — chờ xác nhận" và đi thẳng vào thực hiện.
+Yêu cầu của tôi: **$ARGUMENTS**
 
-Các điểm dừng sau vẫn **bắt buộc** — gặp là dừng và báo tôi:
-
-- TASK phụ thuộc chưa được ghi ✅ trong `docs/fix-plan/PROGRESS.md`.
-- `git status` không sạch trước khi bắt đầu.
-- Bất kỳ đoạn `BEFORE` nào **không khớp** với code thật.
-- Một lệnh verify vẫn FAIL sau 2 lần sửa.
-- TASK yêu cầu thao tác phá huỷ: `docker compose down -v`, xoá thư mục migration, viết lại git history, đổi secret.
-
-Quy trình đầy đủ: đọc TASK + `00-EXECUTION-RULES.md` → kiểm tra phụ thuộc → tạo branch `fix/task-$ARGUMENTS-<slug>` → làm đúng mục 3 → chạy hết mục 6 + `powershell -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` → commit với message ở mục 7 → ghi `PROGRESS.md` → cập nhật trạng thái trong `README.md` → **không push**.
-
-Báo cáo cuối: commit sha, file đã đổi, kết quả verify, các bước verify thủ công còn chờ tôi.
+Đọc `docs/QUY-TRINH.md` và làm đúng quy trình đó, với một khác biệt: **bỏ qua các điểm dừng để hỏi/xin duyệt** (kể cả "Bước 0 — báo cáo" của task) — tự chọn phương án mặc định hợp lý nhất và ghi rõ đã chọn gì trong báo cáo cuối.
+Vẫn BẮT BUỘC dừng hỏi khi: `git pull` xung đột · kiểm chứng FAIL sau 2 lần sửa · việc đụng production, xoá dữ liệu, đổi secret, hoặc thuộc "Điều cấm".

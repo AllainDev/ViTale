@@ -1,0 +1,34 @@
+# FINDINGS — v4 (agent ghi khi phát hiện vấn đề NGOÀI phạm vi task đang làm; KHÔNG tự sửa)
+
+## Mẫu
+```markdown
+### V4-NNN — <tiêu đề ngắn>
+- **Phát hiện khi làm**: TASK-V4-xx
+- **File / dòng**: path/to/file:123
+- **Mức độ**: 🔴 / 🟠 / 🟡 / 🟢
+- **Mô tả**: <chuyện gì sai, bằng chứng (lệnh + output)>
+- **Vì sao không sửa ngay**: <ngoài phạm vi / cần quyết định>
+- **Đề xuất**: <nên làm gì>
+- **Trạng thái**: 🆕 mới / 👀 đã báo / ✅ đã xử lý ở TASK-V4-xx / 🗑️ bỏ qua
+```
+
+Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` sau khi thử thật ghi 1 mục ở đây (vị trí thật của trường, mã lỗi thật).
+
+## Danh sách
+
+### V4-001 — Cổng thử nghiệm thanh toán cần địa chỉ công khai
+- **Phát hiện khi làm**: lập kế hoạch (15/10)
+- **File / dòng**: `docs/v4/TASK-V4-14…`, `TASK-V4-15…`
+- **Mức độ**: 🟡
+- **Mô tả**: webhook PayPal sandbox và SePay Test mode chỉ gửi tới URL công khai ⇒ muốn thử trọn luồng phải chạy trên production. Đề xuất biến `PAYMENTS_TEST_EMAILS` (G1) để chỉ chủ dự án thấy nút mua trong lúc thử.
+- **Vì sao không sửa ngay**: cần chủ dự án duyệt G1.
+- **Đề xuất**: duyệt G1; nếu không, chọn cách khác (vd 1 Cloud Run service thử riêng).
+- **Trạng thái**: 👀 đã báo
+
+### V4-002 — Xoá `nangtam.glb` và `new-bg-texture.svg` cũ sau 30 ngày
+- **Phát hiện khi làm**: lập kế hoạch V4-12
+- **File / dòng**: `frontend/public/models/nangtam.glb`, `frontend/public/images/new-bg-texture.svg`
+- **Mức độ**: 🟢
+- **Mô tả**: V4-12 giữ 2 file cũ để người đang có trang cũ trong bộ nhớ đệm không lỗi.
+- **Đề xuất**: ≥ 30 ngày sau khi V4-12 lên production, 1 commit nhỏ xoá 2 file.
+- **Trạng thái**: 🆕
