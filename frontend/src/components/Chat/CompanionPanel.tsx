@@ -7,6 +7,7 @@ import { CompanionTopBar } from './CompanionTopBar';
 import { CompanionChatOverlay } from './CompanionChatOverlay';
 import { CompanionInput } from './CompanionInput';
 import { GuestDemo } from './GuestDemo';
+import { PendingQuestionCard } from './PendingQuestionCard';
 import { ChatHistoryDrawer } from './ChatHistoryDrawer';
 import { GuestQuotaBanner } from './GuestQuotaBanner';
 import { GuestLockOverlay } from './GuestLockOverlay';
@@ -30,7 +31,7 @@ export function CompanionPanel(props: CompanionPanelProps = {}) {
 }
 
 function CompanionPanelInner(_props: CompanionPanelProps) {
-  const { sendMessage, isSpeaking, quota, isStreaming, askAboutAccessory, accessoryHintDismissed } = useChat();
+  const { sendMessage, isSpeaking, quota, isStreaming, askAboutAccessory, accessoryHintDismissed, pendingQuestion } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
 
@@ -86,7 +87,10 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
         <CompanionChatOverlay onSuggestionClick={(s) => sendMessage(s)} />
         <div className="shrink-0">
           <GuestDemo />
-          <CompanionInput onSend={(text) => sendMessage(text)} />
+          <PendingQuestionCard />
+          {/* V4-05: khách quay lại mà chưa đăng nhập ⇒ câu chờ điền sẵn trong ô nhập (không hiện thẻ). */}
+          <CompanionInput onSend={(text) => sendMessage(text)}
+            initialValue={quota?.mode === 'guest_demo' ? pendingQuestion ?? undefined : undefined} />
         </div>
       </div>
 

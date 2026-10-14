@@ -139,8 +139,8 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   const suggestions = Object.keys(tc)
     .filter((k) => /^suggestion\d+$/.test(k))
     .sort((a, b) => Number(a.slice(10)) - Number(b.slice(10)))
-    .map((k) => (tc as Record<string, string>)[k])
-    .filter((s) => s && s.length > 0);
+    .map((k) => (tc as Record<string, unknown>)[k])
+    .filter((s): s is string => typeof s === 'string' && s.length > 0);
 
   const assistantBubble =
     'self-start max-w-[92%] sm:max-w-2xl px-4 py-2.5 rounded-2xl rounded-bl-md ' +

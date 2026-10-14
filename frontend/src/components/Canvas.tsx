@@ -34,6 +34,7 @@ import { CompanionPanel } from "./Chat/CompanionPanel";
 import AuthScreen from "./auth/AuthScreen";
 import ProfileScreen from "./auth/ProfileScreen";
 import { Toast } from "./ui/Toast";
+import { clearPendingChat } from "@/lib/pendingChat";
 
 interface CanvasProps {
   activeScreen: ActiveScreen;
@@ -158,7 +159,7 @@ export default function Canvas({
           try { localStorage.removeItem('vitale_chat_sessions_v1'); } catch { /* private mode */ }
           try { localStorage.removeItem('vitale:pendingClaim'); } catch { /* private mode */ }
           try { sessionStorage.removeItem('vitale:serverQuota'); } catch { /* private mode */ }
-          try { sessionStorage.removeItem('vitale:pendingChat'); } catch { /* private mode */ }
+          clearPendingChat(); // V4-05: câu chờ nằm ở localStorage 24 giờ — máy dùng chung
           try { localStorage.removeItem('vitale_jwt'); } catch { /* private mode */ }
           await logout();
           window.location.replace(pathFor(currentLanguage, 'home'));

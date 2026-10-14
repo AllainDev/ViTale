@@ -50,3 +50,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: ngoài phạm vi V4-04; số Premium nên lấy từ API (`premiumDailyLimit`, D14 ở V4-15/V4-18).
 - **Đề xuất**: V4-18 thay số cứng bằng `{premiumLimit}` từ API; sửa 2 chú thích.
 - **Trạng thái**: 🆕
+
+### V4-005 — Playwright WebKit / Mobile Safari: click trên màn Nàng Tấm treo 15 giây
+- **Phát hiện khi làm**: TASK-V4-05
+- **File / dòng**: `frontend/e2e/chat-guest.spec.ts` (mọi test có `click` trên `/vi`)
+- **Mức độ**: 🟡
+- **Mô tả**: `npx playwright test e2e/chat-guest.spec.ts --workers=1`: chromium, firefox, Mobile Chrome PASS; webkit + Mobile Safari fail ở `locator.click` ("element is visible, enabled and stable" rồi timeout) — kể cả test chip demo cũ. Chạy lại test chip trên code HEAD (trước V4-05) cũng fail y hệt ⇒ có từ trước. Nghi do khung 3D (WebGL) chạy liên tục làm WebKit không xác nhận được cú click. Chạy song song 5 trình duyệt còn bị `page.goto` timeout (dev server biên dịch chậm).
+- **Vì sao không sửa ngay**: ngoài phạm vi; không phải lỗi của luồng câu chờ.
+- **Đề xuất**: thử `click({ force: true })` / tắt animation 3D khi `navigator.webdriver`; chạy E2E với `--workers=1` hoặc tăng timeout `goto`. Thử tay trên iPhone Safari thật (mục 6 của V4-05) vẫn bắt buộc.
+- **Trạng thái**: 🆕

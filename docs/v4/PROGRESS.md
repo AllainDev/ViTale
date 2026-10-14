@@ -19,12 +19,26 @@
 | V4-01 | ✅ | `ae49659` |
 | V4-02 | ✅ | `067db65` |
 | V4-03 | ✅ | `5797de5` |
-| V4-04 | ✅ | xem mục dưới |
-| V4-05 … V4-28 | ⬜ chưa làm | — |
+| V4-04 | ✅ | `7951a78` |
+| V4-05 | ✅ | xem mục dưới |
+| V4-06 … V4-28 | ⬜ chưa làm | — |
+
+## TASK-V4-05 — Thẻ "Hỏi Nàng Tấm" cho câu chờ, lưu 24 giờ — ✅
+- Ngày: 2026-10-15
+- Commit: commit `fix(chat): V4-05 …` (hash ghi ở mục task kế tiếp)
+- File đã sửa / tạo: `frontend/src/lib/pendingChat.ts` (localStorage, 24 giờ, chuyển key cũ từ sessionStorage, `subscribePendingChat`), `lib/__tests__/pendingChat.test.ts` (viết lại — file đã có), `context/ChatContext.tsx` (bỏ effect tự gửi; `pendingQuestion`, `askPendingQuestion`, `dismissPendingQuestion`; `sendMessage` trả `Promise<boolean>` — true khi có chữ trả lời đầu tiên / trả lời xong / nhánh demo), TẠO `components/Chat/PendingQuestionCard.tsx` + `__tests__/PendingQuestionCard.test.tsx`, `CompanionPanel.tsx` (thẻ trên ô nhập; khách ⇒ điền sẵn ô nhập), `CompanionChatOverlay.tsx` (chỉ sửa kiểu ép `Record<string, unknown>` — tsc lỗi khi `chat` có object con `pending`), `CompanionInput.tsx` (chỉ chú thích), `Canvas.tsx` (`clearPendingChat()` khi đăng xuất), `locales/{en,vi}.ts` (`chat.pending.*`), `e2e/chat-guest.spec.ts`
+- Kiểm chứng: Jest mới khi chưa sửa | 4 FAIL (pendingChat) + thiếu module (card) · `npm test -- pendingChat PendingQuestionCard ChatContext` | 12/12 PASS · `npx jest src/components/Chat` | 146/146 · tsc | 0 · `npx playwright test e2e/chat-guest.spec.ts --workers=1` | chromium / firefox / Mobile Chrome 9/9 PASS; webkit + Mobile Safari 5 FAIL (click treo — có từ trước, xem V4-005) · `verify.ps1` | PASS
+- Lệch so với task:
+  - E2E **giả lập API** bằng `page.route` (như các test sẵn có trong file) thay vì đăng nhập thật `dev@vitale.vn`: không gọi AI / TTS thật, không cần backend chạy; `/chat/tts` trả `public/audio/greeting-vi.mp3`. Thêm mock `/chat/quota` vào `mockGuest` — test cũ trước đây cần backend thật mới biết là khách.
+  - `pendingChat.test.ts` đã có (task ghi TẠO) ⇒ viết lại.
+  - Ca ngách: 7, 8, 11, 12 có test Jest; 1, 3, 6, 9 theo thiết kế (localStorage 24 giờ, đọc lại khi mode đổi, đăng xuất xoá, khách ⇒ `initialValue`); 2, 4, 5, 10, 13 cần thử tay.
+- FINDINGS mới: V4-005 (WebKit click treo trên màn Nàng Tấm)
+- Việc chủ dự án phải làm tay: deploy FE; thử tay iPhone Safari + Chrome Android ca 1 (gõ câu, đóng tab, đăng nhập lại ⇒ thẻ, bấm Hỏi có giọng), 5 (hết lượt ⇒ modal, câu còn), 7 (2 tab).
+- Effort đề xuất cho task kế tiếp: M (V4-06 có Bước 0 — dừng báo cáo)
 
 ## TASK-V4-04 — Mỗi câu hỏi trừ đúng 1 lượt — ✅
 - Ngày: 2026-10-15
-- Commit: commit `fix(chat): V4-04 …` (hash ghi ở mục task kế tiếp)
+- Commit: `7951a78`
 - File đã sửa / tạo: `backend/Infrastructure/Services/ChatQuotaService.cs` (`Compute` theo `DailyCount`, `TryReserveAsync(…, limit, …)`, `RecordTokensAsync` chỉnh token thật, chú thích đầu file, **mặc định `CHAT_MEMBER_DAILY_LIMIT` 5 → 3**), `Infrastructure/Repositories/ChatQuotaUsageRepository.cs` (`limitQuestions`, `daily_count <`, bỏ chú thích `ponytail:` cũ), `Application/Interfaces/Repositories/IChatQuotaUsageRepository.cs`, `.env.example`, `docker-compose.yml` (mặc định dev 3), TẠO `WebApi.IntegrationTests/ChatQuotaPerQuestionTests.cs`, sửa `ChatLimitsTests.cs` (`LongAnswers_CostMoreUnits` ⇒ `LongAnswers_StillCostOneUnitEach`), `Repositories/ChatQuotaUsageRepositoryTests.cs` (đối số hạn mức token ⇒ số câu, assertion giữ nguyên)
 - Kiểm chứng: test mới khi chưa sửa | 5/5 FAIL (limit 5, used 6) · `dotnet test --filter "ChatQuota|ChatLimits"` | 24/24 PASS (+10 Domain) · `verify.ps1` | PASS
 - Lệch so với task (chủ dự án chốt 15/10):

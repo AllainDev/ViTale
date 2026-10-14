@@ -28,7 +28,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
   }, [initialValue]);
 
   // Khách chưa đăng nhập không hỏi AI thật: nút gửi / Enter ⇒ lưu câu đang gõ (nếu có) + sang đăng nhập;
-  // đăng nhập xong quay lại đây và ChatContext tự gửi câu đó.
+  // đăng nhập xong quay lại đây thấy thẻ "Hỏi Nàng Tấm" (V4-05, PendingQuestionCard) — không tự gửi.
   const guestLocked = quota?.mode === 'guest_demo';
   const handleSend = () => {
     const trimmed = text.trim();

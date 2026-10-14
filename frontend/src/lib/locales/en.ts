@@ -673,6 +673,8 @@ export const en: Messages = {
     shareStory: "Share to Story",
   },
   chat: {
+    // V4-05: question typed before signing in — one tap to ask.
+    pending: { title: "Your question", ask: "Ask Nàng Tấm", dismiss: "Dismiss" },
     minutesAgo: "{n} min ago",
     welcome: "Hi! I'm Nàng Tấm — your local guide to Hanoi. Ask me anything about the city!",
     suggestion1: "Where's the best phở in Hanoi?",

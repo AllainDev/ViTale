@@ -676,6 +676,8 @@ export const vi = {
     shareStory: "Chia sẻ lên Story",
   },
   chat: {
+    // V4-05: câu gõ khi chưa đăng nhập — 1 chạm để hỏi.
+    pending: { title: "Câu hỏi của bạn", ask: "Hỏi Nàng Tấm", dismiss: "Bỏ" },
     minutesAgo: "{n} phút trước",
     welcome: "Xin chào! Mình là Nàng Tấm — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!",
     suggestion1: "Phở nào ngon ở Hà Nội?",
