@@ -59,3 +59,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: ngoài phạm vi; không phải lỗi của luồng câu chờ.
 - **Đề xuất**: thử `click({ force: true })` / tắt animation 3D khi `navigator.webdriver`; chạy E2E với `--workers=1` hoặc tăng timeout `goto`. Thử tay trên iPhone Safari thật (mục 6 của V4-05) vẫn bắt buộc.
 - **Trạng thái**: 🆕
+
+### V4-006 — Cột `travelers."IsAnonymous"` không theo quy ước snake_case
+- **Phát hiện khi làm**: TASK-V4-06
+- **File / dòng**: `backend/Infrastructure/Persistence/ApplicationDbContext.cs` (khối `travelers`, thiếu `HasColumnName` cho `IsAnonymous`)
+- **Mức độ**: 🟢
+- **Mô tả**: `information_schema.columns` của `travelers`: `id, anonymous_id, linked_account_id, preferences, "IsAnonymous", created_at, active_doll_id`. Plan (V4-02 bước 1c, V4-06 bước 5) viết `is_anonymous` ⇒ SQL thô lỗi `42703`. V4-06 dùng `t."IsAnonymous"`; V4-02 dùng EF `ExecuteUpdate` nên không bị.
+- **Vì sao không sửa ngay**: đổi tên cột cần migration (đụng production).
+- **Đề xuất**: gộp vào 1 task có migration sau này (`HasColumnName("is_anonymous")` + `RenameColumn`), sửa mọi SQL thô cùng lúc; hoặc giữ nguyên và sửa plan.
+- **Trạng thái**: 🆕

@@ -20,12 +20,27 @@
 | V4-02 | ✅ | `067db65` |
 | V4-03 | ✅ | `5797de5` |
 | V4-04 | ✅ | `7951a78` |
-| V4-05 | ✅ | xem mục dưới |
-| V4-06 … V4-28 | ⬜ chưa làm | — |
+| V4-05 | ✅ | `7efe46f` |
+| V4-06 | ✅ | xem mục dưới |
+| V4-07 … V4-28 | ⬜ chưa làm | — |
+
+## TASK-V4-06 — Chỉ tạo traveler ẩn danh khi cần + dọn traveler rác — ✅
+- Ngày: 2026-10-15
+- Commit: commit `fix(api): V4-06 …` (hash ghi ở mục task kế tiếp)
+- Bước 0 (báo cáo 15/10, chủ dự án trả lời "Tiếp đi" = duyệt 2 đề xuất): 6 bảng có FK `ON DELETE CASCADE` (`chat_sessions`, `refresh_tokens`, `checkin_records`, `chat_quota_usage`, `premium_subscriptions`, `chat_ip_accounts`) + 10 cột không FK (`customer_requests`, `stamps`, `chat_daily_usage`, `traveler_vouchers` `.traveler_id`; `doll_tokens`, `xp_transactions`, `user_gamification_profiles`, `user_stamps`, `user_badges` `.user_id`; `doll_token_events.actor_traveler_id`) — đều chặn xoá. **Không tính** `analytics_events.traveler_id` (giữ 90 ngày) và `app_error_logs.actor` (chữ trong nhật ký, giữ 30 ngày).
+- File đã sửa / tạo: `WebApi/Middleware/AnonymousIdentityMiddleware.cs` (chỉ đọc cookie; tách `HasJwt`, `WriteSessionCookie`), `WebApi/Controllers/BaseController.cs` (`CurrentTraveler` = (a) JWT → (b) cookie → (c) không gửi JWT ⇒ tạo traveler + cookie → (d) 401; `TryGetTraveler` không tạo mới), `Infrastructure/Services/MaintenanceCleanupService.cs` (`DeleteEmptyAnonymousTravelersSql`, đếm vào log), `WebApi/Controllers/AuthController.cs` (`GetProfile`: khách chưa có phiên ⇒ hồ sơ khách `id: null`, không tạo traveler; có JWT hỏng vẫn 401), TẠO `WebApi.IntegrationTests/AnonymousTravelerTests.cs`
+- Kiểm chứng: test mới khi chưa sửa | 4 FAIL (collections / 404 / profile đặt cookie; dọn không xoá) + 4 PASS (hành vi phải giữ) · `dotnet test --filter AnonymousTraveler` | 8/8 PASS · `verify.ps1` | PASS (613 backend, 495 jest, 0 tsc) — không test cũ nào giả định "mọi request đều có cookie"
+- Lệch so với task:
+  - `GetProfile` sửa thêm (chủ dự án duyệt 15/10): FE gọi `/auth/profile` mỗi lần tải trang ⇒ nếu không sửa thì khách nào mở trang cũng sinh traveler.
+  - Cột thật là `"IsAnonymous"` (plan ghi `is_anonymous`) ⇒ SQL dùng `t."IsAnonymous"` (FINDINGS V4-006).
+  - Test dọn dùng `chat_daily_usage` làm ví dụ bảng không FK (ngoài `checkin_records` có FK).
+- FINDINGS mới: V4-006
+- Việc chủ dự án phải làm tay: deploy BE; Neon → Branches → tạo nhánh sao lưu; đếm trước `select count(*) from travelers where "IsAnonymous" and linked_account_id is null and created_at < now() - interval '30 days';` (lưu ý tên cột `"IsAnonymous"` có ngoặc kép, plan ghi sai); dọn tự chạy ở lần đo sức khoẻ kế tiếp khi lần dọn trước > 24 giờ (muốn ngay: Actions → health-snapshot → Run workflow); đếm lại, báo số dòng đã xoá. Sau deploy: `curl -sI https://api.vitale.com.vn/api/v1/collections` ⇒ không có `set-cookie`, `cache-control: public, max-age=60`.
+- Effort đề xuất cho task kế tiếp: M (V4-07 có Bước 9 — dừng chờ chủ dự án chạy script MP3)
 
 ## TASK-V4-05 — Thẻ "Hỏi Nàng Tấm" cho câu chờ, lưu 24 giờ — ✅
 - Ngày: 2026-10-15
-- Commit: commit `fix(chat): V4-05 …` (hash ghi ở mục task kế tiếp)
+- Commit: `7efe46f`
 - File đã sửa / tạo: `frontend/src/lib/pendingChat.ts` (localStorage, 24 giờ, chuyển key cũ từ sessionStorage, `subscribePendingChat`), `lib/__tests__/pendingChat.test.ts` (viết lại — file đã có), `context/ChatContext.tsx` (bỏ effect tự gửi; `pendingQuestion`, `askPendingQuestion`, `dismissPendingQuestion`; `sendMessage` trả `Promise<boolean>` — true khi có chữ trả lời đầu tiên / trả lời xong / nhánh demo), TẠO `components/Chat/PendingQuestionCard.tsx` + `__tests__/PendingQuestionCard.test.tsx`, `CompanionPanel.tsx` (thẻ trên ô nhập; khách ⇒ điền sẵn ô nhập), `CompanionChatOverlay.tsx` (chỉ sửa kiểu ép `Record<string, unknown>` — tsc lỗi khi `chat` có object con `pending`), `CompanionInput.tsx` (chỉ chú thích), `Canvas.tsx` (`clearPendingChat()` khi đăng xuất), `locales/{en,vi}.ts` (`chat.pending.*`), `e2e/chat-guest.spec.ts`
 - Kiểm chứng: Jest mới khi chưa sửa | 4 FAIL (pendingChat) + thiếu module (card) · `npm test -- pendingChat PendingQuestionCard ChatContext` | 12/12 PASS · `npx jest src/components/Chat` | 146/146 · tsc | 0 · `npx playwright test e2e/chat-guest.spec.ts --workers=1` | chromium / firefox / Mobile Chrome 9/9 PASS; webkit + Mobile Safari 5 FAIL (click treo — có từ trước, xem V4-005) · `verify.ps1` | PASS
 - Lệch so với task:

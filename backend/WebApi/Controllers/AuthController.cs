@@ -594,8 +594,13 @@ public class AuthController : BaseController
     [HttpGet("auth/profile")]
     public async Task<IActionResult> GetProfile(CancellationToken ct)
     {
-        var traveler = await GetCurrentTravelerAsync();
-        
+        // V4-06: trang nào cũng gọi endpoint này ⇒ khách chưa có phiên nhận hồ sơ khách, KHÔNG tạo traveler.
+        // Có gửi JWT (hết hạn/sai) thì vẫn 401 như cũ để FE tự refresh.
+        var traveler = TryGetTraveler();
+        if (traveler is null && !WebApi.Middleware.AnonymousIdentityMiddleware.HasJwt(HttpContext))
+            return Ok(new { id = (Guid?)null, isRegistered = false, fullName = "Khách", email = "" });
+        traveler ??= CurrentTraveler;
+
         _logger.LogWarning("GetProfile invoked. Traveler ID: {Id}, IsAnonymous: {IsAnonymous}, LinkedAccountId: {LinkedAccountId}", 
             traveler.Id, traveler.IsAnonymous, traveler.LinkedAccountId);
 

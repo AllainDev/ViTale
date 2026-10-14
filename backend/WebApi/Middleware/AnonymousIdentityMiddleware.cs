@@ -1,19 +1,14 @@
-using System.Security.Cryptography;
 using Application.Interfaces.Repositories;
-using Application.Interfaces.Services;
-using Domain.Entities;
 
 namespace WebApi.Middleware;
 
 /// <summary>
-/// Anonymous Identity Middleware:
-/// - On first request (no vitale_session cookie): generates a 12-char Anonymous ID,
-///   creates a Traveler record, and sets the HTTP-Only cookie.
-/// - On subsequent requests: validates the cookie, loads the Traveler, and attaches
-///   it to HttpContext.Items["CurrentTraveler"].
-/// - If cookie is invalid/tampered: generates a new anonymous identity.
-///
-/// Performance target: < 5ms per request (uses indexed DB lookup by AnonymousId).
+/// Anonymous Identity Middleware (V4-06: chỉ ĐỌC, không tạo traveler):
+/// - Không JWT + cookie vitale_session trỏ traveler ẩn danh hợp lệ ⇒ gắn vào HttpContext.Items["CurrentTraveler"]
+///   và làm mới cookie.
+/// - Không có / cookie sai ⇒ không làm gì. Traveler ẩn danh mới chỉ được tạo khi controller thật sự cần
+///   (<see cref="Controllers.BaseController"/>.CurrentTraveler) — trước đây MỌI request không cookie
+///   (kể cả 404, 429, bot) đều sinh 1 dòng travelers.
 /// </summary>
 public class AnonymousIdentityMiddleware
 {
@@ -28,7 +23,7 @@ public class AnonymousIdentityMiddleware
         _logger = logger;
     }
 
-    public async Task InvokeAsync(HttpContext context, ITravelerRepository travelerRepo, ISecureRandomService random)
+    public async Task InvokeAsync(HttpContext context, ITravelerRepository travelerRepo)
     {
         // Skip for specific infrastructure paths
         var path = context.Request.Path.Value ?? "";
@@ -51,6 +46,31 @@ public class AnonymousIdentityMiddleware
             }
         }
 
+        // Cookie chỉ dùng khi không có JWT (JWT hết hạn ⇒ 401 để FE tự refresh, không thành khách ẩn danh).
+        if (!HasJwt(context) && context.Request.Cookies.TryGetValue(CookieName, out var cookieValue)
+            && !string.IsNullOrWhiteSpace(cookieValue))
+        {
+            var traveler = Guid.TryParse(cookieValue, out var travelerId)
+                ? await travelerRepo.GetByIdAsync(travelerId, context.RequestAborted)
+                : null;
+
+            if (traveler is { IsAnonymous: true })
+            {
+                context.Items["CurrentTraveler"] = traveler;
+                WriteSessionCookie(context, traveler.Id); // làm mới hạn cookie mỗi request
+            }
+            else
+            {
+                _logger.LogWarning("Invalid or non-anonymous vitale_session cookie value, ignored");
+            }
+        }
+
+        await _next(context);
+    }
+
+    /// <summary>Request có gửi JWT (header Bearer hoặc cookie vitale_jwt) — dù còn hạn hay không.</summary>
+    internal static bool HasJwt(HttpContext context)
+    {
         var hasValidAuthHeader = context.Request.Headers.ContainsKey("Authorization")
             && context.Request.Headers["Authorization"].ToString().StartsWith("Bearer ", StringComparison.Ordinal);
 
@@ -58,64 +78,31 @@ public class AnonymousIdentityMiddleware
             && !string.IsNullOrWhiteSpace(jwtCookie)
             && !jwtCookie.Equals("null", StringComparison.OrdinalIgnoreCase);
 
-        var hasJwt = hasValidAuthHeader || hasJwtCookie;
+        return hasValidAuthHeader || hasJwtCookie;
+    }
 
-        Traveler? traveler = null;
+    /// <summary>Đặt / làm mới cookie phiên ẩn danh (30 ngày).</summary>
+    internal static void WriteSessionCookie(HttpContext context, Guid travelerId)
+    {
+        var cookieDomain = Environment.GetEnvironmentVariable("COOKIE_DOMAIN") ?? "localhost";
+        var isSecure = !cookieDomain.Contains("localhost", StringComparison.OrdinalIgnoreCase);
 
-        // Fallback to cookie (only used when no JWT is present)
-        if (!hasJwt && context.Request.Cookies.TryGetValue(CookieName, out var cookieValue)
-            && !string.IsNullOrWhiteSpace(cookieValue))
+        var cookieOptions = new CookieOptions
         {
-            if (Guid.TryParse(cookieValue, out var travelerId))
-            {
-                traveler = await travelerRepo.GetByIdAsync(travelerId, context.RequestAborted);
-            }
+            HttpOnly = true,
+            Secure = isSecure,
+            // Cross-site: SameSite=None (yeu cau Secure=true). Local: Lax (HTTP ok).
+            SameSite = isSecure ? SameSiteMode.None : SameSiteMode.Lax,
+            MaxAge = TimeSpan.FromDays(30),
+            Path = "/"
+        };
 
-            if (traveler is null || !traveler.IsAnonymous)
-            {
-                _logger.LogWarning("Invalid or non-anonymous vitale_session cookie value, issuing new identity");
-                traveler = null;
-            }
+        if (!cookieDomain.Equals("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            cookieOptions.Domain = cookieDomain;
         }
 
-        if (traveler is null && !hasJwt)
-        {
-            // New visitor — create anonymous traveler
-            var anonymousId = random.GenerateAnonymousId();
-            traveler = Traveler.CreateAnonymous(anonymousId);
-            await travelerRepo.CreateAsync(traveler, context.RequestAborted);
-
-            _logger.LogInformation("New anonymous traveler created: {TravelerId}", traveler.Id);
-        }
-
-        if (traveler != null)
-        {
-            // Attach traveler to context for controllers
-            context.Items["CurrentTraveler"] = traveler;
-
-            // Refresh / set the cookie (reset TTL on each request)
-            var cookieDomain = Environment.GetEnvironmentVariable("COOKIE_DOMAIN") ?? "localhost";
-            var isSecure = !cookieDomain.Contains("localhost", StringComparison.OrdinalIgnoreCase);
-
-            var cookieOptions = new CookieOptions
-            {
-                HttpOnly = true,
-                Secure = isSecure,
-                // Cross-site: SameSite=None (yeu cau Secure=true). Local: Lax (HTTP ok).
-                SameSite = isSecure ? SameSiteMode.None : SameSiteMode.Lax,
-                MaxAge = TimeSpan.FromDays(30),
-                Path = "/"
-            };
-
-            if (!cookieDomain.Equals("localhost", StringComparison.OrdinalIgnoreCase))
-            {
-                cookieOptions.Domain = cookieDomain;
-            }
-
-            context.Response.Cookies.Append(CookieName, traveler.Id.ToString(), cookieOptions);
-        }
-
-        await _next(context);
+        context.Response.Cookies.Append(CookieName, travelerId.ToString(), cookieOptions);
     }
 }
 
