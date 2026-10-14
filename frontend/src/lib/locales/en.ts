@@ -289,6 +289,18 @@ export const en: Messages = {
     verifyFailed: "We couldn't verify you. Please try again.",
     loginFailedTitle: "Sign-in failed",
     tryAgainLink: "← Try again",
+    backToLogin: "Back to sign-in",
+    // V4-02: ?error= codes on /auth/callback (01-CONTRACTS section A).
+    oauthErrors: {
+      access_denied: "You cancelled sign-in. You can try again any time.",
+      auth_failed: "Sign-in didn't complete. Please try again.",
+      remote_failure: "We couldn't reach Google / Facebook. Please try again.",
+      no_claims: "Your account didn't share the information we need. Try again or use another sign-in method.",
+      missing_id: "Your account didn't share the information we need. Try again or use another sign-in method.",
+      email_required: "Your Facebook account didn't share an email address. Allow email access, or sign in with Google or email.",
+      email_unverified: "Your Google email isn't verified yet. Verify it with Google, or sign up with email.",
+      generic: "Sign-in failed. Please try again.",
+    },
   },
   home: {
     heroTitleLine1: "Touch the heritage,",

@@ -292,6 +292,18 @@ export const vi = {
     verifyFailed: "Không thể xác thực. Vui lòng thử lại.",
     loginFailedTitle: "Đăng nhập thất bại",
     tryAgainLink: "← Thử lại",
+    backToLogin: "Quay lại đăng nhập",
+    // V4-02: mã ?error= trên /auth/callback (01-CONTRACTS mục A).
+    oauthErrors: {
+      access_denied: "Bạn đã huỷ đăng nhập. Có thể thử lại bất cứ lúc nào.",
+      auth_failed: "Đăng nhập chưa hoàn tất. Vui lòng thử lại.",
+      remote_failure: "Không kết nối được với Google / Facebook. Vui lòng thử lại.",
+      no_claims: "Tài khoản của bạn chưa chia sẻ đủ thông tin. Hãy thử lại hoặc dùng cách đăng nhập khác.",
+      missing_id: "Tài khoản của bạn chưa chia sẻ đủ thông tin. Hãy thử lại hoặc dùng cách đăng nhập khác.",
+      email_required: "Tài khoản Facebook của bạn không chia sẻ email. Hãy cho phép chia sẻ email, hoặc đăng nhập bằng Google / email.",
+      email_unverified: "Email Google của bạn chưa được xác minh. Hãy xác minh với Google, hoặc đăng ký bằng email.",
+      generic: "Đăng nhập thất bại. Vui lòng thử lại.",
+    },
   },
   home: {
     heroTitleLine1: "Chạm vào di sản,",

@@ -82,6 +82,25 @@ public class PassportAccount
         IsEmailVerified = true;
     }
 
+    /// <summary>
+    /// V4-02 (S1): chủ thật của email đăng nhập Google/Facebook vào tài khoản người khác đăng ký trước mà
+    /// CHƯA xác minh ⇒ bỏ mật khẩu + token của người đăng ký trước. Caller phải thu hồi phiên và gỡ traveler cũ.
+    /// </summary>
+    public void ClaimByOAuth(OAuthProvider provider, string oAuthUserId)
+    {
+        if (IsEmailVerified)
+            throw new InvalidOperationException("Only an unverified account can be claimed by OAuth.");
+
+        PasswordHash = null;
+        EmailVerificationToken = null;
+        EmailVerificationTokenExpiresAt = null;
+        PasswordResetToken = null;
+        PasswordResetTokenExpiresAt = null;
+        OAuthProvider = provider;
+        OAuthUserId = oAuthUserId;
+        IsEmailVerified = true;
+    }
+
     public void GenerateEmailVerificationToken()
     {
         EmailVerificationToken = Guid.NewGuid().ToString("N"); // 32 char hex

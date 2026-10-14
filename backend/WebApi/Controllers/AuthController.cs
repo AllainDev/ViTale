@@ -35,6 +35,7 @@ public class AuthController : BaseController
     private readonly ApplicationDbContext _db;
 
     private readonly Application.Interfaces.Services.IStorageService _storage;
+    private readonly IOAuthSignInService _oauthSignIn;
 
     public AuthController(
         IPassportAccountRepository accounts,
@@ -46,9 +47,11 @@ public class AuthController : BaseController
         IConfiguration config,
         ILogger<AuthController> logger,
         ApplicationDbContext db,
-        Application.Interfaces.Services.IStorageService storage)
+        Application.Interfaces.Services.IStorageService storage,
+        IOAuthSignInService oauthSignIn)
     {
         _storage = storage;
+        _oauthSignIn = oauthSignIn;
         _accounts = accounts;
         _travelers = travelers;
         _refreshTokens = refreshTokens;
@@ -64,11 +67,16 @@ public class AuthController : BaseController
     [HttpGet("auth/login/{provider}")]
     public IActionResult Login(string provider)
     {
+        // V4-02: provider lạ trước đây ném lỗi 500 trong Challenge.
+        var scheme = Enum.GetNames<OAuthProvider>().FirstOrDefault(n => n.Equals(provider, StringComparison.OrdinalIgnoreCase));
+        if (scheme is null)
+            return Redirect($"{_config["FrontendUrl"] ?? "http://localhost:3000"}/auth/callback?error=auth_failed");
+
         var properties = new Microsoft.AspNetCore.Authentication.AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(Callback))
         };
-        return Challenge(properties, provider);
+        return Challenge(properties, scheme);
     }
 
     /// <summary>GET /api/v1/auth/access-denied</summary>
@@ -109,70 +117,28 @@ public class AuthController : BaseController
         if (string.IsNullOrEmpty(oAuthUserId))
             return Redirect($"{frontendUrl}/auth/callback?error=missing_id");
 
-        var account = await _accounts.GetByProviderAsync(provider.ToString(), oAuthUserId, ct);
-        var traveler = await GetCurrentTravelerAsync();
+        // V4-02: Google gửi email_verified ("True"/"False"); Facebook không gửi ⇒ null = coi như đã xác minh.
+        var emailVerifiedClaim = claims.FirstOrDefault(c => c.Type == "email_verified")?.Value;
+        bool? emailVerified = emailVerifiedClaim is null ? null : string.Equals(emailVerifiedClaim, "true", StringComparison.OrdinalIgnoreCase);
 
-        if (account == null)
+        PassportAccount account;
+        Traveler traveler;
+        try
         {
-            if (!string.IsNullOrEmpty(email))
-            {
-                var existingEmailAccount = await _accounts.GetByEmailAsync(email, ct);
-                if (existingEmailAccount != null)
-                {
-                    bool needsUpdate = false;
-                    if (existingEmailAccount.OAuthProvider == null)
-                    {
-                        // Link existing email/password account to this OAuth provider
-                        existingEmailAccount.LinkOAuthProvider(provider, oAuthUserId);
-                        needsUpdate = true;
-                    }
-                    // If it already has an OAuthProvider, we just allow the login since the email matches
-                    // We can optionally update the name if it's empty
-                    if (string.IsNullOrEmpty(existingEmailAccount.FullName) && !string.IsNullOrEmpty(name))
-                    {
-                        existingEmailAccount.UpdateFullName(name);
-                        needsUpdate = true;
-                    }
-
-                    if (needsUpdate)
-                    {
-                        await _accounts.UpdateAsync(existingEmailAccount, ct);
-                    }
-                    
-                    account = existingEmailAccount;
-                }
-            }
-
-            if (account == null)
-            {
-                // Create new account
-                account = PassportAccount.CreateWithOAuth(provider, oAuthUserId, email ?? "", name);
-                await _accounts.CreateAsync(account, ct);
-            }
-            
-            traveler.LinkAccount(account.Id);
-            await _travelers.UpdateAsync(traveler, ct);
+            (account, traveler) = await _oauthSignIn.ResolveAsync(
+                new OAuthIdentity(provider, oAuthUserId, email, emailVerified, name), await GetCurrentTravelerAsync(), ct);
         }
-        else if (traveler.IsAnonymous)
+        catch (AppException ex) when (ex.Code is "OAUTH_EMAIL_REQUIRED" or "OAUTH_EMAIL_UNVERIFIED")
         {
-            // Account exists and the current session is anonymous.
-            // Find the persistent traveler already linked to this account and use it,
-            // migrating any data (dolls, XP) the user accumulated anonymously.
-            var existingTraveler = await _travelers.GetByLinkedAccountIdAsync(account.Id, ct);
-            if (existingTraveler != null)
-            {
-                await MigrateAnonymousDataAsync(traveler.Id, existingTraveler.Id, ct);
-                traveler = existingTraveler;
-            }
-            else
-            {
-                traveler.LinkAccount(account.Id);
-                await _travelers.UpdateAsync(traveler, ct);
-            }
+            await HttpContext.SignOutAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+            var code = ex.Code == "OAUTH_EMAIL_REQUIRED" ? "email_required" : "email_unverified";
+            return Redirect($"{frontendUrl}/auth/callback?error={code}");
         }
 
-        var jwt = _auth.GenerateJwt(traveler.Id, email, true);
+        var jwt = _auth.GenerateJwt(traveler.Id, account.Email, true);
         await IssueSessionAsync(traveler.Id, jwt, ct);
+        // L3: bỏ cookie ngoài ngay khi đã có phiên của mình ⇒ gọi lại /auth/callback không ra phiên mới.
+        await HttpContext.SignOutAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
         _logger.LogInformation("OAuth login successful for TravelerId={TravelerId} Provider={Provider}", traveler.Id, provider);
 
         // C-2: Never expose JWT in URL query string (browser history, server logs, Referer headers).
@@ -387,7 +353,7 @@ public class AuthController : BaseController
             var currentTraveler = HttpContext.Items["CurrentTraveler"] as Traveler;
             if (currentTraveler != null && currentTraveler.IsAnonymous && currentTraveler.Id != existingTraveler.Id)
             {
-                await MigrateAnonymousDataAsync(currentTraveler.Id, existingTraveler.Id, ct);
+                await _oauthSignIn.MigrateAnonymousDataAsync(currentTraveler.Id, existingTraveler.Id, ct);
             }
             traveler = existingTraveler;
         }
@@ -739,70 +705,7 @@ public class AuthController : BaseController
         });
 
         Response.Cookies.Delete("vitale_session", new CookieOptions { Path = "/" });
-    }
-
-    /// <summary>
-    /// Migrates DollTokens claimed by an anonymous traveler to the user's persistent traveler.
-    /// Also re-parents the UserGamificationProfile rows if present.
-    /// This prevents doll loss after logout → login.
-    /// </summary>
-    private async Task MigrateAnonymousDataAsync(Guid fromTravelerId, Guid toTravelerId, CancellationToken ct)
-    {
-        if (fromTravelerId == toTravelerId) return;
-
-        // Migrate unclaimed / claimed-but-not-used doll tokens
-        var orphanedDollTokens = await _db.DollTokens
-            .Where(t => t.UserId == fromTravelerId && t.RevokedAt == null)
-            .ToListAsync(ct);
-
-        if (orphanedDollTokens.Count > 0)
-        {
-            foreach (var token in orphanedDollTokens)
-            {
-                token.ReassignUser(toTravelerId);
-            }
-            _logger.LogInformation(
-                "Migrated {Count} doll token(s) from anonymous traveler {From} to persistent traveler {To}",
-                orphanedDollTokens.Count, fromTravelerId, toTravelerId);
-        }
-
-        // Migrate UserStamps that belong to the anonymous traveler
-        var orphanedStamps = await _db.UserStamps
-            .Where(s => s.UserId == fromTravelerId)
-            .ToListAsync(ct);
-
-        if (orphanedStamps.Count > 0)
-        {
-            // F-026: user_stamps.user_id là FK tới user_gamification_profiles.user_id,
-            // nên traveler đích PHẢI có profile trước khi nhận tem — nếu không,
-            // SaveChanges vi phạm FK và cả lượt đăng nhập lỗi 500.
-            var targetProfile = await _db.UserGamificationProfiles
-                .FirstOrDefaultAsync(p => p.UserId == toTravelerId, ct);
-            if (targetProfile == null)
-            {
-                targetProfile = UserGamificationProfile.Create(toTravelerId);
-                _db.UserGamificationProfiles.Add(targetProfile);
-            }
-
-            // Only migrate stamps for checkpoints the persistent traveler hasn't visited yet
-            var existingCheckpointIds = await _db.UserStamps
-                .Where(s => s.UserId == toTravelerId)
-                .Select(s => s.CheckpointId)
-                .ToHashSetAsync(ct);
-
-            var moved = 0;
-            foreach (var stamp in orphanedStamps)
-            {
-                if (existingCheckpointIds.Contains(stamp.CheckpointId)) continue;
-                stamp.ReassignUser(toTravelerId);
-                targetProfile.IncrementStamps();
-                moved++;
-            }
-            _logger.LogInformation(
-                "Migrated {Count} stamp(s) from anonymous traveler {From} to persistent traveler {To}",
-                moved, fromTravelerId, toTravelerId);
-        }
-
-        await _db.SaveChangesAsync(ct);
+        // V4-02 (L3): cookie ngoài của Google/Facebook (scheme Cookies mặc định).
+        Response.Cookies.Delete(".AspNetCore.Cookies", new CookieOptions { Path = "/" });
     }
 }

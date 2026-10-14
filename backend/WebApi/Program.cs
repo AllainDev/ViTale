@@ -145,6 +145,7 @@ try
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
+    builder.Services.AddScoped<IOAuthSignInService, OAuthSignInService>();
     builder.Services.AddScoped<ITokenService, TokenService>();
 
     // V04: nhân viên — cookie HttpOnly `vitale_staff`, TOTP bắt buộc, CSRF, nhật ký
@@ -522,6 +523,8 @@ try
         // V3-04: sau proxy chỉ /api/v1/* tới backend ⇒ callback phải nằm dưới /api/v1 (thêm redirect URI mới ở Google Console TRƯỚC khi bật).
         if (oauthUnderApi) options.CallbackPath = "/api/v1/auth/signin-google";
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
+        // V4-02: email chưa xác minh với Google ⇒ không được gắn vào tài khoản có sẵn theo email.
+        options.ClaimActions.MapJsonKey("email_verified", "email_verified");
         options.Events.OnRemoteFailure = ctx =>
         {
             // C-4: Read frontend URL from config instead of hardcoding localhost.

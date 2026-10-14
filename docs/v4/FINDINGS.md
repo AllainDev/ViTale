@@ -32,3 +32,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: V4-12 giữ 2 file cũ để người đang có trang cũ trong bộ nhớ đệm không lỗi.
 - **Đề xuất**: ≥ 30 ngày sau khi V4-12 lên production, 1 commit nhỏ xoá 2 file.
 - **Trạng thái**: 🆕
+
+### V4-003 — `/auth/link-account` không tồn tại; trang `auth/facebook/callback` là code chết
+- **Phát hiện khi làm**: TASK-V4-02
+- **File / dòng**: `frontend/src/app/auth/facebook/callback/page.tsx:39`, `frontend/src/lib/api.ts:84`, `backend/WebApi/Program.cs:332` (chỉ còn luật rate limit)
+- **Mức độ**: 🟢
+- **Mô tả**: `grep -rn "link-account" backend --include=*.cs` chỉ ra dòng rate limit — không controller nào có route này. Nút Facebook dùng `/auth/login/Facebook` (luồng server), nên trang `auth/facebook/callback` (luồng implicit, gọi `authApi.linkAccount`) không ai tới. `01-CONTRACTS` mục B và V4-24 (L1) vẫn nhắc `/auth/link-account`.
+- **Vì sao không sửa ngay**: ngoài phạm vi V4-02.
+- **Đề xuất**: V4-24 xoá trang `auth/facebook/callback`, `authApi.linkAccount`, dòng rate limit; bỏ `/auth/link-account` khỏi L1.
+- **Trạng thái**: 🆕

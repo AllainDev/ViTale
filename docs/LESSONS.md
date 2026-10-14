@@ -111,3 +111,10 @@
   2. Sửa file CRLF: sửa trực tiếp trên máy bằng Python đọc–ghi dạng bytes (`open(p,'rb')` / `open(p,'wb')`), thay đúng đoạn cần sửa, dùng xuống dòng của chính file đó. Không đổi cả file sang LF rồi đổi ngược.
   3. Sau khi sửa, so số ký tự CR với số dòng (`grep -c` CR vs `wc -l`) và đuôi file (`tail -c 4 | od -c`) phải giống bản gốc.
   4. TRƯỚC `git commit`: chạy `git -c core.autocrlf=true diff --cached --stat`. Số dòng đổi phải khớp với phần mình sửa; file nào đổi hàng trăm dòng bất thường ⇒ dừng, sửa, không commit.
+
+### L-014 — Script Python sửa file bằng bytes chứa chữ tiếng Việt
+- **Ngày / task**: 2026-10-15 / TASK-V4-02 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: viết `b'... ngoài ...'` trong script Python qua heredoc ⇒ `SyntaxError: bytes can only contain ASCII literal characters`; may là script dừng trước khi ghi nên file không hỏng.
+- **Nguyên nhân gốc**: literal `b'...'` chỉ nhận ASCII; ký tự UTF-8 qua lớp chuyển chuỗi của shell còn bị đổi thành ký tự lạ.
+- **Cách phòng tránh (BẮT BUỘC làm)**: thêm/sửa dòng có tiếng Việt ⇒ dùng công cụ Edit. Script chỉ để xoá/di chuyển khối (không chứa chữ tiếng Việt mới); cần chèn chữ thì đọc `.decode('utf-8')`, sửa trên `str`, ghi `.encode('utf-8')`, và script ghi bằng Write vào scratchpad (L-010).
