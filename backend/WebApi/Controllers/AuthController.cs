@@ -534,6 +534,7 @@ public class AuthController : BaseController
 
         // 4. Save
         await _accounts.UpdateAsync(account, ct);
+        await HttpContext.RequestServices.GetRequiredService<Admin.AccountSessionRevoker>().RevokeAllAsync(account.Id, ct);
 
         _logger.LogInformation("Password reset successful: {Email}", account.Email);
 

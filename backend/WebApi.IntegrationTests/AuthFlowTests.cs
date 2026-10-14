@@ -123,6 +123,44 @@ public class AuthFlowTests
     }
 
     [Fact]
+    public async Task ResetPassword_RevokesAllSessions()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("reset");
+        await RegisterVerifiedAsync(client, account);
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        var refreshCookie = login.Headers.GetValues("Set-Cookie")
+            .First(c => c.StartsWith("vitale_refresh_token="))
+            .Split(';')[0];
+
+        // Sinh token thẳng trong DB như forgot-password làm: endpoint đó giới hạn 5 lần/10 phút/IP,
+        // dùng chung bộ đếm với LoadHardeningTests (cùng IP test) ⇒ 429 khi chạy cả bộ.
+        var token = await _factory.WithDbAsync(async db =>
+        {
+            var a = await db.PassportAccounts.SingleAsync(x => x.Email == account.email);
+            a.GeneratePasswordResetToken();
+            await db.SaveChangesAsync();
+            return a.PasswordResetToken!;
+        });
+
+        const string newPassword = "IntegrationTest456!";
+        var reset = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new { token, newPassword });
+        reset.StatusCode.Should().Be(HttpStatusCode.OK, "reset-password trả: {0}", await reset.Content.ReadAsStringAsync());
+
+        var replay = _factory.CreateClient();
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/refresh");
+        req.Headers.Add("Cookie", refreshCookie);
+        var afterReset = await replay.SendAsync(req);
+        afterReset.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
+            "đặt lại mật khẩu phải thu hồi mọi phiên cũ (S4)");
+
+        var relogin = await _factory.CreateCookieClient().PostAsJsonAsync("/api/v1/auth/login",
+            account with { password = newPassword });
+        relogin.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
     public async Task Profile_ReturnsAnonymous_WithoutLogin()
     {
         var client = _factory.CreateCookieClient();
