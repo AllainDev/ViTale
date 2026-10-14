@@ -117,11 +117,18 @@
 - **Số lần**: 1
 - **Chuyện gì xảy ra**: viết `b'... ngoài ...'` trong script Python qua heredoc ⇒ `SyntaxError: bytes can only contain ASCII literal characters`; may là script dừng trước khi ghi nên file không hỏng.
 - **Nguyên nhân gốc**: literal `b'...'` chỉ nhận ASCII; ký tự UTF-8 qua lớp chuyển chuỗi của shell còn bị đổi thành ký tự lạ.
-- **Cách phòng tránh (BẮT BUỘC làm)**: thêm/sửa dòng có tiếng Việt ⇒ dùng công cụ Edit.
+- **Cách phòng tránh (BẮT BUỘC làm)**: thêm/sửa dòng có tiếng Việt ⇒ dùng công cụ Edit. Script chỉ để xoá/di chuyển khối (không chứa chữ tiếng Việt mới); cần chèn chữ thì đọc `.decode('utf-8')`, sửa trên `str`, ghi `.encode('utf-8')`, và script ghi bằng Write vào scratchpad (L-010).
 
 ### L-015 — Viết SQL thô theo tên cột trong plan, không đối chiếu DB
 - **Ngày / task**: 2026-10-15 / TASK-V4-06 (Claude Code)
 - **Số lần**: 1
 - **Chuyện gì xảy ra**: câu `DELETE FROM travelers … WHERE t.is_anonymous` lỗi `42703: column t.is_anonymous does not exist` — cột thật là `"IsAnonymous"`. Kết quả `information_schema` đã truy vấn ngay trước đó không có `is_anonymous` mà không để ý; test tích hợp bắt được.
 - **Nguyên nhân gốc**: tin tên cột trong plan; không phải bảng nào cũng có `HasColumnName` snake_case.
-- **Cách phòng tránh (BẮT BUỘC làm)**: trước khi viết SQL thô (`ExecuteSqlRaw/Interpolated`, script `.sql`), liệt kê cột thật: `docker exec vitale_db psql -U postgres -d vitale_db -tAc "select column_name from information_schema.columns where table_name='<bảng>'"` và so từng tên cột dùng trong câu SQL; rồi chạy ít nhất 1 integration test đi qua câu đó (L-009). Script chỉ để xoá/di chuyển khối (không chứa chữ tiếng Việt mới); cần chèn chữ thì đọc `.decode('utf-8')`, sửa trên `str`, ghi `.encode('utf-8')`, và script ghi bằng Write vào scratchpad (L-010).
+- **Cách phòng tránh (BẮT BUỘC làm)**: trước khi viết SQL thô (`ExecuteSqlRaw/Interpolated`, script `.sql`), liệt kê cột thật: `docker exec vitale_db psql -U postgres -d vitale_db -tAc "select column_name from information_schema.columns where table_name='<bảng>'"` và so từng tên cột dùng trong câu SQL; rồi chạy ít nhất 1 integration test đi qua câu đó (L-009).
+
+### L-016 — Edit khớp PHẦN ĐẦU một dòng ⇒ chèn nội dung mới vào giữa dòng
+- **Ngày / task**: 2026-10-15 / TASK-V4-06 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: thêm L-015 bằng Edit với `old_string` là nửa đầu dòng cuối của L-014 ⇒ nửa sau dòng đó bị đẩy xuống cuối L-015; `diff --stat` hiện `8 +, 1 -` (thêm mục mới mà lại có dòng bị xoá) mới phát hiện, sau khi đã commit.
+- **Nguyên nhân gốc**: chỉ chép đoạn đầu dòng làm `old_string` cho ngắn.
+- **Cách phòng tránh (BẮT BUỘC làm)**: thêm khối mới sau một dòng ⇒ `old_string` phải là TRỌN dòng đó (hoặc neo vào dòng tiêu đề kế tiếp). Trước commit, đọc `--stat`: chỉ thêm nội dung mà có dòng `-` ⇒ xem `git diff` dòng đó trước khi commit.
