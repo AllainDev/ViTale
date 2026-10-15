@@ -288,18 +288,22 @@ public class AuthController : BaseController
             await _travelers.UpdateAsync(traveler, ct);
         }
 
-        // 7. Send verification email
-        var emailSent = await _emailService.SendEmailVerificationAsync(
-            request.Email,
-            request.FullName,
-            account.EmailVerificationToken!,
-            NormalizeLanguage(request.Language),
-            ct);
-
-        if (!emailSent)
+        // 7. Send verification email — V4-13: tối đa 3 thư/địa chỉ/24 giờ; bị chặn ⇒ không gửi, phản hồi giữ nguyên.
+        var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+        if (await throttle.TryAcquireAsync(request.Email, ct))
         {
-            _logger.LogWarning("Failed to send verification email to {Email}", request.Email);
+            var emailSent = await _emailService.SendEmailVerificationAsync(
+                request.Email,
+                account.EmailVerificationToken!,
+                NormalizeLanguage(request.Language),
+                ct);
+
+            if (!emailSent)
+            {
+                _logger.LogWarning("Failed to send verification email to {Email}", request.Email);
+            }
         }
+        else _logger.LogWarning("Verification email throttled");
 
         _logger.LogInformation("New account registered: {Email}", request.Email);
 
@@ -413,7 +417,7 @@ public class AuthController : BaseController
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send welcome email
-        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", NormalizeLanguage(null), ct);
+        await _emailService.SendWelcomeEmailAsync(account.Email, NormalizeLanguage(null), ct);
 
         _logger.LogInformation("Email verified: {Email}", account.Email);
 
@@ -449,7 +453,6 @@ public class AuthController : BaseController
         // 4. Send reset email
         var emailSent = await _emailService.SendPasswordResetAsync(
             account.Email,
-            account.FullName ?? "User",
             account.PasswordResetToken!,
             NormalizeLanguage(null),
             ct);
@@ -518,6 +521,14 @@ public class AuthController : BaseController
             return Ok(new { success = true, message = "If your email is not verified, you will receive a verification link." });
         }
 
+        // V4-13: hết lượt thư cho địa chỉ này ⇒ trả như đã gửi, KHÔNG tạo token mới (link đã gửi vẫn dùng được).
+        var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+        if (!await throttle.TryAcquireAsync(account.Email, ct))
+        {
+            _logger.LogWarning("Verification email throttled");
+            return Ok(new { success = true, message = "Verification email sent." });
+        }
+
         // Generate new token
         account.GenerateEmailVerificationToken();
         await _accounts.UpdateAsync(account, ct);
@@ -525,7 +536,6 @@ public class AuthController : BaseController
         // Send email
         await _emailService.SendEmailVerificationAsync(
             account.Email,
-            account.FullName ?? "User",
             account.EmailVerificationToken!,
             NormalizeLanguage(null),
             ct);

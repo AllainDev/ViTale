@@ -1183,6 +1183,32 @@ namespace Infrastructure.Migrations
                     b.ToTable("doll_token_events", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Entities.EmailSendLog", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseSerialColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("RecipientHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("recipient_hash");
+
+                    b.Property<DateTime>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RecipientHash", "SentAt");
+
+                    b.ToTable("email_send_log", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Entities.GuestChatUsage", b =>
                 {
                     b.Property<Guid>("Id")

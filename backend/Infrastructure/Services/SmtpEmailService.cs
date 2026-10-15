@@ -49,7 +49,7 @@ public class SmtpEmailService : IEmailService
         }
     }
 
-    public async Task<bool> SendEmailVerificationAsync(string toEmail, string fullName, string verificationToken, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendEmailVerificationAsync(string toEmail, string verificationToken, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(verificationToken);
@@ -58,13 +58,13 @@ public class SmtpEmailService : IEmailService
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Verification.vi.html" : "Verification.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{VerificationUrl}}", verificationUrl);
+        // V4-13: không ghép tên người nhập vào thư (chống dùng ViTale gửi thư rác tới email người khác).
+        body = body.Replace("{{VerificationUrl}}", verificationUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendPasswordResetAsync(string toEmail, string fullName, string resetToken, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendPasswordResetAsync(string toEmail, string resetToken, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(resetToken);
@@ -73,21 +73,19 @@ public class SmtpEmailService : IEmailService
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "PasswordReset.vi.html" : "PasswordReset.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{ResetUrl}}", resetUrl);
+        body = body.Replace("{{ResetUrl}}", resetUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string fullName, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var subject = vi ? "Chào mừng bạn đến với ViTale" : "Welcome to ViTale";
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Welcome.vi.html" : "Welcome.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{FrontendUrl}}", _frontendUrl);
+        body = body.Replace("{{FrontendUrl}}", _frontendUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
@@ -114,7 +112,7 @@ public class SmtpEmailService : IEmailService
 
     private static string Enc(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
 
-    public async Task<bool> SendRequestReceivedAsync(string toEmail, string name, string code, string language, string type, string contactChannel, CancellationToken ct = default)
+    public async Task<bool> SendRequestReceivedAsync(string toEmail, string code, string language, string type, string contactChannel, CancellationToken ct = default)
     {
         var vi = language == "vi";
         var subject = vi ? $"ViTale đã nhận yêu cầu {code}" : $"We've received your request {code}";
@@ -124,8 +122,8 @@ public class SmtpEmailService : IEmailService
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "RequestReceived.vi.html" : "RequestReceived.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
         // Mọi giá trị khách nhập đều HtmlEncode trước khi ghép vào template (chống chèn HTML vào email).
-        body = body.Replace("{{Name}}", Enc(name))
-                   .Replace("{{Code}}", Enc(code))
+        // V4-13: không có tên khách trong thư gửi khách.
+        body = body.Replace("{{Code}}", Enc(code))
                    .Replace("{{Type}}", Enc(typeName))
                    .Replace("{{Channel}}", Enc(channel));
 

@@ -26,10 +26,41 @@
 | V4-08 | ✅ | `145c742` |
 | V4-09 | ⏸ commit 1 xong; commit 2 (URL workflow) chờ chủ dự án làm xong bước tay 5 | xem mục dưới |
 | V4-10 | ✅ | `feed3f4` |
-| V4-11 | ✅ | xem mục dưới |
-| V4-12 … V4-28 | ⬜ chưa làm | — |
+| V4-11 | ✅ | `d7ffae8` |
+| V4-12 | ✅ (chờ chủ dự án xem ảnh so sánh trước khi deploy) | xem mục dưới |
+| V4-13 | ✅ | xem mục dưới |
+| V4-14 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-13 — Thư khách không chứa tên tự nhập, tối đa 3 thư/địa chỉ/24 giờ — ✅
+- Ngày: 2026-10-15
+- Commit: `fix(security): V4-13 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: 8 mẫu thư khách (bỏ `{{FullName}}`/`{{Name}}` ⇒ "Hi," / "Xin chào," / "Thank you!" / "Cảm ơn bạn!"; `RequestStaffNotify.html` giữ), `IEmailService` + `SmtpEmailService` (bỏ tham số tên ở 4 hàm), `AuthController` (Register, ResendVerification — chặn **trước** khi tạo token, ForgotPassword/Welcome chỉ bỏ đối số), `Admin/UsersController` (bỏ đối số), `RequestsController` (thư khách qua throttle, bị chặn ⇒ event `confirmation throttled`, thư nhân viên luôn gửi), TẠO `Domain/Entities/EmailSendLog.cs`, `Infrastructure/Services/EmailRecipientThrottle.cs` (SHA-256 email đã Trim+lower; `EMAIL_PER_RECIPIENT_DAILY` mặc định 3), DbContext + migration `AddEmailSendLog` (chỉ 1 bảng `bigserial` + index), `Program.cs` (DI), `MaintenanceCleanupService` (xoá > 2 ngày), `.env.example`, TẠO `EmailThrottleTests.cs` (6 test)
+- Kiểm chứng: `dotnet test --filter EmailThrottle|Requests|UserAdmin|AuthFlow|ErrorLogging|AnonymousTraveler` | 61/61 PASS · `verify.ps1` | PASS (639 backend, 523 jest, 0 tsc)
+- Lệch so với task:
+  - Bản giả `IEmailService` trong test kế thừa `SmtpEmailService` (chỉ override `SendEmailAsync`) ⇒ không phải sửa.
+  - Test vượt giới hạn IP bằng startup filter đổi IP mỗi request (thay cho header `X-Forwarded-For`).
+  - Test chạy thẳng sau khi viết code (test RED chỉ ở mức không biên dịch được — `EmailRecipientThrottle` chưa có).
+- FINDINGS mới: V4-008 (có đếm thư "Quên mật khẩu" không — chờ chủ dự án quyết)
+- Việc chủ dự án phải làm tay: Neon tạo nhánh sao lưu ⇒ migration `AddEmailSendLog` ⇒ deploy BE ⇒ (tuỳ chọn) `EMAIL_PER_RECIPIENT_DAILY=3`. Thử gửi 1 phiếu liên hệ ⇒ thư xác nhận không còn tên.
+- Effort đề xuất cho task kế tiếp: M
+
+## TASK-V4-12 — Model nén meshopt+WebP, nền WebP, cache 30 ngày — ✅
+- Ngày: 2026-10-15
+- Commit: V4-11 = `d7ffae8`; V4-12 = `perf(web): V4-12 …` (hash ở mục V4-13)
+- Bước 0 (không dừng — chủ dự án cho chạy liền 15/10; ảnh để duyệt trước khi deploy):
+  - Lệnh: `npx @gltf-transform/cli@4 optimize public/models/nangtam.glb nangtam.v2.glb --compress meshopt --texture-compress webp --texture-size 2048 --simplify false --flatten false --join false --instance false --palette false --weld false`
+  - Kích thước: model 4.038.296 B ⇒ **704.612 B** (texture PNG 4096² ⇒ WebP 2048²); nền `new-bg-texture.svg` 2.248.637 B ⇒ `bg-texture-v2.webp` **63.784 B** (render SVG bằng Playwright Chromium 1920×1080, `sharp` WebP q82).
+  - So `glTF` JSON trước/sau: 1 mesh `Cube.001` 22 morph target, tên `extras.targetNames` **giống hệt**; animation `Idle`, `Hello`, `No` (511 kênh mỗi clip) **giống hệt**; 183 node **giống hệt** (gồm `Head`, `Neck` mà `AvatarRenderer` dùng). Thêm `EXT_meshopt_compression`, `EXT_texture_webp`, `KHR_mesh_quantization` (drei `useGLTF` bật meshopt mặc định).
+  - Ảnh so sánh (dev server, cùng góc): `frontend/.tmp-v4-12/old-nangtam-{mobile,pc}.png` vs `new-nangtam-{mobile,pc}.png` (+ `-2` sau 2,5 giây), trang chủ `*-home.png` — không thấy khác biệt; không lỗi console. Thư mục này nằm trong `.git/info/exclude` (không commit).
+  - Production tải model từ đâu: **chưa chắc** — V3-05 hướng dẫn đặt `NEXT_PUBLIC_DEFAULT_MODEL_URL` = URL R2 ⇒ FINDINGS V4-007.
+- File đã sửa / tạo: TẠO `public/models/nangtam.v2.glb`, `public/images/bg-texture-v2.webp`; xoá `public/images/bg-texture.png`; `src/lib/defaultModel.ts` (dự phòng `/models/nangtam.v2.glb`), `AppBackground.tsx`, `BrandLoader.tsx` (`bg-texture-v2.webp`), `public/_headers` (cache 30 ngày cho `/models/*`, `/images/*`, `/audio/*`). Giữ `nangtam.glb`, `new-bg-texture.svg` (FINDINGS V4-002).
+- Kiểm chứng: `npm test` | 523 PASS · `npx playwright test e2e/ --project=chromium` | 50 PASS, 7 FAIL — **cùng 7 test fail trên code gốc** (đã cất thay đổi, chạy lại: 7 fail y hệt) vì cần backend/dữ liệu thật (đăng nhập, chat, sản phẩm, bản đồ, hộ chiếu) · `grep "bg-texture.png\|new-bg-texture.svg" src` | rỗng · `verify.ps1` | PASS
+- Lệch so với task: không dừng chờ duyệt ở Bước 0 (theo chỉ dẫn 15/10) — ảnh để chủ dự án xem trước khi deploy; chỉ chạy e2e trên chromium (WebKit treo có sẵn — V4-005); không chụp được ảnh "đang nói" (cần TTS thật).
+- FINDINGS mới: V4-007 (model production có thể ở R2) — ghi cùng commit V4-13
+- Việc chủ dự án phải làm tay: xem 4 cặp ảnh trong `frontend/.tmp-v4-12/`; F12 → Network → lọc `glb` trên vitale.com.vn: nếu là URL R2 ⇒ làm theo V4-007; deploy FE; `curl -sI https://vitale.com.vn/models/nangtam.v2.glb` ⇒ `cache-control: public, max-age=2592000`; thử trên điện thoại 4G (thấy búp bê, vẫy tay, nói có khẩu hình).
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-11 — Nén phản hồi API (brotli/gzip), không nén SSE — ✅
 - Ngày: 2026-10-15

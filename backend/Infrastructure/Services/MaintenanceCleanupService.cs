@@ -77,9 +77,13 @@ public sealed class MaintenanceCleanupService
             .Where(e => e.CreatedAt < now.AddDays(-90))
             .ExecuteDeleteAsync(ct);
         var travelers = await db.Database.ExecuteSqlRawAsync(DeleteEmptyAnonymousTravelersSql, ct);
+        // V4-13: nhật ký đếm thư (cửa sổ 24 giờ) — giữ 2 ngày.
+        var emailLogs = await db.EmailSendLogs
+            .Where(e => e.SentAt < now.AddDays(-2))
+            .ExecuteDeleteAsync(ct);
 
         _logger.LogInformation(
-            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Events} analytics events, {Travelers} empty anonymous travelers removed",
-            logs, tokens, sessions, claimFails, events, travelers);
+            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Events} analytics events, {Travelers} empty anonymous travelers, {EmailLogs} email send logs removed",
+            logs, tokens, sessions, claimFails, events, travelers, emailLogs);
     }
 }

@@ -68,3 +68,21 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: đổi tên cột cần migration (đụng production).
 - **Đề xuất**: gộp vào 1 task có migration sau này (`HasColumnName("is_anonymous")` + `RenameColumn`), sửa mọi SQL thô cùng lúc; hoặc giữ nguyên và sửa plan.
 - **Trạng thái**: 🆕
+
+### V4-007 — Model Nàng Tấm trên production có thể tải từ R2, không phải `/models/...`
+- **Phát hiện khi làm**: TASK-V4-12
+- **File / dòng**: `frontend/src/lib/defaultModel.ts`, `docs/v3/PROGRESS.md:460` (V3-05 hướng dẫn đặt `NEXT_PUBLIC_DEFAULT_MODEL_URL` = URL R2), `backend/Infrastructure/Persistence/DatabaseSeeder.cs:243`
+- **Mức độ**: 🟡
+- **Mô tả**: agent không đọc được biến build thật. Nếu `NEXT_PUBLIC_DEFAULT_MODEL_URL` (hoặc model của búp bê trong DB) trỏ R2 thì đổi dự phòng `/models/nangtam.v2.glb` không có tác dụng trên production.
+- **Vì sao không sửa ngay**: cần thao tác ở admin / Cloudflare (chủ dự án).
+- **Đề xuất**: mở vitale.com.vn → F12 → Network → lọc `glb`. Nếu URL là R2: admin → Model 3D → upload `frontend/public/models/nangtam.v2.glb` → gắn búp bê Nàng Tấm → đổi `NEXT_PUBLIC_DEFAULT_MODEL_URL` sang URL R2 mới (tên file mới, vì cache 30 ngày) → deploy lại FE.
+- **Trạng thái**: 👀 đã báo
+
+### V4-008 — Có giới hạn số thư "Quên mật khẩu" theo địa chỉ nhận không?
+- **Phát hiện khi làm**: TASK-V4-13
+- **File / dòng**: `backend/WebApi/Controllers/AuthController.cs` (`ForgotPassword`)
+- **Mức độ**: 🟢
+- **Mô tả**: V4-13 chỉ đếm đăng ký / gửi lại xác minh / xác nhận phiếu. `forgot-password` gửi tới tài khoản đã có (không chứa chữ người nhập), giới hạn IP 5 lần/10 phút — đổi IP vẫn gửi được nhiều thư đặt lại mật khẩu tới 1 địa chỉ.
+- **Vì sao không sửa ngay**: plan ghi rõ "không đếm"; cần chủ dự án quyết.
+- **Đề xuất**: nếu muốn, thêm `throttle.TryAcquireAsync(account.Email)` trước `GeneratePasswordResetToken()` (1 dòng, cùng cách `ResendVerification`).
+- **Trạng thái**: 🆕

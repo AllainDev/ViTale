@@ -141,7 +141,7 @@ public class UsersController : StaffControllerBase
 
         if (body.SendInvite && acc.PasswordResetToken != null)
         {
-            try { await _email.SendPasswordResetAsync(acc.Email, acc.FullName ?? "", acc.PasswordResetToken, "en", ct); }
+            try { await _email.SendPasswordResetAsync(acc.Email, acc.PasswordResetToken, "en", ct); }
             catch (Exception ex) { /* ghi log warning qua healthcheck — không chặn tạo user */ _ = ex; }
         }
         return StatusCode(201, new { id = acc.Id, email = acc.Email });
@@ -170,7 +170,7 @@ public class UsersController : StaffControllerBase
                 // đổi email ⇒ thu hồi phiên + gửi mail xác minh
                 await _sessionRevoker.RevokeAllAsync(acc.Id, ct);
                 if (acc.EmailVerificationToken != null)
-                    await _email.SendEmailVerificationAsync(acc.Email, acc.FullName ?? "", acc.EmailVerificationToken, "en", ct);
+                    await _email.SendEmailVerificationAsync(acc.Email, acc.EmailVerificationToken, "en", ct);
             }
         }
         if (changes.Count == 0) return Ok(new { id = acc.Id });
@@ -258,7 +258,7 @@ public class UsersController : StaffControllerBase
         acc.GenerateEmailVerificationToken();
         await _db.SaveChangesAsync(ct);
         if (acc.EmailVerificationToken != null)
-            await _email.SendEmailVerificationAsync(acc.Email, acc.FullName ?? "", acc.EmailVerificationToken, "en", ct);
+            await _email.SendEmailVerificationAsync(acc.Email, acc.EmailVerificationToken, "en", ct);
         await _audit.LogAsync(StaffAuditActions.UserVerificationSent, "user", acc.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = acc.Id });
     }
@@ -270,7 +270,7 @@ public class UsersController : StaffControllerBase
         acc.GeneratePasswordResetToken();
         await _db.SaveChangesAsync(ct);
         if (acc.PasswordResetToken != null)
-            await _email.SendPasswordResetAsync(acc.Email, acc.FullName ?? "", acc.PasswordResetToken, "en", ct);
+            await _email.SendPasswordResetAsync(acc.Email, acc.PasswordResetToken, "en", ct);
         await _audit.LogAsync(StaffAuditActions.UserResetSent, "user", acc.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = acc.Id });
     }

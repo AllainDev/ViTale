@@ -58,6 +58,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<PremiumSubscription> PremiumSubscriptions => Set<PremiumSubscription>();
     public DbSet<ChatIpAccount> ChatIpAccounts => Set<ChatIpAccount>();
     public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
+    public DbSet<EmailSendLog> EmailSendLogs => Set<EmailSendLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -647,6 +648,17 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Questions).HasColumnName("questions").HasDefaultValue(0);
             e.Property(x => x.Tokens).HasColumnName("tokens").HasDefaultValue(0);
             e.Property(x => x.TtsChars).HasColumnName("tts_chars").HasDefaultValue(0);
+        });
+
+        // ── EmailSendLog (V4-13) — đếm thư khách tự kích theo địa chỉ nhận (SHA-256) ──
+        modelBuilder.Entity<EmailSendLog>(e =>
+        {
+            e.ToTable("email_send_log");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").UseSerialColumn(); // bigserial
+            e.Property(x => x.RecipientHash).HasColumnName("recipient_hash").HasMaxLength(64).IsRequired();
+            e.Property(x => x.SentAt).HasColumnName("sent_at").IsRequired();
+            e.HasIndex(x => new { x.RecipientHash, x.SentAt });
         });
 
         // ── GuestChatUsage ──────────────────────────────────────────
