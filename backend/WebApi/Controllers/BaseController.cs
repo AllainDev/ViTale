@@ -17,29 +17,16 @@ public abstract class BaseController : ControllerBase
         ResolveExistingTraveler() ?? CreateAnonymousTravelerIfNoJwt()
         ?? throw new Domain.Exceptions.UnauthorizedException("Unauthorized. Please log in.");
 
-    /// <summary>(a) + (b) — không tạo gì.</summary>
+    /// <summary>
+    /// (a) + (b) — không tạo gì, không truy vấn. V4-23: traveler của JWT do <see cref="WebApi.Middleware.CurrentTravelerMiddleware"/>
+    /// đọc sẵn (async, 1 lần/request); có claim <c>tid</c> mà không có traveler đó (đã bị xoá) ⇒ 401.
+    /// </summary>
     private Traveler? ResolveExistingTraveler()
     {
-        var logger = HttpContext.RequestServices.GetService<ILogger<BaseController>>();
-
-        var travelerIdClaim = HttpContext.User.Claims.FirstOrDefault(c => c.Type == "tid" || c.Type == "http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
-        if (Guid.TryParse(travelerIdClaim, out var travelerId))
-        {
-            // H-1: Use Debug level — this fires on every authenticated request and would spam production logs at Warning.
-            logger?.LogDebug("BaseController: resolving JWT Traveler tid={Tid}", travelerId);
-            var repo = HttpContext.RequestServices.GetRequiredService<Application.Interfaces.Repositories.ITravelerRepository>();
-            var traveler = repo.GetByIdAsync(travelerId).GetAwaiter().GetResult();
-            if (traveler != null)
-                return traveler;
-
-            // This IS unusual — JWT is valid but traveler row is missing. Keep Warning.
-            logger?.LogWarning("BaseController: JWT tid={Tid} has no matching Traveler row!", travelerId);
-        }
-        else
-        {
-            // H-1: Use Debug level — anonymous requests legitimately have no tid claim.
-            logger?.LogDebug("BaseController: no tid claim found, falling back to cookie session");
-        }
+        if (WebApi.Middleware.CurrentTravelerMiddleware.TravelerIdOf(HttpContext.User) is { } travelerId)
+            return HttpContext.Items[WebApi.Middleware.CurrentTravelerMiddleware.ItemKey] is Traveler t && t.Id == travelerId
+                ? t
+                : throw new Domain.Exceptions.UnauthorizedException("Unauthorized. Please log in.");
 
         return HttpContext.Items["CurrentTraveler"] as Traveler;
     }
@@ -51,6 +38,7 @@ public abstract class BaseController : ControllerBase
 
         var services = HttpContext.RequestServices;
         var traveler = Traveler.CreateAnonymous(services.GetRequiredService<Application.Interfaces.Services.ISecureRandomService>().GenerateAnonymousId());
+        // ponytail: sync, chỉ chạy 1 lần cho khách mới; chuyển async khi đổi mọi chỗ gọi CurrentTraveler
         services.GetRequiredService<Application.Interfaces.Repositories.ITravelerRepository>()
             .CreateAsync(traveler, HttpContext.RequestAborted).GetAwaiter().GetResult();
         WebApi.Middleware.AnonymousIdentityMiddleware.WriteSessionCookie(HttpContext, traveler.Id);

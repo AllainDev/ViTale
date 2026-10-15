@@ -46,7 +46,7 @@ public class PassportAccount
             Id = Guid.CreateVersion7(),
             OAuthProvider = provider,
             OAuthUserId = oAuthUserId,
-            Email = email,
+            Email = (email ?? string.Empty).Trim().ToLowerInvariant(), // V4-23: email luôn chữ thường ⇒ tra bằng chỉ mục unique
             FullName = fullName,
             IsEmailVerified = true, // OAuth providers verify email
             CreatedAt = DateTime.UtcNow,
@@ -60,7 +60,7 @@ public class PassportAccount
         var account = new PassportAccount
         {
             Id = Guid.CreateVersion7(),
-            Email = email.ToLowerInvariant(),
+            Email = (email ?? string.Empty).Trim().ToLowerInvariant(),
             PasswordHash = passwordHash,
             FullName = fullName,
             IsEmailVerified = false, // F-032: phải xác minh qua link email trước khi đăng nhập

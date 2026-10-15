@@ -175,7 +175,7 @@ public class AdminPaymentsController(ApplicationDbContext db, PaymentService pay
         else
         {
             var email = body.Email!.Trim().ToLowerInvariant();
-            var account = await db.PassportAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.Email.ToLower() == email, ct);
+            var account = await db.PassportAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.Email == email, ct);
             // Cùng cách đăng nhập chọn traveler của tài khoản (TravelerRepository.GetByLinkedAccountIdAsync).
             var traveler = account is null ? null : await db.Travelers.FirstOrDefaultAsync(t => t.LinkedAccountId == account.Id, ct);
             if (account is null || traveler is null) throw new AppException("ACCOUNT_NOT_FOUND", 404, "Account not found.");

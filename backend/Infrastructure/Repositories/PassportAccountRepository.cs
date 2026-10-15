@@ -25,9 +25,9 @@ public class PassportAccountRepository : IPassportAccountRepository
 
     public Task<PassportAccount?> GetByEmailAsync(string email, CancellationToken ct = default)
     {
-        var normalizedEmail = email.ToLowerInvariant();
-        return _db.PassportAccounts
-            .FirstOrDefaultAsync(a => a.Email.ToLower() == normalizedEmail, ct);
+        // V4-23: email đã lưu chữ thường (migration NormalizeAccountEmails) ⇒ so bằng `==` để Postgres dùng chỉ mục unique.
+        var e = (email ?? string.Empty).Trim().ToLowerInvariant();
+        return _db.PassportAccounts.FirstOrDefaultAsync(a => a.Email == e, ct);
     }
 
     public Task<PassportAccount?> GetByEmailVerificationTokenAsync(string token, CancellationToken ct = default)

@@ -38,9 +38,26 @@
 | V4-20 | ✅ code + test (chờ Manager thử sandbox) | `e39db12` |
 | V4-21 | ✅ (chờ duyệt văn bản) | `12ec962` |
 | V4-22 | 🟡 phần agent xong ở nhánh `v4-22-sitemap` (chờ bước tay bật bán thật) | `00efcf9` (nhánh) |
-| V4-23 … V4-28 | ⬜ chưa làm | — |
+| V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | xem mục dưới |
+| V4-24 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-23 — Hiệu năng: traveler 1 lần/request (async), email tài khoản chữ thường dùng chỉ mục — ✅ (chờ chủ dự án kiểm dữ liệu trước migration)
+- Ngày: 2026-10-15
+- Commit: `perf(api): V4-23 …` (hash ở mục task kế tiếp). Commit V4-22: `00efcf9` (nhánh `v4-22-sitemap`) + docs `0d2683f`
+- File đã sửa / tạo: TẠO `WebApi/Middleware/CurrentTravelerMiddleware.cs`; `Program.cs` (1 dòng `UseMiddleware` ngay sau `UseRateLimiter()`); `BaseController.cs` (claim `tid` ⇒ dùng traveler middleware đã đọc, không có ⇒ 401, không truy vấn lại; ghi chú `ponytail:` ở nhánh tạo khách ẩn danh); `PassportAccount.cs` (`CreateWithOAuth`, `CreateWithEmailPassword` ⇒ `Trim().ToLowerInvariant()`); `PassportAccountRepository.cs` (`GetByEmailAsync` so `a.Email == e`); TẠO migration `20261015142208_NormalizeAccountEmails` (chỉ SQL dữ liệu, snapshot không đổi); `Admin/AdminPaymentsController.cs` (gán theo email: bỏ `ToLower()` — chỗ so email còn sót, mục 4 bước 4); TẠO `WebApi.IntegrationTests/CurrentTravelerTests.cs` (6 test)
+- Kiểm chứng: `dotnet test --filter "CurrentTraveler|AnonymousTraveler|AuthFlow|OAuthSignIn"` | 28/28 PASS · test đếm truy vấn chạy trên code cũ (cất tạm `BaseController.cs` + `Program.cs`) ⇒ FAIL "found 2" ở `GET gamification/status` ⇒ test bắt đúng lỗi · `grep -rn "GetAwaiter().GetResult()" backend/WebApi` ⇒ chỉ còn nhánh tạo traveler ẩn danh (V4-06) · `verify.ps1` | PASS (683 backend, 561 jest, 0 tsc)
+- Lệch so với task:
+  - Middleware lưu traveler của JWT ở khoá riêng `Items["JwtTraveler"]`, **không** ghi đè `Items["CurrentTraveler"]`: luồng đăng nhập (`AuthController` ~dòng 357–375) dùng khoá đó như "phiên ẩn danh hiện tại"; nếu ghi traveler của JWT cũ vào đó, đăng nhập tài khoản B khi đang cầm JWT của A (nhánh B chưa có traveler) sẽ trả JWT cho traveler của A. Khi có JWT, middleware ẩn danh vốn không đặt khoá đó ⇒ "ghi đè cookie ẩn danh" không xảy ra trên thực tế.
+  - Không đặt cờ `Items["CurrentTravelerMissing"]` (không ai đọc): `BaseController` thấy claim `tid` mà không có traveler ⇒ 401 luôn; middleware ghi 1 dòng Warning như log cũ.
+  - Có JWT của traveler đã xoá: `TryGetTraveler()` nay trả 401 thay vì `null` (trước đây chat sẽ chạy như khách) — đúng mục 4 bước 2(a).
+  - Test 1 đo cả `GET gamification/status` (action dùng `CurrentTraveler` 2 lần) ngoài `GET auth/profile` — profile trên code cũ vốn đã 1 truy vấn nên một mình nó không phân biệt được.
+  - Đếm truy vấn bằng `DbCommandInterceptor` gắn qua `ConfigureDbContext` (EF Core 9) trong host test riêng.
+  - Test viết sau code.
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: **trước khi chạy migration** trên Neon: `select lower(trim(email)) e, count(*) from passport_accounts group by 1 having count(*) > 1;` ⇒ phải 0 dòng (có dòng ⇒ dừng, gửi agent số dòng, không gửi email); nhánh sao lưu Neon ⇒ migration `NormalizeAccountEmails` ⇒ deploy BE.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-22 — Thanh toán P9: bật thật (live) — 🟡 phần agent xong ở nhánh `v4-22-sitemap`; chờ chủ dự án làm các bước tay
 - Ngày: 2026-10-15

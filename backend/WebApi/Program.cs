@@ -756,6 +756,8 @@ try
     // 6. Rate limiting (built-in, thread-safe). F-019: xác thực TRƯỚC limiter để phân vùng theo tid.
     app.UseAuthentication();
     app.UseRateLimiter();
+    // V4-23: đọc traveler của JWT 1 lần/request (sau limiter ⇒ request bị 429 không tốn truy vấn).
+    app.UseMiddleware<CurrentTravelerMiddleware>();
 
     // 7. Swagger in dev
     if (app.Environment.IsDevelopment())
