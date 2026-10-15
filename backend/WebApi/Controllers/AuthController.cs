@@ -298,12 +298,12 @@ public class AuthController : BaseController
 
             if (!emailSent)
             {
-                _logger.LogWarning("Failed to send verification email to {Email}", request.Email);
+                _logger.LogWarning("Failed to send verification email for account {AccountId}", account.Id);
             }
         }
         else _logger.LogWarning("Verification email throttled");
 
-        _logger.LogInformation("New account registered: {Email}", request.Email);
+        _logger.LogInformation("New account registered: {AccountId}", account.Id);
 
         return Ok(new RegisterResponse(
             true,
@@ -416,7 +416,7 @@ public class AuthController : BaseController
         // 4. Send welcome email
         await _emailService.SendWelcomeEmailAsync(account.Email, NormalizeLanguage(null), ct);
 
-        _logger.LogInformation("Email verified: {Email}", account.Email);
+        _logger.LogInformation("Email verified: {AccountId}", account.Id);
 
         return Ok(new { message = "Email verified successfully" });
     }
@@ -432,14 +432,14 @@ public class AuthController : BaseController
         var account = await _accounts.GetByEmailAsync(request.Email, ct);
         if (account == null)
         {
-            _logger.LogWarning("Password reset requested for non-existent email: {Email}", request.Email);
+            _logger.LogWarning("Password reset requested for non-existent email");
             return Ok(new ForgotPasswordResponse(true, successMessage));
         }
 
         // 2. Check if account is locked
         if (account.IsLocked)
         {
-            _logger.LogWarning("Password reset requested for locked account: {Email}", request.Email);
+            _logger.LogWarning("Password reset requested for locked account {AccountId}", account.Id);
             return Ok(new ForgotPasswordResponse(true, successMessage));
         }
 
@@ -456,10 +456,10 @@ public class AuthController : BaseController
 
         if (!emailSent)
         {
-            _logger.LogError("Failed to send password reset email to {Email}", account.Email);
+            _logger.LogError("Failed to send password reset email for account {AccountId}", account.Id);
         }
 
-        _logger.LogInformation("Password reset requested: {Email}", account.Email);
+        _logger.LogInformation("Password reset requested: {AccountId}", account.Id);
 
         return Ok(new ForgotPasswordResponse(true, successMessage));
     }
@@ -502,7 +502,7 @@ public class AuthController : BaseController
         await _accounts.UpdateAsync(account, ct);
         await HttpContext.RequestServices.GetRequiredService<Admin.AccountSessionRevoker>().RevokeAllAsync(account.Id, ct);
 
-        _logger.LogInformation("Password reset successful: {Email}", account.Email);
+        _logger.LogInformation("Password reset successful: {AccountId}", account.Id);
 
         return Ok(new ResetPasswordResponse(true, "Password reset successful. You can now login with your new password."));
     }

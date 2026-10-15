@@ -198,7 +198,7 @@ public class SmtpEmailService : IEmailService
     {
         if (!_isConfigured)
         {
-            _logger.LogInformation("SIMULATED EMAIL: To={To}, Subject={Subject}", toEmail, subject);
+            _logger.LogInformation("SIMULATED EMAIL: Subject={Subject}", subject); // V4-24 (L7): không log địa chỉ nhận
             _logger.LogDebug("Email body: {Body}", htmlBody);
             return true; // Simulate success
         }
@@ -224,13 +224,13 @@ public class SmtpEmailService : IEmailService
             message.To.Add(toEmail);
 
             await smtpClient.SendMailAsync(message, ct);
-            _logger.LogInformation("Email sent successfully to {Email}", toEmail);
+            _logger.LogInformation("Email sent: {Subject}", subject);
             if (_counter is not null) await _counter.IncrementAsync("email_sent", CancellationToken.None);
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {Email}", toEmail);
+            _logger.LogError(ex, "Failed to send email: {Subject}", subject);
             if (_counter is not null) await _counter.IncrementAsync("email_failed", CancellationToken.None);
             return false;
         }
