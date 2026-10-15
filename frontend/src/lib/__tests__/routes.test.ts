@@ -14,6 +14,8 @@ describe('routes (V3-06)', () => {
     expect(screenFromPath('/vi/discover')).toEqual({ lang: 'vi', screen: 'home' });
     expect(screenFromPath('/vi/login/')).toEqual({ lang: 'vi', screen: 'auth' });
     expect(screenFromPath(null)).toEqual({ lang: 'en', screen: 'assistant' });
+    expect(screenFromPath('/vi/premium')).toEqual({ lang: 'vi', screen: 'premium' });
+    expect(pathFor('en', 'premium')).toBe('/en/premium');
   });
 
   it('safeReturnTo chỉ nhận path nội bộ, không admin', () => {

@@ -95,3 +95,13 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: cần tài khoản sandbox + webhook công khai (chủ dự án, V4-15 mục 7).
 - **Đề xuất**: chạy 4 kịch bản sandbox ở V4-15 mục 7, gửi `event_type` + `payload` (đã che email) ⇒ agent chốt từng chỗ.
 - **Trạng thái**: 🆕
+- **Bổ sung (V4-17)**: (6) `CUSTOMER.DISPUTE.CREATED` — mã giao dịch đọc ở `resource.disputed_transactions[0].seller_transaction_id` (dự phòng `dispute_id`).
+
+### V4-010 — Playwright chạy song song trên `next dev` nguội: 500 "Unexpected end of JSON input" ngẫu nhiên
+- **Phát hiện khi làm**: TASK-V4-18
+- **File / dòng**: `frontend/playwright.config.ts` (`fullyParallel: true`, `webServer: npm run dev`)
+- **Mức độ**: 🟢
+- **Mô tả**: khi nhiều worker cùng mở trang lần đầu, `next dev` (Turbopack) đôi khi trả 500 `SyntaxError: Unexpected end of JSON input at JSON.parse` cho trang đó ⇒ test của trang đó fail. Có cả trên code gốc (chạy `chat-lock.spec.ts` + `i18n.spec.ts` khi cất tạm thay đổi V4-18: 1–3 lỗi mỗi lượt). `premium.spec.ts` chạy `--workers=1`: 3/3 PASS.
+- **Vì sao không sửa ngay**: ngoài phạm vi task (cấu hình test chung).
+- **Đề xuất**: chạy e2e trên bản build (`next build` + phục vụ thư mục `out`) thay cho `next dev`, hoặc `workers: 1` khi dùng dev server.
+- **Trạng thái**: 🆕

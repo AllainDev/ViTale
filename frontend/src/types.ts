@@ -31,7 +31,7 @@ export interface ChatMessage {
   audioUrl?: string;
 }
 
-export type ActiveScreen = "home" | "collections" | "passport" | "assistant" | "contact" | "auth" | "profile";
+export type ActiveScreen = "home" | "collections" | "passport" | "assistant" | "contact" | "auth" | "profile" | "premium";
 export type ViewMode = "desktop" | "mobile";
 
 export interface BrandTheme {

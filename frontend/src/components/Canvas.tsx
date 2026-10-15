@@ -8,6 +8,8 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
 import ContactScreen from "./contact/ContactScreen";
+import PremiumScreen, { PremiumCelebrationDialog } from "./premium/PremiumScreen";
+import { usePaymentCelebration } from "./premium/usePaymentCelebration";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
 import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
@@ -69,6 +71,8 @@ export default function Canvas({
   const isProcessingQR = useRef(false);
   const [claimNotice, setClaimNotice] = useState(false);
   const { setLanguage: setChatLanguage, refreshQuota } = useChat();
+  // V4-18: đơn đã trả mà chưa chiếu hiệu ứng (khách đóng tab khi đang trả) — màn Premium tự lo phần của nó.
+  const { order: unseenOrder, dismiss: dismissUnseen } = usePaymentCelebration(!!user?.isRegistered && activeScreen !== 'premium');
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -215,6 +219,7 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 5: CONTACT PAGE — V14: dùng component ContactScreen */}
           {activeScreen === "contact" && <ContactScreen />}
+          {activeScreen === "premium" && <PremiumScreen setActiveScreen={setActiveScreen} />}
           {/* ========================================================= */}
           {activeScreen === "auth" && (
             <AuthScreen
@@ -236,6 +241,15 @@ export default function Canvas({
           <SiteFooter
             t={t}
             onNavigate={(screen) => { setActiveScreen(screen); window.scrollTo({ top: 0 }); }}
+          />
+        )}
+
+        {unseenOrder && (
+          <PremiumCelebrationDialog
+            lang={currentLanguage === 'vi' ? 'vi' : 'en'}
+            premiumUntil={unseenOrder.premiumUntil}
+            onClose={dismissUnseen}
+            onChat={() => { dismissUnseen(); setActiveScreen('assistant'); }}
           />
         )}
 

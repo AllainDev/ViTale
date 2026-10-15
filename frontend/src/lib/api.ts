@@ -207,6 +207,8 @@ export interface GamificationCheckpoint {
 
 // V10: búp bê khách sở hữu (01-CONTRACTS mục D — OwnedDoll).
 export interface OwnedDoll { productId: string; slug: string | null; nameEn: string; nameVi: string | null; coverImageUrl: string | null; claimedAt: string; model: { url: string; scale: number; positionY: number } | null }
+/** V4-17/18: Premium mua online hiện như "bản online" của Nàng Tấm (chỉ khi chưa có búp bê QR). */
+export interface OnlinePass { productId: string | null; status: 'active' | 'expired'; expiresAt: string }
 export interface ClaimDollResponse { alreadyOwned: boolean; doll: OwnedDoll; retroactiveBonusXp: number }
 export const dollsApi = {
   claim: (token: string) => request<ClaimDollResponse>('/me/dolls/claim', { method: 'POST', body: JSON.stringify({ token }) }),
@@ -214,7 +216,7 @@ export const dollsApi = {
     request<{
       activeDollId: string | null;
       dolls: OwnedDoll[];
-      onlinePass?: { productId: string | null; status: 'active' | 'expired'; expiresAt: string } | null;
+      onlinePass?: OnlinePass | null;
     }>('/me/dolls', { cache: 'no-store' }),
   setActive: (productId: string) => request<void>('/me/active-doll', { method: 'PUT', body: JSON.stringify({ productId }) }),
 };

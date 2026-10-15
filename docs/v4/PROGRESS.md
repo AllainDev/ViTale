@@ -32,10 +32,31 @@
 | V4-14 | ✅ | `3c7bb3e` |
 | V4-15 | ✅ code + test (chờ kiểm sandbox) | `18ee0d9` |
 | V4-16 | ✅ code + test (chờ thử SePay Test mode) | `406b995` |
-| V4-17 | ✅ | xem mục dưới |
-| V4-18 … V4-28 | ⬜ chưa làm | — |
+| V4-17 | ✅ | `6f7fe07` |
+| V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | xem mục dưới |
+| V4-19 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-18 — Thanh toán P5: màn Premium (PayPal / QR), quay về từ PayPal, nút nâng cấp, thẻ bản online — ✅ code + test
+- Ngày: 2026-10-15
+- Commit: `feat(payments): V4-18 …` (hash ở mục task kế tiếp). Commit V4-17: `6f7fe07`
+- File đã sửa / tạo: `types.ts` (`ActiveScreen` + `premium`), `lib/routes.ts` (`SCREEN_PATH.premium`), TẠO `app/[lang]/premium/page.tsx`, `Canvas.tsx` (màn + hộp chúc mừng đơn chưa chiếu), TẠO `components/premium/{PremiumScreen,PremiumPayPalReturn,PremiumQrPanel}.tsx`, `usePaymentCelebration.ts`, TẠO `lib/payments.ts`, `lib/api.ts` (kiểu `OnlinePass`), `Chat/GuestLockOverlay.tsx`, `auth/ProfileScreen.tsx`, `lib/locales/{en,vi}.ts` (mục `premium`, `seo.premium`, 4 mã lỗi thanh toán trong `authErrors`, 3 chuỗi thẻ bản online); test: `components/premium/__tests__/*` (4 file, 17 test), `lib/__tests__/routes.test.ts`, `seo.test.ts`, TẠO `e2e/premium.spec.ts` (3 test)
+- Kiểm chứng: `npx jest src/components/premium` | 17/17 PASS · `npx playwright test e2e/premium.spec.ts --project=chromium --workers=1` | 3/3 PASS · `npm run build` | có `out/en/premium.html`, `out/vi/premium.html` (title đúng ngôn ngữ, `noindex`) · `verify.ps1` | PASS (670 backend, 540 jest, 0 tsc) · eslint các file mới: 0 lỗi
+- Lệch so với task:
+  - Chuyển trang sang PayPal dùng lại `navigateTo` của `PendingClaimRunner` (đã tách sẵn để test mock được — jsdom không cho giả `location.assign`).
+  - Hiệu ứng tạm (`PremiumCelebration`) và hộp chúc mừng cho đơn chưa chiếu (`PremiumCelebrationDialog`) đặt chung `PremiumScreen.tsx`, không thêm file.
+  - "Gửi lại email xác minh": V4-03 không có hàm dùng chung (code nằm trong `AuthScreen`) ⇒ gọi thẳng `/auth/resend-verification` với email tài khoản, lỗi qua `paymentErrorMessage`.
+  - `PAYMENT_PROVIDER_ERROR` là 502 mà `authErrorMessage` đổi mọi lỗi ≥ 500 thành câu chung ⇒ `paymentErrorMessage` xử lý riêng mã này (câu "PayPal đang bận…").
+  - Tải lại `?qr=CODE`: không có API trả lại thông tin QR theo mã ⇒ `getOrder(code)`; còn `pending` ⇒ gọi lại `POST vietqr/orders` (API trả đúng đơn cũ); `paid` ⇒ hiệu ứng; còn lại ⇒ màn chọn.
+  - `?cancelled=`: báo "Bạn đã huỷ thanh toán." phía trên màn chọn (không phải màn riêng). Trang return chỉ bỏ query khi xong hẳn (paid / lỗi); "PayPal đang xử lý" giữ `?return=` để tải lại sẽ hỏi tiếp.
+  - Giá VND hiện qua `formatVnd` ("100.000 ₫" — quy ước thiết kế mục 9) thay vì "100.000 đ".
+  - Thẻ bản online: nút "Gặp trong 3D" mở thẳng trợ lý (không gọi `setActive` — búp bê không sở hữu qua QR sẽ bị `DOLL_NOT_OWNED`); thêm dòng "Premium đến <ngày>"; số ngày còn lại tính lúc tải.
+  - E2E thêm 2 test (tắt bán ⇒ không nút mua; 360 px không tràn ngang). Chỉ chạy Chromium, 1 worker: chạy song song trên `next dev` nguội có lỗi 500 ngẫu nhiên — có cả trên code gốc (FINDINGS V4-010).
+  - Test Jest viết sau code.
+- FINDINGS mới: V4-010 (e2e song song trên `next dev`); bổ sung V4-009 ý 6 (dispute).
+- Việc chủ dự án phải làm tay: xem bằng mắt `/vi/premium`, `/en/premium` trên điện thoại 360 px + PC (5 nhánh mục 1.2, dùng `PAYMENTS_TEST_EMAILS` khi thử sandbox); deploy FE (khi `PAYMENTS_ENABLED=false` trang chỉ hiện "sẽ sớm có mặt").
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-17 — Thanh toán P4: thư biên nhận + thư Manager, bản online trong "Búp bê của tôi" — ✅
 - Ngày: 2026-10-15

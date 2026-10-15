@@ -10,7 +10,9 @@ import { API_BASE_URL } from '@/lib/apiBase';
 import { authErrorCode, authErrorMessage } from '../../lib/authErrors';
 import { isPasswordValid } from '../../lib/passwordPolicy';
 import { PasswordChecklist } from './PasswordChecklist';
-import { request, dollsApi, type OwnedDoll } from '../../lib/api';
+import { request, dollsApi, type OnlinePass, type OwnedDoll } from '../../lib/api';
+import { formatPremiumDate } from '../../lib/payments';
+import { pathFor } from '../../lib/routes';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
 import { DefaultAvatar } from '../site/AccountMenu';
@@ -51,6 +53,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
   const [pwErrors, setPwErrors] = useState<{ current?: boolean; next?: boolean }>({});
   const [loading, setLoading] = useState(false);
   const [dolls, setDolls] = useState<OwnedDoll[] | null>(null);
+  const [onlinePass, setOnlinePass] = useState<(OnlinePass & { daysLeft: number }) | null>(null);
   const [requests, setRequests] = useState<MyRequest[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -86,7 +89,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       }
     };
     void fetchProfile();
-    dollsApi.mine().then((r) => setDolls(r.dolls)).catch(() => { setDolls([]); setLoadFailed(true); });
+    dollsApi.mine().then((r) => { setDolls(r.dolls); setOnlinePass(r.onlinePass ? { ...r.onlinePass, daysLeft: Math.max(1, Math.ceil((Date.parse(r.onlinePass.expiresAt) - Date.now()) / 86_400_000)) } : null); }).catch(() => { setDolls([]); setLoadFailed(true); });
     request<MyRequest[]>('/me/requests', { cache: 'no-store' }).then(setRequests).catch(() => { setRequests([]); setLoadFailed(true); });
   }, [user, logout, setActiveScreen]);
 
@@ -291,7 +294,22 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       <div className="space-y-5">
         <GlassCard className={card}>
           <h2 className={h2}><Gem className="h-5 w-5 text-hong-sen" strokeWidth={1.75} aria-hidden /> {p.myDolls}</h2>
-          {dolls === null ? <div className="h-24 animate-pulse rounded-xl bg-giay-do-dam" /> : dolls.length === 0 ? (
+          {dolls === null ? <div className="h-24 animate-pulse rounded-xl bg-giay-do-dam" /> : dolls.length === 0 && onlinePass ? (
+            // V4-18 (D6): Premium mua online ⇒ thẻ Nàng Tấm "bản online"; hết hạn ⇒ thẻ mờ + link gia hạn.
+            <div className={`flex items-center gap-3 ${onlinePass.status === 'expired' ? 'opacity-60' : ''}`} data-testid="online-pass">
+              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh, khung nhỏ */}
+              <img src="/images/dolls/nang-tam/nang-tam-trong-hop.webp" alt="" className="h-16 w-16 shrink-0 rounded-xl bg-kem object-cover" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-serif text-muc">Nàng Tấm</span>
+                <span className="block text-xs text-chu-phu">{onlinePass.status === 'active'
+                  ? `${format(p.onlinePassActive, { n: onlinePass.daysLeft })} · ${format(p.onlinePassUntil, { date: formatPremiumDate(onlinePass.expiresAt, lang) })}`
+                  : format(p.onlinePassUntil, { date: formatPremiumDate(onlinePass.expiresAt, lang) })}</span>
+              </span>
+              {onlinePass.status === 'active'
+                ? <button type="button" onClick={() => setActiveScreen('assistant')} className={btnLine}>{p.meetIn3d}</button>
+                : <a href={pathFor(lang, 'premium')} className={btnLine}>{p.onlinePassExpired}</a>}
+            </div>
+          ) : dolls.length === 0 ? (
             <p className="text-sm text-chu-phu">{p.noDolls}</p>
           ) : (
             <ul className="space-y-3">

@@ -18,6 +18,7 @@ export const SCREEN_PATH: Record<ActiveScreen, string> = {
   contact: 'contact',
   auth: 'login',
   profile: 'account',
+  premium: 'premium',
 };
 
 export const pathFor = (lang: Lang, screen: ActiveScreen): string =>
