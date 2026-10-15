@@ -166,6 +166,19 @@ try
     builder.Services.AddSingleton<IStorageService, R2StorageService>();
     builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
 
+    // ── V4-11: nén phản hồi (JSON) — giảm băng thông ra khỏi Cloud Run ──────
+    builder.Services.AddResponseCompression(o =>
+    {
+        // EnableForHttps an toàn ở đây vì không có phản hồi nào trộn bí mật với dữ liệu khách nhập trong cùng body nén
+        // (BREACH) — token nằm trong cookie, không trong body.
+        o.EnableForHttps = true;
+        o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
+        o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+        // Giữ danh sách MIME mặc định (không có text/event-stream, audio/*, image/*, zip) — KHÔNG thêm event-stream.
+    });
+    builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+    builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+
     // ── V3-21: sức khoẻ hệ thống ────────────────────────────────────────────
     builder.Services.AddSingleton<Infrastructure.Services.Health.IHealthCounter, Infrastructure.Services.Health.HealthCounterService>();
     builder.Services.AddSingleton(sp => Infrastructure.Services.Health.HealthExternalSettings.FromEnv(builder.Configuration["FrontendUrl"]));
@@ -660,6 +673,9 @@ try
     // Bật FORCE_HTTPS_SCHEME=true trên Cloud Run. ponytail: thay bằng TRUSTED_PROXIES khi có dải IP proxy cố định (TASK-V32).
     if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")
         app.Use((ctx, next) => { ctx.Request.Scheme = "https"; return next(); });
+
+    // V4-11: nén bọc mọi phản hồi phía sau (kể cả lỗi).
+    app.UseResponseCompression();
 
     // 1. Push TraceId vào Serilog LogContext cho mọi log trong request này.
     app.Use(async (ctx, next) =>

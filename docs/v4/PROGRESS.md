@@ -25,10 +25,21 @@
 | V4-07 | ✅ | `99bd8e7`, `94e7d31` |
 | V4-08 | ✅ | `145c742` |
 | V4-09 | ⏸ commit 1 xong; commit 2 (URL workflow) chờ chủ dự án làm xong bước tay 5 | xem mục dưới |
-| V4-10 | ✅ | xem mục dưới |
-| V4-11 … V4-28 | ⬜ chưa làm | — |
+| V4-10 | ✅ | `feed3f4` |
+| V4-11 | ✅ | xem mục dưới |
+| V4-12 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-11 — Nén phản hồi API (brotli/gzip), không nén SSE — ✅
+- Ngày: 2026-10-15
+- Commit: `perf(api): V4-11 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: `Program.cs` (`AddResponseCompression` brotli + gzip mức Fastest, MIME mặc định; `UseResponseCompression()` ngay trước bước (1) TraceId), TẠO `CompressionTests.cs` (4 test)
+- Kiểm chứng: test mới trước khi sửa | 2 FAIL (br, gzip) + 2 PASS (không header, SSE) · `dotnet test --filter Compression|ChatLimits|TtsBudget|ErrorHandling` | 27/27 PASS · `verify.ps1` | PASS (633 backend, 523 jest, 0 tsc)
+- Lệch so với task: test SSE tự seed dòng `hanoi_knowledge` nếu chưa có (không phụ thuộc thứ tự test).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy BE; `curl -s -o /dev/null -w "%{size_download}\n" -H "Accept-Encoding: br" https://api.vitale.com.vn/api/v1/collections` so với không header ⇒ nhỏ hơn rõ; chat 1 câu ⇒ chữ vẫn hiện dần.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-10 — Job nền theo lịch đo 12 giờ, bỏ dọn mỗi lần khởi động — ✅
 - Ngày: 2026-10-15
