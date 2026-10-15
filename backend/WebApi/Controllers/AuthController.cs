@@ -276,6 +276,7 @@ public class AuthController : BaseController
 
         // 5. Create account
         var account = PassportAccount.CreateWithEmailPassword(request.Email, passwordHash, request.FullName);
+        var verificationToken = account.GenerateEmailVerificationToken(); // V4-26: token gốc chỉ đi trong thư
         await _accounts.CreateAsync(account, ct);
 
         // 6. Link to current traveler or create new traveler
@@ -292,7 +293,7 @@ public class AuthController : BaseController
         {
             var emailSent = await _emailService.SendEmailVerificationAsync(
                 request.Email,
-                account.EmailVerificationToken!,
+                verificationToken,
                 NormalizeLanguage(request.Language),
                 ct);
 
@@ -444,13 +445,13 @@ public class AuthController : BaseController
         }
 
         // 3. Generate reset token
-        account.GeneratePasswordResetToken();
+        var resetToken = account.GeneratePasswordResetToken();
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send reset email
         var emailSent = await _emailService.SendPasswordResetAsync(
             account.Email,
-            account.PasswordResetToken!,
+            resetToken,
             NormalizeLanguage(null),
             ct);
 
@@ -527,13 +528,13 @@ public class AuthController : BaseController
         }
 
         // Generate new token
-        account.GenerateEmailVerificationToken();
+        var verificationToken = account.GenerateEmailVerificationToken();
         await _accounts.UpdateAsync(account, ct);
 
         // Send email
         await _emailService.SendEmailVerificationAsync(
             account.Email,
-            account.EmailVerificationToken!,
+            verificationToken,
             NormalizeLanguage(null),
             ct);
 

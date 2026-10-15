@@ -31,14 +31,18 @@ public class AuthFlowTests
         var register = await client.PostAsJsonAsync("/api/v1/auth/register", account);
         register.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var state = await _factory.WithDbAsync(db => db.PassportAccounts
-            .Where(a => a.Email == account.email)
-            .Select(a => new { a.IsEmailVerified, a.EmailVerificationToken })
-            .SingleAsync());
-
-        state.IsEmailVerified.Should().BeFalse("tài khoản mới phải chờ xác minh email (F-032)");
+        // V4-26: DB chỉ giữ SHA-256 của token ⇒ sinh token gốc mới (như thư "gửi lại xác minh") để bấm link.
+        var (verified, token) = await _factory.WithDbAsync(async db =>
         {
-            var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={state.EmailVerificationToken}");
+            var a = await db.PassportAccounts.SingleAsync(x => x.Email == account.email);
+            var raw = a.GenerateEmailVerificationToken();
+            await db.SaveChangesAsync();
+            return (a.IsEmailVerified, raw);
+        });
+
+        verified.Should().BeFalse("tài khoản mới phải chờ xác minh email (F-032)");
+        {
+            var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={token}");
             verify.StatusCode.Should().Be(HttpStatusCode.OK, "verify-email trả: {0}", await verify.Content.ReadAsStringAsync());
         }
     }
@@ -149,9 +153,9 @@ public class AuthFlowTests
         var token = await _factory.WithDbAsync(async db =>
         {
             var a = await db.PassportAccounts.SingleAsync(x => x.Email == account.email);
-            a.GeneratePasswordResetToken();
+            var raw = a.GeneratePasswordResetToken(); // V4-26: token gốc (DB giữ SHA-256)
             await db.SaveChangesAsync();
-            return a.PasswordResetToken!;
+            return raw;
         });
 
         const string newPassword = "IntegrationTest456!";

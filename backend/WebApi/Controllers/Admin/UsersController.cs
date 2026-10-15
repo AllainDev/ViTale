@@ -132,16 +132,17 @@ public class UsersController : StaffControllerBase
         var taken = await _db.PassportAccounts.AnyAsync(a => a.Email == email, ct);
         if (taken) throw new AppException("USER_EMAIL_TAKEN", 409, "Email already in use.");
         PassportAccount acc;
-        try { acc = PassportAccount.CreateByAdmin(email, body.FullName); }
+        string inviteToken; // V4-26: token gốc chỉ đi trong thư, DB giữ SHA-256
+        try { acc = PassportAccount.CreateByAdmin(email, body.FullName, out inviteToken); }
         catch (ArgumentException ex) { throw Invalid(ex.ParamName ?? "body"); }
 
         _db.PassportAccounts.Add(acc);
         await _db.SaveChangesAsync(ct);
         await _audit.LogAsync(StaffAuditActions.UserCreated, "user", acc.Id.ToString(), acc.Email, ct: ct);
 
-        if (body.SendInvite && acc.PasswordResetToken != null)
+        if (body.SendInvite)
         {
-            try { await _email.SendPasswordResetAsync(acc.Email, acc.PasswordResetToken, "en", ct); }
+            try { await _email.SendPasswordResetAsync(acc.Email, inviteToken, "en", ct); }
             catch (Exception ex) { /* ghi log warning qua healthcheck — không chặn tạo user */ _ = ex; }
         }
         return StatusCode(201, new { id = acc.Id, email = acc.Email });
@@ -165,12 +166,11 @@ public class UsersController : StaffControllerBase
             {
                 var taken = await _db.PassportAccounts.AnyAsync(a => a.Id != acc.Id && a.Email == newEmail, ct);
                 if (taken) throw new AppException("USER_EMAIL_TAKEN", 409, "Email already in use.");
-                acc.ChangeEmailByAdmin(newEmail);
+                var verificationToken = acc.ChangeEmailByAdmin(newEmail);
                 changes.Add("email");
                 // đổi email ⇒ thu hồi phiên + gửi mail xác minh
                 await _sessionRevoker.RevokeAllAsync(acc.Id, ct);
-                if (acc.EmailVerificationToken != null)
-                    await _email.SendEmailVerificationAsync(acc.Email, acc.EmailVerificationToken, "en", ct);
+                await _email.SendEmailVerificationAsync(acc.Email, verificationToken, "en", ct);
             }
         }
         if (changes.Count == 0) return Ok(new { id = acc.Id });
@@ -255,10 +255,9 @@ public class UsersController : StaffControllerBase
     {
         var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
         if (acc.IsEmailVerified) throw new AppException("USER_ALREADY_VERIFIED", 409, "Tài khoản đã được xác thực trước đó");
-        acc.GenerateEmailVerificationToken();
+        var verificationToken = acc.GenerateEmailVerificationToken();
         await _db.SaveChangesAsync(ct);
-        if (acc.EmailVerificationToken != null)
-            await _email.SendEmailVerificationAsync(acc.Email, acc.EmailVerificationToken, "en", ct);
+        await _email.SendEmailVerificationAsync(acc.Email, verificationToken, "en", ct);
         await _audit.LogAsync(StaffAuditActions.UserVerificationSent, "user", acc.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = acc.Id });
     }
@@ -267,10 +266,9 @@ public class UsersController : StaffControllerBase
     public async Task<IActionResult> SendReset(Guid id, CancellationToken ct)
     {
         var acc = await _db.PassportAccounts.FirstOrDefaultAsync(a => a.Id == id, ct) ?? throw NotFound();
-        acc.GeneratePasswordResetToken();
+        var resetToken = acc.GeneratePasswordResetToken();
         await _db.SaveChangesAsync(ct);
-        if (acc.PasswordResetToken != null)
-            await _email.SendPasswordResetAsync(acc.Email, acc.PasswordResetToken, "en", ct);
+        await _email.SendPasswordResetAsync(acc.Email, resetToken, "en", ct);
         await _audit.LogAsync(StaffAuditActions.UserResetSent, "user", acc.Id.ToString(), string.Empty, ct: ct);
         return Ok(new { id = acc.Id });
     }

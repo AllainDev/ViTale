@@ -30,16 +30,17 @@ public class PassportAccountRepository : IPassportAccountRepository
         return _db.PassportAccounts.FirstOrDefaultAsync(a => a.Email == e, ct);
     }
 
+    // V4-26: DB chỉ giữ SHA-256 của token ⇒ băm token trong link rồi so (vẫn dùng chỉ mục của cột).
     public Task<PassportAccount?> GetByEmailVerificationTokenAsync(string token, CancellationToken ct = default)
     {
-        return _db.PassportAccounts
-            .FirstOrDefaultAsync(a => a.EmailVerificationToken == token, ct);
+        var h = Domain.Common.TokenHash.Sha256Hex(token);
+        return _db.PassportAccounts.FirstOrDefaultAsync(a => a.EmailVerificationToken == h, ct);
     }
 
     public Task<PassportAccount?> GetByPasswordResetTokenAsync(string token, CancellationToken ct = default)
     {
-        return _db.PassportAccounts
-            .FirstOrDefaultAsync(a => a.PasswordResetToken == token, ct);
+        var h = Domain.Common.TokenHash.Sha256Hex(token);
+        return _db.PassportAccounts.FirstOrDefaultAsync(a => a.PasswordResetToken == h, ct);
     }
 
     public async Task<PassportAccount> CreateAsync(PassportAccount account, CancellationToken ct = default)

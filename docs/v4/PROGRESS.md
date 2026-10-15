@@ -40,10 +40,26 @@
 | V4-22 | 🟡 phần agent xong ở nhánh `v4-22-sitemap` (chờ bước tay bật bán thật) | `00efcf9` (nhánh) |
 | V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | `b9680cb` |
 | V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | `a93ac71` … `7164951` |
-| V4-25 | ✅ (chờ deploy + thử tay) | xem mục dưới |
-| V4-26 … V4-28 | ⬜ chưa làm | — |
+| V4-25 | ✅ (chờ deploy + thử tay) | `96f615b` |
+| V4-26 | ✅ (chờ migration + deploy BE) | xem mục dưới |
+| V4-27 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-26 — Lưu token xác minh email / đặt lại mật khẩu dạng SHA-256 — ✅ (chờ migration + deploy BE)
+- Ngày: 2026-10-15
+- Commit: `fix(security): V4-26 …` (hash ở mục task kế tiếp). Commit V4-25: `96f615b`
+- File đã sửa / tạo: TẠO `Domain/Common/TokenHash.cs` (`NewRaw`, `Sha256Hex`, `Matches` — `FixedTimeEquals`), `Domain/Entities/PassportAccount.cs` (2 hàm sinh token trả token gốc, lưu băm; `VerifyEmail` / `ResetPassword` so băm; `CreateByAdmin(…, out rawResetToken)` giữ hạn 72 giờ; `ChangeEmailByAdmin` trả token gốc), `Infrastructure/Repositories/PassportAccountRepository.cs` (băm trước khi tra), `WebApi/Controllers/AuthController.cs`, `WebApi/Controllers/Admin/UsersController.cs` (gửi thư bằng giá trị trả về), migration `20261015145555_HashAccountTokens` (2 câu `UPDATE` của task; `Down` không làm gì — không đảo được băm), TẠO `WebApi.IntegrationTests/TokenHashTests.cs` (5 test + SMTP giả `TokenCapturingEmail` bắt token trong link), sửa `AuthFlowTests.cs`, `PasswordUpgradeTests.cs`, `AdminVerifyEmailTests.cs`, `Domain.Tests/Entities/PassportAccountAdminTests.cs`
+- Kiểm chứng: `dotnet test --filter "TokenHash|AuthFlow|UserAdmin|AdminVerifyEmail|PasswordUpgrade|PassportAccount"` | PASS (8 domain + 38 integration) · `grep -rn "\.EmailVerificationToken\|\.PasswordResetToken" backend/WebApi --include=*.cs` | chỉ còn `PasswordResetTokenExpiresAt` (kiểm hạn) — không còn chỗ đọc token để gửi thư · `verify.ps1` | PASS (697 backend, 561 jest, 0 tsc)
+- Lệch so với task:
+  - `CreateWithEmailPassword` không còn tự sinh token (trước đây gán token ngay khi tạo) — `Register` gọi `GenerateEmailVerificationToken()` lấy token gốc trước khi lưu; đây là nơi gọi duy nhất ngoài test.
+  - Cột 2 token là `text` (không `HasMaxLength`) ⇒ không nới độ dài, không sửa `ApplicationDbContext`.
+  - Test cũ đọc thuộc tính token: lấy token gốc từ thư (SMTP giả) hoặc sinh lại token qua DB trong test; test migration chạy **đúng câu SQL** của migration qua lớp con `HashAccountTokensUp` (không chép SQL vào test), chạy 2 lần để kiểm không băm 2 lần.
+  - Thêm `TokenHash.NewRaw()` (1 chỗ sinh token gốc cho 2 hàm) thay vì gọi `RandomNumberGenerator` 2 nơi.
+  - Test viết sau code (cùng commit).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: tạo nhánh Neon sao lưu ⇒ chạy migration `HashAccountTokens` ⇒ deploy BE **ngay sau** (giữa 2 bước link mới do bản cũ phát ra sẽ hỏng — làm liền tay, giờ ít người). Thử: đăng ký tài khoản thử ⇒ bấm link xác minh; quên mật khẩu ⇒ đặt lại.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-25 — Thêm `Permissions-Policy`, bỏ `X-XSS-Protection` — ✅ (chờ deploy + thử tay trên điện thoại)
 - Ngày: 2026-10-15

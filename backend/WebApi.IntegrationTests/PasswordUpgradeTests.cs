@@ -28,7 +28,7 @@ public class PasswordUpgradeTests
         await _factory.WithDbAsync(async db =>
         {
             var account = PassportAccount.CreateWithEmailPassword(email, BCrypt.Net.BCrypt.HashPassword(password, 4), "Legacy User");
-            account.VerifyEmail(account.EmailVerificationToken!);
+            account.MarkEmailVerified();
             db.PassportAccounts.Add(account);
             await db.SaveChangesAsync();
             return 0;
