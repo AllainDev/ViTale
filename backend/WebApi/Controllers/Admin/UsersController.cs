@@ -9,6 +9,7 @@ using Domain.Constants;
 using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
+using Infrastructure.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -26,11 +27,13 @@ public class UsersController : StaffControllerBase
     private readonly ISubscriptionService _subs;
 
     private readonly IStorageService _storage;
+    private readonly AccountDataEraser _eraser;
 
     public UsersController(ApplicationDbContext db, IEmailService email, IStaffAudit audit, AccountSessionRevoker sessionRevoker,
-        ISubscriptionService subs, IStorageService storage)
+        ISubscriptionService subs, IStorageService storage, AccountDataEraser eraser)
     {
         _storage = storage;
+        _eraser = eraser;
         _db = db;
         _email = email;
         _audit = audit;
@@ -281,11 +284,10 @@ public class UsersController : StaffControllerBase
         if (!acc.IsDeleted) throw new AppException("CONFLICT", 409, "Soft-delete the account before anonymizing.");
         if (acc.AnonymizedAt is not null) return Ok(new { id = acc.Id });
         var avatar = acc.AvatarKey;
-        acc.Anonymize(DateTime.UtcNow);
-        await _db.SaveChangesAsync(ct);
+        var erased = await _eraser.EraseAsync(acc, DateTime.UtcNow, ct); // V4-27: + chat / check-in / tem / XP, ẩn liên hệ trong phiếu
         if (avatar is not null) await _storage.DeleteAsync(avatar, ct); // ảnh đại diện là dữ liệu cá nhân
         await _sessionRevoker.RevokeAllAsync(acc.Id, ct);
-        await _audit.LogAsync(StaffAuditActions.UserAnonymized, "user", acc.Id.ToString(), string.Empty, ct: ct);
+        await _audit.LogAsync(StaffAuditActions.UserAnonymized, "user", acc.Id.ToString(), erased.ToString(), ct: ct);
         return Ok(new { id = acc.Id });
     }
 

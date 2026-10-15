@@ -8,7 +8,8 @@ namespace Infrastructure.Services;
 
 /// <summary>
 /// Dọn dữ liệu cũ: app_error_logs &gt; 30 ngày, refresh_tokens hết hạn &gt; 7 ngày, staff_sessions hết hạn &gt; 30 ngày,
-/// claim_failures &gt; 1 ngày, analytics_events &gt; 90 ngày, traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>).
+/// claim_failures &gt; 1 ngày, analytics_events &gt; 90 ngày, traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>),
+/// V4-27 (Q9): tin nhắn chat &gt; 12 tháng, toạ độ GPS check-in &gt; 12 tháng.
 /// V4-10: chạy qua HealthSnapshotService (workflow 12 giờ), khi lần dọn trước &gt; 24 giờ — không còn là hosted service
 /// (trước đây chạy lại sau MỖI lần Cloud Run khởi động lạnh).
 /// </summary>
@@ -82,9 +83,22 @@ public sealed class MaintenanceCleanupService
         var emailLogs = await db.EmailSendLogs
             .Where(e => e.SentAt < now.AddDays(-2))
             .ExecuteDeleteAsync(ct);
+        // V4-27 (Q9): chat giữ 12 tháng; phiên không còn tin nhắn (chat_sessions không có created_at ⇒ started_at).
+        var chatMessages = await db.Database.ExecuteSqlRawAsync(
+            "DELETE FROM chat_messages WHERE created_at < now() - interval '12 months'", ct);
+        var chatSessions = await db.Database.ExecuteSqlRawAsync("""
+            DELETE FROM chat_sessions s WHERE s.started_at < now() - interval '12 months'
+              AND NOT EXISTS (SELECT 1 FROM chat_messages m WHERE m.session_id = s.id)
+            """, ct);
+        // V4-27 (Q9): check-in > 12 tháng chỉ giữ địa điểm — toạ độ về 0,0 (quy ước "không có GPS" của CheckinRecordRepository).
+        // Giữ bản ghi ⇒ tem, XP không đổi.
+        var checkinGps = await db.Database.ExecuteSqlRawAsync("""
+            UPDATE checkin_records SET latitude = 0, longitude = 0, accuracy = NULL
+            WHERE created_at < now() - interval '12 months' AND (latitude <> 0 OR longitude <> 0 OR accuracy IS NOT NULL)
+            """, ct);
 
         _logger.LogInformation(
-            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Events} analytics events, {Travelers} empty anonymous travelers, {EmailLogs} email send logs removed",
-            logs, tokens, sessions, claimFails, events, travelers, emailLogs);
+            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Events} analytics events, {Travelers} empty anonymous travelers, {EmailLogs} email send logs, {ChatMessages} chat messages, {ChatSessions} chat sessions removed; {CheckinGps} check-in GPS cleared",
+            logs, tokens, sessions, claimFails, events, travelers, emailLogs, chatMessages, chatSessions, checkinGps);
     }
 }

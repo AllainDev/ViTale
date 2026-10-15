@@ -41,10 +41,47 @@
 | V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | `b9680cb` |
 | V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | `a93ac71` … `7164951` |
 | V4-25 | ✅ (chờ deploy + thử tay) | `96f615b` |
-| V4-26 | ✅ (chờ migration + deploy BE) | xem mục dưới |
-| V4-27 … V4-28 | ⬜ chưa làm | — |
+| V4-26 | ✅ (chờ migration + deploy BE) | `b8fe940` |
+| V4-27 | ✅ (chờ duyệt Bước 0 + deploy) | xem mục dưới |
+| V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-27 — Riêng tư: xoá vĩnh viễn tài khoản xoá cả chat / check-in / tem; tự xoá chat + GPS quá 12 tháng — ✅ (chờ chủ dự án duyệt bảng Bước 0 + deploy)
+- Ngày: 2026-10-15
+- Commit: `fix(privacy): V4-27 …` (hash ở mục task kế tiếp). Commit V4-26: `b8fe940`
+- **Bước 0 — báo cáo** (không dừng chờ duyệt — chế độ chạy liền; bảng chưa có trong mục 1–2 dùng mặc định ghi ở cột "Xử lý"). Kiểm kê từ `ApplicationDbContextModelSnapshot.cs` + `ApplicationDbContext.cs` (cùng danh sách bảng với Bước 0 V4-06 — DB dev đang chậm migration nên không chạy `pg_constraint` trên đó):
+
+  | Bảng (cột) | Tham chiếu | Xử lý |
+  |---|---|---|
+  | `chat_messages` (qua `session_id`), `chat_sessions` (`traveler_id`) | traveler | **Xoá** (mục 1) |
+  | `checkin_records` (`traveler_id`) | traveler | **Xoá** (mục 1) |
+  | `user_stamps`, `user_badges`, `xp_transactions`, `user_gamification_profiles` (`user_id`) | traveler | **Xoá** (mục 1) |
+  | `stamps` (`traveler_id`) — bảng tem cũ | traveler | **Xoá** — mặc định: "xoá tài khoản xoá cả tem" (Q9) |
+  | `chat_ip_accounts` (`traveler_id`, `ip_hash`) | traveler | **Xoá** — mặc định: băm IP là dữ liệu cá nhân, chỉ dùng chống lạm dụng |
+  | `customer_requests` (`traveler_id`, `email`, `account_email`) | traveler + email tài khoản | **Ẩn** (mục 1): `name='(đã xoá)'`, `email` = email ẩn danh của tài khoản, `phone`/`account_email` = null |
+  | `passport_accounts` | — | **Ẩn** như cũ (`acc.Anonymize`) |
+  | `payment_orders` (`account_id`, `traveler_id`), `payment_events`, `premium_subscriptions` (`traveler_id`) | tài khoản + traveler | **Giữ** (mục 2) |
+  | `doll_tokens` (`user_id`), `doll_token_events` (`actor_traveler_id`) | traveler | **Giữ** — câu hỏi mục 7: mặc định (a) |
+  | `staff_audit_logs` | — | **Giữ** (mục 2) |
+  | `travelers` (`linked_account_id`) | tài khoản | **Giữ** dòng — `payment_orders` FK Restrict; chỉ còn id + cài đặt (`preferences`) |
+  | `traveler_vouchers` (`traveler_id`) | traveler | **Giữ** — mặc định: `VoucherRepository` đếm lượt nhận theo voucher (hạn mức / đối soát đối tác); không có dữ liệu liên hệ |
+  | `chat_daily_usage`, `chat_quota_usage` (`traveler_id`) | traveler | **Giữ** — mặc định: chỉ bộ đếm câu hỏi / token, không nội dung |
+  | `refresh_tokens` (`traveler_id`) | traveler | **Giữ** — đã thu hồi (`AccountSessionRevoker`), tự xoá 7 ngày sau hạn |
+  | `analytics_events`, `app_error_logs.actor` | traveler | **Giữ** — tự xoá 90 / 30 ngày (như V4-06 đã duyệt) |
+
+- File đã sửa / tạo: TẠO `backend/Infrastructure/Services/AccountDataEraser.cs` (+ `AccountErasureCounts`), `WebApi/Program.cs` (DI `AddScoped`), `WebApi/Controllers/Admin/UsersController.cs` (`Anonymize` gọi `EraseAsync`; audit summary ghi số dòng từng loại, không email), `Infrastructure/Services/MaintenanceCleanupService.cs` (3 câu dọn 12 tháng, đếm vào log), `frontend/src/app/privacy/page.tsx` (mục "How long we keep data" / "Thời gian lưu giữ"), TẠO `backend/WebApi.IntegrationTests/AccountErasureTests.cs` (2 test: xoá vĩnh viễn — 2 traveler, chat 3 tin, 2 check-in + tem + huy hiệu + XP + tem cũ + IP, 2 phiếu, đơn paid + gói; tài khoản khác không bị đụng; chạy lại lần 2 OK · dọn 12 tháng)
+- Kiểm chứng: `dotnet test --filter "AccountErasure|UserAdmin|AdminUserStaffExtras|AnonymousTraveler"` | 19/19 PASS · `verify.ps1` | PASS (699 backend, 561 jest, 0 tsc)
+- Lệch so với task:
+  - Bước 0 không dừng chờ duyệt (bảng trên); thêm vào danh sách **Xoá** 2 bảng ngoài mục 1: `stamps` (tem cũ), `chat_ip_accounts`; các bảng ngoài mục 1–2 khác: **Giữ** (lý do trong bảng).
+  - `EraseAsync(PassportAccount acc, DateTime nowUtc, ct)` thay `EraseAsync(Guid accountId, ct)`: gọi luôn `acc.Anonymize` + lưu **trong cùng transaction** với các câu xoá (không có trạng thái "đã xoá dữ liệu nhưng tài khoản chưa ẩn danh"); email cũ đọc trước `Anonymize`, email ẩn danh lấy từ `acc.Email` sau `Anonymize` (không chép định dạng). Transaction chạy trong execution strategy (Npgsql bật retry — như `PaymentService`).
+  - `chat_sessions` **không có** `created_at` ⇒ câu dọn phiên dùng `started_at`.
+  - Câu dọn GPS thêm `OR accuracy IS NOT NULL` vào điều kiện (bản ghi toạ độ 0 nhưng còn độ chính xác cũng được dọn).
+  - `/privacy`: `updated` đã là 15/10/2026 (V4-21) ⇒ không đổi. Câu chứng từ thanh toán ghi "order code, amount, time" như task; mục "Payments" sẵn có đã ghi thêm thông báo thanh toán được lưu.
+  - Test viết sau code (cùng commit). Không thêm test FE cho `/privacy` (task không yêu cầu).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: duyệt bảng Bước 0 (đặc biệt 2 bảng thêm **Xoá** và `traveler_vouchers` **Giữ**); trả lời câu hỏi búp bê (mặc định (a) giữ nguyên); deploy BE + FE (không có migration); dọn 12 tháng tự chạy ở lần đo sức khoẻ kế tiếp — xem log `Maintenance cleanup: … chat messages … check-in GPS cleared`.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-26 — Lưu token xác minh email / đặt lại mật khẩu dạng SHA-256 — ✅ (chờ migration + deploy BE)
 - Ngày: 2026-10-15
