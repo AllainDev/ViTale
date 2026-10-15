@@ -22,8 +22,24 @@
 | V4-04 | ✅ | `7951a78` |
 | V4-05 | ✅ | `7efe46f` |
 | V4-06 | ✅ | `fb9e77f` |
-| V4-07 | ✅ | `99bd8e7` + xem mục dưới |
-| V4-08 … V4-28 | ⬜ chưa làm | — |
+| V4-07 | ✅ | `99bd8e7`, `94e7d31` |
+| V4-08 | ✅ | xem mục dưới |
+| V4-09 … V4-28 | ⬜ chưa làm | — |
+
+> Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-08 — Cookie `SameSite=Lax` + `Secure`, HSTS 1 ngày — ✅
+- Ngày: 2026-10-15
+- Commit: `fix(security): V4-08 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: `AuthController.cs` (4 chỗ `SameSite = Lax`; `IsProductionCookieMode` theo `IWebHostEnvironment`; xoá `vitale_session` cùng `Domain`), `AnonymousIdentityMiddleware.WriteSessionCookie` (`Secure = !IsDevelopment`, `Lax`), `Program.cs` (HSTS `max-age=86400` ngoài Development), `frontend/public/_headers`, TẠO `CookieFlagsTests.cs` (5 test)
+- Kiểm chứng: test mới trước khi sửa | 3 FAIL (thiếu Secure / HSTS) · `dotnet test --filter CookieFlags|AuthFlow|Hardening|AnonymousTraveler|OAuthSignIn` | 32/32 PASS · `verify.ps1` | PASS (624 backend, 519 jest, 0 tsc)
+- Lệch so với task:
+  - `ViTaleApiFactory` chạy môi trường **Development** (plan ghi "không phải Development") ⇒ test hành vi production dùng host `WithWebHostBuilder(UseEnvironment("Production"))`; thêm 1 test Development (Lax, không Secure) và kiểm Development không có HSTS.
+  - `IsProductionCookieMode` đổi từ đọc `_config["ASPNETCORE_ENVIRONMENT"]` sang `IWebHostEnvironment.IsDevelopment()` (cùng kết quả trên production; cần để test được, và khớp cách middleware session làm).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy BE + FE; thử tay đăng nhập email / Google / Facebook, F5, chờ 20 phút rồi thao tác, đăng xuất (Chrome + Safari iPhone); `curl -sI https://api.vitale.com.vn/api/v1/collections | grep -i strict` và `curl -sI https://vitale.com.vn/ | grep -i strict` ⇒ `max-age=86400`. Sau 7 ngày ổn định giao agent nâng HSTS lên 1 năm. Bản xem trước `*.workers.dev` không đăng nhập được nữa (chấp nhận theo plan).
+- Effort đề xuất cho task kế tiếp: M
+
 
 ## TASK-V4-07 — TTS bắt đăng nhập, trần ký tự, câu cố định dùng MP3 làm sẵn — ✅
 - Ngày: 2026-10-15

@@ -629,8 +629,9 @@ public class AuthController : BaseController
     // Private Helpers
     // ════════════════════════════════════════════════════════════════════
 
-    private bool IsProductionCookieMode => !string.Equals(
-        _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
+    // V4-08: theo môi trường host (không đọc biến ASPNETCORE_ENVIRONMENT thô) — Development ⇒ http://localhost, không Secure.
+    private bool IsProductionCookieMode =>
+        !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment();
 
     private string? GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -670,7 +671,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Expires = DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
             Path = "/"
         });
@@ -679,7 +680,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Expires = DateTime.UtcNow.AddDays(Domain.Common.Constants.RefreshTokenLifetimeDays),
             Path = RefreshCookiePath
         });
@@ -697,7 +698,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Path = "/"
         });
 
@@ -705,11 +706,17 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Path = RefreshCookiePath
         });
 
-        Response.Cookies.Delete("vitale_session", new CookieOptions { Path = "/" });
+        // V4-08: cùng Domain như lúc ghi (AnonymousIdentityMiddleware.WriteSessionCookie), nếu không trình duyệt bỏ qua lệnh xoá.
+        var sessionDomain = Environment.GetEnvironmentVariable("COOKIE_DOMAIN") ?? "localhost";
+        Response.Cookies.Delete("vitale_session", new CookieOptions
+        {
+            Path = "/",
+            Domain = sessionDomain.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? null : sessionDomain,
+        });
         // V4-02 (L3): cookie ngoài của Google/Facebook (scheme Cookies mặc định).
         Response.Cookies.Delete(".AspNetCore.Cookies", new CookieOptions { Path = "/" });
     }

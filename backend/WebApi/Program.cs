@@ -690,6 +690,9 @@ try
         ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
+        // V4-08: HSTS 1 ngày (nâng 1 năm sau 7 ngày ổn định). Không includeSubDomains / preload.
+        if (!app.Environment.IsDevelopment())
+            ctx.Response.Headers["Strict-Transport-Security"] = "max-age=86400";
         await next();
     });
 

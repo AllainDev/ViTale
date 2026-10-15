@@ -85,14 +85,13 @@ public class AnonymousIdentityMiddleware
     internal static void WriteSessionCookie(HttpContext context, Guid travelerId)
     {
         var cookieDomain = Environment.GetEnvironmentVariable("COOKIE_DOMAIN") ?? "localhost";
-        var isSecure = !cookieDomain.Contains("localhost", StringComparison.OrdinalIgnoreCase);
 
         var cookieOptions = new CookieOptions
         {
             HttpOnly = true,
-            Secure = isSecure,
-            // Cross-site: SameSite=None (yeu cau Secure=true). Local: Lax (HTTP ok).
-            SameSite = isSecure ? SameSiteMode.None : SameSiteMode.Lax,
+            // V4-08: FE và API cùng site ⇒ Lax đủ; Secure trừ Development (http://localhost).
+            Secure = !context.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment(),
+            SameSite = SameSiteMode.Lax,
             MaxAge = TimeSpan.FromDays(30),
             Path = "/"
         };
