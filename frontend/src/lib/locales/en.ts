@@ -700,6 +700,7 @@ export const en: Messages = {
     delete: "Delete",
     deleteConfirm: "Delete this conversation? This cannot be undone.",
     maiThinking: "Nàng Tấm is thinking…",
+    voiceLimit: "Today's voice limit is used up — text still works. Voice resets tomorrow.",
     listen: "Listen",
     stopListening: "Stop reading",
     ttsError: "Could not read aloud — tap to retry",

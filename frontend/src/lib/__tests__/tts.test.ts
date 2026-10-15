@@ -1,4 +1,12 @@
-import { feedSpeech, revealLimit, sentenceCut, setSpeechEnabled, stopSpeech } from '../tts';
+import { feedSpeech, isVoiceBudgetExhausted, revealLimit, sentenceCut, setSpeechEnabled, stopSpeech } from '../tts';
+import { speechChunks } from '../speechChunks';
+import { DEMO_ANSWERS } from '../../content/demoChat';
+
+// V4-07: bảng MP3 tĩnh để trống (mỗi test tự thêm khoá cần) ⇒ đoạn nào cũng đi qua fetch để ghi lại.
+const mockStatic: Record<string, string> = {};
+jest.mock('../../content/staticSpeech', () => ({ get STATIC_SPEECH() { return mockStatic; } }));
+
+const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('sentenceCut', () => {
   it('chưa đủ câu dài ⇒ chờ', () => {
@@ -55,5 +63,47 @@ describe('feedSpeech', () => {
     feedSpeech('m3', a + 'Sáng sớm người ta đi bộ quanh hồ.', true);
     expect(bodies).toEqual([a.trim()]);
     expect(revealLimit('m3')).toBeNull();
+  });
+
+  // V4-07: đoạn gửi đi không phụ thuộc tốc độ chữ đến ⇒ khớp bảng MP3 tĩnh do script sinh bằng speechChunks.
+  const demoTexts = DEMO_ANSWERS.flatMap((d, i) => [[`demo-${i + 1}-en`, d.en], [`demo-${i + 1}-vi`, d.vi]]);
+  it.each(demoTexts)('%s: từng ký tự / từng khối 3 ký tự / cả câu 1 lần ⇒ cùng các đoạn như speechChunks', (name, text) => {
+    const expected = speechChunks(text);
+
+    for (let i = 1; i < text.length; i++) feedSpeech(`${name}-c`, text.slice(0, i), false);
+    feedSpeech(`${name}-c`, text, true);
+    expect(bodies).toEqual(expected);
+
+    bodies.length = 0;
+    for (let i = 3; i < text.length; i += 3) feedSpeech(`${name}-3`, text.slice(0, i), false);
+    feedSpeech(`${name}-3`, text, true);
+    expect(bodies).toEqual(expected);
+
+    bodies.length = 0;
+    feedSpeech(`${name}-all`, text, true);
+    expect(bodies).toEqual(expected);
+  });
+
+  it('đoạn có trong bảng MP3 tĩnh ⇒ không gọi API (kể cả đoạn "" không có gì để đọc)', () => {
+    mockStatic['Nón ba tầm là chiếc nón rộng vành của phụ nữ Bắc Bộ xưa.'] = '/audio/tts/acc-nonBaTam-vi-01.mp3';
+    mockStatic['[SMILE]'] = '';
+    feedSpeech('s1', 'Nón ba tầm là chiếc nón rộng vành của phụ nữ Bắc Bộ xưa. [SMILE]', true);
+    expect(global.fetch).not.toHaveBeenCalled();
+    delete mockStatic['Nón ba tầm là chiếc nón rộng vành của phụ nữ Bắc Bộ xưa.'];
+    delete mockStatic['[SMILE]'];
+  });
+
+  it('429 TTS_BUDGET_EXHAUSTED ⇒ câu trả lời đó báo hết lượt giọng đọc', async () => {
+    global.fetch = jest.fn(async () => ({
+      ok: false,
+      status: 429,
+      json: async () => ({ errorCode: 'TTS_BUDGET_EXHAUSTED', details: { scope: 'user', resetAt: '2000-01-01T00:00:00Z' } }),
+    }) as Response) as unknown as typeof fetch;
+
+    feedSpeech('b1', 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi.', true);
+    await flush();
+
+    expect(isVoiceBudgetExhausted('b1')).toBe(true);
+    expect(isVoiceBudgetExhausted('khac')).toBe(false);
   });
 });

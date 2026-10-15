@@ -703,6 +703,7 @@ export const vi = {
     delete: "Xoá",
     deleteConfirm: "Xoá cuộc trò chuyện này? Không khôi phục được.",
     maiThinking: "Nàng Tấm đang suy nghĩ…",
+    voiceLimit: "Hôm nay đã hết lượt giọng đọc — chữ vẫn hiện đủ. Mai giọng đọc dùng lại được.",
     listen: "Nghe Nàng Tấm đọc",
     stopListening: "Dừng đọc",
     ttsError: "Chưa đọc được — bấm để thử lại",

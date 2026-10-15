@@ -1,4 +1,8 @@
 import { API_BASE_URL } from '@/lib/apiBase';
+import { STATIC_SPEECH } from '@/content/staticSpeech';
+import { sentenceCut } from './speechChunks';
+
+export { sentenceCut };
 
 /**
  * Giọng Nàng Tấm. Câu trả lời được đọc MỘT lần: chữ stream về tới đâu, câu nào đã trọn thì gửi TTS câu đó
@@ -25,11 +29,7 @@ export function isSpeechPlaying(): boolean {
   return current?.state === 'playing';
 }
 
-// ── Đọc trực tiếp theo câu ───────────────────────────────────────────────────
-/** Đoạn ngắn hơn mức này thì gom với câu sau (tránh gọi TTS cho "1." hay "Ừ."). */
-const MIN_CHUNK = 40;
-/** Ranh giới câu: dấu kết câu + khoảng trắng, hoặc xuống dòng. */
-const BOUNDARY = /[.!?…:;](?=\s)|\n/g;
+// ── Đọc trực tiếp theo câu (cắt câu: lib/speechChunks.ts) ───────────────────
 
 interface Chunk { start: number; end: number; url: Promise<string | null> }
 interface Live {
@@ -47,18 +47,20 @@ interface Live {
 }
 let live: Live | null = null;
 
-/** Phần câu đã trọn trong `rest` (độ dài cắt), hoặc 0 nếu chưa đủ. */
-export function sentenceCut(rest: string, done: boolean): number {
-  if (done) return rest.length;
-  let cut = 0;
-  for (const m of rest.matchAll(BOUNDARY)) {
-    const end = m.index! + m[0].length;
-    if (end >= MIN_CHUNK) { cut = end; break; }
-  }
-  return cut;
+/**
+ * V4-07: hết trần ký tự giọng đọc (429 TTS_BUDGET_EXHAUSTED) ⇒ tới `until` không gọi API nữa, chỉ phát MP3 tĩnh.
+ * `hitId` = câu trả lời hiện dòng báo. Mất khi tải lại trang (lần sau gọi API nhận 429 và báo lại 1 lần — chấp nhận).
+ */
+let voiceBudget: { hitId: string; until: number } | null = null;
+
+export function isVoiceBudgetExhausted(id: string): boolean {
+  return voiceBudget?.hitId === id;
 }
 
-async function fetchTts(text: string): Promise<string | null> {
+async function fetchTts(id: string, text: string): Promise<string | null> {
+  // Câu demo / chấm vàng: MP3 làm sẵn (khách cũng nghe được, không gọi API). "" = đoạn không có gì để đọc.
+  if (Object.prototype.hasOwnProperty.call(STATIC_SPEECH, text)) return STATIC_SPEECH[text] || null;
+  if (voiceBudget && Date.now() < voiceBudget.until) return null;
   try {
     const res = await fetch(`${API_BASE_URL}/chat/tts`, {
       method: 'POST',
@@ -66,7 +68,16 @@ async function fetchTts(text: string): Promise<string | null> {
       credentials: 'include',
       body: JSON.stringify({ text }),
     });
-    if (!res.ok || res.status === 204) return null; // 204: câu chỉ có nguồn/link ⇒ không đọc
+    if (res.status === 429) {
+      const body = await res.json().catch(() => null) as { errorCode?: string; details?: { resetAt?: string } } | null;
+      if (body?.errorCode === 'TTS_BUDGET_EXHAUSTED' && !(voiceBudget && Date.now() < voiceBudget.until)) {
+        voiceBudget = { hitId: id, until: Date.parse(body.details?.resetAt ?? '') || Date.now() + 3_600_000 };
+        notify();
+      }
+      return null;
+    }
+    // 204: câu chỉ có nguồn/link ⇒ không đọc; 401 TTS_LOGIN_REQUIRED (khách) ⇒ im như lỗi khác
+    if (!res.ok || res.status === 204) return null;
     return URL.createObjectURL(await res.blob());
   } catch {
     return null;
@@ -138,7 +149,7 @@ export function feedSpeech(id: string, text: string, done: boolean): void {
     const start = l.offset;
     l.offset += cut;
     const chunk = rest.slice(0, cut).trim();
-    if (chunk) l.queue.push({ start, end: l.offset, url: fetchTts(chunk) });
+    if (chunk) l.queue.push({ start, end: l.offset, url: fetchTts(id, chunk) });
     else l.revealed = Math.max(l.revealed, l.offset);
   }
   if (done) l.done = true;
@@ -159,7 +170,7 @@ export function stopSpeech(): void {
   audio = null;
   if (live) {
     silenced = live.id;
-    live.urls.forEach((u) => URL.revokeObjectURL(u));
+    live.urls.forEach((u) => { if (u.startsWith('blob:')) URL.revokeObjectURL(u); });
     live = null;
   }
   if (current) setCurrent(null);

@@ -21,8 +21,23 @@
 | V4-03 | ✅ | `5797de5` |
 | V4-04 | ✅ | `7951a78` |
 | V4-05 | ✅ | `7efe46f` |
-| V4-06 | ✅ | xem mục dưới |
-| V4-07 … V4-28 | ⬜ chưa làm | — |
+| V4-06 | ✅ | `fb9e77f` |
+| V4-07 | ✅ | `99bd8e7` + xem mục dưới |
+| V4-08 … V4-28 | ⬜ chưa làm | — |
+
+## TASK-V4-07 — TTS bắt đăng nhập, trần ký tự, câu cố định dùng MP3 làm sẵn — ✅
+- Ngày: 2026-10-15
+- Commit: `99bd8e7` (BE) + commit `feat(chat): V4-07 …` (FE, hash ghi ở mục task kế tiếp); `8f50543` sửa LESSONS (L-016)
+- File đã sửa / tạo: BE `ChatController.TextToSpeech` (401 `TTS_LOGIN_REQUIRED`; `TryAddTtsCharsAsync` người rồi hệ thống, hệ thống vượt ⇒ hoàn phần người; 429 `TTS_BUDGET_EXHAUSTED` `details{scope,resetAt}`), `ChatDailyUsage.TtsChars` + migration `AddTtsChars` (1 cột), `ChatDailyUsageRepository`, `.env.example`, TẠO `TtsBudgetTests` (6). FE TẠO `lib/speechChunks.ts`, `content/staticSpeech.ts` (sinh), `scripts/gen-static-tts.ts`, `public/audio/tts/*.mp3` (34 file, 2,9 MB), `content/__tests__/staticSpeech.test.ts`; sửa `lib/tts.ts`, `CompanionChatOverlay.tsx` (`VoiceLimitNote`), locale `chat.voiceLimit`, `tts.test.ts`.
+- Kiểm chứng: `dotnet test --filter TtsBudget` | 6/6 PASS · `npm test -- tts staticSpeech` | 30/30 PASS (staticSpeech FAIL trước khi chạy script — đúng dự kiến) · `verify.ps1` | PASS (619 backend, 519 jest, 0 tsc)
+- Lệch so với task:
+  - Đoạn chỉ có thẻ action hoặc dòng "Nguồn:/Source:" (server trả 204) ghi vào bảng với giá trị `""` ⇒ khách không gọi `/chat/tts` cho đoạn đó (nếu không, tab Network vẫn có `/chat/tts` — trái mục Kiểm chứng tay). 7 đoạn như vậy.
+  - Dòng báo hết lượt giọng đặt ở cuối, trong bong bóng câu trả lời.
+  - `ForSpeech` tự thêm dấu chấm cuối câu ⇒ test dùng văn bản kết thúc bằng "." để đếm đúng ký tự.
+  - Script chạy bằng tài khoản production của chủ dự án (mật khẩu `dev@vitale.vn` trên production khác bản dev).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy **FE trước** ⇒ Neon tạo nhánh sao lưu ⇒ migration `AddTtsChars` ⇒ BE, đặt `TTS_DAILY_CHARS_PER_USER=20000`, `TTS_GLOBAL_DAILY_CHARS=300000` trên Cloud Run. Sau deploy: `curl -s -o /dev/null -w "%{http_code}" -X POST https://api.vitale.com.vn/api/v1/chat/tts -H "Content-Type: application/json" -d '{"text":"Xin chào"}'` ⇒ `401`; khách bấm 3 chip demo + chạm 2 chấm vàng ⇒ có giọng, tab Network không có `/chat/tts`.
+- Effort đề xuất cho task kế tiếp: xem V4-08
 
 ## TASK-V4-06 — Chỉ tạo traveler ẩn danh khi cần + dọn traveler rác — ✅
 - Ngày: 2026-10-15
