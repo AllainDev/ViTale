@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -51,6 +52,10 @@ public class AuthFlowTests
 
         var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
         login.StatusCode.Should().Be(HttpStatusCode.OK);
+        // V4-24 (L1): JWT chỉ ở cookie HttpOnly — body không có khoá jwt/token.
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        body.TryGetProperty("jwt", out _).Should().BeFalse();
+        body.TryGetProperty("token", out _).Should().BeFalse();
 
         var cookies = login.Headers.GetValues("Set-Cookie").ToList();
         cookies.Should().Contain(c => c.StartsWith("vitale_jwt="));
@@ -90,6 +95,8 @@ public class AuthFlowTests
 
         var refresh = await client.PostAsync("/api/v1/auth/refresh", null);
         refresh.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await refresh.Content.ReadFromJsonAsync<JsonElement>()).TryGetProperty("token", out _)
+            .Should().BeFalse("V4-24 (L1): refresh không trả JWT trong body");
 
         var secondRefreshCookie = refresh.Headers.GetValues("Set-Cookie")
             .First(c => c.StartsWith("vitale_refresh_token="));

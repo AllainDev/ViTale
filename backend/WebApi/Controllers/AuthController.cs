@@ -213,9 +213,7 @@ public class AuthController : BaseController
 
         WriteAuthCookies(newJwt, newRawRefresh);
 
-        return Ok(new RefreshTokenResponse(
-            DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
-            newJwt));
+        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes)));
     }
 
     /// <summary>POST /api/v1/auth/logout — thu hồi refresh token ở server rồi xoá cookie.</summary>
@@ -386,10 +384,9 @@ public class AuthController : BaseController
         // M-5: Never log PII email at Info level in production logs.
         _logger.LogInformation("User logged in: TravelerId={TravelerId}", traveler.Id);
 
+        // V4-24 (L1): JWT chỉ trong cookie HttpOnly (IssueSessionAsync), không trả trong body.
         return Ok(new
         {
-            token = jwt,
-            jwt = jwt,
             user = new { id = traveler.Id, email = account.Email, fullName = account.FullName, hasPassword = account.PasswordHash != null },
             expiresAt = DateTime.UtcNow.AddMinutes(15),
             traveler = new TravelerDto(traveler.Id, account.Email, true)

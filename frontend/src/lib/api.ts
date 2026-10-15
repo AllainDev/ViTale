@@ -81,11 +81,6 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 // ─── Auth ───────────────────────────────────────────────────────────────────
 export const authApi = {
-  linkAccount: (provider: 'google' | 'facebook', idToken: string) =>
-    request<{ token: string; isNewAccount: boolean }>('/auth/link-account', {
-      method: 'POST',
-      body: JSON.stringify({ provider, idToken }),
-    }),
   // Refresh reads the vitale_jwt cookie server-side — no body token needed
   refresh: () =>
     request<{ expiresAt: string }>('/auth/refresh', { method: 'POST' }),

@@ -40,7 +40,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: `grep -rn "link-account" backend --include=*.cs` chỉ ra dòng rate limit — không controller nào có route này. Nút Facebook dùng `/auth/login/Facebook` (luồng server), nên trang `auth/facebook/callback` (luồng implicit, gọi `authApi.linkAccount`) không ai tới. `01-CONTRACTS` mục B và V4-24 (L1) vẫn nhắc `/auth/link-account`.
 - **Vì sao không sửa ngay**: ngoài phạm vi V4-02.
 - **Đề xuất**: V4-24 xoá trang `auth/facebook/callback`, `authApi.linkAccount`, dòng rate limit; bỏ `/auth/link-account` khỏi L1.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý ở TASK-V4-24 (phần L1: xoá trang, `authApi.linkAccount`, luật rate limit)
 
 ### V4-004 — Thông báo hết lượt ghi cứng "50 câu" cho chủ búp bê, mặc định thật là 30
 - **Phát hiện khi làm**: TASK-V4-04

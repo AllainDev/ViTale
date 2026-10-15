@@ -350,7 +350,6 @@ try
                 ("/api/v1/me/avatar",                false, 10,  60),  // đổi/xoá ảnh đại diện
                 ("/api/v1/checkins",                 false, 10,  60),
                 ("/api/v1/vouchers/claim",           false, 5,   60),
-                ("/api/v1/auth/link-account",        true,  10,  60),
                 ("/api/v1/auth/login",               true,  5,   60),
                 ("/api/v1/auth/refresh",             true,  30,  60),
                 ("/api/v1/auth/profile",             false, 300, 60),
