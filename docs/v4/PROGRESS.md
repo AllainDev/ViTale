@@ -27,11 +27,26 @@
 | V4-09 | ⏸ commit 1 xong; commit 2 (URL workflow) chờ chủ dự án làm xong bước tay 5 | xem mục dưới |
 | V4-10 | ✅ | `feed3f4` |
 | V4-11 | ✅ | `d7ffae8` |
-| V4-12 | ✅ (chờ chủ dự án xem ảnh so sánh trước khi deploy) | xem mục dưới |
-| V4-13 | ✅ | xem mục dưới |
-| V4-14 … V4-28 | ⬜ chưa làm | — |
+| V4-12 | ✅ (chờ chủ dự án xem ảnh so sánh trước khi deploy) | `85d1d17` |
+| V4-13 | ✅ | `3f99bb9` |
+| V4-14 | ✅ | xem mục dưới |
+| V4-15 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-14 — Thanh toán P1: bảng, cấu hình, điều kiện mua, cấp Premium — ✅
+- Ngày: 2026-10-15
+- Commit: `feat(payments): V4-14 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: TẠO `Domain/Entities/PaymentOrder.cs` (hằng `Statuses`, `Providers`), `PaymentEvent.cs` (`Outcomes`, `outcome` null được); `PremiumSubscription.CreatePaid`; DbContext (2 bảng, unique `code` / `provider_order_id` / `provider_payment_id` / `(provider, provider_event_id)`, index desc, FK Restrict, `payload jsonb`) + migration `AddPayments` (chỉ 2 bảng); TẠO `Infrastructure/Services/Payments/PaymentCode.cs`, `PaymentOptions.cs`, `PaymentService.cs` (`CheckEligibilityAsync`, `CreateOrderAsync`, `MarkPaidAndGrantAsync`); `Program.cs` (DI); `.env.example`; `MaintenanceCleanupService` (+1 dòng `NOT EXISTS payment_orders`); TẠO `PaymentCoreTests.cs` (8 test)
+- Kiểm chứng: `dotnet test --filter PaymentCore` | 8/8 PASS · `verify.ps1` | PASS (647 backend, 523 jest, 0 tsc)
+- Lệch so với task:
+  - `PAYMENTS_ENABLED=true` chỉ bắt buộc 3 bí mật PayPal (`PAYPAL_CLIENT_ID/SECRET/WEBHOOK_ID`); thiếu bí mật SePay không tắt cả hệ thống — webhook SePay (V4-16) tự từ chối khi thiếu `SEPAY_WEBHOOK_SECRET`. Lý do: PayPal làm trước (D8), SePay có thể duyệt chậm hơn.
+  - `MarkPaidAndGrantAsync` chạy trong `CreateExecutionStrategy()` (Npgsql bật retry ⇒ transaction tự mở bị chặn) — cùng cách `UnitOfWork.ExecuteInTransactionAsync`.
+  - Thêm 1 dòng `NOT EXISTS payment_orders` vào SQL dọn traveler ẩn danh (V4-06: luật "bảng mới chứa id traveler PHẢI thêm"; FK Restrict sẽ làm lệnh dọn lỗi).
+  - G1 (`PAYMENTS_TEST_EMAILS`) làm theo mặc định (chủ dự án chốt "mục G theo mặc định").
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: không (migration chạy ở V4-22).
+- Effort đề xuất cho task kế tiếp: H
 
 ## TASK-V4-13 — Thư khách không chứa tên tự nhập, tối đa 3 thư/địa chỉ/24 giờ — ✅
 - Ngày: 2026-10-15

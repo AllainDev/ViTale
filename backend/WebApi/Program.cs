@@ -114,6 +114,10 @@ try
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatDailyUsageRepository, ChatDailyUsageRepository>();
     builder.Services.AddScoped<Infrastructure.Services.EmailRecipientThrottle>(); // V4-13
+    // V4-14: thanh toán Premium — cấu hình đọc 1 lần, lõi cấp Premium.
+    builder.Services.AddSingleton(sp => Infrastructure.Services.Payments.PaymentOptions.From(
+        sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>().CreateLogger("Payments")));
+    builder.Services.AddScoped<Infrastructure.Services.Payments.PaymentService>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
     // Freemium (Dương) — lượt theo tài khoản (chat_quota_usage), gói Premium, lời chào upsell.
     builder.Services.AddSingleton(TimeProvider.System);

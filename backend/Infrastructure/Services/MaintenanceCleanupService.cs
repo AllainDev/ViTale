@@ -27,13 +27,14 @@ public sealed class MaintenanceCleanupService
         DELETE FROM travelers t
         WHERE t."IsAnonymous" AND t.linked_account_id IS NULL
           AND t.created_at < now() - interval '30 days'
-          -- Có FK, ON DELETE CASCADE (xoá traveler là mất luôn dữ liệu)
+          -- Có FK (CASCADE: xoá traveler là mất luôn dữ liệu; payment_orders RESTRICT: xoá sẽ lỗi)
           AND NOT EXISTS (SELECT 1 FROM chat_sessions x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM refresh_tokens x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM checkin_records x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM chat_quota_usage x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM premium_subscriptions x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM chat_ip_accounts x WHERE x.traveler_id = t.id)
+          AND NOT EXISTS (SELECT 1 FROM payment_orders x WHERE x.traveler_id = t.id) -- V4-14, FK Restrict
           -- Không có FK (id traveler lưu trần — xoá traveler sẽ để lại dữ liệu mồ côi)
           AND NOT EXISTS (SELECT 1 FROM customer_requests x WHERE x.traveler_id = t.id)
           AND NOT EXISTS (SELECT 1 FROM stamps x WHERE x.traveler_id = t.id)

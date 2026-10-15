@@ -59,6 +59,8 @@ public class ApplicationDbContext : DbContext
     public DbSet<ChatIpAccount> ChatIpAccounts => Set<ChatIpAccount>();
     public DbSet<AnalyticsEvent> AnalyticsEvents => Set<AnalyticsEvent>();
     public DbSet<EmailSendLog> EmailSendLogs => Set<EmailSendLog>();
+    public DbSet<PaymentOrder> PaymentOrders => Set<PaymentOrder>();
+    public DbSet<PaymentEvent> PaymentEvents => Set<PaymentEvent>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -648,6 +650,60 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Questions).HasColumnName("questions").HasDefaultValue(0);
             e.Property(x => x.Tokens).HasColumnName("tokens").HasDefaultValue(0);
             e.Property(x => x.TtsChars).HasColumnName("tts_chars").HasDefaultValue(0);
+        });
+
+        // ── PaymentOrder / PaymentEvent (V4-14 — docs/v4/10-THANH-TOAN-PREMIUM.md mục 4) ──
+        modelBuilder.Entity<PaymentOrder>(e =>
+        {
+            e.ToTable("payment_orders");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Code).HasColumnName("code").HasMaxLength(16).IsRequired();
+            e.Property(x => x.TravelerId).HasColumnName("traveler_id").IsRequired();
+            e.Property(x => x.AccountId).HasColumnName("account_id").IsRequired();
+            e.Property(x => x.Provider).HasColumnName("provider").HasMaxLength(16).IsRequired();
+            e.Property(x => x.Product).HasColumnName("product").HasMaxLength(32).IsRequired();
+            e.Property(x => x.Currency).HasColumnName("currency").HasColumnType("char(3)").IsRequired();
+            e.Property(x => x.AmountMinor).HasColumnName("amount_minor").IsRequired();
+            e.Property(x => x.Status).HasColumnName("status").HasMaxLength(20).IsRequired();
+            e.Property(x => x.ProviderOrderId).HasColumnName("provider_order_id").HasMaxLength(64);
+            e.Property(x => x.ProviderPaymentId).HasColumnName("provider_payment_id").HasMaxLength(64);
+            e.Property(x => x.PaidAmountMinor).HasColumnName("paid_amount_minor");
+            e.Property(x => x.Language).HasColumnName("language").HasColumnType("char(2)").IsRequired();
+            e.Property(x => x.ConsentAt).HasColumnName("consent_at").IsRequired();
+            e.Property(x => x.CreatedAt).HasColumnName("created_at").IsRequired();
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            e.Property(x => x.PaidAt).HasColumnName("paid_at");
+            e.Property(x => x.SeenAt).HasColumnName("seen_at");
+            e.Property(x => x.RefundedAt).HasColumnName("refunded_at");
+            e.Property(x => x.SubscriptionId).HasColumnName("subscription_id");
+            e.Property(x => x.ManagerNote).HasColumnName("manager_note").HasMaxLength(500);
+            e.HasIndex(x => x.Code).IsUnique();
+            e.HasIndex(x => x.ProviderOrderId).IsUnique();
+            e.HasIndex(x => x.ProviderPaymentId).IsUnique();
+            e.HasIndex(x => new { x.TravelerId, x.CreatedAt }).IsDescending(false, true);
+            e.HasIndex(x => new { x.Status, x.CreatedAt }).IsDescending(false, true);
+            e.HasOne<Traveler>().WithMany().HasForeignKey(x => x.TravelerId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PassportAccount>().WithMany().HasForeignKey(x => x.AccountId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<PremiumSubscription>().WithMany().HasForeignKey(x => x.SubscriptionId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<PaymentEvent>(e =>
+        {
+            e.ToTable("payment_events");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id").ValueGeneratedNever();
+            e.Property(x => x.Provider).HasColumnName("provider").HasMaxLength(16).IsRequired();
+            e.Property(x => x.ProviderEventId).HasColumnName("provider_event_id").HasMaxLength(80).IsRequired();
+            e.Property(x => x.EventType).HasColumnName("event_type").HasMaxLength(60).IsRequired();
+            e.Property(x => x.OrderId).HasColumnName("order_id");
+            e.Property(x => x.Outcome).HasColumnName("outcome").HasMaxLength(24);
+            e.Property(x => x.AmountMinor).HasColumnName("amount_minor");
+            e.Property(x => x.Currency).HasColumnName("currency").HasColumnType("char(3)");
+            e.Property(x => x.Payload).HasColumnName("payload").HasColumnType("jsonb").IsRequired();
+            e.Property(x => x.ReceivedAt).HasColumnName("received_at").IsRequired();
+            e.HasIndex(x => new { x.Provider, x.ProviderEventId }).IsUnique();
+            e.HasOne<PaymentOrder>().WithMany().HasForeignKey(x => x.OrderId).OnDelete(DeleteBehavior.Restrict);
         });
 
         // ── EmailSendLog (V4-13) — đếm thư khách tự kích theo địa chỉ nhận (SHA-256) ──
