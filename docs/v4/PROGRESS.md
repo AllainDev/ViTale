@@ -39,10 +39,22 @@
 | V4-21 | ✅ (chờ duyệt văn bản) | `12ec962` |
 | V4-22 | 🟡 phần agent xong ở nhánh `v4-22-sitemap` (chờ bước tay bật bán thật) | `00efcf9` (nhánh) |
 | V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | `b9680cb` |
-| V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | xem mục dưới |
-| V4-25 … V4-28 | ⬜ chưa làm | — |
+| V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | `a93ac71` … `7164951` |
+| V4-25 | ✅ (chờ deploy + thử tay) | xem mục dưới |
+| V4-26 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-25 — Thêm `Permissions-Policy`, bỏ `X-XSS-Protection` — ✅ (chờ deploy + thử tay trên điện thoại)
+- Ngày: 2026-10-15
+- Commit: `fix(security): V4-25 …` (hash ở mục task kế tiếp). Commit V4-24: `a93ac71` · `ee75628` · `5baf873` · `d0f0605` · `7164951`
+- File đã sửa: `frontend/public/_headers` (khối `/*`: bỏ `X-XSS-Protection`, thêm `Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), serial=(), bluetooth=(), browsing-topics=()`), `backend/WebApi/Program.cs` (bỏ `X-XSS-Protection`, thêm `Permissions-Policy: camera=(), microphone=(), geolocation=()`), `WebApi.IntegrationTests/HealthEndpointTests.cs` (+ kiểm `Permissions-Policy`, không còn `X-XSS-Protection`)
+- Kiểm chứng: `dotnet test --filter "Hardening|CookieFlags|HealthEndpoint"` | 13/13 PASS · `verify.ps1` | PASS (692 backend, 561 jest, 0 tsc) · `curl -sI https://vitale.com.vn/vi` và thử quyền trên điện thoại — sau deploy (việc tay)
+- Lệch so với task:
+  - Không có test nào kiểm `X-XSS-Protection` (grep rỗng) ⇒ thêm kiểm header mới vào test header sẵn có `HealthEndpointTests.SecurityHeaders_ArePresent` (bộ lọc mục 5 không chứa test đó — chạy thêm `HealthEndpoint`).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy FE + BE; `curl -sI https://vitale.com.vn/vi | grep -i "permissions-policy\|x-xss"` ⇒ có `permissions-policy`, không `x-xss-protection`; trên điện thoại: quét QR, bấm ghi âm câu hỏi, check-in GPS ⇒ trình duyệt vẫn hỏi quyền và chạy.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-24 — Dọn dẹp: JWT khỏi body, email khỏi log, SSL bắt buộc, gỡ thư viện thừa, xoá file rác — ✅ (5 commit; chờ chủ dự án duyệt bảng Bước 0)
 - Ngày: 2026-10-15

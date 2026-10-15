@@ -713,7 +713,8 @@ try
     {
         ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
         ctx.Response.Headers["X-Frame-Options"] = "DENY";
-        ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+        // V4-25: API chỉ trả JSON / âm thanh — không cần quyền trình duyệt nào. Bỏ X-XSS-Protection (trình duyệt đã bỏ, từng gây rò rỉ).
+        ctx.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
         // V4-08: HSTS 1 ngày (nâng 1 năm sau 7 ngày ổn định). Không includeSubDomains / preload.

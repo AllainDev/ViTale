@@ -36,5 +36,8 @@ public class HealthEndpointTests
         res.Headers.GetValues("X-Content-Type-Options").Should().Contain("nosniff");
         res.Headers.GetValues("X-Frame-Options").Should().Contain("DENY");
         res.Headers.GetValues("Referrer-Policy").Should().Contain("strict-origin-when-cross-origin");
+        // V4-25
+        res.Headers.GetValues("Permissions-Policy").Should().ContainSingle().Which.Should().Be("camera=(), microphone=(), geolocation=()");
+        res.Headers.Contains("X-XSS-Protection").Should().BeFalse();
     }
 }
