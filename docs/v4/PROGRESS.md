@@ -38,10 +38,43 @@
 | V4-20 | ✅ code + test (chờ Manager thử sandbox) | `e39db12` |
 | V4-21 | ✅ (chờ duyệt văn bản) | `12ec962` |
 | V4-22 | 🟡 phần agent xong ở nhánh `v4-22-sitemap` (chờ bước tay bật bán thật) | `00efcf9` (nhánh) |
-| V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | xem mục dưới |
-| V4-24 … V4-28 | ⬜ chưa làm | — |
+| V4-23 | ✅ (chờ kiểm dữ liệu email + migration) | `b9680cb` |
+| V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | xem mục dưới |
+| V4-25 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-24 — Dọn dẹp: JWT khỏi body, email khỏi log, SSL bắt buộc, gỡ thư viện thừa, xoá file rác — ✅ (5 commit; chờ chủ dự án duyệt bảng Bước 0)
+- Ngày: 2026-10-15
+- Commit: L1 `a93ac71` · L7 `ee75628` · L9 `5baf873` · L10 `d0f0605` · L11 `chore: V4-24 …` (hash ở mục task kế tiếp). Commit V4-23: `b9680cb`
+- **Bước 0 — báo cáo** (không dừng chờ duyệt — chế độ chạy liền; chỉ xoá thứ không có nơi đọc):
+
+  | File / gói | Trong git? | Nơi tham chiếu (ngoài chính nó, ngoài `docs/`) | Xử lý |
+  |---|---|---|---|
+  | `chat_stream_q1…q10_report.txt`, `chat_test_results.txt`, `test-jwt.cs` | đã xoá từ `df54b97` | `scripts/test_chat_v4.ps1` **ghi** `chat_test_results.txt` (không đọc) | chỉ thêm `.gitignore` |
+  | `list_pretty.txt` | có | `scripts/db_format_output.ps1` **ghi** ra | `git rm` |
+  | `swagger.json` | có | chỉ đường dẫn runtime `/swagger/v1/swagger.json` (Program.cs), không phải file này | `git rm` |
+  | `swagger2.json`, `test_api.json` | có | không | `git rm` |
+  | `v327_data.html` | có | `scripts/db_format_full_table.ps1` **ghi** ra | `git rm` |
+  | `.superpowers/sdd/workspace/kb-debug-last.txt` | có | không | `git rm` (các file khác trong `workspace/` vẫn được theo dõi) |
+  | `backend/obj/Api.EntityFrameworkCore.targets` | có | không (không còn project `Api`) | `git rm` |
+  | `data_export_vi.csv` | có | **đọc** bởi `scripts/db_format_full_table.ps1`, `db_format_output.ps1`, `db_prettify_for_user.ps1`; ghi bởi `db_export.ps1` | **giữ** — chờ chủ dự án trả lời |
+  | npm `@supabase/supabase-js`, `@microsoft/signalr`, `html2canvas`, `@types/html2canvas`, `jwt-decode`, `@react-oauth/google` | — | 0 chỗ (`grep` ts/tsx/js/mjs/cjs/json, trừ `package*.json`, `node_modules`, `.next`, `out`) | `npm uninstall` |
+  | Log có email (11 dòng) | — | `AuthController.cs` 301, 306, 419, 435, 442, 459, 462, 505; `SmtpEmailService.cs` 201, 227, 233 | thay bằng `{AccountId}` / `{Subject}` / bỏ tham số |
+
+- File đã sửa / tạo / xoá: **L1** `RefreshTokenResponse.cs` (bỏ `Token`), XOÁ `LoginResponse.cs`, `LinkAccountResponse.cs`, `AuthController.cs` (login + refresh không trả JWT), `Program.cs` (bỏ luật rate limit `/auth/link-account`), XOÁ `frontend/src/app/auth/facebook/callback/page.tsx`, `lib/api.ts` (bỏ `authApi.linkAccount`), `AuthFlowTests.cs` (+ kiểm body), `FINDINGS.md` (V4-003 ✅) · **L7** `AuthController.cs`, `SmtpEmailService.cs` · **L9** `Program.cs` (`NormalizePostgresConnectionString` thành `public static` của `Program`, mặc định `Require`), TẠO `ConnectionStringTests.cs` (9 ca) · **L10** `package.json`, `package-lock.json` · **L11** 7 file `git rm`, `.gitignore`; `docs/LESSONS.md` (L-019)
+- Kiểm chứng: `dotnet test --filter "ConnectionStringTests|AuthFlowTests"` | 16/16 PASS · `grep -rn "{Email}" backend --include=*.cs \| grep -i Log` | rỗng · `npm run build` | PASS · `verify.ps1` | PASS (692 backend, 561 jest, 0 tsc) · lần verify đầu: `tsc 2 error` giả do `.next/**/types/validator.ts` cũ còn trỏ trang vừa xoá ⇒ xoá `.next/dev/types`, build lại (L-019)
+- Lệch so với task:
+  - **Bước 0 không dừng chờ duyệt**: làm báo cáo (bảng trên), chỉ xoá file / gói không có nơi đọc; giữ `data_export_vi.csv`.
+  - L1: không test nào đọc JWT từ body (đều tự sinh bằng `IAuthenticationService.GenerateJwt`) ⇒ **không** tạo `Utils/AuthCookie.cs`; thêm kiểm "body không có `jwt`/`token`" vào `AuthFlowTests` (login + refresh). `LoginResponse`, `LinkAccountResponse` không còn nơi dùng (login trả object ẩn danh) ⇒ xoá 2 file thay vì bỏ trường. `/auth/link-account` không tồn tại ⇒ xoá trang `auth/facebook/callback`, `authApi.linkAccount`, luật rate limit (theo đề xuất FINDINGS V4-003).
+  - L7: `SmtpEmailService` log `Subject` thay địa chỉ nhận; giữ `LogDebug("Email body")` của chế độ giả lập (chỉ khi không cấu hình SMTP — máy dev).
+  - L9: thêm test (trước đây hàm cục bộ trong `Program.cs`, không test được); IPv6 khác `::1` ⇒ `Require`.
+  - L11: mẫu `.gitignore` neo ở gốc (`/swagger*.json` …) để không chặn nhầm file cùng tên trong thư mục con; `bin/`, `obj/` đã có (`[Bb]in/`, `[Oo]bj/`); thêm `.playwright-mcp/` (ảnh / log của công cụ trình duyệt).
+  - 1 lần `verify.ps1` + `npm run build` cho trạng thái cuối của cả 5 phần (các phần độc lập), rồi tách 5 commit theo phần (2 file có thay đổi của 2 phần — `AuthController.cs`, `Program.cs` — stage theo hunk).
+- Bài học mới: L-019 (xoá trang Next ⇒ `.next/**/types/validator.ts` cũ làm `tsc`/build lỗi giả).
+- FINDINGS mới: không (V4-003 ✅)
+- Việc chủ dự án phải làm tay: duyệt bảng Bước 0; trả lời có xoá `data_export_vi.csv` không; deploy BE + FE; sau deploy: đăng nhập web, F5, chờ 20 phút thao tác (làm mới phiên), đăng xuất — đều chạy. Máy build FE khác máy này: không cần gì (`.next` sạch).
+- Effort đề xuất cho task kế tiếp: L
 
 ## TASK-V4-23 — Hiệu năng: traveler 1 lần/request (async), email tài khoản chữ thường dùng chỉ mục — ✅ (chờ chủ dự án kiểm dữ liệu trước migration)
 - Ngày: 2026-10-15
