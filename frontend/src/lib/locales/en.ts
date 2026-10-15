@@ -860,8 +860,6 @@ export const en: Messages = {
     confirming: "Confirming your payment…",
     paypalSlow: "PayPal is still processing — you'll get an email when it's done.",
     failed: "The payment didn't go through.",
-    celebrateTitle: "Congratulations!",
-    celebrateCaption: "Premium until {date}",
     qr: {
       title: "Scan to pay by bank transfer",
       alt: "Bank transfer QR code for {amount} to {bank}",
@@ -880,6 +878,15 @@ export const en: Messages = {
       help: "If you've paid but Premium isn't unlocked after 30 minutes, send an Account support request with code {code}.",
       helpLink: "Open the Contact page",
     },
+  },
+  // V4-19: unlock & celebration effect (components/dolls/UnlockCelebration).
+  celebrate: {
+    title: "Congratulations!",
+    qr: "Your doll is unlocked",
+    online: "Premium until {date}",
+    stamp: "Unlocked",
+    chatWith: "Chat with {name}",
+    skipHint: "Tap to skip",
   },
   // Freemium quota (chat)
   quota: {

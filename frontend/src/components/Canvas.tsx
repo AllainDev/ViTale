@@ -8,7 +8,8 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
 import ContactScreen from "./contact/ContactScreen";
-import PremiumScreen, { PremiumCelebrationDialog } from "./premium/PremiumScreen";
+import PremiumScreen, { NANG_TAM_IMAGE } from "./premium/PremiumScreen";
+import UnlockCelebration from "./dolls/UnlockCelebration";
 import { usePaymentCelebration } from "./premium/usePaymentCelebration";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
@@ -245,11 +246,14 @@ export default function Canvas({
         )}
 
         {unseenOrder && (
-          <PremiumCelebrationDialog
-            lang={currentLanguage === 'vi' ? 'vi' : 'en'}
+          <UnlockCelebration
+            variant="online"
+            language={currentLanguage === 'vi' ? 'vi' : 'en'}
+            imageUrl={NANG_TAM_IMAGE}
+            name="Nàng Tấm"
             premiumUntil={unseenOrder.premiumUntil}
             onClose={dismissUnseen}
-            onChat={() => { dismissUnseen(); setActiveScreen('assistant'); }}
+            onContinue={() => { dismissUnseen(); setActiveScreen('assistant'); }}
           />
         )}
 

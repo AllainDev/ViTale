@@ -132,3 +132,10 @@
 - **Chuyện gì xảy ra**: thêm L-015 bằng Edit với `old_string` là nửa đầu dòng cuối của L-014 ⇒ nửa sau dòng đó bị đẩy xuống cuối L-015; `diff --stat` hiện `8 +, 1 -` (thêm mục mới mà lại có dòng bị xoá) mới phát hiện, sau khi đã commit.
 - **Nguyên nhân gốc**: chỉ chép đoạn đầu dòng làm `old_string` cho ngắn.
 - **Cách phòng tránh (BẮT BUỘC làm)**: thêm khối mới sau một dòng ⇒ `old_string` phải là TRỌN dòng đó (hoặc neo vào dòng tiêu đề kế tiếp). Trước commit, đọc `--stat`: chỉ thêm nội dung mà có dòng `-` ⇒ xem `git diff` dòng đó trước khi commit.
+
+### L-017 — Dừng `next dev` chạy nền bằng TaskStop ⇒ tiến trình node vẫn sống, `next dev` sau báo "Another next dev server is already running"
+- **Ngày / task**: 2026-10-15 / TASK-V4-19 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: chạy `npx next dev -p 3100` nền để quay video, dừng bằng TaskStop; Playwright sau đó không dựng được web server (`Exit code: 1`) vì node của dev server cũ vẫn nghe cổng 3100 và giữ khoá `.next/dev`.
+- **Nguyên nhân gốc**: trên Windows, dừng shell cha không giết tiến trình con `node`.
+- **Cách phòng tránh (BẮT BUỘC làm)**: sau khi dừng dev server tự chạy, kiểm `netstat -ano | grep -E ":<cổng> " | grep LISTEN`; còn ⇒ `taskkill //PID <pid> //F` (chỉ PID mình đã khởi động). Ưu tiên để Playwright tự dựng `webServer` thay vì tự chạy `next dev`.

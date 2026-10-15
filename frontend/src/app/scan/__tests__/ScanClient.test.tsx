@@ -85,9 +85,13 @@ describe('ScanClient', () => {
       });
       render(<ScanClient />);
 
-      expect(await screen.findByText('Đã mở khoá! Cùng trò chuyện với nàng nhé.')).toBeInTheDocument();
+      // V4-19: hiệu ứng mới — chữ ở 1,4 s, tự vào Trợ lý sau 5 s.
+      expect(await screen.findByTestId('unlock-celebration')).toBeInTheDocument();
       expect(getPendingClaim()).toBeNull();
-      act(() => { jest.advanceTimersByTime(1600); });
+      act(() => { jest.advanceTimersByTime(1400); });
+      expect(screen.getByText('Búp bê của bạn đã được mở khoá')).toBeInTheDocument();
+      expect(assign).not.toHaveBeenCalled();
+      act(() => { jest.advanceTimersByTime(3600); });
       expect(assign).toHaveBeenCalledWith('/vi?unlocked=p1');
     } finally {
       jest.useRealTimers();

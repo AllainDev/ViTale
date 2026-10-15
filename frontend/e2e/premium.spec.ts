@@ -45,7 +45,7 @@ test('đủ điều kiện ⇒ tick ô đồng ý ⇒ chuyển khoản QR ⇒ th
   await expect(page).toHaveURL(new RegExp(`/vi/premium\\?qr=${CODE}$`));
 
   api.pay();
-  await expect(page.getByTestId('premium-celebration')).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByTestId('unlock-celebration')).toBeVisible({ timeout: 15_000 });
   await expect(page.getByRole('button', { name: 'Trò chuyện với Nàng Tấm' })).toBeVisible();
   await expect(page).toHaveURL(/\/vi\/premium$/);
 });

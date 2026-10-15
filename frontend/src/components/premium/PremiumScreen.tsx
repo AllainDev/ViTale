@@ -1,9 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { request, type OwnedDoll } from '../../lib/api';
+import { request } from '../../lib/api';
 import { formatVnd } from '../../lib/formatVnd';
 import { format, tr } from '../../lib/i18n';
 import {
@@ -22,49 +22,11 @@ type Lang = 'en' | 'vi';
 const btnPrimary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-hong-sen px-6 text-sm font-semibold text-white transition-colors hover:bg-hong-sen/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vang-non';
 const btnLine = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-nau-go/30 px-5 text-sm font-medium text-muc transition-colors hover:bg-kem disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hong-sen';
 
-/** Búp bê duy nhất đang bán — "bản online" khi mua Premium (D6). */
-const NANG_TAM: OwnedDoll = {
-  productId: '', slug: 'nang-tam', nameEn: 'Nàng Tấm', nameVi: 'Nàng Tấm',
-  coverImageUrl: '/images/dolls/nang-tam/nang-tam-trong-hop.webp', claimedAt: '', model: null,
-};
-
-/** Hiệu ứng mở khoá (tạm dùng UnlockCelebration — V4-19 thay) + nút "Trò chuyện với Nàng Tấm". */
-export function PremiumCelebration({ lang, premiumUntil, onChat }: { lang: Lang; premiumUntil: string | null; onChat: () => void }) {
-  const t = tr(lang).premium;
-  return (
-    <div className="space-y-6 text-center" data-testid="premium-celebration">
-      <p className="font-heading text-3xl text-hong-sen">{t.celebrateTitle}</p>
-      <UnlockCelebration doll={NANG_TAM} language={lang}
-        caption={premiumUntil ? format(t.celebrateCaption, { date: formatPremiumDate(premiumUntil, lang) }) : ''} />
-      <button type="button" onClick={onChat} className={btnPrimary}>{t.chatNow}</button>
-    </div>
-  );
-}
-
-/** Hộp chúc mừng cho đơn đã trả mà chưa chiếu (usePaymentCelebration trong Canvas). */
-export function PremiumCelebrationDialog({ lang, premiumUntil, onChat, onClose }: {
-  lang: Lang; premiumUntil: string | null; onChat: () => void; onClose: () => void;
-}) {
-  const panelRef = useRef<HTMLDivElement>(null);
-  useEffect(() => { panelRef.current?.focus({ preventScroll: true }); }, []);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-muc/30 p-4 backdrop-blur-sm"
-      role="dialog" aria-modal="true" aria-label={tr(lang).premium.celebrateTitle}>
-      <div ref={panelRef} tabIndex={-1} className="w-full max-w-sm rounded-3xl bg-white/90 p-6 shadow-xl focus:outline-none">
-        <PremiumCelebration lang={lang} premiumUntil={premiumUntil} onChat={onChat} />
-        <button type="button" onClick={onClose} className={`${btnLine} mt-3 w-full`}>{tr(lang).ui.close}</button>
-      </div>
-    </div>
-  );
-}
+/** Ảnh Nàng Tấm — búp bê duy nhất đang bán, "bản online" khi mua Premium (D6). */
+export const NANG_TAM_IMAGE = '/images/dolls/nang-tam/nang-tam-trong-hop.webp';
 
 type View = { kind: 'loading' } | { kind: 'choose' } | { kind: 'return'; code: string } | { kind: 'qr'; order: QrOrder }
-  | { kind: 'paid'; premiumUntil: string | null };
+  | { kind: 'paid'; premiumUntil: string | null; celebrate: boolean };
 
 /**
  * V4-18: màn `/{lang}/premium` (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7.5, 8.2, 11.2).
@@ -88,7 +50,7 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
 
   const onPaid = useCallback((s: OrderState) => {
     clearQuery();
-    setView({ kind: 'paid', premiumUntil: s.premiumUntil });
+    setView({ kind: 'paid', premiumUntil: s.premiumUntil, celebrate: true });
     void markSeen(s.code).catch(() => {});
   }, [clearQuery]);
 
@@ -239,7 +201,17 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
             <button type="button" onClick={backToChoose} className={btnLine}>{t.back}</button>
           </>
         )}
-        {view.kind === 'paid' && <PremiumCelebration lang={lang} premiumUntil={view.premiumUntil} onChat={chat} />}
+        {view.kind === 'paid' && (view.celebrate ? (
+          <UnlockCelebration variant="online" language={lang} imageUrl={NANG_TAM_IMAGE} name="Nàng Tấm" premiumUntil={view.premiumUntil}
+            onContinue={chat} onClose={() => setView({ ...view, celebrate: false })} />
+        ) : (
+          <div className="space-y-4">
+            {view.premiumUntil && (
+              <p role="status" className="text-muc">{format(all.celebrate.online, { date: formatPremiumDate(view.premiumUntil, lang) })}</p>
+            )}
+            <button type="button" onClick={chat} className={btnPrimary}>{t.chatNow}</button>
+          </div>
+        ))}
         {error && <p role="alert" className="text-sm text-do-son">{error}</p>}
       </GlassCard>
     </div>

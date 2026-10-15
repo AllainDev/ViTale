@@ -863,8 +863,6 @@ export const vi = {
     confirming: "Đang xác nhận thanh toán…",
     paypalSlow: "PayPal đang xử lý, bạn sẽ nhận email khi xong.",
     failed: "Thanh toán chưa thành công.",
-    celebrateTitle: "Chúc mừng!",
-    celebrateCaption: "Premium đến {date}",
     qr: {
       title: "Quét mã để chuyển khoản",
       alt: "Mã QR chuyển khoản {amount} tới {bank}",
@@ -883,6 +881,15 @@ export const vi = {
       help: "Nếu đã trừ tiền mà chưa mở khoá sau 30 phút, gửi phiếu Hỗ trợ tài khoản kèm mã {code}.",
       helpLink: "Mở trang Liên hệ",
     },
+  },
+  // V4-19: hiệu ứng mở khoá & chúc mừng (components/dolls/UnlockCelebration).
+  celebrate: {
+    title: "Chúc mừng!",
+    qr: "Búp bê của bạn đã được mở khoá",
+    online: "Premium đến {date}",
+    stamp: "Đã mở khoá",
+    chatWith: "Trò chuyện với {name}",
+    skipHint: "Chạm để bỏ qua",
   },
   // Freemium quota (chat)
   quota: {
