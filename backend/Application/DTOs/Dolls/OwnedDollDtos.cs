@@ -10,6 +10,9 @@ public sealed record ClaimDollRequest(string Token);
 
 public sealed record ClaimDollResponse(bool AlreadyOwned, OwnedDollDto Doll, int RetroactiveBonusXp);
 
-public sealed record MyDollsResponse(Guid? ActiveDollId, IReadOnlyList<OwnedDollDto> Dolls);
+/// <summary>V4-17: Premium mua online (D5/D6) — hiện như "bản online" của Nàng Tấm khi khách chưa có búp bê QR.</summary>
+public sealed record OnlinePassDto(Guid? ProductId, string Status, DateTime ExpiresAt);
+
+public sealed record MyDollsResponse(Guid? ActiveDollId, IReadOnlyList<OwnedDollDto> Dolls, OnlinePassDto? OnlinePass = null);
 
 public sealed record SetActiveDollRequest(Guid ProductId);

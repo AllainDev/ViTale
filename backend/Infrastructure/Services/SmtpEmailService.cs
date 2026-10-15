@@ -161,6 +161,38 @@ public class SmtpEmailService : IEmailService
         return await SendEmailAsync(to, $"[ViTale] Cảnh báo sức khoẻ hệ thống ({lines.Count})", body, ct);
     }
 
+    // ── V4-17: thanh toán Premium ──────────────────────────────────────
+    internal static string VnTime(DateTime utc) =>
+        utc.AddHours(7).ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " (GMT+7)";
+
+    public async Task<bool> SendPaymentReceiptAsync(string toEmail, string language, string code, string amount, string gateway,
+        DateTime paidAtUtc, DateTime premiumUntilUtc, CancellationToken ct = default)
+    {
+        var vi = language == "vi";
+        var subject = vi ? $"ViTale Premium — Đã nhận thanh toán ({code})" : $"ViTale Premium — Payment received ({code})";
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "PaymentReceipt.vi.html" : "PaymentReceipt.en.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        body = body.Replace("{{Code}}", Enc(code))
+                   .Replace("{{Amount}}", Enc(amount))
+                   .Replace("{{Gateway}}", Enc(gateway))
+                   .Replace("{{PaidAt}}", Enc(VnTime(paidAtUtc)))
+                   .Replace("{{PremiumUntil}}", Enc(VnTime(premiumUntilUtc)))
+                   .Replace("{{FrontendUrl}}", Enc((_config["FrontendUrl"] ?? _frontendUrl).TrimEnd('/')));
+        return await SendEmailAsync(toEmail, subject, body, ct);
+    }
+
+    public async Task<bool> SendPaymentManagerNotifyAsync(string title, IReadOnlyList<string> lines, string adminPath, CancellationToken ct = default)
+    {
+        var to = _config["PAYMENT_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("PAYMENT_NOTIFY_EMAIL")
+            ?? _config["REQUESTS_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("REQUESTS_NOTIFY_EMAIL") ?? "vitale.vietnam@gmail.com";
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "PaymentManagerNotify.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        body = body.Replace("{{Title}}", Enc(title))
+                   .Replace("{{Lines}}", string.Join("", lines.Select(l => $"<li>{Enc(l)}</li>")))
+                   .Replace("{{AdminUrl}}", Enc((_config["FrontendUrl"] ?? _frontendUrl).TrimEnd('/') + adminPath));
+        return await SendEmailAsync(to, $"[ViTale] {title}", body, ct);
+    }
+
     /// <summary>Gửi thật qua SMTP (hoặc giả lập khi chưa cấu hình). virtual để test bắt nội dung đã dựng.</summary>
     protected virtual async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken ct)
     {

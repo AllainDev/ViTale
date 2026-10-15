@@ -19,8 +19,8 @@ namespace WebApi.IntegrationTests;
 [Collection("api")]
 public class SepayPaymentTests
 {
-    private const string Secret = "sepay-test-secret";
-    private const string Account = "0123456789";
+    internal const string Secret = "sepay-test-secret";
+    internal const string Account = "0123456789";
     private static long _nextId = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() * 10;
     private readonly ViTaleApiFactory _factory;
     public SepayPaymentTests(ViTaleApiFactory factory) => _factory = factory;
@@ -40,15 +40,15 @@ public class SepayPaymentTests
         "sha256=" + Convert.ToHexString(HMACSHA256.HashData(Encoding.UTF8.GetBytes(Secret),
             (byte[])[.. Encoding.UTF8.GetBytes($"{ts}."), .. body])).ToLowerInvariant();
 
-    private static long NewId() => Interlocked.Increment(ref _nextId);
+    internal static long NewId() => Interlocked.Increment(ref _nextId);
 
-    private static object Tx(long id, string? code, int amount, string content = "", string account = Account, string type = "in") => new
+    internal static object Tx(long id, string? code, int amount, string content = "", string account = Account, string type = "in") => new
     {
         id, gateway = "MBBank", transactionDate = "2026-10-15 10:00:00", accountNumber = account, code,
         content, transferType = type, transferAmount = amount, referenceCode = $"FT{id}",
     };
 
-    private static async Task<HttpResponseMessage> PostWebhook(HttpClient c, object payload, string? signature = null, long? ts = null)
+    internal static async Task<HttpResponseMessage> PostWebhook(HttpClient c, object payload, string? signature = null, long? ts = null)
     {
         var body = JsonSerializer.SerializeToUtf8Bytes(payload);
         var t = (ts ?? DateTimeOffset.UtcNow.ToUnixTimeSeconds()).ToString();
@@ -59,7 +59,7 @@ public class SepayPaymentTests
         return await c.SendAsync(req);
     }
 
-    private static async Task<JsonElement> NewQrOrder(HttpClient c)
+    internal static async Task<JsonElement> NewQrOrder(HttpClient c)
     {
         var res = await c.PostAsJsonAsync("/api/v1/payments/vietqr/orders", new { consent = true, language = "vi" });
         res.StatusCode.Should().Be(HttpStatusCode.OK);

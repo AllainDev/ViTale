@@ -210,7 +210,12 @@ export interface OwnedDoll { productId: string; slug: string | null; nameEn: str
 export interface ClaimDollResponse { alreadyOwned: boolean; doll: OwnedDoll; retroactiveBonusXp: number }
 export const dollsApi = {
   claim: (token: string) => request<ClaimDollResponse>('/me/dolls/claim', { method: 'POST', body: JSON.stringify({ token }) }),
-  mine: () => request<{ activeDollId: string | null; dolls: OwnedDoll[] }>('/me/dolls', { cache: 'no-store' }),
+  mine: () =>
+    request<{
+      activeDollId: string | null;
+      dolls: OwnedDoll[];
+      onlinePass?: { productId: string | null; status: 'active' | 'expired'; expiresAt: string } | null;
+    }>('/me/dolls', { cache: 'no-store' }),
   setActive: (productId: string) => request<void>('/me/active-doll', { method: 'PUT', body: JSON.stringify({ productId }) }),
 };
 

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>ViTale</title></head>
+<body style="margin:0;padding:0;background:#F5F3EF;font-family:Arial,Helvetica,sans-serif;color:#2B2522;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F5F3EF;padding:24px 0;">
+    <tr><td align="center">
+      <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:16px;padding:32px;">
+        <tr><td align="center" style="padding-bottom:20px;border-bottom:1px solid #EFE9E1;"><a href="https://vitale.com.vn"><img src="https://vitale.com.vn/logo.png" width="72" height="72" alt="ViTale" style="display:block;border:0;"></a><div style="margin-top:8px;font-family:Georgia,serif;font-size:20px;letter-spacing:6px;color:#2B2522;">VITALE</div></td></tr>
+        <tr><td style="padding-top:20px;">
+          <h1 style="margin:0 0 16px;font-size:24px;color:#B83A72;font-family:Georgia,serif;">Payment received</h1>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">Thank you! Your ViTale Premium is now active.</p>
+          <p style="margin:0 0 8px;font-size:13px;color:#715B42;">Order code</p>
+          <p style="margin:0 0 16px;font-size:28px;font-weight:bold;letter-spacing:2px;color:#B83A72;">{{Code}}</p>
+          <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 16px;font-size:15px;line-height:1.8;">
+            <tr><td style="padding-right:16px;color:#715B42;">Amount</td><td><strong>{{Amount}}</strong></td></tr>
+            <tr><td style="padding-right:16px;color:#715B42;">Paid with</td><td>{{Gateway}}</td></tr>
+            <tr><td style="padding-right:16px;color:#715B42;">Paid at</td><td>{{PaidAt}}</td></tr>
+            <tr><td style="padding-right:16px;color:#715B42;">Premium active until</td><td><strong>{{PremiumUntil}}</strong></td></tr>
+          </table>
+          <p style="margin:0 0 16px;font-size:15px;line-height:1.6;">What you get: chat with Nàng Tấm at the Premium daily limit.</p>
+          <p style="margin:0 0 16px;padding:12px 16px;background:#F5F3EF;border-radius:8px;font-size:14px;line-height:1.6;">You confirmed: "I want my Premium access to start immediately. I understand I can cancel within 14 days and receive a refund for the unused days."</p>
+          <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">Refund policy</p>
+          <ul style="margin:0 0 16px;padding-left:20px;font-size:14px;line-height:1.6;">
+            <li>Ask within 14 days of purchase to get a refund for the unused days: amount × (30 − days used) / 30, rounded down to the cent / thousand đồng.</li>
+            <li>After 14 days: no refund.</li>
+            <li>Always a full refund (or Premium re-enabled if you prefer) if you paid but Premium did not unlock because of a system error, or if you paid twice or paid too much.</li>
+          </ul>
+          <p style="margin:0 0 24px;font-size:15px;line-height:1.6;">Need help? Open the <a href="{{FrontendUrl}}/en/contact" style="color:#B83A72;">Contact page</a>, choose <strong>Account support</strong> and include your order code {{Code}}.</p>
+          <p style="margin:0;font-size:14px;line-height:1.6;color:#715B42;">Warmly,<br>The ViTale team<br><a href="mailto:vitale.vietnam@gmail.com" style="color:#B83A72;">vitale.vietnam@gmail.com</a></p>
+        </td></tr>
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>

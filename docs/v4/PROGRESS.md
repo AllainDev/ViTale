@@ -31,10 +31,27 @@
 | V4-13 | ✅ | `3f99bb9` |
 | V4-14 | ✅ | `3c7bb3e` |
 | V4-15 | ✅ code + test (chờ kiểm sandbox) | `18ee0d9` |
-| V4-16 | ✅ code + test (chờ thử SePay Test mode) | xem mục dưới |
-| V4-17 … V4-28 | ⬜ chưa làm | — |
+| V4-16 | ✅ code + test (chờ thử SePay Test mode) | `406b995` |
+| V4-17 | ✅ | xem mục dưới |
+| V4-18 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-17 — Thanh toán P4: thư biên nhận + thư Manager, bản online trong "Búp bê của tôi" — ✅
+- Ngày: 2026-10-15
+- Commit: `feat(payments): V4-17 …` (hash ở mục task kế tiếp). Commit V4-16: `406b995`
+- File đã sửa / tạo: TẠO `Templates/Emails/PaymentReceipt.{en,vi}.html`, `PaymentManagerNotify.html`; `IEmailService` + `SmtpEmailService` (`SendPaymentReceiptAsync`, `SendPaymentManagerNotifyAsync`, `VnTime` internal); `PaymentService` (inject `IEmailService`; `MarkPaidAndGrantAsync` gửi thư **sau** execution strategy/commit; `NotifyManagerAsync` cho unmatched/underpaid/duplicate/refund/chargeback/dispute; `GetOnlinePassAsync`); `OwnedDollDtos.cs` (`OnlinePassDto`, `MyDollsResponse.OnlinePass`); `MeController` (`GET me/dolls`); FE `lib/api.ts` (kiểu `onlinePass`); TẠO `PaymentEmailTests.cs` (6 test, gồm test gửi lại sau khi đã cấp)
+- Kiểm chứng: `dotnet test --filter Payment` | 31/31 PASS · `verify.ps1` | PASS (backend 669, 523 jest, 0 tsc; test thứ 6 thêm sau verify, chạy riêng PASS) · ý 6: `grep GetOnlinePassAsync` ⇒ chỉ `PaymentService` + `MeController`, `ChatQuotaService` không gọi
+- Lệch so với task:
+  - Sửa thêm `SepayPaymentTests.cs` (đổi vài hàm trợ giúp sang `internal` để `PaymentEmailTests` dùng lại cách ký webhook) — ngoài danh sách file.
+  - Sửa thêm 1 lỗi của V4-16 trong `MatchSepayAsync`: SePay gửi lại đúng giao dịch đã cấp (lần trước lỗi sau khi cấp, trước khi ghi outcome) ⇒ trước đây thành `duplicate_payment` + thư "Chuyển trùng" sai; nay so `provider_payment_id == id giao dịch` ⇒ `processed`.
+  - Thư biên nhận ghi số tiền **đã trả** (`paid_amount_minor`, vd. 120.000 đ khi trả thừa) thay vì giá đơn.
+  - `MeController` lấy `PaymentService` qua `HttpContext.RequestServices` (không đổi hàm dựng của controller).
+  - Thư khiếu nại PayPal: mã giao dịch đọc ở `disputed_transactions[0].seller_transaction_id` (dự phòng `dispute_id`) — [SANDBOX], thêm vào FINDINGS V4-009 khi thử.
+  - Test viết sau code.
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: không (xem 2 thư khi thử sandbox V4-15/16).
+- Effort đề xuất cho task kế tiếp: H
 
 ## TASK-V4-16 — Thanh toán P3: chuyển khoản QR (SePay, MB Bank) — ✅ code + test (chờ SePay Test mode)
 - Ngày: 2026-10-15

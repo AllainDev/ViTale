@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Application.DTOs.Dolls;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
@@ -15,7 +16,8 @@ namespace Infrastructure.Services.Payments;
 /// (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7, 8, 9). Adapter dùng EF trực tiếp như DollOwnershipService.
 /// </summary>
 public sealed class PaymentService(
-    ApplicationDbContext db, IDollOwnershipService dolls, PaymentOptions options, IPayPalClient paypal, ILogger<PaymentService> logger)
+    ApplicationDbContext db, IDollOwnershipService dolls, PaymentOptions options, IPayPalClient paypal, IEmailService email,
+    ILogger<PaymentService> logger)
 {
     private const int MaxCodeAttempts = 5;
 
@@ -43,6 +45,22 @@ public sealed class PaymentService(
             .Where(s => s.TravelerId == travelerId && !s.CreatedByAdmin && s.PaymentProviderTxnId != null
                         && s.Status == SubscriptionStatus.Active && s.ExpiresAt > now)
             .MaxAsync(s => (DateTime?)s.ExpiresAt, ct);
+    }
+
+    /// <summary>
+    /// V4-17: "bản online" trong "Búp bê của tôi" — gói mua online (Active/Expired) có hạn xa nhất; không có ⇒ null.
+    /// <c>ProductId</c> = sản phẩm slug "nang-tam" (búp bê duy nhất đang bán). Không gọi từ đường chat.
+    /// </summary>
+    public async Task<OnlinePassDto?> GetOnlinePassAsync(Guid travelerId, CancellationToken ct)
+    {
+        var sub = await db.PremiumSubscriptions.AsNoTracking()
+            .Where(s => s.TravelerId == travelerId && !s.CreatedByAdmin && s.PaymentProviderTxnId != null
+                        && (s.Status == SubscriptionStatus.Active || s.Status == SubscriptionStatus.Expired))
+            .OrderByDescending(s => s.ExpiresAt).FirstOrDefaultAsync(ct);
+        if (sub is null) return null;
+        var productId = await db.Products.AsNoTracking().Where(p => p.Slug == "nang-tam").Select(p => (Guid?)p.Id).FirstOrDefaultAsync(ct);
+        var active = sub.Status == SubscriptionStatus.Active && sub.ExpiresAt > DateTime.UtcNow;
+        return new OnlinePassDto(productId, active ? "active" : "expired", sub.ExpiresAt);
     }
 
     /// <summary>Tạo đơn <c>pending</c> (mục 4.1): PayPal USD +3 giờ; SePay VND +30 phút. Trùng mã ⇒ thử lại tối đa 5 lần.</summary>
@@ -78,11 +96,17 @@ public sealed class PaymentService(
     /// Mục 9: trong 1 transaction — đổi đơn sang <c>paid</c> chỉ khi đang pending/expired/underpaid (0 dòng ⇒ đã xử lý ⇒ false),
     /// cấp gói cộng dồn từ max(now, hạn gói Active xa nhất), ghi subscription_id. Gọi lặp / song song an toàn.
     /// </summary>
-    public Task<bool> MarkPaidAndGrantAsync(Guid orderId, int paidAmountMinor, string providerPaymentId, string? managerNote, CancellationToken ct) =>
+    public async Task<bool> MarkPaidAndGrantAsync(Guid orderId, int paidAmountMinor, string providerPaymentId, string? managerNote, CancellationToken ct)
+    {
         // Npgsql bật retry ⇒ transaction tự mở phải chạy trong execution strategy (như UnitOfWork.ExecuteInTransactionAsync).
-        db.Database.CreateExecutionStrategy().ExecuteAsync(() => MarkPaidOnceAsync(orderId, paidAmountMinor, providerPaymentId, managerNote, ct));
+        var sub = await db.Database.CreateExecutionStrategy()
+            .ExecuteAsync(() => MarkPaidOnceAsync(orderId, paidAmountMinor, providerPaymentId, managerNote, ct));
+        if (sub is null) return false;
+        await SendPaidEmailsAsync(orderId, sub.ExpiresAt, ct); // mục 9 bước 4: sau commit
+        return true;
+    }
 
-    private async Task<bool> MarkPaidOnceAsync(Guid orderId, int paidAmountMinor, string providerPaymentId, string? managerNote, CancellationToken ct)
+    private async Task<PremiumSubscription?> MarkPaidOnceAsync(Guid orderId, int paidAmountMinor, string providerPaymentId, string? managerNote, CancellationToken ct)
     {
         db.ChangeTracker.Clear(); // lần thử lại không mang theo gói đã Add ở lần trước
         var now = DateTime.UtcNow;
@@ -97,7 +121,7 @@ public sealed class PaymentService(
         if (updated == 0)
         {
             await tx.RollbackAsync(ct);
-            return false;
+            return null;
         }
 
         var travelerId = await db.PaymentOrders.Where(o => o.Id == orderId).Select(o => o.TravelerId).SingleAsync(ct);
@@ -111,9 +135,53 @@ public sealed class PaymentService(
         await db.Database.ExecuteSqlInterpolatedAsync($"UPDATE payment_orders SET subscription_id = {sub.Id} WHERE id = {orderId}", ct);
         await tx.CommitAsync(ct);
         logger.LogInformation("Payment order {OrderId} paid, premium until {ExpiresAt:o}", orderId, sub.ExpiresAt);
-        // P4: gửi thư
-        return true;
+        return sub;
     }
+
+    // ── Thư (mục 10, V4-17): không chèn chữ do khách tự nhập; lỗi gửi chỉ log, không làm hỏng đơn ──
+
+    private static string Money(int minor, string currency) => currency == "USD"
+        ? $"{Usd(minor)} USD"
+        : $"{minor.ToString("#,0", CultureInfo.InvariantCulture).Replace(',', '.')} đ";
+
+    private static string Gateway(string provider, bool vi) => provider == PaymentOrder.Providers.PayPal ? "PayPal"
+        : vi ? "Chuyển khoản MB Bank" : "Bank transfer (MB Bank)";
+
+    private async Task SendPaidEmailsAsync(Guid orderId, DateTime premiumUntil, CancellationToken ct)
+    {
+        string? code = null;
+        try
+        {
+            var o = await db.PaymentOrders.AsNoTracking().SingleAsync(x => x.Id == orderId, ct);
+            code = o.Code;
+            var to = await db.PassportAccounts.Where(a => a.Id == o.AccountId).Select(a => a.Email).SingleAsync(ct);
+            var amount = Money(o.PaidAmountMinor ?? o.AmountMinor, o.Currency);
+            var paidAt = o.PaidAt ?? DateTime.UtcNow;
+            await email.SendPaymentReceiptAsync(to, o.Language, o.Code, amount, Gateway(o.Provider, o.Language == "vi"), paidAt, premiumUntil, ct);
+            await email.SendPaymentManagerNotifyAsync($"Đơn {o.Code} đã thanh toán",
+                [$"Cổng: {Gateway(o.Provider, vi: true)}", $"Số tiền: {amount}", $"Email khách: {to}",
+                 $"Premium đến: {SmtpEmailService.VnTime(premiumUntil)}"], AdminPath(o.Code), ct);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Payment emails for order {Code} failed — order stays paid", code);
+        }
+    }
+
+    private static string AdminPath(string? code) =>
+        code is null ? "/admin/payments?tab=unmatched" : $"/admin/payments?code={Uri.EscapeDataString(code)}";
+
+    /// <summary>Thư Manager cho ca cần xử lý tay; <paramref name="code"/> null ⇒ link tab "chưa khớp".</summary>
+    private async Task NotifyManagerAsync(string title, IReadOnlyList<string> lines, string? code, CancellationToken ct)
+    {
+        try { await email.SendPaymentManagerNotifyAsync(title, lines, AdminPath(code), ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            logger.LogError(ex, "Payment manager email '{Title}' failed", title);
+        }
+    }
+
+    private const string SeeAdmin = "Xem chi tiết ở trang Thanh toán";
 
     // ── PayPal (mục 7.3, 7.4) ────────────────────────────────────────────────
 
@@ -176,7 +244,11 @@ public sealed class PaymentService(
             var providerOrderId = Str(resource, "id");
             var order = providerOrderId is null ? null
                 : await db.PaymentOrders.AsNoTracking().FirstOrDefaultAsync(o => o.ProviderOrderId == providerOrderId, ct);
-            if (order is null) return (PaymentEvent.Outcomes.Unmatched, null); // P4: thư Manager
+            if (order is null)
+            {
+                await NotifyManagerAsync("Giao dịch chưa khớp", ["Cổng: PayPal", SeeAdmin], null, ct);
+                return (PaymentEvent.Outcomes.Unmatched, null);
+            }
             await PayPalCaptureAsync(order, ct);
             return (PaymentEvent.Outcomes.Processed, order.Id);
         }
@@ -186,10 +258,23 @@ public sealed class PaymentService(
             return (PaymentEvent.Outcomes.Ignored, null);
 
         if (type == "CUSTOMER.DISPUTE.CREATED")
-            return (PaymentEvent.Outcomes.Processed, null); // P4: thư Manager kèm mã giao dịch; không đổi trạng thái
+        {
+            // Không đổi trạng thái — chỉ báo Manager kèm mã giao dịch. [SANDBOX] vị trí disputed_transactions[0].seller_transaction_id
+            var txnId = resource.ValueKind == JsonValueKind.Object && resource.TryGetProperty("disputed_transactions", out var dts)
+                        && dts.ValueKind == JsonValueKind.Array && dts.GetArrayLength() > 0 ? Str(dts[0], "seller_transaction_id") : null;
+            var disputed = txnId is null ? null
+                : await db.PaymentOrders.AsNoTracking().FirstOrDefaultAsync(o => o.ProviderPaymentId == txnId, ct);
+            await NotifyManagerAsync($"Khiếu nại PayPal {txnId ?? Str(resource, "dispute_id") ?? "(không rõ mã)"}",
+                ["Cổng: PayPal", disputed is null ? "Chưa khớp được đơn — " + SeeAdmin : $"Đơn: {disputed.Code}"], disputed?.Code, ct);
+            return (PaymentEvent.Outcomes.Processed, disputed?.Id);
+        }
 
         var found = await FindOrderForCaptureAsync(resource, ct);
-        if (found is null) return (PaymentEvent.Outcomes.Unmatched, null); // P4: thư Manager
+        if (found is null)
+        {
+            await NotifyManagerAsync("Giao dịch chưa khớp", ["Cổng: PayPal", SeeAdmin], null, ct);
+            return (PaymentEvent.Outcomes.Unmatched, null);
+        }
 
         switch (type)
         {
@@ -205,8 +290,11 @@ public sealed class PaymentService(
                 await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Failed, [PaymentOrder.Statuses.Pending], ct);
                 break;
             case "PAYMENT.CAPTURE.REFUNDED":
-                // Không tự thu hồi Premium — Manager quyết ở trang admin (P7). P4: thư Manager.
+                // Không tự thu hồi Premium — Manager quyết ở trang admin (P7).
                 await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Refunded, [PaymentOrder.Statuses.Paid], ct, refundedAt: now);
+                await NotifyManagerAsync($"PayPal hoàn tiền {found.Code}",
+                    ["Cổng: PayPal", $"Số tiền đơn: {Money(found.AmountMinor, found.Currency)}", "Premium chưa bị thu hồi — quyết ở trang Thanh toán"],
+                    found.Code, ct);
                 break;
             case "PAYMENT.CAPTURE.REVERSED":
                 if (await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Reversed, [PaymentOrder.Statuses.Paid, PaymentOrder.Statuses.Refunded], ct)
@@ -219,7 +307,8 @@ public sealed class PaymentService(
                         await db.SaveChangesAsync(ct);
                     }
                 }
-                // P4: thư Manager
+                await NotifyManagerAsync($"PayPal rút tiền lại (chargeback) {found.Code}",
+                    ["Cổng: PayPal", $"Số tiền đơn: {Money(found.AmountMinor, found.Currency)}", "Gói Premium của đơn đã bị huỷ"], found.Code, ct);
                 break;
         }
         return (PaymentEvent.Outcomes.Processed, found.Id);
@@ -279,26 +368,38 @@ public sealed class PaymentService(
         if (string.IsNullOrEmpty(code)) code = CodeInContent.Match((Str(tx, "content") ?? "").ToUpperInvariant()) is { Success: true } m ? m.Value : null;
         var order = code is null ? null : await db.PaymentOrders.AsNoTracking()
             .FirstOrDefaultAsync(o => o.Code == code && o.Provider == PaymentOrder.Providers.Sepay, ct);
-        if (order is null) return (PaymentEvent.Outcomes.Unmatched, null); // P4: thư Manager
-
-        if (order.Status is PaymentOrder.Statuses.Paid or PaymentOrder.Statuses.Refunded or PaymentOrder.Statuses.Reversed)
-            return (PaymentEvent.Outcomes.DuplicatePayment, order.Id); // P4: thư Manager (hoàn tay)
-
-        var paid = (int)Math.Min(amount, int.MaxValue);
-        if (amount >= order.AmountMinor)
+        // Thư "chưa khớp" không ghi số tiền / nội dung CK (khách tự nhập) — Manager xem ở trang Thanh toán.
+        if (order is null)
         {
-            var note = amount > order.AmountMinor ? $"Thừa {amount - order.AmountMinor} đ" : null;
-            // false = đơn vừa được trả bởi giao dịch khác (hoặc đã huỷ) ⇒ Manager xem tay.
-            return await MarkPaidAndGrantAsync(order.Id, paid, transactionId, note, ct)
-                ? (PaymentEvent.Outcomes.Processed, order.Id)
-                : (PaymentEvent.Outcomes.DuplicatePayment, order.Id); // P4: thư Manager
+            await NotifyManagerAsync("Giao dịch chưa khớp", [$"Cổng: {Gateway(PaymentOrder.Providers.Sepay, vi: true)}", SeeAdmin], null, ct);
+            return (PaymentEvent.Outcomes.Unmatched, null);
         }
 
-        await db.Database.ExecuteSqlInterpolatedAsync($"""
-            UPDATE payment_orders SET status = 'underpaid', paid_amount_minor = {paid}
-            WHERE id = {order.Id} AND status IN ('pending', 'expired')
-            """, ct);
-        return (PaymentEvent.Outcomes.Underpaid, order.Id); // P4: thư Manager
+        var paid = (int)Math.Min(amount, int.MaxValue);
+        var done = order.Status is PaymentOrder.Statuses.Paid or PaymentOrder.Statuses.Refunded or PaymentOrder.Statuses.Reversed;
+        if (!done && amount < order.AmountMinor)
+        {
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE payment_orders SET status = 'underpaid', paid_amount_minor = {paid}
+                WHERE id = {order.Id} AND status IN ('pending', 'expired')
+                """, ct);
+            await NotifyManagerAsync($"Thiếu tiền {order.Code}",
+                [$"Cổng: {Gateway(order.Provider, vi: true)}", $"Cần: {Money(order.AmountMinor, "VND")}", $"Đã nhận: {Money(paid, "VND")}"], order.Code, ct);
+            return (PaymentEvent.Outcomes.Underpaid, order.Id);
+        }
+        if (!done)
+        {
+            var note = amount > order.AmountMinor ? $"Thừa {amount - order.AmountMinor} đ" : null;
+            if (await MarkPaidAndGrantAsync(order.Id, paid, transactionId, note, ct)) return (PaymentEvent.Outcomes.Processed, order.Id);
+            order = await db.PaymentOrders.AsNoTracking().SingleAsync(o => o.Id == order.Id, ct); // vừa đổi trạng thái song song / đã huỷ
+        }
+        // Chính giao dịch này đã cấp (lần trước lỗi sau khi cấp, trước khi ghi outcome) ⇒ không phải chuyển trùng.
+        if (order.ProviderPaymentId == transactionId) return (PaymentEvent.Outcomes.Processed, order.Id);
+
+        await NotifyManagerAsync($"Chuyển trùng {order.Code}",
+            [$"Cổng: {Gateway(order.Provider, vi: true)}", $"Số tiền giao dịch: {Money(paid, "VND")}", $"Trạng thái đơn: {order.Status} — cần hoàn tay"],
+            order.Code, ct);
+        return (PaymentEvent.Outcomes.DuplicatePayment, order.Id);
     }
 
     private static string? Str(JsonElement e, string name) =>
