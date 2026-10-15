@@ -1,5 +1,5 @@
 /**
- * V3-04: Cloudflare Pages Function — proxy `vitale.com.vn/api/v1/*` ⇒ Cloud Run (`env.API_ORIGIN`).
+ * V3-04 / V4-09: proxy `vitale.com.vn/api/v1/*` ⇒ Cloud Run (`env.API_ORIGIN`), gọi từ Worker `vitale` (worker/index.ts).
  * Một domain cho cả site + API (cookie host-only, không CORS); request đi qua Cloudflare (rate limit, chống bot).
  * Backend chỉ tin request có `X-ViTale-Proxy` khớp bí mật (REQUIRE_PROXY_SECRET).
  * Kiểu tự khai báo tối thiểu — không kéo @cloudflare/workers-types (thư mục này bị loại khỏi tsc của Next).

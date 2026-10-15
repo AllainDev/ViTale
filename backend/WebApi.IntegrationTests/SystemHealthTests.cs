@@ -52,13 +52,16 @@ public class HealthProbeUnitTests
     private sealed class FakeHttp : HttpMessageHandler, IHttpClientFactory
     {
         public List<string> Urls { get; } = [];
+        public List<string> Bodies { get; } = [];
         public HttpClient CreateClient(string name) => new(this, disposeHandler: false);
 
-        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage req, CancellationToken ct)
         {
             var url = Uri.UnescapeDataString(req.RequestUri!.ToString());
             Urls.Add(url);
+            if (req.Content is not null) Bodies.Add(await req.Content.ReadAsStringAsync(ct));
             string body =
+                url.Contains("/graphql") ? """{"data":{"viewer":{"accounts":[{"workersInvocationsAdaptive":[{"sum":{"requests":30000,"errors":12}},{"sum":{"requests":20000,"errors":3}}]}]}}}""" :
                 url.Contains("/token") ? """{"access_token":"t"}""" :
                 url.Contains("request_count") ? """{"timeSeries":[{"metric":{"labels":{"response_code_class":"2xx"}},"points":[{"value":{"int64Value":"900"}}]},{"metric":{"labels":{"response_code_class":"5xx"}},"points":[{"value":{"int64Value":"100"}}]}]}""" :
                 url.Contains("request_latencies") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":450.0}}]}]}""" :
@@ -66,8 +69,27 @@ public class HealthProbeUnitTests
                 url.Contains("utilizations") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":0.5}}]}]}""" :
                 "{}";
             if (url.Contains("/token")) req.Headers.GetValues("Metadata-Flavor").Should().Contain("Google");
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) });
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(body) };
         }
+    }
+
+    [Fact]
+    public async Task CloudflareProbe_ReadsWorkerVitaleRequestsSinceUtcMidnight()
+    {
+        // V4-09: site là Worker `vitale` (không phải Pages) ⇒ đọc workersInvocationsAdaptive, lọc scriptName.
+        var http = new FakeHttp();
+        var s = new HealthExternalSettings("vitale-api", "proj", 1, 0.5, 3, "cf-token", "acc", null, "https://example.test");
+
+        var item = await new CloudflareProbe(http, s).ProbeAsync(CancellationToken.None);
+
+        item.Metrics["requestsToday"].Should().Be(50000);
+        item.Metrics["requestsPct"].Should().Be(50);
+        item.Metrics["errors"].Should().Be(15);
+        item.Status.Should().Be("ok");
+        item.Summary.Should().Contain("request Worker /api hôm nay");
+        var q = http.Bodies.Should().ContainSingle().Subject;
+        q.Should().Contain("workersInvocationsAdaptive").And.Contain("scriptName:$s").And.Contain("\"s\":\"vitale\"")
+            .And.Contain($"\"t\":\"{DateTime.UtcNow:yyyy-MM-dd}T00:00:00Z\"");
     }
 
     [Fact]

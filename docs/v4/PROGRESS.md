@@ -23,10 +23,21 @@
 | V4-05 | ✅ | `7efe46f` |
 | V4-06 | ✅ | `fb9e77f` |
 | V4-07 | ✅ | `99bd8e7`, `94e7d31` |
-| V4-08 | ✅ | xem mục dưới |
-| V4-09 … V4-28 | ⬜ chưa làm | — |
+| V4-08 | ✅ | `145c742` |
+| V4-09 | ⏸ commit 1 xong; commit 2 (URL workflow) chờ chủ dự án làm xong bước tay 5 | xem mục dưới |
+| V4-10 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-09 — Proxy `/api/v1/*` bằng Worker `vitale` — ⏸ commit 1 xong
+- Ngày: 2026-10-15
+- Commit: `fix(infra): V4-09 …` (hash ở mục task kế tiếp). Commit 2 (`health-snapshot.yml` ⇒ `https://vitale.com.vn/api/v1/...`) **chưa làm** — chỉ làm sau khi chủ dự án xong bước tay 5 (`REQUIRE_PROXY_SECRET=true`); làm trước sẽ làm workflow đỏ.
+- File đã sửa / tạo: `git mv` `functions/api/v1/[[path]].ts` ⇒ `worker/proxy.ts`, `functions/__tests__/proxy.test.ts` ⇒ `worker/__tests__/proxy.test.ts`; TẠO `worker/index.ts`, `worker/__tests__/index.test.ts`, `wrangler.jsonc`; `tsconfig.json` (`exclude` `worker`), `public/_headers` (bỏ khối `*.pages.dev`), `ExternalProbes.CloudflareProbe` (`workersInvocationsAdaptive`, `scriptName: "vitale"`, từ 00:00 UTC), `SystemHealthTests` (+1 test probe, `FakeHttp` ghi body), dòng đầu `docs/v3/V3-04-HUONG-DAN-CLOUDFLARE.md`.
+- Kiểm chứng: `npm test -- worker` | 9/9 PASS · test probe mới trước khi sửa | FAIL (KeyNotFound) · `dotnet test --filter Health` | 22/22 PASS · `npm run build` + `npx wrangler@4 deploy --dry-run` (wrangler 4.151.0) | đọc 551 file tĩnh, bundle 2,31 KiB, binding `ASSETS` — đã xoá thư mục dry-run · `verify.ps1` | PASS (625 backend, 523 jest, 0 tsc)
+- Lệch so với task: thêm test `/api/v10` ⇒ ASSETS (đảm bảo không khớp tiền tố nhầm). Tên trường GraphQL Workers **[CHƯA KIỂM THẬT]** — kiểm ở bước tay 7.
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: mục 7 của task, đúng thứ tự 0 → 8 (bí mật proxy, biến runtime Worker kiểu Secret, đổi Deploy command thành `npx wrangler deploy`, OAuth redirect URI, `NEXT_PUBLIC_API_URL=/api/v1`, `REQUIRE_PROXY_SECRET=true` rồi báo agent làm commit 2, tắt route `workers.dev`).
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-08 — Cookie `SameSite=Lax` + `Secure`, HSTS 1 ngày — ✅
 - Ngày: 2026-10-15

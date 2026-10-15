@@ -172,7 +172,10 @@ public sealed class CloudRunQuotaProbe(IHttpClientFactory httpFactory, HealthExt
     }
 }
 
-/// <summary>Proxy Cloudflare (Pages Functions): request hôm nay so với 100k/ngày, tỉ lệ 502/504 của /api/* 24 h.</summary>
+/// <summary>
+/// Proxy Cloudflare (V4-09: Worker `vitale`, chỉ /api/* chạy code): request Worker từ 00:00 UTC hôm nay so với 100k/ngày
+/// (hạn mức Workers Free tính theo ngày UTC), tỉ lệ 502/504 của /api/* 24 h.
+/// </summary>
 public sealed class CloudflareProbe(IHttpClientFactory httpFactory, HealthExternalSettings s) : IHealthProbe
 {
     public string Key => "cloudflare";
@@ -183,12 +186,12 @@ public sealed class CloudflareProbe(IHttpClientFactory httpFactory, HealthExtern
         if (string.IsNullOrEmpty(s.CfToken) || string.IsNullOrEmpty(s.CfAccountId))
             return HealthItem.Skip(Key, title, "Chưa đặt CF_ANALYTICS_TOKEN / CF_ACCOUNT_ID.");
         var http = httpFactory.CreateClient("Health");
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var since = DateTime.UtcNow.Date.ToString("yyyy-MM-ddTHH:mm:ssZ");
         var acc = await GraphQlAsync(http, s.CfToken!,
-            "query($a:String!,$d:Date!){viewer{accounts(filter:{accountTag:$a}){pagesFunctionsInvocationsAdaptiveGroups(limit:1000,filter:{date:$d}){sum{requests errors}}}}}",
-            new { a = s.CfAccountId, d = today }, ct);
+            "query($a:String!,$t:Time!,$s:String!){viewer{accounts(filter:{accountTag:$a}){workersInvocationsAdaptive(limit:1000,filter:{datetime_geq:$t,scriptName:$s}){sum{requests errors}}}}}",
+            new { a = s.CfAccountId, t = since, s = "vitale" }, ct);
         double requests = 0, errors = 0;
-        foreach (var g in acc.GetProperty("viewer").GetProperty("accounts")[0].GetProperty("pagesFunctionsInvocationsAdaptiveGroups").EnumerateArray())
+        foreach (var g in acc.GetProperty("viewer").GetProperty("accounts")[0].GetProperty("workersInvocationsAdaptive").EnumerateArray())
         {
             requests += g.GetProperty("sum").GetProperty("requests").GetDouble();
             errors += g.GetProperty("sum").GetProperty("errors").GetDouble();
@@ -211,7 +214,7 @@ public sealed class CloudflareProbe(IHttpClientFactory httpFactory, HealthExtern
         var metrics = new Dictionary<string, double> { ["requestsToday"] = requests, ["requestsPct"] = pct, ["errors"] = errors };
         if (badRate is { } b) metrics["rate502_504"] = b;
         return new HealthItem(Key, title, status,
-            $"{requests:N0} / {HealthLimits.CloudflareFreeRequestsPerDay:N0} request Functions hôm nay ({pct}%)" + (badRate is { } br ? $", 502/504: {br}%" : ""),
+            $"{requests:N0} / {HealthLimits.CloudflareFreeRequestsPerDay:N0} request Worker /api hôm nay ({pct}%)" + (badRate is { } br ? $", 502/504: {br}%" : ""),
             metrics, Primary: pct, Note: string.IsNullOrEmpty(s.CfZoneId) ? "Đặt CF_ZONE_ID để đo tỉ lệ 502/504." : null);
     }
 

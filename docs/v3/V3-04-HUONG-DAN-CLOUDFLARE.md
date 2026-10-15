@@ -1,3 +1,5 @@
+> Đã thay bằng docs/v4/TASK-V4-09 — site là Worker, không phải Pages.
+
 # V3-04 — Hướng dẫn chuyển API ra sau Cloudflare (chủ dự án bấm tay)
 
 ```

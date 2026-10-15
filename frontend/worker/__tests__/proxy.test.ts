@@ -1,11 +1,11 @@
 /**
  * @jest-environment node
  */
-import { onRequest } from '../api/v1/[[path]]';
+import { onRequest } from '../proxy';
 
 const env = { API_ORIGIN: 'https://vitale-api-abc123.a.run.app/', PROXY_SECRET: 'proxy-secret-test' };
 
-describe('Pages Function proxy /api/v1/*', () => {
+describe('Worker proxy /api/v1/*', () => {
   let fetchMock: jest.Mock;
   beforeEach(() => {
     fetchMock = jest.fn();
