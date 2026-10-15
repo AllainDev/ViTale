@@ -139,3 +139,10 @@
 - **Chuyện gì xảy ra**: chạy `npx next dev -p 3100` nền để quay video, dừng bằng TaskStop; Playwright sau đó không dựng được web server (`Exit code: 1`) vì node của dev server cũ vẫn nghe cổng 3100 và giữ khoá `.next/dev`.
 - **Nguyên nhân gốc**: trên Windows, dừng shell cha không giết tiến trình con `node`.
 - **Cách phòng tránh (BẮT BUỘC làm)**: sau khi dừng dev server tự chạy, kiểm `netstat -ano | grep -E ":<cổng> " | grep LISTEN`; còn ⇒ `taskkill //PID <pid> //F` (chỉ PID mình đã khởi động). Ưu tiên để Playwright tự dựng `webServer` thay vì tự chạy `next dev`.
+
+### L-018 — Script ghi PROGRESS lỗi nhưng lệnh commit vẫn chạy ⇒ commit thiếu PROGRESS
+- **Ngày / task**: 2026-10-15 / TASK-V4-19 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: một lệnh Bash gồm `python - <<'EOF' … EOF` (ghi PROGRESS) rồi dòng `git add … && git commit …`. Python lỗi cú pháp (`\U` của đường dẫn Windows trong chuỗi thường) nhưng dòng git là lệnh riêng nên vẫn chạy ⇒ commit `4568e9e` không có PROGRESS; phải thêm commit docs. Lần sửa đầu lại hỏng vì truyền chữ tiếng Việt qua tham số dòng lệnh (Windows đổi mã).
+- **Nguyên nhân gốc**: không nối bước ghi tài liệu với bước commit bằng `&&`; không đọc `--stat` trước khi commit.
+- **Cách phòng tránh (BẮT BUỘC làm)**: tách 2 lệnh: (1) ghi PROGRESS — nội dung viết bằng Write ra file tạm (cả dòng bảng, dạng JSON), script chỉ đọc file rồi chèn, không đưa chữ Unicode / đường dẫn Windows vào chuỗi Python hay argv; (2) commit ở lệnh sau, chỉ khi (1) in `ok` và `git diff --cached --stat` có `docs/v4/PROGRESS.md`.

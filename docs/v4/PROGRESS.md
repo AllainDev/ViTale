@@ -33,10 +33,28 @@
 | V4-15 | ✅ code + test (chờ kiểm sandbox) | `18ee0d9` |
 | V4-16 | ✅ code + test (chờ thử SePay Test mode) | `406b995` |
 | V4-17 | ✅ | `6f7fe07` |
-| V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | xem mục dưới |
-| V4-19 … V4-28 | ⬜ chưa làm | — |
+| V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | `0ee653e` |
+| V4-19 | ✅ đã thay vào site (chờ duyệt video) | `4568e9e` |
+| V4-20 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-19 — Thanh toán P6: hiệu ứng mở khoá & chúc mừng mới — ✅ đã thay vào site (chờ chủ dự án duyệt video)
+- Ngày: 2026-10-15
+- Commit: `4568e9e` (code) + commit docs bổ sung mục này (script ghi PROGRESS lỗi, lệnh commit vẫn chạy — L-018). Commit V4-18: `0ee653e`
+- File đã sửa / tạo: `components/dolls/UnlockCelebration.tsx` (viết lại: lớp phủ portal, props `variant/language/imageUrl/name/premiumUntil/onContinue/onClose`), `app/globals.css` (keyframes `celebrate-*`, tắt khi giảm chuyển động), `app/scan/ScanClient.tsx`, `components/premium/PremiumScreen.tsx` (bỏ `PremiumCelebration*` tạm, export `NANG_TAM_IMAGE`), `components/Canvas.tsx`, `lib/locales/{en,vi}.ts` (mục `celebrate`; bỏ 2 chuỗi tạm `premium.celebrateTitle/Caption`); test: TẠO `components/dolls/__tests__/UnlockCelebration.test.tsx` (10 test), sửa `app/scan/__tests__/ScanClient.test.tsx`, `e2e/premium.spec.ts`
+- Kiểm chứng: `npx jest UnlockCelebration src/app/scan src/components/premium` | 31/31 PASS · `npx playwright test e2e/premium.spec.ts e2e/scan-claim.spec.ts --project=chromium --workers=1` | 6/6 PASS · `verify.ps1` | PASS (670 backend, 550 jest, 0 tsc) · `git status`: không còn `app/dev-celebration/`
+- Bước 1 (bản xem thử): trang tạm `app/dev-celebration` (đã xoá, không commit) + 12 video `.webm` ở `C:/Users/Admin/Desktop/ViTale-review/v4-19/` (điện thoại 390×844 và máy tính 1440×900 × 6 trường hợp: QR mới, QR đã có, Online, Online EN, giảm chuyển động, chạm bỏ qua).
+- Lệch so với task:
+  - **Không dừng chờ duyệt** ở bước 1 (chế độ chạy liền 15/10): quay video rồi làm luôn bước 2. Chủ dự án xem video sau; góp ý ⇒ sửa lại thành phần (1 file + CSS).
+  - Thêm prop tuỳ chọn `onClose` (nút "Đóng"; Esc ở khung cuối): hộp chúc mừng đơn chưa chiếu hiện trên mọi trang, không nên ép khách vào chat. Màn Premium cũng có "Đóng" ⇒ còn lại dòng "Premium đến …" + nút trò chuyện.
+  - Hiệu ứng là lớp phủ toàn màn hình qua portal (màn có `screen-enter` làm `fixed` neo sai).
+  - `ScanClient` vẫn tự vào Trợ lý nhưng sau 5 giây thay vì 1,6 giây (hiệu ứng 3 giây) — không đổi hành vi; test đổi mốc thời gian + chữ.
+  - Nút cuối "Trò chuyện với {tên búp bê}" (QR dùng tên búp bê vừa mở); thêm dòng nhỏ "Chạm để bỏ qua".
+  - `t.scan.unlocked`, `t.scan.meetNow` không còn dùng — để nguyên trong locales.
+- Bài học mới: L-017 (dừng `next dev` nền trên Windows), L-018 (lệnh commit chạy dù script ghi PROGRESS lỗi).
+- Việc chủ dự án phải làm tay: xem 12 video ở `Desktop/ViTale-review/v4-19/`, trả lời "duyệt" hoặc góp ý; thử trên iPhone Safari khi quét mã KIỂM THỬ (mượt, chạm bỏ qua được); deploy FE.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-18 — Thanh toán P5: màn Premium (PayPal / QR), quay về từ PayPal, nút nâng cấp, thẻ bản online — ✅ code + test
 - Ngày: 2026-10-15
