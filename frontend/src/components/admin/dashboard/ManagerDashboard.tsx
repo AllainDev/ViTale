@@ -7,6 +7,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import { adminErrorText, downloadAdminFile } from '@/lib/adminApi';
 import { adminReportsApi, type InsightsResponse, type KeyCount, type OverviewResponse } from '@/lib/adminReports';
 import { REQUEST_STATUS_LABEL, REQUEST_TYPE_LABEL } from '@/components/admin/requests/requestLabels';
+import { formatMinor } from '@/lib/adminPayments';
 import StatTile from './StatTile';
 
 const PRIMARY = '#B83A72';
@@ -189,6 +190,17 @@ export default function ManagerDashboard() {
                   ))}
                 </tbody>
               </table>
+            </div>
+          </Group>
+
+          <Group title="Thanh toán Premium" question="Tháng này thu được bao nhiêu? (tháng hiện tại giờ VN, không theo khoảng ngày đã chọn)">
+            <div className="grid gap-3 md:grid-cols-2">
+              <StatTile label="Doanh thu tháng này"
+                value={`${formatMinor(data.paymentsMonthUsdCents, 'USD')} · ${formatMinor(data.paymentsMonthVnd, 'VND')}`}
+                hint="Chỉ đơn đã trả — không tính đơn đã hoàn / bị rút lại" />
+              <Link href="/admin/payments" className="flex items-center rounded-xl border border-stone-200 bg-white p-4 text-sm font-medium text-hong-sen shadow-sm hover:bg-stone-50">
+                Mở trang Thanh toán (đơn, giao dịch chưa khớp) →
+              </Link>
             </div>
           </Group>
 

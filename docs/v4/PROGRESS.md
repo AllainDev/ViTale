@@ -35,9 +35,29 @@
 | V4-17 | ✅ | `6f7fe07` |
 | V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | `0ee653e` |
 | V4-19 | ✅ đã thay vào site (chờ duyệt video) | `4568e9e` |
-| V4-20 … V4-28 | ⬜ chưa làm | — |
+| V4-20 | ✅ code + test (chờ Manager thử sandbox) | xem mục dưới |
+| V4-21 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-20 — Thanh toán P7: trang Manager "Thanh toán" — ✅ code + test (chờ Manager thử trên sandbox)
+- Ngày: 2026-10-15
+- Commit: `feat(admin): V4-20 …` (hash ở mục task kế tiếp). Commit V4-19: `4568e9e` (+ docs `4258e22`)
+- File đã sửa / tạo: `StaffAuditActions.cs` (+3 hằng `payment.*`); `PaymentService.cs` (`MarkRefundedAsync` — UPDATE có điều kiện `status='paid'`; `RefundQuote` tĩnh; tách `CancelSubscriptionAsync` dùng chung cho nhánh `reversed` cũ và hoàn tiền); TẠO `Controllers/Admin/AdminPaymentsController.cs` (7 endpoint); `ReportDtos.cs` + `ReportsController.cs` (`paymentsMonthUsdCents`, `paymentsMonthVnd`); TẠO `AdminPaymentsTests.cs` (7 test); FE: TẠO `app/admin/payments/page.tsx`, `components/admin/payments/PaymentActionDialog.tsx`, `lib/adminPayments.ts`; `adminNav.ts`, `AdminSidebar.tsx` (icon `Wallet`), `dashboard/ManagerDashboard.tsx` (nhóm "Thanh toán Premium"), `lib/adminReports.ts` (kiểu), `lib/adminApi.ts` (câu tiếng Việt cho 5 mã lỗi mới); test: `adminNav.test.ts` (+1), TẠO `components/admin/payments/__tests__/PaymentActionDialog.test.tsx` (5), `app/admin/payments/__tests__/page.test.tsx` (2)
+- Kiểm chứng: `dotnet test --filter "FullyQualifiedName~AdminPayments|FullyQualifiedName~StaffRole"` | 19/19 PASS · `npx jest adminNav payments` | 14/14 PASS · `npx tsc --noEmit` | 0 lỗi · eslint các file sửa: 0 lỗi · `verify.ps1` | PASS (677 backend, 558 jest, 0 tsc)
+- Lệch so với task:
+  - Kích hoạt tay ghi `provider_payment_id = "manual-{staffId}-{mã đơn}"` thay vì `"manual-" + staffId`: cột có chỉ mục UNIQUE ⇒ cùng 1 Manager kích hoạt tay đơn thứ 2 sẽ lỗi trùng.
+  - `events?status=all` = đang mở + đã xử lý (không liệt kê `processed`/`ignored` — giao dịch bình thường, không cần Manager xem).
+  - Gán theo email: ghi chú đơn mới = "Tạo tay từ giao dịch {id}. {ghi chú Manager}" (gộp 2 ý vì `MarkPaidAndGrantAsync` ghi ghi chú 1 lần).
+  - Đánh dấu hoàn tiền **nối** ghi chú vào `manager_note` cũ (`… | ghi chú mới`, cắt 500 ký tự) thay vì ghi đè — giữ lịch sử ghi chú kích hoạt tay.
+  - `grant`/`assign` trả `{ code, status }`; `resolve` trả 204; danh sách trả thêm `page`, `pageSize` (dùng `ToPagedAsync` chung).
+  - Sửa thêm ngoài danh sách file: `lib/adminApi.ts` (backend trả câu tiếng Anh ⇒ thêm câu tiếng Việt cho `PAYMENT_ORDER_NOT_FOUND`, `PAYMENT_EVENT_NOT_FOUND`, `PAYMENT_INVALID_STATE`, `PAYMENT_ALREADY_PAID`, `ACCOUNT_NOT_FOUND`), `AdminSidebar.tsx` (bảng icon chưa có `Wallet`), `ManagerDashboard.tsx` + `lib/adminReports.ts` (trang `dashboard/page.tsx` chỉ chọn thành phần theo vai trò — ô doanh thu đặt trong thành phần của Manager, Admin không thấy), `ReportDtos.cs`.
+  - Ô "Doanh thu tháng này" đặt trong nhóm riêng "Thanh toán Premium" kèm link sang `/admin/payments`; luôn là tháng hiện tại giờ VN, không theo khoảng ngày đang chọn trên dashboard (ghi rõ trên ô).
+  - Hộp thoại hoàn tiền: nút "Xác nhận" khoá đến khi tải xong số hoàn đề xuất (tránh gửi `revokePremium` mặc định trước khi biết còn trong 14 ngày hay không).
+  - Test Jest viết sau code; thêm 2 file test ngoài mục 5 (hộp thoại, trang).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: đăng nhập tài khoản Manager thử 3 hành động (kích hoạt tay, gán giao dịch chưa khớp, đánh dấu đã hoàn tiền) trên dữ liệu sandbox; deploy BE + FE.
+- Effort đề xuất cho task kế tiếp: L
 
 ## TASK-V4-19 — Thanh toán P6: hiệu ứng mở khoá & chúc mừng mới — ✅ đã thay vào site (chờ chủ dự án duyệt video)
 - Ngày: 2026-10-15

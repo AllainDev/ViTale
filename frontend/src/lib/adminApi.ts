@@ -89,6 +89,11 @@ export function adminErrorText(err: unknown): string {
     MODEL_FILE_TOO_LARGE: 'File vượt quá 50 MB.',
     IMPORT_FILE_INVALID: 'File không đọc được: cần CSV ≤ 2 MB, ≤ 1000 dòng, có cột token (hoặc url_trong_qr).',
     IMPORT_PREVIEW_EXPIRED: 'Bản xem trước đã hết hạn (15 phút) hoặc đã nhập. Hãy chọn lại file.',
+    PAYMENT_ORDER_NOT_FOUND: 'Không tìm thấy đơn thanh toán.',
+    PAYMENT_EVENT_NOT_FOUND: 'Không tìm thấy giao dịch.',
+    PAYMENT_INVALID_STATE: 'Đơn / giao dịch không ở trạng thái cho phép thao tác này (có thể vừa được xử lý — tải lại trang).',
+    PAYMENT_ALREADY_PAID: 'Đơn này đã được thanh toán.',
+    ACCOUNT_NOT_FOUND: 'Không tìm thấy tài khoản khách có email này.',
   };
   if (map[err.code]) return map[err.code];
   return err.status >= 500 ? `Lỗi máy chủ. Mã tra cứu: ${(err.traceId ?? '').replace(/^00-/, '').slice(0, 8).toUpperCase()}` : err.message || 'Có lỗi xảy ra.';

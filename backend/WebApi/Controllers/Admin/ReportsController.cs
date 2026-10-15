@@ -2,6 +2,7 @@ using System.Globalization;
 using Infrastructure.Persistence;
 using Application.DTOs.Admin;
 using Application.Interfaces.Persistence;
+using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
@@ -97,11 +98,18 @@ public class ReportsController : StaffControllerBase
             .Select(a => a.CreatedAt).ToListAsync(ct);
         var newUsersByDay = ByDay(userTimes, f, t);
 
+        // V4-20: doanh thu tháng này (giờ VN) — chỉ đơn `paid` (đơn đã hoàn / bị rút lại không tính).
+        var vnNow = DateTime.UtcNow.AddHours(7);
+        var monthStartUtc = DateTime.SpecifyKind(new DateTime(vnNow.Year, vnNow.Month, 1).AddHours(-7), DateTimeKind.Utc);
+        var paidMonth = _db.PaymentOrders.Where(o => o.Status == PaymentOrder.Statuses.Paid && o.PaidAt >= monthStartUtc);
+        var usdCents = await paidMonth.Where(o => o.Currency == "USD").SumAsync(o => (long)(o.PaidAmountMinor ?? 0), ct);
+        var vnd = await paidMonth.Where(o => o.Currency == "VND").SumAsync(o => (long)(o.PaidAmountMinor ?? 0), ct);
+
         return Ok(new OverviewResponse(f, t, new OverviewTokens(generated, claimed, claimRate),
             new OverviewRequests(requestsByType, requestStatus, medianHours),
             new OverviewCheckins(checkinTimes.Count, checkinsByDay),
             new OverviewNewUsers(userTimes.Count, newUsersByDay),
-            claimsByDay, claimsByDoll, requestStatus, topCheckpoints, newUsersByDay));
+            claimsByDay, claimsByDoll, requestStatus, topCheckpoints, newUsersByDay, usdCents, vnd));
     }
 
     private static double? Median(List<double> xs)

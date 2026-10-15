@@ -69,4 +69,9 @@ public static class StaffAuditActions
     public const string RequestStatus = "request.status";
     public const string RequestAssigned = "request.assigned";
     public const string RequestNote = "request.note";
+
+    // Thanh toán Premium (Manager) — V4-20
+    public const string PaymentManualGrant = "payment.manual_grant";
+    public const string PaymentMarkRefunded = "payment.mark_refunded";
+    public const string PaymentResolveEvent = "payment.resolve_event";
 }

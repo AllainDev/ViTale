@@ -85,6 +85,42 @@ public sealed class PaymentService(
         }
     }
 
+    /// <summary>Huỷ gói Premium của đơn nếu còn Active (chargeback; Manager thu hồi khi hoàn tiền).</summary>
+    private async Task CancelSubscriptionAsync(Guid? subscriptionId, DateTime now, CancellationToken ct)
+    {
+        if (subscriptionId is not { } id) return;
+        var sub = await db.PremiumSubscriptions.FirstOrDefaultAsync(s => s.Id == id, ct);
+        if (sub is not { Status: SubscriptionStatus.Active }) return;
+        sub.Cancel(now);
+        await db.SaveChangesAsync(ct);
+    }
+
+    /// <summary>
+    /// V4-20: Manager đã hoàn tiền ngoài hệ thống (PayPal / chuyển khoản lại) ⇒ đơn <c>paid</c> ⇒ <c>refunded</c>
+    /// (ghi chú nối vào ghi chú cũ); tuỳ chọn thu hồi gói của đơn. false = đơn không còn ở <c>paid</c>.
+    /// </summary>
+    public async Task<bool> MarkRefundedAsync(PaymentOrder order, string note, bool revokePremium, CancellationToken ct)
+    {
+        var now = DateTime.UtcNow;
+        var updated = await db.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE payment_orders SET status = 'refunded', refunded_at = {now}, manager_note = LEFT(CONCAT_WS(' | ', manager_note, {note}), 500)
+            WHERE id = {order.Id} AND status = 'paid'
+            """, ct);
+        if (updated == 0) return false;
+        if (revokePremium) await CancelSubscriptionAsync(order.SubscriptionId, now, ct);
+        return true;
+    }
+
+    /// <summary>V4-20 (mục 11.1): số tiền hoàn đề xuất = phần ngày chưa dùng, làm tròn xuống tới cent (USD) / 1.000 đ (VND).</summary>
+    public static (int DaysUsed, int AmountMinor, bool Within14Days) RefundQuote(int amountMinor, string currency, DateTime paidAtUtc, DateTime nowUtc, int days)
+    {
+        var elapsed = nowUtc - paidAtUtc;
+        var daysUsed = Math.Max(0, (int)Math.Ceiling(elapsed.TotalDays));
+        var raw = (long)amountMinor * Math.Max(0, days - daysUsed) / days;
+        var step = currency == "VND" ? 1000 : 1;
+        return (daysUsed, (int)(raw / step * step), elapsed <= TimeSpan.FromDays(14));
+    }
+
     /// <summary>Đổi trạng thái đơn chỉ khi đang ở 1 trong <paramref name="from"/> (mục 4.3) ⇒ true nếu đổi được.</summary>
     public async Task<bool> TrySetStatusAsync(Guid orderId, string to, string[] from, CancellationToken ct, DateTime? refundedAt = null) =>
         await db.Database.ExecuteSqlInterpolatedAsync($"""
@@ -297,16 +333,8 @@ public sealed class PaymentService(
                     found.Code, ct);
                 break;
             case "PAYMENT.CAPTURE.REVERSED":
-                if (await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Reversed, [PaymentOrder.Statuses.Paid, PaymentOrder.Statuses.Refunded], ct)
-                    && found.SubscriptionId is { } subId)
-                {
-                    var sub = await db.PremiumSubscriptions.FirstOrDefaultAsync(s => s.Id == subId, ct);
-                    if (sub is { Status: SubscriptionStatus.Active })
-                    {
-                        sub.Cancel(now);
-                        await db.SaveChangesAsync(ct);
-                    }
-                }
+                if (await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Reversed, [PaymentOrder.Statuses.Paid, PaymentOrder.Statuses.Refunded], ct))
+                    await CancelSubscriptionAsync(found.SubscriptionId, now, ct);
                 await NotifyManagerAsync($"PayPal rút tiền lại (chargeback) {found.Code}",
                     ["Cổng: PayPal", $"Số tiền đơn: {Money(found.AmountMinor, found.Currency)}", "Gói Premium của đơn đã bị huỷ"], found.Code, ct);
                 break;

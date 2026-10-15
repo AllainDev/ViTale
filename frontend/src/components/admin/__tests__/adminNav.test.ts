@@ -21,6 +21,12 @@ describe('rolesForPath', () => {
     expect(rolesForPath('/admin/unknown')).toEqual(['Admin', 'Manager']);
   });
 
+  it('V4-20: Thanh toán chỉ Manager thấy', () => {
+    expect(rolesForPath('/admin/payments')).toEqual(['Manager']);
+    expect(ADMIN_NAV.filter(i => i.roles.includes('Manager')).map(i => i.href)).toContain('/admin/payments');
+    expect(ADMIN_NAV.filter(i => i.roles.includes('Admin')).map(i => i.href)).not.toContain('/admin/payments');
+  });
+
   it('menu Admin chỉ có Tổng quan, Người dùng, Tài khoản của tôi', () => {
     expect(ADMIN_NAV.filter(i => i.roles.includes('Admin')).map(i => i.href))
       .toEqual(['/admin/dashboard', '/admin/requests', '/admin/system/health', '/admin/system/errors', '/admin/system/audit', '/admin/users', '/admin/staff', '/admin/account']);
