@@ -86,3 +86,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: plan ghi rõ "không đếm"; cần chủ dự án quyết.
 - **Đề xuất**: nếu muốn, thêm `throttle.TryAcquireAsync(account.Email)` trước `GeneratePasswordResetToken()` (1 dòng, cùng cách `ResendVerification`).
 - **Trạng thái**: 🆕
+
+### V4-009 — PayPal: các chỗ [SANDBOX] chưa kiểm thật
+- **Phát hiện khi làm**: TASK-V4-15
+- **File / dòng**: `backend/Infrastructure/Services/Payments/PayPalModels.cs` (`PayPalOrderView.Parse`), `PaymentService.FindOrderForCaptureAsync`, `PaymentService.HandlePayPalEventAsync`
+- **Mức độ**: 🟡
+- **Mô tả**: code theo đặc tả + dự phòng, test bằng PayPal giả. Chưa kiểm trên sandbox: (1) `custom_id` nằm ở capture hay purchase unit; (2) webhook `PAYMENT.CAPTURE.COMPLETED` có `custom_id` không (thiếu ⇒ khớp qua id capture / `supplementary_data.related_ids.order_id`); (3) `PAYMENT.CAPTURE.REFUNDED` tìm đơn qua link `rel=up` tới capture; (4) `PAYMENT.CAPTURE.REVERSED` — `resource.id` là id capture hay id khác; (5) tên trường lỗi khi capture 409/422 (code không dựa vào, luôn GET lại order).
+- **Vì sao không sửa ngay**: cần tài khoản sandbox + webhook công khai (chủ dự án, V4-15 mục 7).
+- **Đề xuất**: chạy 4 kịch bản sandbox ở V4-15 mục 7, gửi `event_type` + `payload` (đã che email) ⇒ agent chốt từng chỗ.
+- **Trạng thái**: 🆕

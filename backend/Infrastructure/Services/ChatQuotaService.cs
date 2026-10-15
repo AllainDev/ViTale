@@ -35,6 +35,7 @@ public class ChatQuotaService : IChatQuotaService
     private readonly ILogger<ChatQuotaService> _logger;
     private readonly int _memberLimit;
     private readonly int _premiumLimit;
+    public int PremiumDailyLimit => _premiumLimit;
     private readonly int _tokensPerQuestion;
     private readonly TimeSpan _window;
     private readonly int _accountsPerIp;

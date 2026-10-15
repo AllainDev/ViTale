@@ -118,6 +118,9 @@ try
     builder.Services.AddSingleton(sp => Infrastructure.Services.Payments.PaymentOptions.From(
         sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>().CreateLogger("Payments")));
     builder.Services.AddScoped<Infrastructure.Services.Payments.PaymentService>();
+    // V4-15: PayPal REST (không SDK) — singleton để giữ access token.
+    builder.Services.AddHttpClient("PayPal", c => c.Timeout = TimeSpan.FromSeconds(20));
+    builder.Services.AddSingleton<Infrastructure.Services.Payments.IPayPalClient, Infrastructure.Services.Payments.PayPalClient>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
     // Freemium (Dương) — lượt theo tài khoản (chat_quota_usage), gói Premium, lời chào upsell.
     builder.Services.AddSingleton(TimeProvider.System);
@@ -367,6 +370,10 @@ try
                 ("/api/v1/auth/register",            true,  10,  600),
                 ("/api/v1/auth/forgot-password",     true,  5,   600),
                 ("/api/v1/auth/resend-verification", true,  5,   600),
+                // V4-15: thanh toán — theo tài khoản; webhook dùng mức mặc định.
+                ("/api/v1/payments/paypal/orders",   false, 10,  60),
+                ("/api/v1/payments/vietqr/orders",   false, 10,  60),
+                ("/api/v1/payments/orders",          false, 60,  60),
             ];
 
             foreach (var rule in rules)

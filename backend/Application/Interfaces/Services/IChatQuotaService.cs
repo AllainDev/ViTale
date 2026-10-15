@@ -11,6 +11,9 @@ namespace Application.Interfaces.Services;
 /// </summary>
 public interface IChatQuotaService
 {
+    /// <summary>V4-15: số câu/ngày của nhóm Premium (CHAT_PREMIUM_DAILY_LIMIT) — trang mua đọc từ đây, không có mặc định thứ hai.</summary>
+    int PremiumDailyLimit { get; }
+
     /// <summary>Trạng thái để UI hiển thị (không tốn lượt). <paramref name="ipHash"/> hiện không dùng.</summary>
     Task<ChatQuotaDto> GetStatusAsync(Traveler? traveler, string? ipHash, CancellationToken ct);
 

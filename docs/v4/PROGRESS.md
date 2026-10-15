@@ -29,10 +29,26 @@
 | V4-11 | ✅ | `d7ffae8` |
 | V4-12 | ✅ (chờ chủ dự án xem ảnh so sánh trước khi deploy) | `85d1d17` |
 | V4-13 | ✅ | `3f99bb9` |
-| V4-14 | ✅ | xem mục dưới |
-| V4-15 … V4-28 | ⬜ chưa làm | — |
+| V4-14 | ✅ | `3c7bb3e` |
+| V4-15 | ✅ code + test (chờ kiểm sandbox) | xem mục dưới |
+| V4-16 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-15 — Thanh toán P2: PayPal — ✅ code + test (chờ sandbox)
+- Ngày: 2026-10-15
+- Commit: `feat(payments): V4-15 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: TẠO `Infrastructure/Services/Payments/IPayPalClient.cs`, `PayPalClient.cs` (token cache + `SemaphoreSlim`, create/capture/get/verify, không SDK, chỉ log status + `Paypal-Debug-Id`), `PayPalModels.cs` (`PayPalOrderView`, `PayPalWebhookHeaders`); `PaymentService.cs` (`PayPalCaptureAsync`, `HandlePayPalEventAsync`, `RecordEventAsync`/`SetEventOutcomeAsync`, `TrySetStatusAsync`, `OnlinePremiumUntilAsync`); TẠO `WebApi/Controllers/PaymentsController.cs` (offer, paypal/orders, capture, cancel, orders/{code}, unseen, seen), `PaymentWebhooksController.cs`; `Program.cs` (HttpClient "PayPal" 20 giây, DI, 3 luật rate limit); `IChatQuotaService.PremiumDailyLimit` (+ `ChatQuotaService`); TẠO `PayPalPaymentTests.cs` (11 test + `FakePayPalClient`)
+- Kiểm chứng: `dotnet test --filter PayPal|PaymentCore` | 19/19 PASS · `verify.ps1` | PASS (658 backend, 523 jest, 0 tsc)
+- Lệch so với task:
+  - `VerifyWebhookAsync` nhận record `PayPalWebhookHeaders` thay vì `IHeaderDictionary` (Infrastructure không tham chiếu ASP.NET Core); controller đọc 5 header.
+  - Điều kiện số tiền so với số tiền **của đơn** (`order.AmountMinor` định dạng "0.00") thay vì đọc lại cấu hình — giống nhau khi giá không đổi, đúng hơn khi đổi giá giữa chừng.
+  - Endpoint cần đăng nhập trả `401 LOGIN_REQUIRED` (dự án không dùng `[Authorize]`, dùng mã lỗi có sẵn).
+  - `PAYMENT.CAPTURE.COMPLETED` thiếu `custom_id` mà khớp được đơn qua id capture / order PayPal ⇒ vẫn cấp nếu đúng tiền + COMPLETED ([SANDBOX], FINDINGS V4-009).
+  - Test viết sau code (RED chỉ ở mức chưa biên dịch).
+- FINDINGS mới: V4-009 (các chỗ [SANDBOX] PayPal chưa kiểm thật)
+- Việc chủ dự án phải làm tay: V4-15 mục 7 (sandbox: mua, huỷ, đóng tab sau khi duyệt, hoàn tiền) — sau khi FE V4-18 xong.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-14 — Thanh toán P1: bảng, cấu hình, điều kiện mua, cấp Premium — ✅
 - Ngày: 2026-10-15
