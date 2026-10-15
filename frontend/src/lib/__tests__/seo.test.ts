@@ -23,4 +23,10 @@ describe('V3-17 SEO', () => {
     expect(screenSeo('profile', 'en').robots).toEqual({ index: false, follow: true });
     expect(PUBLIC_SCREENS).not.toContain('auth');
   });
+
+  it('V4-22: màn premium công khai — có trong sitemap, không noindex', () => {
+    expect(PUBLIC_SCREENS).toContain('premium');
+    expect(screenSeo('premium', 'en').robots).toBeUndefined();
+    expect(screenSeo('premium', 'vi').alternates?.canonical).toBe('https://vitale.com.vn/vi/premium');
+  });
 });
