@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Application.Interfaces.Services;
 using Domain.Entities;
 using Domain.Enums;
@@ -10,8 +11,8 @@ using Microsoft.Extensions.Logging;
 namespace Infrastructure.Services.Payments;
 
 /// <summary>
-/// V4-14/15: lõi thanh toán — điều kiện mua, tạo đơn, cấp Premium, capture + webhook PayPal
-/// (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7, 9). Adapter dùng EF trực tiếp như DollOwnershipService.
+/// V4-14/15/16: lõi thanh toán — điều kiện mua, tạo đơn, cấp Premium, capture + webhook PayPal, webhook SePay
+/// (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7, 8, 9). Adapter dùng EF trực tiếp như DollOwnershipService.
 /// </summary>
 public sealed class PaymentService(
     ApplicationDbContext db, IDollOwnershipService dolls, PaymentOptions options, IPayPalClient paypal, ILogger<PaymentService> logger)
@@ -248,6 +249,56 @@ public sealed class PaymentService(
                       && sd.TryGetProperty("related_ids", out var ri) ? Str(ri, "order_id") : null;
         return related is null ? null
             : await db.PaymentOrders.AsNoTracking().FirstOrDefaultAsync(o => o.ProviderOrderId == related, ct);
+    }
+
+    // ── SePay (mục 8.3) ──────────────────────────────────────────────────────
+
+    private static readonly Regex CodeInContent = new("VTL[23456789A-HJKMNP-Z]{8}", RegexOptions.Compiled);
+
+    /// <summary>
+    /// Mục 8.3 bước 5–8 (chữ ký đã kiểm ở controller). Ghi event trước (unique sepay + id; đã xử lý ⇒ thoát), rồi khớp mã + số tiền.
+    /// Lỗi bất ngờ ⇒ nổi lên ⇒ 500 ⇒ SePay gửi lại; outcome còn null ⇒ lần sau xử lý lại.
+    /// </summary>
+    public async Task HandleSepayAsync(JsonElement tx, string rawJson, string transactionId, CancellationToken ct)
+    {
+        var type = Str(tx, "transferType");
+        var amount = tx.TryGetProperty("transferAmount", out var a) && a.TryGetInt64(out var x) ? x : 0;
+        var (ev, done) = await RecordEventAsync(PaymentOrder.Providers.Sepay, transactionId, type == "in" ? "transfer_in" : "transfer_out",
+            rawJson, ct, (int)Math.Clamp(amount, int.MinValue, int.MaxValue), "VND");
+        if (done) return;
+
+        var (outcome, orderId) = await MatchSepayAsync(tx, type, amount, transactionId, ct);
+        await SetEventOutcomeAsync(ev.Id, outcome, orderId, ct);
+    }
+
+    private async Task<(string Outcome, Guid? OrderId)> MatchSepayAsync(JsonElement tx, string? type, long amount, string transactionId, CancellationToken ct)
+    {
+        if (type != "in" || Str(tx, "accountNumber") != options.VietQrAccountNo) return (PaymentEvent.Outcomes.Ignored, null);
+
+        var code = Str(tx, "code")?.Trim().ToUpperInvariant();
+        if (string.IsNullOrEmpty(code)) code = CodeInContent.Match((Str(tx, "content") ?? "").ToUpperInvariant()) is { Success: true } m ? m.Value : null;
+        var order = code is null ? null : await db.PaymentOrders.AsNoTracking()
+            .FirstOrDefaultAsync(o => o.Code == code && o.Provider == PaymentOrder.Providers.Sepay, ct);
+        if (order is null) return (PaymentEvent.Outcomes.Unmatched, null); // P4: thư Manager
+
+        if (order.Status is PaymentOrder.Statuses.Paid or PaymentOrder.Statuses.Refunded or PaymentOrder.Statuses.Reversed)
+            return (PaymentEvent.Outcomes.DuplicatePayment, order.Id); // P4: thư Manager (hoàn tay)
+
+        var paid = (int)Math.Min(amount, int.MaxValue);
+        if (amount >= order.AmountMinor)
+        {
+            var note = amount > order.AmountMinor ? $"Thừa {amount - order.AmountMinor} đ" : null;
+            // false = đơn vừa được trả bởi giao dịch khác (hoặc đã huỷ) ⇒ Manager xem tay.
+            return await MarkPaidAndGrantAsync(order.Id, paid, transactionId, note, ct)
+                ? (PaymentEvent.Outcomes.Processed, order.Id)
+                : (PaymentEvent.Outcomes.DuplicatePayment, order.Id); // P4: thư Manager
+        }
+
+        await db.Database.ExecuteSqlInterpolatedAsync($"""
+            UPDATE payment_orders SET status = 'underpaid', paid_amount_minor = {paid}
+            WHERE id = {order.Id} AND status IN ('pending', 'expired')
+            """, ct);
+        return (PaymentEvent.Outcomes.Underpaid, order.Id); // P4: thư Manager
     }
 
     private static string? Str(JsonElement e, string name) =>

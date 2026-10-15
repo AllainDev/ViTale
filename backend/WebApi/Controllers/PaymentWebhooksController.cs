@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace WebApi.Controllers;
 
 /// <summary>
-/// V4-15: webhook nhà cung cấp thanh toán — không cookie/JWT. Chỉ server đánh dấu "đã trả", sau khi xác minh chữ ký.
+/// V4-15/16: webhook nhà cung cấp thanh toán (PayPal, SePay) — không cookie/JWT. Chỉ server đánh dấu "đã trả", sau khi xác minh chữ ký.
 /// Ghi event (outcome null) TRƯỚC khi xử lý, cập nhật outcome SAU ⇒ lỗi giữa chừng ⇒ 500 ⇒ PayPal gửi lại ⇒ xử lý lại.
 /// </summary>
 [ApiController]
@@ -57,6 +57,41 @@ public class PaymentWebhooksController(PaymentService payments, IPayPalClient pa
                 logger.LogError(ex, "PayPal webhook {EventId} ({EventType}) processing failed — PayPal will retry", eventId, eventType);
                 return StatusCode(500);
             }
+        }
+    }
+
+    /// <summary>
+    /// POST /payments/sepay/webhook (mục 8.3): HMAC trên byte gốc, lệch giờ ≤ 300 giây; sai ⇒ 401.
+    /// Đã ghi nhận ⇒ luôn 200 với thân đúng <c>{"success": true}</c> (thân khác ⇒ SePay gửi lại).
+    /// </summary>
+    [HttpPost("sepay/webhook")]
+    public async Task<IActionResult> Sepay(CancellationToken ct)
+    {
+        Request.EnableBuffering();
+        using var ms = new MemoryStream();
+        await Request.Body.CopyToAsync(ms, ct);
+        var raw = ms.ToArray();
+
+        if (payments.Options.SepayWebhookSecret is not { } secret
+            || !SepaySignature.IsValid(Header("X-SePay-Signature"), Header("X-SePay-Timestamp"), raw, secret, DateTimeOffset.UtcNow))
+        {
+            logger.LogWarning("SePay webhook signature/timestamp invalid (secret set: {HasSecret})", payments.Options.SepayWebhookSecret is not null);
+            return Unauthorized();
+        }
+
+        JsonDocument doc;
+        try { doc = JsonDocument.Parse(raw); }
+        catch (JsonException) { return BadRequest(); }
+        using (doc)
+        {
+            var tx = doc.RootElement;
+            var id = tx.ValueKind == JsonValueKind.Object && tx.TryGetProperty("id", out var v)
+                ? v.ValueKind switch { JsonValueKind.Number => v.GetRawText(), JsonValueKind.String => v.GetString(), _ => null }
+                : null;
+            if (string.IsNullOrEmpty(id)) return BadRequest();
+
+            await payments.HandleSepayAsync(tx, System.Text.Encoding.UTF8.GetString(raw), id, ct);
+            return Content("""{"success": true}""", "application/json");
         }
     }
 }

@@ -30,10 +30,27 @@
 | V4-12 | ✅ (chờ chủ dự án xem ảnh so sánh trước khi deploy) | `85d1d17` |
 | V4-13 | ✅ | `3f99bb9` |
 | V4-14 | ✅ | `3c7bb3e` |
-| V4-15 | ✅ code + test (chờ kiểm sandbox) | xem mục dưới |
-| V4-16 … V4-28 | ⬜ chưa làm | — |
+| V4-15 | ✅ code + test (chờ kiểm sandbox) | `18ee0d9` |
+| V4-16 | ✅ code + test (chờ thử SePay Test mode) | xem mục dưới |
+| V4-17 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-16 — Thanh toán P3: chuyển khoản QR (SePay, MB Bank) — ✅ code + test (chờ SePay Test mode)
+- Ngày: 2026-10-15
+- Commit: `feat(payments): V4-16 …` (hash ở mục task kế tiếp). Commit V4-15: `18ee0d9`
+- File đã sửa / tạo: TẠO `Infrastructure/Services/Payments/SepaySignature.cs`; `PaymentService.cs` (`HandleSepayAsync` + `MatchSepayAsync`, regex `VTL[23456789A-HJKMNP-Z]{8}`); `PaymentsController.cs` (`POST vietqr/orders`); `PaymentWebhooksController.cs` (`POST sepay/webhook`); TẠO `SepayPaymentTests.cs` (6 test phủ đủ 12 ý mục 5)
+- Kiểm chứng: `dotnet test --filter Sepay` | 7/7 PASS · `verify.ps1` | PASS (664 backend, 523 jest, 0 tsc)
+- Lệch so với task:
+  - `vietqr/orders` trả 404 khi thiếu `VIETQR_ACCOUNT_NO` **hoặc** `SEPAY_WEBHOOK_SECRET` (thiếu bí mật thì webhook luôn 401 ⇒ đơn không bao giờ được xác nhận).
+  - `bank` trong `qrImageUrl` lấy từ `VIETQR_BANK` (mặc định `MBBank`) thay vì viết cứng; kết quả như đặc tả.
+  - Event giao dịch tiền ra ghi `event_type = "transfer_out"` (tiền vào `transfer_in`).
+  - Đơn đủ tiền nhưng `MarkPaidAndGrantAsync` trả false (đơn vừa được trả bởi giao dịch khác song song, hoặc đơn đã `cancelled`/`failed`) ⇒ outcome `duplicate_payment` để Manager xem tay.
+  - Đơn `underpaid` nhận thêm 1 giao dịch thiếu nữa ⇒ không cộng dồn, outcome `underpaid` (Manager xử lý).
+  - 12 ý test gom thành 6 test; test viết trước nhưng RED chỉ ở mức chưa biên dịch.
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: V4-16 mục 7 (SePay Test mode giả lập giao dịch + 1 giao dịch thật 100.000 đ).
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-15 — Thanh toán P2: PayPal — ✅ code + test (chờ sandbox)
 - Ngày: 2026-10-15

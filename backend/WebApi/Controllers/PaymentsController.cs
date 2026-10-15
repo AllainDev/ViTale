@@ -9,7 +9,7 @@ using Microsoft.EntityFrameworkCore;
 namespace WebApi.Controllers;
 
 /// <summary>
-/// V4-15: API mua Premium (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7). Mọi endpoint trừ <c>offer</c> cần tài khoản đã đăng ký;
+/// V4-15/16: API mua Premium (docs/v4/10-THANH-TOAN-PREMIUM.md mục 6, 7, 8.2). Mọi endpoint trừ <c>offer</c> cần tài khoản đã đăng ký;
 /// đơn luôn tìm theo mã <b>và</b> traveler hiện tại (đơn của người khác ⇒ 404).
 /// </summary>
 [ApiController]
@@ -99,6 +99,35 @@ public class PaymentsController(PaymentService payments, IPayPalClient paypal, I
             throw new AppException("PAYMENT_PROVIDER_ERROR", 502, "Payment provider is unavailable. Please try again.");
         }
         return Ok(new { code = order.Code, approveUrl });
+    }
+
+    /// <summary>
+    /// POST /payments/vietqr/orders (V4-16, mục 8.2): còn đơn SePay pending chưa hết hạn ⇒ trả lại đơn đó (tránh khách chuyển 2 mã).
+    /// Chưa cấu hình tài khoản nhận / bí mật webhook ⇒ 404 (đơn tạo ra sẽ không bao giờ được xác nhận).
+    /// </summary>
+    [HttpPost("vietqr/orders")]
+    public async Task<IActionResult> CreateVietQrOrder([FromBody] CreateOrderRequest body, CancellationToken ct)
+    {
+        var (t, lang) = await CheckCanBuyAsync(body, ct);
+        if (Options.VietQrAccountNo is not { } acc || Options.SepayWebhookSecret is null) throw new AppException("NOT_FOUND", 404, "Not found.");
+        var now = DateTime.UtcNow;
+        var order = await db.PaymentOrders.AsNoTracking()
+                        .Where(o => o.TravelerId == t.Id && o.Provider == PaymentOrder.Providers.Sepay
+                                    && o.Status == PaymentOrder.Statuses.Pending && o.ExpiresAt > now)
+                        .OrderByDescending(o => o.CreatedAt).FirstOrDefaultAsync(ct)
+                    ?? await payments.CreateOrderAsync(t, t.LinkedAccountId!.Value, PaymentOrder.Providers.Sepay, lang, now, ct);
+        static string E(string s) => Uri.EscapeDataString(s);
+        return Ok(new
+        {
+            code = order.Code,
+            amount = order.AmountMinor,
+            bankName = "MB Bank",
+            accountNo = acc,
+            accountName = Options.VietQrAccountName,
+            content = order.Code,
+            qrImageUrl = $"https://vietqr.app/img?acc={E(acc)}&bank={E(Options.VietQrBank)}&amount={order.AmountMinor}&des={E(order.Code)}&template=compact",
+            expiresAt = order.ExpiresAt,
+        });
     }
 
     /// <summary>POST /payments/paypal/orders/{code}/capture — trang return gọi; lặp an toàn.</summary>
