@@ -165,7 +165,6 @@ try
     builder.Services.AddSingleton<ISecureRandomService, SecureRandomService>();
     builder.Services.AddSingleton<IStorageService, R2StorageService>();
     builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
-    builder.Services.AddHostedService<MaintenanceCleanupService>();
 
     // ── V3-21: sức khoẻ hệ thống ────────────────────────────────────────────
     builder.Services.AddSingleton<Infrastructure.Services.Health.IHealthCounter, Infrastructure.Services.Health.HealthCounterService>();

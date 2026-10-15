@@ -2,17 +2,17 @@ using Application.Interfaces.Repositories;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace Infrastructure.Services;
 
 /// <summary>
-/// Dọn dẹp dữ liệu cũ mỗi 24h: app_error_logs &gt; 30 ngày, refresh_tokens
-/// đã hết hạn &gt; 7 ngày. V03 sẽ bổ sung: staff_sessions hết hạn &gt; 30 ngày.
-/// V4-06: traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>).
+/// Dọn dữ liệu cũ: app_error_logs &gt; 30 ngày, refresh_tokens hết hạn &gt; 7 ngày, staff_sessions hết hạn &gt; 30 ngày,
+/// claim_failures &gt; 1 ngày, analytics_events &gt; 90 ngày, traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>).
+/// V4-10: chạy qua HealthSnapshotService (workflow 12 giờ), khi lần dọn trước &gt; 24 giờ — không còn là hosted service
+/// (trước đây chạy lại sau MỖI lần Cloud Run khởi động lạnh).
 /// </summary>
-public sealed class MaintenanceCleanupService : BackgroundService
+public sealed class MaintenanceCleanupService
 {
     private readonly IServiceScopeFactory _scopes;
     private readonly ILogger<MaintenanceCleanupService> _logger;
@@ -51,20 +51,6 @@ public sealed class MaintenanceCleanupService : BackgroundService
     {
         _scopes = scopes;
         _logger = logger;
-    }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        await Task.Delay(TimeSpan.FromMinutes(1), stoppingToken); // đợi app khởi động xong
-        using var timer = new PeriodicTimer(TimeSpan.FromHours(24));
-        do
-        {
-            try { await RunOnceAsync(stoppingToken); }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogError(ex, "Maintenance cleanup failed");
-            }
-        } while (await timer.WaitForNextTickAsync(stoppingToken));
     }
 
     public async Task RunOnceAsync(CancellationToken ct)

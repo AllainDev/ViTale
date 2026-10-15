@@ -25,9 +25,20 @@
 | V4-07 | ✅ | `99bd8e7`, `94e7d31` |
 | V4-08 | ✅ | `145c742` |
 | V4-09 | ⏸ commit 1 xong; commit 2 (URL workflow) chờ chủ dự án làm xong bước tay 5 | xem mục dưới |
-| V4-10 … V4-28 | ⬜ chưa làm | — |
+| V4-10 | ✅ | xem mục dưới |
+| V4-11 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-10 — Job nền theo lịch đo 12 giờ, bỏ dọn mỗi lần khởi động — ✅
+- Ngày: 2026-10-15
+- Commit: V4-09 commit 1 = `f91f816`; V4-10 = `fix(health): V4-10 …` (hash ở mục task kế tiếp)
+- File đã sửa / tạo: `DatabaseProbes.JobsProbe` (snapshot 12 giờ, nhãn "Đo sức khoẻ (12 giờ)", ≥ 120 phút hiện theo giờ), `MaintenanceCleanupService` (bỏ `BackgroundService`/`ExecuteAsync`), `Program.cs` (bỏ `AddHostedService`), `ErrorLoggingTests` (tạo service trực tiếp), TẠO `JobsProbeTests.cs` (4 test)
+- Kiểm chứng: test mới trước khi sửa | 2 FAIL (nhãn giờ, còn hosted service) + 2 PASS (Warn/Crit giữ nguyên) · `dotnet test --filter Health|ErrorLogging|JobsProbe|AnonymousTraveler` | 42/42 PASS · `verify.ps1` | PASS (629 backend, 523 jest, 0 tsc)
+- Lệch so với task: test `JobsProbe` đặt ở `WebApi.IntegrationTests` (cần DB; probe khác cũng ở đây), mỗi test xoá `job_runs` của 2 job trước khi chèn. Thêm test "không còn là hosted service".
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: deploy BE; Actions → health-snapshot → Run workflow; trang Sức khoẻ ⇒ "Job nền" xanh.
+- Effort đề xuất cho task kế tiếp: L
 
 ## TASK-V4-09 — Proxy `/api/v1/*` bằng Worker `vitale` — ⏸ commit 1 xong
 - Ngày: 2026-10-15
