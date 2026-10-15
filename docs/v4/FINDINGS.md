@@ -114,3 +114,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: thư xác nhận phiếu ngoài phạm vi task.
 - **Đề xuất**: đổi nhãn tiếng Anh trong `SmtpEmailService` thành "Account help" (1 dòng) hoặc ngược lại đổi form — chọn 1 tên.
 - **Trạng thái**: 🆕
+
+### V4-012 — 7 test Playwright (chromium) fail từ trước V4: 2 test lỗi thời, 5 cần backend thật
+- **Phát hiện khi làm**: TASK-V4-28
+- **File / dòng**: `frontend/e2e/anonymous.spec.ts:14`, `frontend/e2e/chat-lock.spec.ts:13`, `chat-stability.spec.ts:5`, `destinations-map.spec.ts:37`, `passport-book.spec.ts:29`, `passport-book.spec.ts:57`, `showcase.spec.ts:7`
+- **Mức độ**: 🟡
+- **Mô tả**: `npx playwright test --project=chromium --workers=1` (lượt chạy lại) ⇒ 7 fail. Hai test dùng mock API, chạy trên frontend **trước V4** (`34e50b3`) cũng fail: `chat-lock:13` chờ dòng "Đăng nhập để trò chuyện" — chuỗi `loginToChat` không còn được dùng từ `ed42794` (12/10, khách chat thật 3 câu) ⇒ test lỗi thời; `anonymous:14` sau logout `sessionStorage['vitale:serverQuota']` vẫn là `{"mode":"owner",…}` (mock `/chat/quota` trả lại sau khi `Canvas` xoá) — cần xem là lỗi thật (cache quota sống lại sau logout) hay test. 5 test còn lại gọi backend thật (chat, bản đồ, hộ chiếu đăng nhập, sản phẩm) — máy kiểm không chạy backend.
+- **Vì sao không sửa ngay**: V4-28 không sửa code; có từ trước V4.
+- **Đề xuất**: cập nhật `chat-lock:13` theo giao diện khách hiện tại; điều tra `anonymous:14` (logout ⇒ ChatContext tải lại quota của phiên cũ?); cho 5 test còn lại chạy với backend thử hoặc mock để Playwright xanh làm cổng thật.
+- **Trạng thái**: 🆕

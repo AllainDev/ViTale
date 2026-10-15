@@ -42,10 +42,22 @@
 | V4-24 | ✅ 5 commit (chờ duyệt bảng Bước 0) | `a93ac71` … `7164951` |
 | V4-25 | ✅ (chờ deploy + thử tay) | `96f615b` |
 | V4-26 | ✅ (chờ migration + deploy BE) | `b8fe940` |
-| V4-27 | ✅ (chờ duyệt Bước 0 + deploy) | xem mục dưới |
-| V4-28 | ⬜ chưa làm | — |
+| V4-27 | ✅ (chờ duyệt Bước 0 + deploy) | `d7aaa15` |
+| V4-28 | ✅ phần agent (⏸️ dòng cần production) | xem mục dưới |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-28 — Kiểm tra tổng đợt 4 — ✅ phần agent (báo cáo `docs/v4/V4-28-REPORT.md`; các dòng ⏸️ chờ deploy / chủ dự án)
+- Ngày: 2026-10-15
+- Commit: `docs(v4): V4-28 báo cáo kiểm tra tổng đợt 4`. Commit V4-27: `d7aaa15`
+- File đã sửa / tạo: TẠO `docs/v4/V4-28-REPORT.md` (22 dòng, lệnh + kết quả thật), `docs/v4/FINDINGS.md` (V4-012), `docs/v4/PROGRESS.md`. Không sửa code.
+- Kiểm chứng: `verify.ps1` | PASS (699 backend, 561 jest, 0 tsc) · 13 nhóm `dotnet test --filter …` theo từng dòng | đều PASS · Playwright chromium | 51 pass / 9 fail ⇒ chạy lại tuần tự 2 pass / 7 fail — 7 test này có từ trước V4 (2 test chạy lại trên `34e50b3` cũng fail; 5 cần backend) · `curl` đọc production (chưa có code V4) để ghi trạng thái trước deploy
+- Lệch so với task:
+  - Production chưa deploy V4 (`origin/main` = `34e50b3`) ⇒ mọi dòng cần production ghi trạng thái **trước** deploy + lệnh để chủ dự án chạy lại, trạng thái ⏸️.
+  - Không chạy Lighthouse (không cài trong dự án, không thêm package; cần bản đã deploy), không chạy `gh` (không cài), không đếm `travelers` (backend local không chạy, DB dev chậm migration — test `AnonymousTraveler` kiểm cùng điều).
+  - Để phân biệt lỗi mới / lỗi cũ của Playwright: dựng bản sao tạm frontend `34e50b3` trong scratchpad (`git archive`, nối `node_modules`, `next dev --webpack`), chạy 2 spec, rồi xoá.
+- FINDINGS mới: V4-012 (7 test Playwright fail từ trước V4)
+- Việc chủ dự án phải làm tay: sau push + migration + deploy, chạy khối lệnh trong `V4-28-REPORT.md` mục "Việc chủ dự án làm…", thử OAuth / lỗi đăng nhập / trang Sức khoẻ, PageSpeed Mobile 5 trang, gửi số liệu chi phí (dòng 22).
 
 ## TASK-V4-27 — Riêng tư: xoá vĩnh viễn tài khoản xoá cả chat / check-in / tem; tự xoá chat + GPS quá 12 tháng — ✅ (chờ chủ dự án duyệt bảng Bước 0 + deploy)
 - Ngày: 2026-10-15
