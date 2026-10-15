@@ -8,12 +8,13 @@ const mail = <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>;
 
 export default function Privacy() {
   return (
-    <LegalPage current="/privacy" updated="05/10/2026"
+    <LegalPage current="/privacy" updated="15/10/2026"
       en={{
         title: 'Privacy Policy',
         sections: [
           { heading: 'What we collect', body: <p>When you sign up or sign in with email, Google or Facebook, ViTale receives your name, email address and profile picture (if you allow it). We also store the requests and messages you send us.</p> },
           { heading: 'How we use it', body: <p>To run your ViTale Passport account, answer your requests and send you related emails. We do not sell your data.</p> },
+          { heading: 'Payments', body: <p>If you buy Premium, your payment is handled by PayPal or by the bank (bank transfers are reported to us through the SePay notification service). ViTale never receives or stores your card number or bank login. We keep the order code, amount, transaction ID and time, plus the payment notification sent to us (it may include your name, PayPal email or transfer note), to confirm payments and handle refunds.</p> },
           { heading: 'Your rights', body: <p>You can ask us to access or delete your data at any time. See the <Link href="/data-deletion">Data deletion</Link> page.</p> },
           { heading: 'Contact', body: <p>Questions about your privacy: {mail}</p> },
         ],
@@ -23,6 +24,7 @@ export default function Privacy() {
         sections: [
           { heading: 'Chúng tôi thu thập gì', body: <p>Khi bạn đăng ký hoặc đăng nhập bằng email, Google hoặc Facebook, ViTale nhận tên, địa chỉ email và ảnh đại diện (nếu bạn cho phép), cùng các yêu cầu và tin nhắn bạn gửi.</p> },
           { heading: 'Mục đích sử dụng', body: <p>Để vận hành tài khoản ViTale Passport, phản hồi yêu cầu và gửi email liên quan. Chúng tôi không bán dữ liệu của bạn.</p> },
+          { heading: 'Thanh toán', body: <p>Khi bạn mua Premium, thanh toán do PayPal hoặc ngân hàng xử lý (giao dịch chuyển khoản được báo về ViTale qua dịch vụ SePay). ViTale không nhận và không lưu số thẻ hay thông tin đăng nhập ngân hàng của bạn. Chúng tôi lưu mã đơn, số tiền, mã giao dịch, thời điểm và thông báo thanh toán gửi về (có thể gồm tên, email PayPal hoặc nội dung chuyển khoản) để xác nhận thanh toán và xử lý hoàn tiền.</p> },
           { heading: 'Quyền của bạn', body: <p>Bạn có thể yêu cầu xem hoặc xoá dữ liệu bất cứ lúc nào. Xem trang <Link href="/data-deletion">Xoá dữ liệu</Link>.</p> },
           { heading: 'Liên hệ', body: <p>Thắc mắc về quyền riêng tư: {mail}</p> },
         ],

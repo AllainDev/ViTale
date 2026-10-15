@@ -166,9 +166,9 @@ public class PaymentEmailTests
         var en = mail.Sent.Single(m => m.To == "en@example.com");
         en.Subject.Should().Be("ViTale Premium — Payment received (VTLABCDEFGH)");
         en.Body.Should().Contain(ConsentEn).And.Contain("4.99 USD").And.Contain("15/10/2026 10:00 (GMT+7)")
-            .And.Contain("14/11/2026 10:00 (GMT+7)").And.Contain("/en/contact").And.NotContain("{{");
+            .And.Contain("14/11/2026 10:00 (GMT+7)").And.Contain("/en/contact").And.Contain("/terms#premium").And.Contain("Account help").And.NotContain("{{");
         var vi = mail.Sent.Single(m => m.To == "vi@example.com");
-        vi.Body.Should().Contain(ConsentVi).And.Contain("Hỗ trợ tài khoản").And.NotContain("{{");
+        vi.Body.Should().Contain(ConsentVi).And.Contain("Hỗ trợ tài khoản").And.Contain("/terms#premium").And.NotContain("{{");
     }
 
     [Fact]

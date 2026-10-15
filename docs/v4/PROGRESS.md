@@ -35,10 +35,26 @@
 | V4-17 | ✅ | `6f7fe07` |
 | V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | `0ee653e` |
 | V4-19 | ✅ đã thay vào site (chờ duyệt video) | `4568e9e` |
-| V4-20 | ✅ code + test (chờ Manager thử sandbox) | xem mục dưới |
-| V4-21 … V4-28 | ⬜ chưa làm | — |
+| V4-20 | ✅ code + test (chờ Manager thử sandbox) | `e39db12` |
+| V4-21 | ✅ (chờ duyệt văn bản) | xem mục dưới |
+| V4-22 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-21 — Thanh toán P8: điều khoản Premium & hoàn tiền, chính sách riêng tư phần thanh toán — ✅ (chờ chủ dự án duyệt văn bản)
+- Ngày: 2026-10-15
+- Commit: `docs(legal): V4-21 …` (hash ở mục task kế tiếp). Commit V4-20: `e39db12`
+- File đã sửa / tạo: `app/terms/page.tsx` (mục 5 `id: 'premium'` "Premium & payments" / "Premium & thanh toán" trước mục "Changes"; câu đồng ý lấy thẳng từ `locales` ⇒ luôn trùng chữ ô đồng ý; `updated` 15/10/2026), `app/privacy/page.tsx` (mục 3 "Payments" / "Thanh toán"; `updated` 15/10/2026), `components/site/LegalPage.tsx` (`id?` cho mục, gắn vào tiêu đề + `scroll-mt-24`), `components/premium/PremiumScreen.tsx` (link `/terms#premium` dưới ô đồng ý, cùng tab), `lib/locales/{en,vi}.ts` (`premium.terms`), `PaymentReceipt.{en,vi}.html` (dòng cuối chính sách: link `{{FrontendUrl}}/terms#premium`); test: TẠO `app/terms/__tests__/page.test.tsx` (3), `PremiumScreen.test.tsx` (+ kiểm link), `PaymentEmailTests.cs` (+ kiểm link)
+- Kiểm chứng: `npx jest src/app/terms src/components/premium` | 20/20 PASS · `npx tsc --noEmit` | 0 lỗi · eslint các file sửa: 0 lỗi · `verify.ps1` | PASS (677 backend, 561 jest, 0 tsc) · Tay (Playwright 390×844 trên `next dev`): `/terms#premium` EN và VI cuộn tới mục 5, tiêu đề nằm ngay dưới header dính (top 152 px, header 65 px), không tràn ngang
+- Lệch so với task:
+  - `/privacy`: 11.4 ghi "ViTale chỉ lưu mã đơn, số tiền, mã giao dịch, thời điểm", nhưng code V4-14…16 lưu **nguyên thông báo webhook** (`payment_events.payload`) — có thể chứa tên, email PayPal của người trả (sự kiện `CHECKOUT.ORDER.APPROVED`, khiếu nại) và nội dung chuyển khoản. Viết theo đúng thực tế: "lưu mã đơn, số tiền, mã giao dịch, thời điểm **và thông báo thanh toán gửi về** (có thể gồm tên, email PayPal hoặc nội dung chuyển khoản)"; giữ ý "không nhận, không lưu số thẻ"; nêu SePay là dịch vụ báo giao dịch chuyển khoản. Muốn đúng nguyên văn 11.4 thì phải bỏ bớt dữ liệu trong `payload` (việc riêng, chưa làm).
+  - Tên loại phiếu tiếng Anh: "Account help" (đúng chữ trên form Liên hệ) thay vì "Account support" như task; sửa luôn thư biên nhận EN và câu trợ giúp màn QR (`premium.qr.help`) cho khớp. Thư xác nhận phiếu vẫn gọi "Account support" ⇒ FINDINGS V4-011.
+  - Mục điều khoản có thêm 2 ý đã là quyết định sẵn (không phải cam kết mới): cần đăng nhập + email đã xác minh (D4), biên nhận gửi qua email (D10).
+  - Thêm `scroll-mt-24` cho tiêu đề mục pháp lý (chỉ đổi chỗ dừng khi cuộn tới neo, không đổi giao diện).
+  - Test viết sau code.
+- FINDINGS mới: V4-011 (nhãn "Account support" / "Account help").
+- Việc chủ dự án phải làm tay: đọc duyệt văn bản EN + VI (`/terms` mục 5, `/privacy` mục 3) trước khi bật thật (V4-22); muốn ghi tên người bán / người nhận tiền thì báo agent tên hiển thị; deploy FE + BE (thư biên nhận).
+- Effort đề xuất cho task kế tiếp: L
 
 ## TASK-V4-20 — Thanh toán P7: trang Manager "Thanh toán" — ✅ code + test (chờ Manager thử trên sandbox)
 - Ngày: 2026-10-15

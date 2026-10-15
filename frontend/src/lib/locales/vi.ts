@@ -854,6 +854,7 @@ export const vi = {
     chatNow: "Trò chuyện với Nàng Tấm",
     activeUntil: "Premium đến {date} — mua thêm để cộng {days} ngày.",
     consent: "Tôi muốn dùng Premium ngay. Tôi hiểu rằng có thể huỷ trong 14 ngày và được hoàn tiền cho số ngày chưa dùng.",
+    terms: "Xem điều khoản Premium & hoàn tiền",
     payPayPal: "PayPal · {price} USD",
     payQr: "Chuyển khoản QR · {price}",
     processing: "Đang xử lý…",

@@ -81,6 +81,8 @@ describe('PremiumScreen (V4-18)', () => {
     const qr = screen.getByRole('button', { name: /Chuyển khoản QR · 100\.000/ });
     expect(paypal).toBeDisabled();
     expect(qr).toBeDisabled();
+    // V4-21: link điều khoản ngay dưới ô đồng ý
+    expect(screen.getByRole('link', { name: 'Xem điều khoản Premium & hoàn tiền' })).toHaveAttribute('href', '/terms#premium');
 
     fireEvent.click(screen.getByRole('checkbox', { name: /Tôi muốn dùng Premium ngay/ }));
     expect(qr).toBeEnabled();

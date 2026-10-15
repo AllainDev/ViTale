@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { request } from '../../lib/api';
@@ -172,6 +173,7 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
             className="mt-0.5 h-5 w-5 shrink-0 accent-hong-sen" />
           <span>{t.consent}</span>
         </label>
+        <Link href="/terms#premium" className="-mt-2 ml-8 inline-block text-sm font-medium text-hong-sen underline-offset-2 hover:underline">{t.terms}</Link>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button type="button" disabled={!consent || busy !== null} onClick={() => void buy('paypal')} className={btnPrimary}>
             {busy === 'paypal' ? t.processing : format(t.payPayPal, { price: offer.priceUsd })}

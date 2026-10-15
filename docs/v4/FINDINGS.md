@@ -105,3 +105,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: ngoài phạm vi task (cấu hình test chung).
 - **Đề xuất**: chạy e2e trên bản build (`next build` + phục vụ thư mục `out`) thay cho `next dev`, hoặc `workers: 1` khi dùng dev server.
 - **Trạng thái**: 🆕
+
+### V4-011 — Tên loại phiếu "Hỗ trợ tài khoản" tiếng Anh không thống nhất: form "Account help", thư "Account support"
+- **Phát hiện khi làm**: TASK-V4-21
+- **File / dòng**: `backend/Infrastructure/Services/SmtpEmailService.cs:101` (`["AccountSupport"] = ("Account support", …)`); `frontend/src/lib/locales/en.ts` (`accountSupport: "Account help"`, `requestType.AccountSupport`)
+- **Mức độ**: 🟢
+- **Mô tả**: khách tiếng Anh chọn loại phiếu "Account help" trên trang Liên hệ, nhưng thư xác nhận phiếu gọi là "Account support". Các chữ của V4-21 (điều khoản, thư biên nhận, câu trợ giúp màn QR) đã theo đúng chữ trên form ("Account help").
+- **Vì sao không sửa ngay**: thư xác nhận phiếu ngoài phạm vi task.
+- **Đề xuất**: đổi nhãn tiếng Anh trong `SmtpEmailService` thành "Account help" (1 dòng) hoặc ngược lại đổi form — chọn 1 tên.
+- **Trạng thái**: 🆕
