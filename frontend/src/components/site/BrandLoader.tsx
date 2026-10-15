@@ -67,7 +67,7 @@ export function BrandLoader({ progress, onRetry }: { progress?: number; onRetry?
         }
         .vt-loader-bg::after {
           content: ''; position: absolute; inset: 0;
-          background: url(/images/new-bg-texture.svg) center / cover;
+          background: url(/images/bg-texture-v2.webp) center / cover;
           opacity: 0.16; mix-blend-mode: multiply;
         }
         .vt-loader > :not(.vt-loader-bg) { position: relative; z-index: 1; }
