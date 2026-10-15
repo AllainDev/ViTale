@@ -36,10 +36,23 @@
 | V4-18 | ✅ code + test (chờ duyệt tay mobile/PC) | `0ee653e` |
 | V4-19 | ✅ đã thay vào site (chờ duyệt video) | `4568e9e` |
 | V4-20 | ✅ code + test (chờ Manager thử sandbox) | `e39db12` |
-| V4-21 | ✅ (chờ duyệt văn bản) | xem mục dưới |
-| V4-22 … V4-28 | ⬜ chưa làm | — |
+| V4-21 | ✅ (chờ duyệt văn bản) | `12ec962` |
+| V4-22 | 🟡 phần agent xong ở nhánh `v4-22-sitemap` (chờ bước tay bật bán thật) | `00efcf9` (nhánh) |
+| V4-23 … V4-28 | ⬜ chưa làm | — |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## TASK-V4-22 — Thanh toán P9: bật thật (live) — 🟡 phần agent xong ở nhánh `v4-22-sitemap`; chờ chủ dự án làm các bước tay
+- Ngày: 2026-10-15
+- Commit: `00efcf9` trên nhánh `v4-22-sitemap` (chưa gộp vào `main`). Commit V4-21: `12ec962`
+- File đã sửa / tạo (trên nhánh): `frontend/src/lib/seo.ts` (`PUBLIC_SCREENS` + `'premium'` ⇒ vào sitemap và không còn `noindex`), `lib/__tests__/seo.test.ts` (+1 test), TẠO `app/__tests__/sitemap.test.ts` (1 test)
+- Kiểm chứng: `npx jest seo sitemap` | 5/5 PASS · `verify.ps1` (chạy trên nhánh) | PASS (677 backend, 563 jest, 0 tsc) · mục tiêu 1, 2 và `curl …/sitemap.xml` là việc tay — chưa làm
+- Lệch so với task:
+  - Commit ở **nhánh riêng** `v4-22-sitemap`, không ở `main`: deploy FE làm tay từ `main`, và chủ dự án sẽ deploy các task V4 trước khi bật bán ⇒ nếu ở `main`, sitemap + bỏ `noindex` sẽ lên production sớm (trái ý "chỉ push khi xong bước tay 4"). Nhánh chỉ đổi 3 file FE ⇒ gộp sau không xung đột.
+  - Thêm test sitemap (trước đây chưa có test cho `app/sitemap.ts`).
+- FINDINGS mới: không
+- Việc chủ dự án phải làm tay: toàn bộ mục 4 "Chủ dự án" của task — (1) nhánh sao lưu Neon → (2) migration `AddPayments` (cùng `AddTtsChars`, `AddEmailSendLog` nếu chưa chạy) → (3) biến live trên Cloud Run, vẫn `PAYMENTS_ENABLED=false`, deploy BE rồi FE → (4) `PAYMENTS_TEST_EMAILS=<email của bạn>` + `PAYMENTS_ENABLED=true`, mua thật 4,99 USD (PayPal) và 100.000 đ (QR), Manager hoàn lại + "Đánh dấu đã hoàn tiền" → (5) để trống `PAYMENTS_TEST_EMAILS` → (6) 7 ngày đầu xem tab "Giao dịch chưa khớp" + PayPal Activity. Điều kiện trước: đã thử sandbox PayPal + SePay Test mode (FINDINGS V4-009), đã duyệt văn bản V4-21. Xong bước 4 ⇒ báo agent gộp `v4-22-sitemap` vào `main`, verify, push; deploy FE ⇒ `curl -s https://vitale.com.vn/sitemap.xml | grep premium` có `/en/premium`, `/vi/premium`.
+- Effort đề xuất cho task kế tiếp: M
 
 ## TASK-V4-21 — Thanh toán P8: điều khoản Premium & hoàn tiền, chính sách riêng tư phần thanh toán — ✅ (chờ chủ dự án duyệt văn bản)
 - Ngày: 2026-10-15
