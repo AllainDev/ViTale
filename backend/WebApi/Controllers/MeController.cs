@@ -3,6 +3,7 @@ using Application.Interfaces.Services;
 using Domain.Common;
 using Domain.Exceptions;
 using Infrastructure.Persistence;
+using Infrastructure.Services.Payments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Mvc;
 using WebApi.Security;
@@ -138,7 +139,12 @@ public class MeController : BaseController
     public async Task<IActionResult> Mine(CancellationToken ct)
     {
         var id = await RequireRegisteredTravelerAsync();
-        return Ok(await _svc.GetMineAsync(id, ct));
+        var res = await _svc.GetMineAsync(id, ct);
+        // V4-17: có búp bê QR ⇒ không hiện bản online (D5). Không gộp vào GetMineAsync — hàm đó chạy ở mỗi câu chat.
+        return Ok(res.Dolls.Count > 0 ? res : res with
+        {
+            OnlinePass = await HttpContext.RequestServices.GetRequiredService<PaymentService>().GetOnlinePassAsync(id, ct),
+        });
     }
 
     [HttpPut("active-doll")]

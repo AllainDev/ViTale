@@ -111,11 +111,19 @@ public class RequestsController : ControllerBase
         // 7. Email — lỗi gửi KHÔNG làm hỏng phiếu đã lưu.
         try
         {
-            var sent = await _email.SendRequestReceivedAsync(request.Email, request.Name, request.Code, request.Language,
+            // V4-13: thư xác nhận cho khách tối đa 3/địa chỉ/24 giờ; thư cho nhân viên luôn gửi.
+            var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+            var allowed = await throttle.TryAcquireAsync(request.Email, ct);
+            var sent = allowed && await _email.SendRequestReceivedAsync(request.Email, request.Code, request.Language,
                 request.Type.ToString(), request.ContactChannel, ct);
             var preview = request.Message.Length > 200 ? request.Message[..200] : request.Message;
             await _email.SendStaffRequestNotificationAsync(request.Code, request.Type.ToString(), request.Name, request.Email, preview, ct);
-            if (sent)
+            if (!allowed)
+            {
+                _db.CustomerRequestEvents.Add(CustomerRequestEvent.Create(request.Id, null, "email", null, null, "confirmation throttled"));
+                await _db.SaveChangesAsync(ct);
+            }
+            else if (sent)
             {
                 _db.CustomerRequestEvents.Add(CustomerRequestEvent.Create(request.Id, null, "email", null, null, "confirmation sent"));
                 await _db.SaveChangesAsync(ct);

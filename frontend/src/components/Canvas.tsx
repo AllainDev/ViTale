@@ -8,6 +8,9 @@ import { useDocumentTitle } from "../lib/useDocumentTitle";
 import { userMessage as userErrorMessage } from "../lib/userError";
 import DollsScreen from "./dolls/DollsScreen";
 import ContactScreen from "./contact/ContactScreen";
+import PremiumScreen, { NANG_TAM_IMAGE } from "./premium/PremiumScreen";
+import UnlockCelebration from "./dolls/UnlockCelebration";
+import { usePaymentCelebration } from "./premium/usePaymentCelebration";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
 import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
@@ -34,6 +37,7 @@ import { CompanionPanel } from "./Chat/CompanionPanel";
 import AuthScreen from "./auth/AuthScreen";
 import ProfileScreen from "./auth/ProfileScreen";
 import { Toast } from "./ui/Toast";
+import { clearLocalAccountData } from "@/lib/localAccountData";
 
 interface CanvasProps {
   activeScreen: ActiveScreen;
@@ -68,6 +72,8 @@ export default function Canvas({
   const isProcessingQR = useRef(false);
   const [claimNotice, setClaimNotice] = useState(false);
   const { setLanguage: setChatLanguage, refreshQuota } = useChat();
+  // V4-18: đơn đã trả mà chưa chiếu hiệu ứng (khách đóng tab khi đang trả) — màn Premium tự lo phần của nó.
+  const { order: unseenOrder, dismiss: dismissUnseen } = usePaymentCelebration(!!user?.isRegistered && activeScreen !== 'premium');
 
   const triggerToast = (msg: string) => {
     setToastMessage(msg);
@@ -154,12 +160,8 @@ export default function Canvas({
         onScanDoll={() => setShowQRScanner(true)}
         onLogout={async () => {
           // V3-06 (E1): đăng xuất ⇒ Khám phá; replace + tải lại để Back không còn thấy dữ liệu cá nhân trong bộ nhớ.
-          // V3-09: xoá dữ liệu cục bộ liên quan tài khoản (lịch sử chat, mã QR chờ, cache quota, JWT cũ) — máy dùng chung.
-          try { localStorage.removeItem('vitale_chat_sessions_v1'); } catch { /* private mode */ }
-          try { localStorage.removeItem('vitale:pendingClaim'); } catch { /* private mode */ }
-          try { sessionStorage.removeItem('vitale:serverQuota'); } catch { /* private mode */ }
-          try { sessionStorage.removeItem('vitale:pendingChat'); } catch { /* private mode */ }
-          try { localStorage.removeItem('vitale_jwt'); } catch { /* private mode */ }
+          // V3-09: xoá dữ liệu cục bộ liên quan tài khoản — máy dùng chung.
+          clearLocalAccountData();
           await logout();
           window.location.replace(pathFor(currentLanguage, 'home'));
         }}
@@ -201,7 +203,7 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
-          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng 5 câu/ngày rồi mới gặp lớp khoá mời quét QR. */}
+          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng hết lượt/ngày (CHAT_MEMBER_DAILY_LIMIT, mặc định 3) rồi mới gặp lớp khoá mời quét QR. */}
           {activeScreen === "assistant" && (
             <div className="relative w-full h-[calc(100svh-57px-env(safe-area-inset-top))] lg:h-[calc(100svh-65px-env(safe-area-inset-top))] min-h-[480px] overflow-hidden screen-enter">
               {/* Vừa khít phần nhìn thấy dưới header (svh: không tính thanh địa chỉ điện thoại ⇒ ô nhập luôn trong màn hình). */}
@@ -214,6 +216,7 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 5: CONTACT PAGE — V14: dùng component ContactScreen */}
           {activeScreen === "contact" && <ContactScreen />}
+          {activeScreen === "premium" && <PremiumScreen setActiveScreen={setActiveScreen} />}
           {/* ========================================================= */}
           {activeScreen === "auth" && (
             <AuthScreen
@@ -235,6 +238,18 @@ export default function Canvas({
           <SiteFooter
             t={t}
             onNavigate={(screen) => { setActiveScreen(screen); window.scrollTo({ top: 0 }); }}
+          />
+        )}
+
+        {unseenOrder && (
+          <UnlockCelebration
+            variant="online"
+            language={currentLanguage === 'vi' ? 'vi' : 'en'}
+            imageUrl={NANG_TAM_IMAGE}
+            name="Nàng Tấm"
+            premiumUntil={unseenOrder.premiumUntil}
+            onClose={dismissUnseen}
+            onContinue={() => { dismissUnseen(); setActiveScreen('assistant'); }}
           />
         )}
 

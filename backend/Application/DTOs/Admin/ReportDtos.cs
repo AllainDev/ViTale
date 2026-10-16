@@ -11,7 +11,10 @@ public sealed record OverviewResponse(
     IReadOnlyList<DollClaim> ClaimsByDoll,
     IReadOnlyList<StatusCount> RequestStatusCounts,
     IReadOnlyList<CheckpointCount> TopCheckpoints,
-    IReadOnlyList<DayCount> NewUsersByDay);
+    IReadOnlyList<DayCount> NewUsersByDay,
+    // V4-20: doanh thu Premium THÁNG HIỆN TẠI (giờ VN, không theo khoảng from/to) — chỉ đơn `paid`, USD và VND tách riêng.
+    long PaymentsMonthUsdCents = 0,
+    long PaymentsMonthVnd = 0);
 
 public sealed record OverviewTokens(int Generated, int Claimed, double ClaimRate);
 

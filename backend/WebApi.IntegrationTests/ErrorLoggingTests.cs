@@ -184,9 +184,9 @@ public class ErrorLoggingTests
             return entry.Id;
         });
 
-        // Gọi RunOnceAsync thẳng qua hosted service.
-        var svc = _factory.Services.GetServices<IHostedService>()
-            .OfType<MaintenanceCleanupService>().Single();
+        // V4-10: không còn là hosted service ⇒ tạo trực tiếp (như HealthSnapshotService).
+        var svc = new MaintenanceCleanupService(_factory.Services.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<MaintenanceCleanupService>.Instance);
         await svc.RunOnceAsync(CancellationToken.None);
 
         var stillThere = await _factory.WithDbAsync(async db =>

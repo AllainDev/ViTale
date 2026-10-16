@@ -92,6 +92,7 @@ try
 
     // ── Repositories (Scoped) ───────────────────────────────────────────────
     builder.Services.AddScoped<WebApi.Controllers.Admin.AccountSessionRevoker>();
+    builder.Services.AddScoped<Infrastructure.Services.AccountDataEraser>();
     builder.Services.AddScoped<ITravelerRepository, TravelerRepository>();
     builder.Services.AddScoped<IPassportAccountRepository, PassportAccountRepository>();
     builder.Services.AddScoped<IProductRepository, ProductRepository>();
@@ -113,6 +114,14 @@ try
     builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatDailyUsageRepository, ChatDailyUsageRepository>();
+    builder.Services.AddScoped<Infrastructure.Services.EmailRecipientThrottle>(); // V4-13
+    // V4-14: thanh toán Premium — cấu hình đọc 1 lần, lõi cấp Premium.
+    builder.Services.AddSingleton(sp => Infrastructure.Services.Payments.PaymentOptions.From(
+        sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>().CreateLogger("Payments")));
+    builder.Services.AddScoped<Infrastructure.Services.Payments.PaymentService>();
+    // V4-15: PayPal REST (không SDK) — singleton để giữ access token.
+    builder.Services.AddHttpClient("PayPal", c => c.Timeout = TimeSpan.FromSeconds(20));
+    builder.Services.AddSingleton<Infrastructure.Services.Payments.IPayPalClient, Infrastructure.Services.Payments.PayPalClient>();
     builder.Services.AddScoped<IChatQuotaService, ChatQuotaService>();
     // Freemium (Dương) — lượt theo tài khoản (chat_quota_usage), gói Premium, lời chào upsell.
     builder.Services.AddSingleton(TimeProvider.System);
@@ -145,6 +154,7 @@ try
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();
+    builder.Services.AddScoped<IOAuthSignInService, OAuthSignInService>();
     builder.Services.AddScoped<ITokenService, TokenService>();
 
     // V04: nhân viên — cookie HttpOnly `vitale_staff`, TOTP bắt buộc, CSRF, nhật ký
@@ -164,7 +174,19 @@ try
     builder.Services.AddSingleton<ISecureRandomService, SecureRandomService>();
     builder.Services.AddSingleton<IStorageService, R2StorageService>();
     builder.Services.AddSingleton<Application.Interfaces.Services.IErrorLogWriter, Infrastructure.Services.ErrorLogWriter>();
-    builder.Services.AddHostedService<MaintenanceCleanupService>();
+
+    // ── V4-11: nén phản hồi (JSON) — giảm băng thông ra khỏi Cloud Run ──────
+    builder.Services.AddResponseCompression(o =>
+    {
+        // EnableForHttps an toàn ở đây vì không có phản hồi nào trộn bí mật với dữ liệu khách nhập trong cùng body nén
+        // (BREACH) — token nằm trong cookie, không trong body.
+        o.EnableForHttps = true;
+        o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProvider>();
+        o.Providers.Add<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProvider>();
+        // Giữ danh sách MIME mặc định (không có text/event-stream, audio/*, image/*, zip) — KHÔNG thêm event-stream.
+    });
+    builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.BrotliCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
+    builder.Services.Configure<Microsoft.AspNetCore.ResponseCompression.GzipCompressionProviderOptions>(o => o.Level = System.IO.Compression.CompressionLevel.Fastest);
 
     // ── V3-21: sức khoẻ hệ thống ────────────────────────────────────────────
     builder.Services.AddSingleton<Infrastructure.Services.Health.IHealthCounter, Infrastructure.Services.Health.HealthCounterService>();
@@ -329,7 +351,6 @@ try
                 ("/api/v1/me/avatar",                false, 10,  60),  // đổi/xoá ảnh đại diện
                 ("/api/v1/checkins",                 false, 10,  60),
                 ("/api/v1/vouchers/claim",           false, 5,   60),
-                ("/api/v1/auth/link-account",        true,  10,  60),
                 ("/api/v1/auth/login",               true,  5,   60),
                 ("/api/v1/auth/refresh",             true,  30,  60),
                 ("/api/v1/auth/profile",             false, 300, 60),
@@ -349,6 +370,10 @@ try
                 ("/api/v1/auth/register",            true,  10,  600),
                 ("/api/v1/auth/forgot-password",     true,  5,   600),
                 ("/api/v1/auth/resend-verification", true,  5,   600),
+                // V4-15: thanh toán — theo tài khoản; webhook dùng mức mặc định.
+                ("/api/v1/payments/paypal/orders",   false, 10,  60),
+                ("/api/v1/payments/vietqr/orders",   false, 10,  60),
+                ("/api/v1/payments/orders",          false, 60,  60),
             ];
 
             foreach (var rule in rules)
@@ -522,6 +547,8 @@ try
         // V3-04: sau proxy chỉ /api/v1/* tới backend ⇒ callback phải nằm dưới /api/v1 (thêm redirect URI mới ở Google Console TRƯỚC khi bật).
         if (oauthUnderApi) options.CallbackPath = "/api/v1/auth/signin-google";
         options.ClaimActions.MapJsonKey(System.Security.Claims.ClaimTypes.Name, "name");
+        // V4-02: email chưa xác minh với Google ⇒ không được gắn vào tài khoản có sẵn theo email.
+        options.ClaimActions.MapJsonKey("email_verified", "email_verified");
         options.Events.OnRemoteFailure = ctx =>
         {
             // C-4: Read frontend URL from config instead of hardcoding localhost.
@@ -659,6 +686,9 @@ try
     if (Environment.GetEnvironmentVariable("FORCE_HTTPS_SCHEME") == "true")
         app.Use((ctx, next) => { ctx.Request.Scheme = "https"; return next(); });
 
+    // V4-11: nén bọc mọi phản hồi phía sau (kể cả lỗi).
+    app.UseResponseCompression();
+
     // 1. Push TraceId vào Serilog LogContext cho mọi log trong request này.
     app.Use(async (ctx, next) =>
     {
@@ -684,9 +714,13 @@ try
     {
         ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
         ctx.Response.Headers["X-Frame-Options"] = "DENY";
-        ctx.Response.Headers["X-XSS-Protection"] = "1; mode=block";
+        // V4-25: API chỉ trả JSON / âm thanh — không cần quyền trình duyệt nào. Bỏ X-XSS-Protection (trình duyệt đã bỏ, từng gây rò rỉ).
+        ctx.Response.Headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()";
         ctx.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
         ctx.Response.Headers["X-Trace-Id"] = WebApi.Middleware.TraceIds.Current(ctx);
+        // V4-08: HSTS 1 ngày (nâng 1 năm sau 7 ngày ổn định). Không includeSubDomains / preload.
+        if (!app.Environment.IsDevelopment())
+            ctx.Response.Headers["Strict-Transport-Security"] = "max-age=86400";
         await next();
     });
 
@@ -723,6 +757,8 @@ try
     // 6. Rate limiting (built-in, thread-safe). F-019: xác thực TRƯỚC limiter để phân vùng theo tid.
     app.UseAuthentication();
     app.UseRateLimiter();
+    // V4-23: đọc traveler của JWT 1 lần/request (sau limiter ⇒ request bị 429 không tốn truy vấn).
+    app.UseMiddleware<CurrentTravelerMiddleware>();
 
     // 7. Swagger in dev
     if (app.Environment.IsDevelopment())
@@ -759,47 +795,55 @@ static void RequireEnvVar(string name)
     }
 }
 
-static string NormalizePostgresConnectionString(string connectionString)
-{
-    var trimmed = connectionString.Trim().Trim('"', '\'');
-    if (trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
-        trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
-    {
-        try
-        {
-            var uri = new Uri(trimmed);
-            var userInfo = uri.UserInfo.Split(':');
-            var user = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : "";
-            var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
-            var host = uri.Host;
-            var port = uri.Port > 0 ? uri.Port : 5432;
-            var database = uri.AbsolutePath.TrimStart('/');
-
-            var npgBuilder = new Npgsql.NpgsqlConnectionStringBuilder
-            {
-                Host = host,
-                Port = port,
-                Database = database,
-                Username = user,
-                Password = password,
-                SslMode = Npgsql.SslMode.Prefer
-            };
-
-            if (uri.Query.Contains("sslmode=disable", StringComparison.OrdinalIgnoreCase))
-                npgBuilder.SslMode = Npgsql.SslMode.Disable;
-            else if (uri.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase))
-                npgBuilder.SslMode = Npgsql.SslMode.Require;
-
-            return npgBuilder.ConnectionString;
-        }
-        catch (Exception ex)
-        {
-            Log.Warning(ex, "Failed to parse connection string as URI, falling back to raw string");
-        }
-    }
-    return trimmed;
-}
-
 // Required for WebApplicationFactory in integration tests
-public partial class Program { }
+public partial class Program
+{
+    /// <summary>
+    /// Chuỗi kết nối dạng URI (postgres://user:pass@host/db) ⇒ dạng key=value của Npgsql; chuỗi key=value giữ nguyên.
+    /// V4-24 (L9): mặc định <c>SslMode.Require</c>; máy dev nội bộ (localhost, 127.0.0.1, ::1, tên container không có dấu chấm
+    /// như <c>db</c>, <c>vitale_db</c>) ⇒ <c>Prefer</c> như cũ; <c>?sslmode=disable|require</c> trong URI vẫn ghi đè.
+    /// </summary>
+    public static string NormalizePostgresConnectionString(string connectionString)
+    {
+        var trimmed = connectionString.Trim().Trim('"', '\'');
+        if (trimmed.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase) ||
+            trimmed.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+        {
+            try
+            {
+                var uri = new Uri(trimmed);
+                var userInfo = uri.UserInfo.Split(':');
+                var user = userInfo.Length > 0 ? Uri.UnescapeDataString(userInfo[0]) : "";
+                var password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : "";
+                var host = uri.Host;
+                var port = uri.Port > 0 ? uri.Port : 5432;
+                var database = uri.AbsolutePath.TrimStart('/');
 
+                var npgBuilder = new Npgsql.NpgsqlConnectionStringBuilder
+                {
+                    Host = host,
+                    Port = port,
+                    Database = database,
+                    Username = user,
+                    Password = password,
+                    SslMode = IsLocalDbHost(host) ? Npgsql.SslMode.Prefer : Npgsql.SslMode.Require,
+                };
+
+                if (uri.Query.Contains("sslmode=disable", StringComparison.OrdinalIgnoreCase))
+                    npgBuilder.SslMode = Npgsql.SslMode.Disable;
+                else if (uri.Query.Contains("sslmode=require", StringComparison.OrdinalIgnoreCase))
+                    npgBuilder.SslMode = Npgsql.SslMode.Require;
+
+                return npgBuilder.ConnectionString;
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Failed to parse connection string as URI, falling back to raw string");
+            }
+        }
+        return trimmed;
+    }
+
+    private static bool IsLocalDbHost(string host) =>
+        host is "localhost" or "127.0.0.1" or "::1" or "[::1]" || (!host.Contains('.') && !host.Contains(':'));
+}

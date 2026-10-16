@@ -11,14 +11,15 @@ import { BrandLoader } from '../../components/site/BrandLoader';
 import UnlockCelebration from '../../components/dolls/UnlockCelebration';
 import { claimToken, goToAssistant, navigateTo } from '../../components/dolls/PendingClaimRunner';
 import { getPendingClaim, parseClaimInput, savePendingClaim } from '../../lib/pendingClaim';
-import { format, tr } from '../../lib/i18n';
+import { tr } from '../../lib/i18n';
 import { userMessage } from '../../lib/userError';
 import { pathFor } from '../../lib/routes';
 import type { OwnedDoll } from '../../lib/api';
 
 type State = 'reading' | 'claiming' | 'success' | 'error' | 'empty';
 
-const CELEBRATION_MS = 1600;
+/** V4-19: hiệu ứng ≈ 3 giây rồi hiện nút ⇒ tự vào Trợ lý sau 5 giây nếu khách chưa bấm. */
+const CELEBRATION_MS = 5000;
 
 const btnPrimary = 'inline-flex h-11 items-center justify-center rounded-full bg-hong-sen px-6 text-sm font-semibold text-white shadow-md hover:opacity-90';
 const btnGhost = 'inline-flex h-11 items-center justify-center rounded-full border border-muc/20 bg-white/70 px-6 text-sm font-semibold text-muc hover:bg-white';
@@ -112,12 +113,9 @@ export default function ScanClient() {
           )}
 
           {state === 'success' && doll && (
-            <div className="space-y-6">
-              <UnlockCelebration doll={doll} language={lang} caption={alreadyOwned ? t.scan.alreadyOwned : t.scan.unlocked} />
-              <button type="button" className={btnPrimary} onClick={() => goToAssistant(doll.productId)}>
-                {format(t.scan.meetNow, { name: dollName })}
-              </button>
-            </div>
+            // V4-19: hiệu ứng mở khoá mới (lớp phủ toàn màn hình); nút cuối = vào Trợ lý với búp bê vừa mở.
+            <UnlockCelebration variant={alreadyOwned ? 'qr-owned' : 'qr'} language={lang} imageUrl={doll.coverImageUrl}
+              name={dollName} onContinue={() => goToAssistant(doll.productId)} />
           )}
 
           {state === 'error' && (

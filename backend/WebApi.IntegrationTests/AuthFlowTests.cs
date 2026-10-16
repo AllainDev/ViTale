@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace WebApi.IntegrationTests;
 
@@ -27,14 +31,18 @@ public class AuthFlowTests
         var register = await client.PostAsJsonAsync("/api/v1/auth/register", account);
         register.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var state = await _factory.WithDbAsync(db => db.PassportAccounts
-            .Where(a => a.Email == account.email)
-            .Select(a => new { a.IsEmailVerified, a.EmailVerificationToken })
-            .SingleAsync());
-
-        state.IsEmailVerified.Should().BeFalse("tài khoản mới phải chờ xác minh email (F-032)");
+        // V4-26: DB chỉ giữ SHA-256 của token ⇒ sinh token gốc mới (như thư "gửi lại xác minh") để bấm link.
+        var (verified, token) = await _factory.WithDbAsync(async db =>
         {
-            var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={state.EmailVerificationToken}");
+            var a = await db.PassportAccounts.SingleAsync(x => x.Email == account.email);
+            var raw = a.GenerateEmailVerificationToken();
+            await db.SaveChangesAsync();
+            return (a.IsEmailVerified, raw);
+        });
+
+        verified.Should().BeFalse("tài khoản mới phải chờ xác minh email (F-032)");
+        {
+            var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={token}");
             verify.StatusCode.Should().Be(HttpStatusCode.OK, "verify-email trả: {0}", await verify.Content.ReadAsStringAsync());
         }
     }
@@ -48,6 +56,10 @@ public class AuthFlowTests
 
         var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
         login.StatusCode.Should().Be(HttpStatusCode.OK);
+        // V4-24 (L1): JWT chỉ ở cookie HttpOnly — body không có khoá jwt/token.
+        var body = await login.Content.ReadFromJsonAsync<JsonElement>();
+        body.TryGetProperty("jwt", out _).Should().BeFalse();
+        body.TryGetProperty("token", out _).Should().BeFalse();
 
         var cookies = login.Headers.GetValues("Set-Cookie").ToList();
         cookies.Should().Contain(c => c.StartsWith("vitale_jwt="));
@@ -87,6 +99,8 @@ public class AuthFlowTests
 
         var refresh = await client.PostAsync("/api/v1/auth/refresh", null);
         refresh.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await refresh.Content.ReadFromJsonAsync<JsonElement>()).TryGetProperty("token", out _)
+            .Should().BeFalse("V4-24 (L1): refresh không trả JWT trong body");
 
         var secondRefreshCookie = refresh.Headers.GetValues("Set-Cookie")
             .First(c => c.StartsWith("vitale_refresh_token="));
@@ -120,6 +134,62 @@ public class AuthFlowTests
         var afterLogout = await replay.SendAsync(req);
         afterLogout.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
             "refresh token phải bị thu hồi phía server, không chỉ xoá cookie");
+    }
+
+    [Fact]
+    public async Task ResetPassword_RevokesAllSessions()
+    {
+        var client = _factory.CreateCookieClient();
+        var account = NewAccount("reset");
+        await RegisterVerifiedAsync(client, account);
+        var login = await client.PostAsJsonAsync("/api/v1/auth/login", account);
+        login.StatusCode.Should().Be(HttpStatusCode.OK);
+        var refreshCookie = login.Headers.GetValues("Set-Cookie")
+            .First(c => c.StartsWith("vitale_refresh_token="))
+            .Split(';')[0];
+
+        // Sinh token thẳng trong DB như forgot-password làm: endpoint đó giới hạn 5 lần/10 phút/IP,
+        // dùng chung bộ đếm với LoadHardeningTests (cùng IP test) ⇒ 429 khi chạy cả bộ.
+        var token = await _factory.WithDbAsync(async db =>
+        {
+            var a = await db.PassportAccounts.SingleAsync(x => x.Email == account.email);
+            var raw = a.GeneratePasswordResetToken(); // V4-26: token gốc (DB giữ SHA-256)
+            await db.SaveChangesAsync();
+            return raw;
+        });
+
+        const string newPassword = "IntegrationTest456!";
+        var reset = await client.PostAsJsonAsync("/api/v1/auth/reset-password", new { token, newPassword });
+        reset.StatusCode.Should().Be(HttpStatusCode.OK, "reset-password trả: {0}", await reset.Content.ReadAsStringAsync());
+
+        var replay = _factory.CreateClient();
+        var req = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/refresh");
+        req.Headers.Add("Cookie", refreshCookie);
+        var afterReset = await replay.SendAsync(req);
+        afterReset.StatusCode.Should().Be(HttpStatusCode.Unauthorized,
+            "đặt lại mật khẩu phải thu hồi mọi phiên cũ (S4)");
+
+        var relogin = await _factory.CreateCookieClient().PostAsJsonAsync("/api/v1/auth/login",
+            account with { password = newPassword });
+        relogin.StatusCode.Should().Be(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task Register_DisposableEmail_Returns400_AUTH_EMAIL_INVALID()
+    {
+        // Host riêng dùng bộ kiểm email THẬT (factory mặc định nhận mọi email có '@').
+        using var host = _factory.WithWebHostBuilder(b => b.ConfigureTestServices(s =>
+        {
+            s.RemoveAll<Application.Interfaces.Services.IEmailValidationService>();
+            s.AddSingleton<Application.Interfaces.Services.IEmailValidationService, Infrastructure.Services.EmailValidationService>();
+        }));
+
+        var res = await host.CreateClient().PostAsJsonAsync("/api/v1/auth/register",
+            new Account($"itest-{Guid.NewGuid():N}@mailinator.com", "IntegrationTest123!", "Integration Test"));
+
+        res.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        using var json = System.Text.Json.JsonDocument.Parse(await res.Content.ReadAsStringAsync());
+        json.RootElement.GetProperty("errorCode").GetString().Should().Be("AUTH_EMAIL_INVALID");
     }
 
     [Fact]

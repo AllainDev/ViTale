@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
 import { useTypewriter } from '@/hooks/useTypewriter';
-import { revealLimit, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
+import { isVoiceBudgetExhausted, revealLimit, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 
@@ -81,6 +81,13 @@ function AssistantContent({ id, content, animate }: { id: string; content: strin
   return looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />;
 }
 
+/** V4-07: câu trả lời gặp hết trần giọng đọc ⇒ 1 dòng nhỏ (chữ vẫn hiện đủ). */
+function VoiceLimitNote({ id, text }: { id: string; text: string }) {
+  const hit = useSyncExternalStore(subscribeSpeech, () => isVoiceBudgetExhausted(id), () => false);
+  if (!hit) return null;
+  return <p role="status" className="mt-1.5 text-xs text-chu-phu dark:text-kem/70">{text}</p>;
+}
+
 function ThinkingDots() {
   return (
     <span className="flex h-5 items-center gap-1" aria-hidden="true">
@@ -139,8 +146,8 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
   const suggestions = Object.keys(tc)
     .filter((k) => /^suggestion\d+$/.test(k))
     .sort((a, b) => Number(a.slice(10)) - Number(b.slice(10)))
-    .map((k) => (tc as Record<string, string>)[k])
-    .filter((s) => s && s.length > 0);
+    .map((k) => (tc as Record<string, unknown>)[k])
+    .filter((s): s is string => typeof s === 'string' && s.length > 0);
 
   const assistantBubble =
     'self-start max-w-[92%] sm:max-w-2xl px-4 py-2.5 rounded-2xl rounded-bl-md ' +
@@ -212,6 +219,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
               <>
                 {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
                 <AssistantContent id={m.id} content={m.content} animate={isStreaming && i === messages.length - 1} />
+                <VoiceLimitNote id={m.id} text={tc.voiceLimit} />
               </>
             )}
           </div>

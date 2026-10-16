@@ -22,7 +22,7 @@ export function AppBackground() {
       {/* Lớp 2: Texture ảnh giấy dó + hoa sen mờ */}
       <div style={{
         position: 'absolute', inset: 0,
-        backgroundImage: 'url(/images/new-bg-texture.svg)',
+        backgroundImage: 'url(/images/bg-texture-v2.webp)',
         backgroundSize: 'cover',
         backgroundPosition: 'center',
         opacity: 0.18,

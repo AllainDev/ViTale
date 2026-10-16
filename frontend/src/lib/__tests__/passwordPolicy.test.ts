@@ -16,6 +16,14 @@ describe('passwordPolicy', () => {
     expect(isPasswordValid(p)).toBe(false);
   });
 
+  it('V4-03: các ca của task', () => {
+    expect(isPasswordValid('Abcdefghi1!')).toBe(true);
+    const short = checkPassword('short');
+    expect([short.minLength, short.number, short.upper, short.special]).toEqual([false, false, false, false]);
+    expect(checkPassword('Aa1!' + 'x'.repeat(125)).maxLength).toBe(false); // 129 ký tự
+    expect(isPasswordValid('Abc defgh 1!')).toBe(true);
+  });
+
   it('giới hạn độ dài tối đa', () => {
     expect(isPasswordValid('Aa1!' + 'x'.repeat(PASSWORD_MAX_LENGTH - 4))).toBe(true);
     expect(isPasswordValid('Aa1!' + 'x'.repeat(PASSWORD_MAX_LENGTH - 3))).toBe(false);

@@ -1,4 +1,8 @@
 import { API_BASE_URL } from '@/lib/apiBase';
+import { STATIC_SPEECH } from '@/content/staticSpeech';
+import { sentenceCut } from './speechChunks';
+
+export { sentenceCut };
 
 /**
  * Giọng Nàng Tấm. Câu trả lời được đọc MỘT lần: chữ stream về tới đâu, câu nào đã trọn thì gửi TTS câu đó
@@ -25,15 +29,7 @@ export function isSpeechPlaying(): boolean {
   return current?.state === 'playing';
 }
 
-// ── Đọc trực tiếp theo câu ───────────────────────────────────────────────────
-/** Đoạn ngắn hơn mức này thì gom với câu sau (tránh gọi TTS cho "1." hay "Ừ."). Đoạn đầu ngắn ⇒ bắt đầu đọc sớm. */
-const MIN_CHUNK = 40;
-/** Đoạn sau đoạn đầu: gom nhiều câu ⇒ ít request TTS hơn (rate limit 20/phút), câu đầu đang đọc che độ trễ. */
-const MIN_CHUNK_LATER = 120;
-/** Ranh giới câu: dấu kết câu + khoảng trắng, hoặc xuống dòng. */
-const BOUNDARY = /[.!?…:;](?=\s)|\n/g;
-/** Phần không đọc: thẻ hành động và dòng link bản đồ server gắn (PlaceLinks). */
-const SILENT = /\[[A-Z]+\]|📍[^\n]*/g;
+// ── Đọc trực tiếp theo câu (cắt câu: lib/speechChunks.ts) ───────────────────
 
 interface Chunk { start: number; end: number; url: Promise<string | null> }
 interface Live {
@@ -51,18 +47,20 @@ interface Live {
 }
 let live: Live | null = null;
 
-/** Phần câu đã trọn trong `rest` (độ dài cắt), hoặc 0 nếu chưa đủ. */
-export function sentenceCut(rest: string, done: boolean, min = MIN_CHUNK): number {
-  if (done) return rest.length;
-  let cut = 0;
-  for (const m of rest.matchAll(BOUNDARY)) {
-    const end = m.index! + m[0].length;
-    if (end >= min) { cut = end; break; }
-  }
-  return cut;
+/**
+ * V4-07: hết trần ký tự giọng đọc (429 TTS_BUDGET_EXHAUSTED) ⇒ tới `until` không gọi API nữa, chỉ phát MP3 tĩnh.
+ * `hitId` = câu trả lời hiện dòng báo. Mất khi tải lại trang (lần sau gọi API nhận 429 và báo lại 1 lần — chấp nhận).
+ */
+let voiceBudget: { hitId: string; until: number } | null = null;
+
+export function isVoiceBudgetExhausted(id: string): boolean {
+  return voiceBudget?.hitId === id;
 }
 
-async function fetchTts(text: string, language: string): Promise<string | null> {
+async function fetchTts(id: string, text: string, language: string): Promise<string | null> {
+  // Câu demo / chấm vàng: MP3 làm sẵn (khách cũng nghe được, không gọi API). "" = đoạn không có gì để đọc.
+  if (Object.prototype.hasOwnProperty.call(STATIC_SPEECH, text)) return STATIC_SPEECH[text] || null;
+  if (voiceBudget && Date.now() < voiceBudget.until) return null;
   try {
     const res = await fetch(`${API_BASE_URL}/chat/tts`, {
       method: 'POST',
@@ -70,7 +68,16 @@ async function fetchTts(text: string, language: string): Promise<string | null> 
       credentials: 'include',
       body: JSON.stringify({ text, language }),
     });
-    if (!res.ok || res.status === 204) return null; // 204: câu chỉ có nguồn/link ⇒ không đọc
+    if (res.status === 429) {
+      const body = await res.json().catch(() => null) as { errorCode?: string; details?: { resetAt?: string } } | null;
+      if (body?.errorCode === 'TTS_BUDGET_EXHAUSTED' && !(voiceBudget && Date.now() < voiceBudget.until)) {
+        voiceBudget = { hitId: id, until: Date.parse(body.details?.resetAt ?? '') || Date.now() + 3_600_000 };
+        notify();
+      }
+      return null;
+    }
+    // 204: câu chỉ có nguồn/link ⇒ không đọc; 401 TTS_LOGIN_REQUIRED (khách) ⇒ im như lỗi khác
+    if (!res.ok || res.status === 204) return null;
     return URL.createObjectURL(await res.blob());
   } catch {
     return null;
@@ -126,7 +133,7 @@ export function revealLimit(id: string): number | null {
  * Gọi mỗi khi nội dung câu trả lời `id` thay đổi; `done` = đã stream xong.
  * Gọi với id mới ⇒ dừng câu trả lời cũ.
  */
-/** `language` = ngôn ngữ câu trả lời ⇒ server đọc số/năm đúng tiếng (câu tiếng Anh không đọc "1934" bằng tiếng Việt). */
+/** `language` = ngôn ngữ CÂU TRẢ LỜI (server gửi qua SSE meta, có thể khác ngôn ngữ trang) ⇒ đọc đúng giọng. */
 export function feedSpeech(id: string, text: string, done: boolean, language = 'vi'): void {
   // Không ở màn chat, hoặc câu trả lời này đã bị dừng đọc (rời màn rồi quay lại) ⇒ không đọc (lại từ đầu).
   if (!enabled || id === silenced) return;
@@ -138,13 +145,12 @@ export function feedSpeech(id: string, text: string, done: boolean, language = '
   // Bản sửa của server có thể làm ngắn chữ ⇒ không lùi offset, chỉ đọc phần mới.
   while (text.length > l.offset) {
     const rest = text.slice(l.offset);
-    const cut = sentenceCut(rest, done, l.offset === 0 ? MIN_CHUNK : MIN_CHUNK_LATER);
+    const cut = sentenceCut(rest, done);
     if (cut === 0) break;
     const start = l.offset;
     l.offset += cut;
     const chunk = rest.slice(0, cut).trim();
-    // Đoạn chỉ có thẻ hành động ([WAVE]…) / dòng "📍 Bản đồ" ⇒ không có gì để đọc, khỏi tốn 1 request (rate limit 20/phút).
-    if (chunk.replace(SILENT, '').trim()) l.queue.push({ start, end: l.offset, url: fetchTts(chunk, language) });
+    if (chunk) l.queue.push({ start, end: l.offset, url: fetchTts(id, chunk, language) });
     else l.revealed = Math.max(l.revealed, l.offset);
   }
   if (done) l.done = true;
@@ -165,7 +171,7 @@ export function stopSpeech(): void {
   audio = null;
   if (live) {
     silenced = live.id;
-    live.urls.forEach((u) => URL.revokeObjectURL(u));
+    live.urls.forEach((u) => { if (u.startsWith('blob:')) URL.revokeObjectURL(u); });
     live = null;
   }
   if (current) setCurrent(null);

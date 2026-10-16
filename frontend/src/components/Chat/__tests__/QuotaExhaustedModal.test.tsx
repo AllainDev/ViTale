@@ -77,6 +77,17 @@ describe('QuotaExhaustedModal', () => {
     expect(screen.queryByTestId('unlock-guide')).toBeNull();
   });
 
+  it('V4-004: số câu búp bê mở lấy từ API (premiumLimit); chưa có ⇒ câu chung, không hứa con số', () => {
+    const { unmount } = render(
+      <QuotaExhaustedModal status={{ ...mockStatus, premiumLimit: 30 }} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
+    );
+    expect(screen.getByText(/Mỗi búp bê ViTale mở 30 câu mỗi ngày/)).toBeInTheDocument();
+    unmount();
+    render(<QuotaExhaustedModal status={mockStatus} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />);
+    expect(screen.getByText(/Bạn đã dùng hết 10 câu hỏi hôm nay/)).toBeInTheDocument();
+    expect(screen.queryByText(/premiumLimit|búp bê ViTale mở/)).toBeNull();
+  });
+
   it('Escape ⇒ đóng', () => {
     const onClose = jest.fn();
     render(<QuotaExhaustedModal status={mockStatus} onClose={onClose} onUpgrade={() => {}} onAskGreeting={async () => {}} />);

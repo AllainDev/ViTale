@@ -5,6 +5,8 @@ import { test, expect, type Page } from '@playwright/test';
 async function mockGuest(page: Page) {
   await page.route('**/api/v1/auth/refresh', (r) => r.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
   await page.route('**/api/v1/auth/profile', (r) => r.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
+  // V4-05: không phụ thuộc backend thật để biết đang là khách.
+  await page.route('**/api/v1/chat/quota', (r) => r.fulfill({ json: { mode: 'guest_demo', limit: null, remaining: null, resetAt: null } }));
 }
 
 test.describe('Chat khách (V3-08)', () => {
@@ -41,8 +43,56 @@ test.describe('Chat khách (V3-08)', () => {
     await input.fill('Kể chuyện Hồ Gươm');
     await input.press('Enter');
     await page.waitForURL(/\/vi\/login\?returnTo=/, { timeout: 5000 });
-    // sessionStorage 'vitale:pendingChat' đã được lưu.
-    const saved = await page.evaluate(() => sessionStorage.getItem('vitale:pendingChat'));
+    // V4-05: câu chờ lưu ở localStorage (24 giờ).
+    const saved = await page.evaluate(() => localStorage.getItem('vitale:pendingChat'));
     expect(saved).toContain('Kể chuyện Hồ Gươm');
   });
+});
+
+// V4-05 (F12): sau đăng nhập KHÔNG tự gửi; thẻ "Hỏi Nàng Tấm" 1 chạm ⇒ có giọng đọc, chữ chạy theo giọng.
+// API được giả lập (không gọi AI / TTS thật); mật khẩu dev chỉ để điền form.
+test('câu chờ sau đăng nhập ⇒ thẻ Hỏi Nàng Tấm ⇒ có giọng, chữ chưa hiện hết sau 1 giây', async ({ page }) => {
+  const QUESTION = 'Kể chuyện Hồ Gươm';
+  const LAST = 'Câu cuối cùng của câu chuyện dài này.';
+  const ANSWER = 'Ngày xưa có một vị vua tên Lê Lợi. ' + 'Ngài nhận thanh gươm thần từ Long Vương để đánh giặc. '.repeat(6) + LAST;
+  let loggedIn = false;
+  let stream = 0;
+  let tts = 0;
+
+  await page.route('**/api/v1/auth/refresh', (r) => r.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
+  await page.route('**/api/v1/auth/profile', (r) => loggedIn
+    ? r.fulfill({ json: { id: 't1', isRegistered: true, fullName: 'Dev', email: 'dev@vitale.vn', hasPassword: true } })
+    : r.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
+  await page.route('**/api/v1/auth/login', (r) => { loggedIn = true; return r.fulfill({ json: { user: { fullName: 'Dev', hasPassword: true } } }); });
+  await page.route('**/api/v1/chat/quota', (r) => r.fulfill({ json: loggedIn
+    ? { mode: 'member_trial', limit: 3, remaining: 3, resetAt: null }
+    : { mode: 'guest_demo', limit: null, remaining: null, resetAt: null } }));
+  await page.route('**/api/v1/chat/stream', (r) => {
+    stream++;
+    return r.fulfill({
+      headers: { 'Content-Type': 'text/event-stream' },
+      body: `event: content\ndata: ${JSON.stringify({ delta: ANSWER })}\n\nevent: done\ndata: {}\n\n`,
+    });
+  });
+  await page.route('**/api/v1/chat/tts', (r) => { tts++; return r.fulfill({ path: 'public/audio/greeting-vi.mp3', headers: { 'Content-Type': 'audio/mpeg' } }); });
+
+  await page.goto('/vi');
+  const input = page.getByRole('textbox', { name: /câu hỏi/i });
+  await input.fill(QUESTION);
+  await input.press('Enter');
+  await page.waitForURL(/\/vi\/login\?returnTo=/, { timeout: 5000 });
+
+  await page.locator('#auth-email:visible').fill('dev@vitale.vn');
+  await page.locator('#auth-password:visible').fill('DevPass123!');
+  await page.locator('form:visible button[type="submit"]').click();
+
+  await expect(page.getByText('Câu hỏi của bạn')).toBeVisible({ timeout: 10000 });
+  expect(stream).toBe(0); // không tự gửi
+
+  await page.getByRole('button', { name: 'Hỏi Nàng Tấm' }).click();
+  await expect.poll(() => tts, { timeout: 5000 }).toBeGreaterThan(0);
+  expect(stream).toBe(1);
+  await page.waitForTimeout(1000);
+  await expect(page.getByText(LAST)).toHaveCount(0);
+  expect(await page.evaluate(() => localStorage.getItem('vitale:pendingChat'))).toBeNull();
 });

@@ -12,6 +12,8 @@ export interface OverviewResponse {
   requestStatusCounts: { status: string; count: number }[];
   topCheckpoints: { id: string; name: string; count: number }[];
   newUsersByDay: { date: string; count: number }[];
+  /** V4-20: doanh thu tháng hiện tại (giờ VN), chỉ đơn `paid` — USD (cent) và VND tách riêng. */
+  paymentsMonthUsdCents: number; paymentsMonthVnd: number;
 }
 
 /** V3-19: số liệu có tác dụng — xem ReportsController.Insights. */

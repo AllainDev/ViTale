@@ -6,7 +6,9 @@ import { Lock, Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { pathFor } from '../../../lib/routes';
 import { getTranslation } from '../../../lib/i18n';
-import { checkPassword } from '../../../lib/passwordPolicy';
+import { isPasswordValid as meetsPolicy } from '../../../lib/passwordPolicy';
+import { authErrorCode, authErrorMessage } from '../../../lib/authErrors';
+import { PasswordChecklist } from '../../../components/auth/PasswordChecklist';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { API_BASE_URL } from '@/lib/apiBase';
 
@@ -52,8 +54,7 @@ function ResetPasswordContent() {
 
   // Password validation state
   // Cùng chính sách với server (lib/passwordPolicy.ts ↔ PasswordRules.cs)
-  const checks = checkPassword(newPassword);
-  const isPasswordValid = Object.values(checks).every(Boolean);
+  const isPasswordValid = meetsPolicy(newPassword);
   const isMatch = newPassword === confirmPassword && confirmPassword.length > 0;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -88,10 +89,11 @@ function ResetPasswordContent() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        if (res.status === 400) {
+        // Token sai/hết hạn ⇒ màn "link hết hạn"; lỗi khác (vd mật khẩu bị server từ chối) ⇒ câu theo mã.
+        if (res.status === 400 && authErrorCode(data) !== 'VALIDATION_ERROR') {
           setIsTokenExpired(true);
         } else {
-          setError(data.error || t.auth.resetFailedMsg);
+          setError(authErrorMessage(res.status, data, language));
         }
         setLoading(false);
         return;
@@ -101,8 +103,8 @@ function ResetPasswordContent() {
       setTimeout(() => {
         router.push(pathFor(language, 'auth'));
       }, 3000);
-    } catch (err) {
-      setError(t.auth.networkError);
+    } catch {
+      setError(authErrorMessage(0, undefined, language));
       setLoading(false);
     }
   };
@@ -180,23 +182,7 @@ function ResetPasswordContent() {
               />
             </div>
             
-            {/* Password strength indicators */}
-            {newPassword.length > 0 && (
-              <div className="mt-3 text-xs space-y-1">
-                {([
-                  [checks.minLength, t.auth.minChars],
-                  [checks.upper, t.auth.upperCase],
-                  [checks.lower, t.auth.lowerCase],
-                  [checks.number, t.auth.number],
-                  [checks.special, t.auth.specialChar],
-                ] as const).map(([ok, label]) => (
-                  <p key={label} className={`flex items-center ${ok ? 'text-green-600' : 'text-stone-500'}`}>
-                    {ok ? <CheckCircle2 className="w-3 h-3 mr-1" /> : <span className="w-3 h-3 mr-1" />}
-                    {label}
-                  </p>
-                ))}
-              </div>
-            )}
+            <PasswordChecklist password={newPassword} t={t} />
           </div>
 
           <div>

@@ -1,0 +1,13 @@
+{
+  // V4-09: Worker `vitale` = file tĩnh (out/) + proxy /api/* tới Cloud Run.
+  // Biến runtime API_ORIGIN, PROXY_SECRET đặt ở Dashboard (kiểu Secret), KHÔNG ghi ở đây.
+  "name": "vitale",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-10-05",
+  "keep_vars": true,
+  "assets": {
+    "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  }
+}

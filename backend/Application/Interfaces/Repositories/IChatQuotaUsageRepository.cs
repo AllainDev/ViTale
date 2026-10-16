@@ -12,13 +12,13 @@ public interface IChatQuotaUsageRepository
     Task<ChatQuotaUsage?> GetAsync(Guid travelerId, CancellationToken ct);
 
     /// <summary>
-    /// Giữ chỗ <paramref name="reserveTokens"/> + 1 câu nếu cửa sổ đã hết hạn (mở cửa sổ mới) hoặc
-    /// <c>tokens_used &lt; limitTokens</c>. Trả thời điểm bắt đầu cửa sổ; hết lượt ⇒ null.
+    /// Giữ chỗ 1 câu (+ <paramref name="reserveTokens"/> token để thống kê) nếu cửa sổ đã hết hạn (mở cửa sổ mới) hoặc
+    /// <c>daily_count &lt; limitQuestions</c> (V4-04: lượt = số câu, không quy đổi token). Trả thời điểm bắt đầu cửa sổ; hết lượt ⇒ null.
     /// </summary>
-    Task<DateTime?> TryReserveAsync(Guid travelerId, int reserveTokens, int limitTokens,
+    Task<DateTime?> TryReserveAsync(Guid travelerId, int reserveTokens, int limitQuestions,
         DateTime utcNow, TimeSpan window, CancellationToken ct);
 
-    /// <summary>Điều chỉnh sau khi gọi AI: token thật − token giữ chỗ (âm được); hoàn lượt ⇒ questionDelta = -1.</summary>
+    /// <summary>Điều chỉnh sau khi gọi AI: token thật − token giữ chỗ (âm được, chỉ để thống kê); hoàn lượt ⇒ questionDelta = -1.</summary>
     Task AdjustAsync(Guid travelerId, int tokenDelta, int questionDelta, CancellationToken ct);
 
     /// <summary>

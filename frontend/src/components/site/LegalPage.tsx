@@ -15,7 +15,8 @@ import { SiteFooter } from './SiteFooter';
 export interface LegalContent {
   title: string;
   intro?: ReactNode;
-  sections: { heading: string; body: ReactNode }[];
+  /** `id` tuỳ chọn = neo `#id` tới mục (vd `/terms#premium`). */
+  sections: { id?: string; heading: string; body: ReactNode }[];
 }
 
 const PAGES = [
@@ -76,7 +77,7 @@ export function LegalPage({ current, updated, en, vi }: {
               <li key={s.heading} className="flex gap-4">
                 <span aria-hidden="true" className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-hong-nhat text-sm font-bold text-hong-sen">{i + 1}</span>
                 <div className="min-w-0">
-                  <h2 className="m-0 font-heading text-lg font-bold leading-snug md:text-xl">{s.heading}</h2>
+                  <h2 id={s.id} className="m-0 scroll-mt-24 font-heading text-lg font-bold leading-snug md:text-xl">{s.heading}</h2>
                   <div className="mt-2 space-y-2 text-[15px] leading-relaxed text-chu-phu [&_a]:font-semibold [&_a]:text-hong-sen [&_a]:underline-offset-2 hover:[&_a]:underline">{s.body}</div>
                 </div>
               </li>

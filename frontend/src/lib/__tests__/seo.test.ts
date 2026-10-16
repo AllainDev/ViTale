@@ -2,7 +2,7 @@ import { dict } from '../i18n';
 import { PUBLIC_SCREENS, screenSeo } from '../seo';
 import type { ActiveScreen } from '../../types';
 
-const SCREENS: ActiveScreen[] = ['assistant', 'home', 'collections', 'passport', 'contact', 'auth', 'profile'];
+const SCREENS: ActiveScreen[] = ['assistant', 'home', 'collections', 'passport', 'contact', 'auth', 'profile', 'premium'];
 
 describe('V3-17 SEO', () => {
   it.each(['en', 'vi'] as const)('%s: tiêu đề ≤ 60, mô tả ≤ 155', (lang) => {

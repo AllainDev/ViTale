@@ -1,4 +1,5 @@
 using Domain.Enums;
+using Domain.Common;
 
 namespace Domain.Entities;
 
@@ -46,7 +47,7 @@ public class PassportAccount
             Id = Guid.CreateVersion7(),
             OAuthProvider = provider,
             OAuthUserId = oAuthUserId,
-            Email = email,
+            Email = (email ?? string.Empty).Trim().ToLowerInvariant(), // V4-23: email luôn chữ thường ⇒ tra bằng chỉ mục unique
             FullName = fullName,
             IsEmailVerified = true, // OAuth providers verify email
             CreatedAt = DateTime.UtcNow,
@@ -60,15 +61,14 @@ public class PassportAccount
         var account = new PassportAccount
         {
             Id = Guid.CreateVersion7(),
-            Email = email.ToLowerInvariant(),
+            Email = (email ?? string.Empty).Trim().ToLowerInvariant(),
             PasswordHash = passwordHash,
             FullName = fullName,
             IsEmailVerified = false, // F-032: phải xác minh qua link email trước khi đăng nhập
             CreatedAt = DateTime.UtcNow,
             IsLocked = false
         };
-        
-        account.GenerateEmailVerificationToken();
+        // V4-26: token xác minh do nơi gửi thư sinh (GenerateEmailVerificationToken trả token gốc để gửi đi).
         return account;
     }
 
@@ -82,10 +82,32 @@ public class PassportAccount
         IsEmailVerified = true;
     }
 
-    public void GenerateEmailVerificationToken()
+    /// <summary>
+    /// V4-02 (S1): chủ thật của email đăng nhập Google/Facebook vào tài khoản người khác đăng ký trước mà
+    /// CHƯA xác minh ⇒ bỏ mật khẩu + token của người đăng ký trước. Caller phải thu hồi phiên và gỡ traveler cũ.
+    /// </summary>
+    public void ClaimByOAuth(OAuthProvider provider, string oAuthUserId)
     {
-        EmailVerificationToken = Guid.NewGuid().ToString("N"); // 32 char hex
+        if (IsEmailVerified)
+            throw new InvalidOperationException("Only an unverified account can be claimed by OAuth.");
+
+        PasswordHash = null;
+        EmailVerificationToken = null;
+        EmailVerificationTokenExpiresAt = null;
+        PasswordResetToken = null;
+        PasswordResetTokenExpiresAt = null;
+        OAuthProvider = provider;
+        OAuthUserId = oAuthUserId;
+        IsEmailVerified = true;
+    }
+
+    /// <summary>V4-26: trả token gốc (chỉ để gửi email, hạn 24 giờ); DB chỉ giữ SHA-256 của nó.</summary>
+    public string GenerateEmailVerificationToken()
+    {
+        var raw = TokenHash.NewRaw();
+        EmailVerificationToken = TokenHash.Sha256Hex(raw);
         EmailVerificationTokenExpiresAt = DateTime.UtcNow.AddHours(24);
+        return raw;
     }
 
     public bool VerifyEmail(string token)
@@ -93,7 +115,7 @@ public class PassportAccount
         if (IsEmailVerified)
             return false;
 
-        if (EmailVerificationToken != token)
+        if (!TokenHash.Matches(token, EmailVerificationToken))
             return false;
 
         if (EmailVerificationTokenExpiresAt == null || DateTime.UtcNow > EmailVerificationTokenExpiresAt)
@@ -114,15 +136,18 @@ public class PassportAccount
         EmailVerificationTokenExpiresAt = null;
     }
 
-    public void GeneratePasswordResetToken()
+    /// <summary>V4-26: trả token gốc (chỉ để gửi email, hạn 2 giờ); DB chỉ giữ SHA-256 của nó.</summary>
+    public string GeneratePasswordResetToken()
     {
-        PasswordResetToken = Guid.NewGuid().ToString("N");
+        var raw = TokenHash.NewRaw();
+        PasswordResetToken = TokenHash.Sha256Hex(raw);
         PasswordResetTokenExpiresAt = DateTime.UtcNow.AddHours(2);
+        return raw;
     }
 
     public bool ResetPassword(string token, string newPasswordHash)
     {
-        if (PasswordResetToken != token)
+        if (!TokenHash.Matches(token, PasswordResetToken))
             return false;
 
         if (PasswordResetTokenExpiresAt == null || DateTime.UtcNow > PasswordResetTokenExpiresAt)
@@ -222,18 +247,19 @@ public class PassportAccount
         AnonymizedAt = nowUtc;
     }
 
-    public void ChangeEmailByAdmin(string newEmail)
+    /// <summary>Trả token xác minh gốc cho email mới (V4-26).</summary>
+    public string ChangeEmailByAdmin(string newEmail)
     {
         var e = (newEmail ?? string.Empty).Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(e) || e.Length > 254 || !e.Contains('@'))
             throw new ArgumentException("Invalid email.", nameof(newEmail));
         Email = e;
         IsEmailVerified = false;
-        GenerateEmailVerificationToken();
+        return GenerateEmailVerificationToken();
     }
 
-    /// <summary>V15: tạo user mới qua admin — không đặt password, sinh link đặt lại hạn 72 h.</summary>
-    public static PassportAccount CreateByAdmin(string email, string? fullName)
+    /// <summary>V15: tạo user mới qua admin — không đặt password, sinh link đặt lại hạn 72 h (V4-26: token gốc qua <paramref name="rawResetToken"/>).</summary>
+    public static PassportAccount CreateByAdmin(string email, string? fullName, out string rawResetToken)
     {
         var e = (email ?? string.Empty).Trim().ToLowerInvariant();
         if (e.Length is 0 or > 254 || !e.Contains('@'))
@@ -247,7 +273,8 @@ public class PassportAccount
             CreatedAt = DateTime.UtcNow,
             IsLocked = false,
         };
-        a.PasswordResetToken = Guid.NewGuid().ToString("N");
+        rawResetToken = TokenHash.NewRaw();
+        a.PasswordResetToken = TokenHash.Sha256Hex(rawResetToken);
         a.PasswordResetTokenExpiresAt = DateTime.UtcNow.AddHours(72);
         return a;
     }

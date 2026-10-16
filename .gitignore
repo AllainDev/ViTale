@@ -82,3 +82,14 @@ scripts/categorize_rules.txt
 scripts/probe_replace.py
 scripts/seed_topup_highspeed.ps1
 scripts/api_smoke_test.ps1
+
+# V4-24 (L11): file rác từng nằm ở gốc repo (đã git rm; còn trong lịch sử)
+/chat_stream_*_report.txt
+/chat_test_results.txt
+/swagger*.json
+/test_api.json
+/test-jwt.cs
+/list_pretty.txt
+/v327_data.html
+.superpowers/sdd/workspace/
+.playwright-mcp/

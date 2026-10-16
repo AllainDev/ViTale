@@ -7,23 +7,17 @@ import { format, tr, type Language } from '../../lib/i18n';
 import { useAuth } from '../../context/AuthContext';
 import type { ActiveScreen } from '../../types';
 import { API_BASE_URL } from '@/lib/apiBase';
-import { request, dollsApi, type OwnedDoll } from '../../lib/api';
+import { authErrorCode, authErrorMessage } from '../../lib/authErrors';
+import { isPasswordValid } from '../../lib/passwordPolicy';
+import { PasswordChecklist } from './PasswordChecklist';
+import { request, dollsApi, type OnlinePass, type OwnedDoll } from '../../lib/api';
+import { formatPremiumDate } from '../../lib/payments';
+import { pathFor } from '../../lib/routes';
+import { clearLocalAccountData } from '../../lib/localAccountData';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
 import { DefaultAvatar } from '../site/AccountMenu';
 import { avatarApi } from '../../lib/avatar';
-
-const extractCode = (data: Record<string, unknown>): string | undefined =>
-  typeof data.code === 'string' ? data.code : undefined;
-
-const mapAuthCode = (code: string | undefined, lang: string): string | null => {
-  if (lang !== 'vi') return null;
-  const vi: Record<string, string> = {
-    AUTH_INVALID_CREDENTIALS: 'Mật khẩu hiện tại không đúng.',
-    AUTH_SOCIAL_ONLY: 'Tài khoản đăng nhập bằng mạng xã hội — không thể đổi mật khẩu.',
-  };
-  return code && vi[code] ? vi[code] : null;
-};
 
 /** Tên ngôn ngữ viết bằng chính ngôn ngữ đó (không dịch). */
 const LANG_NAMES: Record<Language, string> = { vi: 'Tiếng Việt', en: 'English' };
@@ -60,6 +54,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
   const [pwErrors, setPwErrors] = useState<{ current?: boolean; next?: boolean }>({});
   const [loading, setLoading] = useState(false);
   const [dolls, setDolls] = useState<OwnedDoll[] | null>(null);
+  const [onlinePass, setOnlinePass] = useState<(OnlinePass & { daysLeft: number }) | null>(null);
   const [requests, setRequests] = useState<MyRequest[] | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -95,7 +90,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       }
     };
     void fetchProfile();
-    dollsApi.mine().then((r) => setDolls(r.dolls)).catch(() => { setDolls([]); setLoadFailed(true); });
+    dollsApi.mine().then((r) => { setDolls(r.dolls); setOnlinePass(r.onlinePass ? { ...r.onlinePass, daysLeft: Math.max(1, Math.ceil((Date.parse(r.onlinePass.expiresAt) - Date.now()) / 86_400_000)) } : null); }).catch(() => { setDolls([]); setLoadFailed(true); });
     request<MyRequest[]>('/me/requests', { cache: 'no-store' }).then(setRequests).catch(() => { setRequests([]); setLoadFailed(true); });
   }, [user, logout, setActiveScreen]);
 
@@ -126,14 +121,14 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) {
-        setUpdateMsg({ text: mapAuthCode(extractCode(data), lang) || t.profile_alt.authError, type: 'error' });
+        setUpdateMsg({ text: authErrorMessage(res.status, data, lang), type: 'error' });
         return;
       }
       setSavedName(fullName);
       setUpdateMsg({ text: t.profile_alt.infoUpdated, type: 'success' });
       await refreshProfile();
     } catch {
-      setUpdateMsg({ text: t.profile_alt.authError, type: 'error' });
+      setUpdateMsg({ text: authErrorMessage(0, undefined, lang), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -144,6 +139,11 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
     const errs = { current: !currentPassword, next: !newPassword };
     setPwErrors(errs);
     if (errs.current || errs.next) return;
+    // V4-03: kiểm chính sách mật khẩu trước khi gửi (danh sách điều kiện hiện dưới ô).
+    if (!isPasswordValid(newPassword)) {
+      setPwMsg({ text: t.authErrors.FIELD_PASSWORD, type: 'error' });
+      return;
+    }
     setLoading(true);
     setPwMsg({ text: '', type: '' });
     try {
@@ -153,14 +153,18 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       });
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (!res.ok) {
-        setPwMsg({ text: mapAuthCode(extractCode(data), lang) || t.profile_alt.authError, type: 'error' });
+        // Đổi mật khẩu: AUTH_INVALID_CREDENTIALS nghĩa là sai mật khẩu HIỆN TẠI (không phải sai email).
+        const text = authErrorCode(data) === 'AUTH_INVALID_CREDENTIALS'
+          ? t.authErrors.CURRENT_PASSWORD_WRONG
+          : authErrorMessage(res.status, data, lang);
+        setPwMsg({ text, type: 'error' });
         return;
       }
       setPwMsg({ text: t.profile_alt.passwordUpdated, type: 'success' });
       setCurrentPassword('');
       setNewPassword('');
     } catch {
-      setPwMsg({ text: t.profile_alt.authError, type: 'error' });
+      setPwMsg({ text: authErrorMessage(0, undefined, lang), type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -168,6 +172,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
 
   const onLogoutAll = async () => {
     try { await request('/auth/logout-all', { method: 'POST' }); } catch { /* vẫn đăng xuất máy này */ }
+    clearLocalAccountData(); // FINDINGS V4-013: như nút Đăng xuất — máy dùng chung
     await logout();
     setActiveScreen('auth');
   };
@@ -259,6 +264,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
                 value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} error={pwErrors.current ? t.profile_alt.passwordRequired : null} className="min-h-11" />
               <NeuInput id="profile-new-pw" type="password" autoComplete="new-password" label={t.profile_alt.newPassword}
                 value={newPassword} onChange={(e) => setNewPassword(e.target.value)} error={pwErrors.next ? t.profile_alt.passwordRequired : null} hint={p.passwordHint} className="min-h-11" />
+              <PasswordChecklist password={newPassword} t={t} />
               {msg(pwMsg)}
               <button type="submit" disabled={loading} className={btnLine}>{t.profile_alt.changePassword}</button>
             </form>
@@ -290,7 +296,22 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
       <div className="space-y-5">
         <GlassCard className={card}>
           <h2 className={h2}><Gem className="h-5 w-5 text-hong-sen" strokeWidth={1.75} aria-hidden /> {p.myDolls}</h2>
-          {dolls === null ? <div className="h-24 animate-pulse rounded-xl bg-giay-do-dam" /> : dolls.length === 0 ? (
+          {dolls === null ? <div className="h-24 animate-pulse rounded-xl bg-giay-do-dam" /> : dolls.length === 0 && onlinePass ? (
+            // V4-18 (D6): Premium mua online ⇒ thẻ Nàng Tấm "bản online"; hết hạn ⇒ thẻ mờ + link gia hạn.
+            <div className={`flex items-center gap-3 ${onlinePass.status === 'expired' ? 'opacity-60' : ''}`} data-testid="online-pass">
+              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh, khung nhỏ */}
+              <img src="/images/dolls/nang-tam/nang-tam-trong-hop.webp" alt="" className="h-16 w-16 shrink-0 rounded-xl bg-kem object-cover" />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-serif text-muc">Nàng Tấm</span>
+                <span className="block text-xs text-chu-phu">{onlinePass.status === 'active'
+                  ? `${format(p.onlinePassActive, { n: onlinePass.daysLeft })} · ${format(p.onlinePassUntil, { date: formatPremiumDate(onlinePass.expiresAt, lang) })}`
+                  : format(p.onlinePassUntil, { date: formatPremiumDate(onlinePass.expiresAt, lang) })}</span>
+              </span>
+              {onlinePass.status === 'active'
+                ? <button type="button" onClick={() => setActiveScreen('assistant')} className={btnLine}>{p.meetIn3d}</button>
+                : <a href={pathFor(lang, 'premium')} className={btnLine}>{p.onlinePassExpired}</a>}
+            </div>
+          ) : dolls.length === 0 ? (
             <p className="text-sm text-chu-phu">{p.noDolls}</p>
           ) : (
             <ul className="space-y-3">

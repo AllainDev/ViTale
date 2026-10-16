@@ -141,7 +141,7 @@ public sealed class JobsProbe(ApplicationDbContext db) : IHealthProbe
 {
     public static readonly (string Job, TimeSpan Every, string Label)[] Jobs =
     [
-        (HealthSnapshotService.SnapshotJob, TimeSpan.FromMinutes(10), "Đo sức khoẻ (10 phút)"),
+        (HealthSnapshotService.SnapshotJob, TimeSpan.FromHours(12), "Đo sức khoẻ (12 giờ)"), // V4-10: workflow 12 giờ
         (HealthSnapshotService.CleanupJob, TimeSpan.FromHours(24), "Dọn dữ liệu cũ (24 giờ)"),
     ];
 
@@ -160,10 +160,13 @@ public sealed class JobsProbe(ApplicationDbContext db) : IHealthProbe
             var s = last2.Count == 2 && !last2[0].Ok && !last2[1].Ok ? HealthStatus.Crit
                 : !last2[0].Ok || age > every * 2 ? HealthStatus.Warn : HealthStatus.Ok;
             statuses.Add(s);
-            lines.Add($"{label}: {(last2[0].Ok ? "OK" : "LỖI")} cách đây {Math.Round(age.TotalMinutes)} phút{(last2[0].Ok ? "" : " — " + last2[0].Detail)}");
+            lines.Add($"{label}: {(last2[0].Ok ? "OK" : "LỖI")} cách đây {Ago(age)}{(last2[0].Ok ? "" : " — " + last2[0].Detail)}");
         }
         var status = HealthStatus.Worst(statuses.ToArray());
         return new HealthItem(Key, "Job nền", status, status == HealthStatus.Ok ? "Các job chạy đúng lịch" : "Có job trễ hoặc lỗi",
             new Dictionary<string, double>(), Lines: lines);
     }
+
+    private static string Ago(TimeSpan age) =>
+        age.TotalMinutes >= 120 ? $"{Math.Round(age.TotalHours)} giờ" : $"{Math.Round(age.TotalMinutes)} phút";
 }

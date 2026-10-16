@@ -14,6 +14,8 @@ public class ChatDailyUsage
     public DateOnly Day { get; private set; }
     public int Questions { get; private set; }
     public int Tokens { get; private set; }
+    /// <summary>V4-07: số ký tự đã đọc bằng giọng (sau SpeechText.ForSpeech).</summary>
+    public int TtsChars { get; private set; }
 
     protected ChatDailyUsage() { }
 }

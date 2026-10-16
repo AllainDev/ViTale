@@ -7,6 +7,7 @@ import { Mail, Loader2, ArrowLeft, CheckCircle2, XCircle } from 'lucide-react';
 import { useLanguage } from '../../../context/LanguageContext';
 import { pathFor } from '../../../lib/routes';
 import { getTranslation } from '../../../lib/i18n';
+import { authErrorMessage } from '../../../lib/authErrors';
 import { useDocumentTitle } from '@/lib/useDocumentTitle';
 import { API_BASE_URL } from '@/lib/apiBase';
 
@@ -37,14 +38,14 @@ export default function ForgotPasswordPage() {
       const data = await res.json().catch(() => ({}));
 
       if (!res.ok) {
-        setError(data.error || t.auth.genericError);
+        setError(authErrorMessage(res.status, data, language));
         setLoading(false);
         return;
       }
 
       setSuccess(true);
-    } catch (err) {
-      setError(t.auth.networkError);
+    } catch {
+      setError(authErrorMessage(0, undefined, language));
       setLoading(false);
     }
   };

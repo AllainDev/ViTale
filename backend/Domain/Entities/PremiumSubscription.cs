@@ -56,6 +56,26 @@ public class PremiumSubscription
         };
     }
 
+    /// <summary>
+    /// V4-14: gói mua online, Active ngay (không qua <see cref="Activate"/> — hàm đó đặt lại StartedAt = now).
+    /// <paramref name="startUtc"/> có thể ở tương lai (cộng dồn sau gói đang còn hạn).
+    /// </summary>
+    public static PremiumSubscription CreatePaid(Guid travelerId, DateTime startUtc, int days, string txnId, DateTime utcNow)
+    {
+        return new PremiumSubscription
+        {
+            Id = Guid.CreateVersion7(),
+            TravelerId = travelerId,
+            Plan = SubscriptionPlan.Monthly,
+            Status = SubscriptionStatus.Active,
+            StartedAt = startUtc,
+            ExpiresAt = startUtc.AddDays(days),
+            PaymentProviderTxnId = txnId,
+            CreatedByAdmin = false,
+            CreatedAt = utcNow,
+        };
+    }
+
     /// <summary>Marks Pending subscription as Active after payment confirmation.</summary>
     public void Activate(DateTime utcNow, string? paymentTxnId)
     {

@@ -49,7 +49,7 @@ public class SmtpEmailService : IEmailService
         }
     }
 
-    public async Task<bool> SendEmailVerificationAsync(string toEmail, string fullName, string verificationToken, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendEmailVerificationAsync(string toEmail, string verificationToken, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(verificationToken);
@@ -58,13 +58,13 @@ public class SmtpEmailService : IEmailService
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Verification.vi.html" : "Verification.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{VerificationUrl}}", verificationUrl);
+        // V4-13: không ghép tên người nhập vào thư (chống dùng ViTale gửi thư rác tới email người khác).
+        body = body.Replace("{{VerificationUrl}}", verificationUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendPasswordResetAsync(string toEmail, string fullName, string resetToken, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendPasswordResetAsync(string toEmail, string resetToken, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var escapedToken = Uri.EscapeDataString(resetToken);
@@ -73,21 +73,19 @@ public class SmtpEmailService : IEmailService
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "PasswordReset.vi.html" : "PasswordReset.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{ResetUrl}}", resetUrl);
+        body = body.Replace("{{ResetUrl}}", resetUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
 
-    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string fullName, string language = "en", CancellationToken ct = default)
+    public async Task<bool> SendWelcomeEmailAsync(string toEmail, string language = "en", CancellationToken ct = default)
     {
         var vi = NormalizeLanguage(language);
         var subject = vi ? "Chào mừng bạn đến với ViTale" : "Welcome to ViTale";
 
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "Welcome.vi.html" : "Welcome.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
-        body = body.Replace("{{FullName}}", System.Net.WebUtility.HtmlEncode(fullName))
-                   .Replace("{{FrontendUrl}}", _frontendUrl);
+        body = body.Replace("{{FrontendUrl}}", _frontendUrl);
 
         return await SendEmailAsync(toEmail, subject, body, ct);
     }
@@ -100,7 +98,7 @@ public class SmtpEmailService : IEmailService
     {
         ["Order"] = ("Order", "Đặt hàng"),
         ["ProductQuestion"] = ("Product question", "Hỏi về sản phẩm"),
-        ["AccountSupport"] = ("Account support", "Hỗ trợ tài khoản"),
+        ["AccountSupport"] = ("Account help", "Hỗ trợ tài khoản"), // FINDINGS V4-011: cùng chữ với form Liên hệ
         ["Other"] = ("Other", "Khác"),
     };
 
@@ -114,7 +112,7 @@ public class SmtpEmailService : IEmailService
 
     private static string Enc(string? value) => System.Net.WebUtility.HtmlEncode(value ?? string.Empty);
 
-    public async Task<bool> SendRequestReceivedAsync(string toEmail, string name, string code, string language, string type, string contactChannel, CancellationToken ct = default)
+    public async Task<bool> SendRequestReceivedAsync(string toEmail, string code, string language, string type, string contactChannel, CancellationToken ct = default)
     {
         var vi = language == "vi";
         var subject = vi ? $"ViTale đã nhận yêu cầu {code}" : $"We've received your request {code}";
@@ -124,8 +122,8 @@ public class SmtpEmailService : IEmailService
         var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "RequestReceived.vi.html" : "RequestReceived.en.html");
         var body = await File.ReadAllTextAsync(templatePath, ct);
         // Mọi giá trị khách nhập đều HtmlEncode trước khi ghép vào template (chống chèn HTML vào email).
-        body = body.Replace("{{Name}}", Enc(name))
-                   .Replace("{{Code}}", Enc(code))
+        // V4-13: không có tên khách trong thư gửi khách.
+        body = body.Replace("{{Code}}", Enc(code))
                    .Replace("{{Type}}", Enc(typeName))
                    .Replace("{{Channel}}", Enc(channel));
 
@@ -163,12 +161,44 @@ public class SmtpEmailService : IEmailService
         return await SendEmailAsync(to, $"[ViTale] Cảnh báo sức khoẻ hệ thống ({lines.Count})", body, ct);
     }
 
+    // ── V4-17: thanh toán Premium ──────────────────────────────────────
+    internal static string VnTime(DateTime utc) =>
+        utc.AddHours(7).ToString("dd/MM/yyyy HH:mm", System.Globalization.CultureInfo.InvariantCulture) + " (GMT+7)";
+
+    public async Task<bool> SendPaymentReceiptAsync(string toEmail, string language, string code, string amount, string gateway,
+        DateTime paidAtUtc, DateTime premiumUntilUtc, CancellationToken ct = default)
+    {
+        var vi = language == "vi";
+        var subject = vi ? $"ViTale Premium — Đã nhận thanh toán ({code})" : $"ViTale Premium — Payment received ({code})";
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", vi ? "PaymentReceipt.vi.html" : "PaymentReceipt.en.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        body = body.Replace("{{Code}}", Enc(code))
+                   .Replace("{{Amount}}", Enc(amount))
+                   .Replace("{{Gateway}}", Enc(gateway))
+                   .Replace("{{PaidAt}}", Enc(VnTime(paidAtUtc)))
+                   .Replace("{{PremiumUntil}}", Enc(VnTime(premiumUntilUtc)))
+                   .Replace("{{FrontendUrl}}", Enc((_config["FrontendUrl"] ?? _frontendUrl).TrimEnd('/')));
+        return await SendEmailAsync(toEmail, subject, body, ct);
+    }
+
+    public async Task<bool> SendPaymentManagerNotifyAsync(string title, IReadOnlyList<string> lines, string adminPath, CancellationToken ct = default)
+    {
+        var to = _config["PAYMENT_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("PAYMENT_NOTIFY_EMAIL")
+            ?? _config["REQUESTS_NOTIFY_EMAIL"] ?? Environment.GetEnvironmentVariable("REQUESTS_NOTIFY_EMAIL") ?? "vitale.vietnam@gmail.com";
+        var templatePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Templates", "Emails", "PaymentManagerNotify.html");
+        var body = await File.ReadAllTextAsync(templatePath, ct);
+        body = body.Replace("{{Title}}", Enc(title))
+                   .Replace("{{Lines}}", string.Join("", lines.Select(l => $"<li>{Enc(l)}</li>")))
+                   .Replace("{{AdminUrl}}", Enc((_config["FrontendUrl"] ?? _frontendUrl).TrimEnd('/') + adminPath));
+        return await SendEmailAsync(to, $"[ViTale] {title}", body, ct);
+    }
+
     /// <summary>Gửi thật qua SMTP (hoặc giả lập khi chưa cấu hình). virtual để test bắt nội dung đã dựng.</summary>
     protected virtual async Task<bool> SendEmailAsync(string toEmail, string subject, string htmlBody, CancellationToken ct)
     {
         if (!_isConfigured)
         {
-            _logger.LogInformation("SIMULATED EMAIL: To={To}, Subject={Subject}", toEmail, subject);
+            _logger.LogInformation("SIMULATED EMAIL: Subject={Subject}", subject); // V4-24 (L7): không log địa chỉ nhận
             _logger.LogDebug("Email body: {Body}", htmlBody);
             return true; // Simulate success
         }
@@ -194,13 +224,13 @@ public class SmtpEmailService : IEmailService
             message.To.Add(toEmail);
 
             await smtpClient.SendMailAsync(message, ct);
-            _logger.LogInformation("Email sent successfully to {Email}", toEmail);
+            _logger.LogInformation("Email sent: {Subject}", subject);
             if (_counter is not null) await _counter.IncrementAsync("email_sent", CancellationToken.None);
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to send email to {Email}", toEmail);
+            _logger.LogError(ex, "Failed to send email: {Subject}", subject);
             if (_counter is not null) await _counter.IncrementAsync("email_failed", CancellationToken.None);
             return false;
         }

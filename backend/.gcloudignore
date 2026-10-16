@@ -1,0 +1,11 @@
+# gcloud run deploy --source backend: khong tai len file build cuc bo, test, bi mat dev (giong .dockerignore).
+.gcloudignore
+.git/
+.vs/
+.vscode/
+**/bin/
+**/obj/
+**/*Tests/
+**/.env
+**/.env.*
+**/appsettings.Development.json

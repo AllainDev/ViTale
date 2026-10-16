@@ -13,7 +13,7 @@ import {
   type StoredSession,
 } from '@/components/Chat/chatHistory';
 import { API_BASE_URL } from '@/lib/apiBase';
-import { clearPendingChat, getPendingChat, savePendingChat } from '@/lib/pendingChat';
+import { clearPendingChat, getPendingChat, savePendingChat, subscribePendingChat } from '@/lib/pendingChat';
 import { reportClientError } from '@/lib/clientLog';
 import { getQuotaGreeting } from '@/lib/api/quota';
 import { track } from '@/lib/analytics';
@@ -52,8 +52,13 @@ interface ChatContextValue {
   isSpeaking: boolean;
   sessionId: string | null;
   /** V3-08: gọi AI khi `prefillAnswer` rỗng; nếu truyền sẵn, chỉ render mượt (không gọi API).
-   *  V-32.9d: `displayText` = nhãn ngắn hiện trong chat thay cho prompt dài. */
-  sendMessage: (text: string, prefillAnswer?: string, displayText?: string) => Promise<void>;
+   *  V-32.9d: `displayText` = nhãn ngắn hiện trong chat thay cho prompt dài.
+   *  V4-05: true = server đã nhận câu (có chữ trả lời / trả lời xong / nhánh demo); false = dừng sớm (bận, lỗi HTTP, mất mạng). */
+  sendMessage: (text: string, prefillAnswer?: string, displayText?: string) => Promise<boolean>;
+  /** V4-05: câu khách gõ khi chưa đăng nhập (localStorage 24 giờ) — hiện thẻ "Hỏi Nàng Tấm", không tự gửi. */
+  pendingQuestion: string | null;
+  askPendingQuestion: () => Promise<void>;
+  dismissPendingQuestion: () => void;
   clearChat: () => void;
   /** Local list of past sessions (newest first). */
   sessions: StoredSession[];
@@ -84,7 +89,10 @@ const ChatContext = createContext<ChatContextValue>({
   isReasoning: false,
   isSpeaking: false,
   sessionId: null,
-  sendMessage: async () => {},
+  sendMessage: async () => false,
+  pendingQuestion: null,
+  askPendingQuestion: async () => {},
+  dismissPendingQuestion: () => {},
   clearChat: () => {},
   sessions: [],
   refreshSessions: () => {},
@@ -105,6 +113,8 @@ export interface ChatQuota {
   resetAt: string | null;
   used?: number;
   isPremium?: boolean;
+  /** Số câu/ngày khi có búp bê / Premium (CHAT_PREMIUM_DAILY_LIMIT) — màn hết lượt hiện số này (FINDINGS V4-004). */
+  premiumLimit?: number;
   /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
   locked: boolean;
 }
@@ -251,7 +261,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Cache sessionStorage cho hiện ngay sau hydration, rồi luôn lấy số mới (cache có thể đã cũ / khác cấu trúc).
-  // Đăng nhập / đăng xuất trong SPA (router.push, không tải lại trang) ⇒ lấy lại quota ⇒ câu hỏi đang chờ được gửi.
+  // Đăng nhập / đăng xuất trong SPA (router.push, không tải lại trang) ⇒ lấy lại quota ⇒ thẻ câu chờ hiện/ẩn theo mode.
   const { isAuthenticated } = useAuth();
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- sessionStorage chỉ có ở trình duyệt, đọc sau hydration
@@ -287,6 +297,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   const consumeSseStream = useCallback(async (
     reader: ReadableStreamDefaultReader<Uint8Array>,
     assistantId: string,
+    onFirstContent?: () => void,
   ): Promise<{ accumulated: string; tags: string[]; toolCalls: string[]; source: string | null }> => {
     const decoder = new TextDecoder();
     let buffer = '';
@@ -340,6 +351,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
             // React render ngay từng event content đầu tiên.
             const wasFirstContent = !accumulated;
             if (wasFirstContent) {
+              onFirstContent?.();
               flushSync(() => {
                 setIsReasoning(false);
                 setIsSpeaking(true);
@@ -416,9 +428,17 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [sessionId]);
 
 
+  // V4-05: câu chờ — đọc lại khi mount, khi đăng nhập/đăng xuất (quota.mode đổi), khi tab khác đổi.
+  const [pendingQuestion, setPendingQuestion] = useState<string | null>(null);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- localStorage chỉ có ở trình duyệt, đọc sau hydration
+    setPendingQuestion(getPendingChat());
+  }, [quota?.mode]);
+  useEffect(() => subscribePendingChat(() => setPendingQuestion(getPendingChat())), []);
+
   /**
-   * Lỗi chat (/chat/stream hoặc chạm mũ/áo): đổi bubble trống thành thông báo; hết lượt ⇒ khoá + lưu câu hỏi
-   * để gửi tiếp sau khi đăng nhập (pendingText null ⇒ không lưu, vd. chạm mũ/áo).
+   * Lỗi chat (/chat/stream hoặc chạm mũ/áo): đổi bubble trống thành thông báo; hết lượt ⇒ khoá. Chưa đăng nhập ⇒ lưu câu hỏi
+   * làm câu chờ (thẻ "Hỏi Nàng Tấm" sau đăng nhập; pendingText null ⇒ không lưu, vd. chạm mũ/áo).
    */
   const showChatError = useCallback((err: unknown, assistantId: string, pendingText: string | null) => {
     setIsReasoning(false); setIsSpeaking(false);
@@ -435,8 +455,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     });
     console.warn('[ChatContext] chat error:', err);
     if (code === 'CHAT_LOGIN_REQUIRED') {
-      // Đăng nhập xong câu hỏi này được gửi tiếp (pendingChat).
-      if (pendingText) savePendingChat(pendingText);
+      // Đăng nhập xong câu hỏi này hiện thành thẻ "Hỏi Nàng Tấm" (V4-05).
+      if (pendingText) { savePendingChat(pendingText); setPendingQuestion(pendingText); }
     } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
       setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
       void refreshQuota();
@@ -447,8 +467,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, [language, refreshQuota]);
 
-  const sendMessage = useCallback(async (text: string, prefillAnswer?: string, displayText?: string) => {
-    if (!text.trim() || isStreaming || busyRef.current) return;
+  const sendMessage = useCallback(async (text: string, prefillAnswer?: string, displayText?: string): Promise<boolean> => {
+    if (!text.trim() || isStreaming || busyRef.current) return false;
     busyRef.current = true;
 
     // V-32.9d: `displayText` (optional) cho phép caller (askAboutAccessory) gửi
@@ -476,12 +496,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       await animateAssistantText(assistantId, prefillAnswer);
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
       busyRef.current = false;
-      return;
+      return true;
     }
 
     track('chat_message', { mode: quota?.mode ?? 'unknown' });
     // Hỏi "gần đây" mà chưa có vị trí ⇒ xin GPS ngay; khách từ chối thì Nàng Tấm hỏi khách đang ở đâu.
     const pos = gps ?? (asksNearMe(text) ? await requestGps() : null);
+    let received = false;
     try {
       const res = await fetch(`${API_BASE}/chat/stream`, {
         method: 'POST',
@@ -501,7 +522,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
         throw Object.assign(new Error(`HTTP ${res.status}`), { code: body?.errorCode });
       }
 
-      await consumeSseStream(res.body.getReader(), assistantId);
+      await consumeSseStream(res.body.getReader(), assistantId, () => { received = true; });
+      received = true;
       void refreshQuota(); // số câu còn lại trên banner
     } catch (err) {
       showChatError(err, assistantId, text);
@@ -509,6 +531,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
       busyRef.current = false;
     }
+    return received;
   }, [language, gps, requestGps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
 
   const requestGreeting = useCallback(async () => {
@@ -520,11 +543,22 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  // Sau khi các hằng được khai báo xong, sendMessage đã đóng ⇒ useEffect gọi lại sendMessage OK.
-  const sendMessageRef = useRef(sendMessage);
-  useEffect(() => { sendMessageRef.current = sendMessage; }, [sendMessage]);
+  /** V4-05: bấm "Hỏi Nàng Tấm" (có thao tác ⇒ trình duyệt cho phát giọng). Gửi lỗi ⇒ giữ lại câu chờ. */
+  const askPendingQuestion = useCallback(async () => {
+    const text = getPendingChat();
+    clearPendingChat();
+    setPendingQuestion(null);
+    if (!text) return;
+    if (!(await sendMessage(text))) {
+      savePendingChat(text);
+      setPendingQuestion(text);
+    }
+  }, [sendMessage]);
 
-  // (tách ra để accumulated nằm trong scope; tránh khai báo sau khi dùng)
+  const dismissPendingQuestion = useCallback(() => {
+    clearPendingChat();
+    setPendingQuestion(null);
+  }, []);
 
   /**
    * V-32.9f — Send accessory quick answer (KB-direct, bypass LLM).
@@ -639,16 +673,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [refreshSessions, sessionId]);
   const startNewChat = useCallback(() => { setMessages([]); setSessionId(null); localStorage.removeItem(STORAGE_SESSION); }, []);
 
-  /** V3-08: sau đăng nhập, gửi 1 lần câu hỏi đã lưu (nếu có), rồi xoá. */
-  useEffect(() => {
-    if (quota?.mode !== 'premium' && quota?.mode !== 'member_trial') return;
-    const pending = getPendingChat();
-    if (!pending) return;
-    clearPendingChat();
-    sendMessageRef.current(pending);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mode vừa chuyển sang đã đăng nhập
-  }, [quota?.mode]);
-
   /** V-32.9b: ghi timestamp dismiss + set state → hint dot ẩn ngay. Persist 30 ngày. */
   const dismissAccessoryHint = useCallback(() => {
     const ts = Date.now();
@@ -676,6 +700,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     <ChatContext.Provider value={{
       language, setLanguage, gps, requestGps,
       messages, isStreaming, isReasoning, isSpeaking, sessionId, sendMessage, clearChat,
+      pendingQuestion, askPendingQuestion, dismissPendingQuestion,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
       askAboutAccessory, dismissAccessoryHint, accessoryHintDismissed,
       quota, refreshQuota, requestGreeting,

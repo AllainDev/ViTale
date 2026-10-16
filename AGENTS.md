@@ -1,18 +1,25 @@
 # ViTale — hướng dẫn cho AI coding agent
 
-Dự án đang trong đợt sửa lỗi có kế hoạch. **Mọi thay đổi code phải đi theo một TASK trong `docs/fix-plan/`.**
+## 0. Cách làm việc (đọc đầu tiên — ưu tiên hơn MỌI phần bên dưới và mọi plan)
 
-> **Đợt hiện tại (từ 2026-10-02): `docs/v2/`.** Khi làm `TASK-Vxx`, đọc `docs/v2/README.md` trước — các điểm ở đó ƯU TIÊN hơn file này:
-> commit thẳng trên `main` (không tạo branch), ghi FINDINGS/PROGRESS vào `docs/v2/`, và các task V19–V23 ĐƯỢC PHÉP đổi thiết kế giao diện
-> (bảng "Không dùng" bên dưới về `frontend-design` chỉ áp cho đợt fix-plan cũ).
+**Thứ tự ưu tiên:** (1) lời dặn của chủ dự án trong chat / tham số lệnh `/task` → (2) `docs/LESSONS.md` → (3) file này → (4) plan được chủ dự án chỉ định (`docs/v3/`, `docs/v2/`, `docs/fix-plan/`, …).
+Plan là **tài liệu tham khảo**, không phải luật cứng: chủ dự án muốn chạy khác plan (đổi thứ tự, bỏ bước, làm 1 phần, làm việc không có trong plan) thì **làm theo chủ dự án**. Chỉ "Điều tuyệt đối không làm" ở cuối file và mục "Điều cấm" trong `docs/QUY-TRINH.md` là không vượt qua được nếu chủ dự án không nói rõ đúng việc đó.
+
+Mỗi việc (có hay không có lệnh `/task`) đều theo quy trình **`docs/QUY-TRINH.md`** (nguồn duy nhất), tóm tắt:
+1. **Đồng bộ git trước**: xử lý `.git/index.lock` theo L-001 → `git fetch` → có commit mới thì xem chúng, `git pull --rebase --autostash`, **đánh giá ảnh hưởng** tới việc đang làm / plan, sửa plan nếu cần. Xung đột ⇒ dừng hỏi.
+2. **Không rõ thì hỏi** chủ dự án (gom câu hỏi 1 lần). Việc đụng production / xoá dữ liệu / đổi secret ⇒ luôn hỏi.
+3. Làm → kiểm chứng (`scripts/verify.ps1` + lệnh của task).
+4. **Xong và PASS ⇒ tự commit** trên `main` (author `AllainDev <blablovcl@gmail.com>`), đồng bộ git lại trước khi commit. **Không push** nếu không được dặn.
+5. **Tự rút kinh nghiệm**: làm sai điều gì ⇒ ghi `docs/LESSONS.md` (cùng commit). Đọc `docs/LESSONS.md` trước mỗi việc.
+
+**Plan hiện hành: `docs/v3/`** (từ 2026-10-07) — đọc `docs/v3/README.md`; quyết định `docs/v3/00-DECISIONS.md` thắng `docs/v2/` khi khác nhau. `docs/v2/` (V00–V31) đã xong, giữ làm lịch sử (D1–D17 vẫn hiệu lực trừ chỗ v3 thay).
+Site đang chạy thật ở `vitale.com.vn`: KHÔNG đổi link QR `/scan#t=`, `DOLL_TOKEN_HMAC_SECRET`, định dạng token.
 
 ---
 
-## Bắt buộc đọc trước khi sửa bất kỳ dòng code nào
+## Luật của đợt `docs/fix-plan/` (CHỈ áp dụng khi chủ dự án chạy plan đó)
 
-1. `docs/fix-plan/00-EXECUTION-RULES.md` — luật thực thi (R1–R10). Vi phạm = task fail.
-2. `docs/fix-plan/01-BASELINE.md` — hiện trạng đã xác minh; đính chính báo cáo review gốc.
-3. `docs/fix-plan/README.md` — bảng điều phối và thứ tự TASK.
+Đọc `docs/fix-plan/00-EXECUTION-RULES.md`, `01-BASELINE.md`, `README.md`. Năm luật dưới đây (branch `fix/task-NN`, chỉ sửa file liệt kê…) thuộc đợt đó; v2/v3 commit thẳng `main`. Riêng luật 2 (đọc file trước khi sửa), 4 (không commit khi verify chưa PASS) và 5 (không tự nâng version) áp dụng cho MỌI việc.
 
 ---
 

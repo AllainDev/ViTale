@@ -111,3 +111,59 @@
   2. Sửa file CRLF: sửa trực tiếp trên máy bằng Python đọc–ghi dạng bytes (`open(p,'rb')` / `open(p,'wb')`), thay đúng đoạn cần sửa, dùng xuống dòng của chính file đó. Không đổi cả file sang LF rồi đổi ngược.
   3. Sau khi sửa, so số ký tự CR với số dòng (`grep -c` CR vs `wc -l`) và đuôi file (`tail -c 4 | od -c`) phải giống bản gốc.
   4. TRƯỚC `git commit`: chạy `git -c core.autocrlf=true diff --cached --stat`. Số dòng đổi phải khớp với phần mình sửa; file nào đổi hàng trăm dòng bất thường ⇒ dừng, sửa, không commit.
+
+### L-014 — Script Python sửa file bằng bytes chứa chữ tiếng Việt
+- **Ngày / task**: 2026-10-15 / TASK-V4-02 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: viết `b'... ngoài ...'` trong script Python qua heredoc ⇒ `SyntaxError: bytes can only contain ASCII literal characters`; may là script dừng trước khi ghi nên file không hỏng.
+- **Nguyên nhân gốc**: literal `b'...'` chỉ nhận ASCII; ký tự UTF-8 qua lớp chuyển chuỗi của shell còn bị đổi thành ký tự lạ.
+- **Cách phòng tránh (BẮT BUỘC làm)**: thêm/sửa dòng có tiếng Việt ⇒ dùng công cụ Edit. Script chỉ để xoá/di chuyển khối (không chứa chữ tiếng Việt mới); cần chèn chữ thì đọc `.decode('utf-8')`, sửa trên `str`, ghi `.encode('utf-8')`, và script ghi bằng Write vào scratchpad (L-010).
+
+### L-015 — Viết SQL thô theo tên cột trong plan, không đối chiếu DB
+- **Ngày / task**: 2026-10-15 / TASK-V4-06 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: câu `DELETE FROM travelers … WHERE t.is_anonymous` lỗi `42703: column t.is_anonymous does not exist` — cột thật là `"IsAnonymous"`. Kết quả `information_schema` đã truy vấn ngay trước đó không có `is_anonymous` mà không để ý; test tích hợp bắt được.
+- **Nguyên nhân gốc**: tin tên cột trong plan; không phải bảng nào cũng có `HasColumnName` snake_case.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trước khi viết SQL thô (`ExecuteSqlRaw/Interpolated`, script `.sql`), liệt kê cột thật: `docker exec vitale_db psql -U postgres -d vitale_db -tAc "select column_name from information_schema.columns where table_name='<bảng>'"` và so từng tên cột dùng trong câu SQL; rồi chạy ít nhất 1 integration test đi qua câu đó (L-009).
+
+### L-016 — Edit khớp PHẦN ĐẦU một dòng ⇒ chèn nội dung mới vào giữa dòng
+- **Ngày / task**: 2026-10-15 / TASK-V4-06 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: thêm L-015 bằng Edit với `old_string` là nửa đầu dòng cuối của L-014 ⇒ nửa sau dòng đó bị đẩy xuống cuối L-015; `diff --stat` hiện `8 +, 1 -` (thêm mục mới mà lại có dòng bị xoá) mới phát hiện, sau khi đã commit.
+- **Nguyên nhân gốc**: chỉ chép đoạn đầu dòng làm `old_string` cho ngắn.
+- **Cách phòng tránh (BẮT BUỘC làm)**: thêm khối mới sau một dòng ⇒ `old_string` phải là TRỌN dòng đó (hoặc neo vào dòng tiêu đề kế tiếp). Trước commit, đọc `--stat`: chỉ thêm nội dung mà có dòng `-` ⇒ xem `git diff` dòng đó trước khi commit.
+
+### L-017 — Dừng `next dev` chạy nền bằng TaskStop ⇒ tiến trình node vẫn sống, `next dev` sau báo "Another next dev server is already running"
+- **Ngày / task**: 2026-10-15 / TASK-V4-19 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: chạy `npx next dev -p 3100` nền để quay video, dừng bằng TaskStop; Playwright sau đó không dựng được web server (`Exit code: 1`) vì node của dev server cũ vẫn nghe cổng 3100 và giữ khoá `.next/dev`.
+- **Nguyên nhân gốc**: trên Windows, dừng shell cha không giết tiến trình con `node`.
+- **Cách phòng tránh (BẮT BUỘC làm)**: sau khi dừng dev server tự chạy, kiểm `netstat -ano | grep -E ":<cổng> " | grep LISTEN`; còn ⇒ `taskkill //PID <pid> //F` (chỉ PID mình đã khởi động). Ưu tiên để Playwright tự dựng `webServer` thay vì tự chạy `next dev`.
+
+### L-018 — Script ghi PROGRESS lỗi nhưng lệnh commit vẫn chạy ⇒ commit thiếu PROGRESS
+- **Ngày / task**: 2026-10-15 / TASK-V4-19 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: một lệnh Bash gồm `python - <<'EOF' … EOF` (ghi PROGRESS) rồi dòng `git add … && git commit …`. Python lỗi cú pháp (`\U` của đường dẫn Windows trong chuỗi thường) nhưng dòng git là lệnh riêng nên vẫn chạy ⇒ commit `4568e9e` không có PROGRESS; phải thêm commit docs. Lần sửa đầu lại hỏng vì truyền chữ tiếng Việt qua tham số dòng lệnh (Windows đổi mã).
+- **Nguyên nhân gốc**: không nối bước ghi tài liệu với bước commit bằng `&&`; không đọc `--stat` trước khi commit.
+- **Cách phòng tránh (BẮT BUỘC làm)**: tách 2 lệnh: (1) ghi PROGRESS — nội dung viết bằng Write ra file tạm (cả dòng bảng, dạng JSON), script chỉ đọc file rồi chèn, không đưa chữ Unicode / đường dẫn Windows vào chuỗi Python hay argv; (2) commit ở lệnh sau, chỉ khi (1) in `ok` và `git diff --cached --stat` có `docs/v4/PROGRESS.md`.
+
+### L-019 — Xoá trang Next.js ⇒ file sinh tự động `.next/**/types/validator.ts` cũ làm `tsc` / `next build` lỗi giả
+- **Ngày / task**: 2026-10-15 / TASK-V4-24 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: xoá `app/auth/facebook/callback/page.tsx` ⇒ `verify.ps1` báo `tsc: 2 error` (TS2307 "Cannot find module …/auth/facebook/callback/page.js") và `npm run build` "Failed to type check". Lỗi nằm trong `.next/types/validator.ts` và `.next/dev/types/validator.ts` — Next sinh ra, `tsconfig` có include; `next build` chỉ sinh lại `.next/types`, còn `.next/dev/types` chỉ được `next dev` sinh lại.
+- **Nguyên nhân gốc**: thư mục `.next` của máy dev giữ danh sách trang cũ; máy sạch (clone mới) không bị.
+- **Cách phòng tránh (BẮT BUỘC làm)**: task có xoá / đổi tên trang trong `src/app` ⇒ trước khi chạy verify xoá `frontend/.next/types` và `frontend/.next/dev/types` (file sinh, an toàn), rồi chạy `npm run build`. Không sửa tay file trong `.next`.
+
+### L-020 — Chạy `verify.ps1` khi Docker Desktop chưa chạy ⇒ 327 test backend "fail" giả
+- **Ngày / task**: 2026-10-16 / sửa FINDINGS sau V4-28 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: máy khởi động lại qua đêm, Docker Desktop chưa mở; `verify.ps1` báo `test: 372 passed, 327 failed` + "HOI QUY" — mọi test tích hợp (Testcontainers) không dựng được Postgres. Mất 1 lượt verify (~10 phút).
+- **Nguyên nhân gốc**: không kiểm Docker trước khi chạy verify; coi môi trường như hôm trước.
+- **Cách phòng tránh (BẮT BUỘC làm)**: đầu phiên và trước verify: `docker info --format '{{.ServerVersion}}'` phải in phiên bản. Lỗi `dockerDesktopLinuxEngine` ⇒ mở `C:\Program Files\Docker\Docker\Docker Desktop.exe`, chờ `docker info` chạy được rồi mới verify. Verify báo hàng trăm test backend fail cùng lúc ⇒ kiểm Docker trước khi đọc code.
+
+### L-021 — Chạy Playwright song song trên `next dev` dù FINDINGS V4-010 đã ghi ⇒ fail giả, phải chạy lại
+- **Ngày / task**: 2026-10-15 / TASK-V4-28 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `npx playwright test --project=chromium --workers=2` ⇒ 9 fail; chạy lại tuần tự 2 test hết fail (V4-010: `next dev` nguội trả 500 / chậm khi nhiều worker cùng mở trang). Mất ~6 phút.
+- **Nguyên nhân gốc**: không đọc lại FINDINGS đang mở về chính công cụ mình sắp chạy.
+- **Cách phòng tránh (BẮT BUỘC làm)**: từ 16/10 `playwright.config.ts` tự dùng 1 worker khi tự dựng dev server và `e2e/global-setup.ts` mở trước các trang chính — **không** truyền `--workers` > 1 trừ khi có `PLAYWRIGHT_BASE_URL` trỏ server đã build. Kết quả e2e lạ ⇒ đọc FINDINGS liên quan trước khi kết luận lỗi code.

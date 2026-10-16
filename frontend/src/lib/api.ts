@@ -81,11 +81,6 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
 
 // ─── Auth ───────────────────────────────────────────────────────────────────
 export const authApi = {
-  linkAccount: (provider: 'google' | 'facebook', idToken: string) =>
-    request<{ token: string; isNewAccount: boolean }>('/auth/link-account', {
-      method: 'POST',
-      body: JSON.stringify({ provider, idToken }),
-    }),
   // Refresh reads the vitale_jwt cookie server-side — no body token needed
   refresh: () =>
     request<{ expiresAt: string }>('/auth/refresh', { method: 'POST' }),
@@ -207,10 +202,17 @@ export interface GamificationCheckpoint {
 
 // V10: búp bê khách sở hữu (01-CONTRACTS mục D — OwnedDoll).
 export interface OwnedDoll { productId: string; slug: string | null; nameEn: string; nameVi: string | null; coverImageUrl: string | null; claimedAt: string; model: { url: string; scale: number; positionY: number } | null }
+/** V4-17/18: Premium mua online hiện như "bản online" của Nàng Tấm (chỉ khi chưa có búp bê QR). */
+export interface OnlinePass { productId: string | null; status: 'active' | 'expired'; expiresAt: string }
 export interface ClaimDollResponse { alreadyOwned: boolean; doll: OwnedDoll; retroactiveBonusXp: number }
 export const dollsApi = {
   claim: (token: string) => request<ClaimDollResponse>('/me/dolls/claim', { method: 'POST', body: JSON.stringify({ token }) }),
-  mine: () => request<{ activeDollId: string | null; dolls: OwnedDoll[] }>('/me/dolls', { cache: 'no-store' }),
+  mine: () =>
+    request<{
+      activeDollId: string | null;
+      dolls: OwnedDoll[];
+      onlinePass?: OnlinePass | null;
+    }>('/me/dolls', { cache: 'no-store' }),
   setActive: (productId: string) => request<void>('/me/active-doll', { method: 'PUT', body: JSON.stringify({ productId }) }),
 };
 

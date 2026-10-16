@@ -39,7 +39,8 @@ public class AdminVerifyEmailTests
     }
 
     /// Tạo tài khoản user chưa xác thực email bằng cách gieo thẳng vào DB.
-    private async Task<Guid> SeedUnverifiedUserAsync(string email)
+    /// V4-26: trả cả token gốc (DB chỉ giữ SHA-256 của nó).
+    private async Task<(Guid Id, string Token)> SeedUnverifiedUserAsync(string email)
     {
         return await _factory.WithDbAsync(async db =>
         {
@@ -47,11 +48,11 @@ public class AdminVerifyEmailTests
                 email,
                 BCrypt.Net.BCrypt.HashPassword("UserTest123!", 4),
                 "User Test");
-            // Vừa tạo đã sinh token, nhưng IsEmailVerified = false. Đảm bảo token không null.
-            account.GenerateEmailVerificationToken();
+            // IsEmailVerified = false, có token xác minh đang chờ.
+            var token = account.GenerateEmailVerificationToken();
             db.PassportAccounts.Add(account);
             await db.SaveChangesAsync();
-            return account.Id;
+            return (account.Id, token);
         });
     }
 
@@ -71,7 +72,7 @@ public class AdminVerifyEmailTests
         // Tạo user qua DB + sinh JWT non-admin qua auth service (tránh /auth/login để
         // không chạm rate limit 5/60s khi chạy chung với test khác).
         var email = $"itest-verify-{Guid.NewGuid():N}@example.com";
-        var userId = await SeedUnverifiedUserAsync(email);
+        var (userId, _) = await SeedUnverifiedUserAsync(email);
 
         // Verify email + tạo JWT non-admin trong cùng scope (auth service là scoped).
         var userJwt = await _factory.WithDbAsync(async db =>
@@ -135,7 +136,7 @@ public class AdminVerifyEmailTests
     public async Task Admin_VerifiesUser_Returns200_AndClearsToken()
     {
         var email = $"itest-ok-{Guid.NewGuid():N}@example.com";
-        var userId = await SeedUnverifiedUserAsync(email);
+        var (userId, linkToken) = await SeedUnverifiedUserAsync(email);
 
         var before = await _factory.WithDbAsync(async db =>
         {
@@ -183,7 +184,7 @@ public class AdminVerifyEmailTests
 
         // Sau khi admin verify, link xác thực cũ phải trả 400 (không 500)
         var oldLink = await _factory.CreateClient().GetAsync(
-            $"/api/v1/auth/verify-email?token={before.EmailVerificationToken}");
+            $"/api/v1/auth/verify-email?token={linkToken}");
         oldLink.StatusCode.Should().Be(HttpStatusCode.BadRequest,
             "link cũ trả 400 vì token đã bị xoá khỏi DB, không crash 500");
     }
@@ -194,18 +195,16 @@ public class AdminVerifyEmailTests
         // Sanity check: refactor VerifyEmail(token) để gọi MarkEmailVerified() chung
         // không được phá luồng bấm link xác thực bình thường.
         // Không gọi /auth/login (đụng rate limit 5/60s khi chạy chung với test khác).
-        var client = _factory.CreateCookieClient();
+        // V4-26: DB chỉ giữ SHA-256 ⇒ lấy token gốc trong thư (SMTP giả).
+        var (host, mail) = TokenCapturingEmail.Host(_factory);
+        var client = host.CreateClient();
         var email = $"itest-flow-{Guid.NewGuid():N}@example.com";
 
         var register = await client.PostAsJsonAsync("/api/v1/auth/register",
             new { email, password = "UserTest123!", fullName = "Flow" });
         register.StatusCode.Should().Be(HttpStatusCode.OK);
 
-        var token = await _factory.WithDbAsync(async db =>
-        {
-            var acc = await db.PassportAccounts.SingleAsync(a => a.Email == email);
-            return acc.EmailVerificationToken;
-        });
+        var token = mail.LastToken(email);
         var verify = await client.GetAsync($"/api/v1/auth/verify-email?token={token}");
         verify.StatusCode.Should().Be(HttpStatusCode.OK,
             "luồng bấm link xác thực bình thường phải hoạt động sau khi refactor");

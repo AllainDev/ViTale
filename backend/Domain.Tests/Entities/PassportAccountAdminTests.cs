@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Domain.Entities;
+using Domain.Common;
 
 namespace Domain.Tests.Entities;
 
@@ -77,20 +78,21 @@ public class PassportAccountAdminTests
     {
         var a = PassportAccount.CreateWithEmailPassword("a@example.com", "hash", "Anna");
         a.MarkEmailVerified();
-        a.ChangeEmailByAdmin("NEW@example.com");
+        var raw = a.ChangeEmailByAdmin("NEW@example.com");
         a.Email.Should().Be("new@example.com");
         a.IsEmailVerified.Should().BeFalse();
-        a.EmailVerificationToken.Should().NotBeNullOrWhiteSpace();
+        a.EmailVerificationToken.Should().Be(TokenHash.Sha256Hex(raw), "V4-26: DB chỉ giữ SHA-256 của token gốc");
         a.EmailVerificationTokenExpiresAt.Should().BeAfter(DateTime.UtcNow);
     }
 
     [Fact]
     public void CreateByAdmin_HasResetTokenWithin72Hours()
     {
-        var a = PassportAccount.CreateByAdmin("a@example.com", "Anna");
+        var a = PassportAccount.CreateByAdmin("a@example.com", "Anna", out var raw);
         a.IsEmailVerified.Should().BeFalse();
         a.PasswordHash.Should().BeNull();
-        a.PasswordResetToken.Should().NotBeNullOrWhiteSpace();
+        raw.Should().MatchRegex("^[0-9a-f]{32}$");
+        a.PasswordResetToken.Should().Be(TokenHash.Sha256Hex(raw), "V4-26: DB chỉ giữ SHA-256 của token gốc");
         var expectedExpiry = DateTime.UtcNow.AddHours(72);
         a.PasswordResetTokenExpiresAt.Should().BeCloseTo(expectedExpiry, precision: TimeSpan.FromMinutes(1));
     }

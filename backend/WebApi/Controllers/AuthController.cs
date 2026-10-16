@@ -35,6 +35,7 @@ public class AuthController : BaseController
     private readonly ApplicationDbContext _db;
 
     private readonly Application.Interfaces.Services.IStorageService _storage;
+    private readonly IOAuthSignInService _oauthSignIn;
 
     public AuthController(
         IPassportAccountRepository accounts,
@@ -46,9 +47,11 @@ public class AuthController : BaseController
         IConfiguration config,
         ILogger<AuthController> logger,
         ApplicationDbContext db,
-        Application.Interfaces.Services.IStorageService storage)
+        Application.Interfaces.Services.IStorageService storage,
+        IOAuthSignInService oauthSignIn)
     {
         _storage = storage;
+        _oauthSignIn = oauthSignIn;
         _accounts = accounts;
         _travelers = travelers;
         _refreshTokens = refreshTokens;
@@ -64,11 +67,16 @@ public class AuthController : BaseController
     [HttpGet("auth/login/{provider}")]
     public IActionResult Login(string provider)
     {
+        // V4-02: provider lạ trước đây ném lỗi 500 trong Challenge.
+        var scheme = Enum.GetNames<OAuthProvider>().FirstOrDefault(n => n.Equals(provider, StringComparison.OrdinalIgnoreCase));
+        if (scheme is null)
+            return Redirect($"{_config["FrontendUrl"] ?? "http://localhost:3000"}/auth/callback?error=auth_failed");
+
         var properties = new Microsoft.AspNetCore.Authentication.AuthenticationProperties
         {
             RedirectUri = Url.Action(nameof(Callback))
         };
-        return Challenge(properties, provider);
+        return Challenge(properties, scheme);
     }
 
     /// <summary>GET /api/v1/auth/access-denied</summary>
@@ -109,70 +117,28 @@ public class AuthController : BaseController
         if (string.IsNullOrEmpty(oAuthUserId))
             return Redirect($"{frontendUrl}/auth/callback?error=missing_id");
 
-        var account = await _accounts.GetByProviderAsync(provider.ToString(), oAuthUserId, ct);
-        var traveler = await GetCurrentTravelerAsync();
+        // V4-02: Google gửi email_verified ("True"/"False"); Facebook không gửi ⇒ null = coi như đã xác minh.
+        var emailVerifiedClaim = claims.FirstOrDefault(c => c.Type == "email_verified")?.Value;
+        bool? emailVerified = emailVerifiedClaim is null ? null : string.Equals(emailVerifiedClaim, "true", StringComparison.OrdinalIgnoreCase);
 
-        if (account == null)
+        PassportAccount account;
+        Traveler traveler;
+        try
         {
-            if (!string.IsNullOrEmpty(email))
-            {
-                var existingEmailAccount = await _accounts.GetByEmailAsync(email, ct);
-                if (existingEmailAccount != null)
-                {
-                    bool needsUpdate = false;
-                    if (existingEmailAccount.OAuthProvider == null)
-                    {
-                        // Link existing email/password account to this OAuth provider
-                        existingEmailAccount.LinkOAuthProvider(provider, oAuthUserId);
-                        needsUpdate = true;
-                    }
-                    // If it already has an OAuthProvider, we just allow the login since the email matches
-                    // We can optionally update the name if it's empty
-                    if (string.IsNullOrEmpty(existingEmailAccount.FullName) && !string.IsNullOrEmpty(name))
-                    {
-                        existingEmailAccount.UpdateFullName(name);
-                        needsUpdate = true;
-                    }
-
-                    if (needsUpdate)
-                    {
-                        await _accounts.UpdateAsync(existingEmailAccount, ct);
-                    }
-                    
-                    account = existingEmailAccount;
-                }
-            }
-
-            if (account == null)
-            {
-                // Create new account
-                account = PassportAccount.CreateWithOAuth(provider, oAuthUserId, email ?? "", name);
-                await _accounts.CreateAsync(account, ct);
-            }
-            
-            traveler.LinkAccount(account.Id);
-            await _travelers.UpdateAsync(traveler, ct);
+            (account, traveler) = await _oauthSignIn.ResolveAsync(
+                new OAuthIdentity(provider, oAuthUserId, email, emailVerified, name), await GetCurrentTravelerAsync(), ct);
         }
-        else if (traveler.IsAnonymous)
+        catch (AppException ex) when (ex.Code is "OAUTH_EMAIL_REQUIRED" or "OAUTH_EMAIL_UNVERIFIED")
         {
-            // Account exists and the current session is anonymous.
-            // Find the persistent traveler already linked to this account and use it,
-            // migrating any data (dolls, XP) the user accumulated anonymously.
-            var existingTraveler = await _travelers.GetByLinkedAccountIdAsync(account.Id, ct);
-            if (existingTraveler != null)
-            {
-                await MigrateAnonymousDataAsync(traveler.Id, existingTraveler.Id, ct);
-                traveler = existingTraveler;
-            }
-            else
-            {
-                traveler.LinkAccount(account.Id);
-                await _travelers.UpdateAsync(traveler, ct);
-            }
+            await HttpContext.SignOutAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
+            var code = ex.Code == "OAUTH_EMAIL_REQUIRED" ? "email_required" : "email_unverified";
+            return Redirect($"{frontendUrl}/auth/callback?error={code}");
         }
 
-        var jwt = _auth.GenerateJwt(traveler.Id, email, true);
+        var jwt = _auth.GenerateJwt(traveler.Id, account.Email, true);
         await IssueSessionAsync(traveler.Id, jwt, ct);
+        // L3: bỏ cookie ngoài ngay khi đã có phiên của mình ⇒ gọi lại /auth/callback không ra phiên mới.
+        await HttpContext.SignOutAsync(Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationDefaults.AuthenticationScheme);
         _logger.LogInformation("OAuth login successful for TravelerId={TravelerId} Provider={Provider}", traveler.Id, provider);
 
         // C-2: Never expose JWT in URL query string (browser history, server logs, Referer headers).
@@ -247,9 +213,7 @@ public class AuthController : BaseController
 
         WriteAuthCookies(newJwt, newRawRefresh);
 
-        return Ok(new RefreshTokenResponse(
-            DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
-            newJwt));
+        return Ok(new RefreshTokenResponse(DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes)));
     }
 
     /// <summary>POST /api/v1/auth/logout — thu hồi refresh token ở server rồi xoá cookie.</summary>
@@ -295,12 +259,12 @@ public class AuthController : BaseController
     {
         // 1. Validate email format
         if (!_emailValidation.IsValidEmailFormat(request.Email))
-            throw new AppException("VALIDATION_ERROR", 400, "Invalid email format or disposable email not allowed");
+            throw new AppException("AUTH_EMAIL_INVALID", 400, "Invalid email format or disposable email not allowed");
 
         // 2. Check if email domain is valid (DNS MX check)
         var isValidDomain = await _emailValidation.IsValidEmailDomainAsync(request.Email, ct);
         if (!isValidDomain)
-            throw new AppException("VALIDATION_ERROR", 400, "Email domain does not exist");
+            throw new AppException("AUTH_EMAIL_DOMAIN_INVALID", 400, "Email domain does not exist");
 
         // 3. Check if email already exists
         var existingAccount = await _accounts.GetByEmailAsync(request.Email, ct);
@@ -312,6 +276,7 @@ public class AuthController : BaseController
 
         // 5. Create account
         var account = PassportAccount.CreateWithEmailPassword(request.Email, passwordHash, request.FullName);
+        var verificationToken = account.GenerateEmailVerificationToken(); // V4-26: token gốc chỉ đi trong thư
         await _accounts.CreateAsync(account, ct);
 
         // 6. Link to current traveler or create new traveler
@@ -322,20 +287,24 @@ public class AuthController : BaseController
             await _travelers.UpdateAsync(traveler, ct);
         }
 
-        // 7. Send verification email
-        var emailSent = await _emailService.SendEmailVerificationAsync(
-            request.Email,
-            request.FullName,
-            account.EmailVerificationToken!,
-            NormalizeLanguage(request.Language),
-            ct);
-
-        if (!emailSent)
+        // 7. Send verification email — V4-13: tối đa 3 thư/địa chỉ/24 giờ; bị chặn ⇒ không gửi, phản hồi giữ nguyên.
+        var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+        if (await throttle.TryAcquireAsync(request.Email, ct))
         {
-            _logger.LogWarning("Failed to send verification email to {Email}", request.Email);
-        }
+            var emailSent = await _emailService.SendEmailVerificationAsync(
+                request.Email,
+                verificationToken,
+                NormalizeLanguage(request.Language),
+                ct);
 
-        _logger.LogInformation("New account registered: {Email}", request.Email);
+            if (!emailSent)
+            {
+                _logger.LogWarning("Failed to send verification email for account {AccountId}", account.Id);
+            }
+        }
+        else _logger.LogWarning("Verification email throttled");
+
+        _logger.LogInformation("New account registered: {AccountId}", account.Id);
 
         return Ok(new RegisterResponse(
             true,
@@ -387,7 +356,7 @@ public class AuthController : BaseController
             var currentTraveler = HttpContext.Items["CurrentTraveler"] as Traveler;
             if (currentTraveler != null && currentTraveler.IsAnonymous && currentTraveler.Id != existingTraveler.Id)
             {
-                await MigrateAnonymousDataAsync(currentTraveler.Id, existingTraveler.Id, ct);
+                await _oauthSignIn.MigrateAnonymousDataAsync(currentTraveler.Id, existingTraveler.Id, ct);
             }
             traveler = existingTraveler;
         }
@@ -416,10 +385,9 @@ public class AuthController : BaseController
         // M-5: Never log PII email at Info level in production logs.
         _logger.LogInformation("User logged in: TravelerId={TravelerId}", traveler.Id);
 
+        // V4-24 (L1): JWT chỉ trong cookie HttpOnly (IssueSessionAsync), không trả trong body.
         return Ok(new
         {
-            token = jwt,
-            jwt = jwt,
             user = new { id = traveler.Id, email = account.Email, fullName = account.FullName, hasPassword = account.PasswordHash != null },
             expiresAt = DateTime.UtcNow.AddMinutes(15),
             traveler = new TravelerDto(traveler.Id, account.Email, true)
@@ -447,9 +415,9 @@ public class AuthController : BaseController
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send welcome email
-        await _emailService.SendWelcomeEmailAsync(account.Email, account.FullName ?? "Traveler", NormalizeLanguage(null), ct);
+        await _emailService.SendWelcomeEmailAsync(account.Email, NormalizeLanguage(null), ct);
 
-        _logger.LogInformation("Email verified: {Email}", account.Email);
+        _logger.LogInformation("Email verified: {AccountId}", account.Id);
 
         return Ok(new { message = "Email verified successfully" });
     }
@@ -465,35 +433,34 @@ public class AuthController : BaseController
         var account = await _accounts.GetByEmailAsync(request.Email, ct);
         if (account == null)
         {
-            _logger.LogWarning("Password reset requested for non-existent email: {Email}", request.Email);
+            _logger.LogWarning("Password reset requested for non-existent email");
             return Ok(new ForgotPasswordResponse(true, successMessage));
         }
 
         // 2. Check if account is locked
         if (account.IsLocked)
         {
-            _logger.LogWarning("Password reset requested for locked account: {Email}", request.Email);
+            _logger.LogWarning("Password reset requested for locked account {AccountId}", account.Id);
             return Ok(new ForgotPasswordResponse(true, successMessage));
         }
 
         // 3. Generate reset token
-        account.GeneratePasswordResetToken();
+        var resetToken = account.GeneratePasswordResetToken();
         await _accounts.UpdateAsync(account, ct);
 
         // 4. Send reset email
         var emailSent = await _emailService.SendPasswordResetAsync(
             account.Email,
-            account.FullName ?? "User",
-            account.PasswordResetToken!,
+            resetToken,
             NormalizeLanguage(null),
             ct);
 
         if (!emailSent)
         {
-            _logger.LogError("Failed to send password reset email to {Email}", account.Email);
+            _logger.LogError("Failed to send password reset email for account {AccountId}", account.Id);
         }
 
-        _logger.LogInformation("Password reset requested: {Email}", account.Email);
+        _logger.LogInformation("Password reset requested: {AccountId}", account.Id);
 
         return Ok(new ForgotPasswordResponse(true, successMessage));
     }
@@ -534,8 +501,9 @@ public class AuthController : BaseController
 
         // 4. Save
         await _accounts.UpdateAsync(account, ct);
+        await HttpContext.RequestServices.GetRequiredService<Admin.AccountSessionRevoker>().RevokeAllAsync(account.Id, ct);
 
-        _logger.LogInformation("Password reset successful: {Email}", account.Email);
+        _logger.LogInformation("Password reset successful: {AccountId}", account.Id);
 
         return Ok(new ResetPasswordResponse(true, "Password reset successful. You can now login with your new password."));
     }
@@ -551,15 +519,22 @@ public class AuthController : BaseController
             return Ok(new { success = true, message = "If your email is not verified, you will receive a verification link." });
         }
 
+        // V4-13: hết lượt thư cho địa chỉ này ⇒ trả như đã gửi, KHÔNG tạo token mới (link đã gửi vẫn dùng được).
+        var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+        if (!await throttle.TryAcquireAsync(account.Email, ct))
+        {
+            _logger.LogWarning("Verification email throttled");
+            return Ok(new { success = true, message = "Verification email sent." });
+        }
+
         // Generate new token
-        account.GenerateEmailVerificationToken();
+        var verificationToken = account.GenerateEmailVerificationToken();
         await _accounts.UpdateAsync(account, ct);
 
         // Send email
         await _emailService.SendEmailVerificationAsync(
             account.Email,
-            account.FullName ?? "User",
-            account.EmailVerificationToken!,
+            verificationToken,
             NormalizeLanguage(null),
             ct);
 
@@ -627,8 +602,13 @@ public class AuthController : BaseController
     [HttpGet("auth/profile")]
     public async Task<IActionResult> GetProfile(CancellationToken ct)
     {
-        var traveler = await GetCurrentTravelerAsync();
-        
+        // V4-06: trang nào cũng gọi endpoint này ⇒ khách chưa có phiên nhận hồ sơ khách, KHÔNG tạo traveler.
+        // Có gửi JWT (hết hạn/sai) thì vẫn 401 như cũ để FE tự refresh.
+        var traveler = TryGetTraveler();
+        if (traveler is null && !WebApi.Middleware.AnonymousIdentityMiddleware.HasJwt(HttpContext))
+            return Ok(new { id = (Guid?)null, isRegistered = false, fullName = "Khách", email = "" });
+        traveler ??= CurrentTraveler;
+
         _logger.LogWarning("GetProfile invoked. Traveler ID: {Id}, IsAnonymous: {IsAnonymous}, LinkedAccountId: {LinkedAccountId}", 
             traveler.Id, traveler.IsAnonymous, traveler.LinkedAccountId);
 
@@ -657,8 +637,9 @@ public class AuthController : BaseController
     // Private Helpers
     // ════════════════════════════════════════════════════════════════════
 
-    private bool IsProductionCookieMode => !string.Equals(
-        _config["ASPNETCORE_ENVIRONMENT"], "Development", StringComparison.OrdinalIgnoreCase);
+    // V4-08: theo môi trường host (không đọc biến ASPNETCORE_ENVIRONMENT thô) — Development ⇒ http://localhost, không Secure.
+    private bool IsProductionCookieMode =>
+        !HttpContext.RequestServices.GetRequiredService<IWebHostEnvironment>().IsDevelopment();
 
     private string? GetClientIp() => HttpContext.Connection.RemoteIpAddress?.ToString();
 
@@ -698,7 +679,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Expires = DateTime.UtcNow.AddMinutes(Domain.Common.Constants.AccessTokenLifetimeMinutes),
             Path = "/"
         });
@@ -707,7 +688,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Expires = DateTime.UtcNow.AddDays(Domain.Common.Constants.RefreshTokenLifetimeDays),
             Path = RefreshCookiePath
         });
@@ -725,7 +706,7 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Path = "/"
         });
 
@@ -733,75 +714,18 @@ public class AuthController : BaseController
         {
             HttpOnly = true,
             Secure = isProduction,
-            SameSite = isProduction ? SameSiteMode.None : SameSiteMode.Lax,
+            SameSite = SameSiteMode.Lax,
             Path = RefreshCookiePath
         });
 
-        Response.Cookies.Delete("vitale_session", new CookieOptions { Path = "/" });
-    }
-
-    /// <summary>
-    /// Migrates DollTokens claimed by an anonymous traveler to the user's persistent traveler.
-    /// Also re-parents the UserGamificationProfile rows if present.
-    /// This prevents doll loss after logout → login.
-    /// </summary>
-    private async Task MigrateAnonymousDataAsync(Guid fromTravelerId, Guid toTravelerId, CancellationToken ct)
-    {
-        if (fromTravelerId == toTravelerId) return;
-
-        // Migrate unclaimed / claimed-but-not-used doll tokens
-        var orphanedDollTokens = await _db.DollTokens
-            .Where(t => t.UserId == fromTravelerId && t.RevokedAt == null)
-            .ToListAsync(ct);
-
-        if (orphanedDollTokens.Count > 0)
+        // V4-08: cùng Domain như lúc ghi (AnonymousIdentityMiddleware.WriteSessionCookie), nếu không trình duyệt bỏ qua lệnh xoá.
+        var sessionDomain = Environment.GetEnvironmentVariable("COOKIE_DOMAIN") ?? "localhost";
+        Response.Cookies.Delete("vitale_session", new CookieOptions
         {
-            foreach (var token in orphanedDollTokens)
-            {
-                token.ReassignUser(toTravelerId);
-            }
-            _logger.LogInformation(
-                "Migrated {Count} doll token(s) from anonymous traveler {From} to persistent traveler {To}",
-                orphanedDollTokens.Count, fromTravelerId, toTravelerId);
-        }
-
-        // Migrate UserStamps that belong to the anonymous traveler
-        var orphanedStamps = await _db.UserStamps
-            .Where(s => s.UserId == fromTravelerId)
-            .ToListAsync(ct);
-
-        if (orphanedStamps.Count > 0)
-        {
-            // F-026: user_stamps.user_id là FK tới user_gamification_profiles.user_id,
-            // nên traveler đích PHẢI có profile trước khi nhận tem — nếu không,
-            // SaveChanges vi phạm FK và cả lượt đăng nhập lỗi 500.
-            var targetProfile = await _db.UserGamificationProfiles
-                .FirstOrDefaultAsync(p => p.UserId == toTravelerId, ct);
-            if (targetProfile == null)
-            {
-                targetProfile = UserGamificationProfile.Create(toTravelerId);
-                _db.UserGamificationProfiles.Add(targetProfile);
-            }
-
-            // Only migrate stamps for checkpoints the persistent traveler hasn't visited yet
-            var existingCheckpointIds = await _db.UserStamps
-                .Where(s => s.UserId == toTravelerId)
-                .Select(s => s.CheckpointId)
-                .ToHashSetAsync(ct);
-
-            var moved = 0;
-            foreach (var stamp in orphanedStamps)
-            {
-                if (existingCheckpointIds.Contains(stamp.CheckpointId)) continue;
-                stamp.ReassignUser(toTravelerId);
-                targetProfile.IncrementStamps();
-                moved++;
-            }
-            _logger.LogInformation(
-                "Migrated {Count} stamp(s) from anonymous traveler {From} to persistent traveler {To}",
-                moved, fromTravelerId, toTravelerId);
-        }
-
-        await _db.SaveChangesAsync(ct);
+            Path = "/",
+            Domain = sessionDomain.Equals("localhost", StringComparison.OrdinalIgnoreCase) ? null : sessionDomain,
+        });
+        // V4-02 (L3): cookie ngoài của Google/Facebook (scheme Cookies mặc định).
+        Response.Cookies.Delete(".AspNetCore.Cookies", new CookieOptions { Path = "/" });
     }
 }
