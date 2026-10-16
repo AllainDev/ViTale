@@ -2,10 +2,13 @@ import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
+  // FINDINGS V4-010: `next dev` nguội trả 500 ngẫu nhiên khi nhiều worker cùng mở trang lần đầu ⇒ 1 worker khi dùng
+  // dev server tự dựng; chỉ chạy song song khi trỏ vào server có sẵn (PLAYWRIGHT_BASE_URL).
+  workers: process.env.CI || !process.env.PLAYWRIGHT_BASE_URL ? 1 : undefined,
 
   reporter: process.env.CI
     ? [['html', { open: 'never' }], ['list'], ['github']]

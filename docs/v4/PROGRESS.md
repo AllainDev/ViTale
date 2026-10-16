@@ -43,9 +43,26 @@
 | V4-25 | ✅ (chờ deploy + thử tay) | `96f615b` |
 | V4-26 | ✅ (chờ migration + deploy BE) | `b8fe940` |
 | V4-27 | ✅ (chờ duyệt Bước 0 + deploy) | `d7aaa15` |
-| V4-28 | ✅ phần agent (⏸️ dòng cần production) | xem mục dưới |
+| V4-28 | ✅ phần agent (⏸️ dòng cần production) | `11ace25` |
+| Sau V4-28 (16/10) | ✅ sửa FINDINGS V4-004, 010, 011, 012 + hướng dẫn deploy | xem mục dưới |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## Sau V4-28 — sửa FINDINGS V4-004, V4-010, V4-011, V4-012 + hướng dẫn deploy — ✅ (16/10)
+- Ngày: 2026-10-16 (chủ dự án: "còn làm được gì thì làm nốt, rồi hướng dẫn chi tiết từng bước")
+- Commit: `21aab88` V4-004 · `37c8df7` V4-011 · `045458a` bỏ 2 cảnh báo biên dịch trong test V4-08 / V4-10 · `test(e2e): …` V4-012 + V4-010 + FINDINGS + PROGRESS + LESSONS L-020, L-021 (commit này) · `docs(v4): …` hướng dẫn deploy (commit sau). Commit V4-28: `11ace25`
+- File: **V4-004** `ChatController.cs` (`/chat/quota` + `premiumLimit`), `ChatLimitsTests.cs`, `ChatContext.tsx`, `lib/api/quota.ts`, `QuotaExhaustedModal.tsx` (+ test), `Canvas.tsx` (chú thích), `locales/en.ts`, `locales/vi.ts` · **V4-011** `SmtpEmailService.cs` · **V4-010 / V4-012** `playwright.config.ts` (1 worker khi tự dựng dev server), TẠO `e2e/global-setup.ts` (mở trước 5 trang), `e2e/chat-lock.spec.ts`, `e2e/anonymous.spec.ts` · test `CookieFlagsTests.cs`, `JobsProbeTests.cs` · `docs/v4/FINDINGS.md`, `docs/LESSONS.md`
+- Kiểm chứng: `npx jest QuotaExhaustedModal` | 6/6 · `npx playwright test anonymous chat-lock --repeat-each=3` (server nóng) | 21/21 · cùng 2 file từ `.next` trống | 7/7 · cả bộ chromium | 55 PASS / 5 FAIL (đúng 5 test cần backend; trước: 51 / 9) · 5 test đó với backend local | 4 PASS (`showcase` ×2, `passport-book` ×2 gồm cả test khách) / 3 FAIL — fail y hệt trên frontend `34e50b3` ⇒ có từ trước V4 (FINDINGS V4-012) · `verify.ps1` | PASS (699 backend, 562 jest, 0 tsc) — lượt đầu 327 test backend "fail" giả vì Docker Desktop chưa chạy (L-020)
+- Diễn tập migration: backend local (Development) áp lên DB dev đang ở `AddKbAliasKeywords`: `AddAccountAvatar` → `AddTtsChars` → `AddEmailSendLog` → `AddPayments` → `NormalizeAccountEmails` → `HashAccountTokens` | áp đủ 6, `Seed complete`, `/health` healthy. (DB dev chỉ có 1 tài khoản đã chuẩn hoá ⇒ 2 migration dữ liệu chạy trên 0 dòng; phần dữ liệu đã có test tích hợp chạy đúng câu SQL thật.)
+- Đọc cấu hình Cloud Run (chỉ tên biến + vài giá trị không bí mật, KHÔNG in giá trị secret): `max-instances=1` ✅; **chưa có** `HEALTH_SNAPSHOT_SECRET` (⇒ endpoint snapshot luôn 401 ⇒ từ V4-10 job dọn dữ liệu chỉ chạy qua snapshot — bắt buộc đặt trước/khi deploy); chưa có biến proxy (`PROXY_SHARED_SECRETS`, `REQUIRE_PROXY_SECRET`, `OAUTH_CALLBACK_UNDER_API`); không có `COOKIE_DOMAIN`, `CHAT_MEMBER_DAILY_LIMIT` (mặc định code mới = 3 — đúng ý chủ dự án); IP khách lấy từ `X-Forwarded-For` (V3-03) — không cần `TRUSTED_PROXIES`.
+- Lệch / quyết định mặc định:
+  - V4-004: số lấy từ API (`premiumLimit`); trong vài phút giữa deploy FE và BE (backend cũ chưa có trường này) màn hết lượt dùng câu chung, không hứa con số.
+  - V4-011: chỉ đổi đúng loại "Account help"; các tên loại phiếu khác còn lệch giữa form / Hồ sơ / thư — ghi FINDINGS, chờ chủ dự án chọn chữ.
+  - V4-012 `anonymous:14`: đổi mock cho giống máy chủ thật và kiểm "cache chỉ rỗng hoặc là quota khách" (app luôn lấy lại quota khi tải trang) — vẫn chặn được việc quota tài khoản cũ còn lại sau đăng xuất.
+  - Không sửa 3 test e2e cũ còn fail (có từ trước V4, cần điều tra luồng dữ liệu trang) và V4-005 (WebKit), V4-006 (đổi tên cột cần migration), V4-008 (chờ quyết định), V4-002 (chờ 30 ngày).
+  - Diễn tập "dữ liệu email chữ hoa + token cũ" trên DB dev bị chặn bởi kiểm tra quyền của chế độ tự động ⇒ bỏ, dựa vào test tích hợp.
+- Bài học mới: L-020 (verify khi Docker chưa chạy), L-021 (Playwright song song dù FINDINGS V4-010 đã ghi)
+- Việc chủ dự án phải làm tay: xem `docs/v4/HUONG-DAN-DEPLOY-V4.md` (từng bước, có lệnh và kết quả mong đợi).
 
 ## TASK-V4-28 — Kiểm tra tổng đợt 4 — ✅ phần agent (báo cáo `docs/v4/V4-28-REPORT.md`; các dòng ⏸️ chờ deploy / chủ dự án)
 - Ngày: 2026-10-15

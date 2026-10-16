@@ -1,13 +1,20 @@
 import { test, expect, type Page } from '@playwright/test';
 
 // V3-09: rà 6 kịch bản ẩn danh. Mỗi test tạo 1 client mới (cookie mới) để giả lập account khác.
+// FINDINGS V4-012: như máy chủ thật — sau /auth/logout mọi lời gọi trả trạng thái khách (trước đây mock luôn trả
+// "đã đăng nhập" + quota mode 'owner' không tồn tại ⇒ trang tải lại sau đăng xuất ghi lại quota giả vào cache).
 async function mockAuth(page: Page, opts: { registered: boolean; email: string }) {
-  await page.route('**/api/v1/auth/refresh', (r) => r.fulfill({ status: opts.registered ? 200 : 401, json: { errorCode: opts.registered ? 'OK' : 'UNAUTHENTICATED' } }));
-  await page.route('**/api/v1/auth/profile', (r) => r.fulfill({ status: opts.registered ? 200 : 401,
-    json: opts.registered ? { id: 't-' + opts.email, email: opts.email, fullName: opts.email, isRegistered: true, hasPassword: true } : { errorCode: 'UNAUTHENTICATED' } }));
-  await page.route('**/api/v1/auth/logout', (r) => r.fulfill({ status: 200, json: { ok: true } }));
+  let registered = opts.registered;
+  const guest = { status: 401, json: { errorCode: 'UNAUTHENTICATED' } };
+  await page.route('**/api/v1/auth/refresh', (r) => r.fulfill(registered ? { status: 200, json: { errorCode: 'OK' } } : guest));
+  await page.route('**/api/v1/auth/profile', (r) => r.fulfill(registered
+    ? { status: 200, json: { id: 't-' + opts.email, email: opts.email, fullName: opts.email, isRegistered: true, hasPassword: true } }
+    : guest));
+  await page.route('**/api/v1/auth/logout', (r) => { registered = false; return r.fulfill({ status: 200, json: { ok: true } }); });
   await page.route('**/api/v1/me/dolls', (r) => r.fulfill({ status: 200, json: { dolls: [] } }));
-  await page.route('**/api/v1/chat/quota', (r) => r.fulfill({ status: 200, json: { mode: 'owner', limit: null, remaining: null, resetAt: null } }));
+  await page.route('**/api/v1/chat/quota', (r) => r.fulfill({ status: 200, json: registered
+    ? { mode: 'premium', limit: 30, remaining: 30, resetAt: null }
+    : { mode: 'guest_demo', limit: null, remaining: null, resetAt: null } }));
 }
 
 test.describe('V3-09 rà ẩn danh', () => {
@@ -33,7 +40,9 @@ test.describe('V3-09 rà ẩn danh', () => {
     }));
     expect(after.chatSessions).toBeNull();
     expect(after.pendingClaim).toBeNull();
-    expect(after.quota).toBeNull();
+    // Trang mới luôn lấy lại quota (ChatContext) ⇒ cache chỉ được rỗng hoặc là quota KHÁCH; quota của tài khoản cũ
+    // (bản test ghi 'member_trial' và bản app ghi 'premium') không được còn.
+    expect([null, 'guest_demo']).toContain(after.quota === null ? null : JSON.parse(after.quota).mode);
     await ctx.close();
   });
 

@@ -153,3 +153,17 @@
 - **Chuyện gì xảy ra**: xoá `app/auth/facebook/callback/page.tsx` ⇒ `verify.ps1` báo `tsc: 2 error` (TS2307 "Cannot find module …/auth/facebook/callback/page.js") và `npm run build` "Failed to type check". Lỗi nằm trong `.next/types/validator.ts` và `.next/dev/types/validator.ts` — Next sinh ra, `tsconfig` có include; `next build` chỉ sinh lại `.next/types`, còn `.next/dev/types` chỉ được `next dev` sinh lại.
 - **Nguyên nhân gốc**: thư mục `.next` của máy dev giữ danh sách trang cũ; máy sạch (clone mới) không bị.
 - **Cách phòng tránh (BẮT BUỘC làm)**: task có xoá / đổi tên trang trong `src/app` ⇒ trước khi chạy verify xoá `frontend/.next/types` và `frontend/.next/dev/types` (file sinh, an toàn), rồi chạy `npm run build`. Không sửa tay file trong `.next`.
+
+### L-020 — Chạy `verify.ps1` khi Docker Desktop chưa chạy ⇒ 327 test backend "fail" giả
+- **Ngày / task**: 2026-10-16 / sửa FINDINGS sau V4-28 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: máy khởi động lại qua đêm, Docker Desktop chưa mở; `verify.ps1` báo `test: 372 passed, 327 failed` + "HOI QUY" — mọi test tích hợp (Testcontainers) không dựng được Postgres. Mất 1 lượt verify (~10 phút).
+- **Nguyên nhân gốc**: không kiểm Docker trước khi chạy verify; coi môi trường như hôm trước.
+- **Cách phòng tránh (BẮT BUỘC làm)**: đầu phiên và trước verify: `docker info --format '{{.ServerVersion}}'` phải in phiên bản. Lỗi `dockerDesktopLinuxEngine` ⇒ mở `C:\Program Files\Docker\Docker\Docker Desktop.exe`, chờ `docker info` chạy được rồi mới verify. Verify báo hàng trăm test backend fail cùng lúc ⇒ kiểm Docker trước khi đọc code.
+
+### L-021 — Chạy Playwright song song trên `next dev` dù FINDINGS V4-010 đã ghi ⇒ fail giả, phải chạy lại
+- **Ngày / task**: 2026-10-15 / TASK-V4-28 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `npx playwright test --project=chromium --workers=2` ⇒ 9 fail; chạy lại tuần tự 2 test hết fail (V4-010: `next dev` nguội trả 500 / chậm khi nhiều worker cùng mở trang). Mất ~6 phút.
+- **Nguyên nhân gốc**: không đọc lại FINDINGS đang mở về chính công cụ mình sắp chạy.
+- **Cách phòng tránh (BẮT BUỘC làm)**: từ 16/10 `playwright.config.ts` tự dùng 1 worker khi tự dựng dev server và `e2e/global-setup.ts` mở trước các trang chính — **không** truyền `--workers` > 1 trừ khi có `PLAYWRIGHT_BASE_URL` trỏ server đã build. Kết quả e2e lạ ⇒ đọc FINDINGS liên quan trước khi kết luận lỗi code.

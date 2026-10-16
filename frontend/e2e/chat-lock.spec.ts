@@ -1,6 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// V3-15: màn khoá theo mode — khách ⇒ "Đăng nhập để trò chuyện"; tài khoản thường hết 5 câu ⇒ mời quét QR + hướng dẫn mở khoá.
+// V3-15: màn khoá theo mode — khách ⇒ ô nhập có khoá, nút gửi sang đăng nhập (từ `ed42794` không còn dòng "Đăng nhập để trò chuyện");
+// tài khoản thường hết lượt ⇒ mời quét QR + hướng dẫn mở khoá (FINDINGS V4-012).
 async function mock(page: Page, registered: boolean, quota: object) {
   await page.route('**/api/v1/auth/refresh', (r) => r.fulfill({ status: 401, json: { errorCode: 'UNAUTHENTICATED' } }));
   await page.route('**/api/v1/auth/profile', (r) => r.fulfill(registered
@@ -10,19 +11,21 @@ async function mock(page: Page, registered: boolean, quota: object) {
   await page.route('**/api/v1/me/dolls', (r) => r.fulfill({ status: 200, json: { dolls: [] } }));
 }
 
-test('khách ⇒ dòng khoá "Đăng nhập để trò chuyện" + nút sang đăng nhập', async ({ page }) => {
+test('khách ⇒ ô nhập có khoá "Vui lòng đăng nhập…" + nút gửi sang đăng nhập', async ({ page }) => {
   await mock(page, false, { mode: 'guest_demo', limit: null, remaining: null, resetAt: null });
   await page.goto('/vi');
-  await expect(page.getByText('Đăng nhập để trò chuyện', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).last().click();
+  const locked = 'Vui lòng đăng nhập để trò chuyện với Nàng Tấm';
+  await expect(page.getByRole('textbox', { name: /câu hỏi/i })).toHaveAttribute('placeholder', locked);
+  await page.getByRole('button', { name: locked, exact: true }).click();
   await page.waitForURL(/\/vi\/login\?returnTo=/);
 });
 
-test('tài khoản thường hết 5 câu ⇒ lớp khoá mời quét QR, không cổng "chưa có búp bê"', async ({ page }) => {
-  await mock(page, true, { mode: 'member_trial', limit: 5, remaining: 0, resetAt: new Date(Date.now() + 3600e3).toISOString() });
+test('tài khoản thường hết lượt ⇒ lớp khoá mời quét QR, không cổng "chưa có búp bê"', async ({ page }) => {
+  await mock(page, true, { mode: 'member_trial', limit: 3, remaining: 0, premiumLimit: 30, resetAt: new Date(Date.now() + 3600e3).toISOString() });
   await page.goto('/vi');
   const dlg = page.getByRole('dialog', { name: 'Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp' });
   await expect(dlg.getByRole('heading', { name: 'Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp' })).toBeVisible();
+  await expect(dlg.getByText(/Mỗi búp bê ViTale mở 30 câu mỗi ngày/)).toBeVisible(); // V4-004: số từ API
   await expect(dlg.getByTestId('unlock-guide')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();

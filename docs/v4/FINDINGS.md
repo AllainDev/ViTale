@@ -49,7 +49,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: `CHAT_PREMIUM_DAILY_LIMIT` mặc định 30 (`ChatQuotaService.cs`), nhưng modal hết lượt hứa "Mỗi búp bê ViTale mở 50 câu mỗi ngày". V4-04 đổi tài khoản thường thành 3 câu (chủ dự án chốt 15/10) — chú thích FE vẫn ghi 5.
 - **Vì sao không sửa ngay**: ngoài phạm vi V4-04; số Premium nên lấy từ API (`premiumDailyLimit`, D14 ở V4-15/V4-18).
 - **Đề xuất**: V4-18 thay số cứng bằng `{premiumLimit}` từ API; sửa 2 chú thích.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý ở `21aab88` (16/10): `/chat/quota` trả `premiumLimit`; câu dùng `{premiumLimit}`; thiếu số (backend cũ lúc deploy) ⇒ câu chung; sửa 2 chú thích.
 
 ### V4-005 — Playwright WebKit / Mobile Safari: click trên màn Nàng Tấm treo 15 giây
 - **Phát hiện khi làm**: TASK-V4-05
@@ -104,7 +104,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: khi nhiều worker cùng mở trang lần đầu, `next dev` (Turbopack) đôi khi trả 500 `SyntaxError: Unexpected end of JSON input at JSON.parse` cho trang đó ⇒ test của trang đó fail. Có cả trên code gốc (chạy `chat-lock.spec.ts` + `i18n.spec.ts` khi cất tạm thay đổi V4-18: 1–3 lỗi mỗi lượt). `premium.spec.ts` chạy `--workers=1`: 3/3 PASS.
 - **Vì sao không sửa ngay**: ngoài phạm vi task (cấu hình test chung).
 - **Đề xuất**: chạy e2e trên bản build (`next build` + phục vụ thư mục `out`) thay cho `next dev`, hoặc `workers: 1` khi dùng dev server.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý (16/10, cùng commit V4-012): `playwright.config.ts` 1 worker khi tự dựng dev server (song song chỉ khi có `PLAYWRIGHT_BASE_URL`); `e2e/global-setup.ts` mở trước `/vi`, `/vi/discover`, `/vi/login`, `/en`, `/en/login` ⇒ test đầu không gánh thời gian biên dịch. Chạy từ `.next` trống: `anonymous` + `chat-lock` 7/7.
 
 ### V4-011 — Tên loại phiếu "Hỗ trợ tài khoản" tiếng Anh không thống nhất: form "Account help", thư "Account support"
 - **Phát hiện khi làm**: TASK-V4-21
@@ -113,7 +113,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: khách tiếng Anh chọn loại phiếu "Account help" trên trang Liên hệ, nhưng thư xác nhận phiếu gọi là "Account support". Các chữ của V4-21 (điều khoản, thư biên nhận, câu trợ giúp màn QR) đã theo đúng chữ trên form ("Account help").
 - **Vì sao không sửa ngay**: thư xác nhận phiếu ngoài phạm vi task.
 - **Đề xuất**: đổi nhãn tiếng Anh trong `SmtpEmailService` thành "Account help" (1 dòng) hoặc ngược lại đổi form — chọn 1 tên.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý ở `37c8df7` (16/10): thư dùng "Account help". Còn khác chữ (chưa đổi — chủ dự án chọn tên): `ProductQuestion` — form "Ask about a doll" / "Hỏi về sản phẩm", trang Hồ sơ "Doll question" / "Hỏi về búp bê", thư "Product question" / "Hỏi về sản phẩm"; `Order` — form "Order a doll" / "Đặt mua búp bê", Hồ sơ "Order" / "Đặt mua", thư "Order" / "Đặt hàng".
 
 ### V4-012 — 7 test Playwright (chromium) fail từ trước V4: 2 test lỗi thời, 5 cần backend thật
 - **Phát hiện khi làm**: TASK-V4-28
@@ -122,4 +122,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: `npx playwright test --project=chromium --workers=1` (lượt chạy lại) ⇒ 7 fail. Hai test dùng mock API, chạy trên frontend **trước V4** (`34e50b3`) cũng fail: `chat-lock:13` chờ dòng "Đăng nhập để trò chuyện" — chuỗi `loginToChat` không còn được dùng từ `ed42794` (12/10, khách chat thật 3 câu) ⇒ test lỗi thời; `anonymous:14` sau logout `sessionStorage['vitale:serverQuota']` vẫn là `{"mode":"owner",…}` (mock `/chat/quota` trả lại sau khi `Canvas` xoá) — cần xem là lỗi thật (cache quota sống lại sau logout) hay test. 5 test còn lại gọi backend thật (chat, bản đồ, hộ chiếu đăng nhập, sản phẩm) — máy kiểm không chạy backend.
 - **Vì sao không sửa ngay**: V4-28 không sửa code; có từ trước V4.
 - **Đề xuất**: cập nhật `chat-lock:13` theo giao diện khách hiện tại; điều tra `anonymous:14` (logout ⇒ ChatContext tải lại quota của phiên cũ?); cho 5 test còn lại chạy với backend thử hoặc mock để Playwright xanh làm cổng thật.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 🟡 một phần (16/10):
+  - ✅ `chat-lock:13` viết lại theo giao diện khách hiện tại (ô nhập có khoá "Vui lòng đăng nhập…", nút gửi ⇒ `/vi/login?returnTo=`); test 2 thêm kiểm số câu từ API (V4-004).
+  - ✅ `anonymous:14` không phải lỗi app: trang sau đăng xuất luôn lấy lại quota (ChatContext) mà mock cũ luôn trả "đã đăng nhập" + mode `owner` (không tồn tại). Mock giờ giống máy chủ thật (sau `/auth/logout` trả trạng thái khách); test kiểm cache quota chỉ được rỗng hoặc là quota KHÁCH — quota của tài khoản cũ không còn.
+  - Cả bộ chromium (không backend): 55 PASS / 5 FAIL (đúng 5 test cần backend). Chạy 5 test đó với backend local (Development, DB dev đã áp 6 migration): `showcase` ×2, `passport-book:57`, `passport-book:77` PASS; còn 3 FAIL: `chat-stability:5` (selector `text=3D GUIDE` không bấm được), `destinations-map:37` (không có tooltip "1"), `passport-book:29` (`0/34` thay `1/34`). Chạy 3 test này trên frontend **trước V4** (`34e50b3`) với cùng backend ⇒ fail y hệt ⇒ **có từ trước V4**; test cũ không còn khớp giao diện / luồng dữ liệu trang (chưa điều tra sâu — đợt sau).
