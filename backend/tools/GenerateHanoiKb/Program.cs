@@ -11,6 +11,14 @@ return await MainAsync(args);
 
 static async Task<int> MainAsync(string[] args)
 {
+    // Bài KB do tool này cho LLM sinh từng bịa rất nhiều (năm, nhân vật, địa chỉ, hạng Michelin) và đã được
+    // thay bằng bộ viết tay có nguồn (migrations CuratedHanoi*). Chạy lại sẽ chèn lại bài sai ⇒ chặn mặc định.
+    if (!args.Contains("--legacy-i-know-kb-is-curated"))
+    {
+        Console.Error.WriteLine("GenerateHanoiKb đã ngừng dùng — KB viết tay qua migration (xem scripts/legacy-kb/README.md).");
+        return 1;
+    }
+
     Env.Load();
 
     // Load topics.json + key-facts.json FIRST so user sees stats dù thiếu Groq key.

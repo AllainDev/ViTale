@@ -1,0 +1,303 @@
+using Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
+
+#nullable disable
+
+namespace Infrastructure.Migrations
+{
+    /// <summary>
+    /// Thêm 34 quán cho các món hay được hỏi mà CuratedHanoiFood chưa có (bánh mì, bún riêu, bún bò Nam Bộ,
+    /// bún thang, bún đậu, ốc, bánh đa cua, lẩu, nem, cháo, quà chiều, cà phê, kem, chè, bia hơi).
+    /// Mỗi quán có ít nhất một nguồn uy tín (Michelin Guide, VnExpress, Dân Trí, Thanh Niên, Znews,
+    /// VietNamNet, trang chính thức), soát 10/2026. Cùng quy ước với CuratedHanoiFood: topic
+    /// "Tên quán – địa chỉ" (PlaceLinks gắn link Google Maps), không ghi giá / SĐT / quận phường.
+    /// Lưu ý: Kem Tràng Tiền dừng bán ở 35 Tràng Tiền từ 15/9/2026 ⇒ ghi cửa hàng 18 Hàng Bài.
+    /// </summary>
+    [DbContext(typeof(ApplicationDbContext))]
+    [Migration("20261016030000_MoreHanoiFood")]
+    public partial class MoreHanoiFood : Migration
+    {
+        private sealed record Place(string Name, string Address, string Source,
+            string KeywordsVi, string QuestionVi, string AnswerVi,
+            string KeywordsEn, string QuestionEn, string AnswerEn);
+
+        private static readonly Place[] Places =
+        {
+            // ── Bánh mì ─────────────────────────────────────────────────────────
+            new("Bánh mì Phố Huế", "118 Phố Huế", "https://vnexpress.net/nhung-hang-banh-mi-khach-xep-hang-dai-o-ha-noi-5005757.html",
+                "Bánh mì Phố Huế, bánh mì, bánh mì pate, bánh mì ngon Hà Nội, Phố Huế",
+                "Ăn bánh mì ở đâu ngon? Bánh mì Phố Huế",
+                "Bánh mì Phố Huế ở 118 Phố Huế, đối diện rạp Đại Nam, đã gần 50 năm tuổi. Ổ bánh mì truyền thống nhân pate, ruốc, xá xíu, xúc xích đỏ, bơ, ăn kèm dưa chuột, muối tiêu và tương ớt tự làm. Khách thường phải xếp hàng, chỗ ngồi trong quán ít.",
+                "Banh Mi Pho Hue, banh mi, pate banh mi, best banh mi Hanoi, Pho Hue street",
+                "Where can I eat good banh mi? Banh Mi Pho Hue",
+                "Bánh mì Phố Huế at 118 Phố Huế, opposite the Đại Nam cinema, has been going for almost 50 years. The classic sandwich is filled with pâté, pork floss, char siu, red sausage and butter, with cucumber, house-roasted salt and pepper and homemade chilli sauce. Expect a queue; there are only a few seats inside."),
+            new("Bánh mì Hàng Gai", "62 Hàng Gai", "https://vnexpress.net/nhung-hang-banh-mi-khach-xep-hang-dai-o-ha-noi-5005757.html",
+                "Bánh mì Hàng Gai, bánh mì, bánh mì không biển hiệu, xúc xích đỏ, ăn sáng, phố cổ",
+                "Bánh mì Hàng Gai có gì đặc biệt?",
+                "Bánh mì Hàng Gai ở 62 Hàng Gai là hàng bánh mì không biển hiệu, bán từ năm 1979 — một trong những hàng bánh mì truyền thống lâu đời nhất Hà Nội. Nhân pate, xá xíu, bơ, ruốc và xúc xích đỏ tự làm theo công thức gia truyền, không có rau. Quán chỉ bán buổi sáng, đông nhất khoảng 7–9 giờ.",
+                "Banh Mi Hang Gai, banh mi, unsigned banh mi stall, red sausage, breakfast, Old Quarter",
+                "What is special about Banh Mi Hang Gai?",
+                "Bánh mì Hàng Gai at 62 Hàng Gai is an unsigned stall selling since 1979, one of Hanoi's oldest traditional banh mi spots. Fillings are pâté, char siu, butter, pork floss and a homemade red sausage from a family recipe, with no greens. Mornings only, busiest around 7–9 am."),
+            new("Bánh mì Bảo Quyên", "8 Chả Cá", "https://vnexpress.net/nhung-hang-banh-mi-khach-xep-hang-dai-o-ha-noi-5005757.html",
+                "Bánh mì Bảo Quyên, Bánh mì Lãn Ông, bánh mì pate, bánh mì sốt vang, Chả Cá, phố cổ",
+                "Bánh mì Lãn Ông (Bảo Quyên) ở phố Chả Cá có gì?",
+                "Bánh mì Bảo Quyên ở 8 Chả Cá, trước quen gọi là bánh mì Lãn Ông, bán từ năm 1989 giữa phố cổ. Nổi bật nhất là pate — nồi pate lớn đặt ngay trước quầy; ngoài bánh mì pate, ruốc, xúc xích, trứng còn có bánh mì sốt vang ăn tại chỗ.",
+                "Banh Mi Bao Quyen, Banh Mi Lan Ong, pate banh mi, banh mi sot vang, Cha Ca street, Old Quarter",
+                "What is Banh Mi Bao Quyen (Lan Ong) on Cha Ca street?",
+                "Bánh mì Bảo Quyên at 8 Chả Cá, long known as bánh mì Lãn Ông, has sold banh mi in the Old Quarter since 1989. Its star is the pâté, kept in a big pot at the counter; besides pâté, pork floss, sausage and egg sandwiches, you can sit down for bánh mì with wine-braised beef."),
+
+            // ── Bún ─────────────────────────────────────────────────────────────
+            new("Bún riêu Huyền Thu", "2F Quang Trung", "https://vnexpress.net/quan-bun-rieu-oc-40-nam-giu-chan-khach-quen-tren-pho-ha-noi-5004539.html",
+                "Bún riêu Huyền Thu, bún riêu, bún riêu cua, bún riêu ốc, Quang Trung",
+                "Ăn bún riêu cua ở đâu ngon? Bún riêu Huyền Thu",
+                "Bún riêu Huyền Thu ở 2F Quang Trung bắt đầu từ gánh bún vỉa hè của bà Thanh Huyền năm 1986, vào quầy trên phố Quang Trung từ 2010. Riêu cua đồng nấu không độn, ăn kèm ốc nhồi to, thịt bò, tóp mỡ; cua và ốc nhập trong ngày. Quán đông nhất buổi trưa và cuối tuần.",
+                "Bun Rieu Huyen Thu, bun rieu, crab noodle soup, snail, Quang Trung",
+                "Where can I eat good bun rieu (crab noodle soup)? Huyen Thu",
+                "Bún riêu Huyền Thu at 2F Quang Trung began as Mrs Thanh Huyền's pavement stall in 1986 and moved into a shop on Quang Trung in 2010. The paddy-crab riêu is made without fillers and comes with big apple snails, beef and crispy pork crackling; crab and snails arrive fresh daily. Busiest at lunch and weekends."),
+            new("Bún riêu Hàng Bạc", "11 Hàng Bạc", "https://znews.vn/top-5-quan-bun-rieu-cua-ngon-o-ha-noi-co-noi-tung-len-truyen-hinh-my-post1476625.html",
+                "Bún riêu Hàng Bạc, bún riêu cua, bún riêu, Hàng Bạc, phố cổ",
+                "Bún riêu cua Hàng Bạc có gì?",
+                "Bún riêu cua ở 11 Hàng Bạc là quán nhỏ trong phố cổ, đậm vị cua, ăn kèm ốc, đậu rán, gạch cua, thịt bò và quẩy. Quán từng được báo Le Figaro (Pháp) giới thiệu năm 2020; đông nhất buổi sáng và trưa.",
+                "Bun Rieu Hang Bac, crab noodle soup, bun rieu, Hang Bac, Old Quarter",
+                "What is the bun rieu on Hang Bac like?",
+                "The bún riêu shop at 11 Hàng Bạc is a tiny Old Quarter spot with a rich crab broth, topped with snails, fried tofu, crab roe, beef and fried dough sticks. It was featured by France's Le Figaro in 2020 and is busiest at breakfast and lunch."),
+            new("Bún bò Nam Bộ Bách Phương", "75 Hàng Điếu", "https://thanhnien.vn/bun-bo-nam-bo-hang-dieu-tay-thich-ta-me-185484926.htm",
+                "Bún bò Nam Bộ Bách Phương, bún bò Nam Bộ, bún bò Hàng Điếu, bún trộn, phố cổ",
+                "Ăn bún bò Nam Bộ ở đâu? Bún bò Hàng Điếu",
+                "Bún bò Nam Bộ Bách Phương ở 75 Hàng Điếu do bà Nguyễn Thị Phương mở, học món này từ năm 1987 sau một chuyến vào Sài Gòn. Bún trộn thịt bò xào, lạc rang, hành phi, rau thơm và nước mắm chua ngọt, vị đã gia giảm hợp khẩu vị miền Bắc. Quán được nhiều sách du lịch nước ngoài giới thiệu.",
+                "Bun Bo Nam Bo Bach Phuong, bun bo nam bo, beef noodle salad, Hang Dieu, Old Quarter",
+                "Where can I eat bun bo Nam Bo? Bach Phuong on Hang Dieu",
+                "Bún bò Nam Bộ Bách Phương at 75 Hàng Điếu was started by Mrs Nguyễn Thị Phương, who learned the dish in 1987 after a trip to Saigon. Rice noodles are tossed with stir-fried beef, peanuts, fried shallots, herbs and sweet-sour fish sauce, tuned to northern tastes. Many foreign guidebooks list it."),
+            new("Bún bò công chúa", "ngõ 35 Kim Mã Thượng", "https://vnexpress.net/quan-bun-20-nam-trong-ngo-o-ha-noi-don-cong-chua-thuy-dien-3920912.html",
+                "Bún bò công chúa, bún bò Nam Bộ, Kim Mã Thượng, công chúa Thụy Điển, phở gà, bún thang",
+                "Quán bún bò công chúa Thụy Điển ở đâu?",
+                "Quán bún trong ngõ 35 Kim Mã Thượng được gọi là “bún bò công chúa” vì ngày 7/5/2019, Công chúa kế vị Thụy Điển Victoria và phu quân đã ăn bún bò Nam Bộ tại đây. Buổi sáng quán bán phở gà, bún thang; buổi trưa là bún bò Nam Bộ. Khách ngồi trong sân, có chỗ để xe.",
+                "Princess bun bo, bun bo nam bo, Kim Ma Thuong, Swedish princess, chicken pho, bun thang",
+                "Where is the 'princess' bun bo shop?",
+                "The noodle shop in lane 35 Kim Mã Thượng is nicknamed “princess bún bò” because Crown Princess Victoria of Sweden and her husband ate bún bò Nam Bộ here on 7 May 2019. Mornings it sells chicken pho and bún thang; at lunchtime, bún bò Nam Bộ. You sit in a courtyard with parking."),
+            new("Bún bò Nam Bộ ông Hòa", "12 ngõ 111 Khương Thượng", "https://vnexpress.net/bun-bo-mua-lua-o-ha-noi-4677310.html",
+                "Bún bò Nam Bộ ông Hòa, bún bò múa lửa, bún bò Nam Bộ, Khương Thượng",
+                "Bún bò múa lửa ở Hà Nội ở đâu?",
+                "Bún bò Nam Bộ ông Hòa ở số 12 ngõ 111 Khương Thượng nổi tiếng với màn “múa lửa”: thịt bò được xào ngay trên chảo lửa lớn trước mặt khách. Ông Hà Đình Hòa, cựu bộ đội, học công thức khi sống ở TP.HCM và mở quán từ đầu những năm 2000; quán chỉ bán một món.",
+                "Bun Bo Nam Bo Ong Hoa, fire-tossed beef noodles, bun bo nam bo, Khuong Thuong",
+                "Where is the 'fire dance' bun bo in Hanoi?",
+                "Bún bò Nam Bộ ông Hòa at 12 lane 111 Khương Thượng is known for its “fire dance”: the beef is tossed in a flaming wok right in front of you. Mr Hà Đình Hòa, a former soldier, learned the recipe in Ho Chi Minh City and opened in the early 2000s; it sells just this one dish."),
+            new("Bún thang Bà Đức", "48 Cầu Gỗ", "https://vnexpress.net/hang-bun-thang-ban-500-bat-moi-toi-4626356.html",
+                "Bún thang Bà Đức, bún thang, bún thang Hà Nội, Cầu Gỗ, ăn tối",
+                "Ăn bún thang ở đâu ngon? Bún thang Bà Đức",
+                "Bún thang Bà Đức ở 48 Cầu Gỗ, cách Hồ Gươm vài trăm mét, đã hơn 30 năm. Bún thang nước dùng thanh, nay do chị Ngọc — con dâu bà Đức — quản lý. Quán chỉ bán chiều tối, mỗi tối khoảng 500 bát, cuối tuần còn nhiều hơn.",
+                "Bun Thang Ba Duc, bun thang, Hanoi bun thang, Cau Go, dinner",
+                "Where can I eat bun thang? Ba Duc",
+                "Bún thang Bà Đức at 48 Cầu Gỗ, a few hundred metres from Hoan Kiem Lake, has been running for over 30 years, now managed by Mrs Đức's daughter-in-law. Its delicate bún thang is served in the late afternoon and evening only, around 500 bowls a night, more at weekends."),
+            new("Bún thang Bà Ẩm", "37 Cửa Nam", "https://dantri.com.vn/du-lich/mon-bun-thang-ba-am-khien-vi-ty-phu-noi-tieng-the-gioi-an-lien-2-bat-20241016145522147.htm",
+                "Bún thang Bà Ẩm, bún thang, Cửa Nam, Jensen Huang",
+                "Bún thang Bà Ẩm có gì đặc biệt?",
+                "Bún thang Bà Ẩm ở 37 Cửa Nam là quán bún thang gia truyền, nay do ông Đoàn Văn Lai — truyền nhân đời thứ ba — giữ nghề. Quán từng phục vụ ở khu ẩm thực Trung tâm Báo chí quốc tế dịp Hội nghị Thượng đỉnh Mỹ – Triều Tiên năm 2019, và năm 2023 CEO Nvidia Jensen Huang đã ăn liền hai bát ở đây.",
+                "Bun Thang Ba Am, bun thang, Cua Nam, Jensen Huang",
+                "What is special about Bun Thang Ba Am?",
+                "Bún thang Bà Ẩm at 37 Cửa Nam is a family bún thang shop now run by Mr Đoàn Văn Lai, the third generation. It served at the international press centre food court during the 2019 US–North Korea summit, and in 2023 Nvidia CEO Jensen Huang ate two bowls here."),
+            new("Bún đậu Hàng Khay", "ngõ 31 Hàng Khay", "https://vietnamnet.vn/top-5-quan-bun-dau-ngon-o-ha-noi-khien-thuc-khach-me-met-2273380.html",
+                "Bún đậu Hàng Khay, bún đậu mắm tôm, bún đậu, Hàng Khay, cô Tuyến",
+                "Ăn bún đậu mắm tôm ở đâu ngon? Bún đậu Hàng Khay",
+                "Ngõ 31 Hàng Khay là địa chỉ bún đậu mắm tôm quen thuộc nhiều năm, nổi tiếng nhất là quán cô Tuyến với đậu rán giòn và thịt chân giò bó chặt trước khi luộc, thái mỏng. Mẹt bún đậu còn có chả cốm, dồi. Trong ngõ có nhiều hàng bún đậu khác nhau.",
+                "Bun Dau Hang Khay, bun dau mam tom, tofu noodles, shrimp paste, Hang Khay",
+                "Where can I eat bun dau mam tom? Hang Khay lane",
+                "Lane 31 Hàng Khay has long been a go-to for bún đậu mắm tôm; the best known is Mrs Tuyến's stall, with crisp fried tofu and pork leg tied tightly before boiling and sliced thin. Trays also come with green-rice patties and sausage. There are several bún đậu stalls in the lane."),
+            new("Bún đậu Gốc Đa", "4 Ngõ Gạch", "https://vnexpress.net/nhung-quan-bun-dau-mam-tom-noi-tieng-ha-noi-2884031.html",
+                "Bún đậu Gốc Đa, bún đậu mắm tôm, Ngõ Gạch, phố cổ",
+                "Bún đậu Gốc Đa Ngõ Gạch có gì?",
+                "Bún đậu Gốc Đa ở số 4 Ngõ Gạch trong phố cổ là quán bún đậu mắm tôm lâu năm, mẹt bún đậu có thêm lòng rán và giả cầy.",
+                "Bun Dau Goc Da, bun dau mam tom, Ngo Gach, Old Quarter",
+                "What is Bun Dau Goc Da like?",
+                "Bún đậu Gốc Đa at 4 Ngõ Gạch in the Old Quarter is a long-running bún đậu mắm tôm spot whose trays also include fried intestines and mock-dog pork stew."),
+
+            // ── Ốc, bánh đa cua, lẩu, nem, cháo ─────────────────────────────────
+            new("Ốc Dì Tú", "144C Quán Thánh", "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/oc-di-tu",
+                "Ốc Dì Tú, ốc, quán ốc, ốc Sài Gòn, ốc hương trứng muối, Quán Thánh, Michelin Selected",
+                "Ăn ốc ở đâu ngon? Ốc Dì Tú",
+                "Ốc Dì Tú ở 144C Quán Thánh là quán ốc kiểu Sài Gòn mở năm 2016 trong sân một ngôi nhà Pháp cổ, có tên trong danh sách Michelin Selected từ 2023 đến 2026. Thực đơn khoảng 70 món; nên thử ốc hương xốt trứng muối, ốc giác nướng mỡ hành, ngao hấp sả. Đông nhất khoảng 18h30–20h.",
+                "Oc Di Tu, snails, snail restaurant, Saigon-style snails, salted egg snails, Quan Thanh, Michelin Selected",
+                "Where can I eat snails (oc) in Hanoi? Oc Di Tu",
+                "Ốc Dì Tú at 144C Quán Thánh is a Saigon-style snail place opened in 2016 in the courtyard of an old French house, Michelin Selected from 2023 to 2026. The menu has about 70 dishes; try sweet snails in salted-egg sauce, grilled snails with spring-onion oil, or clams steamed with lemongrass. Busiest around 6:30–8 pm."),
+            new("Ốc Vi Saigon", "21 Gia Ngư", "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/oc-vi-saigon",
+                "Ốc Vi Saigon, ốc, quán ốc, sò, ngao xào bơ tỏi, Gia Ngư, Michelin Selected",
+                "Ốc Vi Saigon Gia Ngư có gì ngon?",
+                "Ốc Vi Saigon ở 21 Gia Ngư là quán ốc, sò kiểu Sài Gòn với nhiều loại xốt — ngao trắng xào bơ tỏi, sò xào me — có tên trong danh sách Michelin Selected. Michelin khen thực đơn hải sản rộng và giá phải chăng; gọi thêm bánh mì nhỏ để chấm xốt.",
+                "Oc Vi Saigon, snails, shellfish, garlic butter clams, tamarind cockles, Gia Ngu, Michelin Selected",
+                "What is good at Oc Vi Saigon?",
+                "Ốc Vi Saigon at 21 Gia Ngư serves Saigon-style snails and shellfish in many sauces, like clams in garlic butter or cockles in tamarind, and is Michelin Selected. Michelin praises the wide seafood menu and fair prices; order small baguettes to mop up the sauce."),
+            new("Bánh đa cua chợ Châu Long", "chợ Châu Long", "https://ngoisao.vnexpress.net/quan-banh-da-cua-gan-30-nam-nuc-tieng-cho-chau-long-4589866.html",
+                "Bánh đa cua chợ Châu Long, bánh đa cua, miến cua, chị Phượng, Châu Long",
+                "Ăn bánh đa cua ở đâu ngon?",
+                "Hàng bánh đa cua của chị Phượng trong chợ Châu Long (vào từ cổng 50B Châu Long) đã gần 30 năm, chị nối nghiệp mẹ từ năm 1994. Có bánh đa cua, miến cua ăn nước hoặc trộn; gạch cua nấu cùng tôm nõn xay. Quán bán từ khoảng 10 giờ sáng đến chiều, đông nhất buổi trưa.",
+                "Banh Da Cua Chau Long market, crab noodle soup, banh da cua, Chau Long",
+                "Where can I eat banh da cua (crab noodles)?",
+                "Mrs Phượng's bánh đa cua stall inside Châu Long market (enter by the gate at 50B Châu Long) has run for almost 30 years; she took over from her mother in 1994. Choose brown rice noodles or glass noodles, in broth or dry, with crab roe cooked with ground shrimp. Open from about 10 am into the afternoon, busiest at lunch."),
+            new("Bánh đa trộn Hàng Chĩnh", "17 Hàng Chĩnh", "https://www.foody.vn/ha-noi/mien-banh-da-cua-hang-chinh",
+                "Bánh đa trộn Hàng Chĩnh, bánh đa cua trộn, bánh đa trộn, Hàng Chĩnh, quà chiều",
+                "Bánh đa trộn Hàng Chĩnh có gì?",
+                "Bánh đa trộn Hàng Chĩnh ở 17 Hàng Chĩnh là hàng quà chiều trong phố cổ, bánh đa cua trộn vị nhẹ với gạch cua, giò tai, chả cá và xì dầu. Quán bán từ khoảng 10 giờ sáng đến chiều tối.",
+                "Banh Da Tron Hang Chinh, dry crab noodles, banh da, Hang Chinh, afternoon snack",
+                "What is Banh Da Tron Hang Chinh?",
+                "Bánh đa trộn Hàng Chĩnh at 17 Hàng Chĩnh is an Old Quarter afternoon-snack stall serving light dry-tossed crab noodles with crab roe, pork-ear sausage, fish cake and soy sauce, from about 10 am to early evening."),
+            new("Nhà hàng Cầu Gỗ", "9 Đinh Tiên Hoàng", "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/cau-go",
+                "Nhà hàng Cầu Gỗ, Cầu Gỗ restaurant, lẩu gà lá é, lẩu, view Hồ Gươm, Đinh Tiên Hoàng, Michelin Selected",
+                "Ăn lẩu view Hồ Gươm ở đâu? Nhà hàng Cầu Gỗ",
+                "Nhà hàng Cầu Gỗ ở tầng 6–7 số 9 Đinh Tiên Hoàng nấu món Việt, nhìn thẳng ra Hồ Gươm; tầng 7 có sân thượng. Nhà hàng có tên trong danh sách Michelin Selected; Michelin gợi ý đi nhóm thì gọi lẩu gà lá é hoặc lẩu bò, và đừng bỏ qua nem rán.",
+                "Cau Go restaurant, Hoan Kiem Lake view, chicken hotpot, hotpot, Dinh Tien Hoang, Michelin Selected",
+                "Where can I eat hotpot with a lake view? Cau Go restaurant",
+                "Cầu Gỗ restaurant on the 6th–7th floors of 9 Đinh Tiên Hoàng serves Vietnamese food overlooking Hoan Kiem Lake, with a rooftop terrace on the 7th floor. It is Michelin Selected; Michelin suggests chicken hotpot with lá é herb or beef hotpot for groups, plus the fried spring rolls."),
+            new("Bà Lương – Bún & Lẩu ốc", "195 Khương Thượng", "https://znews.vn/ru-ban-don-gio-mua-tai-loat-quan-lau-cuc-pham-o-ha-noi-post1507331.html",
+                "Bà Lương, lẩu ốc, bún ốc, chả ốc, Khương Thượng",
+                "Ăn lẩu ốc ở đâu? Bà Lương Khương Thượng",
+                "Bà Lương – Bún & Lẩu ốc ở 195 Khương Thượng là hàng bún ốc hơn 40 năm, nổi tiếng với lẩu ốc chua cay nấu giấm bỗng, có chả ốc, mọc ốc và chả ốc cuốn lá lốt. Buổi tối và cuối tuần nên đặt bàn trước.",
+                "Ba Luong, snail hotpot, snail noodles, snail cakes, Khuong Thuong",
+                "Where can I eat snail hotpot? Ba Luong",
+                "Bà Lương at 195 Khương Thượng is a snail-noodle shop of more than 40 years, known for sour-spicy snail hotpot cooked with fermented rice vinegar, snail cakes and snail meat wrapped in betel leaf. Book ahead for evenings and weekends."),
+            new("Bò Tơ Quán Mộc", "102 Thái Thịnh", "https://botoquanmoc.com/",
+                "Bò Tơ Quán Mộc, lẩu riêu cua bắp bò, lẩu riêu cua, bò tơ, Thái Thịnh, chuỗi nhà hàng",
+                "Ăn lẩu riêu cua bắp bò ở đâu?",
+                "Bò Tơ Quán Mộc là chuỗi nhà hàng nhiều cơ sở ở Hà Nội, trong đó có 102 Thái Thịnh. Món nổi tiếng là lẩu riêu cua bắp bò nấu cua đồng, giấm bỗng, cà chua, cùng các món bò tơ; hợp cho nhóm đông.",
+                "Bo To Quan Moc, crab and beef hotpot, lau rieu cua, veal, Thai Thinh, restaurant chain",
+                "Where can I eat crab and beef hotpot (lau rieu cua)?",
+                "Bò Tơ Quán Mộc is a restaurant chain with many branches in Hanoi, including 102 Thái Thịnh. It is known for paddy-crab and beef-shank hotpot with fermented rice vinegar and tomato, plus young-beef dishes; good for groups."),
+            new("Bún Chả Ta", "21 Nguyễn Hữu Huân", "https://guide.michelin.com/vn/en/ha-noi/ha-noi_2974158/restaurant/bun-cha-ta-nguyen-huu-huan-street",
+                "Bún Chả Ta, nem cua, nem rán, bún chả, nem chay, Nguyễn Hữu Huân, Michelin Bib Gourmand",
+                "Ăn nem rán ở đâu ngon? Bún Chả Ta",
+                "Bún Chả Ta ở 21 Nguyễn Hữu Huân có tên trong danh sách Bib Gourmand của Michelin năm 2026. Ngoài bún chả, quán nổi bật với các loại nem rán: nem cua hải sản được Michelin khen đậm vị, nem gà và nem chay; có cả bún chả đậu sốt cà chua cho người ăn chay.",
+                "Bun Cha Ta, crab spring rolls, fried spring rolls, bun cha, vegetarian spring rolls, Nguyen Huu Huan, Michelin Bib Gourmand",
+                "Where can I eat good fried spring rolls? Bun Cha Ta",
+                "Bún Chả Ta at 21 Nguyễn Hữu Huân is on the 2026 Michelin Bib Gourmand list. Besides bún chả it shines at fried spring rolls: seafood crab rolls praised by Michelin for their umami, chicken rolls and vegetarian rolls, plus a tofu-in-tomato bún chả for vegetarians."),
+            new("Bún chả nem cua bể Hàng Mã", "59 Hàng Mã", "https://ngoisao.vnexpress.net/quan-bun-cha-nem-cua-be-low-key-cua-dan-pho-co-4751882.html",
+                "Bún chả nem cua bể Hàng Mã, nem cua bể, bún chả, Hàng Mã, phố cổ",
+                "Ăn nem cua bể ở phố cổ ở đâu?",
+                "Quán bún chả nem cua bể ở 59 Hàng Mã, góc Hàng Đồng – Hàng Rươi, là quán lâu năm của dân phố cổ. Nem cua bể gói vuông rán ngay trước cửa, mỗi chiếc đủ cho hai người; ăn cùng chả miếng và chả lá xương sông. Quán bán buổi sáng đến trưa.",
+                "Bun Cha Nem Cua Be Hang Ma, sea crab spring rolls, bun cha, Hang Ma, Old Quarter",
+                "Where can I eat sea-crab spring rolls in the Old Quarter?",
+                "The bún chả and sea-crab spring roll shop at 59 Hàng Mã, on the corner with Hàng Đồng and Hàng Rươi, is a long-time Old Quarter local spot. Square crab rolls are fried right at the door, each big enough for two, served with grilled pork and patties wrapped in xương sông leaves. Open from morning to lunchtime."),
+            new("Cháo sườn Bà Lợi Còng", "39 Hàng Điếu", "https://laodong.vn/du-lich/am-thuc/quan-chao-suon-cua-ba-cu-lung-cong-dong-kin-khach-o-pho-co-ha-noi-1595793.html",
+                "Cháo sườn Bà Lợi Còng, cháo sườn, cháo sườn sụn, Hàng Điếu, ăn sáng",
+                "Ăn cháo sườn ở đâu ngon? Bà Lợi Còng",
+                "Cháo sườn Bà Lợi Còng ở 39 Hàng Điếu do bà Hoàng Thị Lợi bán gần 20 năm. Cháo bột mịn kiểu xưa, ninh và ủ qua đêm, ăn với sườn sụn, quẩy và ruốc; quán còn bán trứng vịt lộn, bánh giò. Bán từ sáng sớm.",
+                "Chao Suon Ba Loi Cong, pork rib congee, rice porridge, Hang Dieu, breakfast",
+                "Where can I eat pork rib congee? Ba Loi Cong",
+                "Cháo sườn Bà Lợi Còng at 39 Hàng Điếu has been run by Mrs Hoàng Thị Lợi for almost 20 years. The smooth old-style rice congee is simmered and rested overnight, served with cartilage ribs, fried dough sticks and pork floss; there are also balut eggs and bánh giò. Opens early in the morning."),
+            new("Cháo sườn Huyền Anh", "14 Đồng Xuân", "https://ngoisao.vnexpress.net/ba-dia-chi-an-chao-suon-quanh-pho-co-khi-troi-tro-lanh-4732153.html",
+                "Cháo sườn Huyền Anh, cháo sườn sụn, chợ Đồng Xuân, ăn đêm, ăn khuya",
+                "Ăn cháo sườn đêm ở đâu?",
+                "Cháo sườn Huyền Anh ở 14 Đồng Xuân, gần chợ Đồng Xuân, bán từ đầu giờ chiều tới khoảng 2 giờ sáng, đông nhất lúc 18–19 giờ. Cháo bột trắng mịn ninh xương, có sẵn sườn sụn; quán còn có thịt xiên nướng, bánh chưng rán — hợp cho bữa khuya.",
+                "Chao Suon Huyen Anh, pork rib congee, Dong Xuan market, late night food",
+                "Where can I eat congee late at night?",
+                "Cháo sườn Huyền Anh at 14 Đồng Xuân, near Đồng Xuân market, opens from early afternoon until about 2 am, busiest around 6–7 pm. The smooth congee is simmered with bones and cartilage ribs; grilled pork skewers and fried bánh chưng are also on offer, great for a late bite."),
+
+            // ── Quà chiều ───────────────────────────────────────────────────────
+            new("Bánh gối Gốc Đa", "52 Lý Quốc Sư", "https://vietnamnet.vn/5-quan-an-vat-lau-nam-thuong-xuyen-dong-khach-o-phuong-hoan-kiem-ha-noi-2555328.html",
+                "Bánh gối Gốc Đa, bánh gối, bánh rán mặn, quà chiều, Lý Quốc Sư, Nhà thờ Lớn",
+                "Ăn bánh gối ở đâu ngon? Bánh gối Gốc Đa Lý Quốc Sư",
+                "Bánh gối Gốc Đa ở 52 Lý Quốc Sư, gần Nhà thờ Lớn, do bố mẹ ông Đạt mở từ năm 1982; tên gọi đến từ cây đa cổ thụ trước cửa. Bánh gối vỏ mỏng giòn, khi khách gọi mới chao lại cho nóng, chấm nước chua ngọt có đu đủ; quán còn có bánh rán mặn, nem rán. Đông nhất giờ tan tầm, nhất là ngày se lạnh.",
+                "Banh Goi Goc Da, fried pillow dumplings, banh goi, afternoon snack, Ly Quoc Su, St Joseph's Cathedral",
+                "Where can I eat banh goi (fried pillow dumplings)? Goc Da",
+                "Bánh gối Gốc Đa at 52 Lý Quốc Sư, near St Joseph's Cathedral, was opened by Mr Đạt's parents in 1982 and named after the old banyan tree outside. The thin, crisp pillow dumplings are re-fried to order and dipped in sweet-sour sauce with green papaya; savoury doughnuts and spring rolls too. Busiest at rush hour, especially on cool days."),
+            new("Bánh giò bà Mai", "58 Ngô Thì Nhậm", "https://vnexpress.net/hang-banh-gio-mem-hon-50-nam-dat-khach-o-ha-noi-4692664.html",
+                "Bánh giò bà Mai, bánh giò, quà chiều, Ngô Thì Nhậm",
+                "Ăn bánh giò ở đâu ngon? Bánh giò bà Mai",
+                "Bánh giò bà Mai ở 58 Ngô Thì Nhậm là hàng vỉa hè hơn 50 năm; bà Trần Thị Mai nối nghiệp bố mẹ từ năm 11 tuổi. Bánh giò vỏ mềm dẻo, ăn kèm chả cốm, giò bò hoặc giò lụa và tương ớt nhà làm. Quán bán từ khoảng 10 giờ sáng đến tối.",
+                "Banh Gio Ba Mai, pyramid rice dumplings, banh gio, afternoon snack, Ngo Thi Nham",
+                "Where can I eat banh gio? Ba Mai",
+                "Bánh giò bà Mai at 58 Ngô Thì Nhậm is a pavement stall of more than 50 years; Mrs Trần Thị Mai took over from her parents at age 11. The soft pyramid rice dumplings come with green-rice pork patties, beef or pork sausage and homemade chilli sauce. Open from about 10 am into the evening."),
+            new("Bánh đúc nóng bà Nội", "8 ngõ 8B Lê Ngọc Hân", "https://dantri.com.vn/du-lich/ha-noi-quan-banh-duc-khien-khach-tay-quay-lai-an-nhieu-lan-khong-chan-20250116150113564.htm",
+                "Bánh đúc nóng bà Nội, bánh đúc nóng, bánh đúc, quà chiều, Lê Ngọc Hân",
+                "Ăn bánh đúc nóng ở đâu?",
+                "Bánh đúc nóng bà Nội ở số 8 ngõ 8B Lê Ngọc Hân do bà Phạm Thị Nội bán hơn 30 năm, nghề truyền từ đời mẹ. Bánh đúc nóng chan nước dùng chua ngọt, rắc thịt băm mộc nhĩ, đậu rán, hành phi. Quán nhỏ trong ngõ, luôn kín chỗ cả trưa lẫn tối, nhiều khách nước ngoài quay lại.",
+                "Banh Duc Nong Ba Noi, hot rice cake, banh duc, afternoon snack, Le Ngoc Han",
+                "Where can I eat hot banh duc?",
+                "Bánh đúc nóng bà Nội at 8 lane 8B Lê Ngọc Hân has been run by Mrs Phạm Thị Nội for over 30 years, a trade passed down from her mother. Soft hot rice cake is served in sweet-sour broth with minced pork and wood ear, fried tofu and shallots. The tiny lane shop is full at lunch and dinner, with many returning foreign visitors."),
+
+            // ── Cà phê, kem, chè, bia ───────────────────────────────────────────
+            new("Cà phê Đinh", "13 Đinh Tiên Hoàng", "https://danviet.vn/quan-ca-phe-trung-co-tuoi-doi-35-nam-hut-thuc-khach-bat-ke-nang-mua-tai-ha-noi-20221020104135598-d1051079.html",
+                "Cà phê Đinh, cà phê trứng, ca cao trứng, view Hồ Gươm, Đinh Tiên Hoàng",
+                "Uống cà phê trứng nhìn ra Hồ Gươm ở đâu? Cà phê Đinh",
+                "Cà phê Đinh ở 13 Đinh Tiên Hoàng là quán nhỏ trên gác hai một ngôi nhà cổ, ban công nhìn ra Hồ Gươm, quen thuộc với người Hà Nội từ năm 1987. Công thức cà phê trứng do bà Bích, con gái cụ Giảng — người sáng tạo cà phê trứng — truyền lại. Lối lên là ngõ hẹp và cầu thang nhỏ.",
+                "Cafe Dinh, egg coffee, egg cocoa, Hoan Kiem Lake view, Dinh Tien Hoang",
+                "Where can I drink egg coffee with a lake view? Cafe Dinh",
+                "Café Đinh at 13 Đinh Tiên Hoàng is a small upstairs café in an old house with a balcony over Hoan Kiem Lake, a Hanoi favourite since 1987. Its egg coffee recipe was handed down by Mrs Bích, daughter of Mr Giảng, the inventor of egg coffee. You reach it through a narrow passage and a tiny staircase."),
+            new("Cà phê Lâm", "60 Nguyễn Hữu Huân", "https://nguoihanoi.vn/ca-phe-lam-mot-dia-chi-van-hoa-dat-ha-thanh-101839.html",
+                "Cà phê Lâm, cà phê phin, cà phê tranh, Bùi Xuân Phái, Nguyễn Hữu Huân, cà phê cổ",
+                "Cà phê Lâm có lịch sử thế nào?",
+                "Cà phê Lâm ở 60 Nguyễn Hữu Huân bắt đầu từ xe cà phê của ông Nguyễn Văn Lâm năm 1952; ông mua căn nhà này năm 1956. Thập niên 60–70, đây là chỗ tụ họp của Bùi Xuân Phái, Nguyễn Sáng, Văn Cao…, các họa sĩ thường trả tiền cà phê bằng tranh — nên quán còn được gọi là “cà phê tranh”. Con cháu ông Lâm vẫn giữ quán và pha cà phê phin kiểu cũ.",
+                "Cafe Lam, drip coffee, painters' cafe, Bui Xuan Phai, Nguyen Huu Huan, historic cafe",
+                "What is the history of Cafe Lam?",
+                "Café Lâm at 60 Nguyễn Hữu Huân began as Mr Nguyễn Văn Lâm's coffee cart in 1952; he bought this house in 1956. In the 1960s–70s it was the haunt of painters like Bùi Xuân Phái, Nguyễn Sáng and Văn Cao, who often paid for coffee with paintings, hence the nickname “painting café”. His family still runs it, serving old-style drip coffee."),
+            new("Cộng Cà Phê", "17 Triệu Việt Vương", "https://congcaphe.com/page/gioi-thieu",
+                "Cộng Cà Phê, Cộng, cà phê cốt dừa, sữa chua cà phê, bao cấp, Triệu Việt Vương",
+                "Cộng Cà Phê đầu tiên ở đâu? Cà phê cốt dừa",
+                "Cửa hàng Cộng Cà Phê đầu tiên mở tháng 10/2007 ở phố Triệu Việt Vương (nay là số 17), trang trí hoài niệm thời bao cấp. Tên “Cộng” lấy từ chữ đầu quốc hiệu. Món nổi tiếng là cà phê cốt dừa và sữa chua cà phê; nay chuỗi đã có cửa hàng ở nhiều nước.",
+                "Cong Caphe, Cong Cafe, coconut coffee, coffee yogurt, subsidy era decor, Trieu Viet Vuong",
+                "Where is the original Cong Caphe? Coconut coffee",
+                "The first Cộng Cà Phê opened in October 2007 on Triệu Việt Vương street (now No. 17), decorated in nostalgic subsidy-era style. “Cộng” comes from the first word of Vietnam's official name. It is famous for coconut coffee and coffee yogurt, and the chain now has shops in several countries."),
+            new("Kem Tràng Tiền", "18 Hàng Bài", "https://dantri.com.vn/kinh-doanh/hang-kem-bieu-tuong-ha-noi-va-hanh-trinh-gan-70-nam-tu-so-35-trang-tien-20260905124758144.htm",
+                "Kem Tràng Tiền, kem, kem cốm, kem que, kem ốc, Hàng Bài, Tràng Tiền",
+                "Ăn kem Tràng Tiền ở đâu? Kem Tràng Tiền còn ở 35 Tràng Tiền không?",
+                "Kem Tràng Tiền ra đời năm 1958 ở số 35 Tràng Tiền và lấy tên theo con phố ấy. Từ ngày 15/9/2026, cửa hàng gốc 35 Tràng Tiền đã dừng đón khách; nay bạn ăn kem ở cửa hàng lớn 18 Hàng Bài (mở tháng 8/2026), hoặc 44 Tràng Tiền, 18 Ngô Quyền. Vị truyền thống nên thử: cốm, đậu xanh, sữa, ca cao.",
+                "Trang Tien ice cream, ice cream, green rice ice cream, ice cream bar, Hang Bai, Trang Tien",
+                "Where can I eat Trang Tien ice cream? Is 35 Trang Tien still open?",
+                "Kem Tràng Tiền was founded in 1958 at 35 Tràng Tiền and named after the street. Since 15 September 2026 the original shop at 35 Tràng Tiền no longer serves customers; go to the big new store at 18 Hàng Bài (opened August 2026), or to 44 Tràng Tiền or 18 Ngô Quyền. Classic flavours: green rice (cốm), mung bean, milk and cocoa."),
+            new("Kem Thủy Tạ", "6 Lê Thái Tổ", "https://cafef.vn/nha-hang-lich-su-gan-100-nam-duy-nhat-tren-mat-ho-guom-kinh-doanh-ra-sao-188260825071045863.chn",
+                "Kem Thủy Tạ, kem, kem que, Thủy Tạ, Hồ Gươm, Lê Thái Tổ",
+                "Kem Thủy Tạ bên Hồ Gươm có gì?",
+                "Kem Thủy Tạ ở 6 Lê Thái Tổ, ngay bên bờ Hồ Gươm cạnh nhà hàng Thủy Tạ. Nhà Thủy Tạ xây năm 1935, cửa hàng Thủy Tạ thành lập năm 1958; thương hiệu kem que, kem ốc Thủy Tạ đến nay vẫn quen thuộc với người Hà Nội.",
+                "Thuy Ta ice cream, ice cream, Thuy Ta, Hoan Kiem Lake, Le Thai To",
+                "What is Thuy Ta ice cream by Hoan Kiem Lake?",
+                "Kem Thủy Tạ at 6 Lê Thái Tổ sits right on the shore of Hoan Kiem Lake next to the Thủy Tạ restaurant. The Thủy Tạ pavilion was built in 1935 and the Thủy Tạ shop founded in 1958; its ice-cream bars and cones are still a Hanoi classic."),
+            new("Chè Bốn Mùa", "4 Hàng Cân", "https://vnexpress.net/quan-che-hon-40-nam-tuoi-o-pho-co-ha-noi-3421137.html",
+                "Chè Bốn Mùa, chè, chè Hàng Cân, chè sen nhãn, chè bà cốt, bánh trôi tàu, phố cổ",
+                "Ăn chè ở phố cổ ở đâu? Chè Bốn Mùa Hàng Cân",
+                "Chè Bốn Mùa ở 4 Hàng Cân là một trong những quán chè lâu đời nhất phố cổ, mở từ trước năm 1975 và đã qua ba đời. Chè đổi theo mùa: hè có sen nhãn, đỗ xanh, đỗ đen mát lạnh; đông có chè bà cốt, bánh trôi tàu, lục tàu xá ăn nóng. Quán mở rộng sang cả số 6 và số 8.",
+                "Che Bon Mua, che, sweet soup, Hang Can, lotus longan che, che ba cot, Old Quarter",
+                "Where can I eat che (sweet soup) in the Old Quarter? Che Bon Mua",
+                "Chè Bốn Mùa (“Four Seasons”) at 4 Hàng Cân is one of the Old Quarter's oldest sweet-soup shops, open since before 1975 and now in its third generation. The menu changes with the seasons: iced lotus-longan, mung-bean and black-bean chè in summer; warm chè bà cốt and ginger dumplings in winter. It has expanded to Nos. 6 and 8."),
+            new("Xôi chè Bà Thìn", "1 Bát Đàn", "https://thanhnien.vn/an-che-dem-o-quan-ba-thin-nuc-tieng-pho-co-185609625.htm",
+                "Xôi chè Bà Thìn, chè bà cốt, chè đêm, xôi chè, Bát Đàn, ăn khuya",
+                "Ăn chè đêm ở đâu? Xôi chè Bà Thìn",
+                "Xôi chè Bà Thìn ở số 1 Bát Đàn, góc Bát Đàn – Hàng Bồ, bắt nguồn từ gánh chè rong của cụ Thìn từ những năm 1930 và đã qua ba đời. Nổi tiếng nhất là chè bà cốt nấu nếp cái hoa vàng với gừng; ngoài ra có chè đỗ đen, chè hoa cau, xôi chè. Quán vỉa hè đông khách đến tận khuya.",
+                "Xoi Che Ba Thin, che ba cot, late night dessert, sweet soup, Bat Dan",
+                "Where can I eat che late at night? Ba Thin",
+                "Xôi chè Bà Thìn at 1 Bát Đàn, on the corner with Hàng Bồ, grew from Mrs Thìn's street-vendor chè in the 1930s and is now in its third generation. Best known is chè bà cốt, sticky rice cooked with ginger; there is also black-bean chè, chè hoa cau and xôi chè. The pavement stall stays busy late into the night."),
+            new("Bia Hải Xồm", "5 Phan Kế Bính", "https://www.biahaixom.vn",
+                "Bia Hải Xồm, bia hơi, bia hơi Hà Nội, quán bia, Phan Kế Bính",
+                "Uống bia hơi ở đâu ngoài phố Tạ Hiện?",
+                "Bia Hải Xồm là thương hiệu bia hơi ra đời năm 1986, có khoảng chục cơ sở ở Hà Nội, trong đó có 5 Phan Kế Bính. Quán phục vụ bia hơi Hà Nội kèm đồ nhắm kiểu quán bia — trải nghiệm bia hơi của người Hà Nội, khác không khí phố Tây Tạ Hiện.",
+                "Bia Hai Xom, bia hoi, Hanoi fresh beer, beer hall, Phan Ke Binh",
+                "Where can I drink bia hoi outside Ta Hien street?",
+                "Bia Hải Xồm is a bia hơi brand founded in 1986 with about ten outlets in Hanoi, including 5 Phan Kế Bính. It serves Hanoi fresh draught beer with classic beer-hall snacks, a local bia hơi experience quite different from the backpacker buzz of Tạ Hiện."),
+        };
+
+        protected override void Up(MigrationBuilder migrationBuilder)
+        {
+            foreach (var p in Places)
+            {
+                var topic = $"{p.Name} – {p.Address}";
+                Insert(migrationBuilder, topic, "vi", p.QuestionVi, p.AnswerVi, p.KeywordsVi, p.Source);
+                Insert(migrationBuilder, topic, "en", p.QuestionEn, p.AnswerEn, p.KeywordsEn, p.Source);
+            }
+        }
+
+        protected override void Down(MigrationBuilder migrationBuilder)
+        {
+            var topics = string.Join(", ", Places.Select(p => Q($"{p.Name} – {p.Address}")));
+            migrationBuilder.Sql($"DELETE FROM hanoi_knowledge WHERE category = 'food' AND topic IN ({topics});");
+        }
+
+        private static void Insert(MigrationBuilder mb, string topic, string language,
+            string question, string answer, string keywords, string source) =>
+            mb.Sql($"""
+                INSERT INTO hanoi_knowledge (id, category, topic, question, answer, keywords, language, source, is_active, created_at)
+                VALUES ('{Guid.CreateVersion7()}', 'food', {Q(topic)}, {Q(question)}, {Q(answer)},
+                        {Q(keywords)}, {Q(language)}, {Q(source)}, true, now());
+                """);
+
+        /// <summary>Chuỗi SQL literal ('' thay cho ').</summary>
+        private static string Q(string value) => $"'{value.Replace("'", "''")}'";
+    }
+}
