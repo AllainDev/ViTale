@@ -62,7 +62,7 @@ public class JobsProbeTests
     public void Cleanup_IsNotAHostedService()
     {
         _ = _factory.CreateClient();
-        _factory.Services.GetServices<IHostedService>().OfType<MaintenanceCleanupService>().Should().BeEmpty();
+        _factory.Services.GetServices<IHostedService>().Select(s => s.GetType()).Should().NotContain(typeof(MaintenanceCleanupService));
         typeof(MaintenanceCleanupService).IsAssignableTo(typeof(BackgroundService)).Should().BeFalse();
     }
 }

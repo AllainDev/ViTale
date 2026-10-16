@@ -109,7 +109,7 @@ public class CookieFlagsTests : IDisposable
             var h = CookieHeader(res, name);
             h.Should().NotBeNull(name);
             h!.Should().StartWith(name + "=;", name);
-            h.ToLowerInvariant().Should().Contain("expires=thu, 01 jan 1970", name);
+            h!.ToLowerInvariant().Should().Contain("expires=thu, 01 jan 1970", name);
         }
     }
 }
