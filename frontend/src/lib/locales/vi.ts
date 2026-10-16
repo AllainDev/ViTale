@@ -910,7 +910,7 @@ export const vi = {
       title: "Hết lượt hỏi hôm nay",
       body: "Bạn đã dùng hết {limit} câu hỏi hôm nay. Lượt mới bắt đầu: {resetsAt}.",
       scanTitle: "Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp",
-      scanBody: "Bạn đã trò chuyện đủ {limit} câu hôm nay. Mỗi búp bê ViTale mở 50 câu mỗi ngày — hoặc hẹn bạn lượt mới lúc {resetsAt}.",
+      scanBody: "Bạn đã trò chuyện đủ {limit} câu hôm nay. Mỗi búp bê ViTale mở {premiumLimit} câu mỗi ngày — hoặc hẹn bạn lượt mới lúc {resetsAt}.",
       askGreeting: "Xin lời chào từ Nàng Tấm",
       upgrade: "Nâng cấp Premium",
       later: "Để sau",

@@ -168,6 +168,7 @@ public class ChatLimitsTests
         quota.GetProperty("mode").GetString().Should().Be("member_trial");
         quota.GetProperty("remaining").GetInt32().Should().Be(0);
         quota.GetProperty("used").GetInt32().Should().Be(5);
+        quota.GetProperty("premiumLimit").GetInt32().Should().Be(50, "màn hết lượt hứa đúng số câu búp bê mở (FINDINGS V4-004)");
 
         var sixth = await Ask(client);
         sixth.StatusCode.Should().Be(HttpStatusCode.Forbidden);

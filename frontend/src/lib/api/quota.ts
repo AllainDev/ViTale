@@ -9,6 +9,8 @@ export type QuotaStatus = {
   isPremium: boolean;
   isRegistered: boolean;
   isAnonymous: boolean;
+  /** Số câu/ngày khi có búp bê / Premium — chỉ có khi lấy từ /chat/quota (FINDINGS V4-004). */
+  premiumLimit?: number;
 };
 
 export type GreetingResponse = {
@@ -43,7 +45,7 @@ export async function getQuotaGreeting(): Promise<GreetingResponse> {
 }
 /** Chuyển quota của ChatContext (/chat/quota) sang QuotaStatus cho QuotaIndicator / QuotaExhaustedModal. */
 export function toQuotaStatus(q: {
-  mode: string; limit: number | null; remaining: number | null; resetAt: string | null; used?: number; isPremium?: boolean;
+  mode: string; limit: number | null; remaining: number | null; resetAt: string | null; used?: number; isPremium?: boolean; premiumLimit?: number;
 }): QuotaStatus {
   const limit = q.limit ?? 0;
   const remaining = q.remaining ?? 0;
@@ -56,5 +58,6 @@ export function toQuotaStatus(q: {
     isPremium: q.isPremium ?? q.mode === 'premium',
     isRegistered: q.mode !== 'guest_demo',
     isAnonymous: q.mode === 'guest_demo',
+    premiumLimit: q.premiumLimit,
   };
 }

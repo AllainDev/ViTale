@@ -16,8 +16,8 @@ type Props = {
 
 /**
  * Màn khoá khi hết lượt (V3-15): nền kính mờ, ổ khoá nét mảnh, giọng ấm (không chữ đỏ).
- * Tài khoản thường hết 5 câu ⇒ mời quét QR trên thẻ câu chuyện + `UnlockGuide compact`;
- * Premium / chủ búp bê hết 50 câu ⇒ hẹn lượt mới.
+ * Tài khoản thường hết lượt (CHAT_MEMBER_DAILY_LIMIT, mặc định 3) ⇒ mời quét QR trên thẻ câu chuyện + `UnlockGuide compact`;
+ * Premium / chủ búp bê hết lượt (CHAT_PREMIUM_DAILY_LIMIT) ⇒ hẹn lượt mới.
  */
 export function QuotaExhaustedModal({ status, onClose, onUpgrade, onAskGreeting }: Props) {
   // F-044 fix: dùng project i18n (`tr(lang)`) thay vì `useTranslations` từ next-intl.
@@ -50,8 +50,10 @@ export function QuotaExhaustedModal({ status, onClose, onUpgrade, onAskGreeting 
 
   const resetsAt = status.windowResetsAt ? new Date(status.windowResetsAt).toLocaleString(language, { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'numeric' }) : '—';
   const title = isPremiumEligible ? t.scanTitle : t.title;
-  const bodyText = (isPremiumEligible ? t.scanBody : t.body)
+  // V4-004: số câu búp bê mở lấy từ API; chưa có (backend cũ) ⇒ dùng câu chung, không hứa con số.
+  const bodyText = (isPremiumEligible && status.premiumLimit ? t.scanBody : t.body)
     .replace('{limit}', String(status.limit))
+    .replace('{premiumLimit}', String(status.premiumLimit))
     .replace('{resetsAt}', resetsAt);
 
   // Portal ra body: khung Trợ lý có transform (screen-enter) làm `fixed` neo theo khung thay vì màn hình.

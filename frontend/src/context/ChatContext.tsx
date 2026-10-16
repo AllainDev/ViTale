@@ -113,6 +113,8 @@ export interface ChatQuota {
   resetAt: string | null;
   used?: number;
   isPremium?: boolean;
+  /** Số câu/ngày khi có búp bê / Premium (CHAT_PREMIUM_DAILY_LIMIT) — màn hết lượt hiện số này (FINDINGS V4-004). */
+  premiumLimit?: number;
   /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
   locked: boolean;
 }

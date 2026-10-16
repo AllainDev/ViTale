@@ -907,7 +907,7 @@ export const en: Messages = {
       title: "Out of questions today",
       body: "You've used all {limit} questions today. Next reset: {resetsAt}.",
       scanTitle: "Scan the QR code on your story card to keep chatting",
-      scanBody: "You have used all {limit} chats for today. Every ViTale doll unlocks 50 a day — or see you again at {resetsAt}.",
+      scanBody: "You have used all {limit} chats for today. Every ViTale doll unlocks {premiumLimit} a day — or see you again at {resetsAt}.",
       askGreeting: "Get a greeting from Nàng Tấm",
       upgrade: "Upgrade to Premium",
       later: "Later",

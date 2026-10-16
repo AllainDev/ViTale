@@ -76,12 +76,15 @@ public class ChatController : BaseController
     /// <summary>V3-08: lịch sử đưa vào model — tối đa 6 tin nhắn gần nhất.</summary>
     private const int HistoryTurns = 6;
 
-    /// <summary>GET /api/v1/chat/quota — V3-08: { mode, limit, remaining, resetAt } (không tốn lượt).</summary>
+    /// <summary>
+    /// GET /api/v1/chat/quota — V3-08: { mode, limit, remaining, resetAt } (không tốn lượt).
+    /// FINDINGS V4-004: + premiumLimit (CHAT_PREMIUM_DAILY_LIMIT) — màn hết lượt hứa đúng số câu của búp bê, không ghi cứng ở FE.
+    /// </summary>
     [HttpGet("chat/quota")]
     public async Task<IActionResult> GetQuota(CancellationToken ct)
     {
         var q = await _quota.GetStatusAsync(TryGetTraveler(), ClientIpHash(), ct);
-        return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, used = q.Used, resetAt = q.ResetAt, isPremium = q.IsPremium });
+        return Ok(new { mode = q.Mode, limit = q.Limit, remaining = q.Remaining, used = q.Used, resetAt = q.ResetAt, isPremium = q.IsPremium, premiumLimit = _quota.PremiumDailyLimit });
     }
 
     /// <summary>
