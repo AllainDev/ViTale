@@ -11,3 +11,4 @@
 **/.env.*
 **/*.db
 **/*Tests/
+**/appsettings.Development.json
