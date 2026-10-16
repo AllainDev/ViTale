@@ -13,6 +13,7 @@ import { PasswordChecklist } from './PasswordChecklist';
 import { request, dollsApi, type OnlinePass, type OwnedDoll } from '../../lib/api';
 import { formatPremiumDate } from '../../lib/payments';
 import { pathFor } from '../../lib/routes';
+import { clearLocalAccountData } from '../../lib/localAccountData';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
 import { DefaultAvatar } from '../site/AccountMenu';
@@ -171,6 +172,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
 
   const onLogoutAll = async () => {
     try { await request('/auth/logout-all', { method: 'POST' }); } catch { /* vẫn đăng xuất máy này */ }
+    clearLocalAccountData(); // FINDINGS V4-013: như nút Đăng xuất — máy dùng chung
     await logout();
     setActiveScreen('auth');
   };
