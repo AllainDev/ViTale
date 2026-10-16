@@ -4,6 +4,16 @@
 
 ## Recent completions
 
+### Sửa lẫn Anh–Việt (chatbot + TTS) + stream bị dồn cục + merge origin/main — ✅ (đã test live laptop + điện thoại)
+- **Date**: 2026-10-17
+- **Feedback**: tiếng Anh tiếng Việt lẫn lộn. Nguyên nhân: (1) đoán ngôn ngữ sai — gõ không dấu "ke chuyen ho guom di" bị coi là tiếng Anh ⇒ bot trả tiếng Việt KHÔNG dấu, sai từ; "Where can I try bún chả?" coi là tiếng Việt ⇒ trả lời Anh nhưng nhãn "📍 Bản đồ"; (2) TTS đọc theo ngôn ngữ TRANG, không theo câu trả lời
+- **Sửa**: `Application/Services/LanguageDetector.cs` (đếm phiếu theo từ: từ có dấu, từ Việt không dấu, từ chức năng tiếng Anh; tên riêng viết hoa có dấu nhẹ phiếu; hoà ⇒ ngôn ngữ trang); prompt: luôn viết tiếng Việt có dấu / chỉ tiếng Anh; SSE `meta {language}` gửi trước nội dung ⇒ `feedSpeech` dùng ngôn ngữ câu trả lời
+- **Stream bị dồn cục** (phát hiện khi test TTS): MiniMax/Groq `PostAsync` tải hết body rồi mới đọc ⇒ chữ + TTS về một lúc ở cuối. Dùng `HttpCompletionOption.ResponseHeadersRead`: chữ đầu 6,0 s → 1,5 s, TTS bắt đầu ~1,3–1,9 s
+- **Giờ mở cửa**: chỉ nhắc trạng thái khi quán có dữ liệu giờ (trước đó model bịa "đang đóng")
+- **Merge origin/main** (46 commit): tts.ts theo thiết kế mới (speechChunks + MP3 tĩnh + trần ký tự) + thêm lại tham số language; bỏ gom đoạn 120 ký tự để khớp bảng MP3 tĩnh; sinh lại MP3 demo (câu demo đã sửa hết bịa) qua API local
+- **Test**: Domain 185, Application 203, integration 363, jest 565 — pass hết. Live 8 câu chéo ngôn ngữ + UI laptop (1440×900) và điện thoại (390×844): đúng ngôn ngữ chữ, nhãn link và giọng
+- **Còn mở**: data giờ 89 quán đã có (`hours_done.json`, Maison de Tet Décor đóng vĩnh viễn, Xôi Bàn Thờ tạm đóng, Cosa Nostra / Cộng Cà Phê 17 Triệu Việt Vương không còn) — chưa đổ vào DB; quán mới ngoài phố cổ đang tìm
+
 ### Giờ mở cửa + link chỉ đường + script soát quán + sửa hydration — 🟡 code xong, chờ data (chưa commit)
 - **Date**: 2026-10-16/17
 - **Giờ mở cửa**: cột `opening_hours` (dạng "Mo-Su 06:00-10:00; Mo off"), `Application/Services/OpeningHours.cs` (ca qua nửa đêm, ngày nghỉ, cả ngày; sai định dạng ⇒ coi như không biết). `NearbyPlaces.Pick` xếp quán đang đóng xuống cuối (không loại — khách có thể hỏi trước), prompt ghi "đang mở, đóng lúc …" / "đang đóng, mở lại lúc …" theo giờ Hà Nội (UTC+7). Chưa có migration cột + dữ liệu giờ (agent đang lấy giờ 89 quán từ Google Maps)
