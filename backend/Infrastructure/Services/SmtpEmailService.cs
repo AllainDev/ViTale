@@ -98,7 +98,7 @@ public class SmtpEmailService : IEmailService
     {
         ["Order"] = ("Order", "Đặt hàng"),
         ["ProductQuestion"] = ("Product question", "Hỏi về sản phẩm"),
-        ["AccountSupport"] = ("Account support", "Hỗ trợ tài khoản"),
+        ["AccountSupport"] = ("Account help", "Hỗ trợ tài khoản"), // FINDINGS V4-011: cùng chữ với form Liên hệ
         ["Other"] = ("Other", "Khác"),
     };
 
