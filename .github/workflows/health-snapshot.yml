@@ -1,6 +1,6 @@
 # V3-21: do suc khoe he thong. V4-T0: 12 gio/lan (tiet kiem phut Actions + gio chay Neon).
-# Goi thang api.vitale.com.vn vi proxy vitale.com.vn/api chua chay (V4-T7). Khi T7 bat REQUIRE_PROXY_SECRET=true
-# thi doi URL ve https://vitale.com.vn/api/v1/internal/health/snapshot.
+# V4-09: goi qua proxy vitale.com.vn/api/v1 (Worker `vitale`) - Cloud Run chi nhan request qua proxy
+# khi REQUIRE_PROXY_SECRET=true; proxy giu nguyen header X-Health-Secret.
 # Can GitHub Secret HEALTH_SNAPSHOT_SECRET = gia tri bien HEALTH_SNAPSHOT_SECRET tren Cloud Run.
 name: health-snapshot
 
@@ -22,4 +22,4 @@ jobs:
         run: |
           curl -fsS --max-time 90 -X POST \
             -H "X-Health-Secret: ${HEALTH_SECRET}" \
-            https://api.vitale.com.vn/api/v1/internal/health/snapshot
+            https://vitale.com.vn/api/v1/internal/health/snapshot
