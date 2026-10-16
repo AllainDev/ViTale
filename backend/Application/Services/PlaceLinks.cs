@@ -11,36 +11,51 @@ namespace Application.Services;
 ///
 /// <para>Quy ước: bài KB category "food" là một địa điểm khi topic có dạng "Tên quán – số nhà phố".
 /// Chỉ gắn link khi câu trả lời nhắc tên quán HOẶC địa chỉ (so không dấu, không hoa thường, nguyên cụm từ) —
-/// model hay viết tên khác đi ("Phở Gia Truyền" thay vì "Phở Bát Đàn") nhưng vẫn chép đúng địa chỉ.</para>
+/// model hay viết tên khác đi ("Phở Gia Truyền" thay vì "Phở Bát Đàn") nên khớp thêm cột aliases và địa chỉ.</para>
 /// </summary>
 public static class PlaceLinks
 {
     public const string Marker = "📍";
     private const int MaxLinks = 3;
 
-    public static string Append(string answer, IEnumerable<HanoiKnowledgeChunk> chunks, string language)
+    /// <param name="origin">Biết khách đang ở đâu (GPS / chỗ khách nhắc) ⇒ link chỉ đường từ đó tới quán.</param>
+    public static string Append(string answer, IEnumerable<HanoiKnowledgeChunk> chunks, string language,
+        NearbyPlaces.Origin? origin = null)
     {
+        var inv = CultureInfo.InvariantCulture;
+        string Url(string query) => origin is null
+            ? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}"
+            : string.Create(inv, $"https://www.google.com/maps/dir/?api=1&origin={origin.Lat},{origin.Lon}&destination={Uri.EscapeDataString(query)}");
         var folded = Fold(answer);
         var links = chunks
             .Where(c => c.Category == "food")
-            .Select(c => c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries))
-            .Where(p => p.Length == 2 && p[0].Length > 0 && (Mentions(folded, p[0]) || Mentions(folded, p[1])))
-            .Select(p => $"[{p[0]}](https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString($"{p[0]}, {p[1]}, Hà Nội")})")
+            .Select(c => (Parts: c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries), Aliases: SplitAliases(c.Aliases)))
+            .Where(x => x.Parts.Length == 2 && x.Parts[0].Length > 0
+                        && x.Parts.Concat(x.Aliases).Any(name => Mentions(folded, name)))
+            .Select(x => x.Parts)
+            .Select(p => $"[{p[0]}]({Url($"{p[0]}, {p[1]}, Hà Nội")})")
             .Distinct()
             .Take(MaxLinks)
             .ToList();
         if (links.Count == 0) return answer;
 
-        var label = language == "en" ? "Map" : "Bản đồ";
+        var label = (language == "en", origin is null) switch
+        {
+            (true, true) => "Map", (true, false) => "Directions",
+            (false, true) => "Bản đồ", (false, false) => "Chỉ đường",
+        };
         return $"{answer.TrimEnd()}\n\n{Marker} {label}: {string.Join(" · ", links)}";
     }
 
+    private static IEnumerable<string> SplitAliases(string? aliases) =>
+        (aliases ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
     /// <summary>Có cụm `phrase` đứng riêng (không dính chữ/số hai bên: "1 Chân Cầm" không khớp "21 Chân Cầm").</summary>
-    private static bool Mentions(string folded, string phrase) =>
+    internal static bool Mentions(string folded, string phrase) =>
         Regex.IsMatch(folded, $@"(?<![\p{{L}}\d]){Regex.Escape(Fold(phrase))}(?![\p{{L}}\d])");
 
     /// <summary>Bỏ dấu + chữ thường: "Phở Thìn" ≈ "pho thin".</summary>
-    private static string Fold(string s)
+    internal static string Fold(string s)
     {
         var sb = new StringBuilder(s.Length);
         foreach (var ch in s.Normalize(NormalizationForm.FormD))

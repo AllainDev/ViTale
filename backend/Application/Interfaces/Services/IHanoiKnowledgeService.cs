@@ -25,4 +25,9 @@ public interface IHanoiKnowledgeService
         string topic,
         string language,
         CancellationToken ct = default);
+
+    /// <summary>Mọi quán ăn đang hoạt động có toạ độ — để chọn quán gần vị trí khách (NearbyPlaces).</summary>
+    Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(
+        string language,
+        CancellationToken ct = default);
 }

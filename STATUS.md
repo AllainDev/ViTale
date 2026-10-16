@@ -4,6 +4,36 @@
 
 ## Recent completions
 
+### Giờ mở cửa + link chỉ đường + script soát quán + sửa hydration — 🟡 code xong, chờ data (chưa commit)
+- **Date**: 2026-10-16/17
+- **Giờ mở cửa**: cột `opening_hours` (dạng "Mo-Su 06:00-10:00; Mo off"), `Application/Services/OpeningHours.cs` (ca qua nửa đêm, ngày nghỉ, cả ngày; sai định dạng ⇒ coi như không biết). `NearbyPlaces.Pick` xếp quán đang đóng xuống cuối (không loại — khách có thể hỏi trước), prompt ghi "đang mở, đóng lúc …" / "đang đóng, mở lại lúc …" theo giờ Hà Nội (UTC+7). Chưa có migration cột + dữ liệu giờ (agent đang lấy giờ 89 quán từ Google Maps)
+- **Chỉ đường**: có vị trí (GPS / chỗ khách nhắc) ⇒ PlaceLinks gắn "📍 Chỉ đường" (maps/dir từ vị trí đó) thay "📍 Bản đồ"; `ChatPrompt.Origin`
+- **Prompt**: câu cảm nhận về quán chỉ lấy từ bài KB của quán (không tự thêm khu phố / năm / khách nổi tiếng / không khí)
+- **`scripts/check_places.py`**: soát quán food với Google Places API (New) — báo đóng vĩnh viễn / tạm đóng / không thấy / lệch > 200 m / đổi giờ, `--sql` ghi UPDATE giờ; không tự sửa DB. Cần `GOOGLE_MAPS_API_KEY`; `--selftest` đã chạy OK, chưa chạy với API thật
+- **Hydration**: style inline của `<body>` bị trình duyệt chuẩn hoá lại trước khi hydrate ⇒ chuyển sang `globals.css` (ngoài @layer, giữ nền trong suốt). Đã kiểm /vi/dolls, /en/dolls, /vi/discover: hết lỗi
+- **Đang chờ**: giờ + tình trạng 89 quán (gồm soát Chả cá Lã Vọng), quán mới ngoài phố cổ (Cầu Giấy/Mỹ Đình, Tây Hồ/Ba Đình/Long Biên, Đống Đa/Hai Bà Trưng/Thanh Xuân). WebSearch trong phiên lỗi model ⇒ agent dùng MiniMax web_search + curl
+- **Test**: Application NearbyPlaces/PlaceLinks/ChatPrompt pass (+giờ mở cửa, +chỉ đường), jest 459/459
+
+### Gợi ý quán theo vị trí khách + alias quán + TTS gom đoạn + temperature kể chuyện — ✅ (chưa commit, đã test live)
+- **Date**: 2026-10-16
+- **Quán gần** (`Application/Services/NearbyPlaces.cs`, `ChatPromptBuilder.BuildNearbySectionAsync`): câu hỏi ăn uống (`QueryIntent.IsFood`) ⇒ chọn vị trí theo thứ tự: chỗ khách nhắc trong câu (37 địa danh VI/EN + tên quán + tên phố có quán, phải có từ chỉ chỗ "gần/ở/near…" đứng trước) > GPS trình duyệt (chỉ khi trong Hà Nội) > hỏi "gần đây" mà không có vị trí ⇒ model hỏi khách đang ở đâu. Nhắc món ⇒ lọc quán bán món đó (không có ⇒ nói thật + quán gần); không nhắc ⇒ tối đa 3 quán trong 2 km. Prompt ghi khoảng cách + phút đi bộ; quán gần gộp vào KbChunks ⇒ có link Maps
+- **Frontend** (`ChatContext`): khách gõ "gần đây / near me" mà chưa có GPS ⇒ tự xin quyền vị trí trước khi gửi; `requestGps` trả về toạ độ
+- **Migration `20261016040000_AddPlaceLocations`**: cột `aliases`, `latitude`, `longitude`; toạ độ 88/89 quán (Google Maps 10/2026), alias cho 18 quán (Phở Gia Truyền, Bảo Quyên, Bún chả Obama, Café Giảng…). Snapshot model cập nhật 3 cột. **Chả cá Lã Vọng – 14 Chả Cá: Google Maps không còn listing ⇒ để trống toạ độ, cần soát quán còn mở không**
+- **PlaceLinks**: khớp cả alias ⇒ model viết tên ngắn vẫn có link
+- **TTS** (`tts.ts`): đoạn đầu ≥ 40 ký tự (đọc sớm), các đoạn sau gom ≥ 120 ký tự ⇒ ít request
+- **Temperature**: kể chuyện / lịch sử 0.3, còn lại 0.5 (`ChatPrompt.Temperature`)
+- **Live**: "đang ở Hồ Gươm" (3 quán ~300 m, khớp tính SQL), "cà phê gần Nhà thờ Lớn" (Đinh/Lâm/Giảng 500–800 m), "near West Lake" (EN), "bún chả gần đây" không GPS → hỏi vị trí; có GPS Lò Đúc → Hương Liên ~200 m; kể chuyện Hồ Gươm bám KB
+- **Test**: Domain 185/185, Application 174/174 (+NearbyPlaces, alias, builder), integration 255/255, jest 459/459 (+1 gom đoạn TTS)
+
+### Thêm 34 quán + chặn data cũ + TTS bỏ dòng bản đồ — ✅ (chưa commit, đã test live)
+- **Date**: 2026-10-16
+- **Migration `20261016030000_MoreHanoiFood`**: 34 quán × VI+EN cho các món chưa có (bánh mì, bún riêu, bún bò Nam Bộ, bún thang, bún đậu, ốc, bánh đa cua, lẩu, nem, cháo, quà chiều, cà phê, kem, chè, bia hơi); mỗi quán ≥ 1 nguồn uy tín (Michelin / báo lớn / trang chính thức). Kem Tràng Tiền: cửa hàng 35 Tràng Tiền dừng bán từ 15/9/2026 ⇒ ghi 18 Hàng Bài. KB food: 89 quán
+- **Giao diện**: dòng "📍 Bản đồ" hiện đúng, bấm được trên desktop + mobile, giữ trong lịch sử chat. `tts.ts` không gửi TTS cho đoạn chỉ có thẻ / dòng bản đồ (trước tốn 1 request trả 204)
+- **Chặn data cũ**: `scripts/insert_kb_v0*.sql`, `insert_accessories*`, `dedupe_hanoi_kb.sql` chuyển vào `scripts/legacy-kb/` + README "không chạy lại"; `tools/GenerateHanoiKb` thoát ngay nếu không có cờ `--legacy-i-know-kb-is-curated`
+- **Live**: bánh mì, Kem Tràng Tiền (trả lời đúng việc đã đóng 35 Tràng Tiền), ốc (EN), bún riêu — đúng data, có link; "bún bò Huế" (chưa có) → không bịa
+- **Còn mở**: hydration mismatch ở `<body style>` layout gốc (có từ trước, không liên quan)
+- **Test**: Domain 185/185, Application 156/156, integration 255/255, jest 458/458
+
 ### Data quán ăn đã soát + link Google Maps (giai đoạn 1 phản hồi nhà hàng) — ✅ (đã test live)
 - **Date**: 2026-10-16
 - **Soát 63 quán** (4 agent, đối chiếu guide.michelin.com, VnExpress/Dân Trí/Thanh Niên, trang chính thức): sai Michelin (Ưu Đàm, Hà Thành Mansion, Lamai Garden "1 sao" — thật ra Bib Gourmand/Selected; Bà Hoành, Đắc Kim "Bib" — thật ra Selected), sai địa chỉ (Đông Thịnh, Mr Bảy ở Hàng Điếu không phải Hàng Dầu; Thanh Vân 14 không phải 12 Hàng Gà), sai món (Luk Lak "Campuchia", Xới Cơm "cơm tấm"), quán bịa ("Chả cá Hồ Tây 1 Nguyễn Đình Thi"), đã đóng (La Verticale, Mậu Dịch Số 37)

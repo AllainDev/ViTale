@@ -7,6 +7,8 @@ export interface ChatMessage {
   tags?: string[];
   toolCalls?: string[];
   kbSources?: string[];
+  /** Ngôn ngữ câu trả lời do server đoán từ câu hỏi (có thể khác ngôn ngữ trang) — chọn giọng đọc TTS. */
+  language?: 'vi' | 'en';
   timestamp: number;
 }
 

@@ -126,8 +126,7 @@ public class ChatController : BaseController
     /// <summary>
     /// V-32.8c: Phát hiện ngôn ngữ câu hỏi user (priority 1), fallback sang FE toggle (priority 2).
     ///
-    /// <para>Heuristic: Tiếng Việt được nhận diện bằng (a) chữ có dấu thanh + dấu mũ/hooks (ă, â, ê, ô, ơ, ư, đ)
-    /// HOẶC (b) ≥ 3 trong tập từ khóa Việt phổ biến. Tiếng Anh khi ≥ 70% token là alphabet A-Z.</para>
+    /// <para>Đoán bằng <see cref="LanguageDetector"/> (đếm phiếu theo từ, nhận cả tiếng Việt gõ không dấu).</para>
     ///
     /// <para>Quy tắc ưu tiên theo yêu cầu V-32.8c của user:
     /// <list type="number">
@@ -138,67 +137,10 @@ public class ChatController : BaseController
     /// </summary>
     internal static string ResolveUserLanguage(string? userMessage, string? toggleLanguage)
     {
-        var detected = DetectUserLanguage(userMessage);
+        var detected = LanguageDetector.Detect(userMessage);
         if (detected != null) return detected;
         if (!string.IsNullOrWhiteSpace(toggleLanguage)) return toggleLanguage!;
         return "vi";
-    }
-
-    /// <summary>
-    /// Detect primary language of a user message. Returns "vi", "en", or null if uncertain.
-    /// </summary>
-    private static string? DetectUserLanguage(string? message)
-    {
-        if (string.IsNullOrWhiteSpace(message)) return null;
-        var text = message.Trim();
-
-        // Signal 1: specifically Vietnamese letters (ă, â, ê, ô, ơ, ư, đ).
-        int viSignals = 0;
-        int totalLetters = 0;
-        foreach (var ch in text)
-        {
-            if (!char.IsLetter(ch)) continue;
-            totalLetters++;
-            if (ch == 'đ' || ch == 'Đ' ||
-                ch == 'ă' || ch == 'Ă' || ch == 'â' || ch == 'Â' ||
-                ch == 'ê' || ch == 'Ê' || ch == 'ô' || ch == 'Ô' ||
-                ch == 'ơ' || ch == 'Ơ' || ch == 'ư' || ch == 'Ư')
-            {
-                viSignals++;
-            }
-        }
-        if (totalLetters == 0) return null;
-        // >5% letters are Vietnamese-specific → very likely Vietnamese
-        if (viSignals * 20 >= totalLetters) return "vi";
-
-        // Signal 2: Vietnamese keywords (lowercase match, substring OK).
-        var lower = text.ToLowerInvariant();
-        string[] viKeywords = { "là", "gì", "của", "cho", "tôi", "mình", "về", "với", "không", "được", "có", "một", "những", "này", "kể", "về" };
-        int viHits = 0;
-        foreach (var kw in viKeywords)
-        {
-            if (lower.Contains(kw, StringComparison.Ordinal)) viHits++;
-        }
-        if (viHits >= 3) return "vi";
-
-        // Signal 3: English-dominant (≥70% tokens are pure ASCII letters ≥3 chars).
-        var tokens = text.Split(new[] { ' ', '\t', '.', ',', '?', '!', ';', ':' }, StringSplitOptions.RemoveEmptyEntries);
-        int engHits = 0, engCandidates = 0;
-        foreach (var t in tokens)
-        {
-            var tc = t.Trim();
-            if (tc.Length < 3) continue;
-            engCandidates++;
-            bool allAsciiLetters = true;
-            foreach (var c in tc)
-            {
-                if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))) { allAsciiLetters = false; break; }
-            }
-            if (allAsciiLetters) engHits++;
-        }
-        if (engCandidates >= 2 && engHits * 10 >= engCandidates * 7) return "en";
-
-        return null;
     }
 
     /// <summary>
@@ -253,7 +195,7 @@ public class ChatController : BaseController
         };
 
         // 3. Build system prompt (retrieves KB, formats sections)
-        var (systemPrompt, kbChunks) = await _promptBuilder.BuildAsync(ctx, ct);
+        var (systemPrompt, kbChunks, temperature, origin) = await _promptBuilder.BuildAsync(ctx, ct);
 
         // 4. Build conversation history (V3-08: ≤ 6 tin, tin khách bọc thẻ)
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
@@ -267,7 +209,7 @@ public class ChatController : BaseController
             Tools: supportsTools ? ToolDefinitions.All : null,
             Model: "",
             MaxTokens: 800,
-            Temperature: 0.5
+            Temperature: temperature
         ), ct);
 
         // 6. Execute tool calls if any
@@ -297,7 +239,7 @@ public class ChatController : BaseController
                 Tools: null,
                 Model: "",
                 MaxTokens: 800,
-                Temperature: 0.5
+                Temperature: temperature
             ), ct);
             finalContent = secondResp.Content;
             tokensUsed += secondResp.PromptTokens + secondResp.CompletionTokens;
@@ -311,7 +253,7 @@ public class ChatController : BaseController
         finalContent = StripHtmlTags(finalContent);
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
-        finalContent = PlaceLinks.Append(syncCorrected, kbChunks, language);
+        finalContent = PlaceLinks.Append(syncCorrected, kbChunks, language, origin);
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -331,6 +273,7 @@ public class ChatController : BaseController
         return Ok(new
         {
             message = finalContent,
+            language,
             action = tags.Length > 0 ? string.Join(",", tags) : null,
             audioUrl = (string?)null,
             toolCalls = invokedTools,
@@ -376,6 +319,9 @@ public class ChatController : BaseController
         Response.Headers.CacheControl = "no-cache";
         Response.Headers.Connection = "keep-alive";
         Response.Headers["X-Accel-Buffering"] = "no"; // disable proxy buffering
+        // Ngôn ngữ câu trả lời (đoán từ câu hỏi, có thể khác ngôn ngữ trang) — gửi trước nội dung để
+        // frontend đọc TTS đúng giọng ngay từ câu đầu.
+        await WriteSseEvent("meta", new { language });
 
         // 1. Session
         var session = await GetOrCreateSessionAsync(request, traveler, ct);
@@ -391,7 +337,7 @@ public class ChatController : BaseController
             PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
             ToolsAvailable = _provider.SupportsToolCalling
         };
-        var (systemPrompt, kbChunks) = await _promptBuilder.BuildAsync(ctx, ct);
+        var (systemPrompt, kbChunks, temperature, origin) = await _promptBuilder.BuildAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
         var messages = BuildMessages(history, request.Message);
@@ -414,7 +360,7 @@ public class ChatController : BaseController
                 Tools: ToolDefinitions.All,
                 Model: "",
                 MaxTokens: 800,
-                Temperature: 0.5
+                Temperature: temperature
             ), ct);
             totalPrompt = firstResp.PromptTokens;
             totalCompletion = firstResp.CompletionTokens;
@@ -450,7 +396,7 @@ public class ChatController : BaseController
         try
         {
             // M3.x dùng ~150-300 token cho reasoning; để lại 1200+ cho content.
-            // Temperature 0.5 thay vì 0.7 — ít lang man, trả lời nhanh hơn.
+            // Temperature 0.5 (kể chuyện 0.3 — ChatPromptBuilder) thay vì 0.7 — ít lang man, bớt bịa.
             // V-32.13a: per-chunk post-processor (RunCheapPasses). Tại sao per-chunk:
             //   1) Fix "all at once" UX — user thấy text đã clean ngay khi stream về, không đợi
             //      `corrected_content` event ở cuối stream rồi snap-to-full.
@@ -469,7 +415,7 @@ public class ChatController : BaseController
                 // dài sẽ bị mid-truncation trước khi CapLength fire.
                 ReasoningEffort: null, // V-32.13b: MiniMax provider dùng default "minimal".
                 MaxTokens: 600,
-                Temperature: 0.5
+                Temperature: temperature
             ), ct))
             {
                 switch (chunk.Kind)
@@ -569,7 +515,7 @@ public class ChatController : BaseController
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
         // Link Google Maps cho quán được nhắc tới — gửi qua corrected_content như các bản sửa khác.
-        var withLinks = PlaceLinks.Append(streamCorrected, kbChunks, language);
+        var withLinks = PlaceLinks.Append(streamCorrected, kbChunks, language, origin);
         streamChanged |= !ReferenceEquals(withLinks, streamCorrected);
         streamCorrected = withLinks;
         var tags = ActionTagRegex.Matches(streamCorrected)

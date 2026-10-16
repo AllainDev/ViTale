@@ -30,6 +30,24 @@ public class PlaceLinksTests
     }
 
     [Fact]
+    public void Append_MatchesAlias()
+    {
+        var chunks = new[] { new HanoiKnowledgeChunk("Bánh mì Lãn Ông – 2 Lãn Ông", "Q", "A", null, "food", "Bảo Quyên, Bánh mì Lãn Ông") };
+
+        PlaceLinks.Append("Ghé **Bảo Quyên** nhé!", chunks, "vi").Should().Contain("[Bánh mì Lãn Ông](");
+    }
+
+    [Fact]
+    public void Append_WithOrigin_LinksDirections()
+    {
+        var chunks = new[] { Food("Phở Thìn – 13 Lò Đúc") };
+
+        var result = PlaceLinks.Append("Ăn Phở Thìn nhé.", chunks, "vi", new NearbyPlaces.Origin("Hồ Gươm", 21.0287, 105.8521));
+
+        result.Should().EndWith("📍 Chỉ đường: [Phở Thìn](https://www.google.com/maps/dir/?api=1&origin=21.0287,105.8521&destination=Ph%E1%BB%9F%20Th%C3%ACn%2C%2013%20L%C3%B2%20%C4%90%C3%BAc%2C%20H%C3%A0%20N%E1%BB%99i)");
+    }
+
+    [Fact]
     public void Append_IgnoresNonPlaceChunks()
     {
         var chunks = new[]

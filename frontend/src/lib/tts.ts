@@ -26,10 +26,14 @@ export function isSpeechPlaying(): boolean {
 }
 
 // ── Đọc trực tiếp theo câu ───────────────────────────────────────────────────
-/** Đoạn ngắn hơn mức này thì gom với câu sau (tránh gọi TTS cho "1." hay "Ừ."). */
+/** Đoạn ngắn hơn mức này thì gom với câu sau (tránh gọi TTS cho "1." hay "Ừ."). Đoạn đầu ngắn ⇒ bắt đầu đọc sớm. */
 const MIN_CHUNK = 40;
+/** Đoạn sau đoạn đầu: gom nhiều câu ⇒ ít request TTS hơn (rate limit 20/phút), câu đầu đang đọc che độ trễ. */
+const MIN_CHUNK_LATER = 120;
 /** Ranh giới câu: dấu kết câu + khoảng trắng, hoặc xuống dòng. */
 const BOUNDARY = /[.!?…:;](?=\s)|\n/g;
+/** Phần không đọc: thẻ hành động và dòng link bản đồ server gắn (PlaceLinks). */
+const SILENT = /\[[A-Z]+\]|📍[^\n]*/g;
 
 interface Chunk { start: number; end: number; url: Promise<string | null> }
 interface Live {
@@ -48,12 +52,12 @@ interface Live {
 let live: Live | null = null;
 
 /** Phần câu đã trọn trong `rest` (độ dài cắt), hoặc 0 nếu chưa đủ. */
-export function sentenceCut(rest: string, done: boolean): number {
+export function sentenceCut(rest: string, done: boolean, min = MIN_CHUNK): number {
   if (done) return rest.length;
   let cut = 0;
   for (const m of rest.matchAll(BOUNDARY)) {
     const end = m.index! + m[0].length;
-    if (end >= MIN_CHUNK) { cut = end; break; }
+    if (end >= min) { cut = end; break; }
   }
   return cut;
 }
@@ -134,13 +138,13 @@ export function feedSpeech(id: string, text: string, done: boolean, language = '
   // Bản sửa của server có thể làm ngắn chữ ⇒ không lùi offset, chỉ đọc phần mới.
   while (text.length > l.offset) {
     const rest = text.slice(l.offset);
-    const cut = sentenceCut(rest, done);
+    const cut = sentenceCut(rest, done, l.offset === 0 ? MIN_CHUNK : MIN_CHUNK_LATER);
     if (cut === 0) break;
     const start = l.offset;
     l.offset += cut;
     const chunk = rest.slice(0, cut).trim();
-    // Đoạn chỉ có thẻ hành động ([WAVE]…) ⇒ không có gì để đọc, khỏi tốn 1 request (rate limit 20/phút).
-    if (chunk && !/^(\s*\[[A-Z]+\])+\s*$/.test(chunk)) l.queue.push({ start, end: l.offset, url: fetchTts(chunk, language) });
+    // Đoạn chỉ có thẻ hành động ([WAVE]…) / dòng "📍 Bản đồ" ⇒ không có gì để đọc, khỏi tốn 1 request (rate limit 20/phút).
+    if (chunk.replace(SILENT, '').trim()) l.queue.push({ start, end: l.offset, url: fetchTts(chunk, language) });
     else l.revealed = Math.max(l.revealed, l.offset);
   }
   if (done) l.done = true;

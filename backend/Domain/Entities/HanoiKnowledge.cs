@@ -18,6 +18,13 @@ public class HanoiKnowledge
     public string Language { get; private set; } = string.Empty;
     public string? Source { get; private set; }
     public bool IsActive { get; private set; }
+    /// <summary>Tên gọi khác của quán (phẩy ngăn cách) — PlaceLinks nhận ra khi câu trả lời gọi tắt.</summary>
+    public string? Aliases { get; private set; }
+    /// <summary>Toạ độ quán (category food) — gợi ý quán gần vị trí khách.</summary>
+    public double? Latitude { get; private set; }
+    public double? Longitude { get; private set; }
+    /// <summary>Giờ mở cửa dạng "Mo-Su 06:00-10:00; Mo off" (xem Application.Services.OpeningHours).</summary>
+    public string? OpeningHours { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     protected HanoiKnowledge() { }

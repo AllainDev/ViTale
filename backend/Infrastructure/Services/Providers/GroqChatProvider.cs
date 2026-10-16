@@ -121,8 +121,12 @@ public class GroqChatProvider : IChatProvider
         string? postError = null;
         try
         {
-            response = await _http.PostAsync("chat/completions",
-                new StringContent(json, Encoding.UTF8, "application/json"), ct);
+            // ResponseHeadersRead: PostAsync mặc định tải HẾT body rồi mới trả về ⇒ cả câu trả lời
+            // dồn về một lúc, mất stream (chữ hiện cả cục, TTS không đọc được theo câu).
+            response = await _http.SendAsync(new HttpRequestMessage(HttpMethod.Post, "chat/completions")
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json"),
+            }, HttpCompletionOption.ResponseHeadersRead, ct);
         }
         catch (Exception ex)
         {

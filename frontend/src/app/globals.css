@@ -884,3 +884,7 @@ html[data-jn-dark] .site-header[data-transparent="true"] .nav-link::after { back
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .btn-glass:hover { background: var(--glass-bg-strong); }
+
+/* Thay cho style inline cũ trên <body> ở layout gốc. Ngoài @layer ⇒ thắng body { background:#f5f3ef } trong @layer base,
+   giống style inline trước đây (nền trong suốt để nền từng trang hiện ra). */
+body { margin: 0; padding: 0; background: transparent; color: var(--color-muc); }

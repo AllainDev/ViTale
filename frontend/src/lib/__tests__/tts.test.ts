@@ -37,6 +37,23 @@ describe('feedSpeech', () => {
     expect(bodies).toEqual([a.trim(), b]);
   });
 
+  it('đoạn đầu cắt sớm (≥40), đoạn sau gom câu tới ≥120 ký tự ⇒ ít request', () => {
+    const a = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. ';
+    const b = 'Sáng sớm người ta đi bộ quanh hồ. ';
+    const c = 'Tháp Rùa đứng giữa hồ từ thế kỷ 19. ';
+    const d = 'Cầu Thê Húc đỏ rực dẫn vào đền Ngọc Sơn trên đảo Ngọc. Tối';
+    feedSpeech('m6', a + b + c + d, false);
+    expect(bodies).toEqual([a.trim(), (b + c + 'Cầu Thê Húc đỏ rực dẫn vào đền Ngọc Sơn trên đảo Ngọc.').trim()]);
+  });
+
+  it('đoạn chỉ có thẻ hành động / dòng bản đồ ⇒ không gọi TTS', () => {
+    const a = 'Ghé Bún chả Hương Liên ở 24 Lê Văn Hưu nhé! ';
+    feedSpeech('m5', a, false);
+    // corrected_content cuối stream gắn thêm thẻ + dòng bản đồ ⇒ phần đuôi mới không có gì để đọc
+    feedSpeech('m5', a + '[SMILE]\n\n📍 Bản đồ: [Bún chả Hương Liên](https://maps.example)', true);
+    expect(bodies).toEqual([a.trim()]);
+  });
+
   it('chữ chờ giọng: chưa đọc câu nào ⇒ ghìm ở 0; câu trả lời khác hoặc đã dừng ⇒ không ghìm', () => {
     feedSpeech('m2', 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. Sáng sớm', false);
     expect(revealLimit('m2')).toBe(0);

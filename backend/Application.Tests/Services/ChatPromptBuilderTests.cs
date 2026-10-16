@@ -17,6 +17,10 @@ public class ChatPromptBuilderTests
         // V-32.9f: stub for new GetByTopicAsync — not exercised by ChatPromptBuilder tests.
         public Task<HanoiKnowledgeChunk?> GetByTopicAsync(string topic, string language, CancellationToken ct = default)
             => Task.FromResult<HanoiKnowledgeChunk?>(null);
+
+        public List<HanoiKnowledgeChunk> Places { get; set; } = new();
+        public Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(string language, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Places);
     }
 
     private ChatPromptBuilder MakeSut(List<HanoiKnowledgeChunk>? chunks = null)
@@ -184,5 +188,67 @@ public class ChatPromptBuilderTests
         prompt.Should().NotContain("`## ...`", "từng vừa cấm header vừa bảo mở đầu bằng header");
         prompt.Should().NotContain("Tables chỉ khi user yêu cầu");
         prompt.Should().NotContain("HồGươm", "ví dụ từ dính trong prompt chỉ mồi model bắt chước");
+    }
+
+    [Fact]
+    public async Task Build_FoodQuestionWithGps_ListsNearestPlaceWithDistance_AndAddsItToKbChunks()
+    {
+        var kb = new FakeKbService
+        {
+            Places = { new("Phở Thìn – 13 Lò Đúc", "Q", "Phở bò tái lăn.", null, "food", null, 21.0185, 105.8556) }
+        };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var result = await sut.BuildAsync(new ChatPromptContext("ăn gì gần đây?", "vi", 21.0186, 105.8556, null), CancellationToken.None);
+
+        result.SystemPrompt.Should().Contain("=== QUÁN GẦN vị trí hiện tại của bạn ===").And.Contain("[Phở Thìn – 13 Lò Đúc] — ~50 m (1 phút đi bộ)");
+        result.KbChunks.Should().ContainSingle(c => c.Topic == "Phở Thìn – 13 Lò Đúc");
+        result.Temperature.Should().Be(0.5);
+    }
+
+    [Fact]
+    public async Task Build_NearMeWithoutLocation_AsksWhereUserIs()
+    {
+        var result = await MakeSut().BuildAsync(new ChatPromptContext("quán ăn gần đây?", "vi", null, null, null), CancellationToken.None);
+
+        result.SystemPrompt.Should().Contain("=== VỊ TRÍ ===").And.NotContain("QUÁN GẦN");
+    }
+
+    [Fact]
+    public async Task Build_Story_UsesLowerTemperature()
+    {
+        var result = await MakeSut().BuildAsync(new ChatPromptContext("Kể chuyện Hồ Gươm", "vi", null, null, null), CancellationToken.None);
+
+        result.Temperature.Should().Be(0.3);
+    }
+
+    [Fact]
+    public async Task Build_NearbyWithoutHours_SaysNothingAboutOpenStatus()
+    {
+        var kb = new FakeKbService
+        {
+            Places = { new("Phở Thìn – 13 Lò Đúc", "Q", "Phở bò tái lăn.", null, "food", null, 21.0185, 105.8556) }
+        };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var result = await sut.BuildAsync(new ChatPromptContext("ăn gì gần đây?", "vi", 21.0186, 105.8556, null), CancellationToken.None);
+
+        result.SystemPrompt.Should().NotContain("Trạng thái mở/đóng", "không có giờ mà vẫn nhắc ⇒ model bịa \"đang đóng\"");
+    }
+
+    [Fact]
+    public async Task Build_NearbyWithHours_ShowsStatusAtLocalTime()
+    {
+        var kb = new FakeKbService
+        {
+            Places = { new("Phở Thìn – 13 Lò Đúc", "Q", "Phở bò tái lăn.", null, "food", null, 21.0185, 105.8556, "Mo-Su 06:00-10:00") }
+        };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var result = await sut.BuildAsync(new ChatPromptContext("ăn gì gần đây?", "vi", 21.0186, 105.8556, null)
+            { LocalNow = new DateTime(2026, 10, 14, 12, 0, 0) }, CancellationToken.None);
+
+        result.SystemPrompt.Should().Contain("[Phở Thìn – 13 Lò Đúc] — ~50 m (1 phút đi bộ) — hôm nay đã đóng cửa")
+            .And.Contain("12:00 giờ Hà Nội");
     }
 }

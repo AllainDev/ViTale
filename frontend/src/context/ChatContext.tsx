@@ -37,7 +37,7 @@ interface ChatContextValue {
   language: Language;
   setLanguage: (lang: Language) => void;
   gps: { lat: number; lon: number } | null;
-  requestGps: () => Promise<void>;
+  requestGps: () => Promise<{ lat: number; lon: number } | null>;
   /** V3-08: quota theo tài khoản (giờ VN). null = chưa load. */
   quota: ChatQuota | null;
   refreshQuota: () => Promise<void>;
@@ -75,7 +75,7 @@ const ChatContext = createContext<ChatContextValue>({
   language: 'vi',
   setLanguage: () => {},
   gps: null,
-  requestGps: async () => {},
+  requestGps: async () => null,
   quota: null,
   refreshQuota: async () => {},
   requestGreeting: async () => {},
@@ -112,6 +112,12 @@ export interface ChatQuota {
 type ServerQuota = Omit<ChatQuota, 'locked'>;
 
 const isLocked = (q: ServerQuota) => q.remaining === 0;
+
+/** "gần đây", "near me"… (bỏ dấu, khớp QueryIntent.IsNearMe ở backend). */
+export function asksNearMe(text: string): boolean {
+  const folded = text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/đ/g, 'd');
+  return /\b(gan day|quanh day|gan toi|gan minh|near me|nearby|around here|close by|near here|closest|nearest)\b/.test(folded);
+}
 
 function readServerQuota(): ChatQuota | null {
   try {
@@ -209,11 +215,14 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
   }, [setSiteLanguage]);
 
   const requestGps = useCallback(async () => {
-    if (!('geolocation' in navigator)) { console.warn('Geolocation not supported'); return; }
-    return new Promise<void>((resolve) => {
+    if (!('geolocation' in navigator)) { console.warn('Geolocation not supported'); return null; }
+    return new Promise<{ lat: number; lon: number } | null>((resolve) => {
       navigator.geolocation.getCurrentPosition(
-        (pos) => { setGps({ lat: pos.coords.latitude, lon: pos.coords.longitude }); resolve(); },
-        (err) => { console.warn('GPS denied', err); resolve(); },
+        (pos) => {
+          const p = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+          setGps(p); resolve(p);
+        },
+        (err) => { console.warn('GPS denied', err); resolve(null); },
         { enableHighAccuracy: false, timeout: 5000, maximumAge: 60000 },
       );
     });
@@ -228,7 +237,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const id = liveReplyRef.current;
     if (!id) return;
     const m = messages.find((x) => x.id === id);
-    if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming, language);
+    if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming, m.language ?? language);
     if (!isStreaming) liveReplyRef.current = null;
   }, [messages, isStreaming, language]);
   const refreshQuota = useCallback(async () => {
@@ -306,6 +315,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           }
 
           let payload: { delta?: string; message?: string; sessionId?: string;
+                          language?: string;    // meta: ngôn ngữ câu trả lời
                           action?: string; toolCalls?: string[];
                           content?: string;     // F-046: corrected_content event
                           source?: string;     // V-32.9f: KB row source for quick answer
@@ -314,7 +324,13 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
                           quota?: { used: number; limit: number; remaining: number; windowResetsAt: string | null } } = {};
           try { payload = JSON.parse(dataLine); } catch { /* malformed line */ }
 
-          if (eventName === 'reasoning') {
+          if (eventName === 'meta') {
+            // Hỏi tiếng Anh trên trang tiếng Việt (hay ngược lại) ⇒ đọc TTS theo ngôn ngữ câu trả lời.
+            const lang = payload.language;
+            if (lang === 'vi' || lang === 'en') {
+              setMessages((prev) => prev.map((m) => (m.id === assistantId ? { ...m, language: lang } : m)));
+            }
+          } else if (eventName === 'reasoning') {
             // Model đang suy nghĩ — không tích luỹ, không hiển thị trong chat.
             // Avatar vẫn 'idle' (chỉ hiện "đang nghĩ..." label).
           } else if (eventName === 'content') {
@@ -464,6 +480,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     }
 
     track('chat_message', { mode: quota?.mode ?? 'unknown' });
+    // Hỏi "gần đây" mà chưa có vị trí ⇒ xin GPS ngay; khách từ chối thì Nàng Tấm hỏi khách đang ở đâu.
+    const pos = gps ?? (asksNearMe(text) ? await requestGps() : null);
     try {
       const res = await fetch(`${API_BASE}/chat/stream`, {
         method: 'POST',
@@ -473,8 +491,8 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
           message: text,
           sessionId: sessionId ?? undefined,
           language,
-          gpsLat: gps?.lat,
-          gpsLon: gps?.lon,
+          gpsLat: pos?.lat,
+          gpsLon: pos?.lon,
           dollProductId: dollProductIdRef.current ?? undefined,
         }),
       });
@@ -491,7 +509,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       setIsStreaming(false); setIsReasoning(false); setIsSpeaking(false);
       busyRef.current = false;
     }
-  }, [language, gps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
+  }, [language, gps, requestGps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
 
   const requestGreeting = useCallback(async () => {
     try {

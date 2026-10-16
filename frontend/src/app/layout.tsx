@@ -74,7 +74,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         {/* Favicon/icon: Next tự sinh thẻ từ src/app/favicon.ico, icon.png, apple-icon.png (logo ViTale) */}
       </head>
-      <body style={{ margin: 0, padding: 0, background: 'transparent', color: 'var(--color-muc)' }}>
+      {/* Style của body nằm ở globals.css (ngoài @layer): style inline bị trình duyệt chuẩn hoá lại ("margin: 0px") trước khi hydrate ⇒ React báo lệch. */}
+      <body>
         <ClientErrorReporter />
         <LanguageProvider>
           <AuthProvider>

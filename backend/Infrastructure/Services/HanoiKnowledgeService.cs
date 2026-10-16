@@ -1,5 +1,6 @@
 using Application.DTOs;
 using Application.Interfaces.Services;
+using Application.Services;
 using Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Persistence;
@@ -85,11 +86,6 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
     };
 
-    /// <summary>Câu hỏi muốn nghe chuyện/lịch sử ⇒ ưu tiên row history/culture hơn quán ăn cùng tên phố.</summary>
-    private static readonly System.Text.RegularExpressions.Regex StoryIntent = new(
-        @"\b(kể|chuyện|truyền thuyết|lịch sử|sự tích|legend|story|history|tale)\b",
-        System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.Compiled);
-
     /// <summary>
     /// V-32.9f: Exact-topic lookup for V-32.9 accessory hot-zones. Bypasses
     /// FTS search — matches `topic` exactly and `language = {language}` exactly,
@@ -107,13 +103,19 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
             .AsNoTracking()
             .FirstOrDefaultAsync(ct);
 
-        if (entity is null) return null;
-        return new HanoiKnowledgeChunk(
-            entity.Topic,
-            entity.Question,
-            entity.Answer,
-            entity.Source,
-            entity.Category);
+        return entity is null ? null : ToChunk(entity);
+    }
+
+    public async Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(
+        string language, CancellationToken ct = default)
+    {
+        // ponytail: tải cả ~100 quán mỗi câu hỏi có ý định ăn uống; nghìn quán thì lọc khoảng cách bằng PostGIS.
+        var rows = await _db.HanoiKnowledges
+            .Where(h => h.IsActive && h.Category == "food" && h.Language == language
+                        && h.Latitude != null && h.Longitude != null)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        return MapRows(rows);
     }
 
     public async Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(
@@ -177,7 +179,7 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         var rows = await _db.HanoiKnowledges
             .FromSqlRaw(sql, language, category ?? (object)DBNull.Value,
                 terms.ToArray(), weights.ToArray(), MinScore, MinCorpusForThreshold,
-                StoryIntent.IsMatch(query), topK)
+                QueryIntent.IsStory(query), topK) // kể chuyện ⇒ ưu tiên history/culture hơn quán cùng tên phố
             .AsNoTracking()
             .ToListAsync(ct);
 
@@ -195,10 +197,9 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
             .ToList();
     }
 
-    private static IReadOnlyList<HanoiKnowledgeChunk> MapRows(List<HanoiKnowledge> rows)
-    {
-        return rows.Select(r => new HanoiKnowledgeChunk(
-            r.Topic, r.Question, r.Answer, r.Source, r.Category
-        )).ToList();
-    }
+    private static IReadOnlyList<HanoiKnowledgeChunk> MapRows(List<HanoiKnowledge> rows) =>
+        rows.Select(ToChunk).ToList();
+
+    private static HanoiKnowledgeChunk ToChunk(HanoiKnowledge r) =>
+        new(r.Topic, r.Question, r.Answer, r.Source, r.Category, r.Aliases, r.Latitude, r.Longitude, r.OpeningHours);
 }

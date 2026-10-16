@@ -961,6 +961,10 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Keywords).HasColumnName("keywords");
             e.Property(x => x.Language).HasColumnName("language").IsRequired();
             e.Property(x => x.Source).HasColumnName("source");
+            e.Property(x => x.Aliases).HasColumnName("aliases");
+            e.Property(x => x.Latitude).HasColumnName("latitude");
+            e.Property(x => x.Longitude).HasColumnName("longitude");
+            e.Property(x => x.OpeningHours).HasColumnName("opening_hours");
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
