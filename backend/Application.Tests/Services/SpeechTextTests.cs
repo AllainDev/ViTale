@@ -51,4 +51,12 @@ public class SpeechTextTests
     {
         SpeechText.ForSpeech("[SMILE] https://example.com").Should().BeEmpty();
     }
+
+    [Fact]
+    public void ForSpeech_DropsMapLinkLine()
+    {
+        var md = "Ghé **Phở Thìn** nhé! [SMILE]\n\n📍 Bản đồ: [Phở Thìn](https://www.google.com/maps/search/?api=1&query=Ph%E1%BB%9F)";
+
+        SpeechText.ForSpeech(md).Should().Be("Ghé Phở Thìn nhé!");
+    }
 }

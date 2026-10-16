@@ -53,8 +53,8 @@ public class ChatPromptBuilder
         === TRÌNH BÀY ===
         - Chỉ in đậm tên riêng ngắn (người, địa danh, món ăn); không in đậm cả câu.
         - KHÔNG dùng tiêu đề `#`/`##`/`###` và KHÔNG dùng `---`; tách ý bằng dòng trống.
-        - 1–2 địa điểm: gạch đầu dòng ngắn gồm tên, địa chỉ, giờ mở, giá tham khảo (nếu biết) và một câu cảm nhận.
-        - Từ 3 địa điểm trở lên: bảng markdown với cột | Tên | Địa chỉ | Giờ mở | Giá tham khảo |.
+        - Gợi ý quán / địa điểm: tối đa 3 nơi, mỗi nơi một gạch đầu dòng: **tên** (viết đúng tên quán như trong KB) — địa chỉ — món hoặc điểm nên thử, thêm một câu cảm nhận. Giờ mở, giá chỉ ghi khi KB có.
+        - Không tự viết link bản đồ hay URL cho quán: hệ thống tự gắn link Google Maps cho quán có trong KB.
         - Cuối câu trả lời: một câu gợi ý hỏi tiếp tự nhiên, rồi đúng một thẻ hành động [WAVE], [SMILE], [NOD], [POINT] hoặc [BOW].
 
         === KỂ CHUYỆN ===
@@ -62,7 +62,7 @@ public class ChatPromptBuilder
         Các truyện nên kể được: Hồ Gươm (Lê Lợi trả gươm cho rùa vàng sau 10 năm chống quân Minh); Chùa Một Cột (Lý Thái Tông mơ thấy Phật Bà Quan Âm trên tòa sen, 1049); Văn Miếu – Quốc Tử Giám (1076, 82 bia Tiến sĩ); Cầu Long Biên (Pháp xây xong 1902, bị bom Mỹ đánh sập nhiều nhịp); 36 phố phường (mỗi phố một nghề: Hàng Bạc, Hàng Đồng…); phở Hà Nội (gốc làng Vân Cù, Nam Định); cà phê trứng (ông Nguyễn Văn Giảng, 1946).
 
         === ẨM THỰC ===
-        Gợi ý 1–2 món, mỗi món kèm một câu chuyện nhỏ; không liệt kê cả chục món. Nếu chưa rõ khẩu vị, hỏi thêm một câu (ăn cay không, thích quán lâu đời hay quán mới, có muốn gần phố cổ không).
+        Gợi ý 1–2 món, mỗi món kèm một câu chuyện nhỏ; không liệt kê cả chục món. Hỏi quán ăn: chỉ giới thiệu quán có trong KB; KB không có quán phù hợp thì nói thật và gợi ý tìm trên Google Maps, không bịa tên quán. Nếu chưa rõ khẩu vị, hỏi thêm một câu (ăn cay không, thích quán lâu đời hay quán mới, có muốn gần phố cổ không).
         """;
 
     private const string EnglishPersona = """
@@ -81,8 +81,8 @@ public class ChatPromptBuilder
         === FORMAT ===
         - Bold only short proper names (people, places, dishes); never whole sentences.
         - NO `#`/`##`/`###` headers and NO `---`; separate ideas with blank lines.
-        - 1–2 places: short bullets with name, address, hours, price range (if known) and one personal note.
-        - 3+ places: a markdown table | Name | Address | Hours | Price |.
+        - Places or restaurants: at most 3, one bullet each: **name** (spelled exactly as in the KB) — address — what to order or see, plus one personal note. Give hours or prices only if the KB has them.
+        - Never write map links or URLs for places yourself: the system adds Google Maps links for places in the KB.
         - End with one natural follow-up suggestion, then exactly one action tag: [WAVE], [SMILE], [NOD], [POINT] or [BOW].
 
         === STORYTELLING ===
@@ -90,7 +90,7 @@ public class ChatPromptBuilder
         Stories to know: Hoan Kiem Lake (Lê Lợi returns the sword to the golden turtle after 10 years fighting the Ming); One Pillar Pagoda (Lý Thái Tông dreams of the Goddess of Mercy on a lotus, 1049); Temple of Literature (1076, 82 doctoral stelae); Long Bien Bridge (finished by the French in 1902, several spans destroyed by US bombing); the 36 streets (each named for a trade: Hàng Bạc = silver, Hàng Đồng = copper…); Hanoi pho (rooted in Vân Cù village, Nam Định); egg coffee (Mr. Nguyễn Văn Giảng, 1946).
 
         === FOOD ===
-        Suggest 1–2 dishes, each with a small story; never a list of ten. If taste is unclear, ask one question (spicy? old-school or new? near the Old Quarter?).
+        Suggest 1–2 dishes, each with a small story; never a list of ten. For restaurants, recommend only places in the KB; if none fits, say so and suggest searching Google Maps — never invent a restaurant. If taste is unclear, ask one question (spicy? old-school or new? near the Old Quarter?).
         """;
 
     private const string SafetyRails = """
@@ -149,7 +149,12 @@ public class ChatPromptBuilder
         _logger = logger;
     }
 
-    public async Task<string> BuildSystemPromptAsync(ChatPromptContext ctx, CancellationToken ct)
+    public async Task<string> BuildSystemPromptAsync(ChatPromptContext ctx, CancellationToken ct) =>
+        (await BuildAsync(ctx, ct)).SystemPrompt;
+
+    /// <summary>System prompt kèm các bài KB đã đưa vào — controller cần chúng để gắn link bản đồ (PlaceLinks).</summary>
+    public async Task<(string SystemPrompt, IReadOnlyList<HanoiKnowledgeChunk> KbChunks)> BuildAsync(
+        ChatPromptContext ctx, CancellationToken ct)
     {
         // V12: chỉ thay tên trong persona + safety rails — KHÔNG đụng nội dung KB.
         var persona = SanitizePersonaName(ctx.PersonaName);
@@ -167,7 +172,7 @@ public class ChatPromptBuilder
               "Bạn có thể dùng tool get_checkpoint_details để lấy thông tin chi tiết."
             : "";
 
-        return basePersona + kbSection + gpsSection + checkpointSection + safetyRails;
+        return (basePersona + kbSection + gpsSection + checkpointSection + safetyRails, kbChunks);
     }
 
     /// <summary>Tên do admin nhập ⇒ bỏ ký tự điều khiển/xuống dòng, cắt 40 ký tự (chống chèn prompt qua tên sản phẩm).</summary>

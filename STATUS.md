@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Data quán ăn đã soát + link Google Maps (giai đoạn 1 phản hồi nhà hàng) — ✅ (đã test live)
+- **Date**: 2026-10-16
+- **Soát 63 quán** (4 agent, đối chiếu guide.michelin.com, VnExpress/Dân Trí/Thanh Niên, trang chính thức): sai Michelin (Ưu Đàm, Hà Thành Mansion, Lamai Garden "1 sao" — thật ra Bib Gourmand/Selected; Bà Hoành, Đắc Kim "Bib" — thật ra Selected), sai địa chỉ (Đông Thịnh, Mr Bảy ở Hàng Điếu không phải Hàng Dầu; Thanh Vân 14 không phải 12 Hàng Gà), sai món (Luk Lak "Campuchia", Xới Cơm "cơm tấm"), quán bịa ("Chả cá Hồ Tây 1 Nguyễn Đình Thi"), đã đóng (La Verticale, Mậu Dịch Số 37)
+- **Migration `20261016020000_CuratedHanoiFood`**: tắt 126 bài food cũ, chèn 55 quán × VI+EN viết lại (bỏ 8: đóng / bịa / không đủ chứng cứ / không phải quán). Topic dạng "Tên quán – địa chỉ"; không ghi giá, SĐT, quận/phường
+- **Link Google Maps** (`Application/Services/PlaceLinks.cs`): server gắn dòng "📍 Bản đồ: [Tên](maps link)" cho quán food có trong KB mà câu trả lời nhắc tên hoặc địa chỉ (không dấu, nguyên cụm), tối đa 3; gửi qua `corrected_content`, lưu vào lịch sử. `ChatPromptBuilder.BuildAsync` trả thêm KB chunks. TTS bỏ qua dòng 📍 (`SpeechText`)
+- **Prompt**: gợi ý quán tối đa 3, mỗi quán 1 gạch đầu dòng (tên đúng như KB — địa chỉ — món nên thử); chỉ giới thiệu quán trong KB, không có thì nói thật + gợi ý Google Maps; không tự viết link
+- **Live**: bún chả, phở phố cổ, ăn đêm, đồ chay (EN), cà phê trứng (EN) — đúng dữ liệu, có link Maps; "lẩu dê" (không có trong KB) → không bịa quán. Link mở đúng địa điểm trên Google Maps
+- **Test**: Domain 185/185, Application 156/156 (+4 PlaceLinks, +1 SpeechText), integration 255/255
+
 ### Viết lại bài lịch sử / văn hoá trong KB cho hết bịa — ✅ (đã test live)
 - **Date**: 2026-10-16
 - **Vấn đề**: 127 bài history/culture do `tools/GenerateHanoiKb` cho LLM tự sinh, sai nhiều: Bạch Đằng 938 gán cho Lý Thường Kiệt, Tuyên ngôn "17/8/1945", Lê Lợi "thương nhân" (lẫn chữ Hán "率领"), Đền Đô (Bắc Ninh) "ở 36 Hàng Bạc", bồ đề Trấn Quốc do "pháp sư Huyền Trung" trồng, Trần Hưng Đạo "con Trần Khánh Dư"…

@@ -253,7 +253,7 @@ public class ChatController : BaseController
         };
 
         // 3. Build system prompt (retrieves KB, formats sections)
-        var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
+        var (systemPrompt, kbChunks) = await _promptBuilder.BuildAsync(ctx, ct);
 
         // 4. Build conversation history (V3-08: ≤ 6 tin, tin khách bọc thẻ)
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
@@ -311,7 +311,7 @@ public class ChatController : BaseController
         finalContent = StripHtmlTags(finalContent);
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
-        finalContent = syncCorrected;
+        finalContent = PlaceLinks.Append(syncCorrected, kbChunks, language);
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -391,7 +391,7 @@ public class ChatController : BaseController
             PersonaName = await ResolvePersonaNameAsync(request.DollProductId, ct),
             ToolsAvailable = _provider.SupportsToolCalling
         };
-        var systemPrompt = await _promptBuilder.BuildSystemPromptAsync(ctx, ct);
+        var (systemPrompt, kbChunks) = await _promptBuilder.BuildAsync(ctx, ct);
 
         var history = await _messages.GetBySessionIdAsync(session.Id, ct);
         var messages = BuildMessages(history, request.Message);
@@ -568,6 +568,10 @@ public class ChatController : BaseController
         var finalContent = StripHtmlTags(contentBuffer.ToString());
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
+        // Link Google Maps cho quán được nhắc tới — gửi qua corrected_content như các bản sửa khác.
+        var withLinks = PlaceLinks.Append(streamCorrected, kbChunks, language);
+        streamChanged |= !ReferenceEquals(withLinks, streamCorrected);
+        streamCorrected = withLinks;
         var tags = ActionTagRegex.Matches(streamCorrected)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 

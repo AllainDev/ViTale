@@ -16,6 +16,7 @@ public static partial class SpeechText
         var s = ActionTag().Replace(markdown, " ");
         // Nguồn / tham khảo chỉ để đọc bằng mắt — đọc to "vi chấm wikipedia chấm org" nghe rất rối.
         s = SourceNote().Replace(s, " ");
+        s = MapLine().Replace(s, " "); // dòng "📍 Bản đồ: …" do PlaceLinks gắn — chỉ để bấm
         s = Citation().Replace(s, "");
         s = MdLink().Replace(s, "$1");
         s = Url().Replace(s, " ");
@@ -43,6 +44,9 @@ public static partial class SpeechText
     /// <summary>"Nguồn: …", "(Tham khảo: …)", "Source: …" tới hết dòng / dấu đóng ngoặc.</summary>
     [GeneratedRegex(@"\(?\b(?:nguồn(?:\s+tham\s+khảo)?|tham\s+khảo|sources?|references?)\s*:[^\n)]*\)?", RegexOptions.IgnoreCase)]
     private static partial Regex SourceNote();
+
+    [GeneratedRegex(@"📍[^\n]*")]
+    private static partial Regex MapLine();
 
     /// <summary>Chú thích kiểu [1], [12].</summary>
     [GeneratedRegex(@"\[\d{1,3}\]")]
