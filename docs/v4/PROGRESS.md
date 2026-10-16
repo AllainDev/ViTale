@@ -45,8 +45,20 @@
 | V4-27 | ✅ (chờ duyệt Bước 0 + deploy) | `d7aaa15` |
 | V4-28 | ✅ phần agent (⏸️ dòng cần production) | `11ace25` |
 | Sau V4-28 (16/10) | ✅ sửa FINDINGS V4-004, 010, 011, 012 + hướng dẫn deploy | xem mục dưới |
+| Deploy V4 (17/10) | 🟡 Phần 1–2 xong: frontend + backend V4 + 5 migration đã lên production; Phần 3–4 chờ | xem mục dưới |
 
 > Từ 15/10 (sau V4-07) chủ dự án cho chạy liền các task, không dừng hỏi; lệch kế hoạch ghi ở từng mục và báo 1 lần ở cuối. Bước cần tay chủ dự án ⇒ làm phần còn lại, ghi ở "Việc chủ dự án phải làm tay".
+
+## Deploy V4 lên production (theo `HUONG-DAN-DEPLOY-V4.md`) — 🟡 Phần 1–2 xong (17/10)
+- Ngày: 2026-10-17 (giờ trong log Cloud Run theo UTC: 16/10 18:30–19:00Z)
+- Phần 1 (chủ dự án): sao lưu Neon `truoc-v4-1710`; email trùng = 0; Cloud Run có `HEALTH_SNAPSHOT_SECRET`, `PROXY_SHARED_SECRETS` (64 ký tự) ⇒ bản `vitale-api-00014-h8s` (code cũ + bí mật — **bản để quay lại**); GitHub secret; bí mật Worker (`API_ORIGIN`, `PROXY_SECRET`) — dashboard báo "Variables cannot be added to a Worker that only has static assets" cho tới khi Worker có code ⇒ đặt lại sau 2.2.
+- 2.1–2.3: Deploy command `npx wrangler deploy`; push `34e50b3..0aa4a5e`; `version.json` = `0aa4a5e`; `/vi` 200 + header bảo mật; `nangtam.v2.glb` 200, cache 30 ngày; mp3 tĩnh 200; JS vẫn gọi `https://api.vitale.com.vn/api/v1`.
+- 2.4: `gcloud run deploy vitale-api --source backend` (+ `RUN_MIGRATIONS_ON_STARTUP=true`, `HEALTH_CLOUD_RUN_MEMORY_GIB=1`, `HEALTH_CLOUD_RUN_MAX_INSTANCES=1`) ⇒ `vitale-api-00015-8cr`: migrate + seed trong 3 giây; bỏ cờ ⇒ `vitale-api-00016-6ks`: "Database schema is up to date (34 migrations applied)" = đủ 34 migration trong repo.
+- 2.5: `/health` 200; `/collections` không `set-cookie`, HSTS 86400, `br`; `POST /chat/tts` chưa đăng nhập ⇒ 401 `TTS_LOGIN_REQUIRED`; `/chat/quota` có `premiumLimit` 30; không có 5xx.
+- Proxy: `vitale.com.vn/api/v1/{health,collections,chat/quota}` 200 (`br` qua proxy); bí mật proxy khớp (qua proxy `redirect_uri` OAuth = `vitale.com.vn`, gọi thẳng = `api.vitale.com.vn`).
+- 2.6: workflow health-snapshot ⇒ `POST /internal/health/snapshot` 200, job dọn V4 chạy (0 dòng cần xoá). Ô Cloud Run trên trang Sức khoẻ lỗi 403 Cloud Monitoring — service account chưa có `roles/monitoring.viewer` (V3-21 §2, tuỳ chọn).
+- 2.7: chủ dự án thử tay 12 mục — OK. Log `00016-6ks`: 1 dòng ERR kết nối Neon lúc 18:44:52Z ở job nền (không gắn request, không lỗi nào theo sau — EF tự thử lại); 2 lượt 403 `GET /chat/sessions/{id}/messages` ⇒ FINDINGS V4-013 (đã sửa `98c41c0`, lên web cùng lần push kế tiếp).
+- Còn: Phần 3 (proxy), Phần 4 (thanh toán), Phần 5 (câu hỏi), Phần 6 (lịch).
 
 ## Sau V4-28 — sửa FINDINGS V4-004, V4-010, V4-011, V4-012 + hướng dẫn deploy — ✅ (16/10)
 - Ngày: 2026-10-16 (chủ dự án: "còn làm được gì thì làm nốt, rồi hướng dẫn chi tiết từng bước")
