@@ -628,7 +628,7 @@ public class ChatController : BaseController
         // Câu chỉ có nguồn / link / thẻ action (FE gửi theo từng câu) ⇒ không có gì để đọc, không phải lỗi.
         if (text.Length == 0) return NoContent();
 
-        var audio = await _tts.SynthesizeAsync(text, ct);
+        var audio = await _tts.SynthesizeAsync(text, request.Language is "vi" or "en" ? request.Language : null, ct);
         return File(audio, "audio/mpeg");
     }
 

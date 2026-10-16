@@ -25,7 +25,7 @@ public class MiniMaxTtsService : ITextToSpeechService
         _logger = logger;
     }
 
-    public async Task<byte[]> SynthesizeAsync(string text, CancellationToken ct = default)
+    public async Task<byte[]> SynthesizeAsync(string text, string? language = null, CancellationToken ct = default)
     {
         var key = Environment.GetEnvironmentVariable("MINIMAX_API_KEY")?.Trim();
         if (string.IsNullOrEmpty(key))
@@ -39,7 +39,8 @@ public class MiniMaxTtsService : ITextToSpeechService
                 model = _model,
                 text,
                 stream = false,
-                language_boost = "auto",
+                // "auto" với giọng tiếng Việt đọc "1934" thành "một nghìn chín trăm…" cả trong câu tiếng Anh.
+                language_boost = language switch { "en" => "English", "vi" => "Vietnamese", _ => "auto" },
                 output_format = "hex",
                 voice_setting = new { voice_id = _voice, speed = 1.0, vol = 1.0, pitch = 0 },
                 audio_setting = new { sample_rate = 24000, bitrate = 64000, format = "mp3", channel = 1 },

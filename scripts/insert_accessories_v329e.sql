@@ -1,3 +1,6 @@
+-- DA THAY: noi dung 4 dong duoi day da duoc viet lai ngan + sua sai trong migration
+-- 20261016000000_ShortenAccessoryStories. KHONG chay lai script nay (se ghi de ban sai cu).
+
 -- V-32.9e: Realign KB accessory content with avatar's ACTUAL accessories.
 --
 -- Background: V-32.9 / V-32.9b / V-32.9d shipped with 3 accessory hot-zones

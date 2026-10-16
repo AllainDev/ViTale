@@ -228,9 +228,9 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     const id = liveReplyRef.current;
     if (!id) return;
     const m = messages.find((x) => x.id === id);
-    if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming);
+    if (m?.role === 'assistant' && m.content) feedSpeech(id, m.content, !isStreaming, language);
     if (!isStreaming) liveReplyRef.current = null;
-  }, [messages, isStreaming]);
+  }, [messages, isStreaming, language]);
   const refreshQuota = useCallback(async () => {
     try {
       const res = await fetch(`${API_BASE}/chat/quota`, { credentials: 'include' });

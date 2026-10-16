@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### TTS tiếng Anh đọc số đúng + sửa câu trả lời sai + câu chuyện ngắn lại — ✅ (đã test live)
+- **Date**: 2026-10-16
+- **Giọng đọc EN đọc năm bằng tiếng Việt**: `/chat/tts` gửi `language_boost=auto` với giọng tiếng Việt ⇒ "1934" đọc kiểu Việt cả trong câu tiếng Anh. FE gửi kèm `language` (vi/en theo ngôn ngữ chat) ⇒ server đặt `language_boost` = English / Vietnamese
+- **Chip "Búp bê ViTale được làm như thế nào?"**: câu soạn sẵn `demoChat.ts` bịa "len dạ ép kim trên khung dây thép, nước và xà phòng". Viết lại theo dữ liệu sản phẩm (`dollsFallback.ts`: móc tay bằng len hữu cơ tại Việt Nam, hộp quà có hoa sen móc len + thiệp QR); chip trang phục bỏ "yếm thêu tay" (không có nguồn)
+- **Câu chuyện quá dài**: prompt kể chuyện 200–320 → 120–180 từ, câu thường 100–180 → 60–120 từ (VI + EN + rule 10). Câu chuyện chạm mũ/áo (đọc thẳng KB, ~150 từ + dòng "Nguồn:") viết lại ~80 từ bằng migration dữ liệu `ShortenAccessoryStories`, sửa sai kiến thức: áo tứ thân CÓ tay hẹp (bản cũ "không có tay áo"), "the" là lụa mỏng (bản cũ "coton dệt thô"), bỏ "nón ba tầng vành dệt lá tầm vông". `scripts/insert_accessories_v329e.sql` ghi chú không chạy lại
+- **Live**: migration chạy, 4 câu chuyện mũ/áo còn 373–495 ký tự (trước 830–1.300); trang /en gửi `language:"en"` lên `/chat/tts`; câu trộn tên Việt "In 1934, Nguyễn Cát Tường…": auto 9,8 s → English 8,5 s (năm hết đọc kiểu Việt). Kể chuyện Hồ Gươm: EN 177 từ, VI ~230 âm tiết. FE thôi gửi TTS cho đoạn chỉ có thẻ `[WAVE]` (tốn 1 lượt rate limit)
+- **Còn mở**: MiniMax-M3.1-Flash vẫn bịa chi tiết truyện tiếng Việt (Hồ Gươm: "hộp đá trôi tới") — cần KB truyện hoặc đổi model
+- **Test**: Domain 185/185, Application 151/151, integration 255/255, jest 457/457
+
 ### Chat cho khách + giới hạn 3/10/30 + chặn ngoài phạm vi — ✅ (chưa commit)
 - **Date**: 2026-10-12
 - **Hạn mức**: khách chưa đăng nhập 3 câu / 24 h theo IP (trước: không được chat, chỉ 3 câu demo soạn sẵn), tài khoản 10 (trước 5), Premium / đã quét QR 30 (trước 50). Env `CHAT_GUEST_DAILY_LIMIT` / `CHAT_MEMBER_DAILY_LIMIT` / `CHAT_PREMIUM_DAILY_LIMIT`

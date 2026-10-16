@@ -58,13 +58,13 @@ export function sentenceCut(rest: string, done: boolean): number {
   return cut;
 }
 
-async function fetchTts(text: string): Promise<string | null> {
+async function fetchTts(text: string, language: string): Promise<string | null> {
   try {
     const res = await fetch(`${API_BASE_URL}/chat/tts`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ text }),
+      body: JSON.stringify({ text, language }),
     });
     if (!res.ok || res.status === 204) return null; // 204: câu chỉ có nguồn/link ⇒ không đọc
     return URL.createObjectURL(await res.blob());
@@ -122,7 +122,8 @@ export function revealLimit(id: string): number | null {
  * Gọi mỗi khi nội dung câu trả lời `id` thay đổi; `done` = đã stream xong.
  * Gọi với id mới ⇒ dừng câu trả lời cũ.
  */
-export function feedSpeech(id: string, text: string, done: boolean): void {
+/** `language` = ngôn ngữ câu trả lời ⇒ server đọc số/năm đúng tiếng (câu tiếng Anh không đọc "1934" bằng tiếng Việt). */
+export function feedSpeech(id: string, text: string, done: boolean, language = 'vi'): void {
   // Không ở màn chat, hoặc câu trả lời này đã bị dừng đọc (rời màn rồi quay lại) ⇒ không đọc (lại từ đầu).
   if (!enabled || id === silenced) return;
   if (!live || live.id !== id) {
@@ -138,7 +139,8 @@ export function feedSpeech(id: string, text: string, done: boolean): void {
     const start = l.offset;
     l.offset += cut;
     const chunk = rest.slice(0, cut).trim();
-    if (chunk) l.queue.push({ start, end: l.offset, url: fetchTts(chunk) });
+    // Đoạn chỉ có thẻ hành động ([WAVE]…) ⇒ không có gì để đọc, khỏi tốn 1 request (rate limit 20/phút).
+    if (chunk && !/^(\s*\[[A-Z]+\])+\s*$/.test(chunk)) l.queue.push({ start, end: l.offset, url: fetchTts(chunk, language) });
     else l.revealed = Math.max(l.revealed, l.offset);
   }
   if (done) l.done = true;
