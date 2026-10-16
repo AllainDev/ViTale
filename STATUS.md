@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Viết lại bài lịch sử / văn hoá trong KB cho hết bịa — ✅ (đã test live)
+- **Date**: 2026-10-16
+- **Vấn đề**: 127 bài history/culture do `tools/GenerateHanoiKb` cho LLM tự sinh, sai nhiều: Bạch Đằng 938 gán cho Lý Thường Kiệt, Tuyên ngôn "17/8/1945", Lê Lợi "thương nhân" (lẫn chữ Hán "率领"), Đền Đô (Bắc Ninh) "ở 36 Hàng Bạc", bồ đề Trấn Quốc do "pháp sư Huyền Trung" trồng, Trần Hưng Đạo "con Trần Khánh Dư"…
+- **Sửa**: migration dữ liệu `20261016010000_CuratedHanoiStories` — tắt (is_active=false, không xoá) toàn bộ bài history/culture cũ trừ 2 bài mũ/áo; chèn 50 chủ đề × VI+EN viết tay (25 lịch sử/truyền thuyết, 25 văn hoá/ẩm thực/làng nghề), 70–110 từ, có cột source, truyền thuyết ghi "tương truyền", không ghi quận/phường, giá, giờ. Down bật lại bài cũ
+- **Prompt** (`ChatPromptBuilder`): rule 3 + mục KỂ CHUYỆN/STORYTELLING — KB có bài thì CHỈ kể chi tiết trong bài, KB không có thì chỉ kể cốt lõi phổ biến, không thêm năm/tên/con số không chắc; sửa "Nguyễn Văn Giản" → "Giảng" (cà phê trứng)
+- **Test fixture**: `PostgresFixture` xoá `hanoi_knowledge` sau MigrateAsync — bài KB thật làm lệch IDF/ngưỡng của test search vốn tự seed corpus riêng (3 test fail trước khi sửa)
+- **Live** (tài khoản dev): Chùa Một Cột, Lý Thường Kiệt, Cột cờ, Thánh Gióng, Long Biên (EN), Quán Thánh (EN) — đều đúng chi tiết KB, 49–177 từ
+- **Test**: Domain 185/185, Application 151/151, integration 255/255
+
 ### TTS tiếng Anh đọc số đúng + sửa câu trả lời sai + câu chuyện ngắn lại — ✅ (đã test live)
 - **Date**: 2026-10-16
 - **Giọng đọc EN đọc năm bằng tiếng Việt**: `/chat/tts` gửi `language_boost=auto` với giọng tiếng Việt ⇒ "1934" đọc kiểu Việt cả trong câu tiếng Anh. FE gửi kèm `language` (vi/en theo ngôn ngữ chat) ⇒ server đặt `language_boost` = English / Vietnamese

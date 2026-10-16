@@ -30,6 +30,11 @@ public class PostgresFixture : IAsyncLifetime
         // đúng schema mà production sẽ có.
         await using var db = CreateDbContext();
         await db.Database.MigrateAsync();
+
+        // Migration dữ liệu (CuratedHanoiStories) chèn bài KB thật ⇒ IDF / ngưỡng điểm của
+        // HanoiKnowledgeService tính trên cả corpus ngôn ngữ, làm lệch test search vốn tự seed
+        // corpus riêng. Xoá đi để test search chạy trên đúng dữ liệu nó seed.
+        await db.Database.ExecuteSqlRawAsync("DELETE FROM hanoi_knowledge;");
     }
 
     public Task DisposeAsync() => _container.DisposeAsync().AsTask();
