@@ -94,7 +94,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: code theo đặc tả + dự phòng, test bằng PayPal giả. Chưa kiểm trên sandbox: (1) `custom_id` nằm ở capture hay purchase unit; (2) webhook `PAYMENT.CAPTURE.COMPLETED` có `custom_id` không (thiếu ⇒ khớp qua id capture / `supplementary_data.related_ids.order_id`); (3) `PAYMENT.CAPTURE.REFUNDED` tìm đơn qua link `rel=up` tới capture; (4) `PAYMENT.CAPTURE.REVERSED` — `resource.id` là id capture hay id khác; (5) tên trường lỗi khi capture 409/422 (code không dựa vào, luôn GET lại order).
 - **Vì sao không sửa ngay**: cần tài khoản sandbox + webhook công khai (chủ dự án, V4-15 mục 7).
 - **Đề xuất**: chạy 4 kịch bản sandbox ở V4-15 mục 7, gửi `event_type` + `payload` (đã che email) ⇒ agent chốt từng chỗ.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 🟡 một phần (sandbox 20/10, rev `00024`–`00026`): (1) capture trả về ⇒ đơn paid đúng tiền (`VTLKRXZ38WF`, `VTLE9BUD8KV`); (2) đóng tab sau khi duyệt ⇒ đơn paid chỉ nhờ webhook (`VTLUMBUSHX9`); (3) Refund ở dashboard sandbox ⇒ webhook REFUNDED khớp đúng đơn, đơn ⇒ `refunded`. PayPal gửi trùng 1 webhook ⇒ chặn trùng đúng (log EF 23505 là lỗi đã bắt). Còn chưa kiểm thật: (4) REVERSED, (5) lỗi capture 409/422, (6) dispute — khó dựng trên sandbox, đã có test giả lập; xem lại khi gặp ca thật.
 - **Bổ sung (V4-17)**: (6) `CUSTOMER.DISPUTE.CREATED` — mã giao dịch đọc ở `resource.disputed_transactions[0].seller_transaction_id` (dự phòng `dispute_id`).
 
 ### V4-010 — Playwright chạy song song trên `next dev` nguội: 500 "Unexpected end of JSON input" ngẫu nhiên
