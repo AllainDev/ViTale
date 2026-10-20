@@ -18,6 +18,14 @@
   "images": [
     {
       "file": "_images/nha-co-huynh-thuy-le-1.jpg",
+      "altVi": "Mặt tiền Nhà cổ Huỳnh Thủy Lê",
+      "altEn": "The façade of the Huỳnh Thủy Lê house",
+      "credit": "duichantran (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/huynh-thuy-le-house-in-dong-thap-vietnam-25949836/"
+    },
+    {
+      "file": "_images/nha-co-huynh-thuy-le-2.jpg",
       "altVi": "Lối vào Nhà cổ Huỳnh Thủy Lê",
       "altEn": "The entrance to the Huỳnh Thủy Lê house",
       "credit": "Jean-Pierre Dalbéra from Paris, France",
@@ -25,7 +33,7 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_maison_de_Huynh_Thuy_Le_(Sa_Dec,_Vietnam)_(6662998627).jpg"
     },
     {
-      "file": "_images/nha-co-huynh-thuy-le-2.jpg",
+      "file": "_images/nha-co-huynh-thuy-le-3.jpg",
       "altVi": "Nhà cổ Huỳnh Thủy Lê ở Sa Đéc",
       "altEn": "The Huỳnh Thủy Lê house in Sa Đéc",
       "credit": "Jean-Pierre Dalbéra from Paris, France",

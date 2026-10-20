@@ -99,6 +99,8 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Thánh địa Mỹ Sơn | [Brick temples of groups B, C and D at Mỹ Sơn](https://commons.wikimedia.org/wiki/File:2024_-_M%E1%BB%B9_S%C6%A1n_Group_B,_C_and_D_-_img_01.jpg) | Chainwit. | CC BY 4.0 |
 | Thánh địa Mỹ Sơn | [Overview of the ruins of group A](https://commons.wikimedia.org/wiki/File:M%E1%BB%B9_S%C6%A1n_sanctuary_group_A.jpg) | Tycho | CC BY 3.0 |
 | Thánh địa Mỹ Sơn | [A Cham temple among the trees at Mỹ Sơn](https://commons.wikimedia.org/wiki/File:M%E1%BB%B9_S%C6%A1n_Vietnam_Temple.jpg) | Andre Hospers | CC BY 4.0 |
+| Văn miếu Trấn Biên | [The gate of the Trấn Biên Temple of Literature](https://www.pexels.com/photo/entrance-to-tran-bien-temple-of-literature-in-vietnam-3866772/) | b-o-minh-1883288 (Pexels) | Pexels License |
+| Văn miếu Trấn Biên | [The approach to the Trấn Biên Temple of Literature](https://www.pexels.com/photo/man-with-backpack-walking-towards-entrance-to-tran-bien-temple-of-literature-18248511/) | b-o-minh-1883288 (Pexels) | Pexels License |
 | Vườn quốc gia Cát Tiên | [Bau Sau (Crocodile Lake) wetland in Cat Tien National Park](https://commons.wikimedia.org/wiki/File:Cat_Tien_Nat_Park_B_2021-11-06_by_1April1950.jpg) | 1April1950 | CC BY-SA 4.0 |
 | Vườn quốc gia Cát Tiên | [Lowland tropical forest at Cat Tien](https://commons.wikimedia.org/wiki/File:Cat_Tien_Park,_Vietnam,_lowland_tropical_forest.jpg) | Vyacheslav Argenberg | CC BY 4.0 |
 | Vườn quốc gia Cát Tiên | [Water buffalo on the grassy plains of Cat Tien](https://commons.wikimedia.org/wiki/File:Cat_Tien_Park,_Vietnam,_Water_buffaloes_in_lowland_tropical_plains.jpg) | Vyacheslav Argenberg | CC BY 4.0 |
@@ -108,6 +110,9 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Khu di tích Gò Tháp | [Excavated ancient brick foundations at Gò Tháp Mười](https://commons.wikimedia.org/wiki/File:Ruins_of_Go_Thap_Muoi,_Go_Thap_archaeological_site.jpg) | Sgnpkd | CC BY-SA 4.0 |
 | Khu di tích Gò Tháp | [The roof over the archaeological dig beneath old trees](https://commons.wikimedia.org/wiki/File:Khu_di_tich_khao_co_Go_thap,Th%C3%A1p_M%C6%B0%E1%BB%9Di,_%C4%90%E1%BB%93ng_Th%C3%A1p,_Vi%E1%BB%87t_Nam_-_panoramio.jpg) | trungydang | CC BY 3.0 |
 | Khu di tích Gò Tháp | [The shrine to Võ Duy Dương and Đốc Binh Kiều at Gò Tháp](https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_th%E1%BB%9D_V%C3%B5_Duy_D%C6%B0%C6%A1ng_v%C3%A0_%C4%90%E1%BB%91c_Binh_Ki%E1%BB%81u.jpg) | Bùi Thụy Đào Nguyên | CC BY-SA 4.0 |
+| Làng hoa Sa Đéc | [Yellow chrysanthemum beds beside a canal in Sa Đéc from above](https://www.pexels.com/photo/aerial-view-of-flower-fields-in-sa-dec-vietnam-36838215/) | felix-schickel-2151168240 (Pexels) | Pexels License |
+| Làng hoa Sa Đéc | [A boat carrying chrysanthemums on a canal in Sa Đéc](https://www.pexels.com/photo/chrysanthemum-farmers-on-canoes-4211065/) | van-long-bui-1496562 (Pexels) | Pexels License |
+| Nhà cổ Huỳnh Thủy Lê | [The façade of the Huỳnh Thủy Lê house](https://www.pexels.com/photo/huynh-thuy-le-house-in-dong-thap-vietnam-25949836/) | duichantran (Pexels) | Pexels License |
 | Nhà cổ Huỳnh Thủy Lê | [The entrance to the Huỳnh Thủy Lê house](https://commons.wikimedia.org/wiki/File:La_maison_de_Huynh_Thuy_Le_(Sa_Dec,_Vietnam)_(6662998627).jpg) | Jean-Pierre Dalbéra from Paris, France | CC BY 2.0 |
 | Nhà cổ Huỳnh Thủy Lê | [The Huỳnh Thủy Lê house in Sa Đéc](https://commons.wikimedia.org/wiki/File:La_maison_de_Huynh_Thuy_Le_(Sa_Dec,_Vietnam)_(6662996139).jpg) | Jean-Pierre Dalbéra from Paris, France | CC BY 2.0 |
 | Vườn quốc gia Tràm Chim | [Egrets flying over flooded grassland at Tràm Chim](https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%93ng_c%E1%BB%8F_v%C3%A0_chim_n%C6%B0%E1%BB%9Bc.jpg) | Quoilp | CC BY-SA 3.0 |
@@ -116,6 +121,8 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Biển Hồ (hồ T'Nưng) | [The water of Biển Hồ Lake near Pleiku](https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_H%E1%BB%93_-_Pleiku,_Gia_Lai,_Vi%E1%BB%87t_Nam.jpg) | Pxchanh | CC0 |
 | Biển Hồ (hồ T'Nưng) | [T'Nưng lake on the Pleiku plateau](https://commons.wikimedia.org/wiki/File:Ho_T%27Nung_(2).jpg) | Phó Nháy | CC BY-SA 3.0 |
 | Biển Hồ (hồ T'Nưng) | [A view across Biển Hồ Lake](https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_H%E1%BB%93,_TP_Pleiku,_Gia_Lai.jpg) | Pxchanh | CC0 |
+| Núi lửa Chư Đăng Ya | [The Chư Đăng Ya crater from above](https://www.pexels.com/photo/aerial-view-of-the-chu-dang-ya-volcano-in-vietnam-14776900/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Núi lửa Chư Đăng Ya | [The slopes of Chư Đăng Ya with fields and wild sunflowers](https://www.pexels.com/photo/aerial-view-of-the-chu-dang-ya-volcano-in-vietnam-14776908/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
 | Tháp Bánh Ít | [The Bánh Ít towers on their hill](https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_001.jpg) | Ms Sarah Welch | CC0 |
 | Tháp Bánh Ít | [The main tower at Bánh Ít](https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_056.jpg) | Ms Sarah Welch | CC0 |
 | Tháp Bánh Ít | [Brickwork details at Bánh Ít](https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_118.jpg) | Ms Sarah Welch | CC0 |
@@ -176,6 +183,8 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Làng cổ Đường Lâm | [A corner of Đường Lâm village](https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_L%C3%A2m.jpg) | Bem photography: | CC BY 2.0 |
 | Làng cổ Đường Lâm | [Old houses in Đường Lâm village](https://commons.wikimedia.org/wiki/File:The-ancient-village-3358830.jpg) | Quangpraha | CC0 |
 | Làng cổ Đường Lâm | [The shrine of King Ngô Quyền in Đường Lâm](https://commons.wikimedia.org/wiki/File:DenNgoQuyen.jpg) | Original uploader was Ngokhong at vi.wikipedia | CC BY 3.0 |
+| Làng gốm Bát Tràng | [A street in Bát Tràng](https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_ph%E1%BB%91_x%C3%A3_B%C3%A1t_Tr%C3%A0ng,_Gia_L%C3%A2m,_H%C3%A0_N%E1%BB%99i.jpg) | Banhtrung1 | CC0 |
+| Làng gốm Bát Tràng | [The Bát Tràng Pottery Museum](https://www.pexels.com/photo/original-facade-of-the-bat-trang-pottery-museum-building-19699730/) | dqnguyen15 (Pexels) | Pexels License |
 | Nhà tù Hỏa Lò | [The Maison Centrale gate of Hỏa Lò Prison](https://commons.wikimedia.org/wiki/File:Ho%E1%BA%A3_L%C3%B2.jpg) | thalling55 | CC BY 2.0 |
 | Nhà tù Hỏa Lò | [An aerial view of the prison in 1973](https://commons.wikimedia.org/wiki/File:HanoiHilton1973.JPEG) | U.S Military photograph | Public domain |
 | Phố cổ Hà Nội | [A street in Hanoi's Old Quarter](https://commons.wikimedia.org/wiki/File:Old_Quarter,_Hanoi_(14)_(38464498712).jpg) | Richard Mortel from Riyadh, Saudi Arabia | CC BY 2.0 |
@@ -270,6 +279,8 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Hải đăng Kê Gà | [Kê Gà Lighthouse on its island](https://commons.wikimedia.org/wiki/File:Ke_Ga_lighthouse_(28734911362).jpg) | Hưng Hồ Bá from 08 Bạch Đằng TP Huế, Việt Nam | CC BY 2.0 |
 | Hải đăng Kê Gà | [The stone tower of Kê Gà Lighthouse](https://commons.wikimedia.org/wiki/File:H%E1%BA%A3i_%C4%91%C4%83ng_K%C3%AA_G%C3%A0_-_B%C3%ACnh_Thu%E1%BA%ADn.JPG) | Tokeisan (thảo luận) | CC BY 3.0 |
 | Hải đăng Kê Gà | [Kê Gà Lighthouse seen from the island](https://commons.wikimedia.org/wiki/File:Ke_Ga_lighthouse_(28222336734).jpg) | Hưng Hồ Bá from 08 Bạch Đằng TP Huế, Việt Nam | CC BY 2.0 |
+| Hồ Tà Đùng | [Tà Đùng Lake and its green islands](https://www.pexels.com/photo/hilly-area-with-curvy-river-6136075/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Hồ Tà Đùng | [Tà Đùng Lake from above](https://www.pexels.com/photo/drone-shot-of-ta-dung-national-park-in-vietnam-14023887/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
 | Hồ Xuân Hương (Đà Lạt) | [The Thủy Tạ pavilion on Xuan Huong Lake](https://commons.wikimedia.org/wiki/File:Ho_Xuan_Huong_03.jpg) | Diane Selwyn | Public domain |
 | Hồ Xuân Hương (Đà Lạt) | [Xuan Huong Lake under a blue sky](https://commons.wikimedia.org/wiki/File:Xuan_Huong_Lake_19.jpg) | Diane Selwyn | CC BY-SA 3.0 |
 | Hồ Xuân Hương (Đà Lạt) | [Lawn and a bench on the shore of Xuan Huong Lake](https://commons.wikimedia.org/wiki/File:The_lakein_Dalat_(16978657301).jpg) | Ryan Milani | CC BY-SA 2.0 |
@@ -285,16 +296,25 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Tháp Po Sah Inư | [The Po Sah Inư towers on their hill](https://commons.wikimedia.org/wiki/File:Thap_Po_Sah_Inu_temples_complex,_Phu_Hai,_Vietnam_01.jpg) | Ms Sarah Welch | CC0 |
 | Tháp Po Sah Inư | [The main Po Sah Inư tower](https://commons.wikimedia.org/wiki/File:Templo_sunfala.jpg) | Jean-Marie Hullot | CC BY 3.0 |
 | Tháp Po Sah Inư | [The Po Sah Inư temple complex](https://commons.wikimedia.org/wiki/File:Thap_Po_Sah_Inu_temples_complex,_Phu_Hai,_Vietnam_03.jpg) | Ms Sarah Welch | CC0 |
+| Thiền viện Trúc Lâm Đà Lạt | [The Trúc Lâm Zen Monastery in Đà Lạt](https://commons.wikimedia.org/wiki/File:Thien_vien_Truc_Lam_o_Da_Lat.jpg) | Trần Huy Phương | CC BY 3.0 |
+| Thiền viện Trúc Lâm Đà Lạt | [The bell and gate at Trúc Lâm](https://www.pexels.com/photo/brown-concrete-building-near-green-trees-under-blue-sky-9412095/) | trgthntn (Pexels) | Pexels License |
+| Thiền viện Trúc Lâm Đà Lạt | [The entrance to Trúc Lâm among the gardens](https://www.pexels.com/photo/road-view-of-truc-lam-buddhist-monastery-in-da-lat-in-vietnam-23915215/) | sergk1 (Pexels) | Pexels License |
 | Động Tam Thanh | [Stone steps leading up to the mouth of Tam Thanh Cave](https://commons.wikimedia.org/wiki/File:C%E1%BB%ADa_hang_Tam_Thanh.jpg) | Bùi Thụy Đào Nguyên | CC BY-SA 4.0 |
 | Động Tam Thanh | [Rock formations inside Tam Thanh Cave](https://commons.wikimedia.org/wiki/File:Trong_%C4%91%E1%BB%99ng_Tam_Thanh.jpg) | Bùi Thụy Đào Nguyên | CC BY-SA 4.0 |
 | Động Tam Thanh | [A Buddha figure carved into the cave wall](https://commons.wikimedia.org/wiki/File:Interior_of_Tam_Thanh_Cave_-_Lang_Son_-_Vietnam_-_01_(48141751681).jpg) | Adam Jones | CC BY-SA 2.0 |
 | Núi Mẫu Sơn | [Mẫu Sơn Mountain](https://commons.wikimedia.org/wiki/File:Mau_Son.JPG) | Viethavvh at vi.wikipedia | Public domain |
 | Núi Mẫu Sơn | [The road up Mẫu Sơn Mountain](https://commons.wikimedia.org/wiki/File:Mau_Son_road.JPG) | Viethavvh at vi.wikipedia | Public domain |
+| Thung lũng Bắc Sơn | [The Bắc Sơn valley from above](https://www.pexels.com/photo/an-aerial-shot-of-the-bac-son-flower-valley-in-vietnam-14776968/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Thung lũng Bắc Sơn | [Bắc Sơn town at sunset](https://www.pexels.com/photo/an-aerial-shot-of-a-town-in-vietnam-14771928/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Thung lũng Bắc Sơn | [The patchwork rice fields of Bắc Sơn](https://www.pexels.com/photo/an-aerial-shot-of-the-bac-son-valley-in-vietnam-14776247/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
 | Làng Sen – Khu di tích Kim Liên | [A banyan tree and exhibition buildings at the Kim Liên site](https://commons.wikimedia.org/wiki/File:Kim_Lien_Monuments_Park.JPG) | Liftold | CC BY-SA 3.0 |
 | Làng Sen – Khu di tích Kim Liên | [The tomb of Hoàng Thị Loan in the Đại Huệ hills](https://commons.wikimedia.org/wiki/File:Khu_m%E1%BB%99_b%C3%A0_Ho%C3%A0ng_Th%E1%BB%8B_Loan.jpg) | David Brewer | CC BY-SA 2.0 |
 | Chùa Bái Đính | [The new Bái Đính complex on the hillside](https://commons.wikimedia.org/wiki/File:Bai_Dinh_Pagoda_(36519413585).jpg) | Felix Nagel (using Albums) from germany | CC BY 2.0 |
 | Chùa Bái Đính | [Halls of the new pagoda](https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_B%C3%A1i_%C4%90%C3%ADnh_m%E1%BB%9Bi_-_panoramio_(3).jpg) | ChieuTimViet | CC BY 3.0 |
 | Chùa Bái Đính | [The Minh đỉnh danh lam inscription in the bright cave](https://commons.wikimedia.org/wiki/File:ChuabaidinhcoA4.jpg) | Kien1980v at Vietnamese Wikipedia | Public domain |
+| Chùa Tam Chúc | [The sutra pillar garden and gate of Tam Chúc](https://www.pexels.com/photo/stunning-view-of-tam-chuc-pagoda-in-vietnam-38252791/) | haneul-trac-246343735 (Pexels) | Pexels License |
+| Chùa Tam Chúc | [A hall at Tam Chúc Pagoda](https://www.pexels.com/photo/traditional-vietnamese-architecture-in-tam-chuc-37027974/) | haneul-trac-246343735 (Pexels) | Pexels License |
+| Chùa Tam Chúc | [A boat on Tam Chúc Lake among limestone hills](https://www.pexels.com/photo/scenic-view-of-houseboat-on-tam-chuc-lake-vietnam-34985021/) | haneul-trac-246343735 (Pexels) | Pexels License |
 | Cố đô Hoa Lư | [The gateway to the Hoa Lư ancient capital site](https://commons.wikimedia.org/wiki/File:Gateway_to_Temple_of_Emperor_Dinh_Tien_Hoang,_10th_century_(2)_(24629111998).jpg) | Richard Mortel | CC BY 2.0 |
 | Cố đô Hoa Lư | [The courtyard of the Đinh Tiên Hoàng temple](https://commons.wikimedia.org/wiki/File:Dinh_Bo_Linh_Shrine,_Hoa_L%C6%B0,_Ninh_B%C3%ACnh,_Vietnam,_20240203_1502_5693.jpg) | Jakub Hałun | CC BY 4.0 |
 | Cố đô Hoa Lư | [Stone steps at the tomb of Emperor Đinh Tiên Hoàng](https://commons.wikimedia.org/wiki/File:Tomb_of_the_First_Emperor,_Hoa_L%C6%B0,_Ninh_B%C3%ACnh,_Vietnam,_20240203_1515_5695.jpg) | Jakub Hałun | CC BY 4.0 |
@@ -364,6 +384,9 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Thành cổ Quảng Trị | [A citadel gate seen from inside](https://commons.wikimedia.org/wiki/File:Th%C3%A0nh_c%E1%BB%95_Qu%E1%BA%A3ng_Tr%E1%BB%8B_(C%E1%BB%95ng_th%C3%A0nh),_T%E1%BA%BFt_n%C4%83m_2018_(46).jpg) | Phương Huy | CC BY-SA 4.0 |
 | Cao nguyên Mộc Châu | [Tea hills on the Mộc Châu plateau in early light](https://commons.wikimedia.org/wiki/File:M%E1%BB%99c_Ch%C3%A2u_District,_Vietnam_(Unsplash).jpg) | Linh Pham | CC0 |
 | Cao nguyên Mộc Châu | [Mist over the hills of Mộc Châu](https://commons.wikimedia.org/wiki/File:Foggy_mountain_(Unsplash).jpg) | Linh Pham | CC0 |
+| Tà Xùa | [The Dinosaur Spine at Tà Xùa above the clouds](https://www.pexels.com/photo/aerial-view-of-dinosaur-spine-observation-deck-in-ta-xua-mountains-son-la-vietnam-13760598/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Tà Xùa | [The ridge path at Tà Xùa](https://www.pexels.com/photo/people-on-mountain-peak-10787484/) | huanghuyy (Pexels) | Pexels License |
+| Tà Xùa | [Watching the Tà Xùa cloud sea from a café](https://www.pexels.com/photo/scenic-cloudscape-over-ta-xua-from-s-n-la-cafe-35195873/) | hi-u-vu-vlog (Pexels) | Pexels License |
 | Biển Sầm Sơn | [Sầm Sơn beach seen from Cổ Giải rock](https://commons.wikimedia.org/wiki/File:B%C3%A3i_bi%E1%BB%83n_S%E1%BA%A7m_S%C6%A1n_ch%E1%BB%A5p_t%E1%BB%AB_h%C3%B2n_C%E1%BB%95_Gi%E1%BA%A3i.jpg) | Bách Trần | CC0 |
 | Biển Sầm Sơn | [Sầm Sơn beach](https://commons.wikimedia.org/wiki/File:Sam_Son_beach.jpg) | Kevin Walsh | CC BY 2.0 |
 | Biển Sầm Sơn | [The beach at Sầm Sơn in summer](https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_S%E1%BA%A7m_S%C6%A1n_20160903.jpg) | Chồn | Public domain |
@@ -400,6 +423,9 @@ _Sinh tự động bởi `node scripts/lint-destinations.mjs` — đừng sửa 
 | Đèo Mã Pí Lèng | [The road clinging to the mountainside](https://commons.wikimedia.org/wiki/File:Mountain_road_at_M%C3%A3_P%C3%AD_L%C3%A8ng_Pass,_H%C3%A0_Giang_Province,_Vietnam.jpg) | Khánh Hmoong | CC BY 2.0 |
 | Dinh thự họ Vương | [The Vương family palace among the limestone peaks](https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg) | Khánh Hmoong | CC BY 2.0 |
 | Dinh thự họ Vương | [The palace on its turtle-shaped mound in Sà Phìn](https://commons.wikimedia.org/wiki/File:SaPhin_HaGiang_Vietnam.JPG) | BacLuong at Vietnamese Wikipedia | Public domain |
+| Hồ Na Hang | [Na Hang Lake among limestone peaks](https://www.pexels.com/photo/picturesque-lake-in-mountainous-valley-in-summer-6136258/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Hồ Na Hang | [A small boat on the lake at Na Hang](https://www.pexels.com/photo/lonely-boat-floating-on-lake-in-rocky-mountainous-valley-6136273/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
+| Hồ Na Hang | [Sunlight over the lake among cliffs in Tuyên Quang](https://www.pexels.com/photo/amazing-landscape-of-rippling-lake-surrounded-by-rocky-cliffs-in-sunlight-6136270/) | quang-nguyen-vinh-222549 (Pexels) | Pexels License |
 | Khu di tích Tân Trào | [The palm-thatched Tân Trào communal house on its lawn](https://commons.wikimedia.org/wiki/File:%C4%90%C3%ACnh_T%C3%A2n_Tr%C3%A0o.jpg) | Bùi Thụy Đào Nguyên | CC BY-SA 4.0 |
 | Khu di tích Tân Trào | [The Tân Trào banyan tree](https://commons.wikimedia.org/wiki/File:C%C3%A2y_%C4%90a_l%E1%BB%8Bch_s%E1%BB%AD_T%C3%A2n_Tr%C3%A0o.JPG) | Liftold | CC BY-SA 3.0 |
 | Ruộng bậc thang Hoàng Su Phì | [Rice terraces at Hoàng Su Phì](https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_%E1%BB%9F_Ho%C3%A0ng_Su_Ph%C3%AC.jpg) | Quangpraha | CC0 |

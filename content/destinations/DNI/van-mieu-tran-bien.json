@@ -1,0 +1,37 @@
+{
+  "provinceCode": "DNI",
+  "slug": "van-mieu-tran-bien",
+  "placeType": "complex",
+  "nameVi": "Văn miếu Trấn Biên",
+  "nameEn": "Trấn Biên Temple of Literature",
+  "latitude": 10.9648,
+  "longitude": 106.8015,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng Văn miếu Trấn Biên",
+  "summaryVi": "Văn miếu đầu tiên ở Đàng Trong, xây năm 1715 ở Biên Hòa, bị phá năm 1861 và được khôi phục năm 2002.",
+  "summaryEn": "The first Temple of Literature in southern Vietnam, built in 1715, destroyed in 1861 and rebuilt in 2002.",
+  "storyVi": "Qua cổng tam quan mái cong, con đường lát gạch dẫn thẳng vào sân rộng, hai bên là cây xanh và những chậu mai vàng. Không gian yên tĩnh đến mức nghe rõ tiếng chim trên những tán cây cổ thụ.\n\nNăm 1698, khi Nguyễn Hữu Cảnh vào xứ Đồng Nai, vùng đất này đã khá trù phú với thương cảng Cù lao Phố. Năm 1715, chúa Nguyễn Phúc Chu cho xây dựng Văn miếu Trấn Biên để tôn vinh Khổng Tử và các bậc hiền tài. Đây là văn miếu đầu tiên ở Đàng Trong, có trước cả văn miếu ở Vĩnh Long, Gia Định và Huế. Theo Đại Nam nhất thống chí, văn miếu phía nam nhìn ra sông Phước Giang, phía bắc dựa vào núi Long Sơn, cây trái sum suê.\n\nVăn miếu được trùng tu lớn năm 1794 và năm 1852, có thêm Đại Thành điện, Khuê Văn các và nhiều công trình khác. Bên cạnh văn miếu còn có trường học của tỉnh Biên Hòa, nên nơi đây vừa là chốn thờ phụng vừa là trung tâm văn hóa, giáo dục của cả Nam Bộ thời bấy giờ.\n\nNăm 1861, văn miếu bị thực dân Pháp phá bỏ. Đến năm 1998, công trình mới được khởi công khôi phục trên nền cũ ở khu phố Bửu Long và hoàn thành năm 2002.\n\n**Mẹo nhỏ:** kết hợp với khu du lịch Bửu Long gần đó.",
+  "storyEn": "Through the curved-roof gate, a brick path leads straight into a wide courtyard lined with trees and pots of yellow apricot blossom. It is quiet enough to hear birds in the old trees.\n\nWhen Nguyễn Hữu Cảnh arrived in the Đồng Nai region in 1698, it was already prosperous, with the busy river port of Cù Lao Phố. In 1715 Lord Nguyễn Phúc Chu ordered a Temple of Literature to honour Confucius and great scholars. It was the first in southern Vietnam, older than those of Vĩnh Long, Gia Định and Huế. An imperial geography describes it facing the river to the south with Long Sơn mountain behind, surrounded by fruit trees.\n\nThe temple was enlarged in 1794 and 1852, gaining a main sanctuary, a two-storey pavilion and other halls. Next to it stood the provincial school, making it a centre of culture and learning for the whole south.\n\nThe French demolished the temple in 1861. Reconstruction on the original site began in 1998 and was completed in 2002.\n\n**A tip:** combine your visit with the Bửu Long park nearby.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tr%E1%BA%A5n_Bi%C3%AAn_Temple_of_Literature",
+    "https://vi.wikipedia.org/wiki/V%C4%83n_mi%E1%BA%BFu_Tr%E1%BA%A5n_Bi%C3%AAn"
+  ],
+  "images": [
+    {
+      "file": "_images/van-mieu-tran-bien-1.jpg",
+      "altVi": "Cổng Văn miếu Trấn Biên",
+      "altEn": "The gate of the Trấn Biên Temple of Literature",
+      "credit": "b-o-minh-1883288 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/entrance-to-tran-bien-temple-of-literature-in-vietnam-3866772/"
+    },
+    {
+      "file": "_images/van-mieu-tran-bien-2.jpg",
+      "altVi": "Lối vào Văn miếu Trấn Biên",
+      "altEn": "The approach to the Trấn Biên Temple of Literature",
+      "credit": "b-o-minh-1883288 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/man-with-backpack-walking-towards-entrance-to-tran-bien-temple-of-literature-18248511/"
+    }
+  ]
+}

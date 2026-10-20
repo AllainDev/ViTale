@@ -1,0 +1,40 @@
+{
+  "provinceCode": "GL",
+  "slug": "nui-lua-chu-dang-ya",
+  "placeType": "vast",
+  "nameVi": "Núi lửa Chư Đăng Ya",
+  "nameEn": "Chư Đăng Ya Volcano",
+  "latitude": 14.1378,
+  "longitude": 108.0467,
+  "radiusMeters": 2000,
+  "checkinPointNote": "Chân núi lửa Chư Đăng Ya, làng Ploi Lagri",
+  "summaryVi": "Cụm núi lửa cổ cách Pleiku khoảng 30 km, phủ vàng hoa dã quỳ mỗi tháng 11.",
+  "summaryEn": "An ancient volcano cluster about 30 km from Pleiku, covered in yellow wild sunflowers every November.",
+  "storyVi": "Nhìn từ trên cao, miệng núi lửa hiện ra như một chiếc chén khổng lồ úp giữa cánh đồng, sườn núi chia thành những mảnh ruộng xanh vàng đan xen, xa xa là làng mạc và những dãy núi.\n\nChư Đăng Ya là một tổ hợp ba ngọn núi lửa nhỏ nằm sát nhau, thuộc địa phận làng Ploi Lagri, tỉnh Gia Lai, cách trung tâm phố núi Pleiku khoảng 30 km về hướng đông bắc. Núi nằm trong Tổ hợp núi lửa Tây Nguyên. Núi có ba miệng chính, cao nhất là miệng số 1, ở độ cao 975 m so với mực nước biển. Đây là núi lửa hình thành từ cả phun nổ lẫn phun trào, để lại nhiều bom dung nham và đá dung nham.\n\nCứ vào tháng 11, hoa dã quỳ, còn gọi là cúc quỳ hay sơn quỳ, nở vàng rực trên sườn núi, ven đường và quanh những thửa ruộng của bà con. Chính quyền địa phương thường tổ chức Tuần lễ hoa dã quỳ – Núi lửa Chư Đăng Ya vào dịp này. Trẻ em người Jrai trong làng hay bán những vòng hoa dã quỳ cho du khách đội lên đầu khi chụp ảnh.\n\n**Mẹo nhỏ:** đi vào tháng 11 để gặp mùa dã quỳ. Sườn núi là ruộng của người dân, hãy đi theo lối mòn và không giẫm lên cây trồng.",
+  "storyEn": "From above, the crater looks like a giant bowl set down among the fields. Its slopes are a patchwork of green and yellow plots, with villages and mountains stretching away beyond.\n\nChư Đăng Ya is a cluster of three small volcanoes close together, near Ploi Lagri village in Gia Lai province, about 30 km northeast of central Pleiku. It is part of the Central Highlands volcanic field. It has three main craters, the highest, crater number one, standing 975 metres above sea level. It was formed by both explosive and effusive eruptions, which left behind many lava bombs and lava rocks.\n\nEvery November, wild sunflowers, a deep yellow member of the daisy family, bloom across the slopes, along the roads and around the villagers' fields. The local authorities usually hold a wild sunflower week at the volcano at this time. Jarai children from the village sell flower garlands to visitors posing for photos.\n\n**A tip:** come in November for the flowers. The slopes are local farmland, so stay on the paths and do not step on the crops.",
+  "sources": [
+    "https://vnexpress.net/da-quy-no-ro-o-nui-lua-chu-dang-ya-4381944.html",
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_Ch%C6%B0_%C4%90ang_Ya",
+    "https://www.wikidata.org/wiki/Q10748674",
+    "https://en.wikipedia.org/wiki/List_of_volcanoes_in_Vietnam",
+    "https://vi.wikipedia.org/wiki/Danh_s%C3%A1ch_n%C3%BAi_l%E1%BB%ADa_t%E1%BA%A1i_Vi%E1%BB%87t_Nam"
+  ],
+  "images": [
+    {
+      "file": "_images/nui-lua-chu-dang-ya-1.jpg",
+      "altVi": "Miệng núi lửa Chư Đăng Ya nhìn từ trên cao",
+      "altEn": "The Chư Đăng Ya crater from above",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-view-of-the-chu-dang-ya-volcano-in-vietnam-14776900/"
+    },
+    {
+      "file": "_images/nui-lua-chu-dang-ya-2.jpg",
+      "altVi": "Sườn núi lửa Chư Đăng Ya với ruộng và hoa dã quỳ",
+      "altEn": "The slopes of Chư Đăng Ya with fields and wild sunflowers",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-view-of-the-chu-dang-ya-volcano-in-vietnam-14776908/"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "LS",
+  "slug": "thung-lung-bac-son",
+  "placeType": "vast",
+  "nameVi": "Thung lũng Bắc Sơn",
+  "nameEn": "Bắc Sơn Valley",
+  "latitude": 21.9006,
+  "longitude": 106.3154,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Thị trấn Bắc Sơn, chân đường lên đỉnh Nà Lay",
+  "summaryVi": "Thung lũng lúa giữa bốn bề núi đá vôi ở Lạng Sơn, ngắm trọn từ đỉnh Nà Lay cao khoảng 600 mét.",
+  "summaryEn": "A rice valley ringed by limestone peaks in Lạng Sơn, best seen from the top of Nà Lay hill.",
+  "storyVi": "Đứng trên đỉnh Nà Lay lúc bình minh, bạn thấy sương còn vương trên mái nhà sàn, dòng sông uốn lượn giữa những thửa ruộng xanh, vàng đan xen như một tấm thổ cẩm khổng lồ, bốn bề là núi đá vôi trùng điệp.\n\nThung lũng Bắc Sơn nằm ở phía tây tỉnh Lạng Sơn, thuộc cánh cung Bắc Sơn của vùng Đông Bắc. Người Kinh, Tày, Nùng, Dao sống ở đây, phần lớn làm ruộng lúa nước hai vụ mỗi năm. Điều đặc biệt là các thửa ruộng không gieo cấy cùng lúc, nên có thửa lúa chín, thửa lúa xanh, thửa vừa cấy, thửa còn xâm xấp nước, tạo nên những mảng màu đan xen.\n\nBắc Sơn còn là vùng đất của lịch sử. Các nhà khảo cổ đã tìm thấy ở đây dấu tích người tiền sử thời đồ đá mới, đặt tên là văn hóa Bắc Sơn. Đây cũng là nơi nổ ra cuộc khởi nghĩa Bắc Sơn năm 1940.\n\nĐỉnh Nà Lay cao khoảng 600 mét là nơi hầu hết du khách tìm đến để ngắm toàn cảnh thung lũng. Đường lên có khoảng 1.200 bậc đá, người quen leo núi mất chừng 30 phút. Dưới thung lũng, làng Quỳnh Sơn của người Tày có hàng trăm nếp nhà sàn cùng quay về hướng nam.\n\n**Mẹo nhỏ:** leo Nà Lay lúc bình minh hoặc hoàng hôn để có ánh sáng đẹp nhất. Mang giày bám và nước vì bậc đá khá dốc.",
+  "storyEn": "Stand on Nà Lay hill at dawn and you see mist still clinging to the stilt-house roofs, a river winding between fields of green and gold, all ringed by rows of limestone peaks.\n\nThe Bắc Sơn valley lies in the west of Lạng Sơn province in north-eastern Vietnam. Kinh, Tày, Nùng and Dao people live here, mostly growing two crops of rice a year. Because the fields are not all planted at once, ripe rice, young rice, fresh seedlings and flooded paddies sit side by side, creating a vast patchwork of colours.\n\nThe valley also has a long history. Archaeologists found traces of Neolithic people here and named a whole culture after it, the Bắc Sơn culture. It was also the scene of the Bắc Sơn uprising in 1940.\n\nNà Lay hill, about 600 metres high, is where almost every visitor goes for the view. Around 1,200 stone steps lead to the top, a climb of about half an hour for a fit walker. Below, the Tày village of Quỳnh Sơn has hundreds of stilt houses all facing south.\n\n**A tip:** climb Nà Lay at sunrise or sunset for the best light, and wear shoes with grip, as the steps are steep.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%E1%BA%AFc_S%C6%A1n_district",
+    "https://vi.wikipedia.org/wiki/B%E1%BA%AFc_S%C6%A1n_(huy%E1%BB%87n)"
+  ],
+  "images": [
+    {
+      "file": "_images/thung-lung-bac-son-1.jpg",
+      "altVi": "Thung lũng Bắc Sơn nhìn từ trên cao",
+      "altEn": "The Bắc Sơn valley from above",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/an-aerial-shot-of-the-bac-son-flower-valley-in-vietnam-14776968/"
+    },
+    {
+      "file": "_images/thung-lung-bac-son-2.jpg",
+      "altVi": "Thị trấn Bắc Sơn lúc hoàng hôn",
+      "altEn": "Bắc Sơn town at sunset",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/an-aerial-shot-of-a-town-in-vietnam-14771928/"
+    },
+    {
+      "file": "_images/thung-lung-bac-son-3.jpg",
+      "altVi": "Những thửa ruộng nhiều màu ở Bắc Sơn",
+      "altEn": "The patchwork rice fields of Bắc Sơn",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/an-aerial-shot-of-the-bac-son-valley-in-vietnam-14776247/"
+    }
+  ]
+}

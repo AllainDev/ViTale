@@ -1,0 +1,46 @@
+{
+  "provinceCode": "TQ",
+  "slug": "ho-na-hang",
+  "placeType": "vast",
+  "nameVi": "Hồ Na Hang",
+  "nameEn": "Na Hang Lake",
+  "latitude": 22.35,
+  "longitude": 105.4,
+  "radiusMeters": 5000,
+  "checkinPointNote": "Khu vực đập thủy điện Tuyên Quang ở Nà Hang",
+  "summaryVi": "Hồ thủy điện rộng hơn 8.000 ha trên sông Gâm, nằm giữa núi đá vôi và rừng của khu bảo tồn Na Hang.",
+  "summaryEn": "A reservoir of over 8,000 hectares on the Gâm river, set among the limestone peaks and forests of Na Hang.",
+  "storyVi": "Mặt hồ phẳng lặng như gương, in bóng những ngọn núi đá vôi dựng đứng phủ cây xanh. Một chiếc thuyền nhỏ nằm yên bên bãi cỏ, xa xa là những dãy núi nối nhau mờ trong sương.\n\nHồ Na Hang hình thành khi nhà máy thủy điện Tuyên Quang, trước đây gọi là thủy điện Na Hang, chặn dòng sông Gâm ở xã Nà Hang, tỉnh Tuyên Quang. Công trình khởi công ngày 22 tháng 12 năm 2002 và khánh thành ngày 15 tháng 12 năm 2008. Tổng diện tích mặt nước của hồ hơn 8.000 ha. Ngoài phát điện, hồ còn giúp cắt lũ cho vùng hạ du và cấp nước trong mùa khô.\n\nHồ nằm trong Khu bảo tồn thiên nhiên Na Hang, thành lập năm 1994, rộng khoảng 132.000 ha. Khoảng 68% diện tích là rừng ẩm nhiệt đới, phần lớn mọc trên núi đá vôi. Các khảo sát ban đầu ghi nhận hơn 2.000 loài thực vật, 90 loài thú và 263 loài chim. Đây là nơi có quần thể voọc mũi hếch lớn nhất Việt Nam.\n\nHệ sinh thái rừng trên núi đá vôi ở đây được WWF xếp vào danh sách những vùng sinh thái có giá trị đa dạng sinh học cao nhất thế giới.\n\n**Mẹo nhỏ:** hồ nằm trong khu bảo tồn, hãy giữ yên lặng và không xả rác để bảo vệ khu bảo tồn.",
+  "storyEn": "The lake lies still as a mirror, reflecting steep limestone peaks covered in green. A small boat rests by a grassy bank, and further off the mountains fade into the haze.\n\nNa Hang Lake was formed when the Tuyên Quang hydropower plant, once called the Na Hang plant, dammed the Gâm river in Nà Hang, Tuyên Quang province. Work began on 22 December 2002 and the plant opened on 15 December 2008. The lake covers more than 8,000 hectares. Besides producing power, it helps control floods downstream and supplies water in the dry season.\n\nThe lake lies within the Na Hang Nature Reserve, created in 1994 and covering about 132,000 hectares. Around two thirds of it is tropical moist forest, much of it growing on limestone. Early surveys recorded more than 2,000 plant species, 90 mammals and 263 birds. The reserve holds the largest population in Vietnam of the rare Tonkin snub-nosed monkey.\n\nWWF lists its limestone forest among the most biologically valuable ecoregions in the world.\n\n**A tip:** the lake is inside a nature reserve, so keep noise down and take your rubbish with you.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%E1%BB%A7y_%C4%91i%E1%BB%87n_Tuy%C3%AAn_Quang",
+    "https://vi.wikipedia.org/wiki/Khu_b%E1%BA%A3o_t%E1%BB%93n_thi%C3%AAn_nhi%C3%AAn_Na_Hang",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_Na_Hang"
+  ],
+  "images": [
+    {
+      "file": "_images/ho-na-hang-1.jpg",
+      "altVi": "Hồ Na Hang giữa núi đá vôi",
+      "altEn": "Na Hang Lake among limestone peaks",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/picturesque-lake-in-mountainous-valley-in-summer-6136258/"
+    },
+    {
+      "file": "_images/ho-na-hang-2.jpg",
+      "altVi": "Thuyền nhỏ trên mặt hồ ở Na Hang",
+      "altEn": "A small boat on the lake at Na Hang",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/lonely-boat-floating-on-lake-in-rocky-mountainous-valley-6136273/"
+    },
+    {
+      "file": "_images/ho-na-hang-3.jpg",
+      "altVi": "Nắng chiếu xuống mặt hồ giữa vách núi ở Tuyên Quang",
+      "altEn": "Sunlight over the lake among cliffs in Tuyên Quang",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/amazing-landscape-of-rippling-lake-surrounded-by-rocky-cliffs-in-sunlight-6136270/"
+    }
+  ]
+}

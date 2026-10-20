@@ -1,0 +1,45 @@
+{
+  "provinceCode": "LD",
+  "slug": "thien-vien-truc-lam-da-lat",
+  "placeType": "complex",
+  "nameVi": "Thiền viện Trúc Lâm Đà Lạt",
+  "nameEn": "Trúc Lâm Zen Monastery, Đà Lạt",
+  "latitude": 11.9307,
+  "longitude": 108.4595,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước chính điện thiền viện",
+  "summaryVi": "Thiền viện trên núi Phụng Hoàng nhìn xuống hồ Tuyền Lâm, xây năm 1993–1994, giữa rừng thông Đà Lạt.",
+  "summaryEn": "A Zen monastery on Phụng Hoàng hill above Tuyền Lâm Lake, built in 1993–1994 among Đà Lạt's pines.",
+  "storyVi": "Leo hết những bậc đá giữa hai hàng thông, qua ba lớp cổng tam quan, bạn đứng trước sân chính điện. Từ đây nhìn xuống, hồ Tuyền Lâm xanh thẳm in bóng những rặng thông trên đồi.\n\nThiền viện Trúc Lâm Đà Lạt thuộc thiền phái Trúc Lâm Yên Tử, nằm trên núi Phụng Hoàng, phía trên hồ Tuyền Lâm, cách trung tâm Đà Lạt khoảng 5 km. Thiền viện do Hòa thượng Thích Thanh Từ thành lập, được xây dựng từ năm 1993 đến năm 1994. Bản thiết kế có sự tham gia của kiến trúc sư Ngô Viết Thụ, người thiết kế Dinh Độc Lập.\n\nChính điện rộng 192 m², bày trí giản dị. Giữa điện là tượng Phật Thích Ca cầm cành hoa sen, theo điển tích Niêm hoa vi tiếu. Hai bên là Bồ Tát Văn Thù cưỡi sư tử và Bồ Tát Phổ Hiền cưỡi voi trắng sáu ngà. Bên phải chính điện là lầu chuông với quả đại hồng chung nặng khoảng 1,1 tấn.\n\nĐây là thiền viện lớn nhất Lâm Đồng, nơi tu sĩ ngồi thiền ba thời mỗi ngày, thời đầu tiên bắt đầu từ 3 giờ 30 sáng. Khu nội viện tăng và nội viện ni dành riêng cho người tu, du khách không vào được.\n\n**Mẹo nhỏ:** có thể đi cáp treo từ đồi Robin đến gần thiền viện. Ăn mặc kín đáo và giữ yên lặng trong khuôn viên.",
+  "storyEn": "Climb the stone steps between rows of pines and pass through three gates, and you reach the courtyard before the main hall. Below, Tuyền Lâm Lake lies deep blue, mirroring the forested hills.\n\nThe Trúc Lâm Zen Monastery belongs to the Trúc Lâm Yên Tử school of Vietnamese Zen. It sits on Phụng Hoàng hill above Tuyền Lâm Lake, about five kilometres from central Đà Lạt. Founded by the monk Thích Thanh Từ, it was built in 1993 and 1994, with the architect Ngô Viết Thụ, designer of Independence Palace, contributing to the design.\n\nThe main hall is simply furnished. At its centre is a statue of the Buddha holding a lotus flower, recalling the story of the silent sermon. To either side are the bodhisattvas Manjushri on a lion and Samantabhadra on a six-tusked white elephant. Beside the hall stands a bell tower housing a bronze bell of about 1.1 tonnes.\n\nIt is the largest monastery in Lâm Đồng. Monks and nuns meditate three times a day, starting at 3.30 am, and their living quarters are closed to visitors.\n\n**A tip:** you can ride the cable car from Robin Hill to near the monastery. Dress modestly and keep quiet in the grounds.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tr%C3%BAc_L%C3%A2m_Monastery_of_Da_Lat",
+    "https://vi.wikipedia.org/wiki/Thi%E1%BB%81n_vi%E1%BB%87n_Tr%C3%BAc_L%C3%A2m_%C4%90%C3%A0_L%E1%BA%A1t"
+  ],
+  "images": [
+    {
+      "file": "_images/thien-vien-truc-lam-da-lat-1.jpg",
+      "altVi": "Thiền viện Trúc Lâm Đà Lạt",
+      "altEn": "The Trúc Lâm Zen Monastery in Đà Lạt",
+      "credit": "Trần Huy Phương",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thien_vien_Truc_Lam_o_Da_Lat.jpg"
+    },
+    {
+      "file": "_images/thien-vien-truc-lam-da-lat-2.jpg",
+      "altVi": "Lầu chuông và cổng Thiền viện Trúc Lâm",
+      "altEn": "The bell and gate at Trúc Lâm",
+      "credit": "trgthntn (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/brown-concrete-building-near-green-trees-under-blue-sky-9412095/"
+    },
+    {
+      "file": "_images/thien-vien-truc-lam-da-lat-3.jpg",
+      "altVi": "Lối vào Thiền viện Trúc Lâm giữa vườn cây",
+      "altEn": "The entrance to Trúc Lâm among the gardens",
+      "credit": "sergk1 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/road-view-of-truc-lam-buddhist-monastery-in-da-lat-in-vietnam-23915215/"
+    }
+  ]
+}

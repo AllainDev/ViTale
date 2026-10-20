@@ -1,0 +1,37 @@
+{
+  "provinceCode": "HN",
+  "slug": "lang-gom-bat-trang",
+  "placeType": "town",
+  "nameVi": "Làng gốm Bát Tràng",
+  "nameEn": "Bát Tràng Pottery Village",
+  "latitude": 20.9866,
+  "longitude": 105.9331,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Khu chợ gốm và Bảo tàng gốm Bát Tràng",
+  "summaryVi": "Làng gốm bên sông Hồng có lịch sử khoảng 700 năm, từng làm đồ gốm tiến cống triều đình.",
+  "summaryEn": "A pottery village on the Red River near Hanoi, making ceramics for around seven centuries.",
+  "storyVi": "Đi dọc những con ngõ nhỏ, bạn thấy gốm ở khắp nơi: bình, bát, chum xếp chồng trước cửa nhà, lò nung tỏa hơi ấm, và những bàn tay lấm đất đang chuốt một chiếc bình trên bàn xoay.\n\nBát Tràng nằm bên bờ sông Hồng, phía đông nam trung tâm Hà Nội. Theo Dư địa chí của Nguyễn Trãi, làng Bát Tràng làm bát đĩa, cùng làng Huê Cầu cung cấp đồ tiến cống cho triều đình. Từ giữa thế kỷ 15 đến đầu thế kỷ 18 được xem là thời hoàng kim, khi gốm Bát Tràng theo những con tàu lớn đi khắp nơi. Nghề gốm ở đây có lịch sử khoảng 700 năm.\n\nNgày nay xã Bát Tràng gồm hai làng gốm là Bát Tràng và Giang Cao. Nghề gốm Bát Tràng là di sản văn hóa phi vật thể quốc gia, và xã còn có hai bảo vật quốc gia, trong đó có long đình gốm Bát Tràng. Trong làng có Văn Chỉ, nơi tôn vinh một Trạng nguyên, ba Quận công và hàng trăm vị khoa bảng của làng xưa.\n\nBạn có thể dạo chợ gốm, tự tay nặn và vẽ một món đồ gốm, hoặc ghé Bảo tàng gốm Bát Tràng với kiến trúc uốn lượn như những vòng xoay của bàn chuốt gốm.\n\n**Mẹo nhỏ:** thử tự làm một chiếc cốc hay bình nhỏ, rồi chờ nung để mang về. Nên mặc đồ dễ giặt vì đất sét dễ bám.",
+  "storyEn": "Walk through the narrow lanes and there is pottery everywhere: vases, bowls and jars stacked by the doors, kilns giving off warmth, and clay-covered hands shaping a pot on a wheel.\n\nBát Tràng sits on the bank of the Red River, south-east of central Hanoi. A fifteenth-century geography by Nguyễn Trãi records that the village made cups and bowls and, together with a neighbouring village, supplied tribute wares to the royal court. The period from the mid fifteenth to the early eighteenth century is seen as its golden age, when Bát Tràng ceramics travelled far on large trading ships.\n\nToday the commune has two pottery villages, Bát Tràng and Giang Cao. Bát Tràng pottery is recognised as national intangible heritage, and a ceramic altar from the village is a national treasure. The village temple of literature honours the many scholars Bát Tràng produced in imperial times.\n\nBrowse the pottery market, try shaping and painting a piece yourself, or visit the Bát Tràng Pottery Museum, whose curving layers echo the turns of a potter's wheel.\n\n**A tip:** make a small cup or vase and have it fired to take home. Wear clothes you do not mind getting muddy.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%C3%A1t_Tr%C3%A0ng",
+    "https://vi.wikipedia.org/wiki/B%C3%A1t_Tr%C3%A0ng"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-gom-bat-trang-1.jpg",
+      "altVi": "Đường làng Bát Tràng",
+      "altEn": "A street in Bát Tràng",
+      "credit": "Banhtrung1",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_ph%E1%BB%91_x%C3%A3_B%C3%A1t_Tr%C3%A0ng,_Gia_L%C3%A2m,_H%C3%A0_N%E1%BB%99i.jpg"
+    },
+    {
+      "file": "_images/lang-gom-bat-trang-2.jpg",
+      "altVi": "Bảo tàng gốm Bát Tràng",
+      "altEn": "The Bát Tràng Pottery Museum",
+      "credit": "dqnguyen15 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/original-facade-of-the-bat-trang-pottery-museum-building-19699730/"
+    }
+  ]
+}

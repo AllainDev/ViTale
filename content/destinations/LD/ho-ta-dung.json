@@ -1,0 +1,37 @@
+{
+  "provinceCode": "LD",
+  "slug": "ho-ta-dung",
+  "placeType": "vast",
+  "nameVi": "Hồ Tà Đùng",
+  "nameEn": "Tà Đùng Lake",
+  "latitude": 11.78,
+  "longitude": 107.97,
+  "radiusMeters": 5000,
+  "checkinPointNote": "Điểm ngắm hồ Tà Đùng",
+  "summaryVi": "Hồ thủy điện rộng 3.632 ha với 47 đảo lớn nhỏ, được mệnh danh là Vịnh Hạ Long của Tây Nguyên.",
+  "summaryEn": "A 3,632-hectare reservoir dotted with 47 islands, nicknamed the Hạ Long Bay of the Central Highlands.",
+  "storyVi": "Từ trên đồi nhìn xuống, mặt nước len lỏi giữa những ngọn đồi xanh, tách chúng ra thành hàng chục hòn đảo nhỏ. Mây trôi thấp, bóng mây loang trên mặt hồ.\n\nHồ Đồng Nai 3, thường gọi là hồ Tà Đùng, là hồ nhân tạo nằm trong Vườn quốc gia Tà Đùng, thuộc các xã Quảng Khê và Tà Đùng, tỉnh Lâm Đồng, cách Gia Nghĩa 48 km. Nơi đây vốn là một thung lũng dưới chân núi Tà Đùng. Khi công trình thủy điện Đồng Nai 3 chặn dòng, thung lũng trở thành lòng hồ sâu trung bình khoảng 20 m, rộng 3.632 ha.\n\nVới 47 hòn đảo lớn nhỏ, hồ được báo chí gọi là Vịnh Hạ Long của Tây Nguyên. Từ tháng 7 đến tháng 12, mực nước dâng cao, mặt hồ chuyển màu xanh thẳm. Hồ còn là nơi sinh sống của nhiều loài chim đặc hữu.\n\nTrên hồ có một làng chài nhỏ, người dân sống trên các lồng bè, đánh bắt tôm cá. Du khách có thể đi thuyền máy dạo hồ, mỗi thuyền chở khoảng 20 người, hoặc cắm trại bên hồ. Cuối tháng 6 năm 2022, nơi đây từng tổ chức sự kiện Cao nguyên gió Tà Đùng với giải dù lượn quy tụ hơn 100 vận động viên.\n\n**Mẹo nhỏ:** đi từ tháng 7 đến tháng 12 để thấy hồ đầy nước. Mang áo khoác nếu định cắm trại.",
+  "storyEn": "From the hilltop, water winds between green hills and splits them into dozens of little islands. Clouds drift low and their shadows slide across the lake.\n\nĐồng Nai 3 Lake, usually called Tà Đùng Lake, is a man-made lake inside Tà Đùng National Park in Lâm Đồng province, 48 km from Gia Nghĩa. It was once a valley at the foot of Tà Đùng mountain. When the Đồng Nai 3 hydropower dam blocked the river, the valley became a lake with an average depth of about 20 metres and a surface of 3,632 hectares.\n\nWith 47 islands, the press calls it the Hạ Long Bay of the Central Highlands. From July to December the water is high and turns a deep blue. Many endemic bird species live around the lake.\n\nA small fishing community lives on floating rafts, catching shrimp and fish. Visitors can take a motorboat around the lake, each carrying about 20 people, or go camping by the lake. In late June 2022 the lake hosted a paragliding festival with more than 100 pilots.\n\n**A tip:** come between July and December, when the lake is full, and bring a jacket if you plan to camp.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Sailing_over_Ta_Dung_Lake.webm",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_%C4%90%E1%BB%93ng_Nai_3"
+  ],
+  "images": [
+    {
+      "file": "_images/ho-ta-dung-1.jpg",
+      "altVi": "Hồ Tà Đùng với những đảo xanh",
+      "altEn": "Tà Đùng Lake and its green islands",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/hilly-area-with-curvy-river-6136075/"
+    },
+    {
+      "file": "_images/ho-ta-dung-2.jpg",
+      "altVi": "Hồ Tà Đùng nhìn từ trên cao",
+      "altEn": "Tà Đùng Lake from above",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/drone-shot-of-ta-dung-national-park-in-vietnam-14023887/"
+    }
+  ]
+}

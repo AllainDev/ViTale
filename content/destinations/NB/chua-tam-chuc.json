@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "chua-tam-chuc",
+  "placeType": "vast",
+  "nameVi": "Chùa Tam Chúc",
+  "nameEn": "Tam Chúc Pagoda",
+  "latitude": 20.5536,
+  "longitude": 105.8161,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu chùa Tam Chúc bên hồ",
+  "summaryVi": "Quần thể chùa mới bên hồ Tam Chúc và dãy núi Thất Tinh, giữa khu du lịch quốc gia rộng 5.100 ha.",
+  "summaryEn": "A vast new pagoda complex beside Tam Chúc Lake and the Thất Tinh mountains in Ninh Bình.",
+  "storyVi": "Đứng giữa sân lớn, trước mặt là hàng hàng cột kinh bằng đá xếp thẳng tắp, phía sau là những mái chùa cong vút và xa hơn nữa là mặt hồ phẳng lặng soi bóng núi đá vôi.\n\nTam Chúc là khu du lịch quốc gia, đồng thời là danh thắng được xếp hạng di tích quốc gia đặc biệt ở phường Tam Chúc, tỉnh Ninh Bình. Toàn khu rộng 5.100 ha, gồm các công trình văn hóa, tâm linh được xây mới gắn với hồ Tam Chúc rộng 545 ha bên dãy núi Thất Tinh. Chùa Tam Chúc mới được nhiều báo chí Việt Nam coi là ngôi chùa lớn nhất thế giới.\n\nDù là công trình mới, nhiều hạng mục gắn với di tích thời Đinh – Tiền Lê. Vườn cột kinh mô phỏng thạch kinh chùa Nhất Trụ, còn đình Tam Chúc giữa lòng hồ thờ vua Đinh Tiên Hoàng và Hoàng hậu Dương Thị Nguyệt. Chùa gồm cổng Tam Quan, Vườn cột kinh, điện Quan Âm, điện Pháp Chủ, điện Tam Thế và Tháp Ngọc. Điện Tam Thế là tòa lớn nhất, còn điện Pháp Chủ có bốn bức phù điêu lớn kể các giai đoạn trong cuộc đời Đức Phật.\n\nQuần thể Tam Chúc cùng Khu bảo tồn thiên nhiên đất ngập nước Vân Long đang được lập hồ sơ đề nghị UNESCO công nhận là di sản thế giới.\n\n**Mẹo nhỏ:** khu du lịch cách Hà Nội khoảng 60 km và cách chùa Hương khoảng 8 km. Khuôn viên rất rộng, nên mang giày dễ đi và ăn mặc kín đáo.",
+  "storyEn": "In the middle of a vast courtyard, rows of stone sutra pillars stand in straight lines. Behind them rise sweeping pagoda roofs, and further still a calm lake reflects the limestone hills.\n\nTam Chúc is a national tourist area and a special national heritage site in Ninh Bình province. The whole area covers 5,100 hectares of newly built cultural and religious buildings around the 545-hectare Tam Chúc Lake, beside the Thất Tinh mountains. Many Vietnamese newspapers have called the new pagoda the largest in the world.\n\nAlthough it is new, much of it recalls the Đinh and early Lê dynasties. The garden of sutra pillars is modelled on the stone sutra of Nhất Trụ pagoda, and the communal house in the middle of the lake honours King Đinh Tiên Hoàng and Queen Dương Thị Nguyệt. The pagoda includes a triple gate, the pillar garden, and halls for Guanyin, for the Dharma Master and for the Buddhas of the Three Times. The Three Times hall is the largest.\n\nTam Chúc and the nearby Vân Long wetland reserve are being prepared for nomination as a UNESCO World Heritage site.\n\n**A tip:** the site is about 60 km from Hà Nội and 8 km from the Perfume Pagoda. The grounds are huge, so wear comfortable shoes and dress modestly.",
+  "sources": [
+    "https://www.wikidata.org/wiki/Q137258817",
+    "https://vi.wikipedia.org/wiki/Khu_du_l%E1%BB%8Bch_Tam_Ch%C3%BAc"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-tam-chuc-1.jpg",
+      "altVi": "Vườn cột kinh và cổng chùa Tam Chúc",
+      "altEn": "The sutra pillar garden and gate of Tam Chúc",
+      "credit": "haneul-trac-246343735 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/stunning-view-of-tam-chuc-pagoda-in-vietnam-38252791/"
+    },
+    {
+      "file": "_images/chua-tam-chuc-2.jpg",
+      "altVi": "Một ngôi điện ở chùa Tam Chúc",
+      "altEn": "A hall at Tam Chúc Pagoda",
+      "credit": "haneul-trac-246343735 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/traditional-vietnamese-architecture-in-tam-chuc-37027974/"
+    },
+    {
+      "file": "_images/chua-tam-chuc-3.jpg",
+      "altVi": "Thuyền trên hồ Tam Chúc giữa núi đá vôi",
+      "altEn": "A boat on Tam Chúc Lake among limestone hills",
+      "credit": "haneul-trac-246343735 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/scenic-view-of-houseboat-on-tam-chuc-lake-vietnam-34985021/"
+    }
+  ]
+}

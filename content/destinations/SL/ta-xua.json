@@ -1,0 +1,45 @@
+{
+  "provinceCode": "SL",
+  "slug": "ta-xua",
+  "placeType": "vast",
+  "nameVi": "Tà Xùa",
+  "nameEn": "Tà Xùa Mountains",
+  "latitude": 21.2756,
+  "longitude": 104.435,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Trung tâm xã Tà Xùa",
+  "summaryVi": "Vùng núi cao ở Sơn La, nổi tiếng với biển mây và sống lưng khủng long, mùa mây từ tháng 10 đến tháng 4.",
+  "summaryEn": "A high mountain area in Sơn La, famous for its seas of cloud and the narrow Dinosaur Spine ridge.",
+  "storyVi": "Bốn giờ sáng, đèn pin lấp lánh trên con dốc. Khi trời hửng, biển mây trắng xóa tràn ngập thung lũng dưới chân, chỉ còn những đỉnh núi nhô lên như những hòn đảo.\n\nTà Xùa nằm ở Bắc Yên, tỉnh Sơn La, giáp vùng Trạm Tấu, cách Hà Nội khoảng 240 km. Đỉnh Tà Xùa cao hơn 2.800 mét so với mực nước biển, thuộc những ngọn núi cao của Việt Nam. Trên các sườn đồi cao hơn 1.500 mét có những cây chè shan tuyết cổ thụ, búp chè phủ lông trắng, nước chè vàng trong.\n\nNổi tiếng nhất là sống lưng khủng long, cách trung tâm xã khoảng 15 km. Một lối mòn dài chừng 1,5 km chạy trên sống núi hẹp, hai bên là thung sâu hàng trăm mét, hình dáng giống như lưng của một con khủng long. Cộng đồng đi bộ đường dài coi đây là một trong những điểm săn mây đẹp nhất miền Bắc. Ven sườn núi là những nếp nhà của người Mông.\n\nMùa săn mây kéo dài từ tháng 10 đến tháng 4, nhiều hôm mây dày tới khoảng 10 giờ sáng. Trong xã có khoảng 20 homestay và nhà nghỉ, cùng nhiều quán cà phê nhìn ra biển mây.\n\n**Mẹo nhỏ:** đường lên dốc, hẹp và nhiều khúc cua; nếu không vững tay lái, hãy thuê xe ôm địa phương. Mang áo ấm và đặt chỗ nghỉ sớm vào dịp lễ.",
+  "storyEn": "At four in the morning, torches flicker along the slope. As the sky lightens, a white sea of cloud fills the valleys below, with only the peaks rising out of it like islands.\n\nTà Xùa lies in Bắc Yên district of Sơn La province, about 240 kilometres from Hanoi. Its summit rises more than 2,800 metres above sea level, among the high mountains of Vietnam. On hillsides above 1,500 metres grow ancient shan tuyết tea trees, whose downy white buds make a clear golden tea.\n\nThe most famous spot is the Dinosaur Spine, about 15 kilometres from the commune centre. A path of around 1.5 kilometres runs along a narrow ridge with drops of hundreds of metres on either side, shaped like the back of a dinosaur. Trekkers rate it among the best places in northern Vietnam to watch the clouds. Mông homes dot the slopes nearby.\n\nCloud season runs from October to April, and on many days the cloud stays until about 10 am. The commune has around twenty homestays and guesthouses and plenty of cafés facing the clouds.\n\n**A tip:** the road is steep, narrow and winding, so hire a local motorbike taxi if you are not confident. Bring warm clothes and book early for holidays.",
+  "sources": [
+    "https://vnexpress.net/cam-nang-du-lich-ta-xua-4656282.html",
+    "https://vi.wikipedia.org/wiki/T%C3%A0_X%C3%B9a"
+  ],
+  "images": [
+    {
+      "file": "_images/ta-xua-1.jpg",
+      "altVi": "Sống lưng khủng long ở Tà Xùa giữa biển mây",
+      "altEn": "The Dinosaur Spine at Tà Xùa above the clouds",
+      "credit": "quang-nguyen-vinh-222549 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-view-of-dinosaur-spine-observation-deck-in-ta-xua-mountains-son-la-vietnam-13760598/"
+    },
+    {
+      "file": "_images/ta-xua-2.jpg",
+      "altVi": "Lối mòn trên sống núi Tà Xùa",
+      "altEn": "The ridge path at Tà Xùa",
+      "credit": "huanghuyy (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/people-on-mountain-peak-10787484/"
+    },
+    {
+      "file": "_images/ta-xua-3.jpg",
+      "altVi": "Ngắm biển mây Tà Xùa từ quán cà phê",
+      "altEn": "Watching the Tà Xùa cloud sea from a café",
+      "credit": "hi-u-vu-vlog (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/scenic-cloudscape-over-ta-xua-from-s-n-la-cafe-35195873/"
+    }
+  ]
+}

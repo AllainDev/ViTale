@@ -1,0 +1,36 @@
+{
+  "provinceCode": "DT",
+  "slug": "lang-hoa-sa-dec",
+  "placeType": "vast",
+  "nameVi": "Làng hoa Sa Đéc",
+  "nameEn": "Sa Đéc Flower Village",
+  "latitude": 10.298,
+  "longitude": 105.7658,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Vườn hoa kiểng ven sông Sa Đéc",
+  "summaryVi": "Làng trồng hoa kiểng hơn trăm năm bên dòng Sa Giang, rực rỡ nhất vào những ngày cận Tết.",
+  "summaryEn": "A century-old flower-growing village on the Sa Đéc river, at its most colourful in the weeks before Lunar New Year.",
+  "storyVi": "Từ trên cao nhìn xuống, những luống cúc vàng xếp thẳng tắp như bàn cờ, kẹp giữa những con kênh nhỏ. Thỉnh thoảng một chiếc xuồng chở đầy hoa lướt qua mặt nước.\n\nLàng hoa Sa Đéc là làng nghề trồng hoa kiểng truyền thống ở phường Sa Đéc, tỉnh Đồng Tháp, phân bố chủ yếu ở các khóm Tân Mỹ, Tân Huề, Sa Nhiên, Tân An, Tân Hòa, Tân Lập, Tân Lợi, Tân Thành. Nghề trồng hoa kiểng ở đây hình thành từ đầu thế kỷ 20 và đã tồn tại hơn một thế kỷ trên mảnh đất bên dòng Sa Giang. Ngày 27 tháng 12 năm 2025, nghề trồng hoa kiểng ở Sa Đéc được công nhận là di sản văn hóa phi vật thể quốc gia.\n\nSa Đéc được nhiều người gọi là thủ phủ hoa của miền Tây. Để tôn vinh nghề, tỉnh Đồng Tháp tổ chức Festival Hoa – Kiểng Sa Đéc lần thứ nhất từ ngày 30 tháng 12 năm 2023 đến ngày 5 tháng 1 năm 2024, với chủ đề Tình đất, tình hoa. Lần thứ hai diễn ra từ ngày 27 tháng 12 năm 2025 đến ngày 4 tháng 1 năm 2026 với chủ đề Sắc hoa ngày mới, chủ yếu tại Công viên Sa Đéc. Điểm nhấn của lễ hội là Không gian sắc hoa Sa Đéc, nơi quy tụ hơn 1000 giống hoa, kiểng.\n\n**Mẹo nhỏ:** các kỳ festival đều rơi vào những ngày cuối năm dương lịch. Đi dọc các lối nhỏ giữa vườn cần cẩn thận và xin phép chủ vườn trước khi chụp ảnh.",
+  "storyEn": "From above, rows of yellow chrysanthemums run in straight lines like a chessboard, divided by narrow canals. Now and then a small boat loaded with flowers glides along the water.\n\nThe Sa Đéc flower village is a traditional flower-growing area in Sa Đéc, Đồng Tháp province, spread mainly across the neighbourhoods of Tân Mỹ, Tân Huề, Sa Nhiên, Tân An, Tân Hòa and several others. Growing flowers and ornamental plants began here in the early twentieth century and has continued for more than a hundred years beside the Sa Đéc river. On 27 December 2025 the craft was recognised as national intangible heritage.\n\nSa Đéc is often called the flower capital of the Mekong Delta. To celebrate the craft, Đồng Tháp held its first Sa Đéc Flower Festival from 30 December 2023 to 5 January 2024, under the theme Love of the Land, Love of Flowers. The second ran from 27 December 2025 to 4 January 2026, mainly in Sa Đéc Park, and its highlight was a garden showing more than a thousand varieties of flowers and ornamental plants.\n\n**A tip:** the festivals have both fallen in the last days of the year. Take care on the narrow paths between gardens, and ask the growers before taking photos.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/L%C3%A0ng_hoa_Sa_%C4%90%C3%A9c"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-hoa-sa-dec-1.jpg",
+      "altVi": "Ruộng cúc vàng bên kênh ở Sa Đéc nhìn từ trên cao",
+      "altEn": "Yellow chrysanthemum beds beside a canal in Sa Đéc from above",
+      "credit": "felix-schickel-2151168240 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/aerial-view-of-flower-fields-in-sa-dec-vietnam-36838215/"
+    },
+    {
+      "file": "_images/lang-hoa-sa-dec-2.jpg",
+      "altVi": "Xuồng chở cúc trên kênh ở Sa Đéc",
+      "altEn": "A boat carrying chrysanthemums on a canal in Sa Đéc",
+      "credit": "van-long-bui-1496562 (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/chrysanthemum-farmers-on-canoes-4211065/"
+    }
+  ]
+}
