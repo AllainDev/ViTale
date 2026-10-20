@@ -187,6 +187,7 @@ public class PaymentCoreTests
 
         (await InScope(host, (s, _) => s.CheckEligibilityAsync(tester, default))).Should().BeNull();
         (await InScope(host, (s, _) => s.CheckEligibilityAsync(stranger, default))).Should().Be("DISABLED");
+        (await InScope(host, (s, _) => s.CheckEligibilityAsync(null, default))).Should().Be("DISABLED", "FINDINGS V4-014: khách chưa đăng nhập không thấy nút mua khi đang thử");
     }
 
     [Fact]

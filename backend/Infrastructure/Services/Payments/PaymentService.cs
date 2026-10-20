@@ -27,6 +27,8 @@ public sealed class PaymentService(
     public async Task<string?> CheckEligibilityAsync(Traveler? t, CancellationToken ct)
     {
         if (!options.Enabled) return "DISABLED";
+        // FINDINGS V4-014: đang thử (G1) ⇒ khách chưa đăng nhập cũng không thấy nút mua / "Đăng nhập để mua".
+        if (options.TestEmails.Count > 0 && t is not { IsRegistered: true }) return "DISABLED";
         if (t is null || !t.IsRegistered || t.LinkedAccountId is not { } accountId) return "LOGIN_REQUIRED";
         var account = await db.PassportAccounts.AsNoTracking().FirstOrDefaultAsync(a => a.Id == accountId, ct);
         if (account is null || account.IsDeleted || account.IsLocked) return "LOGIN_REQUIRED";

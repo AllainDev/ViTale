@@ -135,3 +135,12 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: — (nhỏ, sửa luôn)
 - **Đề xuất**: 1 hàm dùng chung cho mọi nút đăng xuất.
 - **Trạng thái**: ✅ đã xử lý (17/10, commit `98c41c0`): TẠO `lib/localAccountData.ts` `clearLocalAccountData()` (thêm `vitale_chat_session_id`) + test; `Canvas` `onLogout` và `ProfileScreen` `onLogoutAll` gọi hàm này. Hết phiên (401) không gọi — giữ lịch sử chat của chính người dùng. Lên web cùng lần push kế tiếp (Phần 3 của hướng dẫn deploy).
+
+### V4-014 — Chế độ thử thanh toán (`PAYMENTS_TEST_EMAILS`) vẫn hiện nút mua cho khách chưa đăng nhập
+- **Phát hiện khi làm**: chuẩn bị Phần 4 hướng dẫn deploy (bật sandbox, 20/10)
+- **File / dòng**: `backend/Infrastructure/Services/Payments/PaymentService.cs` `CheckEligibilityAsync`
+- **Mức độ**: 🟡
+- **Mô tả**: khách chưa đăng nhập ⇒ `reason = LOGIN_REQUIRED` được trả **trước** khi kiểm danh sách email thử ⇒ `GET /payments/offer` trả `enabled: true` ⇒ trang Premium hiện "Đăng nhập để mua", nút "Nâng cấp" ở màn hết lượt (`GuestLockOverlay`) dẫn sang trang Premium thay vì Liên hệ. Khách đăng nhập xong (không thuộc danh sách) lại thấy "Sắp ra mắt" ⇒ lộ tính năng chưa bán và gây khó hiểu — trái G1 ("chỉ chủ dự án thấy nút mua trong lúc thử").
+- **Vì sao không sửa ngay**: — (nhỏ, sửa luôn trước khi bật sandbox)
+- **Đề xuất**: đang thử ⇒ khách chưa đăng nhập cũng nhận `DISABLED`.
+- **Trạng thái**: ✅ đã xử lý (20/10, commit `fix(payments): …`): thêm 1 điều kiện trong `CheckEligibilityAsync` + kiểm trong `PaymentCoreTests.TestEmails_OnlyListedCanBuy`. Khi bỏ `PAYMENTS_TEST_EMAILS` (mở bán) hành vi như cũ.
