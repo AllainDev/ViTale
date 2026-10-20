@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2, Upload, Loader2 } from 'lucide-react';
 import { adminErrorText } from '@/lib/adminApi';
 import { adminCheckpoints, type AdminCheckpointImage } from '@/lib/adminCheckpoints';
@@ -37,6 +37,7 @@ async function put(checkpointId: string, blob: Blob): Promise<string> {
 
 /** V3-18: ảnh điểm đến (2–4 ảnh, bắt buộc tác giả + giấy phép). */
 export function CheckpointImages({ checkpointId, images, onChange }: Props) {
+  const picker = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [meta, setMeta] = useState(EMPTY);
   const [busy, setBusy] = useState(false);
@@ -61,6 +62,7 @@ export function CheckpointImages({ checkpointId, images, onChange }: Props) {
       altVi: meta.altVi.trim() || null, altEn: meta.altEn.trim() || null, sourceUrl: meta.sourceUrl.trim() || null,
     });
     setFile(null);
+    if (picker.current) picker.current.value = '';
     setMeta(EMPTY);
   });
 
@@ -93,7 +95,7 @@ export function CheckpointImages({ checkpointId, images, onChange }: Props) {
 
       <fieldset className="p-3 border border-dashed border-gray-300 rounded-lg space-y-2">
         <legend className="px-1 text-sm font-medium text-gray-700">Thêm ảnh</legend>
-        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
+        <input ref={picker} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Chọn ảnh" onChange={(e) => setFile(e.target.files?.[0] ?? null)} className="text-sm" />
         <div className="grid grid-cols-2 gap-2">
           <input placeholder="Tác giả *" value={meta.credit} onChange={(e) => setMeta({ ...meta, credit: e.target.value })} className={inputCls} />
           <input placeholder="Giấy phép * (CC BY 4.0…)" value={meta.license} onChange={(e) => setMeta({ ...meta, license: e.target.value })} className={inputCls} />
@@ -101,9 +103,10 @@ export function CheckpointImages({ checkpointId, images, onChange }: Props) {
           <input placeholder="Alt text (EN)" value={meta.altEn} onChange={(e) => setMeta({ ...meta, altEn: e.target.value })} className={inputCls} />
           <input placeholder="Link nguồn ảnh" value={meta.sourceUrl} onChange={(e) => setMeta({ ...meta, sourceUrl: e.target.value })} className={`${inputCls} col-span-2`} />
         </div>
-        <button type="button" onClick={upload} disabled={busy || !file}
+        {/* Chưa chọn file ⇒ nút mở hộp chọn ảnh (trước đây nút xám, tưởng hỏng). */}
+        <button type="button" onClick={() => (file ? upload() : picker.current?.click())} disabled={busy}
           className="flex items-center gap-2 px-3 py-1.5 text-sm bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 disabled:opacity-50">
-          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} Tải lên
+          {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />} {file ? 'Tải lên' : 'Chọn ảnh…'}
         </button>
       </fieldset>
       {error && <p role="alert" className="text-xs text-red-600">{error}</p>}
