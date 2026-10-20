@@ -9,7 +9,7 @@ export const SITE_URL = 'https://vitale.com.vn';
 /** Ảnh chia sẻ 1200×630 ghép từ ảnh thật (nền sen + ảnh sản phẩm Nàng Tấm + logo). */
 export const OG_IMAGE = { url: '/og/vitale-og.jpg', width: 1200, height: 630 };
 /** Màn công khai — có trong sitemap. Đăng nhập / tài khoản ⇒ noindex. */
-export const PUBLIC_SCREENS: ActiveScreen[] = ['assistant', 'home', 'collections', 'passport', 'contact'];
+export const PUBLIC_SCREENS: ActiveScreen[] = ['assistant', 'home', 'collections', 'passport', 'contact', 'premium']; // V4-22: premium khi bán thật
 
 export const absUrl = (path: string) => `${SITE_URL}${path}`;
 
