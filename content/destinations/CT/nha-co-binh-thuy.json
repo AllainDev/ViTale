@@ -1,0 +1,44 @@
+{
+  "provinceCode": "CT",
+  "slug": "nha-co-binh-thuy",
+  "placeType": "spot",
+  "nameVi": "Nhà cổ Bình Thủy",
+  "nameEn": "Bình Thủy Ancient House",
+  "latitude": 10.0688,
+  "longitude": 105.7466,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng nhà cổ, số 142–144 Bùi Hữu Nghĩa",
+  "summaryVi": "Ngôi nhà họ Dương hoàn thiện năm 1911, pha trộn kiến trúc Pháp và nhà rường truyền thống.",
+  "summaryEn": "A family house completed in 1911 that combines a French façade with a traditional Vietnamese interior.",
+  "storyVi": "Sau cánh cổng sắt, một tòa nhà mặt tiền kiểu Pháp hiện ra giữa vườn cây, với những hàng cột Corinth và hoa văn chùm nho, chú sóc trên tường. Bước vào trong, bạn lại gặp một không gian nhà rường truyền thống, bàn ghế gỗ khảm xà cừ và những bức hoành phi chữ Hán.\n\nNhà cổ Bình Thủy, tên chính thức là Phủ thờ họ Dương, nằm ở số 142–144 đường Bùi Hữu Nghĩa. Ngôi nhà đầu tiên của họ Dương được dựng trên đất Bình Thủy, khi đó là trung tâm làng cổ Long Tuyền, vào năm 1870. Năm 1904, ông Dương Chấn Kỷ cho sửa sang lại, và đến năm 1911 ngôi nhà có diện mạo như ngày nay.\n\nNgôi nhà được xem là công trình kiểu mẫu của phong cách kiến trúc Đông Dương ở Nam Kỳ đầu thế kỷ 20. Nhà năm gian, bên ngoài trang trí theo lối Tân nghệ thuật, bên trong theo lối nhà rường. Trong sân có miếu thổ thần, tiểu cảnh sơn thủy và cổng nghi môn ghi bốn chữ Phủ thờ họ Dương.\n\nNgôi nhà từng là bối cảnh của nhiều bộ phim, trong đó có Người tình, Cây tre trăm đốt và Người đẹp Tây Đô.\n\n**Mẹo nhỏ:** đây vẫn là nhà của một gia đình, nên giữ trật tự và hỏi trước khi chụp ảnh bên trong. Có thể kết hợp với đình Bình Thủy gần đó.",
+  "storyEn": "Behind an iron gate, a French-style façade rises among the garden trees, with Corinthian columns and plaster vines with squirrels among the grapes. Step inside and you find a traditional Vietnamese timber house, with mother-of-pearl furniture and boards carved with Chinese characters.\n\nThe Bình Thủy Ancient House, officially the ancestral house of the Dương family, stands at 142–144 Bùi Hữu Nghĩa Street. The family's first house was built here in 1870, when Bình Thủy was the centre of the old village of Long Tuyền. In 1904 Dương Chấn Kỷ began renovating it, and by 1911 it looked as it does today.\n\nIt is considered a model of the Indochinese style in southern Vietnam in the early twentieth century: a five-bay house with Art Nouveau decoration outside and a traditional timber frame inside. In the courtyard are a small shrine to the earth god, a rock garden and a ceremonial gate.\n\nThe house has appeared in several films, including The Lover.\n\n**A tip:** this is still a family home, so keep your voice down and ask before taking photos inside. Combine it with the nearby Bình Thủy communal house.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_c%E1%BB%95_B%C3%ACnh_Th%E1%BB%A7y"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-co-binh-thuy-1.jpg",
+      "altVi": "Mặt tiền Nhà cổ Bình Thủy",
+      "altEn": "The façade of the Bình Thủy Ancient House",
+      "credit": "Thuydaonguyen",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_c%E1%BB%95_B%C3%ACnh_Th%E1%BB%A7y_1.jpg"
+    },
+    {
+      "file": "_images/nha-co-binh-thuy-2.jpg",
+      "altVi": "Nhà cổ Bình Thủy giữa vườn cây",
+      "altEn": "The Bình Thủy house among its garden",
+      "credit": "Thuydaonguyen",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_c%E1%BB%95_B%C3%ACnh_Th%E1%BB%A7y.jpg"
+    },
+    {
+      "file": "_images/nha-co-binh-thuy-3.jpg",
+      "altVi": "Nhà cổ Bình Thủy, Cần Thơ",
+      "altEn": "The Bình Thủy Ancient House, Cần Thơ",
+      "credit": "Daaé",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nha_co_Binh_Thuy_1.jpg"
+    }
+  ]
+}

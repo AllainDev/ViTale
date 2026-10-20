@@ -1,0 +1,45 @@
+{
+  "provinceCode": "PT",
+  "slug": "ho-hoa-binh",
+  "placeType": "complex",
+  "nameVi": "Thủy điện Hòa Bình",
+  "nameEn": "Hòa Bình Dam",
+  "latitude": 20.8083,
+  "longitude": 105.3239,
+  "radiusMeters": 1000,
+  "checkinPointNote": "Mặt đập thủy điện nhìn ra hồ sông Đà",
+  "summaryVi": "Con đập trên sông Đà do Liên Xô giúp xây, từng là nhà máy thủy điện lớn nhất Đông Nam Á.",
+  "summaryEn": "A great dam on the Black River, built with Soviet help and once the largest hydropower plant in Southeast Asia.",
+  "storyVi": "Đứng trên mặt đập, một bên là hồ nước mênh mông kéo dài vào giữa núi rừng Tây Bắc, một bên là dòng sông Đà chảy xuống đồng bằng. Dưới chân bạn là cả một nhà máy điện nằm sâu trong lòng núi.\n\nNhà máy thủy điện Hòa Bình được khởi công ngày 6 tháng 11 năm 1979, với kinh phí viện trợ, hỗ trợ xây dựng và hướng dẫn vận hành của Liên Xô. Sông Đà được ngăn dòng lần đầu năm 1983, tổ máy đầu tiên hòa lưới năm 1988, và sau 15 năm xây dựng, nhà máy khánh thành ngày 20 tháng 12 năm 1994. Từ năm 1994 đến 2012, đây là nhà máy thủy điện lớn nhất Việt Nam và Đông Nam Á, cho đến khi thủy điện Sơn La hoàn thành.\n\nCon đập cao 128 mét, dài gần 1 km, tạo nên hồ chứa khoảng 9 tỷ mét khối nước. Không chỉ phát điện, công trình còn trữ nước chống hạn và cắt lũ cho đồng bằng sông Hồng, trong đó có Hà Nội.\n\nTình cảm với những người bạn Liên Xô đã đi vào bài thơ “Tiếng đàn Balalaika trên sông Đà” của nhà thơ Quang Huy.\n\n**Mẹo nhỏ:** kết hợp ghé đập với một chuyến thuyền trên hồ Hòa Bình để thăm các bản làng ven hồ. Khu vực nhà máy là công trình trọng yếu, hãy làm theo hướng dẫn của bảo vệ khi tham quan.",
+  "storyEn": "From the top of the dam you look one way over a huge lake stretching deep into the mountains, and the other way down the Black River towards the delta. Beneath your feet, a power station is hidden inside the hill.\n\nThe Hòa Bình Dam was built with funding and engineering support from the Soviet Union. Work began in 1979, the first turbine came online in 1988, and the plant was inaugurated in December 1994. With a capacity of 1,920 megawatts, it was the largest hydroelectric plant in Vietnam and one of the largest in Southeast Asia until the Sơn La Dam overtook it in 2012.\n\nThe dam is 128 metres high and 970 metres long, and its reservoir holds about nine billion cubic metres of water. Besides generating power, it protects the Red River Delta, including Hanoi, from floods and droughts.\n\nThe friendship with the Soviet engineers who worked here even inspired a well-known Vietnamese poem about a balalaika playing on the Black River.\n\n**A tip:** combine the dam with a boat trip on the reservoir to visit the villages along its shores. The plant is a sensitive site, so follow the guards' instructions.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%C3%B2a_B%C3%ACnh_Dam",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_m%C3%A1y_Th%E1%BB%A7y_%C4%91i%E1%BB%87n_H%C3%B2a_B%C3%ACnh"
+  ],
+  "images": [
+    {
+      "file": "_images/ho-hoa-binh-1.jpg",
+      "altVi": "Toàn cảnh nhìn từ trên đập thủy điện Hòa Bình",
+      "altEn": "The view from the top of the Hòa Bình Dam",
+      "credit": "CactiStaccingCrane",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_%C4%91%E1%BA%ADp_th%E1%BB%A7y_%C4%91i%E1%BB%87n_H%C3%B2a_B%C3%ACnh_nh%C3%ACn_to%C3%A0n_c%E1%BA%A3nh.jpg"
+    },
+    {
+      "file": "_images/ho-hoa-binh-2.jpg",
+      "altVi": "Hồ sông Đà nhìn từ mặt đập",
+      "altEn": "The reservoir seen from the dam",
+      "credit": "CactiStaccingCrane",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_%C4%91%E1%BA%ADp_th%E1%BB%A7y_%C4%91i%E1%BB%87n_H%C3%B2a_B%C3%ACnh_nh%C3%ACn_to%C3%A0n_c%E1%BA%A3nh_(3).jpg"
+    },
+    {
+      "file": "_images/ho-hoa-binh-3.jpg",
+      "altVi": "Tua-bin trong nhà máy thủy điện Hòa Bình",
+      "altEn": "A turbine inside the Hòa Bình power station",
+      "credit": "CactiStaccingCrane",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tua-bin_quay_th%E1%BB%A7y_%C4%91i%E1%BB%87n_H%C3%B2a_B%C3%ACnh.jpg"
+    }
+  ]
+}

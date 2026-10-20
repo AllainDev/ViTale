@@ -1,0 +1,44 @@
+{
+  "provinceCode": "AG",
+  "slug": "nui-cam",
+  "placeType": "vast",
+  "nameVi": "Núi Cấm",
+  "nameEn": "Cấm Mountain",
+  "latitude": 10.4969,
+  "longitude": 104.9792,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu du lịch trên núi Cấm",
+  "summaryVi": "Ngọn núi cao 705 mét, cao nhất vùng Bảy Núi và đồng bằng sông Cửu Long, có nhiều chùa chiền.",
+  "summaryEn": "At 705 metres, the highest peak of the Seven Mountains and the Mekong Delta, dotted with pagodas.",
+  "storyVi": "Từ đồng bằng phẳng lặng, núi Cấm đột ngột vươn lên, đỉnh chìm trong mây. Lên tới trên cao, không khí mát hẳn, cánh đồng lúa và những ngọn núi khác của vùng Bảy Núi trải ra dưới chân.\n\nNúi Cấm, còn gọi là Cấm Sơn hay Thiên Cấm Sơn, nằm cách Châu Đốc khoảng 37 km. Núi cao 705 mét, chu vi khoảng 28.600 mét. Đỉnh Bồ Hong là đỉnh cao nhất vùng Thất Sơn, và núi Cấm cũng là ngọn núi cao nhất đồng bằng sông Cửu Long. Gia Định thành thông chí của Trịnh Hoài Đức gọi núi là Đoài Tốn. Cái tên Cấm Sơn lần đầu xuất hiện trong Đại Nam nhất thống chí cuối thế kỷ 19, với lời tả núi cao ngất, cây cối tươi tốt, ít người lên tới đỉnh.\n\nCó nhiều giả thuyết về tên gọi. Theo học giả Nguyễn Văn Hầu, đáng tin hơn cả là Phật Thầy Tây An đã cấm tín đồ lên núi cất nhà lập am, sợ làm ô uế chốn linh thiêng. Có chuyện khác kể rằng Nguyễn Ánh từng lánh nạn trên núi khi bị quân Tây Sơn truy đuổi, nên các cận thần phao tin có thú dữ để cấm dân vào núi.\n\nNgày nay, núi Cấm là điểm hành hương và du lịch, có hồ Thủy Liêm, nhiều chùa chiền và những pho tượng Phật lớn.\n\n**Mẹo nhỏ:** có thể lên núi bằng cáp treo hoặc đường bộ. Mang áo khoác mỏng vì trên đỉnh mát và có thể có sương.",
+  "storyEn": "Out of the flat rice plain, Cấm Mountain rises suddenly, its summit often lost in cloud. At the top the air is noticeably cooler, and the fields and the other peaks of the Seven Mountains spread out below.\n\nCấm Mountain lies about 37 kilometres from Châu Đốc. It reaches 705 metres, making Bồ Hong peak the highest point of the Seven Mountains region and of the whole Mekong Delta. An early nineteenth-century gazetteer called it Đoài Tốn; the name Cấm Sơn, Forbidden Mountain, first appears in a court geography of the late nineteenth century, which describes it as towering and green, with few people ever reaching the top.\n\nThere are several explanations for the name. The scholar Nguyễn Văn Hầu found most convincing the story that a nineteenth-century religious teacher forbade his followers from building on this sacred mountain. Another tale says that Nguyễn Ánh hid here while fleeing the Tây Sơn army, and his men spread rumours of wild beasts to keep people away.\n\nToday the mountain is a place of pilgrimage and outings, with Thủy Liêm lake, many pagodas and large Buddhist statues.\n\n**A tip:** you can go up by cable car or by road. Bring a light jacket, as the summit is cool and sometimes misty.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_C%E1%BA%A5m"
+  ],
+  "images": [
+    {
+      "file": "_images/nui-cam-1.jpg",
+      "altVi": "Núi Cấm giữa vùng Thất Sơn",
+      "altEn": "Cấm Mountain among the Seven Mountains",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%E1%BA%A5t_S%C6%A1n.jpg"
+    },
+    {
+      "file": "_images/nui-cam-2.jpg",
+      "altVi": "Quang cảnh trên đỉnh núi Cấm",
+      "altEn": "The view from the top of Cấm Mountain",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%89nh_N%C3%BAi_C%E1%BA%A5m.jpg"
+    },
+    {
+      "file": "_images/nui-cam-3.jpg",
+      "altVi": "Hồ Thủy Liêm trên núi Cấm",
+      "altEn": "Thủy Liêm lake on Cấm Mountain",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BB%93_Th%E1%BB%A7y_Li%C3%AAm_(12814480384).jpg"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "provinceCode": "DL",
+  "slug": "thap-nhan",
+  "placeType": "complex",
+  "nameVi": "Tháp Nhạn",
+  "nameEn": "Nhạn Tower",
+  "latitude": 13.0778,
+  "longitude": 109.2972,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước tháp trên đỉnh núi Nhạn",
+  "summaryVi": "Ngôi tháp Chăm Pa thế kỷ 12 cao khoảng 23,5 mét trên núi Nhạn, soi bóng xuống sông Đà Rằng ở Tuy Hòa.",
+  "summaryEn": "A twelfth-century Cham tower on Nhạn hill in Tuy Hòa, looking down on the Đà Rằng River.",
+  "storyVi": "Từ cầu Đà Rằng nhìn về phía núi Nhạn, ngôi tháp gạch sẫm màu đứng một mình trên đỉnh đồi xanh, in bóng xuống dòng sông rộng. Leo lên vài trăm bậc đá, gió sông thổi lồng lộng, cả thành phố Tuy Hòa trải ra dưới chân.\n\nTháp Nhạn, tiếng Ê Đê và Jarai gọi là Yang Kơ Hmeng, do người Chăm sinh sống ở vùng châu thổ sông Ba xây dựng vào khoảng thế kỷ 12. Tháp có hình tứ giác, bốn tầng, càng lên cao càng thu nhỏ nhưng vẫn giữ phong cách của tầng dưới. Tháp cao khoảng 23,5 mét, mỗi cạnh chân tháp dài 10 mét.\n\nQua thời gian và chiến tranh, nhiều phần của tháp bị hư hỏng nặng. Nhờ được trùng tu, tháp đã được phục dựng lại theo nguyên gốc. Người dân nơi đây vẫn quen gọi cảnh núi Nhạn bên sông Đà Rằng là một bức tranh sơn thủy hữu tình, và tháp Nhạn được xếp hạng di tích kiến trúc nghệ thuật cấp quốc gia.\n\nHãy đi một vòng quanh chân tháp để ngắm những mảng gạch cũ và mới đan xen, rồi dạo trong công viên trên núi, nơi trưng bày một số tác phẩm điêu khắc mang phong cách Chăm.\n\n**Mẹo nhỏ:** lên núi vào cuối buổi chiều để ngắm hoàng hôn trên sông Đà Rằng. Đường bậc thang khá dốc, nên mang giày đế mềm và nước uống.",
+  "storyEn": "Look across from the Đà Rằng bridge and you see it: a single dark brick tower standing on a green hilltop, reflected in the wide river below. Climb the stone steps and the wind off the water carries the whole town of Tuy Hòa into view.\n\nThe Nhạn Tower, known to the Ê Đê and Jarai peoples as Yang Kơ Hmeng, was built around the twelfth century by the Cham who lived in the delta of the Ba River. It is square in plan and rises in four storeys, each one smaller than the one below but repeating its design. It stands about 23.5 metres high, and each side of its base measures 10 metres.\n\nTime and war left much of it badly damaged, and the tower has since been restored to its original form. Hill, river and tower together are one of the best-loved views in the region, and the monument is protected as a national heritage site.\n\nWalk around the base to see where old and new brickwork meet, then stroll through the park on the hilltop, which displays sculptures inspired by Cham art.\n\n**A tip:** come up in the late afternoon for sunset over the river. The steps are steep, so wear comfortable shoes and bring water.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_Nh%E1%BA%A1n"
+  ],
+  "images": [
+    {
+      "file": "_images/thap-nhan-1.jpg",
+      "altVi": "Tháp Nhạn trên đỉnh núi Nhạn",
+      "altEn": "Nhạn Tower on its hilltop",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thap_Nhan_Hindu_temple,_Tuy_Hoa,_Phu_Yen_province,_Vietnam_23.jpg"
+    },
+    {
+      "file": "_images/thap-nhan-2.jpg",
+      "altVi": "Tháp Nhạn nhìn từ chân tháp",
+      "altEn": "Nhạn Tower seen from its base",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thap_Nhan_Hindu_temple,_Tuy_Hoa,_Phu_Yen_province,_Vietnam_15.jpg"
+    }
+  ]
+}

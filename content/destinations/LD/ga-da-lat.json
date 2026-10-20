@@ -1,0 +1,45 @@
+{
+  "provinceCode": "LD",
+  "slug": "ga-da-lat",
+  "placeType": "spot",
+  "nameVi": "Ga Đà Lạt",
+  "nameEn": "Đà Lạt Railway Station",
+  "latitude": 11.9422,
+  "longitude": 108.4556,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước nhà ga",
+  "summaryVi": "Nhà ga ba mái chóp do người Pháp xây dựng từ 1932 đến 1938, nay chạy tàu du lịch đến Trại Mát.",
+  "summaryEn": "An Art Deco railway station with three pointed roofs, opened in 1938, now running a short tourist train.",
+  "storyVi": "Ba mái chóp nhọn cao vút, những ô kính màu rực rỡ trên mặt tiền, và chiếc đồng hồ lớn giữa nhà ga: Ga Đà Lạt trông như bước ra từ một tấm bưu thiếp cũ. Trên sân ga, đầu máy hơi nước và những toa tàu gỗ nằm chờ khách.\n\nNhà ga do hai kiến trúc sư người Pháp Moncet và Reveron thiết kế, được xây từ năm 1932 đến 1938. Ba mái chóp được cho là cách điệu ba đỉnh núi Langbiang, hoặc mái nhà rông Tây Nguyên. Đây là ga đầu mối của tuyến đường sắt Tháp Chàm – Đà Lạt dài 84 km, có đoạn đường ray răng cưa kiểu Thụy Sĩ để vượt đèo dốc lên cao nguyên.\n\nTuyến đường sắt bị gián đoạn trong chiến tranh và ngừng hoạt động năm 1972. Ngày nay, nhà ga đã được công nhận là di tích lịch sử văn hóa quốc gia. Tàu chỉ còn chạy đoạn 7 km từ Đà Lạt đến Trại Mát, đưa du khách đến chùa Linh Phước.\n\nHãy ngồi tàu chậm rãi qua những vườn rau, đồi thông và nhà kính, rồi dạo chùa Linh Phước trước khi quay về.\n\n**Mẹo nhỏ:** xem lịch tàu trước khi đến, vì tàu chạy theo giờ cố định. Đến sớm để chụp ảnh nhà ga khi còn vắng.",
+  "storyEn": "Three steep pointed roofs, bright panels of coloured glass across the front and a large clock in the middle: Đà Lạt Station looks like an old postcard come to life. On the platform, vintage carriages wait for passengers.\n\nThe station was designed by the French architects Moncet and Reveron in 1932 and opened in 1938. Its three gables are said to echo the peaks of Langbiang mountain, or the tall roofs of the communal houses of the Central Highlands, set within an overall Art Deco design. It was the terminus of the 84-kilometre line from Tháp Chàm, which used rack railway sections to climb into the highlands.\n\nThe line was abandoned during the later years of the war. In the 1990s a short section was reopened, and today a tourist train runs seven kilometres to the village of Trại Mát. The station is protected as a national heritage site.\n\nRide the slow train past vegetable gardens, pine hills and greenhouses, then visit Linh Phước pagoda at Trại Mát before heading back.\n\n**A tip:** check the timetable before you go, as departures are fixed. Arrive early for photos of the empty station.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Da_Lat_station",
+    "https://vi.wikipedia.org/wiki/Ga_%C4%90%C3%A0_L%E1%BA%A1t"
+  ],
+  "images": [
+    {
+      "file": "_images/ga-da-lat-1.jpg",
+      "altVi": "Mặt tiền Ga Đà Lạt với ba mái chóp",
+      "altEn": "The three-gabled front of Đà Lạt Station",
+      "credit": "P. Hughes",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Lat_-_Train_Station.jpg"
+    },
+    {
+      "file": "_images/ga-da-lat-2.jpg",
+      "altVi": "Ga Đà Lạt",
+      "altEn": "Đà Lạt Railway Station",
+      "credit": "Diane Selwyn (talk)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Lat_train_station_02.JPG"
+    },
+    {
+      "file": "_images/ga-da-lat-3.jpg",
+      "altVi": "Ga Đà Lạt nhìn từ sân ga",
+      "altEn": "Đà Lạt Station from the platform",
+      "credit": "MPW57",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dalat_Bf_1.jpg"
+    }
+  ]
+}

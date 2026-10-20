@@ -1,0 +1,44 @@
+{
+  "provinceCode": "KH",
+  "slug": "hon-chong",
+  "placeType": "spot",
+  "nameVi": "Hòn Chồng",
+  "nameEn": "Hòn Chồng Rocks",
+  "latitude": 12.2722,
+  "longitude": 109.2054,
+  "radiusMeters": 150,
+  "checkinPointNote": "Bãi đá Hòn Chồng, dưới chân đồi La San",
+  "summaryVi": "Bãi đá xếp chồng tự nhiên bên bờ biển phía bắc Nha Trang, gắn với truyền thuyết dấu bàn tay người khổng lồ.",
+  "summaryEn": "A cluster of naturally stacked boulders on the shore of northern Nha Trang, with a legendary giant's handprint.",
+  "storyVi": "Sóng vỗ vào chân bãi đá, tung bọt trắng lên những khối đá nhẵn bóng. Trèo lên một tảng đá rộng, bạn có thể nhìn suốt dải bờ biển Nha Trang và những hòn đảo xa xa.\n\nHòn Chồng là bãi đá tự nhiên ở phía bắc Nha Trang, nằm bên bờ biển dưới chân đồi La San. Cụm đá lớn ở ngoài biển gồm một khối đá vuông vức nằm trên một tảng đá bằng phẳng và rộng hơn. Ở mặt đá quay ra biển có một vết lõm rất lớn hình bàn tay.\n\nTục truyền, xưa có ông khổng lồ ngồi câu cá ở đây. Một con cá khổng lồ cắn câu kéo đi, ông phải tì tay vào tảng đá để lấy đà, để lại dấu bàn tay. Một chuyện khác kể rằng người khổng lồ mải ngắm các nàng tiên tắm nên trượt chân, bám tay vào núi khiến đá sụp xuống. Gần đó còn có cụm đá hình người phụ nữ ngồi trông ra biển, gọi là Hòn Vợ.\n\nĐứng trên Hòn Chồng nhìn ra xa là Hòn Yến, bên phải là Hòn Tre và bờ biển Nha Trang. Phía trên con đường xuống bãi đá có Hội quán Vịnh Nha Trang, xây theo kiểu nhà rường Huế, trưng bày tranh ảnh về các thắng cảnh ở Nha Trang.\n\n**Mẹo nhỏ:** đến sáng sớm để tránh đông và nắng gắt. Đá có thể trơn khi ướt, nên đi giày đế bám.",
+  "storyEn": "Waves break against the base of the rocks and throw white spray over the smooth boulders. Climb onto one of the wide slabs and you can look along the whole Nha Trang coast to the islands beyond.\n\nHòn Chồng is a natural pile of rocks on the shore in northern Nha Trang, below La San hill. The main group, out in the water, is a large squared block sitting on a broader flat stone. On the side facing the sea there is a huge hollow shaped like a hand.\n\nOne legend says a giant once sat here fishing. When a giant fish took his bait and pulled, he braced his hand against the rock and left this print. Another says a giant was so busy watching fairies bathing that he slipped and grabbed the mountain, bringing the rocks tumbling down. Nearby, a second group of stones resembles a woman sitting and gazing at the sea, called the Wife Rock.\n\nFrom the top you can see Yến Island offshore and, to the right, Tre Island and the long Nha Trang beachfront.\n\n**A tip:** come early in the morning, before the crowds and the strongest sun. The rocks can be slippery when wet, so wear shoes with grip.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/H%C3%B2n_Ch%E1%BB%93ng"
+  ],
+  "images": [
+    {
+      "file": "_images/hon-chong-1.jpg",
+      "altVi": "Bãi đá Hòn Chồng bên bờ biển",
+      "altEn": "The Hòn Chồng rocks by the sea",
+      "credit": "Can't stop shooting film from Nha Trang, Vietnam",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hon_Chong_rocks_2011.jpg"
+    },
+    {
+      "file": "_images/hon-chong-2.jpg",
+      "altVi": "Các khối đá ở Hòn Chồng",
+      "altEn": "Boulders at Hòn Chồng",
+      "credit": "Hieu nghia TRAN",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_Ch%C3%B4ng_(50572156981).jpg"
+    },
+    {
+      "file": "_images/hon-chong-3.jpg",
+      "altVi": "Hòn Chồng, Nha Trang",
+      "altEn": "Hòn Chồng in Nha Trang",
+      "credit": "Phương Huy (thảo luận)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_ch%E1%BB%93ng_Nha_Trang_n%C4%83m_2016_(1).jpg"
+    }
+  ]
+}

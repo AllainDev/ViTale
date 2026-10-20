@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HUE",
+  "slug": "lang-khai-dinh",
+  "placeType": "complex",
+  "nameVi": "Lăng Khải Định",
+  "nameEn": "Tomb of Emperor Khải Định",
+  "latitude": 16.3989,
+  "longitude": 107.5903,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân bậc cấp đầu tiên trước sân chầu",
+  "summaryVi": "Lăng vua Khải Định trên núi Châu Chữ, xây suốt 11 năm, pha trộn kiến trúc Việt và phương Tây.",
+  "summaryEn": "The hillside tomb of Emperor Khải Định, an extravagant blend of Vietnamese and European styles covered in mosaic.",
+  "storyVi": "Leo 127 bậc cấp qua bảy tầng sân, bạn đi ngang hàng tượng quan văn, quan võ, voi ngựa bằng đá đứng chầu, rồi bước vào cung Thiên Định. Bên trong, tường và trần phủ kín những bức tranh khảm sành sứ, thủy tinh màu lấp lánh.\n\nLăng Khải Định, tên chữ là Ứng Lăng, là nơi yên nghỉ của vua Khải Định (1885–1925), vị vua thứ 12 triều Nguyễn. Ông lên ngôi năm 1916 và sớm cho xây nhiều cung điện, lăng tẩm, trong đó có Ứng Lăng. Sau khi tham khảo nhiều thầy địa lý, nhà vua chọn triền núi Châu Chữ, đổi tên thành Ứng Sơn.\n\nLăng khởi công ngày 4 tháng 9 năm 1920 và kéo dài suốt 11 năm mới hoàn tất. Để trang trí, triều đình cho thuyền sang Trung Hoa, Nhật Bản mua đồ sứ và thủy tinh màu. Toàn bộ khu tẩm điện và lăng mộ nằm trên một trục duy nhất, kết hợp kiến trúc truyền thống với bê tông, mái ngói ardoise và cả những cột cờ khá hiện đại.\n\nLăng thuộc Quần thể di tích Cố đô Huế, Di sản thế giới được UNESCO công nhận năm 1993.\n\n**Mẹo nhỏ:** bậc cấp khá dốc, nên đi vào sáng sớm hoặc chiều muộn để tránh nắng. Dành thời gian ngắm kỹ các chi tiết khảm trong cung Thiên Định.",
+  "storyEn": "Climb 127 steps across seven terraces, past rows of stone mandarins, elephants and horses, and step into Thiên Định Palace, where every wall and ceiling glitters with mosaics of broken porcelain and coloured glass.\n\nThis is the tomb of Khải Định, the twelfth emperor of the Nguyễn dynasty, who came to the throne in 1916. Built on the slopes of Châu Chữ mountain, it took eleven years to complete, from 1920 to 1931. Ships were sent to China and Japan to buy porcelain and coloured glass for the decoration.\n\nUnlike the earlier royal tombs set among gardens and lakes, Khải Định's is compact and vertical, its buildings arranged along a single axis climbing the hillside. It mixes traditional Vietnamese forms with Western influences, reinforced concrete, slate roofs and even modern flagpoles, which makes it the most unusual of the imperial tombs.\n\nThe tomb is part of the Complex of Huế Monuments, a UNESCO World Heritage Site since 1993.\n\n**A tip:** the steps are steep, so visit early or late in the day to avoid the heat, and take your time over the mosaic details inside the main palace.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tomb_of_Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh",
+    "https://vi.wikipedia.org/wiki/L%C4%83ng_Kh%E1%BA%A3i_%C4%90%E1%BB%8Bnh"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-khai-dinh-1.jpg",
+      "altVi": "Lăng Khải Định trên sườn núi Châu Chữ",
+      "altEn": "Khải Định's tomb on Châu Chữ mountain",
+      "credit": "dronepicr",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grab_von_Kaiser_Khai_Dinh,_Hue_(39513722502).jpg"
+    },
+    {
+      "file": "_images/lang-khai-dinh-2.jpg",
+      "altVi": "Hàng tượng quan lính bằng đá ở sân chầu",
+      "altEn": "Stone mandarins and soldiers in the honour courtyard",
+      "credit": "dronepicr",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mandarin_soldiers_Khai_Dinh_tomb_Hue_(38647378655).jpg"
+    },
+    {
+      "file": "_images/lang-khai-dinh-3.jpg",
+      "altVi": "Tượng vua Khải Định trong cung Thiên Định",
+      "altEn": "The statue of Emperor Khải Định inside the main palace",
+      "credit": "dronepicr",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Emperor_Khai_Dinh_in_Hue_(39543600561).jpg"
+    }
+  ]
+}

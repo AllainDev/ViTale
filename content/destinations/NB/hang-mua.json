@@ -1,0 +1,36 @@
+{
+  "provinceCode": "NB",
+  "slug": "hang-mua",
+  "placeType": "complex",
+  "nameVi": "Hang Múa",
+  "nameEn": "Hang Múa (Dancing Cave Peak)",
+  "latitude": 20.2286,
+  "longitude": 105.9317,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân dãy bậc đá lên đỉnh núi Múa",
+  "summaryVi": "Gần 500 bậc đá dẫn lên đỉnh núi Múa, nơi nhìn xuống toàn cảnh cánh đồng Tam Cốc và sông Ngô Đồng.",
+  "summaryEn": "Nearly 500 stone steps up a limestone peak to a panoramic view over the Tam Cốc rice fields.",
+  "storyVi": "Gần 500 bậc đá uốn lượn theo sườn núi, hai bên là lan can đá, có đoạn dốc đến thở dốc. Lên tới đỉnh, cả vùng Tam Cốc trải ra dưới chân: sông Ngô Đồng uốn khúc qua ruộng lúa, giữa những khối núi đá vôi nhấp nhô.\n\nHang Múa nằm ở thôn Khê Đầu Hạ, trong vùng lõi Quần thể di sản thế giới Tràng An. Vùng núi đá vôi ở đây có tuổi hàng triệu năm. Hang có từ lâu, nhưng chỉ được đưa vào khai thác du lịch từ năm 2000, khi người ta biết đến đỉnh núi Múa như một đài quan sát tự nhiên cao 142 mét.\n\nCon đường lên đỉnh được xây mô phỏng kiến trúc Vạn Lý Trường Thành. Ngay đầu đường lên núi đã có hình rồng mời gọi, còn trên đỉnh là tượng rồng đá chầu về phía tượng Phật bà Quan Âm, được coi là con rồng cao nhất Ninh Bình.\n\nTừ Hang Múa có thể dễ dàng đi tiếp tới Tràng An, Tam Cốc – Bích Động, Thung Nham.\n\n**Mẹo nhỏ:** leo vào sáng sớm hoặc khoảng một giờ trước hoàng hôn để tránh nắng và có ánh sáng đẹp. Mang nước, bậc đá có đoạn hẹp và đông người vào cuối tuần.",
+  "storyEn": "Close to 500 stone steps zigzag up the side of the mountain, steep enough in places to leave you out of breath. At the top, the whole Tam Cốc valley opens up below: the Ngô Đồng River curling through rice fields between jagged limestone peaks.\n\nHang Múa sits in the core zone of the Tràng An World Heritage site, in a karst landscape millions of years old. The cave itself has been known for a long time, but it only opened to visitors around 2000, when people discovered the summit as a natural viewpoint.\n\nThe path up the mountain was built to resemble a miniature Great Wall. At the top a stone dragon stretches along the ridge facing a statue of the bodhisattva Quan Âm, and from below it seems to greet the sunrise and sunset.\n\nHang Múa is a short ride from Tràng An and the Tam Cốc boat landing, so it fits easily into a day in the area.\n\n**A tip:** climb early in the morning or about an hour before sunset to avoid the heat and catch the best light. Bring water, the steps get narrow and busy at weekends.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Hang_M%C3%BAa"
+  ],
+  "images": [
+    {
+      "file": "_images/hang-mua-1.jpg",
+      "altVi": "Bậc đá dẫn lên đỉnh núi Múa",
+      "altEn": "Stone steps leading to the top of Múa peak",
+      "credit": "lumoplank",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ninh_Binh_-_NinhBinh1648.jpg"
+    },
+    {
+      "file": "_images/hang-mua-2.jpg",
+      "altVi": "Tượng rồng trên đỉnh Hang Múa",
+      "altEn": "The dragon sculpture on the summit of Hang Múa",
+      "credit": "Eila Lifflander 3ilaliff",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lying_Dragon_(Unsplash).jpg"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "deo-hai-van",
+  "placeType": "complex",
+  "nameVi": "Đèo Hải Vân",
+  "nameEn": "Hải Vân Pass",
+  "latitude": 16.2,
+  "longitude": 108.1333,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cửa ải trên đỉnh đèo Hải Vân",
+  "summaryVi": "Con đèo dài khoảng 20 km vắt qua dãy Bạch Mã giữa Huế và Đà Nẵng, đỉnh đèo mây phủ, nhìn xuống biển.",
+  "summaryEn": "A 20-kilometre mountain pass between Huế and Đà Nẵng, where clouds roll off the hills straight into the sea.",
+  "storyVi": "Con đường uốn lượn men theo sườn núi, càng lên cao biển càng xanh. Trên đỉnh đèo, mây từ biển dâng lên che khuất cả dãy núi, rồi tan ra để lộ vịnh Đà Nẵng phía nam và Lăng Cô phía bắc.\n\nĐèo Hải Vân còn gọi là đèo Ải Vân, vì trên đỉnh xưa kia có một cửa ải, hay đèo Mây, vì đỉnh đèo thường có mây che phủ. Đèo cao khoảng 500 mét, dài 20 km, cắt ngang dãy Bạch Mã, một nhánh của Trường Sơn chạy ra sát biển, nằm trên quốc lộ 1 giữa Huế và Đà Nẵng.\n\nTheo sử liệu, trước năm 1306, vùng đất này thuộc vương quốc Champa. Khi vua Chế Mân dâng hai châu Ô, Rí làm sính lễ cưới Công chúa Huyền Trân nhà Trần, ngọn đèo trở thành ranh giới giữa Đại Việt và Chiêm Thành. Năm 1402, nhà Hồ đem quân đánh Chiêm Thành, và cả vùng đất có đèo Hải Vân mới thuộc hẳn về Đại Việt.\n\nNgày nay trên đỉnh đèo vẫn còn dấu tích cửa ải xưa. Từ năm 2005, hầm đường bộ xuyên đèo đi vào sử dụng, nhưng nhiều du khách vẫn chọn đi đường đèo để ngắm cảnh.\n\n**Mẹo nhỏ:** đi vào buổi sáng khi trời quang để thấy rõ biển. Đường đèo có nhiều khúc cua gắt, hãy đi chậm và dừng ở những chỗ có lề rộng.",
+  "storyEn": "The road coils along the mountainside, the sea growing bluer as you climb. At the top, clouds rising off the ocean can swallow the ridge entirely, then part to reveal Đà Nẵng Bay to the south and Lăng Cô to the north.\n\nThe Hải Vân Pass, whose name means ocean cloud, runs for around 20 kilometres over a spur of the Annamite range that reaches right down to the sea, on Highway 1 between Huế and Đà Nẵng. It climbs to about 500 metres.\n\nFor centuries the pass was a frontier. Until 1306 the land here belonged to the Champa kingdom; when the Cham king ceded two provinces as a wedding gift for the Vietnamese princess Huyền Trân, the pass became the border between Đại Việt and Champa. The remains of an old gate still stand at the summit.\n\nSince a road tunnel opened beneath the mountain in 2005, most heavy traffic avoids the pass, leaving the winding road mainly to motorbikes and sightseers.\n\n**A tip:** go in the morning on a clear day for the best sea views. The bends are tight, so ride slowly and only stop where there is a wide verge.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%E1%BA%A3i_V%C3%A2n_Pass",
+    "https://vi.wikipedia.org/wiki/%C4%90%C3%A8o_H%E1%BA%A3i_V%C3%A2n"
+  ],
+  "images": [
+    {
+      "file": "_images/deo-hai-van-1.jpg",
+      "altVi": "Đèo Hải Vân bên biển",
+      "altEn": "The Hải Vân Pass above the sea",
+      "credit": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hai_Van_Pass,_Vietnam.jpg"
+    },
+    {
+      "file": "_images/deo-hai-van-2.jpg",
+      "altVi": "Toàn cảnh nhìn về phía bắc từ đèo Hải Vân",
+      "altEn": "The view north from the Hải Vân Pass",
+      "credit": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hai_Van_Pass,_Vietnam,_View_northwards.jpg"
+    },
+    {
+      "file": "_images/deo-hai-van-3.jpg",
+      "altVi": "Đèo Hải Vân trong mây mù",
+      "altEn": "The Hải Vân Pass in the mist",
+      "credit": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hai_Van_Pass_under_fog,_Vietnam.jpg"
+    }
+  ]
+}

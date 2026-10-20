@@ -1,0 +1,37 @@
+{
+  "provinceCode": "QT",
+  "slug": "cau-hien-luong",
+  "placeType": "complex",
+  "nameVi": "Cầu Hiền Lương – sông Bến Hải",
+  "nameEn": "Hiền Lương Bridge on the Bến Hải River",
+  "latitude": 17.0039,
+  "longitude": 107.0514,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng cầu Hiền Lương ở bờ Bắc",
+  "summaryVi": "Cây cầu trên vĩ tuyến 17 từng chia cắt hai miền Nam – Bắc suốt hơn hai mươi năm.",
+  "summaryEn": "The bridge on the 17th parallel that divided North and South Vietnam for over two decades.",
+  "storyVi": "Mặt cầu lát gỗ kêu lộc cộc dưới chân. Giữa cầu có một vạch trắng nhỏ, từng là ranh giới giữa hai miền đất nước. Dưới chân cầu, sông Bến Hải lặng lẽ trôi ra biển.\n\nNăm 1954, theo Hiệp định Genève, sông Bến Hải ở vĩ tuyến 17 được chọn làm giới tuyến quân sự tạm thời, đáng lẽ chỉ kéo dài hai năm trước tổng tuyển cử. Nhưng cuộc tổng tuyển cử không diễn ra, và cây cầu trở thành biểu tượng của sự chia cắt suốt gần 22 năm, đến năm 1976.\n\nTrên cây cầu này từng diễn ra “cuộc chiến màu sắc”: hễ bờ Nam sơn nửa cầu một màu, bờ Bắc lập tức sơn nửa còn lại cho giống, để cây cầu luôn là một khối thống nhất. Hai bên bờ còn có “cuộc chiến âm thanh” bằng những dàn loa phóng thanh ngày càng lớn, có lúc tiếng loa vang xa hơn 10 km.\n\nCây cầu sắt năm 1952 bị bom đánh sập năm 1967. Năm 2001, cầu được phục chế theo nguyên bản, dài gần 183 mét với 7 nhịp, mặt lát gỗ lim, khánh thành năm 2003. Ở bờ Nam có tượng đài “Khát vọng thống nhất non sông”, hình một thiếu phụ đứng nhìn về phía Bắc.\n\n**Mẹo nhỏ:** hãy đi bộ chậm qua cầu từ bờ Bắc sang bờ Nam và dừng ở vạch trắng giữa cầu. Buổi chiều nắng dịu, ánh sáng đẹp trên mặt sông.",
+  "storyEn": "The wooden planks clatter under your feet. In the middle of the bridge runs a thin white line that once marked the border between two countries. Below, the Bến Hải River drifts quietly towards the sea.\n\nUnder the 1954 Geneva Accords, the Bến Hải River at the 17th parallel became a temporary military demarcation line, meant to last only until national elections two years later. The elections never happened, and from 1954 to 1975 the Hiền Lương Bridge stood on the frontier between North and South Vietnam.\n\nThe bridge became a stage for symbolic battles. When one side repainted its half in a new colour, the other side quickly painted its own half to match. Across the river, each side installed ever larger loudspeakers to broadcast propaganda at the other.\n\nThe steel bridge of 1952 was destroyed by bombing in 1967. A faithful reconstruction, with seven spans and a timber deck, was completed in the early 2000s, alongside a modern road bridge. On the southern bank, a monument of a young woman gazing north recalls families separated by the river.\n\n**A tip:** walk slowly across from north to south and pause at the white line in the middle.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Hi%E1%BB%81n_L%C6%B0%C6%A1ng_Bridge",
+    "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/cau-hien-luong-1.jpg",
+      "altVi": "Cổng cầu Hiền Lương ở bờ Bắc",
+      "altEn": "The gate of Hiền Lương Bridge on the northern bank",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_b%E1%BB%9D_b%E1%BA%AFc_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/cau-hien-luong-2.jpg",
+      "altVi": "Cầu Hiền Lương nhìn từ đầu cầu bờ Bắc",
+      "altEn": "Hiền Lương Bridge seen from its northern end",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%95ng_c%E1%BA%A7u_Hi%E1%BB%81n_L%C6%B0%C6%A1ng_b%E1%BB%9D_b%E1%BA%AFc_-_panoramio_(1).jpg"
+    }
+  ]
+}

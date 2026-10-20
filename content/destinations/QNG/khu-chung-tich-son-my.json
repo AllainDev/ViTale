@@ -1,0 +1,37 @@
+{
+  "provinceCode": "QNG",
+  "slug": "khu-chung-tich-son-my",
+  "placeType": "complex",
+  "nameVi": "Khu chứng tích Sơn Mỹ",
+  "nameEn": "Sơn Mỹ (My Lai) Memorial",
+  "latitude": 15.18,
+  "longitude": 108.8864,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khu tượng đài tưởng niệm trong Khu chứng tích Sơn Mỹ",
+  "summaryVi": "Nơi tưởng niệm hàng trăm thường dân bị sát hại ở thôn Mỹ Lai ngày 16 tháng 3 năm 1968.",
+  "summaryEn": "A memorial to the hundreds of civilians killed in the hamlet of My Lai on 16 March 1968.",
+  "storyVi": "Ở đây, mọi người đều tự nhiên nói khẽ. Giữa khuôn viên yên tĩnh, tượng đài tưởng niệm đứng lặng, gợi lại một buổi sáng mà cả một xóm làng đã mất đi những người thân yêu nhất.\n\nSáng ngày 16 tháng 3 năm 1968, các đơn vị lính Lục quân Hoa Kỳ đổ bộ vào thôn Mỹ Lai, xã Sơn Mỹ, tỉnh Quảng Ngãi, nơi họ cho rằng có một tiểu đoàn đối phương ẩn náu. Họ không gặp lính đối phương nào, chỉ có dân thường đang nấu bữa sáng. Từ 347 đến 504 người không có vũ khí, phần lớn là phụ nữ, trẻ em và người già, đã bị sát hại. Nhà cửa bị đốt, giếng nước bị đầu độc.\n\nVụ thảm sát ban đầu bị báo cáo như một trận thắng và bị che giấu. Phi công trực thăng Hugh Thompson cùng tổ lái đã tìm cách ngăn chặn và cứu một số người dân. Đến cuối năm 1969, nhờ cựu binh Ronald Ridenhour và nhà báo Seymour Hersh, sự thật mới được công bố, gây chấn động dư luận Mỹ và thế giới, góp phần thúc đẩy phong trào phản chiến.\n\nNgày nay, Khu chứng tích Sơn Mỹ là nơi tưởng niệm các nạn nhân và nhắc nhở về giá trị của hòa bình.\n\n**Mẹo nhỏ:** hãy đến với tâm thế trang nghiêm, ăn mặc kín đáo. Một số hình ảnh trưng bày rất đau lòng, cần cân nhắc khi đi cùng trẻ nhỏ.",
+  "storyEn": "Here, people naturally lower their voices. In the quiet grounds a memorial stands in silence, recalling a single morning when a whole village lost the people dearest to it.\n\nOn the morning of 16 March 1968, United States Army troops landed at the hamlet of My Lai in Sơn Mỹ village, Quảng Ngãi province, expecting to find an enemy battalion. They found none, only villagers cooking breakfast. Between 347 and 504 unarmed civilians, almost all women, children and elderly men, were killed. Homes were burned and wells poisoned.\n\nThe massacre was first reported as a military victory and covered up. Helicopter pilot Hugh Thompson Jr. and his crew tried to stop the killing and rescued some villagers. Only in late 1969, through the efforts of veteran Ronald Ridenhour and journalist Seymour Hersh, did the truth become public, shocking Americans and the world and strengthening the anti-war movement.\n\nToday the Sơn Mỹ Memorial honours the victims and reminds visitors of the value of peace.\n\n**A tip:** come in a spirit of respect and dress modestly. Some of the exhibits are very distressing, so think carefully before bringing young children.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/My_Lai_massacre",
+    "https://vi.wikipedia.org/wiki/Th%E1%BA%A3m_s%C3%A1t_M%E1%BB%B9_Lai"
+  ],
+  "images": [
+    {
+      "file": "_images/khu-chung-tich-son-my-1.jpg",
+      "altVi": "Tượng đài tưởng niệm tại Khu chứng tích Sơn Mỹ",
+      "altEn": "The monument at the Sơn Mỹ Memorial",
+      "credit": "-JvL- from Netherlands",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monument_of_the_My_Lai_Massacre_(2).jpg"
+    },
+    {
+      "file": "_images/khu-chung-tich-son-my-2.jpg",
+      "altVi": "Khuôn viên Khu chứng tích Sơn Mỹ",
+      "altEn": "The grounds of the Sơn Mỹ Memorial",
+      "credit": "Gonzo Gooner",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Massacre_Site_-_My_Lai,_Vietnam_-_panoramio.jpg"
+    }
+  ]
+}

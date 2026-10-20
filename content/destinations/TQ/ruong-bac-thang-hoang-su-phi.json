@@ -1,0 +1,36 @@
+{
+  "provinceCode": "TQ",
+  "slug": "ruong-bac-thang-hoang-su-phi",
+  "placeType": "vast",
+  "nameVi": "Ruộng bậc thang Hoàng Su Phì",
+  "nameEn": "Hoàng Su Phì Rice Terraces",
+  "latitude": 22.7431,
+  "longitude": 104.6802,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Điểm ngắm ruộng bậc thang ven đường vào trung tâm Hoàng Su Phì",
+  "summaryVi": "Hơn 3.700 héc-ta ruộng bậc thang trải từ chân suối lên đỉnh núi, được khai phá từ hai, ba trăm năm trước.",
+  "summaryEn": "More than 3,700 hectares of rice terraces climbing from stream to summit, carved by local communities over centuries.",
+  "storyVi": "Những thửa ruộng uốn lượn chồng lên nhau như bậc cầu thang khổng lồ, chạy từ ven suối lên tận đỉnh núi. Xen giữa là rừng già và những nương chè xanh, mây sà xuống tận lưng chừng đồi.\n\nTheo các nhà nghiên cứu dân gian, ruộng bậc thang Hoàng Su Phì hình thành cách đây khoảng 200 đến 300 năm, khi đồng bào Dao, La Chí, Phù Lá, Tày, Nùng, Mông, Pu Péo về đây sinh sống, phá đá khai núi để trồng ngô và lúa. Qua nhiều thế hệ, họ tạo nên một hệ thống ruộng bậc thang trải dài trên hơn 3.700 héc-ta.\n\nTrong đó, khoảng 1.380 héc-ta ruộng ở các xã như Bản Máy, Hoàng Su Phì, Pờ Ly Ngài, Hồ Thầu, Thông Nguyên, Nậm Dịch, Tân Tiến và Thàng Tín đã được công nhận là di tích danh thắng cấp quốc gia, theo hai đợt năm 2012 và 2017.\n\nKhông giống những vùng ruộng bậc thang đông khách, Hoàng Su Phì vẫn còn khá yên tĩnh. Bạn có thể đi bộ qua các bản, ghé nhà sàn uống chè và ngắm người dân làm ruộng theo cách cha ông truyền lại.\n\n**Mẹo nhỏ:** đẹp nhất là mùa nước đổ, gieo cấy từ tháng 4 đến tháng 6, và mùa lúa chín từ tháng 8 đến giữa tháng 10. Đường núi quanh co, nên đi xe máy cùng người địa phương hoặc thuê xe có tài xế.",
+  "storyEn": "Rice fields curve around the hillsides in giant steps, climbing from the streams all the way to the ridgetops. Patches of old forest and tea gardens break them up, and clouds drift low across the slopes.\n\nAccording to local historians, the Hoàng Su Phì terraces were begun 200 to 300 years ago by the Dao, La Chí, Phù Lá, Tày, Nùng, Hmong and Pu Péo peoples who settled here and carved fields out of the mountains to grow corn and rice. Over generations they created more than 3,700 hectares of terraces.\n\nAround 1,380 hectares across several communes have been listed as a national scenic landscape, in two stages in 2012 and 2017.\n\nCompared with better-known terraced valleys, Hoàng Su Phì is still quiet. You can walk between villages, stop at a stilt house for tea, and watch farmers working the fields as their grandparents did.\n\n**A tip:** the best times are planting season, when the terraces are flooded, from April to June, and harvest, when they turn gold, from August to mid-October. The mountain roads are winding, so ride with a local driver.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ru%E1%BB%99ng_b%E1%BA%ADc_thang_Ho%C3%A0ng_Su_Ph%C3%AC"
+  ],
+  "images": [
+    {
+      "file": "_images/ruong-bac-thang-hoang-su-phi-1.jpg",
+      "altVi": "Ruộng bậc thang ở Hoàng Su Phì",
+      "altEn": "Rice terraces at Hoàng Su Phì",
+      "credit": "Quangpraha",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ru%E1%BB%99ng_b%E1%BA%ADc_thang_%E1%BB%9F_Ho%C3%A0ng_Su_Ph%C3%AC.jpg"
+    },
+    {
+      "file": "_images/ruong-bac-thang-hoang-su-phi-2.jpg",
+      "altVi": "Ruộng lúa bậc thang trên sườn núi Hoàng Su Phì",
+      "altEn": "Terraced rice fields on a Hoàng Su Phì hillside",
+      "credit": "Nguyễn Trọng Nguyễn 2000",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:PH%C3%99_SA_TR%C3%8AN_CAO_NGUY%C3%8AN_%C4%90%C3%81.jpg"
+    }
+  ]
+}

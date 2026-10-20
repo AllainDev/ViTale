@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "bao-tang-chung-tich-chien-tranh",
+  "placeType": "spot",
+  "nameVi": "Bảo tàng Chứng tích Chiến tranh",
+  "nameEn": "War Remnants Museum",
+  "latitude": 10.7795,
+  "longitude": 106.6921,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trưng bày khí tài, số 28 Võ Văn Tần",
+  "summaryVi": "Bảo tàng về hậu quả chiến tranh ở Việt Nam, lưu giữ hơn 20.000 tài liệu, hiện vật và phim ảnh.",
+  "summaryEn": "A museum of the wars in Vietnam and their consequences, holding more than 20,000 documents, objects and films.",
+  "storyVi": "Ngoài sân, xe tăng, máy bay và pháo hạng nặng nằm im dưới nắng, trẻ con đứng ngước nhìn những nòng pháo dài. Bước vào trong, không khí lặng hẳn đi trước những bức ảnh và hiện vật về chiến tranh.\n\nBảo tàng Chứng tích Chiến tranh nằm ở số 28 Võ Văn Tần. Bảo tàng mở cửa ngày 4 tháng 9 năm 1975 với tên Nhà trưng bày tội ác Mỹ – ngụy, trong tòa nhà cũ của Cơ quan Thông tin Hoa Kỳ. Năm 1990 đổi tên thành Nhà trưng bày tội ác chiến tranh xâm lược, rồi mang tên như hiện nay.\n\nBảo tàng lưu giữ hơn 20.000 tài liệu, hiện vật, phim ảnh, trong đó hơn 1.500 được giới thiệu trong 9 chuyên đề trưng bày thường xuyên, về hậu quả của các cuộc chiến tranh ở Việt Nam. Đây là thành viên của mạng lưới Bảo tàng vì hòa bình thế giới, và là một trong những điểm tham quan đông khách nhất thành phố, đón trên một triệu lượt khách mỗi năm.\n\nThời nhà Nguyễn, nơi này là chùa Khải Tường, đánh dấu nơi sinh của vua Minh Mạng. Chùa bị chính quyền thực dân phá bỏ năm 1880.\n\n**Mẹo nhỏ:** một số phòng trưng bày có hình ảnh rất nặng nề, nên cân nhắc khi đi cùng trẻ nhỏ. Dành ít nhất hai giờ để xem.",
+  "storyEn": "In the courtyard, tanks, aircraft and heavy guns sit silent in the sun while children stare up at the long barrels. Step inside and the mood changes, as photographs and objects bring the reality of war close.\n\nThe War Remnants Museum, at 28 Võ Văn Tần Street, first opened on 4 September 1975 in the former United States Information Agency building. It has changed its name several times since, settling on its current one in the 1990s.\n\nIts collection includes more than 20,000 documents, objects and films, with over 1,500 shown in nine permanent exhibitions about the wars in Vietnam and their consequences. It is a member of the international network of museums for peace and is one of the most visited sights in the city, receiving over a million visitors a year.\n\nIn the Nguyễn dynasty, the site was occupied by Khải Tường pagoda, built to mark the birthplace of Emperor Minh Mạng. The colonial authorities demolished it in 1880.\n\n**A tip:** some galleries show very disturbing images, so think carefully before bringing young children. Allow at least two hours.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/War_Remnants_Museum",
+    "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_Ch%E1%BB%A9ng_t%C3%ADch_chi%E1%BA%BFn_tranh"
+  ],
+  "images": [
+    {
+      "file": "_images/bao-tang-chung-tich-chien-tranh-1.jpg",
+      "altVi": "Bảo tàng Chứng tích Chiến tranh",
+      "altEn": "The War Remnants Museum",
+      "credit": "Terrazzo from Vernon Hills, IL, USA",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum_(36992708932).jpg"
+    },
+    {
+      "file": "_images/bao-tang-chung-tich-chien-tranh-2.jpg",
+      "altVi": "Pháo tự hành M107 trưng bày ngoài sân bảo tàng",
+      "altEn": "An M107 self-propelled gun in the museum courtyard",
+      "credit": "Vyacheslav Argenberg",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_Vietnam,_M107_175_mm_self-propelled_gun.jpg"
+    },
+    {
+      "file": "_images/bao-tang-chung-tich-chien-tranh-3.jpg",
+      "altVi": "Xe tăng M48 ngoài sân bảo tàng",
+      "altEn": "An M48 tank outside the museum",
+      "credit": "Terrazzo from Vernon Hills, IL, USA",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:War_Remnants_Museum_(36992711312).jpg"
+    }
+  ]
+}

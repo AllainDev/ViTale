@@ -1,0 +1,45 @@
+{
+  "provinceCode": "TH",
+  "slug": "bai-bien-sam-son",
+  "placeType": "town",
+  "nameVi": "Biển Sầm Sơn",
+  "nameEn": "Sầm Sơn Beach",
+  "latitude": 19.7531,
+  "longitude": 105.9008,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Quảng trường biển, giữa bãi tắm Sầm Sơn",
+  "summaryVi": "Bãi biển cát trắng dài hơn 10 km ở Thanh Hóa, khu nghỉ mát được người Pháp khai thác từ năm 1907.",
+  "summaryEn": "A ten-kilometre stretch of sand in Thanh Hóa, a seaside resort since the French first developed it in 1907.",
+  "storyVi": "Sáng sớm, những chiếc thuyền của ngư dân cập bờ, cá tôm còn tươi rói được bày bán ngay trên bãi cát. Phía nam, núi Trường Lệ nhô ra biển, rừng thông phủ xanh sườn núi.\n\nTrước thế kỷ 20, vùng đất này chưa có trên bản đồ. Ngư dân đi biển chỉ biết đến dãy núi án ngữ phía nam và gọi là Mũi Gầm, về sau đổi thành núi Sầm, tức Sầm Sơn. Từ năm 1907, người Pháp bắt đầu khai thác bãi biển để xây dựng nơi nghỉ mát cho người Pháp và vua quan triều Nguyễn, đánh dấu sự ra đời của du lịch Sầm Sơn.\n\nSau chiến thắng Điện Biên Phủ năm 1954, cảng Lạch Hới ở Sầm Sơn là một trong những điểm đón đồng bào, cán bộ, chiến sĩ và học sinh miền Nam tập kết ra Bắc.\n\nNgoài bãi cát trắng mịn dài hơn 10 km, Sầm Sơn còn có dãy núi Trường Lệ với nhiều thắng tích như hòn Trống Mái, chùa Cô Tiên, đền Độc Cước, chùa Khải Nam. Hãy leo lên núi để nhìn toàn cảnh bãi biển, rồi xuống chợ hải sản thưởng thức đặc sản biển.\n\n**Mẹo nhỏ:** mùa hè rất đông, nhất là cuối tuần. Sóng ở đây khá mạnh, chỉ tắm ở khu vực có cứu hộ. Đi vào tháng 5 hoặc tháng 9 sẽ thoải mái hơn.",
+  "storyEn": "Early in the morning, fishermen bring their boats ashore and sell the catch straight from the sand. To the south, Trường Lệ hill juts into the sea, its slopes covered in pine.\n\nBefore the twentieth century this coast hardly appeared on maps. Sailors knew only the headland to the south, which they called the growling mountain for the sound of the waves, and the name Sầm Sơn grew from it. In 1907 the French began developing the beach as a summer retreat for colonial officials and the Nguyễn court, and it has been a resort ever since.\n\nAfter the 1954 Geneva Accords, the nearby port of Lạch Hới was one of the places where people regrouping from the south to the north came ashore.\n\nBesides more than ten kilometres of fine sand, Sầm Sơn has the temples and landmarks of Trường Lệ hill, including the Trống Mái rocks, said to look like a rooster and hen, and the Độc Cước temple. Climb up for a view over the whole bay, then head down to the seafood stalls.\n\n**A tip:** summer weekends are extremely busy. The waves are strong, so only swim where lifeguards are on duty. May and September are more relaxed.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/S%E1%BA%A7m_S%C6%A1n_(city)",
+    "https://vi.wikipedia.org/wiki/S%E1%BA%A7m_S%C6%A1n_(th%C3%A0nh_ph%E1%BB%91)"
+  ],
+  "images": [
+    {
+      "file": "_images/bai-bien-sam-son-1.jpg",
+      "altVi": "Bãi biển Sầm Sơn nhìn từ hòn Cổ Giải",
+      "altEn": "Sầm Sơn beach seen from Cổ Giải rock",
+      "credit": "Bách Trần",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_bi%E1%BB%83n_S%E1%BA%A7m_S%C6%A1n_ch%E1%BB%A5p_t%E1%BB%AB_h%C3%B2n_C%E1%BB%95_Gi%E1%BA%A3i.jpg"
+    },
+    {
+      "file": "_images/bai-bien-sam-son-2.jpg",
+      "altVi": "Bãi biển Sầm Sơn",
+      "altEn": "Sầm Sơn beach",
+      "credit": "Kevin Walsh",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sam_Son_beach.jpg"
+    },
+    {
+      "file": "_images/bai-bien-sam-son-3.jpg",
+      "altVi": "Bãi tắm Sầm Sơn mùa hè",
+      "altEn": "The beach at Sầm Sơn in summer",
+      "credit": "Chồn",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bi%E1%BB%83n_S%E1%BA%A7m_S%C6%A1n_20160903.jpg"
+    }
+  ]
+}

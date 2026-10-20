@@ -1,0 +1,45 @@
+{
+  "provinceCode": "BN",
+  "slug": "lang-tranh-dong-ho",
+  "placeType": "town",
+  "nameVi": "Làng tranh Đông Hồ",
+  "nameEn": "Đông Hồ Woodblock Print Village",
+  "latitude": 21.0581,
+  "longitude": 106.0761,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Đầu làng Đông Hồ",
+  "summaryVi": "Làng nghề in tranh khắc gỗ dân gian trên giấy điệp, nghề được UNESCO ghi danh là di sản cần bảo vệ khẩn cấp.",
+  "summaryEn": "The village of Vietnam's best-known folk woodblock prints, printed on paper shimmering with crushed seashell.",
+  "storyVi": "Trong một gian nhà ở làng Đông Hồ, người thợ đặt tờ giấy điệp lên ván khắc gỗ đã phết màu, xoa đều tay rồi nhấc lên. Một chú gà trống, một đám cưới chuột hay một đàn lợn béo hiện ra, rực rỡ và mộc mạc.\n\nTranh Đông Hồ là dòng tranh khắc gỗ dân gian xuất xứ từ làng Đông Hồ, nay thuộc phường Thuận Thành, Bắc Ninh. Ngày trước tranh được bán chủ yếu vào dịp Tết: người nông thôn mua về dán lên tường, hết năm lại bóc đi, dán tranh mới. Thơ Tú Xương còn ghi lại cảnh ấy: “Đì đoẹt ngoài sân tràng pháo chuột, loẹt lòe trên vách bức tranh gà”.\n\nĐiều làm nên tranh Đông Hồ là chất liệu. Giấy điệp được làm bằng cách nghiền vỏ con điệp, một loại sò biển vỏ mỏng, trộn với hồ gạo rồi quét lên giấy dó bằng chổi lá thông, tạo ánh lấp lánh dưới nắng. Màu đều lấy từ tự nhiên: đen từ than lá tre, xanh từ gỉ đồng hay lá chàm.\n\nNghề làm tranh Đông Hồ đã được UNESCO ghi danh là di sản văn hóa phi vật thể cần bảo vệ khẩn cấp. Hãy ghé nhà các nghệ nhân, xem từng lớp màu được in chồng lên nhau.\n\n**Mẹo nhỏ:** mua một bức tranh trực tiếp tại làng là cách tốt nhất để ủng hộ những gia đình còn giữ nghề.",
+  "storyEn": "In a workshop in Đông Hồ village, an artisan lays a sheet of paper over an inked wooden block, rubs it smooth and peels it back. A rooster appears, or a mouse wedding, or a fat pig, bright and simple.\n\nĐông Hồ prints are a line of Vietnamese folk woodcuts from this village in Bắc Ninh. For generations they were sold for Tết, the lunar new year: families pasted them on their walls, then replaced them the following year.\n\nWhat makes them special is the material. The paper is coated with a paste of rice glue and crushed shells, brushed on with pine needles, so it shimmers in the light. The colours are natural too: black from burnt bamboo leaves, green from copper rust or indigo leaves.\n\nThe themes reflect village life and old values: children with animals, scenes of farming, wishes for wealth and good harvests, and gentle satire of human nature.\n\nThe craft is now listed by UNESCO as intangible heritage in need of urgent safeguarding, and only a few families still practise it.\n\n**A tip:** buy a print directly from the artisans, it is the best way to help keep the craft alive.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/%C4%90%C3%B4ng_H%E1%BB%93_painting",
+    "https://vi.wikipedia.org/wiki/Tranh_%C4%90%C3%B4ng_H%E1%BB%93"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-tranh-dong-ho-1.jpg",
+      "altVi": "Tranh Đông Hồ Gà trống và gà mái",
+      "altEn": "The Đông Hồ print of a rooster and hen",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rooster_and_hen,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05287.JPG"
+    },
+    {
+      "file": "_images/lang-tranh-dong-ho-2.jpg",
+      "altVi": "Tranh Đông Hồ Đám cưới chuột",
+      "altEn": "The Đông Hồ print of the mouse wedding",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mice's_wedding,_Dong_Ho_picture,_paper_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC05290.JPG"
+    },
+    {
+      "file": "_images/lang-tranh-dong-ho-3.jpg",
+      "altVi": "Tranh Đông Hồ Thầy đồ cóc",
+      "altEn": "The Đông Hồ print of the frog school",
+      "credit": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Grenouilles2.jpg"
+    }
+  ]
+}

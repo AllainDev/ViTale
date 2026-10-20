@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "bao-tang-dieu-khac-cham",
+  "placeType": "spot",
+  "nameVi": "Bảo tàng Điêu khắc Chăm",
+  "nameEn": "Museum of Cham Sculpture",
+  "latitude": 16.0599,
+  "longitude": 108.2226,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng bảo tàng bên đường Bạch Đằng",
+  "summaryVi": "Bảo tàng lưu giữ bộ sưu tập điêu khắc Chăm Pa lớn nhất Việt Nam, bên bờ sông Hàn.",
+  "summaryEn": "The world's largest collection of Champa sculpture, in a colonial-era building beside the Hàn River.",
+  "storyVi": "Trong những gian phòng mát lạnh, các pho tượng thần, đài thờ và phù điêu bằng sa thạch lặng lẽ đứng đó, mang theo hơi thở của vương quốc Chăm Pa hơn một nghìn năm trước.\n\nBảo tàng Điêu khắc Chăm Đà Nẵng là nơi sưu tầm, lưu giữ và trưng bày hiện vật Chăm quy mô nhất Việt Nam. Cuối thế kỷ 19, công sứ Quảng Nam là Charles Lemire bắt đầu đưa các di vật Chăm tìm được về Đà Nẵng. Từ năm 1900, Trường Viễn Đông Bác cổ (EFEO) khai quật quy mô lớn hơn, và năm 1902 đề xuất xây một bảo tàng. Nhà khảo cổ Henri Parmentier góp công lớn trong việc này. Tòa nhà đầu tiên hoàn thành năm 1919.\n\nHiện vật được thu thập từ các tháp, thành lũy Chăm dọc duyên hải miền Trung, từ Quảng Bình, Quảng Trị tới Bình Thuận. Đi qua từng phòng, bạn sẽ thấy phong cách điêu khắc Chăm thay đổi qua từng vùng đất và thời kỳ.\n\n**Mẹo nhỏ:** nên ghé bảo tàng trước khi đi Thánh địa Mỹ Sơn để hiểu rõ hơn về nghệ thuật Chăm. Thuê thuyết minh hoặc audio guide sẽ giúp bạn đọc được những câu chuyện trên từng bức tượng.",
+  "storyEn": "In cool, quiet galleries stand sandstone gods, dancers and altars, carrying the spirit of the Champa kingdom that flourished along this coast more than a thousand years ago.\n\nThe Museum of Cham Sculpture holds the largest collection of Cham art in the world. At the end of the nineteenth century, French officials began bringing Cham relics to Đà Nẵng, and in 1902 the French School of the Far East proposed building a museum. The archaeologist Henri Parmentier played a key role, and the first building opened in 1919.\n\nThe pieces come from temple towers and citadels all along central Vietnam's coast. Walking from room to room, you can follow how Cham sculpture changed from one site and period to the next.\n\nLook out for the carved altar pedestals from Mỹ Sơn and the graceful figures of gods and celestial beings.\n\n**A tip:** visit before going to the Mỹ Sơn sanctuary to understand Cham art better. A guide or audio guide brings the stories behind the statues to life.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Museum_of_Cham_Sculpture",
+    "https://vi.wikipedia.org/wiki/B%E1%BA%A3o_t%C3%A0ng_%C4%90i%C3%AAu_kh%E1%BA%AFc_Ch%C4%83m_%C4%90%C3%A0_N%E1%BA%B5ng"
+  ],
+  "images": [
+    {
+      "file": "_images/bao-tang-dieu-khac-cham-1.jpg",
+      "altVi": "Sân trong của Bảo tàng Điêu khắc Chăm",
+      "altEn": "The courtyard of the Museum of Cham Sculpture",
+      "credit": "Jean-Pierre Dalbéra from Paris, France",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_mus%C3%A9e_de_sculpture_Cham_(Da_Nang)_(4394725713).jpg"
+    },
+    {
+      "file": "_images/bao-tang-dieu-khac-cham-2.jpg",
+      "altVi": "Phòng trưng bày điêu khắc Chăm",
+      "altEn": "A gallery of Cham sculpture",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Interior_view_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01931.JPG"
+    },
+    {
+      "file": "_images/bao-tang-dieu-khac-cham-3.jpg",
+      "altVi": "Hiện vật điêu khắc Chăm trưng bày ở bảo tàng",
+      "altEn": "Cham sculptures on display",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Terrace_-_Museum_of_Cham_Sculpture_-_Danang,_Vietnam_-_DSC01987.JPG"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "provinceCode": "LCAI",
+  "slug": "fansipan",
+  "placeType": "vast",
+  "nameVi": "Đỉnh Fansipan",
+  "nameEn": "Fansipan Peak",
+  "latitude": 22.3043,
+  "longitude": 103.7771,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Chóp đỉnh Fansipan, mốc độ cao 3.147 m",
+  "summaryVi": "Đỉnh núi cao nhất Việt Nam và bán đảo Đông Dương, 3.147 mét, trên dãy Hoàng Liên Sơn gần Sa Pa.",
+  "summaryEn": "At 3,147 metres, the highest mountain in Vietnam and the whole Indochinese peninsula, rising above Sa Pa.",
+  "storyVi": "Ở độ cao hơn 3.000 mét, mây trôi ngay dưới chân. Khi trời quang, dãy Hoàng Liên Sơn hiện ra trùng điệp, còn thung lũng Sa Pa chỉ là một vệt xanh nhỏ xa xa.\n\nFansipan, còn viết là Phan Xi Păng, là đỉnh núi cao nhất Việt Nam, cũng là đỉnh cao nhất bán đảo Đông Dương, nên được gọi là “Nóc nhà Đông Dương”. Năm 1909 đỉnh núi được đo là 3.143 mét; số liệu mới hơn xác định độ cao là 3.147,3 mét. Đỉnh nằm trên ranh giới giữa Lào Cai và Lai Châu, cách Sa Pa khoảng 9 km về phía tây nam.\n\nNguồn gốc cái tên vẫn chưa rõ. Có nguồn cho rằng tên khác của núi là Hủa Xi Pan, nghĩa là phiến đá khổng lồ chênh vênh. Có giả thuyết lại cho rằng đây là tiếng Mông, chỉ ngọn núi của hoa đỗ quyên, vì trên núi có rất nhiều cây đỗ quyên.\n\nDân leo núi chinh phục Fansipan theo nhiều cung đường mất từ một đến vài ngày, đi qua rừng đỗ quyên và những đoạn sống núi ở độ cao 2.900 đến 3.000 mét. Ngày nay du khách cũng có thể lên gần đỉnh bằng cáp treo.\n\n**Mẹo nhỏ:** thời tiết trên đỉnh thay đổi rất nhanh và lạnh quanh năm, hãy mang áo ấm, áo mưa. Nếu leo bộ, bắt buộc đi cùng người dẫn đường có kinh nghiệm.",
+  "storyEn": "Above 3,000 metres the clouds drift beneath your feet. On a clear day the Hoàng Liên range rolls away in every direction, and the Sa Pa valley is just a small green smudge in the distance.\n\nFansipan is the highest mountain in Vietnam and in the whole Indochinese peninsula, which has earned it the nickname the Roof of Indochina. It was first measured at 3,143 metres in 1909; later surveys put it at 3,147.3 metres. It stands about nine kilometres south-west of Sa Pa, on the border of Lào Cai and Lai Châu.\n\nThe origin of the name is uncertain. One theory links it to a Chinese name meaning a huge, precarious slab of rock; another says it comes from Hmong and refers to the rhododendrons that cover the slopes.\n\nTrekkers reach the summit on routes taking one to several days, through rhododendron forest and along narrow ridges at 2,900 to 3,000 metres. Today visitors can also ride a cable car to near the top.\n\n**A tip:** the weather changes quickly and it is cold all year, so bring warm and waterproof layers. If you hike, go with an experienced local guide.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Fansipan",
+    "https://vi.wikipedia.org/wiki/Fansipan"
+  ],
+  "images": [
+    {
+      "file": "_images/fansipan-1.jpg",
+      "altVi": "Cung đường chinh phục Fansipan qua các đỉnh nhỏ ở độ cao gần 3.000 m",
+      "altEn": "The trekking route to Fansipan along ridges near 3,000 m",
+      "credit": "Thái Nhi",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChinhphucFansipan.jpg"
+    },
+    {
+      "file": "_images/fansipan-2.jpg",
+      "altVi": "Ruộng bậc thang dưới chân Fansipan",
+      "altEn": "Rice terraces below Fansipan",
+      "credit": "Kandukuru Nagarjun",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rice_paddies_at_Fansipan.jpg"
+    }
+  ]
+}

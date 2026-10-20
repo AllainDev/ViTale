@@ -1,0 +1,36 @@
+{
+  "provinceCode": "TQ",
+  "slug": "dinh-thu-ho-vuong",
+  "placeType": "spot",
+  "nameVi": "Dinh thự họ Vương",
+  "nameEn": "Vương Family Palace (Hmong King's Palace)",
+  "latitude": 23.2565,
+  "longitude": 105.2621,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chính dinh thự, thung lũng Sà Phìn",
+  "summaryVi": "Dinh thự đá của vua Mèo Vương Chính Đức giữa thung lũng Sà Phìn, kết hợp kiến trúc Trung Hoa, Mông và Pháp.",
+  "summaryEn": "The stone residence of the Hmong lord Vương Chính Đức, blending Chinese, Hmong and French styles in a remote valley.",
+  "storyVi": "Giữa thung lũng Sà Phìn, nơi núi đá xám bao quanh, khu dinh thự hai tầng tường đá xanh hiện ra, nằm trên một gò đất cao giữa thung lũng.\n\nĐây là nơi ở của dòng họ Vương, mà người đứng đầu là Vương Chính Đức, thường được gọi là vua Mèo, người từng cai quản vùng cao nguyên Đồng Văn. Trước khi xây, ông sang Trung Quốc mời thầy phong thủy về đi khắp bốn huyện để chọn đất. Cuối cùng họ dừng lại ở Sà Phìn, nơi có một khối đất nổi cao như mai rùa, tượng trưng cho thần Kim Quy.\n\nDinh thự rộng gần 3.000 mét vuông, khởi công năm 1898 và hoàn thành năm 1907, tốn khoảng 15 vạn đồng bạc trắng Đông Dương. Công trình do một người thợ gốc Nam Định thiết kế, mang ảnh hưởng của ba nền văn hóa Trung Hoa, Mông và Pháp. Toàn bộ có 4 nhà ngang, 6 nhà dọc, chia thành tiền dinh, trung dinh và hậu dinh với 64 buồng, tường xây bằng đá xanh.\n\nNăm 1993, dinh thự được xếp hạng di tích quốc gia. Đi qua từng lớp tiền dinh, trung dinh, hậu dinh, bạn sẽ hình dung được quyền lực của dòng họ từng cai quản vùng cao nguyên đá.\n\n**Mẹo nhỏ:** dinh thự nằm cách thị trấn Đồng Văn không xa, nên ghé vào buổi sáng rồi đi tiếp lên Lũng Cú.",
+  "storyEn": "In the Sà Phìn valley, surrounded by grey limestone peaks, stands a two-storey mansion of blue stone, set on a raised mound in the middle of the valley.\n\nThis was the home of the Vương family, whose head, Vương Chính Đức, was known as the Hmong King and ruled much of the Đồng Văn plateau in the early twentieth century. Before building, he brought a geomancer from China to search his territory for the right spot. They chose a mound in the valley shaped like a turtle's back, a symbol of good fortune.\n\nConstruction began in 1898 and took nine years, finishing in 1907 at enormous cost. The design, by a craftsman from Nam Định, mixes Chinese, Hmong and French influences: four horizontal and six vertical wings, divided into front, middle and rear sections with 64 rooms, all with walls of dressed stone.\n\nThe residence was listed as a national monument in 1993. Walk through the front, middle and rear sections to get a sense of the power this family once held over the plateau.\n\n**A tip:** the palace is a short ride from Đồng Văn town, so visit in the morning and continue north to the Lũng Cú flag tower.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Dinh_th%E1%BB%B1_h%E1%BB%8D_V%C6%B0%C6%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/dinh-thu-ho-vuong-1.jpg",
+      "altVi": "Dinh thự họ Vương giữa núi đá",
+      "altEn": "The Vương family palace among the limestone peaks",
+      "credit": "Khánh Hmoong",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dinh_th%E1%BB%B1_vua_M%C3%A8o_h%E1%BB%8D_V%C6%B0%C6%A1ng_-_Vuong%E2%80%99s_Palace,_%C4%90%E1%BB%93ng_V%C4%83n.jpg"
+    },
+    {
+      "file": "_images/dinh-thu-ho-vuong-2.jpg",
+      "altVi": "Dinh thự trên gò đất hình mai rùa ở Sà Phìn",
+      "altEn": "The palace on its turtle-shaped mound in Sà Phìn",
+      "credit": "BacLuong at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:SaPhin_HaGiang_Vietnam.JPG"
+    }
+  ]
+}

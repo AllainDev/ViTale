@@ -1,0 +1,45 @@
+{
+  "provinceCode": "QT",
+  "slug": "dong-thien-duong",
+  "placeType": "complex",
+  "nameVi": "Động Thiên Đường",
+  "nameEn": "Paradise Cave (Thiên Đường)",
+  "latitude": 17.5195,
+  "longitude": 106.223,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cửa động Thiên Đường, cuối bậc thang lên núi",
+  "summaryVi": "Hang động khô dài hơn 31 km trong Vườn quốc gia Phong Nha – Kẻ Bàng, với những khối nhũ đá và măng đá kỳ ảo.",
+  "summaryEn": "A dry cave more than 31 kilometres long in Phong Nha–Kẻ Bàng National Park, filled with spectacular formations.",
+  "storyVi": "Qua cửa động hẹp, hơi lạnh phả vào mặt. Đi sâu vào trong, một khoảng không mênh mông mở ra, nhũ đá trắng rủ xuống như rèm, măng đá vươn lên như những tòa tháp dưới ánh đèn vàng.\n\nĐộng Thiên Đường nằm trong vùng lõi núi đá vôi của Vườn quốc gia Phong Nha – Kẻ Bàng, Di sản thế giới, cách Đồng Hới khoảng 60 km về phía tây bắc. Hang được một người dân địa phương phát hiện năm 2005. Từ năm 2005 đến 2010, các nhà thám hiểm của Hiệp hội hang động Hoàng gia Anh khảo sát và công bố hang dài 31,4 km. Vì vẻ đẹp của nhũ đá và măng đá, họ đặt tên hang là Thiên Đường, và đánh giá nó còn to lớn, đẹp hơn cả động Phong Nha.\n\nKhác với động Phong Nha có sông ngầm, Thiên Đường là một động khô. Nền hang phần lớn là đất dẻo, khá bằng phẳng, nên thuận tiện để tham quan. Nhiệt độ trong hang luôn chênh với bên ngoài khoảng 16 độ C, mát lạnh cả vào giữa mùa hè.\n\nĐường bộ từ đường Hồ Chí Minh nhánh tây vào tới cửa động dài gần 5 km, xuyên qua rừng núi đá vôi.\n\n**Mẹo nhỏ:** từ bãi đỗ xe phải đi bộ và leo bậc khá xa để tới cửa động, nên mang giày thể thao và nước uống. Mang thêm áo mỏng vì trong hang mát.",
+  "storyEn": "Step through the narrow entrance and cool air rushes at your face. Further in, a vast chamber opens up, where white stalactites hang like curtains and stalagmites rise like towers under soft lights.\n\nParadise Cave lies in Phong Nha–Kẻ Bàng National Park, a UNESCO World Heritage Site, about 60 kilometres north-west of Đồng Hới. It was found by a local man in 2005, and over the following years explorers from the British Cave Research Association surveyed it, mapping a total length of 31.4 kilometres. They named it Paradise for the beauty of its formations.\n\nUnlike Phong Nha Cave with its underground river, Thiên Đường is a dry cave. Much of its floor is flat clay, which makes it comfortable to explore. Inside, the temperature stays far cooler than outside, a relief in summer.\n\nThe cave sits about 350 metres above sea level, reached by a side road of nearly five kilometres from the western branch of the Hồ Chí Minh Highway.\n\n**A tip:** there is a long walk and a steep climb from the car park to the entrance, so wear proper shoes and bring water. Bring a light layer, it is cool inside.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Thi%C3%AAn_%C4%90%C6%B0%E1%BB%9Dng_Cave",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Thi%C3%AAn_%C4%90%C6%B0%E1%BB%9Dng"
+  ],
+  "images": [
+    {
+      "file": "_images/dong-thien-duong-1.jpg",
+      "altVi": "Nhũ đá và măng đá trong động Thiên Đường",
+      "altEn": "Formations inside Paradise Cave",
+      "credit": "Edgardo W. Olivera from Montevideo, Uruguay",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cueva_Para%C3%ADso,_Parque_Nacional_Phong_Nha_-_Ke_Bang,_Vietnam_(41309962172).jpg"
+    },
+    {
+      "file": "_images/dong-thien-duong-2.jpg",
+      "altVi": "Bên trong động khô Thiên Đường",
+      "altEn": "Inside the dry Paradise Cave",
+      "credit": "Genghiskhanviet",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phongnhakebang8.jpg"
+    },
+    {
+      "file": "_images/dong-thien-duong-3.jpg",
+      "altVi": "Khối thạch nhũ trong động Thiên Đường",
+      "altEn": "A rock formation in Paradise Cave",
+      "credit": "Genghiskhanviet",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phongnhakebang4.jpg"
+    }
+  ]
+}

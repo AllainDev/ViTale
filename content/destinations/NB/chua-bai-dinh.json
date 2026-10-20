@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "chua-bai-dinh",
+  "placeType": "complex",
+  "nameVi": "Chùa Bái Đính",
+  "nameEn": "Bái Đính Pagoda",
+  "latitude": 20.2769,
+  "longitude": 105.8628,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng tam quan khu chùa mới",
+  "summaryVi": "Quần thể chùa lớn nhất Việt Nam trên núi Đính, gồm chùa cổ trong hang đá và khu chùa mới xây từ năm 2003.",
+  "summaryEn": "Vietnam's largest temple complex, combining an old cave pagoda with a vast new one built from 2003.",
+  "storyVi": "Hành lang La Hán dài hun hút, hai bên là hàng trăm pho tượng đá, dẫn dần lên lưng núi. Trên cao, những tòa điện mái ngói đồ sộ nối tiếp nhau, nhìn xuống thung lũng và hồ nước.\n\nBái Đính gồm hai phần. Chùa cổ nằm trên núi Đính, gắn với Lý Quốc sư Nguyễn Minh Không, người được coi là đã sáng lập chùa. Ở đây có hang Sáng thờ Phật và động Tối thờ Thánh, động Tối gồm 7 buồng thông nhau qua các ngách đá. Trong hang Sáng còn bức đại tự “Minh đỉnh danh lam”, tương truyền là bút tích của vua Lê Thánh Tông.\n\nKhu chùa mới được xây dựng từ năm 2003 và khánh thành giai đoạn 1 nhân Đại lễ Phật đản thế giới năm 2008. Chùa giữ nhiều kỷ lục: tượng Phật bằng đồng dát vàng lớn nhất châu Á, hành lang La Hán dài nhất châu Á, tượng Di Lặc bằng đồng lớn nhất Đông Nam Á.\n\nBái Đính nằm ở cửa ngõ phía tây cố đô Hoa Lư, nên rất tiện kết hợp với Tràng An trong một ngày.\n\n**Mẹo nhỏ:** khu chùa rất rộng, có xe điện đưa đón từ bãi đỗ. Đừng bỏ qua chùa cổ, yên tĩnh hơn nhiều so với khu mới. Mặc kín vai và gối khi vào điện thờ.",
+  "storyEn": "A long corridor lined with hundreds of stone arhat statues leads slowly up the hillside. Above, enormous tiled halls follow one another, looking out over a valley of lakes and limestone.\n\nBái Đính has two parts. The old pagoda on Đính mountain is linked to the Lý dynasty master Nguyễn Minh Không, said to have founded it. It includes a bright cave dedicated to the Buddha and a dark cave of seven connected chambers. Inside the bright cave hangs an inscription traditionally attributed to Emperor Lê Thánh Tông.\n\nThe new complex was built from 2003, and its first phase was inaugurated during the 2008 United Nations Day of Vesak celebrations. It claims several records, including the largest gilded bronze Buddha in Asia and the longest arhat corridor in Asia.\n\nThe pagoda sits at the western gateway to the old capital of Hoa Lư, so it is easy to combine with a boat trip at Tràng An.\n\n**A tip:** the site is huge and electric carts run from the car park. Do not skip the old pagoda, it is far quieter than the new halls. Cover shoulders and knees.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%C3%A1i_%C4%90%C3%ADnh_Pagoda",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_B%C3%A1i_%C4%90%C3%ADnh"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-bai-dinh-1.jpg",
+      "altVi": "Quần thể chùa Bái Đính mới trên sườn núi",
+      "altEn": "The new Bái Đính complex on the hillside",
+      "credit": "Felix Nagel (using Albums) from germany",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bai_Dinh_Pagoda_(36519413585).jpg"
+    },
+    {
+      "file": "_images/chua-bai-dinh-2.jpg",
+      "altVi": "Các tòa điện ở khu chùa mới",
+      "altEn": "Halls of the new pagoda",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_B%C3%A1i_%C4%90%C3%ADnh_m%E1%BB%9Bi_-_panoramio_(3).jpg"
+    },
+    {
+      "file": "_images/chua-bai-dinh-3.jpg",
+      "altVi": "Bức đại tự Minh đỉnh danh lam trong hang Sáng",
+      "altEn": "The Minh đỉnh danh lam inscription in the bright cave",
+      "credit": "Kien1980v at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChuabaidinhcoA4.jpg"
+    }
+  ]
+}

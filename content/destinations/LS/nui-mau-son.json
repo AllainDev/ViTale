@@ -1,0 +1,37 @@
+{
+  "provinceCode": "LS",
+  "slug": "nui-mau-son",
+  "placeType": "vast",
+  "nameVi": "Núi Mẫu Sơn",
+  "nameEn": "Mẫu Sơn Mountain",
+  "latitude": 21.8771,
+  "longitude": 107.0043,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu du lịch Mẫu Sơn trên đỉnh núi",
+  "summaryVi": "Dãy núi cao nhất vùng Đông Bắc gần biên giới Việt – Trung, mây phủ quanh năm, là nơi sinh sống của đồng bào Dao.",
+  "summaryEn": "The highest range in north-eastern Vietnam, often wrapped in cloud, close to the Chinese border.",
+  "storyVi": "Con đường từ chân núi uốn lượn lên cao, nhiệt độ hạ dần sau mỗi khúc cua. Lên tới khu du lịch, mây sà xuống ngang tầm mắt, che khuất rồi lại hé lộ những ngọn núi xanh thẫm.\n\nMẫu Sơn là dãy núi chạy theo hướng đông – tây ở phía đông bắc tỉnh Lạng Sơn, trung tâm cách thành phố Lạng Sơn khoảng 30 km, đầu phía đông giáp biên giới Việt – Trung. Độ cao trung bình 800 đến 1.000 mét, với hơn 80 ngọn núi cao từ 600 mét trở lên. Đỉnh Phja Pò, hay Công Sơn, cao 1.541 mét, là đỉnh cao nhất vùng Đông Bắc gồm Lạng Sơn, Bắc Giang và Quảng Ninh. Đỉnh Phja Mè, hay Mẫu Sơn, cao 1.520 mét.\n\nNgười dân kể rằng tên hai ngọn núi Công Sơn và Mẫu Sơn gắn với một mối tình huyền thoại bi thương. Dãy núi rộng khoảng 225 km², các bản làng nằm rải rác trên sườn núi bên những khe suối, và người Dao chiếm hơn 90% dân cư nơi đây.\n\nVới khí hậu mát mẻ quanh năm, Mẫu Sơn là nơi để đi bộ trong rừng, ngắm biển mây và thăm các bản người Dao.\n\n**Mẹo nhỏ:** mùa đông trên đỉnh rất lạnh, nên mang đủ áo ấm. Đường lên núi dốc và nhiều khúc cua, đi chậm và cẩn thận khi có sương mù.",
+  "storyEn": "The road from the foot of the mountain twists upwards and the air cools with every bend. By the time you reach the top, clouds drift past at eye level, hiding and revealing the dark green ridges.\n\nMẫu Sơn is a mountain range running east to west in the north-east of Lạng Sơn province, about 30 kilometres from Lạng Sơn city, with its eastern end on the border with China. Most of it stands between 800 and 1,000 metres, with more than 80 peaks over 600 metres. Its highest point, Phja Pò, reaches 1,541 metres, the highest summit in this part of north-eastern Vietnam.\n\nLocal people say the names of the two main peaks, Công Sơn and Mẫu Sơn, come from a sad legendary love story. Villages are scattered along the slopes beside mountain streams, and the Dao people make up more than nine in ten of the inhabitants.\n\nThanks to its cool climate all year round, Mẫu Sơn is a place for forest walks, watching seas of cloud and visiting Dao villages.\n\n**A tip:** winter at the top is very cold, so pack warm clothes. The road is steep and winding, so drive slowly in fog.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Mount_M%E1%BA%ABu_S%C6%A1n",
+    "https://vi.wikipedia.org/wiki/M%E1%BA%ABu_S%C6%A1n"
+  ],
+  "images": [
+    {
+      "file": "_images/nui-mau-son-1.jpg",
+      "altVi": "Núi Mẫu Sơn",
+      "altEn": "Mẫu Sơn Mountain",
+      "credit": "Viethavvh at vi.wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mau_Son.JPG"
+    },
+    {
+      "file": "_images/nui-mau-son-2.jpg",
+      "altVi": "Đường lên núi Mẫu Sơn",
+      "altEn": "The road up Mẫu Sơn Mountain",
+      "credit": "Viethavvh at vi.wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mau_Son_road.JPG"
+    }
+  ]
+}

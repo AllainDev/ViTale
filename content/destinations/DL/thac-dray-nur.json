@@ -1,0 +1,36 @@
+{
+  "provinceCode": "DL",
+  "slug": "thac-dray-nur",
+  "placeType": "complex",
+  "nameVi": "Thác Đray Nur",
+  "nameEn": "Dray Nur Waterfall",
+  "latitude": 12.5419,
+  "longitude": 107.8897,
+  "radiusMeters": 400,
+  "checkinPointNote": "Bãi ngắm thác phía trước Đray Nur",
+  "summaryVi": "Ngọn thác cao hơn 30 mét trên sông Srêpốk, gần Buôn Ma Thuột, phía sau màn nước là một hang đá lớn.",
+  "summaryEn": "A broad waterfall over 30 metres high on the Srêpốk River near Buôn Ma Thuột, with a cave behind the curtain of water.",
+  "storyVi": "Tiếng thác ầm ầm vọng tới từ xa, trước khi bạn kịp nhìn thấy dòng nước. Rồi cả bức tường nước trắng xóa hiện ra, hơi nước bay mù mịt, phủ một lớp sương mỏng lên những tảng đá đen.\n\nThác Đray Nur nằm cách Buôn Ma Thuột khoảng 25 km, gần thủy điện Buôn Kuốp. Đây là một trong ba ngọn thác chung nguồn Gia Long, Đray Nur và Đray Sáp trên sông Srêpốk, dòng sông sinh ra từ sự gặp gỡ của sông Krông Ana và sông Krông Nô. Đray Nur nghĩa là thác cái, nên người ta còn gọi là thác Vợ. Thác Đray Sáp ở ngay bên cạnh, chỉ cách một đoạn cầu.\n\nThác dài trên 250 mét, cao hơn 30 mét, trải rộng khoảng 150 mét. Điều đặc biệt là phía sau màn nước có một hang đá lớn, nên có thể đi vào phía trong dòng thác, nhìn ra bức màn nước bao bọc phía trước.\n\nThác gắn với hai truyền thuyết. Chuyện thứ nhất kể về đôi trai gái của hai buôn làng thù địch, yêu nhau mà không được chấp nhận, cùng nhảy xuống sông. Trời nổi giông bão, chia sông thành hai nhánh. Chuyện thứ hai kể rằng hang đá sau thác là nơi ở của vua Thủy Tề.\n\n**Mẹo nhỏ:** mùa mưa thác đẹp và mạnh nhất, nhưng đá rất trơn. Mùa khô nước ít hơn, dễ đi lại hơn. Luôn giữ khoảng cách an toàn với mép nước.",
+  "storyEn": "You hear the roar long before you see the water. Then the whole white wall of the falls appears, throwing up clouds of spray that leave a fine mist on the black rocks.\n\nDray Nur lies about 25 kilometres from Buôn Ma Thuột, close to the Buôn Kuốp hydropower plant. It is one of three neighbouring falls, Gia Long, Dray Nur and Dray Sáp, on the Srêpốk, the river born where the Krông Ana and Krông Nô meet. Dray Nur means female waterfall, so locals also call it the Wife Falls. Its partner, Dray Sáp, is just across a bridge.\n\nThe falls stretch more than 250 metres in length and drop over 30 metres, spreading about 150 metres wide. Behind the falling water is a large cave, so you can step inside and look out through a curtain of water.\n\nTwo legends are told here. In one, a young couple from two feuding villages leapt into the river together, and an angry storm split the river in two. In the other, the cave behind the falls is home to the king of the waters.\n\n**A tip:** the falls are most powerful in the rainy season, but the rocks are slippery. Keep a safe distance from the edge.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1c_%C4%90ray_Nur"
+  ],
+  "images": [
+    {
+      "file": "_images/thac-dray-nur-1.jpg",
+      "altVi": "Thác Đray Nur",
+      "altEn": "Dray Nur Waterfall",
+      "credit": "Drave005 at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Draynur_falls5.jpg"
+    },
+    {
+      "file": "_images/thac-dray-nur-2.jpg",
+      "altVi": "Màn nước thác Đray Nur",
+      "altEn": "The curtain of water at Dray Nur",
+      "credit": "Bich Le",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_Dray_Nur-Bu%C3%B4n_Ma_Thu%E1%BA%ADt_-_panoramio.jpg"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "provinceCode": "LD",
+  "slug": "thac-pongour",
+  "placeType": "complex",
+  "nameVi": "Thác Pongour",
+  "nameEn": "Pongour Waterfall",
+  "latitude": 11.6884,
+  "longitude": 108.2665,
+  "radiusMeters": 400,
+  "checkinPointNote": "Bãi đá ngắm thác phía trước Pongour",
+  "summaryVi": "Ngọn thác bảy tầng trên sông Đa Nhim, cao gần 40 mét, rộng hơn 100 mét, cách Đà Lạt khoảng 50 km.",
+  "summaryEn": "A seven-tiered waterfall almost 40 metres high and over 100 metres wide on the Đa Nhim River, south of Đà Lạt.",
+  "storyVi": "Từ xa, dòng nước trắng xóa đổ xuống qua những bậc đá rộng như một chiếc cầu thang khổng lồ. Đến gần, hơi nước bay lên mát rượi, những phiến đá xanh rêu xếp tầng tầng dưới chân thác.\n\nThác Pongour nằm trên sông Đa Nhim, xã Đức Trọng, cách Đà Lạt chừng 50 km về hướng nam. Du khách còn gọi là thác Bảy Tầng, vì nước đổ từ độ cao gần 40 mét, trải rộng hơn 100 mét, qua hệ thống bậc đá bảy tầng. Bao quanh thác là khu rừng nguyên sinh khoảng 2,5 ha.\n\nTên Pongour do người Pháp phiên âm từ tiếng K'Ho Pon-gou, nghĩa là ông chủ vùng đất sét trắng. Truyền thuyết kể về nữ tù trưởng K'Ho xinh đẹp tên Kanai, có tài thuần phục bốn con tê giác lớn giúp dân khai phá nương rẫy và bảo vệ buôn làng. Nàng mất vào đúng ngày rằm tháng Giêng, bốn con tê giác cũng nhịn ăn mà chết theo. Sáng hôm sau, nơi nàng yên nghỉ hiện ra ngọn thác: suối tóc nàng hóa thành làn nước, còn những phiến đá xếp tầng là sừng của đàn tê giác.\n\nHằng năm, vào dịp rằm tháng Giêng âm lịch, người dân khắp nơi kéo về đây trẩy hội mùa xuân.\n\n**Mẹo nhỏ:** thác đẹp nhất vào cuối mùa mưa, khoảng tháng 9 đến tháng 11. Đá dưới chân thác trơn, nên đi giày bám.",
+  "storyEn": "From a distance, white water pours down a series of broad rock ledges like a giant staircase. Closer in, cool spray drifts through the air over mossy stone terraces.\n\nPongour Waterfall lies on the Đa Nhim River, about 50 kilometres south of Đà Lạt. Visitors also call it the Seven-Tier Falls: the water drops nearly 40 metres and spreads more than 100 metres wide across seven rock steps. A patch of old forest of about 2.5 hectares surrounds it.\n\nThe name was written down by the French from the K'Ho words Pon-gou, the lord of the white clay land. A legend tells of Kanai, a beautiful K'Ho chieftain who tamed four great rhinoceroses to clear fields and defend her villages. She died on the full moon of the first lunar month, and the rhinos refused to eat until they died beside her. The next morning a waterfall appeared where she was buried: her hair had become the falling water, and the stone ledges were the horns of her rhinos.\n\nEvery year, on the full moon of the first lunar month, people gather here for a spring festival.\n\n**A tip:** the falls are at their best at the end of the rainy season. The rocks are slippery, so wear shoes with grip.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1c_Pongour"
+  ],
+  "images": [
+    {
+      "file": "_images/thac-pongour-1.jpg",
+      "altVi": "Thác Pongour với các tầng đá",
+      "altEn": "Pongour Waterfall and its rock tiers",
+      "credit": "Vietnam Photo Tours | An Bui",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pongour_waterfall_Da_Lat_2023.jpg"
+    },
+    {
+      "file": "_images/thac-pongour-2.jpg",
+      "altVi": "Toàn cảnh thác Pongour",
+      "altEn": "A wide view of Pongour Waterfall",
+      "credit": "Rick McCharles",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pongour_Waterfall,_Dalat.jpg"
+    },
+    {
+      "file": "_images/thac-pongour-3.jpg",
+      "altVi": "Dòng nước thác Pongour",
+      "altEn": "Water falling at Pongour",
+      "credit": "Arian Zwegers",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pongour_Falls_(6226122698).jpg"
+    }
+  ]
+}

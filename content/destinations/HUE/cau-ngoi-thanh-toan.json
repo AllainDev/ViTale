@@ -1,0 +1,44 @@
+{
+  "provinceCode": "HUE",
+  "slug": "cau-ngoi-thanh-toan",
+  "placeType": "spot",
+  "nameVi": "Cầu ngói Thanh Toàn",
+  "nameEn": "Thanh Toàn Tiled Bridge",
+  "latitude": 16.4668,
+  "longitude": 107.6427,
+  "radiusMeters": 150,
+  "checkinPointNote": "Đầu cầu ngói, làng Thanh Thủy Chánh",
+  "summaryVi": "Chiếc cầu gỗ mái ngói xây từ năm 1776 giữa đồng lúa, một trong những cầu cổ quý hiếm nhất Việt Nam.",
+  "summaryEn": "A rare covered wooden bridge built in 1776 among the rice fields of a village outside Huế.",
+  "storyVi": "Giữa cánh đồng lúa xanh, chiếc cầu nhỏ mái ngói vắt ngang con mương làng. Hai bên thân cầu là những bục gỗ có lan can tựa lưng, người làng vẫn ngồi đây hóng mát, trò chuyện mỗi buổi trưa hè.\n\nCầu ngói Thanh Toàn thuộc làng Thanh Thủy Chánh, cách trung tâm Huế không xa. Cầu được ghi nhận xây năm 1776, do bà Trần Thị Đạo, vợ một vị quan dưới triều vua Lê Hiển Tông, bỏ tiền ra làm. Bà không có con nên dùng tiền của mình làm phúc cho dân làng, để mọi người qua lại thuận tiện và lữ khách có chỗ dừng chân.\n\nCầu làm theo lối “thượng gia hạ kiều”, trên là nhà, dưới là cầu, chia làm 7 gian, mái lợp ngói. Qua hơn hai thế kỷ, cầu nhiều lần bị bão lụt và chiến tranh tàn phá, và được dân làng chung tay tu sửa vào các năm 1847, 1906, 1956, 1971. Năm 1990, cầu được công nhận là di tích văn hóa cấp quốc gia, và được xếp vào loại cầu gỗ hiếm, có giá trị nghệ thuật cao nhất trong các cầu cổ ở Việt Nam.\n\nBên cạnh cầu có nhà trưng bày nông cụ, kể chuyện sinh hoạt thôn quê.\n\n**Mẹo nhỏ:** đạp xe từ trung tâm Huế ra làng là cách thú vị nhất. Chiều muộn là lúc cánh đồng và chiếc cầu đẹp nhất.",
+  "storyEn": "In the middle of green rice fields, a small tiled bridge spans the village canal. Wooden benches with backrests run along both sides, and villagers still sit here to chat and cool off on summer afternoons.\n\nThe Thanh Toàn bridge belongs to the village of Thanh Thủy Chánh, just outside Huế. It was built in 1776, paid for by a woman named Trần Thị Đạo, the wife of a high-ranking mandarin. Having no children, she used her own money to do good for the village, giving people an easy way across and travellers a place to rest.\n\nIts design is described as a house on top and a bridge below, divided into seven bays under a tiled roof. Over more than two centuries it has been damaged by storms, floods and war, and each time the villagers have repaired it together. It was recognised as a national heritage site in 1990 and is considered one of the rarest and most beautiful old wooden bridges in Vietnam.\n\nNext to the bridge, a small museum displays traditional farming and fishing tools.\n\n**A tip:** cycling out from central Huế is the nicest way to arrive. Late afternoon light is the most beautiful.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_ng%C3%B3i_Thanh_To%C3%A0n"
+  ],
+  "images": [
+    {
+      "file": "_images/cau-ngoi-thanh-toan-1.jpg",
+      "altVi": "Kiến trúc cầu ngói Thanh Toàn",
+      "altEn": "The architecture of Thanh Toàn bridge",
+      "credit": "Lưu Ly at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_ng%C3%B3i_Thanh_To%C3%A0n2.jpg"
+    },
+    {
+      "file": "_images/cau-ngoi-thanh-toan-2.jpg",
+      "altVi": "Mái ngói và thân cầu Thanh Toàn",
+      "altEn": "The tiled roof and body of the bridge",
+      "credit": "Lưu Ly at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_ng%C3%B3i_Thanh_To%C3%A0n3.jpg"
+    },
+    {
+      "file": "_images/cau-ngoi-thanh-toan-3.jpg",
+      "altVi": "Cầu ngói giữa làng quê Huế",
+      "altEn": "The covered bridge in the countryside near Huế",
+      "credit": "Anders Alexander",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Covered_bridge,_Hue.jpg"
+    }
+  ]
+}

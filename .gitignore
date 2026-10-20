@@ -54,6 +54,8 @@ docs/fix-plan/_*
 
 # V3-11: anh goc diem den (upload thang len R2, khong commit)
 content/destinations/_images/
+# Ban sao phang de chon nhieu file 1 lan khi nhap JSON o admin (tao lai duoc, khong commit)
+content/destinations/_upload/
 
 # ── File rác khi debug/audit chatbot (dọn 2026-10-11) ───────────────────────
 # Dump dữ liệu & output chẩn đoán ở gốc repo

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "TQ",
+  "slug": "deo-ma-pi-leng",
+  "placeType": "spot",
+  "nameVi": "Đèo Mã Pí Lèng",
+  "nameEn": "Mã Pí Lèng Pass",
+  "latitude": 23.2408,
+  "longitude": 105.4109,
+  "radiusMeters": 150,
+  "checkinPointNote": "Điểm ngắm cảnh trên đỉnh đèo, nhìn xuống sông Nho Quế",
+  "summaryVi": "Con đèo hiểm trở trên Đường Hạnh Phúc giữa Đồng Văn và Mèo Vạc, nhìn xuống hẻm Tu Sản và dòng Nho Quế xanh biếc.",
+  "summaryEn": "A dramatic mountain pass on the Happiness Road, high above the emerald Nho Quế River and Tú Sản canyon.",
+  "storyVi": "Đứng ở mép vực trên đỉnh đèo, nhìn xuống sâu hun hút, sông Nho Quế chỉ còn là một sợi chỉ xanh luồn giữa hai vách đá dựng đứng. Bên kia sông là những dãy núi đá tai mèo nối nhau đến tận biên giới.\n\nMã Pí Lèng là đoạn đèo dài khoảng 20 km trên quốc lộ 4C, nối Đồng Văn với Mèo Vạc, đỉnh cao khoảng 1.200 đến 1.400 mét. Tên đèo theo tiếng Mông có nghĩa là sống mũi ngựa. Cùng với Ô Quy Hồ, Khau Phạ và Pha Đin, Mã Pí Lèng được du khách xếp vào “tứ đại đỉnh đèo” miền Bắc.\n\nTrước những năm 1960, người dân vùng cao nguyên chỉ có thể vượt núi bằng cách đóng cọc treo dây trên vách đá. Con đường Hạnh Phúc được khởi công năm 1959, với hơn 1.300 thanh niên xung phong và hơn 1.000 dân công thuộc 16 dân tộc. Gần như hoàn toàn bằng sức người, họ đục núi suốt 6 năm, hoàn thành năm 1965. Riêng đoạn qua Mã Pí Lèng, những người trong đội cảm tử phải treo mình trên vách núi, mất 11 tháng mới mở được đường.\n\nĐèo nằm trong Công viên địa chất toàn cầu Cao nguyên đá Đồng Văn, khối đá ở đây chứa hóa thạch có tuổi khoảng 426 triệu năm.\n\n**Mẹo nhỏ:** đường hẹp và nhiều khúc cua gắt, nên dừng xe ở các điểm ngắm cảnh có lan can thay vì dừng giữa đường. Buổi sáng sớm thường có mây bồng bềnh dưới chân đèo.",
+  "storyEn": "At the edge of the drop near the top of the pass, you look straight down to the Nho Quế River, a thin green thread far below between near-vertical cliffs. Beyond it, jagged limestone ridges march towards the Chinese border.\n\nMã Pí Lèng is a stretch of about 20 kilometres on Highway 4C between Đồng Văn and Mèo Vạc, cresting at around 1,500 metres. Its name is usually translated from Hmong as the horse's nose bridge. The pass lies within the Đồng Văn Karst Plateau, Vietnam's first UNESCO Global Geopark, and in 2009 its landscape was listed as a national monument.\n\nThe road is part of the Happiness Road, built between 1959 and 1965 by more than 1,300 youth volunteers and over 1,000 labourers from 16 ethnic groups, cutting rock almost entirely by hand. The 21-kilometre section across Mã Pí Lèng was the hardest of all and took nearly two years. Memorials to the volunteers stand by the road.\n\nViewpoints near the crest look over the Tú Sản canyon, one of the deepest gorges on the plateau.\n\n**A tip:** the road is narrow with tight bends, so stop only at the marked viewpoints. Early mornings often bring clouds drifting through the valley below.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M%C3%A3_P%C3%AD_L%C3%A8ng_Pass",
+    "https://vi.wikipedia.org/wiki/%C4%90%C3%A8o_M%C3%A3_P%C3%AD_L%C3%A8ng"
+  ],
+  "images": [
+    {
+      "file": "_images/deo-ma-pi-leng-1.jpg",
+      "altVi": "Đèo Mã Pí Lèng giữa núi đá",
+      "altEn": "Mã Pí Lèng Pass among limestone peaks",
+      "credit": "Hoach Le Dinh",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%C3%A3_P%C3%AD_L%C3%A8ng_Pass,_Vietnam.jpg"
+    },
+    {
+      "file": "_images/deo-ma-pi-leng-2.jpg",
+      "altVi": "Con đường uốn lượn trên đèo Mã Pí Lèng",
+      "altEn": "The winding road over Mã Pí Lèng Pass",
+      "credit": "Khánh Hmoong",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ma_Pi_Leng_Pass_winding_road_Ha_Giang_Vietnam.jpg"
+    },
+    {
+      "file": "_images/deo-ma-pi-leng-3.jpg",
+      "altVi": "Đường đèo men theo sườn núi",
+      "altEn": "The road clinging to the mountainside",
+      "credit": "Khánh Hmoong",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mountain_road_at_M%C3%A3_P%C3%AD_L%C3%A8ng_Pass,_H%C3%A0_Giang_Province,_Vietnam.jpg"
+    }
+  ]
+}

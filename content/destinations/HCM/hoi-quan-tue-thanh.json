@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "hoi-quan-tue-thanh",
+  "placeType": "spot",
+  "nameVi": "Hội quán Tuệ Thành (Chùa Bà Thiên Hậu)",
+  "nameEn": "Thiên Hậu Temple (Tuệ Thành Assembly Hall)",
+  "latitude": 10.7529,
+  "longitude": 106.6612,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chùa, số 710 Nguyễn Trãi",
+  "summaryVi": "Một trong những nơi thờ tự cổ nhất của người Hoa ở Chợ Lớn, thờ Thiên Hậu, vị thần che chở người đi biển.",
+  "summaryEn": "One of the oldest Chinese temples in Chợ Lớn, devoted to Thiên Hậu, protector of sailors.",
+  "storyVi": "Ngẩng đầu lên, bạn sẽ thấy hàng trăm vòng nhang xoắn treo lơ lửng dưới mái, khói tỏa chầm chậm qua những tia nắng. Trên nóc, những hình nhân gốm sặc sỡ diễn lại các tích truyện xưa.\n\nHội quán Tuệ Thành, thường gọi là Miếu Thiên Hậu hay Chùa Bà Chợ Lớn, do người Hoa gốc Quảng Châu góp công góp của xây dựng. Không ai biết chính xác năm xây dựng, có ý kiến cho rằng đó là năm 1760. Hội quán còn giữ một đại hồng chung và một bộ lư pháp lam đề niên hiệu Đạo Quang năm thứ 10, tức năm 1830. Khoảng năm 1820, Trịnh Hoài Đức đã nhắc đến miếu Thiên Hậu trong Gia Định thành thông chí.\n\nThiên Hậu Thánh Mẫu tên là Lâm Mặc Nương, người đảo Mi Châu, Phúc Kiến. Tương truyền, khi cha và hai anh gặp bão giữa biển, bà đang ngồi dệt vải nhưng xuất hồn đi cứu. Vì mẹ gọi, bà hé miệng trả lời nên chỉ cứu được hai anh. Từ đó người đi biển gặp nạn đều khấn vái bà.\n\nChùa xây theo kiểu chữ khẩu đặc trưng của người Hoa, gồm bốn dãy nhà liên kết. Hãy chú ý những bức tượng gốm trên mái và trong sân.\n\n**Mẹo nhỏ:** có thể mua một vòng nhang xoắn và ghi lời cầu nguyện treo lên mái. Ngày vía Bà 23 tháng Ba âm lịch rất đông người.",
+  "storyEn": "Look up and you will see hundreds of coiled incense spirals hanging from the roof, their smoke drifting slowly through shafts of sunlight. On the rooftop, brightly coloured ceramic figures act out scenes from old stories.\n\nThe Tuệ Thành Assembly Hall, better known as the Thiên Hậu Temple, was built by Chinese migrants from Guangzhou. Nobody knows exactly when; some say 1760. The temple keeps a great bell and a cloisonné incense burner both dated 1830, and it is mentioned in a chronicle of Gia Định written around 1820.\n\nThiên Hậu, known in China as Mazu, was a Fujianese girl named Lin Moniang. Legend says that while she sat weaving, her spirit flew out to sea to rescue her father and brothers from a storm. When her mother called and she answered, she lost her grip on her father and saved only her brothers. Ever since, sailors in trouble have prayed to her.\n\nThe temple is built around courtyards in the traditional Chinese style. Take time with the ceramic figures on the roof and in the courtyard.\n\n**A tip:** you can buy an incense coil, attach a written prayer and have it hung from the roof. The goddess's festival in the third lunar month is very busy.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Thien_Hau_Temple_of_Cholon",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%99i_qu%C3%A1n_Tu%E1%BB%87_Th%C3%A0nh"
+  ],
+  "images": [
+    {
+      "file": "_images/hoi-quan-tue-thanh-1.jpg",
+      "altVi": "Mặt tiền Hội quán Tuệ Thành",
+      "altEn": "The front of the Thiên Hậu Temple",
+      "credit": "Balon Greyjoy",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Thien_Hau_Temple_front.jpg"
+    },
+    {
+      "file": "_images/hoi-quan-tue-thanh-2.jpg",
+      "altVi": "Vòng nhang xoắn trong chùa Bà Thiên Hậu",
+      "altEn": "Incense coils in the Thiên Hậu Temple",
+      "credit": "Balon Greyjoy",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Thien_Hau_Temple_incense-1.jpg"
+    },
+    {
+      "file": "_images/hoi-quan-tue-thanh-3.jpg",
+      "altVi": "Tượng gốm trên mái chùa Bà Thiên Hậu",
+      "altEn": "Ceramic figures on the temple roof",
+      "credit": "Balon Greyjoy",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Thien_Hau_Temple_temple_roof-1.jpg"
+    }
+  ]
+}

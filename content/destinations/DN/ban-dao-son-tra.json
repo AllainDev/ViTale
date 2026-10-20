@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "ban-dao-son-tra",
+  "placeType": "vast",
+  "nameVi": "Bán đảo Sơn Trà",
+  "nameEn": "Sơn Trà Peninsula",
+  "latitude": 16.116,
+  "longitude": 108.277,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Sân chùa Linh Ứng trên bán đảo Sơn Trà",
+  "summaryVi": "Ngọn núi rừng xanh ôm lấy vịnh Đà Nẵng, khu bảo tồn thiên nhiên và nhà của loài chà vá chân đỏ.",
+  "summaryEn": "A forested peninsula wrapping around Đà Nẵng Bay, home to the endangered red-shanked douc langur.",
+  "storyVi": "Con đường ven núi uốn quanh bán đảo, một bên là rừng xanh rì, một bên là biển xanh thẳm. Từ trên cao, cả thành phố Đà Nẵng và vịnh biển hình cánh cung trải ra trước mắt.\n\nNúi Sơn Trà, còn gọi là núi Khỉ, là ngọn núi và bán đảo nằm phía đông bắc thành phố. Phía tây giáp vịnh Đà Nẵng, phía đông là biển Đông, phía tây nam được phù sa sông Hàn bồi đắp nối với đất liền. Cùng với núi Hải Vân ở phía bắc, Sơn Trà vây lại thành vịnh biển hình cánh cung mà người xưa gọi là vũng Sơn Trà hay vũng Hàn. Dưới chân núi phía tây là cảng Tiên Sa.\n\nNăm 1977, Sơn Trà được chỉ định là khu bảo tồn thiên nhiên cấp quốc gia. Đây là nơi sinh sống của nhiều loài có nguy cơ tuyệt chủng, nổi tiếng nhất là chà vá chân đỏ, loài linh trưởng có bộ lông nhiều màu sắc.\n\nTrên bán đảo có chùa Linh Ứng nhìn ra biển, một điểm đến quen thuộc của cả Phật tử lẫn du khách.\n\n**Mẹo nhỏ:** đi sớm buổi sáng để có cơ hội thấy chà vá chân đỏ trên các tán cây. Không cho động vật hoang dã ăn và giữ yên lặng khi quan sát.",
+  "storyEn": "A coastal road winds around the peninsula, green forest on one side and deep blue sea on the other. From above, the whole of Đà Nẵng and its curved bay spread out below.\n\nSơn Trà Mountain, also known as Monkey Mountain, rises on a peninsula north-east of the city, joined to the mainland by land built up from the Hàn River. Together with the Hải Vân mountains to the north, it encloses Đà Nẵng Bay. Tiên Sa port lies at the foot of its western slope.\n\nThe mountain is a nature reserve and home to many endangered species, most famously the red-shanked douc langur, a strikingly coloured primate. During the Vietnam War the American military used it as a base, with radar stations and a naval port.\n\nToday most visitors come for the views, the forest roads and Linh Ứng Pagoda, which looks out over the sea.\n\n**A tip:** go early in the morning for the best chance of spotting the langurs in the trees. Never feed wild animals, and keep quiet while watching them.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/S%C6%A1n_Tr%C3%A0_Mountain",
+    "https://vi.wikipedia.org/wiki/S%C6%A1n_Tr%C3%A0"
+  ],
+  "images": [
+    {
+      "file": "_images/ban-dao-son-tra-1.jpg",
+      "altVi": "Chùa Linh Ứng trên núi Sơn Trà",
+      "altEn": "Linh Ứng Pagoda on Sơn Trà mountain",
+      "credit": "Skaterlight2013",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Linh_Ung_Pagoda_in_Vietnam.jpg"
+    },
+    {
+      "file": "_images/ban-dao-son-tra-2.jpg",
+      "altVi": "Thành phố Đà Nẵng nhìn từ đỉnh Sơn Trà",
+      "altEn": "Đà Nẵng seen from the top of Sơn Trà",
+      "credit": "Fa2f",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_view_from_top_of_Son_Tra.jpg"
+    },
+    {
+      "file": "_images/ban-dao-son-tra-3.jpg",
+      "altVi": "Mũi Bắc bán đảo Sơn Trà",
+      "altEn": "The northern tip of the Sơn Trà peninsula",
+      "credit": "The original uploader was Lưu Ly at Vietnamese Wikipedia.",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Son_Tra.jpg"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "nha-tho-phat-diem",
+  "placeType": "complex",
+  "nameVi": "Nhà thờ đá Phát Diệm",
+  "nameEn": "Phát Diệm Cathedral",
+  "latitude": 20.0928,
+  "longitude": 106.0794,
+  "radiusMeters": 400,
+  "checkinPointNote": "Phương Đình, tòa tháp đá trước nhà thờ lớn",
+  "summaryVi": "Quần thể nhà thờ Công giáo bằng đá và gỗ xây cuối thế kỷ 19, mang dáng dấp đình chùa truyền thống Việt Nam.",
+  "summaryEn": "A late nineteenth-century Catholic cathedral of stone and wood, built to look like a traditional Vietnamese temple.",
+  "storyVi": "Từ xa nhìn lại, Phương Đình với mái cong lợp ngói chồng tầng trông giống gác chuông một ngôi chùa. Phải đến gần, thấy cây thánh giá trên nóc và hàng cột đá chạm trổ, bạn mới nhận ra đây là một nhà thờ Công giáo.\n\nQuần thể nhà thờ Phát Diệm rộng khoảng 22 héc-ta, được xây dựng từ năm 1875 đến năm 1899 dưới sự chủ trì của linh mục Phêrô Trần Lục. Nhà thờ lớn ở trung tâm hoàn thành năm 1891 và hiện là nhà thờ chính tòa của Giáo phận Phát Diệm. Điều đặc biệt là toàn bộ được xây bằng đá và gỗ theo kiến trúc cổ Việt Nam, mang dáng dấp của đình, đền, chùa và cung điện.\n\nĐi từ phía nam vào, bạn sẽ qua ao hồ, Phương Đình, rồi tới nhà thờ lớn, bốn nhà thờ bên, ba hang đá nhân tạo và một nhà thờ nhỏ xây hoàn toàn bằng đá tự nhiên, gọi là nhà thờ đá. Nhà thờ từng bị bom năm 1972 và đã được tu bổ.\n\nHãy chú ý những hoa văn chạm khắc trên đá và gỗ: hoa sen, mây, rồng đứng cạnh biểu tượng Kitô giáo, một sự kết hợp hiếm thấy.\n\n**Mẹo nhỏ:** đây là nơi thờ tự đang hoạt động, nên giữ yên lặng và tránh vào trong giờ lễ. Ánh chiều làm mặt đá chuyển sang màu ấm, rất đẹp để ngắm.",
+  "storyEn": "From a distance the stone tower at the entrance, with its stacked curving roofs, looks like the bell tower of a Buddhist temple. Only up close, when you see the cross on top and the carved stone pillars, do you realise this is a Catholic church.\n\nThe Phát Diệm complex covers about 22 hectares and was built between 1875 and 1899 under the direction of the local priest Trần Lục. The main church, finished in 1891, is the cathedral of the Diocese of Phát Diệm. What makes it unique is that it was built entirely in stone and wood in the style of traditional Vietnamese temples and palaces.\n\nComing in from the south you pass a pond and the stone tower, then reach the cathedral, four side chapels, three artificial grottoes and a small chapel made completely of stone. The cathedral was bombed in 1972 and later restored.\n\nLook closely at the carvings in stone and wood, where lotus flowers, clouds and dragons sit next to Christian symbols.\n\n**A tip:** this is an active place of worship, so keep your voice down and avoid visiting during Mass. Late afternoon light warms the colour of the stone.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ph%C3%A1t_Di%E1%BB%87m_Cathedral",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_Ph%C3%A1t_Di%E1%BB%87m"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-tho-phat-diem-1.jpg",
+      "altVi": "Mặt tiền nhà thờ chính tòa Phát Diệm",
+      "altEn": "The front of Phát Diệm Cathedral",
+      "credit": "Kien1980v at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phatdiemk-6.jpg"
+    },
+    {
+      "file": "_images/nha-tho-phat-diem-2.jpg",
+      "altVi": "Phương Đình và nhà thờ lớn nhìn từ hồ",
+      "altEn": "The stone tower and cathedral seen from the pond",
+      "credit": "Kien1980v (thảo luận)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kimsonk8.JPG"
+    },
+    {
+      "file": "_images/nha-tho-phat-diem-3.jpg",
+      "altVi": "Kiến trúc đá và gỗ của nhà thờ Phát Diệm",
+      "altEn": "The stone and timber architecture of the cathedral",
+      "credit": "Kien1980v at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Phatdiemk-77.jpg"
+    }
+  ]
+}

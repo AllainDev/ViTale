@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HN",
+  "slug": "chua-tran-quoc",
+  "placeType": "spot",
+  "nameVi": "Chùa Trấn Quốc",
+  "nameEn": "Trấn Quốc Pagoda",
+  "latitude": 21.0478,
+  "longitude": 105.8367,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chùa ở đầu con đường nhỏ từ đường Thanh Niên ra đảo",
+  "summaryVi": "Ngôi chùa cổ nhất Hà Nội, nằm trên hòn đảo nhỏ phía đông Hồ Tây với ngọn bảo tháp đỏ nhiều tầng.",
+  "summaryEn": "Hanoi's oldest temple, sitting on a small island on the eastern side of West Lake, with a tall red tower.",
+  "storyVi": "Đi dọc đường Thanh Niên, giữa một bên Hồ Tây mênh mông và một bên hồ Trúc Bạch, bạn sẽ thấy ngọn bảo tháp đỏ nhiều tầng của chùa Trấn Quốc nhô lên trên hòn đảo nhỏ. Một lối đi hẹp nối đảo với bờ.\n\nTheo Từ điển Di tích Văn hóa Việt Nam, chùa vốn tên là Khai Quốc, dựng từ thời Lý Nam Đế (541–547) ở thôn Y Hoa, gần bờ sông Hồng, nên có lịch sử gần 1.500 năm và được coi là ngôi chùa lâu đời nhất Thăng Long. Dưới thời Lý và Trần, đây là trung tâm Phật giáo của kinh thành.\n\nNăm 1615, chùa được dời vào trong đê Yên Phụ, dựng trên nền cũ cung Thúy Hoa thời Lý. Năm 1821 vua Minh Mạng đến thăm và ban bạc tu sửa; năm 1842 vua Thiệu Trị cho đổi tên là Trấn Bắc. Nhưng cái tên Trấn Quốc, có từ đời vua Lê Hy Tông, vẫn được người dân gọi cho đến hôm nay.\n\nTrong khuôn viên có bảo tháp 11 tầng cao 15 mét xây năm 1998, mỗi tầng có những ô cửa vòm đặt tượng Phật A Di Đà, phía sau chùa còn một số mộ tháp cổ từ thế kỷ 18. Mặt hồ ở ngay sát tường chùa, gió thổi lồng lộng quanh năm.\n\n**Mẹo nhỏ:** chiều muộn là lúc đẹp nhất để ngắm hoàng hôn trên Hồ Tây. Đây là chùa đang hoạt động, nên mặc kín vai và gối khi vào.",
+  "storyEn": "Walk along Thanh Niên Road, with the wide West Lake on one side and the smaller Trúc Bạch Lake on the other, and you will see a tall red tower rising from a little island. A short causeway connects it to the shore.\n\nThis is Trấn Quốc, the oldest temple in Hanoi. It was founded in the sixth century, under Emperor Lý Nam Đế, as Khai Quốc, meaning national founding, on the banks of the Red River. Under the Lý and Trần dynasties it was the Buddhist centre of the capital.\n\nIn 1615 the temple was moved to its island on West Lake. Later emperors visited and paid for repairs, and in 1842 Emperor Thiệu Trị renamed it Trấn Bắc, but locals kept calling it Trấn Quốc, the name it has today.\n\nInside you will find the main shrine, an eleven-storey tower built in 1998 with a Buddha statue in each arched niche, and old stupas from the eighteenth century behind the temple. The lake laps right up against the temple walls and there is almost always a breeze.\n\n**A tip:** late afternoon is the best time, when the sun sets over West Lake. This is a working temple, so cover shoulders and knees.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tr%E1%BA%A5n_Qu%E1%BB%91c_Pagoda",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Tr%E1%BA%A5n_Qu%E1%BB%91c"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-tran-quoc-1.jpg",
+      "altVi": "Bảo tháp đỏ của chùa Trấn Quốc bên Hồ Tây",
+      "altEn": "The red tower of Trấn Quốc Pagoda by West Lake",
+      "credit": "RB Photo",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tran_Quoc_Pagoda,_Hanoi,_Vietnam.jpg"
+    },
+    {
+      "file": "_images/chua-tran-quoc-2.jpg",
+      "altVi": "Các tầng tháp với tượng Phật trong từng ô cửa",
+      "altEn": "The tower's storeys with a Buddha statue in each niche",
+      "credit": "Richard Mortel from Riyadh, Saudi Arabia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tran_Quoc_Buddhist_Pagoda,_Hanoi,_6th_century_(14)_(37610989165).jpg"
+    },
+    {
+      "file": "_images/chua-tran-quoc-3.jpg",
+      "altVi": "Tượng rồng trang trí trên mái chùa",
+      "altEn": "A dragon sculpture on the temple roof",
+      "credit": "Jakub Hałun",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tran_Quoc_Pagoda,_Hanoi,_Vietnam,_20240204_1408_5811.jpg"
+    }
+  ]
+}

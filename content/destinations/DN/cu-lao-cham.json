@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "cu-lao-cham",
+  "placeType": "vast",
+  "nameVi": "Cù Lao Chàm",
+  "nameEn": "Chàm Islands",
+  "latitude": 15.9511,
+  "longitude": 108.5231,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến tàu Bãi Làng, đảo Hòn Lao",
+  "summaryVi": "Cụm 8 hòn đảo cách bờ biển Cửa Đại 18 km, khu dự trữ sinh quyển thế giới của UNESCO.",
+  "summaryEn": "A cluster of eight islands off Hội An, a UNESCO biosphere reserve with coral reefs and quiet fishing villages.",
+  "storyVi": "Ca nô rời bến Cửa Đại, lướt qua những con sóng xanh. Không lâu sau, đảo Hòn Lao hiện ra với rừng xanh phủ kín, làng chài nhỏ nép bên bờ cát trắng.\n\nCù Lao Chàm là cụm 8 hòn đảo nằm cách bờ biển Cửa Đại khoảng 18 km: Hòn Lao, Hòn Khô Mẹ, Hòn Khô Con, Hòn Lá, Hòn Dài, Hòn Mồ, Hòn Tai và Hòn Ông. Hòn Lao lớn nhất, rộng gần 14 km², đỉnh cao 517 mét. Toàn cụm đảo có khoảng 3.000 người sinh sống.\n\nNgày 29 tháng 5 năm 2009, nhờ hệ động thực vật phong phú và những di tích có từ hàng trăm năm trước, Cù Lao Chàm được UNESCO công nhận là Khu dự trữ sinh quyển thế giới. Đảo nổi tiếng với nguồn hải sản và yến sào. Trên Hòn Lao có miếu thờ Thần Yến Sào xây năm 1843 ở Bãi Hương và chùa Hải Tạng dựng năm 1753 trên sườn tây.\n\nBạn có thể lặn ngắm san hô, tắm biển ở các bãi cát vắng, thăm làng chài và ăn hải sản tươi ngay trên đảo.\n\n**Mẹo nhỏ:** mùa đi đảo đẹp nhất từ tháng 3 đến tháng 8; mùa mưa bão tàu thường ngừng chạy. Mang theo kem chống nắng và đồ bơi nếu muốn lặn ngắm san hô.",
+  "storyEn": "The speedboat leaves Cửa Đại and skims across the waves. Before long Hòn Lao island appears, covered in forest, with a small fishing village tucked behind a white beach.\n\nThe Chàm Islands are a group of eight islands about 18 kilometres off the coast near Hội An. The largest, Hòn Lao, covers almost 14 square kilometres and rises to 517 metres. Around 3,000 people live on the islands.\n\nIn 2009 the islands and surrounding marine park were recognised by UNESCO as a World Biosphere Reserve, for their rich marine life and centuries-old heritage. They are known for seafood and edible bird's nests. On Hòn Lao you can visit a shrine to the bird's-nest god built in 1843 and the Hải Tạng pagoda, founded in 1753.\n\nSnorkel over the coral, swim from quiet beaches, wander through the fishing village and eat seafood fresh from the boats.\n\n**A tip:** the best season is roughly March to August; boats often stop running in the stormy season. Bring sunscreen and swimwear if you plan to snorkel.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ch%C3%A0m_Islands",
+    "https://vi.wikipedia.org/wiki/C%C3%B9_lao_Ch%C3%A0m"
+  ],
+  "images": [
+    {
+      "file": "_images/cu-lao-cham-1.jpg",
+      "altVi": "Biển và đảo ở Khu bảo tồn biển Cù Lao Chàm",
+      "altEn": "Sea and islands in the Chàm Islands marine park",
+      "credit": "yeowatzup",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cu_Lao_Cham_Marine_Park,_Vietnam_(2594704519).jpg"
+    },
+    {
+      "file": "_images/cu-lao-cham-2.jpg",
+      "altVi": "Bờ biển Cù Lao Chàm",
+      "altEn": "The coastline of the Chàm Islands",
+      "credit": "Kok Leng Yeo",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cu_Lao_Cham_Marine_Park,_Vietnam.jpg"
+    },
+    {
+      "file": "_images/cu-lao-cham-3.jpg",
+      "altVi": "Một góc Cù Lao Chàm",
+      "altEn": "A corner of the Chàm Islands",
+      "credit": "Original uploaded by Lê Thy (Transfered by Phó Nháy)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cu_Lao_Cham.JPG"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HUE",
+  "slug": "cho-dong-ba",
+  "placeType": "spot",
+  "nameVi": "Chợ Đông Ba",
+  "nameEn": "Đông Ba Market",
+  "latitude": 16.4726,
+  "longitude": 107.5885,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chính chợ trên đường Trần Hưng Đạo",
+  "summaryVi": "Ngôi chợ hơn trăm năm tuổi bên bờ bắc sông Hương, một biểu tượng của cố đô Huế.",
+  "summaryEn": "Huế's century-old main market on the north bank of the Perfume River.",
+  "storyVi": "Mùi mắm ruốc, mè xửng, tiếng mời chào bằng giọng Huế ngọt ngào, những sạp nón lá chồng cao đến trần. Bước vào chợ Đông Ba là bước vào nhịp sống thường ngày của người Huế.\n\nChợ nằm bên bờ bắc sông Hương, trên đường Trần Hưng Đạo, trải dài từ chân cầu Trường Tiền đến cầu Gia Hội, tổng diện tích hơn 47.000 mét vuông. Với lịch sử hơn 100 năm, chợ được xem là một biểu tượng của cố đô.\n\nTheo Đại Nam nhất thống chí, dưới thời vua Gia Long chợ có tên là Đông Gia, nằm ngay ngoài cửa Chính Đông của kinh thành; giữa chợ có ngôi đình ngói hai tầng tên là đình Quy Giả. Năm 1885, chợ bị đốt sạch khi kinh đô Huế thất thủ. Năm 1887, vua Đồng Khánh cho xây dựng lại chợ.\n\nNgày nay, chợ chia thành nhiều khu: hàng khô, đặc sản, vải vóc, nón lá và một khu ăn uống, nơi bạn có thể thử bún bò, bánh bèo, bánh nậm, chè Huế.\n\n**Mẹo nhỏ:** đi buổi sáng để thấy chợ đông vui nhất. Hỏi giá trước khi mua và mặc cả nhẹ nhàng. Sau khi đi chợ, dạo bộ bờ sông Hương và qua cầu Trường Tiền ngay bên cạnh.",
+  "storyEn": "The smell of fermented shrimp paste and sesame candy, vendors calling out in the soft Huế accent, conical hats piled high to the roof: step into Đông Ba Market and you step into everyday life in Huế.\n\nThe market lies on the north bank of the Perfume River, stretching from the Trường Tiền Bridge to the Gia Hội Bridge, near the south-east corner of the old citadel. With more than a hundred years of history, it is one of the landmarks of the former capital.\n\nUnder the early Nguyễn emperors, the market stood just outside the eastern gate of the citadel. It burned down in 1885 when the capital fell to the French, and was rebuilt in 1887 under Emperor Đồng Khánh.\n\nToday it is divided into sections for dried goods, local specialities, fabric, conical hats and a food area where you can try bún bò Huế, steamed rice cakes and sweet soups.\n\n**A tip:** come in the morning, when it is liveliest. Ask prices before you buy and bargain gently. Afterwards, walk along the river and across the Trường Tiền Bridge next door.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/%C4%90%C3%B4ng_Ba_Market",
+    "https://vi.wikipedia.org/wiki/Ch%E1%BB%A3_%C4%90%C3%B4ng_Ba"
+  ],
+  "images": [
+    {
+      "file": "_images/cho-dong-ba-1.jpg",
+      "altVi": "Chợ Đông Ba bên sông Hương",
+      "altEn": "Đông Ba Market by the Perfume River",
+      "credit": "Alice Young youngalicesalvatore",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dong_Ba_market,_Th%C3%A0nh_ph%E1%BB%91_Hu%E1%BA%BF,_Vietnam_(Unsplash).jpg"
+    },
+    {
+      "file": "_images/cho-dong-ba-2.jpg",
+      "altVi": "Bên trong chợ Đông Ba",
+      "altEn": "Inside Đông Ba Market",
+      "credit": "Francisco Anzola",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inside_Dong_Ba_market_(7166001995).jpg"
+    },
+    {
+      "file": "_images/cho-dong-ba-3.jpg",
+      "altVi": "Mặt tiền chợ Đông Ba",
+      "altEn": "The front of Đông Ba Market",
+      "credit": "Chainwit.",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dong_Ba_Market_(Hue)_-_Ch%E1%BB%A3_%C4%90%C3%B4ng_Ba_Hu%E1%BA%BF_(July_2024)_-_img_02.jpg"
+    }
+  ]
+}

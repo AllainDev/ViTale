@@ -156,7 +156,7 @@
 
 ### L-020 — Chạy `verify.ps1` khi Docker Desktop chưa chạy ⇒ 327 test backend "fail" giả
 - **Ngày / task**: 2026-10-16 / sửa FINDINGS sau V4-28 (Claude Code)
-- **Số lần**: 1
+- **Số lần**: 2 (lần 2: 2026-10-20, thêm nội dung điểm đến — phiên dài chỉ sửa JSON, quên kiểm Docker trước verify, 332 fail giả)
 - **Chuyện gì xảy ra**: máy khởi động lại qua đêm, Docker Desktop chưa mở; `verify.ps1` báo `test: 372 passed, 327 failed` + "HOI QUY" — mọi test tích hợp (Testcontainers) không dựng được Postgres. Mất 1 lượt verify (~10 phút).
 - **Nguyên nhân gốc**: không kiểm Docker trước khi chạy verify; coi môi trường như hôm trước.
 - **Cách phòng tránh (BẮT BUỘC làm)**: đầu phiên và trước verify: `docker info --format '{{.ServerVersion}}'` phải in phiên bản. Lỗi `dockerDesktopLinuxEngine` ⇒ mở `C:\Program Files\Docker\Docker\Docker Desktop.exe`, chờ `docker info` chạy được rồi mới verify. Verify báo hàng trăm test backend fail cùng lúc ⇒ kiểm Docker trước khi đọc code.

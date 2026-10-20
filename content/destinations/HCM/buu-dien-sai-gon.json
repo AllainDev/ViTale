@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "buu-dien-sai-gon",
+  "placeType": "spot",
+  "nameVi": "Bưu điện Trung tâm Sài Gòn",
+  "nameEn": "Saigon Central Post Office",
+  "latitude": 10.7799,
+  "longitude": 106.6999,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sảnh chính bưu điện, số 2 Công xã Paris",
+  "summaryVi": "Tòa bưu điện thời Pháp xây từ năm 1886 đến 1891 cạnh Nhà thờ Đức Bà, vẫn đang hoạt động.",
+  "summaryEn": "A grand French colonial post office built between 1886 and 1891 beside the cathedral, still open for business.",
+  "storyVi": "Bước qua cửa chính, bạn đứng dưới mái vòm cao vút, những hàng cột sắt sơn xanh, ánh sáng tràn qua cửa kính. Trên tường, những tấm bản đồ cũ của Sài Gòn và Nam Kỳ, còn những quầy giao dịch bằng gỗ vẫn tiếp khách gửi thư mỗi ngày.\n\nNgay sau khi chiếm Gia Định, người Pháp lập Sở Dây thép Sài Gòn, khánh thành năm 1863. Tòa nhà hiện nay được xây dựng trong khoảng 1886 đến 1891, theo thiết kế của kiến trúc sư Marie-Alfred Foulhoux, mang phong cách chiết trung kết hợp nét trang trí phương Đông. Công trình thường bị gán nhầm cho Gustave Eiffel.\n\nMặt tiền được chia thành những ô chữ nhật, ghi tên những nhà phát minh trong ngành điện báo và điện, kèm hình nam nữ đội vòng nguyệt quế. Từ đây, năm 1888 đường dây thép Sài Gòn – Hà Nội dài 2.000 km được hoàn thành, và năm 1894 Sài Gòn bắt đầu dùng điện thoại.\n\nTòa nhà hơn 130 tuổi được sơn sửa lớn năm 2014 và nay là điểm tham quan nổi tiếng, nằm ngay cạnh Nhà thờ Đức Bà.\n\n**Mẹo nhỏ:** mua một tấm bưu thiếp và gửi đi ngay tại quầy, đó là món quà lưu niệm đúng chất nhất. Đi buổi sáng để tránh đông.",
+  "storyEn": "Step through the main door and you are under a high vaulted roof supported by green-painted iron columns, with light pouring in through tall windows. Old maps of Saigon and southern Vietnam cover the walls, and the wooden counters still serve people sending letters every day.\n\nThe French set up Saigon's first telegraph office soon after taking the city, opening it in 1863. The present building went up between 1886 and 1891, designed by the architect Alfred Foulhoux in an eclectic style with Gothic, Renaissance and French influences. It is often wrongly credited to Gustave Eiffel.\n\nThe façade is divided into panels bearing the names of pioneers of telegraphy and electricity. From here, in 1888, a 2,000-kilometre telegraph line to Hanoi was completed, and in 1894 Saigon began to use the telephone.\n\nThe building was restored in 2014 and is now one of the city's most visited sights, right next to Notre-Dame Cathedral.\n\n**A tip:** buy a postcard and send it from the counter inside, the most fitting souvenir. Mornings are less crowded.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Saigon_Central_Post_Office",
+    "https://vi.wikipedia.org/wiki/B%C6%B0u_%C4%91i%E1%BB%87n_S%C3%A0i_G%C3%B2n"
+  ],
+  "images": [
+    {
+      "file": "_images/buu-dien-sai-gon-1.jpg",
+      "altVi": "Mặt tiền Bưu điện Trung tâm Sài Gòn",
+      "altEn": "The façade of Saigon Central Post Office",
+      "credit": "Balon Greyjoy",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Saigon_Central_Post_Office-3.jpg"
+    },
+    {
+      "file": "_images/buu-dien-sai-gon-2.jpg",
+      "altVi": "Bưu điện Sài Gòn nhìn từ quảng trường",
+      "altEn": "The post office from the square",
+      "credit": "Balon Greyjoy",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:20190923_Saigon_Central_Post_Office-4.jpg"
+    },
+    {
+      "file": "_images/buu-dien-sai-gon-3.jpg",
+      "altVi": "Bưu điện Trung tâm Sài Gòn năm 2018",
+      "altEn": "Saigon Central Post Office in 2018",
+      "credit": "Anne and David from Kent, England UK",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C6%B0u_%C4%91i%E1%BB%87n_Trung_t%C3%A2m_S%C3%A0i_G%C3%B2n,_2018.jpg"
+    }
+  ]
+}

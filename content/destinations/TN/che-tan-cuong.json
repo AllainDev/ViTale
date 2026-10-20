@@ -1,0 +1,36 @@
+{
+  "provinceCode": "TN",
+  "slug": "che-tan-cuong",
+  "placeType": "town",
+  "nameVi": "Vùng chè Tân Cương",
+  "nameEn": "Tân Cương Tea Hills",
+  "latitude": 21.5394,
+  "longitude": 105.775,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Trung tâm văn hóa trà Tân Cương",
+  "summaryVi": "Những đồi chè xanh ở Thái Nguyên làm nên thương hiệu trà Tân Cương, loại trà nước xanh vàng, vị chát dịu và hậu ngọt.",
+  "summaryEn": "Rolling green hills near Thái Nguyên that produce Tân Cương, one of Vietnam's most famous green teas.",
+  "storyVi": "Buổi sáng, sương còn đọng trên những hàng chè cắt tỉa gọn gàng chạy theo triền đồi. Người hái chè đội nón lá, tay thoăn thoắt ngắt từng búp non.\n\nChè Tân Cương là thương hiệu trà nổi tiếng nhất của Thái Nguyên. Tháng 10 năm 2007, tên Tân Cương được đăng ký chỉ dẫn địa lý, bao gồm cả vùng Tân Cương và xã lân cận Đại Phúc. Cánh chè sau khi sao có màu xanh đen, xám bạc, xoắn nhỏ và giòn, phủ lớp phấn trắng. Nước trà trong, xanh ngả vàng nhạt như màu cốm non, vị chát ngọt dễ chịu và có hậu.\n\nHương thơm đặc trưng của trà Tân Cương không chỉ đến từ giống chè, mà chủ yếu từ quá trình sao chè tỉ mỉ, công phu bằng nhiệt. Người xứ trà xưa đánh giá trà ngon bằng bốn tiêu chuẩn: Thanh, Sắc, Vị, Thần, tức màu nước, hình dáng cánh chè, vị khi uống và hương thơm đọng lại.\n\nGhé một gia đình làm chè, bạn có thể xem cách sao chè trong chảo, thử hái chè trên đồi và ngồi uống một ấm trà mới.\n\n**Mẹo nhỏ:** vụ chè chính kéo dài từ mùa xuân đến mùa thu, buổi sáng là lúc hái chè. Mua trà trực tiếp từ các hộ sản xuất để có loại tươi nhất.",
+  "storyEn": "Early in the morning, dew still clings to neat rows of tea bushes that follow the curves of the hills. Pickers in conical hats move quickly along them, plucking only the young buds.\n\nTân Cương is the best-known tea from Thái Nguyên province, and in 2007 its name was registered as a protected geographical indication covering Tân Cương and the neighbouring commune of Đại Phúc. The dried leaves are small, tightly curled and dark green with a silvery bloom. Brewed, the tea is clear and pale greenish-gold, gently astringent at first with a long sweet finish.\n\nMuch of its distinctive aroma comes not from the tea plant itself but from careful pan-roasting by hand. Local tea makers judge a good tea on four things: the colour of the liquor, the shape of the leaf, the taste and the lingering fragrance.\n\nVisit a family workshop to watch tea being roasted in large pans, try picking a few buds on the hillside, then sit down for a fresh pot.\n\n**A tip:** the main picking season runs from spring to autumn, and picking happens in the morning. Buy directly from the families who make it for the freshest tea.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Tr%C3%A0_T%C3%A2n_C%C6%B0%C6%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/che-tan-cuong-1.jpg",
+      "altVi": "Trung tâm văn hóa trà Tân Cương",
+      "altEn": "The Tân Cương tea culture centre",
+      "credit": "Bacthai20",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tan_Cuong_Tea_culture.jpg"
+    },
+    {
+      "file": "_images/che-tan-cuong-2.jpg",
+      "altVi": "Ấm trà khổng lồ trước xưởng chè Tân Cương",
+      "altEn": "A giant teapot outside a Tân Cương tea factory",
+      "credit": "Joel Bradshaw",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tea-pot.JPG"
+    }
+  ]
+}

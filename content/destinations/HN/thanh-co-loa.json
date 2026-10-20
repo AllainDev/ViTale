@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HN",
+  "slug": "thanh-co-loa",
+  "placeType": "complex",
+  "nameVi": "Thành Cổ Loa",
+  "nameEn": "Cổ Loa Citadel",
+  "latitude": 21.114,
+  "longitude": 105.8706,
+  "radiusMeters": 400,
+  "checkinPointNote": "Đền thờ An Dương Vương (đền Thượng) trong thành Nội",
+  "summaryVi": "Kinh đô của nước Âu Lạc thời An Dương Vương, với những vòng thành đất xoáy như vỏ ốc và truyền thuyết nỏ thần.",
+  "summaryEn": "The spiral earthen capital of the ancient kingdom of Âu Lạc, wrapped in the legend of a magic crossbow.",
+  "storyVi": "Cách trung tâm Hà Nội chừng 17 km về phía bắc, những gò đất cao chạy vòng quanh làng mạc và ruộng lúa chính là dấu vết của thành Cổ Loa, tòa thành có tuổi hơn hai nghìn năm.\n\nCổ Loa là kinh đô của nước Âu Lạc dưới thời An Dương Vương, khoảng thế kỷ 3 trước Công nguyên. Thành gồm nhiều vòng tường đất và hào nước xoáy tròn như vỏ ốc, nên mới có tên Cổ Loa, nghĩa là ốc cổ. Vòng ngoài cùng bao quanh khoảng 600 héc-ta. Đến thế kỷ 10, Ngô Quyền lại chọn nơi đây làm kinh đô.\n\nTruyền thuyết kể rằng thành xây ban ngày thì ban đêm lại đổ, cho đến khi Rùa Vàng hiện lên giúp vua và để lại chiếc móng làm lẫy nỏ thần. Câu chuyện còn tiếp với nàng Mỵ Châu, chàng Trọng Thủy, và đến nay trong làng vẫn còn am thờ Mỵ Châu, giếng Trọng Thủy gắn với chuyện tình bi kịch ấy.\n\nBạn nên ghé đền thờ An Dương Vương, am Mỵ Châu và đi bộ dọc một đoạn thành đất để hình dung quy mô của tòa thành cổ.\n\n**Mẹo nhỏ:** ngày thường nơi đây khá vắng, đạp xe quanh các vòng thành là cách thú vị để khám phá. Mang theo nước và mũ vì đường làng ít bóng râm.",
+  "storyEn": "Around 17 kilometres north of central Hanoi, long grassy ridges loop around villages and rice fields. They are what remains of Cổ Loa, a fortified city more than two thousand years old.\n\nCổ Loa was the capital of Âu Lạc under King An Dương Vương, around the third century BC, and may have been the first political centre of Vietnamese civilisation. Its concentric earthen walls and moats curl like a snail shell, which gives the place its name, ancient spiral. The outer embankment enclosed some 600 hectares.\n\nLegend says the walls collapsed every night until a Golden Turtle appeared to help the king, leaving behind a claw that became the trigger of a magic crossbow. The tale goes on to the princess Mỵ Châu and her husband Trọng Thủy, and a shrine to Mỵ Châu and a well named after Trọng Thủy still stand in the village.\n\nVisit the temple of An Dương Vương and the shrine of Mỵ Châu, then walk along a stretch of the old ramparts to get a sense of how big the city was.\n\n**A tip:** on ordinary days it is quiet, and cycling around the rings of walls is a lovely way to explore. Bring water and a hat, there is little shade.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Citadel_of_C%E1%BB%95_Loa",
+    "https://vi.wikipedia.org/wiki/Th%C3%A0nh_C%E1%BB%95_Loa"
+  ],
+  "images": [
+    {
+      "file": "_images/thanh-co-loa-1.jpg",
+      "altVi": "Giếng Mỵ Châu – Trọng Thủy ở Cổ Loa",
+      "altEn": "The Mỵ Châu and Trọng Thủy well at Cổ Loa",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gi%E1%BA%BFng_M%E1%BB%B5_Ch%C3%A2u._Tr%E1%BB%8Dng_Th%E1%BB%A7y,.jpg"
+    },
+    {
+      "file": "_images/thanh-co-loa-2.jpg",
+      "altVi": "Am thờ công chúa Mỵ Châu",
+      "altEn": "The shrine of Princess Mỵ Châu",
+      "credit": "VuThiAnh",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Am_tho_cong_chua_My_Chau.jpg"
+    },
+    {
+      "file": "_images/thanh-co-loa-3.jpg",
+      "altVi": "Giếng Trọng Thủy giữa sân đền",
+      "altEn": "The Trọng Thủy well in the temple courtyard",
+      "credit": "VuThiAnh",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Gieng_Trong_Thuy.jpg"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "provinceCode": "LC",
+  "slug": "deo-o-quy-ho",
+  "placeType": "spot",
+  "nameVi": "Đèo Ô Quy Hồ",
+  "nameEn": "Ô Quy Hồ Pass",
+  "latitude": 22.3532,
+  "longitude": 103.7645,
+  "radiusMeters": 150,
+  "checkinPointNote": "Đỉnh đèo Cổng Trời, ranh giới Lào Cai và Lai Châu",
+  "summaryVi": "Con đèo dài hơn 50 km vắt qua dãy Hoàng Liên Sơn, đỉnh gần 2.000 mét, một trong tứ đại đỉnh đèo miền Bắc.",
+  "summaryEn": "A 50-kilometre mountain road over the Hoàng Liên range, climbing to almost 2,000 metres between Lào Cai and Lai Châu.",
+  "storyVi": "Lên tới đỉnh đèo, gió lạnh thốc qua khe núi, mây trắng trôi ngang mặt đường. Một bên là thung lũng Sa Pa, một bên là núi rừng Lai Châu trải dài đến tận chân trời.\n\nĐèo Ô Quy Hồ nằm trên quốc lộ 4D, cắt ngang dãy Hoàng Liên Sơn ở vùng giáp ranh giữa Lào Cai và Lai Châu. Với chiều dài hơn 50 km và độ cao gần 2.000 mét, đây là một trong những cung đèo dài, hiểm trở và hùng vĩ bậc nhất miền núi phía Bắc. Tên chính thức ở đường phân thủy là đèo Trạm Tôn, còn người địa phương gọi đỉnh đèo là Cổng Trời.\n\nTên Ô Quy Hồ lấy theo một bản người Mông ven quốc lộ 4D. Đèo còn được gọi là đèo Hoàng Liên vì vượt qua dãy núi cùng tên, hay đèo Mây vì đỉnh đèo quanh năm mây phủ. Có người kể rằng xưa kia ở đây có một loài chim kêu da diết, gắn với chuyện tình dang dở của đôi trai gái, và tiếng kêu ấy đã thành tên đèo.\n\nDọc đường có nhiều khúc cua men theo vách núi, và những chỗ dừng chân để ngắm thung lũng phía dưới.\n\n**Mẹo nhỏ:** hoàng hôn trên đỉnh đèo rất đẹp, nhưng nên xuống núi trước khi trời tối và sương mù dày đặc. Mang áo ấm, nhiệt độ trên đỉnh thấp hơn Sa Pa nhiều.",
+  "storyEn": "At the top of the pass a cold wind pours through the gap in the mountains and clouds slide across the road. On one side lies the Sa Pa valley, on the other the forested ranges of Lai Châu fading into the distance.\n\nÔ Quy Hồ Pass carries Highway 4D across the Hoàng Liên range, on the border between Lào Cai and Lai Châu provinces. More than 50 kilometres long and rising to nearly 2,000 metres, it is one of the longest and most spectacular mountain roads in northern Vietnam. Its official name at the watershed is Trạm Tôn Pass, while locals call the summit Heaven's Gate.\n\nThe name Ô Quy Hồ comes from a Hmong village beside the road. The pass is also known as Hoàng Liên Pass, after the mountains, or Cloud Pass, because its top is wrapped in cloud for much of the year.\n\nAlong the way the road hugs the cliffs, with plenty of places to pull over and look down into the valleys.\n\n**A tip:** sunset at the top is beautiful, but head down before dark, when thick fog often settles in. Bring warm clothes, it is much colder than in Sa Pa.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%C3%A8o_%C3%94_Qu%C3%BD_H%E1%BB%93"
+  ],
+  "images": [
+    {
+      "file": "_images/deo-o-quy-ho-1.jpg",
+      "altVi": "Đường đèo Ô Quy Hồ uốn lượn trên núi",
+      "altEn": "The road winding over Ô Quy Hồ Pass",
+      "credit": "Liftold (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_%C3%94_Quy_H%E1%BB%93_1.JPG"
+    },
+    {
+      "file": "_images/deo-o-quy-ho-2.jpg",
+      "altVi": "Núi rừng nhìn từ đèo Ô Quy Hồ",
+      "altEn": "Mountains seen from Ô Quy Hồ Pass",
+      "credit": "Liftold (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_%C3%94_Quy_H%E1%BB%93_2.JPG"
+    }
+  ]
+}

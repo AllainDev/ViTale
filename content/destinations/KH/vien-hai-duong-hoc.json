@@ -1,0 +1,45 @@
+{
+  "provinceCode": "KH",
+  "slug": "vien-hai-duong-hoc",
+  "placeType": "spot",
+  "nameVi": "Viện Hải dương học Nha Trang",
+  "nameEn": "Institute of Oceanography, Nha Trang",
+  "latitude": 12.2076,
+  "longitude": 109.2142,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước tòa nhà chính, số 1 Cầu Đá",
+  "summaryVi": "Viện nghiên cứu biển thành lập năm 1922 ở Cầu Đá, Nha Trang, với bảo tàng hơn 24.000 mẫu sinh vật biển.",
+  "summaryEn": "A marine research institute founded in 1922 in Nha Trang, with a museum of more than 24,000 sea creature specimens.",
+  "storyVi": "Bước qua cánh cửa tòa nhà vàng cũ, bạn gặp ngay những bể kính đầy cá đủ màu sắc. Sâu bên trong là các phòng trưng bày lọ mẫu vật nối nhau, và một bộ xương cá voi khổng lồ nằm dọc căn phòng.\n\nViện Hải dương học Nha Trang được thành lập ngày 14 tháng 9 năm 1922, thời Pháp thuộc, với tên ban đầu là Sở Hải dương học nghề cá Đông Dương. Đây là một trong những cơ sở nghiên cứu khoa học ra đời sớm nhất ở Việt Nam. Năm 1952 viện đổi tên thành Hải học viện Nha Trang, và từ năm 1993 mang tên Viện Hải dương học, nay thuộc Viện Hàn lâm Khoa học và Công nghệ Việt Nam.\n\nTrong thời gian chiến tranh, viện tham gia các chương trình khảo sát quốc tế như NAGA (1959–1960) với Viện Hải dương học Scripps của Hoa Kỳ, và chương trình nghiên cứu dòng hải lưu Kuroshio.\n\nVới du khách, phần hấp dẫn nhất là bảo tàng sinh vật biển, trưng bày trên 24.000 mẫu vật của hơn 4.000 loài sinh vật biển và nước ngọt, bên cạnh những bể nuôi sinh vật sống. Viện nằm trên một khu đất cao ráo ở số 1 Cầu Đá, gần bến tàu ra các đảo.\n\n**Mẹo nhỏ:** nên kết hợp với chuyến đi đảo từ cảng Cầu Đá gần đó. Dành khoảng một đến hai giờ để xem hết bảo tàng.",
+  "storyEn": "Step through the doors of the old yellow building and you are greeted by tanks full of brightly coloured fish. Further in, rooms of specimen jars stretch on and on, and the skeleton of a whale runs the length of one hall.\n\nThe Institute of Oceanography was founded in Nha Trang on 14 September 1922, during the French colonial period, as the Indochina fisheries oceanography service, following a proposal by Dr Alexandre Yersin. It is one of the oldest scientific institutions in Vietnam. After several changes of name, it became the Institute of Oceanography in 1993 and is now part of the Vietnam Academy of Science and Technology.\n\nOver its long history it has taken part in major international programmes, including the NAGA expedition of 1959 to 1960 and a long study of the Kuroshio current.\n\nFor visitors, the highlight is the marine museum, with more than 24,000 specimens from over 4,000 species of sea and freshwater life, alongside tanks of living animals. The institute sits on high ground at 1 Cầu Đá, near the harbour for boats to the islands.\n\n**A tip:** combine it with a boat trip from Cầu Đá harbour nearby, and allow one to two hours for the museum.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Nha_Trang_Oceanography_Institute",
+    "https://vi.wikipedia.org/wiki/Vi%E1%BB%87n_H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc"
+  ],
+  "images": [
+    {
+      "file": "_images/vien-hai-duong-hoc-1.jpg",
+      "altVi": "Tòa nhà chính Viện Hải dương học Nha Trang",
+      "altEn": "The main building of the Institute of Oceanography",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc_Nha_Trang.jpg"
+    },
+    {
+      "file": "_images/vien-hai-duong-hoc-2.jpg",
+      "altVi": "Bảo tàng Hải dương học Nha Trang",
+      "altEn": "The oceanography museum in Nha Trang",
+      "credit": "Phương Huy (thảo luận)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vi%E1%BB%87n_H%E1%BA%A3i_D%C6%B0%C6%A1ng_h%E1%BB%8Dc_Nha_Trang_(B%E1%BA%A3o_t%C3%A0ng_H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc).jpg"
+    },
+    {
+      "file": "_images/vien-hai-duong-hoc-3.jpg",
+      "altVi": "Bộ xương cá voi tại Viện Hải dương học",
+      "altEn": "A whale skeleton at the institute",
+      "credit": "Lưu Ly (thảo luận)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vi%E1%BB%87n_H%E1%BA%A3i_d%C6%B0%C6%A1ng_h%E1%BB%8Dc_Nha_Trang1.JPG"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "provinceCode": "KH",
+  "slug": "vinh-vinh-hy",
+  "placeType": "vast",
+  "nameVi": "Vịnh Vĩnh Hy",
+  "nameEn": "Vĩnh Hy Bay",
+  "latitude": 11.7167,
+  "longitude": 109.2028,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến thuyền làng chài Vĩnh Hy",
+  "summaryVi": "Vịnh nhỏ ba mặt núi bao quanh ở xã Vĩnh Hải, nước yên quanh năm, là danh thắng quốc gia từ năm 2020.",
+  "summaryEn": "A small bay ringed by mountains on three sides, calm all year round, protected as a national scenic site.",
+  "storyVi": "Đường ven biển uốn lượn qua những triền núi khô cằn, rồi bất chợt mở ra một vịnh nước xanh biếc, thuyền đánh cá neo san sát dưới chân núi.\n\nVịnh Vĩnh Hy, tên cũ là Vũng Găng, nằm ở xã Vĩnh Hải, cách Phan Rang khoảng 42 km về phía bắc và Cam Ranh 43 km về phía nam. Vịnh có ba mặt đông, tây, bắc được núi bao quanh, phía nam là cửa vịnh. Phía tây là đỉnh Núi Chúa cao 1.040 mét, có suối Lồ Ồ chảy quanh năm đổ xuống vịnh. Nhờ vậy, nước trong vịnh yên lặng quanh năm, là nơi tàu thuyền trú bão an toàn.\n\nTheo lời các bậc cao niên, những cư dân đầu tiên đến đây từ thế kỷ 18, đi trên ghe bầu từ Quảng Nam, Quảng Ngãi, Quảng Bình, Phú Yên. Họ tìm nơi trú bão, rồi ở lại vì cảnh đẹp và nguồn nước ngọt từ Núi Chúa, lập nên làng chài Vũng Găng. Cái tên Vĩnh Hy mang mong ước về một cuộc sống yên vui, bền lâu.\n\nNăm 2020, vịnh được xếp hạng di tích danh lam thắng cảnh quốc gia. Vùng nước nơi đây có nhiều cá mú, cá hồng, cá thu, mực, tôm, ghẹ, nên đừng bỏ qua bữa hải sản ở làng chài.\n\n**Mẹo nhỏ:** thuê thuyền đi một vòng vịnh vào buổi sáng khi nắng chưa gắt. Đường tỉnh 702 ven biển dẫn tới đây rất đẹp, nên đi chậm để ngắm cảnh.",
+  "storyEn": "The coast road winds through dry, rocky hills, then suddenly opens onto a bay of clear green water, with fishing boats moored close together under the mountains.\n\nVĩnh Hy Bay, once known as Vũng Găng, lies about 42 kilometres north of Phan Rang. Mountains enclose it on the east, west and north, with the mouth of the bay facing south. To the west rises Núi Chúa, 1,040 metres high, and the Lồ Ồ stream runs down from it into the bay all year round. Sheltered on three sides, the water here stays calm, and boats come in to wait out storms.\n\nElderly villagers tell how the first settlers arrived by boat in the eighteenth century from provinces further north. Looking for shelter from storms, they stayed for the beauty of the place and the fresh water from the mountain, and founded a fishing village. Its later name, Vĩnh Hy, expresses a wish for a lasting, peaceful life.\n\nThe bay became a national scenic site in 2020. Its waters are rich in grouper, snapper, mackerel, squid, shrimp and crab, so stay for a seafood meal in the village.\n\n**A tip:** take a boat around the bay in the morning before the sun gets too strong, and drive the coastal road slowly for the views.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/V%E1%BB%8Bnh_V%C4%A9nh_Hy"
+  ],
+  "images": [
+    {
+      "file": "_images/vinh-vinh-hy-1.jpg",
+      "altVi": "Vịnh Vĩnh Hy nhìn từ trên cao",
+      "altEn": "Vĩnh Hy Bay from above",
+      "credit": "BacLuong at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:VinhHy2_NinhThuanVN'2012.jpg"
+    },
+    {
+      "file": "_images/vinh-vinh-hy-2.jpg",
+      "altVi": "Làng chài và vịnh Vĩnh Hy",
+      "altEn": "The fishing village and bay of Vĩnh Hy",
+      "credit": "BacLuong at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:VinhHy1_NinhThuanVN'2012.jpg"
+    }
+  ]
+}

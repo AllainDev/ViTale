@@ -1,0 +1,37 @@
+{
+  "provinceCode": "HUE",
+  "slug": "vuon-quoc-gia-bach-ma",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Bạch Mã",
+  "nameEn": "Bạch Mã National Park",
+  "latitude": 16.2,
+  "longitude": 107.8667,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu biệt thự cũ gần đỉnh Bạch Mã",
+  "summaryVi": "Rừng nhiệt đới quanh đỉnh Bạch Mã cao 1.450 mét, nơi người Pháp từng dựng khu nghỉ mát với hơn trăm biệt thự.",
+  "summaryEn": "Rainforest around 1,450-metre Bạch Mã peak, where the French once built a mountain retreat of more than a hundred villas.",
+  "storyVi": "Con đường lên đỉnh Bạch Mã ngoằn ngoèo xuyên rừng. Càng lên cao, mây càng dày, không khí mát lạnh, và thỉnh thoảng hiện ra những bức tường đá phủ rêu của các biệt thự bỏ hoang.\n\nVườn quốc gia Bạch Mã cách trung tâm Huế khoảng 40 km, thành lập năm 1991. Đỉnh Bạch Mã cao 1.450 mét là đỉnh cao nhất của vườn. Năm 2008, diện tích vườn được mở rộng lên 37.487 héc-ta, trải từ Huế sang một phần Quảng Nam cũ.\n\nNăm 1932, kỹ sư người Pháp Girard chọn đỉnh Bạch Mã để xây khu nghỉ mát cho chính quyền thuộc địa ở Huế. Những năm sau đó, một ngôi làng với 139 biệt thự và khách sạn mọc lên. Sau khi người Pháp rời đi, các biệt thự bị bỏ hoang, nay chỉ còn lại ít bức tường đá.\n\nBạch Mã có tính đa dạng sinh học cao, với khoảng 2.147 loài thực vật và 1.493 loài động vật đã được ghi nhận, trong đó có sao la, loài thú mới được phát hiện ở Việt Nam.\n\n**Mẹo nhỏ:** có nhiều đường mòn đi bộ dẫn tới thác nước và điểm ngắm cảnh. Thời tiết trên đỉnh thay đổi nhanh, nên mang áo mưa và áo ấm, đi cùng hướng dẫn viên của vườn nếu vào sâu.",
+  "storyEn": "The road up Bạch Mã mountain winds through thick forest. The higher you go, the cooler the air and the denser the cloud, until moss-covered stone walls of abandoned villas appear among the trees.\n\nBạch Mã National Park lies about 40 kilometres from Huế and was established in 1991. Its highest point, Bạch Mã peak, reaches 1,450 metres, and the park was later extended across the mountains towards Đà Nẵng.\n\nIn 1932 a French engineer named Girard chose the summit as a hill station for the colonial administration in Huế. Over the following years a village of 139 villas and hotels grew up here. After the French left, the villas were abandoned, and today only a few stone walls remain.\n\nThe park is rich in wildlife, with more than two thousand plant species recorded and rare animals such as the saola, one of the world's most elusive mammals.\n\n**A tip:** trails lead to waterfalls and viewpoints. Weather at the top changes quickly, so bring a rain jacket and warm layer, and hire a park guide for longer walks.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%E1%BA%A1ch_M%C3%A3_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_B%E1%BA%A1ch_M%C3%A3"
+  ],
+  "images": [
+    {
+      "file": "_images/vuon-quoc-gia-bach-ma-1.jpg",
+      "altVi": "Biệt thự Pháp cũ ở Vườn quốc gia Bạch Mã",
+      "altEn": "An old French villa in Bạch Mã National Park",
+      "credit": "Andre Hospers",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bach_Ma_Natinal_Park_Franse_villa.jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-bach-ma-2.jpg",
+      "altVi": "Tàn tích biệt thự giữa rừng Bạch Mã",
+      "altEn": "Villa ruins in the Bạch Mã forest",
+      "credit": "Andre Hospers",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bach_Ma_Natinal_Park_Franse_villa_(42091).jpg"
+    }
+  ]
+}

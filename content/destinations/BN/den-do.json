@@ -1,0 +1,45 @@
+{
+  "provinceCode": "BN",
+  "slug": "den-do",
+  "placeType": "complex",
+  "nameVi": "Đền Đô",
+  "nameEn": "Đô Temple (Temple of the Eight Lý Kings)",
+  "latitude": 21.1072,
+  "longitude": 105.9602,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng Ngũ Long Môn trước sân đền",
+  "summaryVi": "Quần thể đền thờ tám vị vua nhà Lý trên đất Cổ Pháp, quê hương của triều Lý, cách Hà Nội gần 15 km.",
+  "summaryEn": "A temple complex honouring the eight kings of the Lý dynasty, in their home village just north of Hanoi.",
+  "storyVi": "Trước cổng đền là hồ bán nguyệt, nước phẳng lặng phản chiếu mái đền cong vút. Đây là Đền Đô, tên chữ là Cổ Pháp điện, nơi thờ tám vị vua nhà Lý, từ Lý Thái Tổ đến Lý Huệ Tông.\n\nĐất Cổ Pháp, nay thuộc phường Từ Sơn, là nơi phát tích của nhà Lý, triều đại kéo dài hơn 200 năm. Từ xưa, dân gian đã có câu “thứ nhất Cổ Bi, thứ nhì Cổ Loa, thứ ba Cổ Pháp”. Đền được khởi công năm 1030, khi vua Lý Thái Tông về quê làm giỗ cha. Lần trùng tu lớn nhất diễn ra năm 1602, có khắc văn bia ghi công đức các vua Lý.\n\nTrong kháng chiến chống Pháp, năm 1952, đền bị bom phá hủy hoàn toàn. Đến năm 1989, đền được khởi công xây dựng lại. Năm 2014, Đền Đô cùng khu lăng mộ các vua Lý được xếp hạng di tích quốc gia đặc biệt.\n\nVào trong, bạn sẽ đi qua sân rộng, các nhà bia, tòa chính điện đặt tượng thờ các vua, và nhà văn chỉ, võ chỉ thờ các quan văn võ có công với triều Lý.\n\n**Mẹo nhỏ:** lễ hội Đền Đô diễn ra vào các ngày 14 đến 16 tháng 3 âm lịch, kỷ niệm ngày Lý Công Uẩn lên ngôi và ban Chiếu dời đô. Ngày thường đền yên tĩnh, rất hợp để đi chậm và đọc các tấm bia.",
+  "storyEn": "In front of the gate lies a half-moon pond, perfectly still, reflecting the curved temple roofs. This is Đô Temple, formally Cổ Pháp Điện, where the eight emperors of the Lý dynasty are honoured, from Lý Thái Tổ to Lý Huệ Tông.\n\nThe village of Cổ Pháp, in today's Từ Sơn, was the home of the Lý family, who ruled Vietnam for more than two centuries and moved the capital to Thăng Long, today's Hanoi. The shrine began as a place to worship the founder after his death, and grew as his descendants were honoured here too, which is why it is also called the Temple of the Eight Lý Kings.\n\nThe complex was destroyed by French bombing in 1952 and rebuilt from 1989 onwards, following its old layout. In 2014 it was listed as a special national heritage site together with the Lý royal tombs.\n\nWalk across the wide courtyard, past the stele houses, to the main hall with its statues of the kings, and the side halls dedicated to the civil and military officials who served them.\n\n**A tip:** the temple festival is held on the 14th to 16th of the third lunar month. On other days it is quiet, a good time to wander slowly and take in the details.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/L%C3%BD_B%C3%A1t_%C4%90%E1%BA%BF_Temple",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_%C4%90%C3%B4"
+  ],
+  "images": [
+    {
+      "file": "_images/den-do-1.jpg",
+      "altVi": "Cổng và hồ bán nguyệt trước Đền Đô",
+      "altEn": "The gate and half-moon pond in front of Đô Temple",
+      "credit": "Cuong PM",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_%C4%90%C3%B4_-_14061132515.jpg"
+    },
+    {
+      "file": "_images/den-do-2.jpg",
+      "altVi": "Sân và các tòa đền ở Đền Đô",
+      "altEn": "The courtyard and halls of Đô Temple",
+      "credit": "Nguyen Hung Vu",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_%C4%90%C3%B4_2013_-_12219072785.jpg"
+    },
+    {
+      "file": "_images/den-do-3.jpg",
+      "altVi": "Mái đền cong vút ở Đền Đô",
+      "altEn": "Curved roofs at Đô Temple",
+      "credit": "Cuong PM",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%81n_%C4%90%C3%B4_-_14060621585.jpg"
+    }
+  ]
+}

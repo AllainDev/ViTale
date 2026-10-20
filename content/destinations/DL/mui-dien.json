@@ -1,0 +1,36 @@
+{
+  "provinceCode": "DL",
+  "slug": "mui-dien",
+  "placeType": "complex",
+  "nameVi": "Mũi Điện (Mũi Đại Lãnh)",
+  "nameEn": "Điện Cape (Đại Lãnh Cape)",
+  "latitude": 12.8965,
+  "longitude": 109.457,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân hải đăng Mũi Điện",
+  "summaryVi": "Mũi đất nhô ra biển ở phía nam Tuy Hòa, một trong những nơi đón bình minh sớm nhất trên đất liền Việt Nam.",
+  "summaryEn": "A headland south of Tuy Hòa with an old lighthouse, one of the first places on the Vietnamese mainland to see sunrise.",
+  "storyVi": "Trời còn tối, những người đi đón bình minh đã lần theo bậc thang lên ngọn hải đăng. Khi mặt trời nhô lên khỏi mặt biển, ánh sáng đầu tiên chạm vào tháp đèn rồi tràn xuống bãi Môn bên dưới.\n\nMũi Điện, còn gọi là Mũi Đại Lãnh, là mũi đất nhô ra biển từ một nhánh của dãy Trường Sơn, cách Tuy Hòa khoảng 35 km về phía đông nam. Trên các bản đồ cũ, nơi này mang tên Cap Varella. Mũi Điện được công nhận là danh thắng cấp quốc gia năm 2008, và được xem là một trong những nơi đón bình minh đầu tiên trên đất liền Việt Nam.\n\nNgọn hải đăng được người Pháp xây dựng năm 1890, ngừng hoạt động trong Thế chiến thứ hai và được phục dựng năm 1995. Tháp đèn hình trụ màu xám cao 26,5 mét, đặt ở độ cao 110 mét so với mực nước biển, ánh sáng có thể đi xa khoảng 27 hải lý.\n\nTương truyền, mũi đất được hình thành khi một con chim thần khổng lồ từ phương Bắc lao xuống đây rồi hóa thành núi. Năm 1836, hình ảnh mũi Đại Lãnh được vua Minh Mạng cho khắc lên một trong Cửu Đỉnh ở Hoàng thành Huế.\n\n**Mẹo nhỏ:** muốn đón bình minh, hãy đến trước khi trời sáng khoảng một giờ. Đường lên hải đăng khá dốc, mang theo đèn pin và nước.",
+  "storyEn": "It is still dark when the first visitors start up the steps towards the lighthouse. As the sun lifts out of the sea, its first light catches the tower and then spills down onto Môn beach below.\n\nĐiện Cape, also called Đại Lãnh Cape, is a headland formed by a spur of the Trường Sơn range, about 35 kilometres south-east of Tuy Hòa. Old maps call it Cap Varella. It was listed as a national scenic site in 2008 and is counted among the first places on the Vietnamese mainland to see the sunrise.\n\nThe French built the lighthouse in 1890. It stopped working during the Second World War and was rebuilt in 1995. Its grey cylindrical tower is 26.5 metres tall and stands 110 metres above the sea, with a beam visible about 27 nautical miles away.\n\nLocal legend says the cape was formed when a giant sacred bird swooped down from the north and turned into the mountain. In 1836, Emperor Minh Mạng had the cape engraved on one of the Nine Dynastic Urns in the Huế citadel.\n\n**A tip:** for sunrise, arrive about an hour before dawn. The path is steep, so bring a torch and water.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/M%C5%A9i_%C4%90i%E1%BB%87n"
+  ],
+  "images": [
+    {
+      "file": "_images/mui-dien-1.jpg",
+      "altVi": "Mũi Đại Lãnh nhìn từ trên cao",
+      "altEn": "Đại Lãnh Cape from above",
+      "credit": "Nh.Nguyen (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mui_Dai_Lanh_PhuYen.jpg"
+    },
+    {
+      "file": "_images/mui-dien-2.jpg",
+      "altVi": "Mũi Điện và biển",
+      "altEn": "Điện Cape and the sea",
+      "credit": "Cuong Tran",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mui_Dien_Cape.png"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "provinceCode": "LD",
+  "slug": "biet-thu-hang-nga",
+  "placeType": "spot",
+  "nameVi": "Biệt thự Hằng Nga (Crazy House)",
+  "nameEn": "Hằng Nga Guesthouse (Crazy House)",
+  "latitude": 11.9347,
+  "longitude": 108.4306,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng số 3 Huỳnh Thúc Kháng",
+  "summaryVi": "Ngôi nhà nghỉ hình cây cổ thụ khổng lồ ở Đà Lạt, không có một đường thẳng nào, mở cửa từ năm 1990.",
+  "summaryEn": "A guesthouse in Đà Lạt shaped like a giant tree, with hardly a straight line in sight, open since 1990.",
+  "storyVi": "Bạn bước lên một cầu thang xi măng uốn éo như rễ cây, chui qua một cái hang, rồi bất ngờ đứng trên một cành cây khổng lồ, nhìn xuống những mái nhà Đà Lạt. Ở đây gần như không có đường thẳng hay góc vuông nào.\n\nBiệt thự Hằng Nga, thường được gọi là Crazy House hay Ngôi nhà quái dị, nằm ở số 3 Huỳnh Thúc Kháng, trong khuôn viên rộng gần 4.000 m². Chủ nhân và cũng là kiến trúc sư là Đặng Việt Nga, con gái của Tổng Bí thư Trường Chinh. Bà học kiến trúc ở Moskva, chuyển từ Hà Nội vào Đà Lạt năm 1983 và tự tay dựng nên ngôi nhà này.\n\nTừ khi mở cửa năm 1990, ngôi nhà xuất hiện trong nhiều sách hướng dẫn du lịch, từng được Nhân dân Nhật báo của Trung Quốc xếp vào nhóm 10 tòa nhà kỳ lạ nhất thế giới. Khu biệt thự gồm nhiều tòa nhà, nhà khách, quán cà phê và phòng tranh. Giữa các tòa nhà là rễ cây bằng bê tông và mạng nhện khổng lồ bằng dây thép. Có cả một phòng trà nhỏ bên trong tượng hươu cao cổ.\n\nCác phòng nghỉ mang tên Quả Bầu, Chuột Túi, Con Gấu, Tổ Mối và vẫn đón khách ngủ qua đêm như một nhà nghỉ bình thường.\n\n**Mẹo nhỏ:** cầu thang và lối đi trên cao khá hẹp, không có lan can chắc chắn ở nhiều chỗ. Đi giày bám và trông chừng trẻ nhỏ.",
+  "storyEn": "You climb a concrete staircase that twists like a tree root, duck through a cave, and suddenly find yourself standing on a giant branch above the rooftops of Đà Lạt. There is hardly a straight line or a right angle anywhere.\n\nThe Hằng Nga Guesthouse, better known as the Crazy House, sits at 3 Huỳnh Thúc Kháng Street on a plot of almost 4,000 square metres. Its owner and architect, Đặng Việt Nga, studied architecture in Moscow and moved from Hanoi to Đà Lạt in 1983, where she began building it. She has spoken of the inspiration of Antoni Gaudí, and of the natural landscape around the city.\n\nSince opening in 1990, the house has appeared in many guidebooks and was listed by the Chinese People's Daily among the ten most bizarre buildings in the world. The complex includes several buildings, guest rooms, a café and a gallery. Between them run concrete tree roots and giant spider webs made of wire, and there is even a small tea room inside a giraffe.\n\nThe guest rooms, named after animals and plants such as the Kangaroo and the Bear, are still let out for the night.\n\n**A tip:** the high walkways are narrow, with low railings in places. Wear shoes with grip and keep an eye on children.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%E1%BA%B1ng_Nga_Guesthouse",
+    "https://vi.wikipedia.org/wiki/Bi%E1%BB%87t_th%E1%BB%B1_H%E1%BA%B1ng_Nga"
+  ],
+  "images": [
+    {
+      "file": "_images/biet-thu-hang-nga-1.jpg",
+      "altVi": "Biệt thự Hằng Nga với những hình khối như thân cây",
+      "altEn": "The tree-like shapes of the Hằng Nga Guesthouse",
+      "credit": "ruben i",
+      "license": "CC BY 1.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hang_Nga_guesthouse_01.jpg"
+    },
+    {
+      "file": "_images/biet-thu-hang-nga-2.jpg",
+      "altVi": "Lối đi uốn lượn ở Biệt thự Hằng Nga",
+      "altEn": "Winding walkways at the Crazy House",
+      "credit": "ruben i",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hang_Nga_guesthouse_03.jpg"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HY",
+  "slug": "chua-keo-thai-binh",
+  "placeType": "complex",
+  "nameVi": "Chùa Keo",
+  "nameEn": "Keo Pagoda",
+  "latitude": 20.3606,
+  "longitude": 106.2972,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước gác chuông chùa Keo",
+  "summaryVi": "Ngôi chùa thời Lê nổi tiếng với gác chuông gỗ ba tầng mái cao 11 mét, di tích quốc gia đặc biệt.",
+  "summaryEn": "A seventeenth-century pagoda famous for its three-tiered wooden bell tower, one of Vietnam's finest pieces of old timber architecture.",
+  "storyVi": "Cuối con đường lát gạch qua hồ nước và các lớp sân, gác chuông chùa Keo hiện ra với ba tầng mái cong vút, đầu đao uốn lên như những ngọn lửa.\n\nChùa có tên chữ là Thần Quang tự. Tương truyền chùa Keo được Thiền sư Dương Không Lộ dựng năm 1061 bên sông Hồng, tại làng Giao Thủy, tên Nôm là làng Keo. Năm 1611, nước sông Hồng dâng cao làm ngập làng; một phần dân làng dời sang bờ tả ngạn, lập làng Dũng Nhuệ và dựng chùa Keo mới, tức chùa Keo Trên mà bạn đang đứng.\n\nChùa được xây từ năm 1630 đến năm 1632 theo phong cách kiến trúc thời Lê, nhờ công vận động của bà Lại Thị Ngọc Lễ. Đến nay chùa vẫn giữ được bố cục chặt chẽ và được công nhận là di tích quốc gia đặc biệt.\n\nNiềm tự hào lớn nhất là gác chuông cao 11 mét, ba tầng mái, kết cấu bằng những con sơn chồng lên nhau. Toàn bộ khung gỗ liên kết bằng mộng, nâng đỡ 12 mái ngói với 12 đầu đao. Hãy đứng dưới gác chuông nhìn lên để thấy sự khéo léo của người thợ xưa.\n\n**Mẹo nhỏ:** chùa rộng, nên đi giày thoải mái. Buổi chiều nắng xiên làm nổi bật các lớp mái, rất đẹp để chụp ảnh.",
+  "storyEn": "At the end of a brick path past a pond and several courtyards rises the bell tower of Keo Pagoda, three tiers of curved roofs whose corners sweep upwards like flames.\n\nThe pagoda's formal name is Thần Quang Tự. Its story begins in 1061, when the Zen master Không Lộ founded a temple by the Red River in a village nicknamed Keo. In 1611 the river flooded the village, and part of the community moved to the opposite bank and built a new Keo Pagoda, the one you see here.\n\nIt was built between 1630 and 1632 in the style of the Lê dynasty and has kept its original layout remarkably well. It is now a special national heritage site.\n\nThe highlight is the bell tower, 11 metres high, with three layers of roofs held up by stacked wooden brackets. The whole frame is held together with wooden joints and carries twelve tiled roof sections with twelve upturned corners. Stand underneath and look up to appreciate the skill of the old carpenters.\n\n**A tip:** the grounds are large, so wear comfortable shoes. Late afternoon light brings out the layers of the roofs beautifully.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Keo_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Keo_Th%C3%A1i_B%C3%ACnh"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-keo-thai-binh-1.jpg",
+      "altVi": "Toàn cảnh chùa Keo",
+      "altEn": "An overview of Keo Pagoda",
+      "credit": "Daaé",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chua_Keo.jpg"
+    },
+    {
+      "file": "_images/chua-keo-thai-binh-2.jpg",
+      "altVi": "Các tòa chùa Thần Quang",
+      "altEn": "The halls of Thần Quang Pagoda",
+      "credit": "Daaé",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chua_Keo_1.jpg"
+    },
+    {
+      "file": "_images/chua-keo-thai-binh-3.jpg",
+      "altVi": "Một góc chùa Keo",
+      "altEn": "A view of Keo Pagoda",
+      "credit": "Casablanca1911",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:ChuaKeo.jpg"
+    }
+  ]
+}

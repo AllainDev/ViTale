@@ -1,0 +1,45 @@
+{
+  "provinceCode": "PT",
+  "slug": "vuon-quoc-gia-xuan-son",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Xuân Sơn",
+  "nameEn": "Xuân Sơn National Park",
+  "latitude": 21.15,
+  "longitude": 104.9333,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu vực trung tâm vườn quốc gia, xã Xuân Đài",
+  "summaryVi": "Vườn quốc gia trên núi đá vôi ở phía tây Phú Thọ, nổi tiếng với rừng nguyên sinh và nhiều hang động.",
+  "summaryEn": "A limestone national park in western Phú Thọ, with primary forest and many caves.",
+  "storyVi": "Con đường vào Xuân Sơn đi qua những bản làng nhỏ, rồi rừng khép lại hai bên, núi đá vôi phủ xanh dựng cao trước mặt. Không khí ẩm và mát, chỉ có tiếng chim và tiếng suối.\n\nVườn quốc gia Xuân Sơn nằm ở phía tây tỉnh Phú Thọ, cách Hà Nội khoảng 120 km, giáp tỉnh Sơn La. Nơi đây được bảo vệ từ năm 1986 dưới dạng khu bảo tồn thiên nhiên và được nâng lên thành vườn quốc gia năm 2002. Vùng lõi rộng hơn 15.000 héc-ta, nằm ở rìa đông nam của dãy Hoàng Liên.\n\nXuân Sơn nằm trên hệ thống núi đá vôi cao từ 700 đến 1.300 mét, có rất nhiều hang đá. Điểm đặc trưng của vườn là khoảng 2.400 héc-ta rừng nguyên sinh trên núi đá vôi, với hệ sinh thái và cảnh quan rất đa dạng.\n\nBạn có thể đi bộ theo các đường mòn trong rừng, khám phá hang động, tắm suối và nghỉ lại nhà sàn ở các bản làng trong vùng đệm.\n\n**Mẹo nhỏ:** nên đi cùng người dẫn đường địa phương khi vào rừng hay hang động. Mùa khô từ tháng 10 đến tháng 4 đường đi dễ hơn, nhớ mang giày chống trơn và áo mưa mỏng.",
+  "storyEn": "The road into Xuân Sơn passes small villages before the forest closes in on both sides and green limestone peaks rise ahead. The air is cool and damp, and all you hear are birds and running water.\n\nXuân Sơn National Park lies in the far west of Phú Thọ, near the border with Sơn La. It was first protected as a nature reserve in 1986 and covers about 150 square kilometres at the south-eastern end of the Hoàng Liên mountains, 45 kilometres from where the Red and Black rivers meet.\n\nThe park sits on limestone mountains between 700 and 1,300 metres high, riddled with caves, and includes rare primary forest growing directly on limestone.\n\nYou can follow forest trails, explore caves, swim in streams and stay overnight in stilt houses in the villages around the park.\n\n**A tip:** go with a local guide when entering the forest or caves. The dry season, roughly October to April, makes the trails easier, but bring shoes with good grip and a light rain jacket.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Xu%C3%A2n_S%C6%A1n_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_Xu%C3%A2n_S%C6%A1n"
+  ],
+  "images": [
+    {
+      "file": "_images/vuon-quoc-gia-xuan-son-1.jpg",
+      "altVi": "Rừng và núi ở Vườn quốc gia Xuân Sơn",
+      "altEn": "Forest and mountains in Xuân Sơn National Park",
+      "credit": "Viethavvh",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xuan_Son.JPG"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-xuan-son-2.jpg",
+      "altVi": "Cảnh quan Vườn quốc gia Xuân Sơn",
+      "altEn": "A landscape in Xuân Sơn National Park",
+      "credit": "Viethavvh",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xuan_Son_3.jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-xuan-son-3.jpg",
+      "altVi": "Địa hình núi đá vôi ở Xuân Sơn",
+      "altEn": "Limestone terrain at Xuân Sơn",
+      "credit": "Viethavvh at vi.wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Xuan_Son_2.JPG"
+    }
+  ]
+}

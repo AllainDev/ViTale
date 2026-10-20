@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "cau-rong",
+  "placeType": "spot",
+  "nameVi": "Cầu Rồng",
+  "nameEn": "Dragon Bridge",
+  "latitude": 16.0611,
+  "longitude": 108.2267,
+  "radiusMeters": 150,
+  "checkinPointNote": "Đầu rồng, phía bờ đông sông Hàn",
+  "summaryVi": "Cây cầu thép hình rồng vàng dài 666 mét bắc qua sông Hàn, phun lửa và phun nước vào tối cuối tuần.",
+  "summaryEn": "A 666-metre steel bridge shaped like a golden dragon that breathes fire and water on weekend nights.",
+  "storyVi": "Chín giờ tối thứ Bảy, hai bên bờ sông Hàn đông nghịt người. Đèn trên thân rồng chuyển màu liên tục, rồi bất ngờ từ miệng rồng phun ra những quả cầu lửa, tiếp đến là làn nước mát phả vào đám đông.\n\nCầu Rồng là cây cầu thứ sáu bắc qua sông Hàn. Vì có hình dáng một con rồng uốn lượn nên được gọi là Cầu Rồng. Cầu dài 666 mét, rộng 37,5 mét với 6 làn xe, khởi công ngày 19 tháng 7 năm 2009 và thông xe ngày 29 tháng 3 năm 2013. Cầu tạo con đường ngắn nhất từ sân bay quốc tế Đà Nẵng tới trung tâm và thẳng ra bãi biển Mỹ Khê.\n\nCon rồng thép được thiết kế để có thể phun lửa và phun nước. Trong lần phun thử năm 2013, rồng phun được 9 quả cầu lửa, mỗi quả đường kính 3 đến 4 mét. Hiện nay màn phun lửa, phun nước bắt đầu lúc 21 giờ các tối thứ Sáu, thứ Bảy, Chủ nhật và các ngày lễ lớn.\n\nBan ngày, cầu là đường giao thông bình thường; ban đêm, đây là điểm hẹn quen thuộc của người Đà Nẵng và du khách.\n\n**Mẹo nhỏ:** muốn xem phun lửa rõ nhất, hãy đứng ở bờ đông gần đầu rồng. Nếu đứng quá gần khi phun nước, chuẩn bị tinh thần bị ướt.",
+  "storyEn": "At nine o'clock on a Saturday night, crowds line both banks of the Hàn River. Lights ripple along the dragon's back, then suddenly balls of fire burst from its mouth, followed by a spray of water over the onlookers.\n\nThe Dragon Bridge is the sixth bridge across the Hàn River and the most recent. It is 666 metres long, 37.5 metres wide and carries six lanes of traffic. Construction started in July 2009 and it opened on 29 March 2013, creating the shortest route from Đà Nẵng airport to the city centre and on to My Khe Beach.\n\nThe steel dragon was designed to breathe fire and water. In a test before opening it produced nine fireballs, each three to four metres across. Today the show starts at 9 pm on Friday, Saturday and Sunday nights and on major holidays.\n\nBy day it is simply a busy road bridge; by night it becomes one of the city's favourite meeting points.\n\n**A tip:** for the best view of the fire, stand on the eastern bank near the dragon's head. Stand too close during the water show and expect to get wet.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dragon_Bridge_(Da_Nang)",
+    "https://vi.wikipedia.org/wiki/C%E1%BA%A7u_R%E1%BB%93ng"
+  ],
+  "images": [
+    {
+      "file": "_images/cau-rong-1.jpg",
+      "altVi": "Toàn cảnh Cầu Rồng bắc qua sông Hàn",
+      "altEn": "The Dragon Bridge across the Hàn River",
+      "credit": "This Photo was taken by Supanut Arunoprayote. Feel free to use any of my images,",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_Dragon_Bridge_(I).jpg"
+    },
+    {
+      "file": "_images/cau-rong-2.jpg",
+      "altVi": "Thân rồng của cầu Rồng Đà Nẵng",
+      "altEn": "The dragon's body on the Dragon Bridge",
+      "credit": "Person-with-No Name",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Da_Nang_Dragon_Bridge.jpg"
+    },
+    {
+      "file": "_images/cau-rong-3.jpg",
+      "altVi": "Thành phố Đà Nẵng nhìn từ bờ đông Cầu Rồng",
+      "altEn": "Đà Nẵng seen from the eastern end of the bridge",
+      "credit": "South Photo",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BB%9D_%C4%91%C3%B4ng_c%E1%BA%A7u_R%E1%BB%93ng.jpg"
+    }
+  ]
+}

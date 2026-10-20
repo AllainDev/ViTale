@@ -1,0 +1,44 @@
+{
+  "provinceCode": "LD",
+  "slug": "nui-langbiang",
+  "placeType": "vast",
+  "nameVi": "Núi Langbiang",
+  "nameEn": "Langbiang Mountain",
+  "latitude": 12.03,
+  "longitude": 108.435,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu du lịch Langbiang, giữa chân núi và đồi Ra-đa",
+  "summaryVi": "Cụm núi cao nhất quanh Đà Lạt, đỉnh núi Bà cao 2.167 mét, gắn với chuyện tình của K'Lang và H'Biang.",
+  "summaryEn": "The mountain massif overlooking Đà Lạt, rising to 2,167 metres, named after two lovers from a K'Ho legend.",
+  "storyVi": "Chiếc xe Jeep lắc lư leo lên con đường nhựa xuyên rừng thông. Đến đồi Ra-đa, gió thổi lạnh buốt, dưới chân là thung lũng và hồ nước, xa xa là những mái nhà Đà Lạt.\n\nNúi Langbiang là cụm núi cao cách trung tâm Đà Lạt khoảng 12 km, được ví như nóc nhà của thành phố. Hai đỉnh cao nhất là núi Bà cao 2.167 mét và núi Ông cao 2.124 mét. Nhìn từ trung tâm Đà Lạt, núi Bà nằm bên trái, núi Ông bên phải. Trong khu du lịch còn có đồi Ra-đa cao 1.929 mét, nơi du khách thường dừng chân.\n\nTên núi ghép từ tên chàng K'Lang, người Lát, và nàng H'Biang, người Chil, theo truyền thuyết của người K'Ho. Vì luật tục giữa hai bộ tộc, họ không được lấy nhau. H'Biang chết khi đỡ mũi tên tẩm thuốc độc nhắm vào K'Lang. Nước mắt K'Lang chảy thành dòng suối Đạ Nhim. Hối hận, cha của Biang thống nhất các bộ tộc thành dân tộc K'Ho, và mộ của hai người hóa thành hai ngọn núi nằm cạnh nhau.\n\nDưới chân núi là Thung lũng Trăm Năm, nơi từng tổ chức lễ kỷ niệm 100 năm Đà Lạt. Buổi tối có thể nghe kể chuyện, uống rượu cần bên lửa trại.\n\n**Mẹo nhỏ:** đi Jeep lên đồi Ra-đa nếu không muốn leo bộ. Trên cao rất lạnh và gió, nên mang áo khoác.",
+  "storyEn": "The jeep rattles up a paved road through the pine forest. At Radar Hill the wind is sharp and cold, and below you spread valleys, lakes and, in the distance, the rooftops of Đà Lạt.\n\nLangbiang is a mountain massif about 12 kilometres from central Đà Lạt, often called the roof of the city. Its two highest peaks are Bà mountain at 2,167 metres and Ông mountain at 2,124 metres. Within the tourist area, Radar Hill, at 1,929 metres, is where most visitors stop.\n\nThe name joins those of K'Lang, a young man of the Lát people, and H'Biang, a girl of the Chil, in a K'Ho legend. Forbidden to marry because of tribal customs, they ran away together. H'Biang died taking a poisoned arrow meant for K'Lang, and his tears became the Đạ Nhim stream. In remorse, her father united the tribes as the K'Ho people, and the lovers' graves became two peaks standing side by side.\n\nAt the foot of the mountain lies the Hundred Year Valley, where Đà Lạt celebrated its centenary. In the evening there are campfires, rice wine and storytelling.\n\n**A tip:** take a jeep to Radar Hill if you do not want to hike. It is cold and windy at the top, so bring a jacket.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_Langbiang"
+  ],
+  "images": [
+    {
+      "file": "_images/nui-langbiang-1.jpg",
+      "altVi": "Núi Langbiang",
+      "altEn": "Langbiang Mountain",
+      "credit": "Tilamdong",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Langbiang_Mountain.JPG"
+    },
+    {
+      "file": "_images/nui-langbiang-2.jpg",
+      "altVi": "Toàn cảnh nhìn từ đỉnh Langbiang",
+      "altEn": "The view from the top of Langbiang",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tr%C3%AAn_%C4%90%E1%BB%89nh_Langbiang_(9267243818).jpg"
+    },
+    {
+      "file": "_images/nui-langbiang-3.jpg",
+      "altVi": "Thung lũng Trăm Năm dưới chân núi Langbiang",
+      "altEn": "The Hundred Year Valley at the foot of Langbiang",
+      "credit": "Tilamdong",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thung_Lung_Tram_Nam.JPG"
+    }
+  ]
+}

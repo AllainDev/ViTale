@@ -1,0 +1,36 @@
+{
+  "provinceCode": "TH",
+  "slug": "khu-di-tich-lam-kinh",
+  "placeType": "complex",
+  "nameVi": "Khu di tích Lam Kinh",
+  "nameEn": "Lam Kinh Historical Site",
+  "latitude": 19.9299,
+  "longitude": 105.4071,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng vào khu di tích Lam Kinh",
+  "summaryVi": "Kinh thành thứ hai do Lê Thái Tổ dựng trên quê hương Lam Sơn sau khi đánh đuổi quân Minh.",
+  "summaryEn": "The second capital built by Emperor Lê Lợi in his home region after driving out the Ming, and the resting place of Lê kings.",
+  "storyVi": "Phía sau là núi Dầu, phía trước là dòng sông Chu lững lờ. Giữa những rặng cây cổ thụ, nền cũ của sân rồng và chính điện trải dài theo trục nam – bắc, gợi lại quy mô của một kinh thành xưa.\n\nLam Kinh gắn với Lê Lợi, người lãnh đạo khởi nghĩa Lam Sơn suốt 10 năm (1418–1428) đánh đuổi quân Minh. Sau khi lên ngôi hoàng đế, đóng đô ở Đông Kinh (Thăng Long), vua Lê Thái Tổ cho xây dựng trên quê hương Lam Sơn một kinh thành gọi là Lam Kinh, hay Tây Kinh.\n\nHoàng thành, cung điện và Thái miếu được bố trí theo trục nam – bắc trên một khoảng đồi có hình chữ Vương. Tường thành dài 314 mét, rộng 254 mét, tường phía bắc hình cánh cung. Dấu tích khảo cổ cho thấy nơi đây từng có Ngọ môn, sân rồng, chính điện và khu Thái miếu nguy nga. Toàn khu di tích rộng khoảng 30 héc-ta, được xếp hạng di tích quốc gia từ năm 1962 và di tích quốc gia đặc biệt năm 2012.\n\nĐừng bỏ qua khu lăng mộ các vua Lê với những tượng đá voi, tê giác, ngựa, quan hầu được tạc từ thế kỷ 15, nay một số được trưng bày tại bảo tàng ở Hà Nội.\n\n**Mẹo nhỏ:** khu di tích rộng và nhiều bóng cây, nên đi vào buổi sáng. Mang mũ và nước vì phải đi bộ khá nhiều.",
+  "storyEn": "Behind rises Dầu mountain, in front flows the slow Chu River. Among old trees, the foundations of a royal courtyard and throne hall stretch along a north–south axis, hinting at the scale of a lost capital.\n\nLam Kinh is the story of Lê Lợi, who led the ten-year Lam Sơn uprising that drove the Ming out of Vietnam in 1428. After crowning himself Emperor Lê Thái Tổ and ruling from Thăng Long, he built a second capital in his home region, called Lam Kinh, the capital of Lam Sơn.\n\nThe citadel, palaces and ancestral temple were laid out on a low hill, enclosed by walls 314 metres long and 254 metres wide. Archaeology shows there was once a great gate, a royal courtyard, a main hall and a temple complex. The whole site covers about 30 hectares and became a special national heritage site in 2012.\n\nThe tombs of Lê emperors are guarded by stone elephants, rhinos, horses and officials carved in the fifteenth century; some originals are now in museums in Hanoi.\n\n**A tip:** the site is large and shady, best explored in the morning. Bring water, there is a fair amount of walking.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Lam_Kinh"
+  ],
+  "images": [
+    {
+      "file": "_images/khu-di-tich-lam-kinh-1.jpg",
+      "altVi": "Tượng đá voi, tê giác, ngựa từ lăng Lê Lợi, trưng bày tại bảo tàng",
+      "altEn": "Stone elephant, rhino and horse from Lê Lợi's tomb, now in a museum",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Elephant,_rhino,_and_horse,_Le_Loi_mausoleum,_Thanh_Hoa_province,_1433_AD,_stone_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC04853.JPG"
+    },
+    {
+      "file": "_images/khu-di-tich-lam-kinh-2.jpg",
+      "altVi": "Bản sao tấm bia thời Lê năm 1433",
+      "altEn": "A copy of the 1433 Lê dynasty stele",
+      "credit": "Gary Todd from Xinzheng, China",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Le_Dynasty_Stele,_1433,_Copy_(9738952790).jpg"
+    }
+  ]
+}

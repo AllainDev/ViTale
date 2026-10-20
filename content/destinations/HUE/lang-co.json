@@ -1,0 +1,44 @@
+{
+  "provinceCode": "HUE",
+  "slug": "lang-co",
+  "placeType": "town",
+  "nameVi": "Vịnh Lăng Cô",
+  "nameEn": "Lăng Cô Bay",
+  "latitude": 16.251,
+  "longitude": 108.073,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Bãi tắm Lăng Cô, dưới chân đèo Hải Vân",
+  "summaryVi": "Dải cát giữa biển và đầm Lập An dưới chân đèo Hải Vân, với bãi tắm đẹp và làng chài yên bình.",
+  "summaryEn": "A sandy strip between the sea and Lập An lagoon at the foot of the Hải Vân Pass.",
+  "storyVi": "Từ đèo Hải Vân nhìn xuống, Lăng Cô hiện ra như một dải cát mảnh kẹp giữa hai màu nước: một bên là biển xanh thẫm, một bên là đầm Lập An phẳng lặng soi bóng núi.\n\nLăng Cô nằm dưới chân đèo Hải Vân, cách trung tâm Huế khoảng 60 km về phía nam. Nơi đây nổi tiếng với bãi tắm đẹp của vịnh Lăng Cô, bãi cát dài với nhiều khu nghỉ dưỡng, gần cảng nước sâu Chân Mây. Quốc lộ 1A và đường sắt Bắc – Nam đều chạy qua đây, nên rất tiện ghé lại trên hành trình Huế – Đà Nẵng.\n\nDân cư tập trung trên đồi cát hẹp và ven đầm Lập An, sống bằng nghề đánh bắt, nuôi trồng thủy sản, dịch vụ và nông nghiệp. Phía tây đầm là chân núi Phú Gia, tạo nên một khung cảnh sơn thủy hữu tình.\n\nBuổi sáng, bạn có thể ra bãi biển ngắm thuyền đánh cá cập bến; chiều đến, đi dọc đầm Lập An ngắm hoàng hôn và thưởng thức hải sản tươi.\n\n**Mẹo nhỏ:** mùa đẹp nhất là từ tháng 4 đến tháng 8, biển êm và nắng ráo. Nếu đi xe máy, hãy chọn đường đèo Hải Vân thay vì hầm để ngắm toàn cảnh vịnh từ trên cao.",
+  "storyEn": "From the Hải Vân Pass, Lăng Cô looks like a thin ribbon of sand between two colours of water: the deep blue sea on one side and the still Lập An lagoon reflecting the mountains on the other.\n\nLăng Cô sits at the foot of the Hải Vân Pass, about 60 kilometres south of central Huế. It is known for its long beach and resorts, close to the deep-water port of Chân Mây. Both Highway 1 and the north–south railway pass through, which makes it an easy stop between Huế and Đà Nẵng.\n\nMost people live along the narrow sand bar and the shores of the lagoon, working in fishing, aquaculture, small businesses and farming. Behind the lagoon rise the slopes of Phú Gia mountain.\n\nIn the morning, watch fishing boats come in on the beach; in the evening, walk along the lagoon at sunset and try the fresh seafood.\n\n**A tip:** the best season is roughly April to August, when the sea is calm. If you travel by motorbike, take the road over the Hải Vân Pass rather than the tunnel, for the view over the bay.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/V%E1%BB%8Bnh_L%C4%83ng_C%C3%B4"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-co-1.jpg",
+      "altVi": "Thuyền đánh cá neo trên bãi cát ở vịnh Lăng Cô",
+      "altEn": "Wooden fishing boats on a sandbar in Lăng Cô Bay",
+      "credit": "lumoplank",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lang_Co_Bay_-_Langco1392.jpg"
+    },
+    {
+      "file": "_images/lang-co-2.jpg",
+      "altVi": "Toàn cảnh Lăng Cô nhìn từ điểm ngắm cảnh",
+      "altEn": "Lăng Cô from a viewpoint",
+      "credit": "Edgardo W. Olivera from Montevideo, Uruguay",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mirador_de_Lang_Co,_Vietnam_(29537339568).jpg"
+    },
+    {
+      "file": "_images/lang-co-3.jpg",
+      "altVi": "Thị trấn Lăng Cô bên đầm",
+      "altEn": "Lăng Cô town by the lagoon",
+      "credit": "Gary Todd",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_C%C3%B4_township.jpg"
+    }
+  ]
+}

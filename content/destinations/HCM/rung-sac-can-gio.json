@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "rung-sac-can-gio",
+  "placeType": "vast",
+  "nameVi": "Rừng ngập mặn Cần Giờ",
+  "nameEn": "Cần Giờ Mangrove Forest",
+  "latitude": 10.5011,
+  "longitude": 106.8676,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu du lịch rừng Sác Cần Giờ",
+  "summaryVi": "Khu dự trữ sinh quyển thế giới đầu tiên của Việt Nam, rừng ngập mặn được trồng lại sau chiến tranh.",
+  "summaryEn": "Vietnam's first UNESCO biosphere reserve, a vast mangrove forest replanted after the war.",
+  "storyVi": "Thuyền len lỏi giữa những rặng đước, rễ cây chằng chịt cắm xuống bùn. Trên cành, đàn khỉ đuôi dài nhìn xuống tò mò, còn chim cò lặng lẽ kiếm mồi trên bãi lầy khi thủy triều rút.\n\nRừng ngập mặn Cần Giờ, còn gọi là Rừng Sác, nằm ở cửa ngõ đông nam Thành phố Hồ Chí Minh, cách trung tâm khoảng 60 km. Khu rừng hình thành trên vùng châu thổ cửa sông Đồng Nai, Sài Gòn và Vàm Cỏ. Tổng diện tích khu dự trữ sinh quyển là 75.740 ha.\n\nTrước chiến tranh, Cần Giờ là rừng ngập mặn với hệ động thực vật phong phú nhưng bị tàn phá nặng nề. Từ năm 1979, thành phố phát động chiến dịch trồng lại rừng. Nhờ công sức của lực lượng thanh niên xung phong và người dân Cần Giờ, hơn 31.000 ha đã được phủ xanh trở lại. Ngày 21 tháng 1 năm 2000, UNESCO công nhận đây là khu dự trữ sinh quyển thế giới đầu tiên của Việt Nam.\n\nRừng là hệ sinh thái trung gian giữa nước ngọt và nước mặn, giữa đất liền và biển. Nơi đây có đàn khỉ đuôi dài nổi tiếng cùng nhiều loài chim, cò.\n\n**Mẹo nhỏ:** cất kỹ kính, mũ, túi xách khi đến khu có khỉ, vì chúng rất hay giật đồ. Mang thuốc chống muỗi và kiểm tra lịch thủy triều.",
+  "storyEn": "The boat threads its way between mangrove trees whose tangled roots plunge into the mud. Long-tailed macaques peer down curiously from the branches, while egrets hunt quietly on the mudflats as the tide goes out.\n\nThe Cần Giờ mangrove forest, also called Rừng Sác, lies at the south-eastern edge of Ho Chi Minh City, about 60 kilometres from the centre, on the estuaries of the Đồng Nai, Saigon and Vàm Cỏ rivers. The biosphere reserve covers 75,740 hectares.\n\nThe original forest was badly destroyed during the war. From 1979 the city launched a campaign to replant it, and thanks to young volunteers and local people, more than 31,000 hectares are green again. On 21 January 2000, UNESCO recognised it as Vietnam's first biosphere reserve.\n\nThe forest sits between fresh water and salt, land and sea, and supports a rich mix of life, from its famous troops of macaques to many kinds of birds.\n\n**A tip:** put away glasses, hats and bags near the monkeys, as they grab things. Bring insect repellent and check the tides.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%E1%BA%A7n_Gi%E1%BB%9D_Mangrove_Forest",
+    "https://vi.wikipedia.org/wiki/Khu_d%E1%BB%B1_tr%E1%BB%AF_sinh_quy%E1%BB%83n_r%E1%BB%ABng_ng%E1%BA%ADp_m%E1%BA%B7n_C%E1%BA%A7n_Gi%E1%BB%9D"
+  ],
+  "images": [
+    {
+      "file": "_images/rung-sac-can-gio-1.jpg",
+      "altVi": "Rừng ngập mặn Cần Giờ",
+      "altEn": "The Cần Giờ mangrove forest",
+      "credit": "Genghiskhanviet",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:CangioBioReserve.JPG"
+    },
+    {
+      "file": "_images/rung-sac-can-gio-2.jpg",
+      "altVi": "Thực vật rừng Sác Cần Giờ",
+      "altEn": "Mangrove plants at Cần Giờ",
+      "credit": "Lưu Ly (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BB%ABng_S%C3%A1c_-_3.jpg"
+    },
+    {
+      "file": "_images/rung-sac-can-gio-3.jpg",
+      "altVi": "Rừng đước ở Cần Giờ",
+      "altEn": "Mangroves at Cần Giờ",
+      "credit": "Lưu Ly (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:R%E1%BB%ABng_S%C3%A1c_-_2.jpg"
+    }
+  ]
+}

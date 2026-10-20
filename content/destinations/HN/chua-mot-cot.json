@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HN",
+  "slug": "chua-mot-cot",
+  "placeType": "spot",
+  "nameVi": "Chùa Một Cột",
+  "nameEn": "One Pillar Pagoda",
+  "latitude": 21.0358,
+  "longitude": 105.8336,
+  "radiusMeters": 150,
+  "checkinPointNote": "Bờ hồ sen vuông, trước bậc thang dẫn lên điện thờ",
+  "summaryVi": "Ngôi điện nhỏ trên một cột trụ giữa hồ sen, dựng từ thời Lý năm 1049, nay là biểu tượng của Hà Nội.",
+  "summaryEn": "A small shrine perched on a single pillar in a lotus pond, first built in 1049 and now one of Hanoi's best-loved symbols.",
+  "storyVi": "Giữa một hồ nước vuông nhỏ, ngôi điện gỗ mái cong đứng trên đúng một cột trụ, trông như một bông sen vừa nhô lên khỏi mặt nước. Đó là Liên Hoa Đài, phần nổi tiếng nhất của chùa Diên Hựu, tức ngôi chùa “phúc lành dài lâu”.\n\nTương truyền năm 1049, vua Lý Thái Tông nằm mơ thấy Phật bà Quan Âm ngồi trên tòa sen dắt vua lên tòa. Nhà sư Thiền Tuệ khuyên vua dựng một cột như trong giấc mộng, đặt tòa sen thờ Quan Âm lên trên. Đến năm 1105, vua Lý Nhân Tông sửa chùa đẹp hơn, đào hồ Linh Chiểu bao quanh đài sen và bắc cầu vồng đi qua.\n\nCông trình đã được sửa đi sửa lại qua nhiều triều đại. Ngày 11 tháng 9 năm 1954, khi rút khỏi Hà Nội, quân Pháp phá hủy ngôi chùa. Năm 1955, kiến trúc sư Nguyễn Bá Lăng dựng lại theo kiến trúc để lại từ thời Nguyễn, chính là ngôi điện bạn thấy hôm nay.\n\nChùa nhỏ, đi vài phút là hết, nên hãy dành thời gian đứng bên hồ ngắm những lớp mái chồng lên nhau và các đầu rồng ở góc mái.\n\n**Mẹo nhỏ:** đến sớm buổi sáng để tránh đoàn khách đông. Chùa nằm sát khu Lăng Chủ tịch Hồ Chí Minh, nên ăn mặc kín đáo và đi nhẹ nói khẽ.",
+  "storyEn": "In the middle of a small square pond stands a wooden shrine with curved roofs, balanced on a single pillar like a lotus rising out of the water. This is Liên Hoa Đài, the lotus pedestal, the best-known part of a temple called Diên Hựu, the pagoda of extended blessings.\n\nThe story goes that in 1049 Emperor Lý Thái Tông dreamt of the bodhisattva Quan Âm seated on a lotus, leading him up onto it. A monk named Thiền Tuệ advised him to raise a pillar just as in the dream and set a lotus shrine for Quan Âm on top. In 1105 Emperor Lý Nhân Tông enlarged the temple and dug a pond around the pillar, crossed by arched bridges.\n\nThe shrine was repaired many times over the centuries. On 11 September 1954, as French troops withdrew from Hanoi, they destroyed it. The architect Nguyễn Bá Lăng rebuilt it in 1955, following the design handed down from the Nguyễn period.\n\nIt only takes a few minutes to walk around, so slow down and look at the layered roofs and the dragon heads on the corners.\n\n**A tip:** come early in the morning before the tour groups. The pagoda sits next to the Ho Chi Minh Mausoleum complex, so dress modestly.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/One_Pillar_Pagoda",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_M%E1%BB%99t_C%E1%BB%99t"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-mot-cot-1.jpg",
+      "altVi": "Chùa Một Cột trên cột trụ giữa hồ sen",
+      "altEn": "The One Pillar Pagoda on its pillar in the lotus pond",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:One_Pillar_Pagoda_-_Hanoi,_Vietnam_-_DSC03503.JPG"
+    },
+    {
+      "file": "_images/chua-mot-cot-2.jpg",
+      "altVi": "Mái cong của Liên Hoa Đài nhìn từ bờ hồ",
+      "altEn": "The curved roofs of the lotus pedestal seen from the pond",
+      "credit": "norchas",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:One_Pillar_Pagoda_(6598025103).jpg"
+    },
+    {
+      "file": "_images/chua-mot-cot-3.jpg",
+      "altVi": "Chùa Một Cột giữa vườn cây",
+      "altEn": "The pagoda among the trees of its garden",
+      "credit": "thalling55",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:One_Pillar_Pagoda,_Hanoi_(1345321938).jpg"
+    }
+  ]
+}

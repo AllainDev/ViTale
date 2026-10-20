@@ -1,0 +1,36 @@
+{
+  "provinceCode": "CT",
+  "slug": "ben-ninh-kieu",
+  "placeType": "spot",
+  "nameVi": "Bến Ninh Kiều",
+  "nameEn": "Ninh Kiều Wharf",
+  "latitude": 10.034,
+  "longitude": 105.788,
+  "radiusMeters": 400,
+  "checkinPointNote": "Công viên Ninh Kiều, bờ sông Hậu",
+  "summaryVi": "Bến sông bên ngã ba sông Hậu và sông Cần Thơ, biểu tượng của Cần Thơ từ thế kỷ 19.",
+  "summaryEn": "A riverside park where the Cần Thơ River meets the Hậu River, the symbol of Cần Thơ since the nineteenth century.",
+  "storyVi": "Chiều xuống, gió sông Hậu thổi mát rượi, những chiếc ghe, tàu du lịch nối nhau cập bến. Người dân ra công viên đi dạo, ngồi trên ghế đá nhìn dòng sông rộng mênh mông và cây cầu đi bộ sáng đèn.\n\nBến Ninh Kiều nằm bên bờ phải sông Hậu, ngay ngã ba sông Hậu và sông Cần Thơ. Chưa có tài liệu ghi rõ bến hình thành từ khi nào. Xưa kia đây là bến sông đầu chợ Cần Thơ. Theo một giai thoại, Nguyễn Ánh khi đi thuyền qua đây vào ban đêm, nghe tiếng ngâm thơ, đàn sáo vọng lại, đã khen cảnh sông nước hữu tình và đặt tên sông là Cầm Thi giang.\n\nSau năm 1876, người Pháp kè đá xây gạch dọc bờ sông, gọi là Quai de Commerce, tức bến thương mại. Người dân quen gọi là bến Hàng Dương vì dọc bờ có hàng cây dương, hay bến Lê Lợi theo tên con đường ven sông. Khoảng năm 1957, bến được đổi tên thành Ninh Kiều và lập công viên cây kiểng, bến dạo mát.\n\nNgày nay, bến Ninh Kiều là nơi đi dạo, ngắm sông, và là điểm xuất phát của các chuyến thuyền đi chợ nổi Cái Răng.\n\n**Mẹo nhỏ:** muốn đi chợ nổi, hãy đặt thuyền ở bến từ tối hôm trước và xuất phát khoảng 5 giờ sáng. Buổi tối nên dạo bờ sông khi đèn đã lên.",
+  "storyEn": "In the late afternoon a cool wind blows off the Hậu River, and boats and tour vessels pull up one after another. Local people stroll through the park or sit on stone benches, looking out over the wide river and the lit-up footbridge.\n\nNinh Kiều Wharf lies on the right bank of the Hậu River, where the Cần Thơ River joins it. No one knows exactly when it began; it was once the landing at the head of Cần Thơ market. One story says that Nguyễn Ánh, passing by boat one night, heard poetry and music drifting across the water and named the river after it.\n\nAfter 1876 the French lined the bank with stone and called it the Quai de Commerce. Locals knew it as the Casuarina Wharf for the trees along the bank. Around 1957 it was renamed Ninh Kiều and laid out as a garden and promenade.\n\nToday it is the place to walk by the river, and the starting point for boat trips to the Cái Răng floating market.\n\n**A tip:** to visit the floating market, book a boat at the wharf the evening before and leave around 5 am. Come back at night for a walk once the lights are on.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/B%E1%BA%BFn_Ninh_Ki%E1%BB%81u"
+  ],
+  "images": [
+    {
+      "file": "_images/ben-ninh-kieu-1.jpg",
+      "altVi": "Bến Ninh Kiều buổi sáng",
+      "altEn": "Ninh Kiều Wharf in the morning",
+      "credit": "huynhloc",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_Ninh_Kieu_(32514299085).jpg"
+    },
+    {
+      "file": "_images/ben-ninh-kieu-2.jpg",
+      "altVi": "Bến Ninh Kiều bên sông Hậu",
+      "altEn": "Ninh Kiều Wharf on the Hậu River",
+      "credit": "Phương Huy at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%E1%BA%BFn_Ninh_Ki%E1%BB%81u,_C%E1%BA%A7n_Th%C6%A1.JPG"
+    }
+  ]
+}

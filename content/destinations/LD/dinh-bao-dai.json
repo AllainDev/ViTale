@@ -1,0 +1,45 @@
+{
+  "provinceCode": "LD",
+  "slug": "dinh-bao-dai",
+  "placeType": "complex",
+  "nameVi": "Dinh III (Dinh Bảo Đại)",
+  "nameEn": "Bảo Đại's Summer Palace (Dinh III)",
+  "latitude": 11.9302,
+  "longitude": 108.4297,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước biệt điện Dinh III",
+  "summaryVi": "Biệt điện mùa hè của vua Bảo Đại giữa rừng thông Đà Lạt, xây từ năm 1933 đến 1938.",
+  "summaryEn": "The summer residence of Emperor Bảo Đại in the pine forests of Đà Lạt, built between 1933 and 1938.",
+  "storyVi": "Con đường dốc dẫn qua rừng thông, mở ra một tòa nhà màu vàng nhạt mái bằng đứng giữa vườn hoa. Bên trong, những căn phòng vẫn giữ nguyên bàn ghế, giường ngủ, như thể gia đình nhà vua vừa đi vắng.\n\nDinh III, còn gọi là Dinh Bảo Đại, được xây trong khoảng 1933 đến 1938, là nơi gia đình vua Bảo Đại sống và làm việc mỗi khi lên Đà Lạt. Dinh do hai kiến trúc sư người Pháp Paul Veysseyre và Arthur Kruze thiết kế, nằm giữa rừng Ái Ân, trên ngọn đồi mà quy hoạch Đà Lạt của Ernest Hébrard dành cho dinh toàn quyền.\n\nTầng trệt là nơi hội họp, yến tiệc, tiếp khách, với văn phòng của vua và thư viện. Ở phòng khánh tiết vẫn còn bức tranh đền Angkor Wat do hoàng thân Sihanouk tặng. Tầng trên dành cho gia đình, có phòng ngủ của vua, hoàng hậu Nam Phương và các hoàng tử, công chúa. Phòng của thái tử Bảo Long được trang hoàng toàn màu vàng. Ngoài phòng ngủ của vua có lầu Vọng Nguyệt để ngắm trăng.\n\nSau khi Bảo Đại sang Pháp, dinh trở thành nơi nghỉ mát của chính quyền Ngô Đình Diệm rồi Nguyễn Văn Thiệu. Ngày nay, dinh mở cửa đón khách tham quan.\n\n**Mẹo nhỏ:** đi vào buổi sáng để tránh đông. Dành thời gian dạo khu vườn phía trước và phía sau dinh.",
+  "storyEn": "A sloping drive through the pine trees opens onto a pale yellow, flat-roofed villa set among flower gardens. Inside, the rooms still hold their furniture and beds, as if the royal family had only just stepped out.\n\nDinh III, also known as Bảo Đại's Palace, was built between 1933 and 1938 as the summer home and working residence of the last emperor of the Nguyễn dynasty and his family. Designed by the French architects Paul Veysseyre and Arthur Kruze, it stands on a hilltop in the Ái Ân forest, a site that the planner Ernest Hébrard had reserved for the governor general.\n\nThe ground floor was used for meetings, banquets and receiving guests, with the emperor's office and library. In the reception room hangs a painting of Angkor Wat, a gift from Prince Sihanouk of Cambodia. Upstairs were the family rooms, including those of Empress Nam Phương and Crown Prince Bảo Long, whose room is decorated entirely in imperial yellow. Outside the emperor's bedroom is a terrace for watching the moon.\n\nAfter Bảo Đại left for France, the palace became a retreat for South Vietnamese leaders. Today it is open to visitors.\n\n**A tip:** come in the morning to avoid crowds, and leave time for the gardens.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dinh_III",
+    "https://vi.wikipedia.org/wiki/Dinh_III"
+  ],
+  "images": [
+    {
+      "file": "_images/dinh-bao-dai-1.jpg",
+      "altVi": "Mặt tiền Dinh III giữa rừng thông",
+      "altEn": "The façade of Dinh III among the pines",
+      "credit": "Diane Selwyn (talk)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_Dai's_Summer_Palace_00.jpg"
+    },
+    {
+      "file": "_images/dinh-bao-dai-2.jpg",
+      "altVi": "Biệt điện mùa hè của vua Bảo Đại",
+      "altEn": "Bảo Đại's summer palace",
+      "credit": "Diane Selwyn (talk)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bao_Dai's_Summer_Palace_02.jpg"
+    },
+    {
+      "file": "_images/dinh-bao-dai-3.jpg",
+      "altVi": "Vườn hoa Dinh III",
+      "altEn": "The gardens of Dinh III",
+      "credit": "Diane Selwyn (talk)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Garden,_Bao_Dai's_Summer_Palace.JPG"
+    }
+  ]
+}

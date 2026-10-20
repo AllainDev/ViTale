@@ -1,0 +1,44 @@
+{
+  "provinceCode": "LD",
+  "slug": "hai-dang-ke-ga",
+  "placeType": "complex",
+  "nameVi": "Hải đăng Kê Gà",
+  "nameEn": "Kê Gà Lighthouse",
+  "latitude": 10.696,
+  "longitude": 107.9913,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân hải đăng trên đảo Kê Gà",
+  "summaryVi": "Ngọn hải đăng bằng đá do người Pháp xây cuối thế kỷ 19 trên mũi Kê Gà, gần Phan Thiết.",
+  "summaryEn": "A stone lighthouse built by the French at the end of the nineteenth century on Kê Gà cape, south of Phan Thiết.",
+  "storyVi": "Từ bờ nhìn ra, ngọn tháp đá trắng đứng trên một hòn đảo nhỏ, giữa những tảng đá hoa cương vàng rực. Lội qua bãi đá hoặc đi thuyền ra đảo, bạn sẽ đi giữa hai hàng cây sứ già tỏa bóng dẫn tới chân tháp.\n\nHải đăng Kê Gà, hay Khe Gà, nằm ở mũi Kê Gà, xã Tân Thành. Từ xưa, mũi đất này là một vị trí hiểm yếu trên vùng biển từ Phan Rang đi Vũng Tàu, nhiều thuyền buôn bị đắm vì không xác định được vị trí. Người Pháp cho xây hải đăng từ tháng 2 năm 1897 đến cuối năm 1898, đưa vào hoạt động năm 1900. Hải đăng được Trung tâm sách kỷ lục Việt Nam ghi nhận là ngọn hải đăng cao nhất và cổ xưa nhất Việt Nam.\n\nTháp xây bằng đá, cao 35 mét, ngọn đèn ở độ cao 65 mét so với mặt biển, chiếu sáng xa khoảng 22 hải lý. Những khối đá được đẽo sẵn thành từng ô vuông vức, lắp khít với nhau. Bên trong có 183 bậc thang xoắn ốc bằng thép dẫn lên đỉnh. Trước cửa hải đăng có một tấm đá hoa cương khắc năm 1899. Gần đó vẫn còn nghĩa địa của những người đã mất khi xây dựng công trình.\n\nCó hai cách giải thích tên gọi: mũi đất có khe giống mỏ gà, hoặc vì xưa nơi đây có nhiều gà rừng.\n\n**Mẹo nhỏ:** hỏi giờ thủy triều trước khi đi. Leo 183 bậc thang khá mệt, nên mang nước.",
+  "storyEn": "From the shore you can see it: a white stone tower on a small island, rising above boulders of golden granite. Cross over by boat and walk between two rows of old frangipani trees to the foot of the tower.\n\nKê Gà Lighthouse stands on Kê Gà cape, south-west of Phan Thiết. For centuries this headland was a danger to ships sailing between Phan Rang and Vũng Tàu, and many trading vessels were wrecked here. The French built the lighthouse between February 1897 and late 1898, and it began operating in 1900. A Vietnamese record book lists it as the country's tallest and oldest lighthouse.\n\nThe stone tower is 35 metres tall, with its lamp 65 metres above the sea, visible for about 22 nautical miles. Its blocks were cut to shape in advance and fitted precisely together. Inside, 183 steel steps spiral up to the top. A granite slab by the entrance is carved with the year 1899, and nearby is a small cemetery for workers who died during construction.\n\nThere are two stories behind the name: either the headland is shaped like a rooster's beak, or the area was once home to wild chickens.\n\n**A tip:** check the tide times before you go. The 183 steps are tiring, so bring water.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/H%E1%BA%A3i_%C4%91%C4%83ng_K%C3%AA_G%C3%A0"
+  ],
+  "images": [
+    {
+      "file": "_images/hai-dang-ke-ga-1.jpg",
+      "altVi": "Hải đăng Kê Gà trên đảo",
+      "altEn": "Kê Gà Lighthouse on its island",
+      "credit": "Hưng Hồ Bá from 08 Bạch Đằng TP Huế, Việt Nam",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ke_Ga_lighthouse_(28734911362).jpg"
+    },
+    {
+      "file": "_images/hai-dang-ke-ga-2.jpg",
+      "altVi": "Tháp đèn bằng đá của hải đăng Kê Gà",
+      "altEn": "The stone tower of Kê Gà Lighthouse",
+      "credit": "Tokeisan (thảo luận)",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%E1%BA%A3i_%C4%91%C4%83ng_K%C3%AA_G%C3%A0_-_B%C3%ACnh_Thu%E1%BA%ADn.JPG"
+    },
+    {
+      "file": "_images/hai-dang-ke-ga-3.jpg",
+      "altVi": "Hải đăng Kê Gà nhìn từ đảo",
+      "altEn": "Kê Gà Lighthouse seen from the island",
+      "credit": "Hưng Hồ Bá from 08 Bạch Đằng TP Huế, Việt Nam",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ke_Ga_lighthouse_(28222336734).jpg"
+    }
+  ]
+}

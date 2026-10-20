@@ -1,0 +1,37 @@
+{
+  "provinceCode": "TQ",
+  "slug": "cot-co-lung-cu",
+  "placeType": "spot",
+  "nameVi": "Cột cờ Lũng Cú",
+  "nameEn": "Lũng Cú Flag Tower",
+  "latitude": 23.3679,
+  "longitude": 105.3156,
+  "radiusMeters": 150,
+  "checkinPointNote": "Chân cột cờ trên đỉnh núi Rồng",
+  "summaryVi": "Cột cờ quốc gia trên đỉnh núi Rồng cao khoảng 1.470 mét, gần điểm cực Bắc Việt Nam, với lá cờ rộng 54 mét vuông.",
+  "summaryEn": "A national flag tower on Dragon Mountain near Vietnam's northernmost point, flying a 54-square-metre flag.",
+  "storyVi": "Leo hết những bậc đá cuối cùng, gió thổi mạnh đến mức lá cờ đỏ trên đỉnh cột kêu phần phật. Dưới chân là núi non trùng điệp, xen giữa là những thửa ruộng bậc thang và bản làng người Mông.\n\nCột cờ Lũng Cú đứng trên đỉnh Lũng Cú, còn gọi là núi Rồng, cao khoảng 1.470 mét so với mực nước biển, cách điểm cực Bắc Việt Nam khoảng 3,3 km theo đường chim bay. Từ đỉnh cột nhìn xuống có hai ao nước ở hai bên núi, quanh năm không cạn, được gọi là mắt rồng.\n\nTheo sử sách, cột cờ đầu tiên được dựng từ thời Lý Thường Kiệt, chỉ bằng một thân cây sa mộc. Cột được xây lại năm 1887 và trùng tu nhiều lần sau đó. Cột cờ hiện nay hình bát giác, cao hơn 33 mét, khánh thành ngày 25 tháng 9 năm 2010. Bệ cột có 8 mặt phù điêu đá xanh mô phỏng hoa văn trống đồng Đông Sơn. Lá cờ trên đỉnh rộng 54 mét vuông, tượng trưng cho 54 dân tộc Việt Nam.\n\nTương truyền, sau khi đánh thắng quân xâm lược phương Bắc, vua Quang Trung cho đặt ở đây một chiếc trống đồng lớn. Vì thế có thuyết cho rằng Lũng Cú đọc chệch từ Long Cổ, nghĩa là trống của vua.\n\n**Mẹo nhỏ:** đường lên có 839 bậc đá, nên đi chậm và mang áo gió. Cờ được thay mới khoảng mỗi tuần vì gió trên đỉnh rất mạnh.",
+  "storyEn": "As you climb the last stone steps, the wind gets so strong that the huge red flag on top snaps and cracks. Below, mountain ridges roll away in every direction, with terraced fields and Hmong villages tucked between them.\n\nThe Lũng Cú Flag Tower stands on the summit of Lũng Cú, also called Dragon Mountain, at around 1,470 metres. It was built to mark the far north of Vietnam, though the true northernmost point on the border lies about 3.3 kilometres further on. From the top you can see two small ponds on either side of the mountain that never dry up; locals call them the dragon's eyes.\n\nA flagpole has stood here in some form for centuries. The current octagonal tower, more than 30 metres high, opened in 2010. Its base is decorated with stone reliefs inspired by the patterns of Đông Sơn bronze drums, and the flag at the top measures 54 square metres, one for each of Vietnam's 54 ethnic groups.\n\nThe border guards at the foot of the mountain replace the flag roughly every week, because the wind wears it out so quickly.\n\n**A tip:** there are 839 steps to the top, so take it slowly, and bring a windproof jacket even in summer.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Lung_Cu_Flag_Tower",
+    "https://vi.wikipedia.org/wiki/C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA"
+  ],
+  "images": [
+    {
+      "file": "_images/cot-co-lung-cu-1.jpg",
+      "altVi": "Cột cờ Lũng Cú trên đỉnh núi Rồng",
+      "altEn": "The Lũng Cú Flag Tower on Dragon Mountain",
+      "credit": "vi:User:Leminhel",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA_-_H%C3%A0_Giang.JPG"
+    },
+    {
+      "file": "_images/cot-co-lung-cu-2.jpg",
+      "altVi": "Lá cờ Việt Nam trên đỉnh cột cờ Lũng Cú",
+      "altEn": "The Vietnamese flag on top of the tower",
+      "credit": "Leminhel at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C3%A1_c%E1%BB%9D_Vi%E1%BB%87t_Nam_tr%C3%AAn_%C4%91%E1%BB%89nh_C%E1%BB%99t_c%E1%BB%9D_L%C5%A9ng_C%C3%BA.JPG"
+    }
+  ]
+}

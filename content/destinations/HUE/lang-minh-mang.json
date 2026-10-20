@@ -1,0 +1,44 @@
+{
+  "provinceCode": "HUE",
+  "slug": "lang-minh-mang",
+  "placeType": "complex",
+  "nameVi": "Lăng Minh Mạng",
+  "nameEn": "Tomb of Emperor Minh Mạng",
+  "latitude": 16.3878,
+  "longitude": 107.5678,
+  "radiusMeters": 400,
+  "checkinPointNote": "Đại Hồng Môn, cổng chính vào lăng",
+  "summaryVi": "Lăng vua Minh Mạng gần ngã ba Bằng Lãng, cung điện và hồ nước cân đối dọc trục thần đạo hơn 700 mét.",
+  "summaryEn": "Emperor Minh Mạng's tomb, a perfectly symmetrical complex of halls, lakes and pines near the source of the Perfume River.",
+  "storyVi": "Mọi thứ ở lăng Minh Mạng đều cân đối: cổng, sân, điện, cầu, hồ nước nối nhau trên một trục thẳng tắp, hai bên là rừng thông và mặt hồ phẳng lặng phản chiếu mái ngói.\n\nLăng Minh Mạng, tên chữ là Hiếu Lăng, nằm trên núi Cẩm Kê gần ngã ba Bằng Lãng, nơi hai dòng Tả Trạch và Hữu Trạch hợp thành sông Hương, cách trung tâm Huế khoảng 12 km. Sau 14 năm cân nhắc chọn đất, năm 1840 vua Minh Mạng mới quyết định xây lăng ở đây. Nhà vua qua đời năm 1841, và vua Thiệu Trị tiếp tục công việc, đến năm 1843 thì hoàn thành, huy động tới mười nghìn thợ và lính.\n\nQuần thể gồm cung điện, lâu đài, đình tạ bố trí đăng đối trên ba trục song song, trong đó thần đạo ở giữa dài hơn 700 mét. Mở đầu là Đại Hồng Môn cao hơn 9 mét, tiếp đến Bái đình với hai hàng tượng quan văn võ, voi ngựa bằng đá. Hồ Trừng Minh chia làm hai nửa ôm lấy điện Sùng Ân. Người xưa ví hình thể lăng như một người nằm nghỉ, đầu gối lên núi, chân duỗi ra ngã ba sông.\n\n**Mẹo nhỏ:** lăng rộng và nhiều cây xanh, nên dành ít nhất một tiếng rưỡi để đi hết. Có thể kết hợp đi thuyền trên sông Hương đến lăng.",
+  "storyEn": "Everything at Minh Mạng's tomb is in balance: gates, courtyards, halls, bridges and lakes follow one another along a straight line, framed by pine trees and still water reflecting the tiled roofs.\n\nThe tomb, formally called Hiếu Lăng, sits on Cẩm Kê hill near the point where two streams join to form the Perfume River, about 12 kilometres from central Huế. Emperor Minh Mạng spent fourteen years deliberating before choosing the site in 1840. He died the following year, and his successor Thiệu Trị completed the work in 1843, with some ten thousand workers and soldiers.\n\nThe buildings are laid out symmetrically along three parallel axes, the central sacred way running for more than 700 metres. It begins at the Great Red Gate, over nine metres high, followed by a courtyard lined with stone mandarins, elephants and horses. Beyond, the two halves of Trừng Minh Lake wrap around the main temple. The whole layout is often compared to a person lying at rest, head on the hill and feet towards the river.\n\n**A tip:** the grounds are large and green, so allow at least an hour and a half. You can reach the tomb by boat along the Perfume River.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/L%C4%83ng_Minh_M%E1%BA%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-minh-mang-1.jpg",
+      "altVi": "Lầu Minh Lâu soi bóng xuống hồ",
+      "altEn": "Minh Lâu Pavilion reflected in the lake",
+      "credit": "Chainwit.",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_Minh_M%E1%BA%A1ng_-_Minh_L%C3%A2u_(2024)_-_img_02.jpg"
+    },
+    {
+      "file": "_images/lang-minh-mang-2.jpg",
+      "altVi": "Khung cảnh lăng Minh Mạng",
+      "altEn": "A view of Minh Mạng's tomb",
+      "credit": "Chainwit.",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_Minh_M%E1%BA%A1ng_-_Mausoleum_of_Emperor_Minh_M%E1%BA%A1ng_(2024)_-_img_09.jpg"
+    },
+    {
+      "file": "_images/lang-minh-mang-3.jpg",
+      "altVi": "Bửu thành, nơi đặt mộ vua",
+      "altEn": "The enclosed tomb mound",
+      "credit": "Chainwit.",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_Minh_M%E1%BA%A1ng_-_B%E1%BB%ADu_th%C3%A0nh_(2024)_-_img_06.jpg"
+    }
+  ]
+}

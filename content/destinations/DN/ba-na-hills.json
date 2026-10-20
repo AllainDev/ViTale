@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DN",
+  "slug": "ba-na-hills",
+  "placeType": "complex",
+  "nameVi": "Bà Nà",
+  "nameEn": "Bà Nà Hills",
+  "latitude": 15.9956,
+  "longitude": 107.9942,
+  "radiusMeters": 400,
+  "checkinPointNote": "Ga cáp treo trên đỉnh núi Chúa",
+  "summaryVi": "Khu nghỉ mát trên đỉnh núi Chúa cao 1.487 mét, được người Pháp khai phá từ năm 1901.",
+  "summaryEn": "A hilltop resort at 1,487 metres west of Đà Nẵng, first developed by the French in 1901.",
+  "storyVi": "Cabin cáp treo lướt qua những tán rừng già, mây trắng trôi ngang dưới chân. Chỉ sau vài chục phút, bạn đã từ cái nắng của đồng bằng lên tới đỉnh núi se lạnh.\n\nBà Nà nằm trên đỉnh núi Chúa thuộc dãy Trường Sơn, cách trung tâm Đà Nẵng khoảng 25 đến 30 km về phía tây nam, đỉnh cao 1.487 mét. Nhờ khí hậu mát mẻ quanh năm, nơi đây từ lâu được gọi là “Đà Lạt của miền Trung”. Tên Bà Nà được cho là bắt nguồn từ tiếng Chăm, gắn với nữ thần Po Inu Nagar mà người Chăm tôn thờ.\n\nNăm 1901, Toàn quyền Đông Dương Paul Doumer giao cho Đại úy Debay tìm một nơi có khí hậu như Đà Lạt để xây khu nghỉ dưỡng cho người Pháp. Tháng 4 năm 1901, Debay tìm ra núi Chúa với địa hình tương đối bằng phẳng và khí hậu ôn hòa, mở đầu cho khu nghỉ mát trên núi.\n\nTừ năm 2007, Bà Nà được đầu tư mở rộng thành một quần thể du lịch lớn. Tuyến cáp treo đầu tiên khai trương năm 2009, sau đó là Làng Pháp, khu vui chơi và Cầu Vàng với đôi bàn tay khổng lồ nâng đỡ.\n\n**Mẹo nhỏ:** nhiệt độ trên đỉnh thấp hơn dưới chân núi nhiều, nên mang áo khoác. Đi sớm vào ngày thường để tránh xếp hàng lâu ở cáp treo.",
+  "storyEn": "The cable car glides over old forest as clouds drift past below. Within minutes you leave the heat of the plain behind for the cool air of the summit.\n\nBà Nà sits on Chúa mountain in the Trường Sơn range, about 25 to 30 kilometres west of Đà Nẵng, with its peak at 1,487 metres. Its mild climate earned it the nickname the Đà Lạt of central Vietnam. The name is thought to come from the Cham language and the goddess Po Inu Nagar, once worshipped across the Champa kingdom.\n\nIn 1901 Governor-General Paul Doumer asked Captain Debay to find a place with a climate like Đà Lạt for a French retreat. Debay found this flat-topped mountain with its temperate air, and a hill station grew up here.\n\nSince 2007 Bà Nà has been redeveloped into a large leisure complex. The first cable car opened in 2009, followed by a French-style village, an amusement park and the Golden Bridge, held up by a pair of giant stone hands.\n\n**A tip:** it is much cooler at the top, so bring a jacket. Arrive early on a weekday to avoid long queues for the cable car.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%C3%A0_N%C3%A0_Hills",
+    "https://vi.wikipedia.org/wiki/B%C3%A0_N%C3%A0"
+  ],
+  "images": [
+    {
+      "file": "_images/ba-na-hills-1.jpg",
+      "altVi": "Núi rừng nhìn từ Bà Nà",
+      "altEn": "Mountains seen from Bà Nà Hills",
+      "credit": "Raita Futo from Tokyo, Japan",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A0_N%C3%A0_Hills_mountains_(30594986297).jpg"
+    },
+    {
+      "file": "_images/ba-na-hills-2.jpg",
+      "altVi": "Khu kiến trúc phương Tây trên đỉnh Bà Nà",
+      "altEn": "The European-style quarter at the top of Bà Nà",
+      "credit": "Raita Futo from Tokyo, Japan",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A0_N%C3%A0_Hills_Western_Part_(30594987367).jpg"
+    },
+    {
+      "file": "_images/ba-na-hills-3.jpg",
+      "altVi": "Khu kiến trúc châu Á ở Bà Nà",
+      "altEn": "The Asian-style area at Bà Nà",
+      "credit": "Raita Futo from Tokyo, Japan",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A0_N%C3%A0_Hills_Asian_Part_(30594989477).jpg"
+    }
+  ]
+}

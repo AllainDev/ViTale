@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "ben-nha-rong",
+  "placeType": "spot",
+  "nameVi": "Bến Nhà Rồng",
+  "nameEn": "Dragon House Wharf",
+  "latitude": 10.7682,
+  "longitude": 106.7068,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước tòa nhà Nhà Rồng bên sông Sài Gòn",
+  "summaryVi": "Tòa nhà thương cảng cũ bên sông Sài Gòn, nơi Nguyễn Tất Thành xuống tàu ra nước ngoài năm 1911.",
+  "summaryEn": "The old harbour headquarters on the Saigon River, where the young Hồ Chí Minh sailed for France in 1911.",
+  "storyVi": "Tòa nhà hai tầng màu vàng nhạt đứng bên ngã ba sông, trên nóc là đôi rồng gốm xanh uốn mình. Trước mặt, sông Sài Gòn rộng mênh mông, tàu thuyền qua lại không ngớt.\n\nSau khi chiếm Nam Kỳ, người Pháp xây dựng thương cảng Sài Gòn. Từ năm 1864 đến 1955, tòa nhà này là trụ sở của hãng vận tải biển Messageries maritimes. Tên Nhà Rồng phổ biến nhất được giải thích là do trên nóc có gắn đôi rồng lớn bằng đất nung tráng men xanh. Người dân xưa còn gọi là Sở Ông Năm, theo tên viên quan năm người Pháp chủ trì xây dựng.\n\nNgày 5 tháng 6 năm 1911, người thanh niên Nguyễn Tất Thành, sau này là Chủ tịch Hồ Chí Minh, xuống con tàu Amiral Latouche-Tréville làm phụ bếp để sang châu Âu. Vì vậy, ngày 5 tháng 6 trở thành Ngày Bác Hồ ra đi tìm đường cứu nước, và tòa nhà được xây dựng lại thành khu lưu niệm.\n\nNay đây là Bảo tàng Hồ Chí Minh – Chi nhánh Thành phố Hồ Chí Minh, trưng bày tư liệu, hình ảnh về cuộc đời Chủ tịch Hồ Chí Minh.\n\n**Mẹo nhỏ:** sau khi tham quan, hãy ra bờ sông ngắm cảnh lúc chiều tà, khi đèn bên kia sông bắt đầu sáng.",
+  "storyEn": "A pale yellow two-storey building stands where two waterways meet, with a pair of green ceramic dragons curling along its roof. Before it, the wide Saigon River carries a constant flow of boats.\n\nAfter conquering southern Vietnam, the French built a commercial port at Saigon. This building, completed in 1863, was the headquarters of the shipping company Messageries maritimes. Its popular name, Dragon House, comes from the two glazed dragons on its roof.\n\nOn 5 June 1911, a young man named Nguyễn Tất Thành, later known as Hồ Chí Minh, left from here as a kitchen hand on the French ship Amiral Latouche-Tréville, beginning thirty years abroad. The date is now marked in Vietnam, and the building was turned into a memorial.\n\nToday it houses the Ho Chi Minh City branch of the Hồ Chí Minh Museum, with documents and photographs about his life.\n\n**A tip:** after your visit, stay by the river at dusk to watch the lights come on across the water.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Dragon_House_(Ho_Chi_Minh_City)",
+    "https://vi.wikipedia.org/wiki/B%E1%BA%BFn_Nh%C3%A0_R%E1%BB%93ng"
+  ],
+  "images": [
+    {
+      "file": "_images/ben-nha-rong-1.jpg",
+      "altVi": "Tòa nhà Bến Nhà Rồng",
+      "altEn": "The Dragon House building",
+      "credit": "Gary Todd",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_Museum,_Saigon.jpg"
+    },
+    {
+      "file": "_images/ben-nha-rong-2.jpg",
+      "altVi": "Bảo tàng Hồ Chí Minh tại Bến Nhà Rồng",
+      "altEn": "The Hồ Chí Minh Museum at the Dragon House",
+      "credit": "Syced",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_Museum,_in_Saigon.jpg"
+    },
+    {
+      "file": "_images/ben-nha-rong-3.jpg",
+      "altVi": "Mặt tiền Bến Nhà Rồng",
+      "altEn": "Front of the Dragon House",
+      "credit": "Syced",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_Museum,_in_Saigon_2.jpg"
+    }
+  ]
+}

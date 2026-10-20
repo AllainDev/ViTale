@@ -1,0 +1,45 @@
+{
+  "provinceCode": "AG",
+  "slug": "di-chi-oc-eo",
+  "placeType": "complex",
+  "nameVi": "Di tích Óc Eo – Ba Thê",
+  "nameEn": "Óc Eo – Ba Thê Archaeological Site",
+  "latitude": 10.2329,
+  "longitude": 105.163,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khu di tích dưới chân núi Ba Thê",
+  "summaryVi": "Di chỉ thị cảng cổ của vương quốc Phù Nam dưới chân núi Ba Thê, di tích quốc gia đặc biệt từ năm 2012.",
+  "summaryEn": "The site of an ancient port city of the kingdom of Funan at the foot of Ba Thê mountain.",
+  "storyVi": "Giữa cánh đồng lúa bằng phẳng dưới chân núi Ba Thê, những gò đất thấp trông chẳng có gì đặc biệt. Nhưng dưới lớp đất ấy là dấu tích của một thành phố cảng sầm uất cách đây gần hai nghìn năm.\n\nNăm 1879, bác sĩ hải quân A. Corre thông báo về những cổ vật đầu tiên ông thu thập được ở chân núi Ba Thê. Từ năm 1937, nhà khảo cổ học Pháp Louis Malleret khảo sát khu vực, dùng ảnh chụp từ trên không để xác định dấu vết một thành phố cổ. Ông khai quật vào đầu những năm 1940 và đặt tên là thị cảng Óc Eo, theo tên một gò đất trên cánh đồng.\n\nTừ phát hiện này, giới khảo cổ công nhận một nền văn hóa hình thành ở đồng bằng Nam Bộ trong khoảng thế kỷ 1 đến thế kỷ 7, thời vương quốc Phù Nam, gọi là văn hóa Óc Eo. Một số học giả còn cho rằng Óc Eo có thể là cảng Cattigara mà người Hy Lạp, La Mã từng nhắc tới.\n\nKhu di tích rộng khoảng 433 ha, gồm sườn núi Ba Thê và cánh đồng Óc Eo, với dấu vết kiến trúc, nơi cư trú, mộ táng, xưởng thủ công và kênh cổ. Năm 2012, nơi đây được xếp hạng di tích quốc gia đặc biệt.\n\n**Mẹo nhỏ:** ghé nhà trưng bày tại khu di tích để xem hiện vật trước khi ra các gò. Đi buổi sáng sớm vì trên cánh đồng rất nắng.",
+  "storyEn": "In the flat rice fields at the foot of Ba Thê mountain, a few low mounds look like nothing special. Yet under this soil lie the remains of a busy port city from almost two thousand years ago.\n\nIn 1879 a French naval doctor reported the first ancient objects collected at the foot of Ba Thê. From 1937 the archaeologist Louis Malleret studied the area, using aerial photographs to trace the outline of an ancient city, and excavated it in the early 1940s. He named it after one of the mounds, Óc Eo.\n\nThe finds led archaeologists to define the Óc Eo culture of the Mekong Delta, linked to the kingdom of Funan. Óc Eo was a busy trading port, and some scholars believe it may be the port the Greeks and Romans knew as Cattigara.\n\nThe protected site covers about 433 hectares on the slopes of Ba Thê and the Óc Eo fields, with remains of buildings, homes, burials, workshops and ancient canals. It was declared a special national monument in 2012. Many of its finest objects, gold jewellery, sculpture and pottery, are now in museums.\n\n**A tip:** visit the display hall at the site before walking out to the mounds, and go early, as the fields are very sunny.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/%C3%93c_Eo",
+    "https://vi.wikipedia.org/wiki/%C3%93c_Eo"
+  ],
+  "images": [
+    {
+      "file": "_images/di-chi-oc-eo-1.jpg",
+      "altVi": "Trang sức văn hóa Óc Eo trưng bày tại bảo tàng",
+      "altEn": "Óc Eo jewellery in a museum display",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jewelry,_Oc_Eo_culture,_gold,_bronze,_tin_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DSC06109.JPG"
+    },
+    {
+      "file": "_images/di-chi-oc-eo-2.jpg",
+      "altVi": "Đồng tiền vàng văn hóa Óc Eo, trưng bày tại bảo tàng",
+      "altEn": "An Óc Eo gold coin in a museum display",
+      "credit": "Gary Todd",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oc_Eo_Culture_Gold_Coin_1.jpg"
+    },
+    {
+      "file": "_images/di-chi-oc-eo-3.jpg",
+      "altVi": "Đồ gốm văn hóa Óc Eo, trưng bày tại bảo tàng",
+      "altEn": "Óc Eo pottery in a museum display",
+      "credit": "Gary Todd",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Oc_Eo_Culture_Pottery_02.jpg"
+    }
+  ]
+}

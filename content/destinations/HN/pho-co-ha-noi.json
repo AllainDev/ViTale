@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HN",
+  "slug": "pho-co-ha-noi",
+  "placeType": "town",
+  "nameVi": "Phố cổ Hà Nội",
+  "nameEn": "Hanoi Old Quarter",
+  "latitude": 21.0347,
+  "longitude": 105.8517,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Ngã tư Hàng Bạc – Tạ Hiện",
+  "summaryVi": "Khu phố buôn bán lâu đời bên ngoài hoàng thành, nơi mỗi con phố từng gắn với một nghề và một mặt hàng.",
+  "summaryEn": "Hanoi's historic trading quarter, where each street was once named after the craft or goods sold there.",
+  "storyVi": "Sáng sớm, tiếng xe máy, tiếng rao hàng và mùi phở bốc lên từ những gánh hàng rong lấp đầy các con phố nhỏ. Mỗi ngôi nhà ống hẹp và sâu, tầng dưới bán hàng, tầng trên để ở.\n\nKhu dân cư buôn bán này hình thành từ thời Lý – Trần, nằm phía đông hoàng thành Thăng Long, trải ra sát sông Hồng. Người dân từ các làng nghề quanh đồng bằng kéo về đây, mỗi nhóm tụ lại một phố, nên tên phố thường bắt đầu bằng chữ Hàng: Hàng Bạc, Hàng Gai, Hàng Mã, Hàng Bè. Cái tên “36 phố phường” thực ra chỉ là cách gọi ước lệ.\n\nTheo quy định năm 1995, khu phố cổ giới hạn bởi phố Hàng Đậu ở phía bắc, Phùng Hưng ở phía tây, Hàng Bông, Hàng Gai, Cầu Gỗ, Hàng Thùng ở phía nam và đường Trần Quang Khải, Trần Nhật Duật ở phía đông. Khu vực rộng khoảng 100 héc-ta với 76 tuyến phố.\n\nHãy đi bộ không cần bản đồ, ghé chợ Đồng Xuân, nhìn lên những mặt tiền cũ, ăn một bát bún chả và ngồi ghế nhựa uống trà đá.\n\n**Mẹo nhỏ:** tối thứ Sáu đến Chủ nhật, các phố quanh hồ Hoàn Kiếm và một phần phố cổ trở thành phố đi bộ, dễ khám phá hơn. Cẩn thận khi qua đường, hãy đi chậm và đều.",
+  "storyEn": "Early in the morning the narrow streets fill with motorbikes, street vendors calling out and steam rising from bowls of phở. The houses are tall and slim, with a shop at the front and living quarters above and behind.\n\nThis quarter grew up outside the walls of the imperial citadel and stretched east to the Red River. It was the city's workshop and market, where each street specialised in one craft or kind of goods, which is why so many names begin with Hàng, meaning goods: silver, silk, paper offerings, bamboo rafts. The old nickname, the 36 streets, refers to the guilds that once made up the area.\n\nThe official boundaries were fixed in 1995, running from Hàng Đậu Street in the north to Hàng Bông and Hàng Gai in the south, and from Phùng Hưng Street in the west to the riverside roads in the east.\n\nWander without a map, stop by Đồng Xuân market, look up at the old façades, eat bún chả and sit on a low plastic stool with a glass of iced tea.\n\n**A tip:** from Friday to Sunday evenings, streets around Hoàn Kiếm Lake and parts of the quarter become pedestrian zones. Crossing the road, walk slowly and steadily.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Old_Quarter,_Hanoi",
+    "https://vi.wikipedia.org/wiki/Khu_ph%E1%BB%91_c%E1%BB%95_H%C3%A0_N%E1%BB%99i"
+  ],
+  "images": [
+    {
+      "file": "_images/pho-co-ha-noi-1.jpg",
+      "altVi": "Một con phố trong khu phố cổ Hà Nội",
+      "altEn": "A street in Hanoi's Old Quarter",
+      "credit": "Richard Mortel from Riyadh, Saudi Arabia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Old_Quarter,_Hanoi_(14)_(38464498712).jpg"
+    },
+    {
+      "file": "_images/pho-co-ha-noi-2.jpg",
+      "altVi": "Nhà ống và hàng quán ở phố cổ",
+      "altEn": "Narrow shophouses in the Old Quarter",
+      "credit": "Andrea Schaffer from Sydney, Australia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Old_Quarter,_Hanoi_(5678877743).jpg"
+    },
+    {
+      "file": "_images/pho-co-ha-noi-3.jpg",
+      "altVi": "Chợ Đồng Xuân thời Pháp thuộc",
+      "altEn": "Đồng Xuân market in the French colonial period",
+      "credit": "Pierre Dieulefils",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hano%C3%AF_-_Les_Halles.jpg"
+    }
+  ]
+}

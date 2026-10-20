@@ -1,0 +1,36 @@
+{
+  "provinceCode": "HUE",
+  "slug": "pha-tam-giang",
+  "placeType": "vast",
+  "nameVi": "Phá Tam Giang",
+  "nameEn": "Tam Giang Lagoon",
+  "latitude": 16.6319,
+  "longitude": 107.4719,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bờ phá gần cầu Tam Giang",
+  "summaryVi": "Phá nước lợ dài khoảng 24 km phía bắc Huế, giăng kín sáo và lưới của ngư dân.",
+  "summaryEn": "A 24-kilometre brackish lagoon north of Huế, dotted with fishing nets and stilt traps.",
+  "storyVi": "Mặt phá rộng mênh mông, những hàng sáo, lưới đánh cá cắm thẳng tắp tạo thành những đường kẻ trên nước. Chiều xuống, ngư dân chèo thuyền về, bóng in trên nền trời đỏ rực.\n\nPhá Tam Giang thuộc hệ đầm phá Tam Giang – Cầu Hai, rộng khoảng 52 km², trải dài khoảng 24 km từ cửa sông Ô Lâu đến cửa sông Hương. Đây là một phá lớn của Việt Nam, chiếm khoảng 11% diện tích đầm phá ven bờ cả nước. Phá sâu từ 2 đến 4 mét, có nơi tới 7 mét, và mỗi năm cung cấp hàng nghìn tấn cá, tôm, hải sản.\n\nNgày xưa, phá Tam Giang cùng cửa Thuận An và sông Hương là thủy lộ chính lên kinh thành Huế, nên ai thượng kinh đều phải vượt phá. Vì nơi đây là giao điểm của nhiều dòng sông, cửa ra biển hẹp, có nhiều vùng nước xoáy và sóng gió, nên ca dao có câu: “Thương em anh cũng muốn vô, sợ truông nhà Hồ, sợ phá Tam Giang”.\n\nBạn có thể đi thuyền trên phá, ghé các làng chài ven bờ và thưởng thức hải sản đầm phá.\n\n**Mẹo nhỏ:** hoàng hôn trên phá rất đẹp, nên đến vào cuối buổi chiều. Mùa mưa bão từ tháng 9 đến tháng 12, hãy theo dõi thời tiết trước khi đi thuyền.",
+  "storyEn": "The lagoon stretches out flat and wide, criss-crossed by long lines of bamboo fish traps and nets. In the evening fishermen row home, silhouetted against a red sky.\n\nTam Giang Lagoon is part of the Tam Giang–Cầu Hai lagoon system north and east of Huế. It covers around 52 square kilometres and runs for about 24 kilometres from the mouth of the Ô Lâu River to the mouth of the Perfume River. It is shallow, mostly two to four metres deep, and supplies thousands of tonnes of fish and shrimp every year.\n\nIn the past, the lagoon, the Thuận An estuary and the Perfume River formed the main water route to the imperial capital, so anyone travelling to court had to cross it. Its narrow mouth and meeting currents made it rough and dangerous, and an old folk song has a young man saying he would like to visit his sweetheart in Huế but fears crossing Tam Giang.\n\nTake a boat out onto the water, visit the fishing villages on its banks and try the lagoon seafood.\n\n**A tip:** come in the late afternoon for the sunset. The storm season runs roughly from September to December, so check the weather before heading out.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ph%C3%A1_Tam_Giang"
+  ],
+  "images": [
+    {
+      "file": "_images/pha-tam-giang-1.jpg",
+      "altVi": "Ngư dân trên phá Tam Giang",
+      "altEn": "Fishing on Tam Giang Lagoon",
+      "credit": "HaiLit",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fishinh.jpg"
+    },
+    {
+      "file": "_images/pha-tam-giang-2.jpg",
+      "altVi": "Phá Tam Giang",
+      "altEn": "Tam Giang Lagoon",
+      "credit": "Viethavvh at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pha_Tam_Giang.jpg"
+    }
+  ]
+}

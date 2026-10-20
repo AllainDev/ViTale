@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "tuong-chua-kito-vung-tau",
+  "placeType": "complex",
+  "nameVi": "Tượng Chúa Kitô Vua (Vũng Tàu)",
+  "nameEn": "Christ the King Statue, Vũng Tàu",
+  "latitude": 10.3264,
+  "longitude": 107.084,
+  "radiusMeters": 400,
+  "checkinPointNote": "Chân tượng trên đỉnh núi Nhỏ",
+  "summaryVi": "Bức tượng Chúa Giêsu dang tay cao 32 mét trên đỉnh núi Nhỏ, nhìn ra biển Vũng Tàu.",
+  "summaryEn": "A 32-metre statue of Christ with outstretched arms on top of Small Mountain, overlooking the sea at Vũng Tàu.",
+  "storyVi": "Leo hết những bậc thang dài dưới bóng cây, bạn đứng dưới chân bức tượng khổng lồ dang rộng hai tay. Gió biển thổi lồng lộng, phía dưới là mũi Nghinh Phong, hòn Bà và cả thành phố Vũng Tàu.\n\nTượng Chúa Kitô Vua, còn gọi là tượng Đức Chúa dang tay, đứng trên đỉnh núi Nhỏ, hay núi Tao Phùng. Đầu những năm 1970, giáo xứ Vũng Tàu dự định dựng tượng ở mũi Nghinh Phong. Sau tranh chấp đất đai và thỏa thuận giữa hai tôn giáo năm 1974, Giáo hội Công giáo được xây dựng trên núi Nhỏ. Công trình bắt đầu năm 1974, bị gián đoạn sau năm 1975 và hoàn thành ngày 2 tháng 12 năm 1994.\n\nBức tượng cao 32 mét, đặt trên bệ cao 4 mét, hai cánh tay dang rộng 18,3 mét. Năm 2012, tượng được xác lập là tượng Chúa Giêsu lớn nhất châu Á. Bên trong thân tượng có 133 bậc thang dẫn lên tới vai, nơi có thể nhìn ra biển.\n\nĐây là điểm hành hương quen thuộc của người Công giáo, đồng thời là một điểm ngắm cảnh đẹp của Vũng Tàu.\n\n**Mẹo nhỏ:** đi sáng sớm hoặc cuối chiều để tránh nắng, vì đường lên có hàng trăm bậc. Ăn mặc kín đáo, không mặc quần đùi, áo hở vai.",
+  "storyEn": "Climb the long flight of steps through the trees and you arrive at the feet of a giant figure with arms spread wide. The sea wind blows hard, and below lie Nghinh Phong cape, the little island of Hòn Bà and the whole city of Vũng Tàu.\n\nThe statue of Christ the King stands on the top of Núi Nhỏ, the Small Mountain. In the early 1970s the local parish planned a statue on Nghinh Phong cape, but after a land dispute and an agreement between the two faiths in 1974, the Catholic Church was allowed to build here instead. Work began in 1974, was interrupted after 1975 and was completed on 2 December 1994.\n\nThe figure is 32 metres tall on a 4-metre base, with arms spanning 18.3 metres. Since 2012 it has been recognised as the largest statue of Christ in Asia. Inside, a staircase of 133 steps leads up to the shoulders, with views over the sea.\n\nIt is a major pilgrimage site for Vietnamese Catholics and one of the best viewpoints in Vũng Tàu.\n\n**A tip:** go early in the morning or late afternoon, as there are hundreds of steps. Dress modestly; shorts and sleeveless tops are not allowed.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Christ_of_V%C5%A9ng_T%C3%A0u",
+    "https://vi.wikipedia.org/wiki/T%C6%B0%E1%BB%A3ng_Ch%C3%BAa_Kit%C3%B4_Vua_(V%C5%A9ng_T%C3%A0u)"
+  ],
+  "images": [
+    {
+      "file": "_images/tuong-chua-kito-vung-tau-1.jpg",
+      "altVi": "Tượng Chúa Kitô Vua trên đỉnh núi Nhỏ",
+      "altEn": "The Christ the King statue on Small Mountain",
+      "credit": "Genghiskhanviet",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Statue_of_Jesus_in_Vungtau.jpg"
+    },
+    {
+      "file": "_images/tuong-chua-kito-vung-tau-2.jpg",
+      "altVi": "Bậc thang lên tượng Chúa Kitô Vua",
+      "altEn": "The steps up to the statue",
+      "credit": "BrightRaven",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vung_Tau_Stairs_to_Thanh_Gioc.JPG"
+    },
+    {
+      "file": "_images/tuong-chua-kito-vung-tau-3.jpg",
+      "altVi": "Hòn Bà nhìn từ tượng Chúa Kitô Vua",
+      "altEn": "Hòn Bà island seen from the statue",
+      "credit": "BrightRaven",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vung_Tau_Hon_Ba.JPG"
+    }
+  ]
+}

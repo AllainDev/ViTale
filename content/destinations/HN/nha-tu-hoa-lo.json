@@ -1,0 +1,37 @@
+{
+  "provinceCode": "HN",
+  "slug": "nha-tu-hoa-lo",
+  "placeType": "spot",
+  "nameVi": "Nhà tù Hỏa Lò",
+  "nameEn": "Hỏa Lò Prison",
+  "latitude": 21.0253,
+  "longitude": 105.8464,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng chính có dòng chữ Maison Centrale, số 1 phố Hỏa Lò",
+  "summaryVi": "Nhà tù do Pháp xây cuối thế kỷ 19, từng giam nhiều nhà cách mạng Việt Nam và phi công Mỹ, nay là di tích.",
+  "summaryEn": "A French-built prison that held Vietnamese revolutionaries and later American pilots, now a museum in central Hanoi.",
+  "storyVi": "Trên cổng vòm sơn vàng ở số 1 phố Hỏa Lò vẫn còn dòng chữ Maison Centrale. Bước qua cổng là những hành lang hẹp, cửa sắt nặng và bức tường đá dày đến nửa mét.\n\nNhà tù được thực dân Pháp xây từ năm 1896 trên đất làng Hỏa Lò, ngôi làng chuyên làm ấm đất, siêu đất và lò đất nung bán khắp kinh kỳ. Với diện tích gần 13.000 mét vuông, đây là một trong những nhà tù lớn và kiên cố nhất Đông Dương. Tường bao cao 4 mét, trên cắm mảnh chai và chăng dây điện cao thế.\n\nPhần lớn tù nhân ở đây là tù chính trị, những người yêu nước chống lại chính quyền thực dân. Về sau, trong Chiến tranh Việt Nam, nơi này giam giữ phi công Mỹ bị bắn rơi, và họ đặt cho nó biệt danh “Hanoi Hilton”. Năm 1997, Hỏa Lò được công nhận là di tích lịch sử.\n\nNgày nay chỉ còn một phần nhà tù được giữ lại làm bảo tàng. Bạn sẽ đi qua các buồng giam tập thể, khu biệt giam tối và phòng trưng bày về những người tù từng sống ở đây.\n\n**Mẹo nhỏ:** nên đi theo audio guide để hiểu câu chuyện từng phòng. Nội dung khá nặng nề, nên cân nhắc khi đi cùng trẻ nhỏ.",
+  "storyEn": "Above the yellow arched gate at 1 Hỏa Lò Street the words Maison Centrale are still painted. Step inside and you find narrow corridors, heavy iron doors and stone walls half a metre thick.\n\nThe French began building the prison in 1896, between the old town and the French Quarter. Its Vietnamese name comes from the street, once lined with shops selling clay and coal stoves, which is why it is often translated as fiery furnace. It was built to hold Vietnamese prisoners, above all political prisoners campaigning for independence.\n\nDuring the Vietnam War the prison held American pilots shot down over the North, who gave it the ironic nickname Hanoi Hilton. Most of the complex was demolished in the 1990s, and what remains, including the gatehouse, is now a museum.\n\nThe visit takes you through crowded communal cells, dark solitary cells and exhibitions about the people who were held here, from both periods of its history.\n\n**A tip:** take the audio guide, it gives the rooms their stories. Some of the displays are grim, so think about it if you are travelling with young children.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%E1%BB%8Fa_L%C3%B2_Prison",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_H%E1%BB%8Fa_L%C3%B2"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-tu-hoa-lo-1.jpg",
+      "altVi": "Cổng chính Maison Centrale của nhà tù Hỏa Lò",
+      "altEn": "The Maison Centrale gate of Hỏa Lò Prison",
+      "credit": "thalling55",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho%E1%BA%A3_L%C3%B2.jpg"
+    },
+    {
+      "file": "_images/nha-tu-hoa-lo-2.jpg",
+      "altVi": "Nhà tù Hỏa Lò nhìn từ trên cao năm 1973",
+      "altEn": "An aerial view of the prison in 1973",
+      "credit": "U.S Military photograph",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:HanoiHilton1973.JPEG"
+    }
+  ]
+}

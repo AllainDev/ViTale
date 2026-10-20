@@ -1,0 +1,44 @@
+{
+  "provinceCode": "HN",
+  "slug": "lang-co-duong-lam",
+  "placeType": "town",
+  "nameVi": "Làng cổ Đường Lâm",
+  "nameEn": "Đường Lâm Ancient Village",
+  "latitude": 21.1544,
+  "longitude": 105.4739,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Cổng làng Mông Phụ",
+  "summaryVi": "Làng cổ đầu tiên của Việt Nam được xếp hạng di tích quốc gia, quê hương của hai vua Phùng Hưng và Ngô Quyền.",
+  "summaryEn": "The first village in Vietnam to be listed as a national heritage site, birthplace of two kings.",
+  "storyVi": "Qua cổng làng Mông Phụ với mái ngói rêu phong, bạn bước vào những con ngõ nhỏ quanh co, hai bên là tường đá ong sẫm màu và những ngôi nhà gỗ có tuổi hàng trăm năm.\n\nĐường Lâm nằm bên bờ nam sông Hồng, cách trung tâm Hà Nội khoảng 50 km về phía tây, gần Sơn Tây. Từ xưa vùng này gồm 9 làng, trong đó 5 làng Mông Phụ, Đông Sàng, Cam Thịnh, Đoài Giáp và Cam Lâm nằm liền nhau và giữ được phong tục, tín ngưỡng hàng nghìn năm. Ngày 19 tháng 5 năm 2006, Đường Lâm trở thành làng cổ đầu tiên ở Việt Nam được công nhận là di tích lịch sử văn hóa quốc gia.\n\nNơi đây được gọi là đất hai vua, vì là quê hương của Bố Cái Đại vương Phùng Hưng và vua Ngô Quyền. Trong làng có đền thờ Phùng Hưng ở Cam Lâm và đền, lăng Ngô Quyền. Đường Lâm cũng là quê của Thám hoa Giang Văn Minh và bà chúa Mía.\n\nĐi bộ hoặc đạp xe là cách tốt nhất: ghé đình Mông Phụ, vào một ngôi nhà cổ còn người ở, thử chè lam và kẹo dồi, những món quà quê nổi tiếng của làng.\n\n**Mẹo nhỏ:** nhiều nhà cổ vẫn có người sinh sống, hãy hỏi trước khi vào và chụp ảnh.",
+  "storyEn": "Pass under the mossy tiled gate of Mông Phụ and you step into narrow winding lanes lined with dark laterite walls and wooden houses that have stood for centuries.\n\nĐường Lâm lies on the south bank of the Red River, about 50 kilometres west of central Hanoi, near the old town of Sơn Tây. It is really a cluster of villages, five of which, Mông Phụ, Đông Sàng, Cam Thịnh, Đoài Giáp and Cam Lâm, sit side by side and have kept their customs and beliefs for a very long time. In 2006 it became the first village in Vietnam to be recognised as a national heritage site.\n\nLocals call it the land of two kings, because both Phùng Hưng, who led an uprising in the eighth century, and Ngô Quyền, who won independence in 938, were born here. There is a temple to Phùng Hưng in Cam Lâm and a shrine and tomb for Ngô Quyền.\n\nExplore on foot or by bicycle: stop at the Mông Phụ communal house, step into an old family home, and try the local sweets made from rice and peanuts.\n\n**A tip:** many of the old houses are still lived in, so ask before you walk in or take photos.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%C6%B0%E1%BB%9Dng_L%C3%A2m"
+  ],
+  "images": [
+    {
+      "file": "_images/lang-co-duong-lam-1.jpg",
+      "altVi": "Một góc làng cổ Đường Lâm",
+      "altEn": "A corner of Đường Lâm village",
+      "credit": "Bem photography:",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C6%B0%E1%BB%9Dng_L%C3%A2m.jpg"
+    },
+    {
+      "file": "_images/lang-co-duong-lam-2.jpg",
+      "altVi": "Nhà cổ ở làng Đường Lâm",
+      "altEn": "Old houses in Đường Lâm village",
+      "credit": "Quangpraha",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:The-ancient-village-3358830.jpg"
+    },
+    {
+      "file": "_images/lang-co-duong-lam-3.jpg",
+      "altVi": "Đền thờ Ngô Quyền ở Đường Lâm",
+      "altEn": "The shrine of King Ngô Quyền in Đường Lâm",
+      "credit": "Original uploader was Ngokhong at vi.wikipedia",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:DenNgoQuyen.jpg"
+    }
+  ]
+}

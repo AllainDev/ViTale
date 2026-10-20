@@ -1,0 +1,44 @@
+{
+  "provinceCode": "LD",
+  "slug": "thap-po-sah-inu",
+  "placeType": "complex",
+  "nameVi": "Tháp Po Sah Inư",
+  "nameEn": "Po Sah Inư Cham Towers",
+  "latitude": 10.9359,
+  "longitude": 108.1462,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân tháp chính trên đồi Bà Nài",
+  "summaryVi": "Nhóm tháp Chăm cuối thế kỷ 8, đầu thế kỷ 9 trên đồi Bà Nài, cách Phan Thiết khoảng 7 km.",
+  "summaryEn": "A group of Cham temples from around the eighth to ninth centuries on a hill near Phan Thiết.",
+  "storyVi": "Trên đồi Bà Nài, những ngôi tháp gạch đỏ đứng lặng nhìn xuống biển. Gió mặn thổi qua, mang theo tiếng sóng từ bờ biển phía dưới.\n\nTháp Po Sah Inư, còn gọi là tháp Chăm Phố Hài, nằm cách trung tâm Phan Thiết khoảng 7 km về hướng đông bắc. Người Chăm xây dựng nhóm đền tháp vào khoảng cuối thế kỷ 8, đầu thế kỷ 9 để thờ thần Shiva. Tháp mang phong cách Hòa Lai, một trong những phong cách nghệ thuật cổ của Chăm Pa. Tuy kích thước vừa và nhỏ, đây là một trong những cụm tháp Chăm còn tương đối nguyên vẹn.\n\nHiện còn ba tháp: tháp chính, tháp vừa và tháp nhỏ. Tháp chính cao 15 mét, chia làm ba tầng, cửa chính quay về hướng đông, hướng của các vị thần theo quan niệm Chăm. Đến thế kỷ 15, người Chăm xây thêm đền thờ công chúa Po Sah Inư, người được cho là đã dạy dân trồng lúa nước và dệt vải thổ cẩm. Các cuộc khai quật khảo cổ trong những năm 1992–1995 đã tìm thấy nhiều nền móng đền tháp bị vùi lấp. Di tích được xếp hạng cấp quốc gia năm 1991.\n\nVào tháng Giêng âm lịch, dưới chân tháp có các lễ hội cầu mưa, cầu an của người Chăm. Nghệ nhân đôi khi trình diễn dệt thổ cẩm và làm gốm thủ công.\n\n**Mẹo nhỏ:** đến vào buổi chiều để ngắm hoàng hôn trên biển từ đồi tháp. Nên kết hợp với đồi cát Mũi Né.",
+  "storyEn": "On Bà Nài hill, red brick towers stand quietly looking out to sea. The salt wind carries the sound of waves from the shore below.\n\nThe Po Sah Inư towers, also known as the Phú Hài Cham towers, lie about seven kilometres north-east of central Phan Thiết. The Cham built them around the end of the eighth or start of the ninth century to worship Shiva, in the Hòa Lai style, one of the oldest styles of Cham art. Though small, they are among the better-preserved Cham towers.\n\nThree towers remain. The main tower, 15 metres high, rises in three tiers, with its door facing east, the direction of the gods in Cham belief. In the fifteenth century further temples were added to honour Princess Po Sah Inư, remembered for teaching people to grow wet rice and weave cloth. Excavations from 1992 to 1995 uncovered the foundations of buried temples. The site has been protected as a national monument since 1991.\n\nIn the first lunar month, Cham festivals for rain and good fortune are held at the foot of the towers, and artisans sometimes demonstrate traditional weaving and pottery.\n\n**A tip:** come in the late afternoon for sunset over the sea, and combine it with the dunes of Mũi Né.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_Po_Sah_In%C6%B0"
+  ],
+  "images": [
+    {
+      "file": "_images/thap-po-sah-inu-1.jpg",
+      "altVi": "Cụm tháp Po Sah Inư trên đồi",
+      "altEn": "The Po Sah Inư towers on their hill",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thap_Po_Sah_Inu_temples_complex,_Phu_Hai,_Vietnam_01.jpg"
+    },
+    {
+      "file": "_images/thap-po-sah-inu-2.jpg",
+      "altVi": "Tháp chính Po Sah Inư",
+      "altEn": "The main Po Sah Inư tower",
+      "credit": "Jean-Marie Hullot",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Templo_sunfala.jpg"
+    },
+    {
+      "file": "_images/thap-po-sah-inu-3.jpg",
+      "altVi": "Toàn cảnh khu tháp Po Sah Inư",
+      "altEn": "The Po Sah Inư temple complex",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thap_Po_Sah_Inu_temples_complex,_Phu_Hai,_Vietnam_03.jpg"
+    }
+  ]
+}

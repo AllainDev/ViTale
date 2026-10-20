@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DT",
+  "slug": "chua-vinh-trang",
+  "placeType": "complex",
+  "nameVi": "Chùa Vĩnh Tràng",
+  "nameEn": "Vĩnh Tràng Pagoda",
+  "latitude": 10.3629,
+  "longitude": 106.3735,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước chính điện chùa Vĩnh Tràng",
+  "summaryVi": "Ngôi chùa lớn ở Mỹ Tho có từ thế kỷ 19, pha trộn kiến trúc Á – Âu, cổng tam quan khảm sành sứ.",
+  "summaryEn": "A large nineteenth-century pagoda in Mỹ Tho that blends Asian and European architecture.",
+  "storyVi": "Qua cổng tam quan khảm sành sứ rực rỡ, bạn bước vào một khu vườn rộng rợp bóng cây ăn trái. Mặt tiền chùa với những hàng cột và vòm cửa kiểu phương Tây khiến nhiều người ngạc nhiên khi biết đây là một ngôi chùa Việt.\n\nChùa Vĩnh Tràng nằm ở Mỹ Phong, gần trung tâm Mỹ Tho, bên kênh Bảo Định. Đầu thế kỷ 19, ông bà Bùi Công Đạt bắt đầu xây chùa. Năm 1849, Hòa thượng Thích Huệ Đăng từ chùa Giác Lâm ở Gia Định về trụ trì, xây dựng thành ngôi đại tự và đặt tên là Vĩnh Trường, với ý mong chùa vĩnh cửu cùng non sông, trường tồn cùng trời đất. Người dân quen gọi chệch thành Vĩnh Tràng.\n\nNăm 1907, Hòa thượng Chánh Hậu cho trùng tu chùa, pha trộn nét kiến trúc Á – Âu, với dấu ấn Pháp, La Mã, Thái, Khmer, Chăm, nhưng vẫn giữ đậm tinh thần điêu khắc truyền thống Việt. Chùa xây theo kiểu chữ Quốc, gồm tiền đường, chính điện, nhà tổ và nhà hậu nối tiếp nhau.\n\nBên trong, các bức chạm và tượng Phật được thếp vàng óng ánh. Đừng bỏ qua bộ tượng Thập bát La hán do nghệ nhân Nam Bộ tạc vào đầu thế kỷ 20, và hòn non bộ giữa chính điện và nhà tổ. Chùa được xếp hạng di tích cấp quốc gia năm 1984.\n\n**Mẹo nhỏ:** ăn mặc kín đáo khi vào chính điện. Dành thời gian ngắm các chi tiết khảm sành sứ ở cổng tam quan.",
+  "storyEn": "Pass through a gate glittering with inlaid porcelain and you enter a large garden shaded by fruit trees. The pagoda's façade, with its columns and Western-style arches, surprises many visitors who expect a traditional Vietnamese temple.\n\nVĩnh Tràng Pagoda stands on the edge of Mỹ Tho, beside the Bảo Định canal. Building began in the early nineteenth century under the local official Bùi Công Đạt, and in 1849 the monk Thích Huệ Đăng came from Gia Định to lead it and complete a large temple. He named it Vĩnh Trường, a wish that it would last as long as heaven and earth; locals have long pronounced it Vĩnh Tràng.\n\nIn 1907 the monk Chánh Hậu rebuilt the pagoda, mixing Asian and European elements, with touches of French, Roman, Thai, Khmer and Cham design, while keeping a strongly Vietnamese spirit.\n\nInside, the carvings and Buddha statues gleam with gold leaf. Look for the eighteen arhat statues carved by southern craftsmen in the early twentieth century, and the miniature mountain garden between the main hall and the ancestors' hall. The pagoda was listed as a national monument in 1984.\n\n**A tip:** dress modestly for the main hall, and take time with the porcelain mosaics on the gates.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/V%C4%A9nh_Tr%C3%A0ng_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-vinh-trang-1.jpg",
+      "altVi": "Chùa Vĩnh Tràng ở Mỹ Tho",
+      "altEn": "Vĩnh Tràng Pagoda in Mỹ Tho",
+      "credit": "Kwozyn",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng_%E1%BB%9F_M%E1%BB%B9_Tho.jpg"
+    },
+    {
+      "file": "_images/chua-vinh-trang-2.jpg",
+      "altVi": "Kiến trúc pha trộn Á – Âu của chùa Vĩnh Tràng",
+      "altEn": "The mixed Asian and European architecture of Vĩnh Tràng",
+      "credit": "Kwozyn",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ki%E1%BA%BFn_tr%C3%BAc_Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng,_M%E1%BB%B9_Tho_4.jpg"
+    },
+    {
+      "file": "_images/chua-vinh-trang-3.jpg",
+      "altVi": "Tượng Phật Di Lặc ở chùa Vĩnh Tràng",
+      "altEn": "The Maitreya Buddha statue at Vĩnh Tràng",
+      "credit": "Kwozyn",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_Ph%E1%BA%ADt_Di_L%E1%BA%B7c_%E1%BB%9F_Ch%C3%B9a_V%C4%A9nh_Tr%C3%A0ng,_M%E1%BB%B9_Tho.jpg"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "provinceCode": "DN",
+  "slug": "bai-bien-my-khe",
+  "placeType": "town",
+  "nameVi": "Bãi biển Mỹ Khê",
+  "nameEn": "My Khe Beach",
+  "latitude": 16.0704,
+  "longitude": 108.2461,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Bãi tắm công cộng Phạm Văn Đồng",
+  "summaryVi": "Bãi biển cát trắng ngay trong lòng thành phố Đà Nẵng, nhộn nhịp nhất trong các bãi tắm của thành phố.",
+  "summaryEn": "The long sandy beach right on Đà Nẵng's doorstep, the busiest and best-loved in the city.",
+  "storyVi": "Năm giờ sáng, bãi biển đã đông người: người tắm biển, người chạy bộ, những chiếc thuyền thúng của ngư dân vừa cập bờ. Mặt trời nhô lên từ biển, nhuộm hồng cả bãi cát dài.\n\nMỹ Khê là bãi biển trung tâm của Đà Nẵng, nhộn nhịp nhất trong các bãi tắm của thành phố, chỉ cách trung tâm vài phút qua cầu Rồng hay cầu sông Hàn. Phía bắc là bán đảo Sơn Trà xanh thẫm, phía nam là dải cát chạy dài về phía Ngũ Hành Sơn.\n\nTrước năm 1975, một phần bãi biển do quân đội Mỹ quản lý, họ lập các cơ sở giải trí cho binh lính. Ngày nay, nơi đây là chỗ sinh hoạt quen thuộc của người dân thành phố mỗi sáng sớm và chiều muộn, với cát mịn, sóng vừa phải và nước trong.\n\nDọc bờ biển là các quán hải sản, nơi bạn có thể chọn cá, mực, ghẹ tươi và nhờ chế biến tại chỗ.\n\n**Mẹo nhỏ:** tắm biển vào sáng sớm hoặc sau 4 giờ chiều để tránh nắng gắt, chỉ tắm ở khu vực có cứu hộ. Mùa biển đẹp nhất từ tháng 4 đến tháng 8. Ra từ rất sớm để ngắm bình minh và xem thuyền thúng vào bờ.",
+  "storyEn": "By five in the morning the beach is already busy: swimmers, joggers, and fishermen hauling their round basket boats onto the sand. The sun rises out of the sea and turns the long beach pink.\n\nMy Khe is Đà Nẵng's city beach, the busiest in town and only a few minutes from the centre across the Hàn River. To the north rises the dark green Sơn Trà peninsula; to the south the sand runs on towards the Marble Mountains.\n\nBefore 1975 part of the beach was used by the American military as a recreation area for soldiers. Today it belongs to the people of the city, who come every morning and evening to swim, exercise and meet friends.\n\nSeafood restaurants line the shore, where you can choose fish, squid and crab from the tanks and have them cooked on the spot.\n\n**A tip:** swim early in the morning or after 4 pm to avoid the strongest sun, and only where lifeguards are on duty. The calmest season is roughly April to August. Get up early for sunrise and the fishing boats coming in.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/B%C3%A3i_bi%E1%BB%83n_M%E1%BB%B9_Kh%C3%AA"
+  ],
+  "images": [
+    {
+      "file": "_images/bai-bien-my-khe-1.jpg",
+      "altVi": "Bãi biển Mỹ Khê, Đà Nẵng",
+      "altEn": "My Khe Beach, Đà Nẵng",
+      "credit": ". Ray in Manila",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:My_Khe_Beach,_Da_Nang,_Vietnam.jpg"
+    },
+    {
+      "file": "_images/bai-bien-my-khe-2.jpg",
+      "altVi": "Ngư dân kéo thuyền thúng trên bãi Mỹ Khê",
+      "altEn": "Fishermen with a basket boat on My Khe Beach",
+      "credit": "NH53",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Coracles_on_Danang_Beach.jpg"
+    },
+    {
+      "file": "_images/bai-bien-my-khe-3.jpg",
+      "altVi": "Bãi cát dài ở Mỹ Khê",
+      "altEn": "The long sandy shore at My Khe",
+      "credit": "Viethavvh at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Bai_bien_My_Khe.jpg"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "vuon-quoc-gia-cuc-phuong",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Cúc Phương",
+  "nameEn": "Cúc Phương National Park",
+  "latitude": 20.3167,
+  "longitude": 105.6083,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Trung tâm du khách ở cổng vườn quốc gia",
+  "summaryVi": "Vườn quốc gia đầu tiên của Việt Nam, rừng nguyên sinh trên núi đá vôi, nhà của nhiều loài linh trưởng quý hiếm.",
+  "summaryEn": "Vietnam's first national park, a limestone rainforest with giant old trees and a rescue centre for endangered primates.",
+  "storyVi": "Bước vào rừng Cúc Phương, không khí mát hẳn đi. Những thân chò xanh, chò chỉ thẳng tắp vươn lên hàng chục mét, rễ bạnh bám chặt vào đá vôi phủ rêu.\n\nCúc Phương nằm trên ranh giới ba tỉnh Ninh Bình, Phú Thọ và Thanh Hóa. Năm 1962, khu rừng được thành lập theo quyết định của Thủ tướng với diện tích 20.000 héc-ta, đánh dấu sự ra đời của khu bảo vệ thiên nhiên đầu tiên ở Việt Nam, và sau đó trở thành vườn quốc gia đầu tiên của cả nước.\n\nĐây cũng là một địa điểm khảo cổ. Trong các hang động, người ta đã tìm thấy mồ mả, rìu đá, mũi tên đá, dao bằng vỏ sò của người tiền sử, cho thấy con người đã sống ở đây từ 7.000 đến 12.000 năm trước.\n\nRừng là nhà của nhiều loài quý hiếm, trong đó có voọc quần đùi trắng, loài linh trưởng đang bị đe dọa cực kỳ nguy cấp. Bạn có thể ghé các trung tâm cứu hộ linh trưởng và tê tê gần cổng, rồi theo đường mòn vào thăm cây chò ngàn năm và các hang động.\n\n**Mẹo nhỏ:** mùa bướm thường rộ vào khoảng tháng 4, tháng 5. Mang giày leo núi, thuốc chống côn trùng và đi cùng hướng dẫn viên của vườn nếu muốn vào sâu.",
+  "storyEn": "Step into the forest at Cúc Phương and the air turns cool. Tall chò trees rise straight up for dozens of metres, their buttress roots gripping moss-covered limestone.\n\nCúc Phương became a forest reserve in 1960 and Vietnam's first national park soon after; President Ho Chi Minh visited and dedicated it in 1962. It is one of the most important places for biodiversity in the country, home to rare species such as the critically endangered Delacour's langur.\n\nPeople lived here long before the park existed. Tools, burials and shell knives found in the caves show human habitation from 7,000 to 12,000 years ago.\n\nNear the entrance, the Endangered Primate Rescue Center and a pangolin rescue centre care for animals confiscated from wildlife traffickers and work to return them to the wild. From there, trails lead deeper into the forest to giant old trees and caves.\n\n**A tip:** butterflies are often at their most abundant in April and May. Wear proper walking shoes, bring insect repellent and hire a park guide if you want to go deep into the forest.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%C3%BAc_Ph%C6%B0%C6%A1ng_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_C%C3%BAc_Ph%C6%B0%C6%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/vuon-quoc-gia-cuc-phuong-1.jpg",
+      "altVi": "Rừng nguyên sinh ở Vườn quốc gia Cúc Phương",
+      "altEn": "Old-growth forest in Cúc Phương National Park",
+      "credit": "hds",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Forest_in_Cuc_Phuong_National_Park_(15706323528).jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-cuc-phuong-2.jpg",
+      "altVi": "Đường mòn trong rừng Cúc Phương",
+      "altEn": "A trail through the forest at Cúc Phương",
+      "credit": "Kien1980v (thảo luận)",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cuc_Phuong_01.jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-cuc-phuong-3.jpg",
+      "altVi": "Linh trưởng tại trung tâm cứu hộ ở Cúc Phương",
+      "altEn": "Primates at the rescue centre in Cúc Phương",
+      "credit": "U.S. Government Accountability Office from Washington, DC, United States",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Primates_-_Endangered_Primate_Rescue_Center,_Cuc_Phuong_National_Park_(37627417282).jpg"
+    }
+  ]
+}

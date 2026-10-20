@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "nha-tho-duc-ba-sai-gon",
+  "placeType": "spot",
+  "nameVi": "Nhà thờ Đức Bà Sài Gòn",
+  "nameEn": "Saigon Notre-Dame Cathedral",
+  "latitude": 10.7797,
+  "longitude": 106.6992,
+  "radiusMeters": 150,
+  "checkinPointNote": "Quảng trường Công xã Paris, trước tượng Đức Bà Hòa Bình",
+  "summaryVi": "Nhà thờ chính tòa gạch đỏ với hai tháp chuông cao 58 mét, xây từ năm 1877 đến 1880 ở trung tâm Sài Gòn.",
+  "summaryEn": "The red-brick cathedral of Saigon, built from 1877 to 1880, with twin bell towers 58 metres high.",
+  "storyVi": "Giữa dòng xe máy tấp nập, hai tháp chuông vươn thẳng lên trời, gạch đỏ nổi bật dưới nắng. Trước nhà thờ, tượng Đức Bà Hòa Bình đứng giữa vườn cỏ xanh, nhìn ra con đường rợp bóng cây.\n\nNgay sau khi chiếm Sài Gòn, người Pháp dựng một nhà thờ gỗ nhỏ. Năm 1876, Thống đốc Nam Kỳ Duperré mở cuộc thi thiết kế nhà thờ mới. Đồ án của kiến trúc sư J. Bourard, theo phong cách Roman cải biên pha trộn nét Gothic, đã vượt qua 17 đồ án khác. Nhà thờ được xây dựng từ năm 1877 đến năm 1880, ban đầu chỉ gọi là Nhà thờ Sài Gòn.\n\nTên Nhà thờ Đức Bà được dùng từ năm 1959, khi tượng Đức Bà Hòa Bình được đặt trước khuôn viên. Hai tháp chuông cao 58 mét. Bên trong, những ô cửa kính màu do một xưởng ở Chartres, Pháp, chế tác, kể các câu chuyện Kinh Thánh.\n\nNhà thờ là nơi tấn phong nhiều giám mục và nhậm chức của các Tổng giám mục Sài Gòn. Ngày nay, đây vừa là nơi thờ tự vừa là một trong những công trình biểu tượng của thành phố, ngay cạnh Bưu điện Trung tâm.\n\n**Mẹo nhỏ:** nhà thờ có thể đang trong thời gian trùng tu, nên kiểm tra giờ mở cửa trước khi vào. Đến sáng sớm để ngắm mặt tiền khi còn vắng.",
+  "storyEn": "Amid the endless stream of motorbikes, two bell towers rise straight into the sky, their red brick glowing in the sun. In front, a statue of Our Lady of Peace stands on a green lawn facing a tree-lined avenue.\n\nSoon after taking Saigon, the French built a small wooden church. In 1876 Governor Duperré launched a competition for a new one, won by the architect J. Bourard with a Romanesque design touched with Gothic elements. It was built between 1877 and 1880 and was first known simply as the Church of Saigon.\n\nThe name Notre-Dame has been used since 1959, when the statue of Our Lady of Peace was placed in the forecourt. The twin towers reach 58 metres. Inside, stained glass windows made by a workshop in Chartres tell stories from the Bible.\n\nMany bishops have been consecrated here, and the archbishops of Saigon are installed in the cathedral. Today it is both a place of worship and one of the city's best-known landmarks, standing beside the Central Post Office.\n\n**A tip:** the cathedral may be under restoration, so check opening times before you go. Come early in the morning to see the façade without crowds.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Notre-Dame_Cathedral_Basilica_of_Saigon",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_ch%C3%ADnh_t%C3%B2a_%C4%90%E1%BB%A9c_B%C3%A0_S%C3%A0i_G%C3%B2n"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-tho-duc-ba-sai-gon-1.jpg",
+      "altVi": "Nhà thờ Đức Bà Sài Gòn với hai tháp chuông",
+      "altEn": "Saigon's Notre-Dame Cathedral and its twin towers",
+      "credit": "robbertdb robbertdb",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ho_Chi_Minh_City,_Vietnam_(Unsplash_PX17nFI-qTs).jpg"
+    },
+    {
+      "file": "_images/nha-tho-duc-ba-sai-gon-2.jpg",
+      "altVi": "Mặt bên Nhà thờ Đức Bà",
+      "altEn": "Side view of the cathedral",
+      "credit": "Ottre",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saigon_Notre-Dame_Basilica_Side.JPG"
+    },
+    {
+      "file": "_images/nha-tho-duc-ba-sai-gon-3.jpg",
+      "altVi": "Nhà thờ Đức Bà nhìn từ quảng trường",
+      "altEn": "The cathedral seen from the square",
+      "credit": "Nick",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Cathedral,_Ho_Chi_Minh_City_(49012599826).jpg"
+    }
+  ]
+}

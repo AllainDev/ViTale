@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "chua-ngoc-hoang",
+  "placeType": "spot",
+  "nameVi": "Chùa Ngọc Hoàng (Phước Hải Tự)",
+  "nameEn": "Jade Emperor Pagoda",
+  "latitude": 10.7917,
+  "longitude": 106.6979,
+  "radiusMeters": 150,
+  "checkinPointNote": "Sân trước chính điện, số 73 Mai Thị Lựu",
+  "summaryVi": "Ngôi điện thờ Ngọc Hoàng theo kiểu chùa Hoa, khói hương nghi ngút và đầy tượng gỗ, xây đầu thế kỷ 20.",
+  "summaryEn": "A Chinese-style temple to the Jade Emperor from the early twentieth century, full of carved wooden figures.",
+  "storyVi": "Khói hương cuộn lên trong gian điện tối, quyện quanh những pho tượng gỗ sơn son thếp vàng. Ngoài sân, hồ rùa lặng lẽ, người dân vẫn đến thắp nhang cầu bình an như bao năm nay.\n\nChùa Ngọc Hoàng là tên thường gọi của Điện Ngọc Hoàng, tên chữ là Phước Hải Tự. Ngôi điện do một người Quảng Đông tên Lưu Minh xây dựng vào khoảng đầu thế kỷ 20 để thờ Ngọc Hoàng Thượng đế. Năm 1984, điện được đổi tên là Phước Hải Tự và thuộc Giáo hội Phật giáo Việt Nam.\n\nChùa làm theo kiểu đền chùa Trung Hoa, xây gạch, mái lợp ngói âm dương, bờ nóc và góc mái trang trí bằng nhiều tượng gốm màu. Cổng tam quan có hai con rồng tranh châu. Chính điện thờ Ngọc Hoàng, Huyền Thiên Thượng Đế cùng các thiên binh, thiên tướng, và nhiều vị thần quen thuộc của người Hoa như Thổ Địa, Táo Quân, Hà Bá, mười hai bà mụ. Phần lớn tượng thờ là những tác phẩm điêu khắc gỗ đẹp.\n\nChùa được công nhận là di tích kiến trúc nghệ thuật cấp quốc gia năm 1994. Năm 2016, Tổng thống Hoa Kỳ Barack Obama đã đến thăm chùa.\n\n**Mẹo nhỏ:** ngày vía Ngọc Hoàng mùng 9 tháng Giêng âm lịch rất đông. Ăn mặc kín đáo và không dùng đèn flash khi chụp ảnh trong điện.",
+  "storyEn": "Incense smoke curls through the dark hall around gilded and lacquered wooden statues. Outside, a pond of turtles sits quietly, and local people still come to light incense and pray, as they have for generations.\n\nThe Jade Emperor Pagoda was founded in the early twentieth century by a Cantonese migrant named Lưu Minh as a hall to the Jade Emperor, the supreme god of Chinese folk religion. In 1984 it was given the Buddhist name Phước Hải Tự and became part of the Vietnamese Buddhist Church.\n\nThe building is in the Chinese temple style, with brick walls, tiled roofs, and ridges and eaves crowded with coloured ceramic figures. Two dragons chase a pearl over the gate. Inside, the Jade Emperor is surrounded by heavenly generals and by many deities of Chinese tradition, including the Earth God, the Kitchen God and twelve midwife goddesses, most of them fine wood carvings.\n\nThe pagoda was listed as a national monument in 1994, and United States President Barack Obama visited in 2016.\n\n**A tip:** the Jade Emperor's festival on the ninth day of the first lunar month is very crowded. Dress modestly and avoid using flash inside.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Jade_Emperor_Pagoda",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Ng%E1%BB%8Dc_Ho%C3%A0ng"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-ngoc-hoang-1.jpg",
+      "altVi": "Chùa Ngọc Hoàng",
+      "altEn": "The Jade Emperor Pagoda",
+      "credit": "Gary Todd from Xinzheng, China",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jade_Emperor_Pagoda_(9981966414).jpg"
+    },
+    {
+      "file": "_images/chua-ngoc-hoang-2.jpg",
+      "altVi": "Bên trong chính điện chùa Ngọc Hoàng",
+      "altEn": "Inside the main hall of the Jade Emperor Pagoda",
+      "credit": "Gary Todd from Xinzheng, China",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jade_Emperor_Pagoda_(9981963744).jpg"
+    },
+    {
+      "file": "_images/chua-ngoc-hoang-3.jpg",
+      "altVi": "Khói hương trong chùa Ngọc Hoàng",
+      "altEn": "Incense at the Jade Emperor Pagoda",
+      "credit": "Andrea Schaffer from Sydney, Australia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jade_pagoda,_Saigon_(5679638076).jpg"
+    }
+  ]
+}

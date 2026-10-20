@@ -1,0 +1,45 @@
+{
+  "provinceCode": "TN",
+  "slug": "ho-nui-coc",
+  "placeType": "vast",
+  "nameVi": "Hồ Núi Cốc",
+  "nameEn": "Núi Cốc Lake",
+  "latitude": 21.5794,
+  "longitude": 105.6939,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Cổng khu du lịch Hồ Núi Cốc, bờ nam",
+  "summaryVi": "Hồ nhân tạo trên sông Công với hàng chục hòn đảo xanh, gắn với truyền thuyết tình yêu nàng Công và chàng Cốc.",
+  "summaryEn": "A man-made lake dotted with green islands, named after a legendary pair of lovers.",
+  "storyVi": "Từ trung tâm Thái Nguyên đi về phía tây, qua những đồi chè Tân Cương xanh mướt, mặt hồ Núi Cốc bỗng mở ra, lấm tấm những hòn đảo phủ cây xanh.\n\nHồ vốn là một đoạn của sông Công, phụ lưu của sông Cầu, chảy vòng quanh một ngọn núi đất tên là núi Cốc. Từ hai cái tên ấy, người dân lưu truyền huyền thoại về chuyện tình của nàng Công và chàng Cốc, khiến mặt hồ thêm phần thơ mộng trong mắt du khách.\n\nĐập Núi Cốc khởi công đầu năm 1972, rồi phải tạm dừng vì máy bay Mỹ đánh phá trở lại miền Bắc, đến năm 1973 mới tiếp tục. Tháng 10 năm 1978, một trận lũ lịch sử làm vỡ hai vai đập. Công trình hoàn thành toàn bộ năm 1982, và từ đó hồ trở thành nơi cấp nước, đồng thời là điểm du lịch nổi tiếng của Thái Nguyên.\n\nBạn có thể đi thuyền ra các đảo, thăm khu đền chùa và tượng Phật lớn bên hồ, hoặc chỉ ngồi ngắm hoàng hôn trên mặt nước.\n\n**Mẹo nhỏ:** kết hợp với một buổi thăm đồi chè Tân Cương trên đường đến hồ. Mùa hè nước đầy và mát, rất hợp đi thuyền vào buổi chiều.",
+  "storyEn": "Head west from Thái Nguyên city, through the green tea hills of Tân Cương, and Núi Cốc Lake suddenly opens up before you, scattered with tree-covered islands.\n\nThe lake was created by damming the Công River, a tributary of the Cầu, where it curves around a hill called Núi Cốc. The two names gave rise to a much-loved local legend about a girl named Công and a young man named Cốc, whose love story is told to every visitor.\n\nWork on the dam started in 1972, was interrupted by the American bombing campaign that year and completed in the early 1980s. Today the lake supplies water to the region and is one of Thái Nguyên's favourite places to relax. Its many islands are part of the legend too.\n\nTake a boat out to the islands, visit the temple and large Buddha statue on the shore, or simply watch the sun set over the water.\n\n**A tip:** stop at the Tân Cương tea hills on the way. Summer, when the lake is full, is the nicest time for an afternoon boat trip.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/N%C3%BAi_C%E1%BB%91c_Reservoir",
+    "https://vi.wikipedia.org/wiki/H%E1%BB%93_N%C3%BAi_C%E1%BB%91c"
+  ],
+  "images": [
+    {
+      "file": "_images/ho-nui-coc-1.jpg",
+      "altVi": "Mặt hồ Núi Cốc và các hòn đảo",
+      "altEn": "Núi Cốc Lake and its islands",
+      "credit": "Bacthai20",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nui_Coc_Reservoir_2026b.jpg"
+    },
+    {
+      "file": "_images/ho-nui-coc-2.jpg",
+      "altVi": "Tượng Phật lớn và thuyền du lịch bên hồ Núi Cốc",
+      "altEn": "The large Buddha statue and tour boats by the lake",
+      "credit": "Joel Bradshaw",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nuicoc-lake-buddha&tourboats.JPG"
+    },
+    {
+      "file": "_images/ho-nui-coc-3.jpg",
+      "altVi": "Cổng trên một hòn đảo ở hồ Núi Cốc",
+      "altEn": "A gate on one of the lake's islands",
+      "credit": "Bacthai20",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nui_Coc_Reservoir_gate_2026.jpg"
+    }
+  ]
+}

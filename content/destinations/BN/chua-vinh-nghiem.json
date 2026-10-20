@@ -1,0 +1,44 @@
+{
+  "provinceCode": "BN",
+  "slug": "chua-vinh-nghiem",
+  "placeType": "complex",
+  "nameVi": "Chùa Vĩnh Nghiêm",
+  "nameEn": "Vĩnh Nghiêm Pagoda",
+  "latitude": 21.2147,
+  "longitude": 106.3236,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân trước tam quan chùa, làng Đức La",
+  "summaryVi": "Ngôi chùa bên ngã ba sông Thương và sông Lục Nam, trung tâm của Thiền phái Trúc Lâm thời Trần.",
+  "summaryEn": "A riverside pagoda where the Trúc Lâm school of Zen once trained monks for the whole country.",
+  "storyVi": "Chùa Vĩnh Nghiêm, còn gọi là chùa Đức La, nằm ở nơi sông Thương gặp sông Lục Nam. Từ sân chùa nhìn ra ngã ba sông, về phía Lục Đầu Giang và Kiếp Bạc, cửa ngõ đi vào núi Yên Tử.\n\nTương truyền chùa có từ đầu thời Lý Thái Tổ. Đến thời Trần, Vĩnh Nghiêm trở thành trung tâm Phật giáo lớn. Vua Trần Nhân Tông, sau khi rời ngôi đi tu, thụ giới tại đây và lập ra Thiền phái Trúc Lâm. Hai đệ tử của ngài là Pháp Loa và Huyền Quang đều từng trụ trì chùa; ba vị được tôn là Trúc Lâm Tam Tổ. Pháp Loa biến Vĩnh Nghiêm thành nơi đào tạo tăng ni và sắp đặt tăng chức cho các chùa trong cả nước.\n\nNăm 2015 chùa được công nhận là di tích quốc gia đặc biệt, và năm 2025 trở thành một phần của Quần thể di tích và danh thắng Yên Tử – Vĩnh Nghiêm – Côn Sơn, Kiếp Bạc được UNESCO ghi danh là Di sản thế giới.\n\nTrong nhà Tổ vẫn còn đủ tượng Trúc Lâm Tam Tổ. Hãy dành thời gian đi qua các lớp sân, gác chuông và vườn tháp, nghe tiếng chuông lan ra mặt sông.\n\n**Mẹo nhỏ:** có thể kết hợp Vĩnh Nghiêm với Yên Tử và Côn Sơn, Kiếp Bạc trong một hành trình theo dấu Thiền phái Trúc Lâm.",
+  "storyEn": "Vĩnh Nghiêm, also called Đức La Pagoda, stands where the Thương and Lục Nam rivers meet. From the courtyard you look out over the confluence towards Kiếp Bạc and the gateway to Yên Tử mountain.\n\nTradition says a temple stood here from the early Lý dynasty, but it was under the Trần that Vĩnh Nghiêm became truly important. Emperor Trần Nhân Tông, who gave up his throne to become a monk, took his vows here and founded the Trúc Lâm school of Vietnamese Zen. His disciples Pháp Loa and Huyền Quang both led the pagoda, and the three are honoured together as the Three Patriarchs. Pháp Loa turned Vĩnh Nghiêm into the place where monks for the whole country were trained and assigned.\n\nIn 2025 the pagoda became part of the UNESCO World Heritage site of Yên Tử, Vĩnh Nghiêm, Côn Sơn and Kiếp Bạc.\n\nStatues of the three patriarchs still sit in the ancestors' hall. Take your time walking through the courtyards, past the bell tower and the garden of stupas.\n\n**A tip:** combine Vĩnh Nghiêm with Yên Tử and Côn Sơn, Kiếp Bạc for a journey following the Trúc Lâm Zen school.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_V%C4%A9nh_Nghi%C3%AAm_(B%E1%BA%AFc_Ninh)"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-vinh-nghiem-1.jpg",
+      "altVi": "Sân và các tòa chùa Vĩnh Nghiêm",
+      "altEn": "The courtyard and halls of Vĩnh Nghiêm Pagoda",
+      "credit": "ngocchat1014",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_V%C4%A9nh_Nghi%C3%AAm_-_Y%C3%AAn_D%C5%A9ng_-_B%E1%BA%AFc_Giang_-_panoramio_(24).jpg"
+    },
+    {
+      "file": "_images/chua-vinh-nghiem-2.jpg",
+      "altVi": "Kiến trúc cổ ở chùa Vĩnh Nghiêm",
+      "altEn": "Old buildings at Vĩnh Nghiêm Pagoda",
+      "credit": "ngocchat1014",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_V%C4%A9nh_Nghi%C3%AAm_-_Y%C3%AAn_D%C5%A9ng_-_B%E1%BA%AFc_Giang_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/chua-vinh-nghiem-3.jpg",
+      "altVi": "Một góc khuôn viên chùa Vĩnh Nghiêm",
+      "altEn": "A corner of the pagoda grounds",
+      "credit": "ngocchat1014",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ch%C3%B9a_V%C4%A9nh_Nghi%C3%AAm_-_Y%C3%AAn_D%C5%A9ng_-_B%E1%BA%AFc_Giang_-_panoramio_(16).jpg"
+    }
+  ]
+}

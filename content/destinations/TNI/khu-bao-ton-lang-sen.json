@@ -1,0 +1,37 @@
+{
+  "provinceCode": "TNI",
+  "slug": "khu-bao-ton-lang-sen",
+  "placeType": "vast",
+  "nameVi": "Khu bảo tồn đất ngập nước Láng Sen",
+  "nameEn": "Láng Sen Wetland Reserve",
+  "latitude": 10.7667,
+  "longitude": 105.7167,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Khu vực đón khách của khu bảo tồn",
+  "summaryVi": "Vùng đầm lầy rộng hơn 5.000 ha giữa Đồng Tháp Mười, với đồng cỏ ngập nước, rừng tràm và nhiều loài chim.",
+  "summaryEn": "Over 5,000 hectares of seasonal marsh, grassland and melaleuca forest in the Plain of Reeds.",
+  "storyVi": "Chiếc xuồng lướt chậm trên con rạch, hai bên là đồng cỏ ngập nước trải dài tới tận chân trời. Thỉnh thoảng một đàn chim nước vụt bay lên từ lùm tràm, rồi lại sà xuống mặt nước phẳng lặng.\n\nKhu bảo tồn đất ngập nước Láng Sen rộng 5.030 ha, là một bồn trũng nội địa giữa vùng Đồng Tháp Mười. Nơi đây tiêu biểu cho kiểu đầm lầy ngập nước, với thảm thực vật ven sông, đồng cỏ ngập theo mùa, đầm lầy và rừng tràm. Trong khu bảo tồn có một vùng như cù lao rộng khoảng 1.500 ha, được sông Vàm Cỏ Tây bao bọc, là bãi ăn của nhiều loài chim nước.\n\nCác cuộc khảo sát đã ghi nhận 156 loài thực vật hoang dã và 149 loài động vật có xương sống, trong đó 13 loài có tên trong Sách đỏ Việt Nam. Cá tôm trên sông rạch, lung, trấp cũng rất phong phú. Sự đa dạng sinh học của Láng Sen đã được các nhà khoa học chú ý từ giữa những năm 1980, và khu bảo tồn được thành lập để giữ lại một mảnh Đồng Tháp Mười hoang sơ.\n\nGhé Láng Sen là dịp để ngắm đồng cỏ, rừng tràm và các loài chim nước, cảm nhận cảnh quan vùng trũng đặc trưng của châu thổ sông Mê Kông.\n\n**Mẹo nhỏ:** mùa nước nổi, khoảng tháng 9 đến tháng 11, là lúc cảnh sắc đẹp nhất. Mang ống nhòm để ngắm chim và mang theo thuốc chống muỗi.",
+  "storyEn": "A small boat glides slowly along a creek between flooded grasslands stretching to the horizon. Now and then a flock of waterbirds bursts out of the melaleuca trees and settles again on the still water.\n\nThe Láng Sen Wetland Reserve covers 5,030 hectares of low-lying land in the heart of the Plain of Reeds. It is a classic example of a seasonal swamp, with riverside vegetation, grasslands that flood each year, marshes and melaleuca forest. Within the reserve lies an island-like area of about 1,500 hectares, enclosed by the Vàm Cỏ Tây River, where many waterbirds come to feed.\n\nSurveys have recorded 156 species of wild plants and 149 species of vertebrates, 13 of them listed in Vietnam's Red Data Book, and the creeks and ponds are rich in fish. Scientists noted the importance of this landscape in the mid 1980s, and the reserve was created to keep a piece of the old Plain of Reeds intact.\n\nA visit here is a chance to see grassland, melaleuca forest and waterbirds in one of the typical wetlands of the Mekong basin.\n\n**A tip:** the flood season, roughly September to November, is the most beautiful time. Bring binoculars for birdwatching and insect repellent.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/L%C3%A1ng_Sen_Wetland_Reserve",
+    "https://vi.wikipedia.org/wiki/Khu_b%E1%BA%A3o_t%E1%BB%93n_%C4%91%E1%BA%A5t_ng%E1%BA%ADp_n%C6%B0%E1%BB%9Bc_L%C3%A1ng_Sen"
+  ],
+  "images": [
+    {
+      "file": "_images/khu-bao-ton-lang-sen-1.jpg",
+      "altVi": "Đồng cỏ ngập nước theo mùa ở Láng Sen",
+      "altEn": "Seasonally flooded grassland at Láng Sen",
+      "credit": "Quoilp at Vietnamese Wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Dongcongapnuoctheomua.jpg"
+    },
+    {
+      "file": "_images/khu-bao-ton-lang-sen-2.jpg",
+      "altVi": "Rừng tràm trong khu bảo tồn Láng Sen",
+      "altEn": "Melaleuca forest in the Láng Sen reserve",
+      "credit": "vi:User:Quoilp",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Rungtram_1.jpg"
+    }
+  ]
+}

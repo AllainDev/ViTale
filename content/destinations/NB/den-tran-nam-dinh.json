@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "den-tran-nam-dinh",
+  "placeType": "complex",
+  "nameVi": "Đền Trần Nam Định",
+  "nameEn": "Trần Temple, Nam Định",
+  "latitude": 20.4569,
+  "longitude": 106.1673,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng ngũ môn Trần Miếu trước hồ nước",
+  "summaryVi": "Quần thể đền thờ các vua Trần và Hưng Đạo Đại Vương, dựng trên nền Thái miếu nhà Trần, nổi tiếng với lễ khai ấn.",
+  "summaryEn": "A temple complex for the Trần kings and the general Trần Hưng Đạo, built on the site of the dynasty's ancestral temple.",
+  "storyVi": "Qua cổng ngũ môn có hàng chữ Hán Trần Miếu, một hồ nước hình chữ nhật hiện ra, phía sau là ba ngôi đền mái ngói thâm nghiêm nằm cạnh nhau.\n\nĐền Trần là nơi thờ các vua Trần cùng các quan lại có công phù tá nhà Trần. Đền được người dân địa phương xây bằng gỗ từ năm 1695, trên nền Thái miếu cũ của nhà Trần đã bị quân Minh phá hủy vào thế kỷ 15. Trong các năm 1773, 1854, 1895 và 1907–1908, đền tiếp tục được mở rộng.\n\nQuần thể gồm ba đền. Đền Thiên Trường, hay đền Thượng, ở chính giữa, xây trên nền Thái miếu và cung Trùng Quang, nơi các Thái thượng hoàng nhà Trần sống và làm việc. Phía đông là đền Cố Trạch, thờ Hưng Đạo Đại Vương Trần Quốc Tuấn, vị tướng ba lần đánh thắng quân Nguyên Mông. Phía tây là đền Trùng Hoa, dựng trên nền cung Trùng Hoa xưa.\n\nMỗi đền gồm tiền đường, trung đường và chính tẩm, nối với nhau bằng những gian nhỏ, tạo cảm giác sâu hun hút khi bước vào.\n\n**Mẹo nhỏ:** Lễ khai ấn đền Trần diễn ra vào rạng sáng ngày 15 tháng Giêng âm lịch và cực kỳ đông người. Muốn ngắm kiến trúc thong thả, hãy đến vào ngày thường.",
+  "storyEn": "Through a five-door gate inscribed Trần Miếu, the Trần shrine, you reach a rectangular pond, and behind it three solemn tiled temples stand side by side.\n\nThe complex honours the kings of the Trần dynasty, who ruled Vietnam in the thirteenth and fourteenth centuries, and the officials who served them. The oldest temple, Thiên Trường, dates from 1695 and is dedicated to the fourteen Trần kings. It was built on the site of the dynasty's ancestral temple, destroyed by Ming invaders in the fifteenth century.\n\nTo the east, Cố Trạch Temple, from 1894, honours Trần Quốc Tuấn, better known as Trần Hưng Đạo, the commander who defeated the Mongol invasions. To the west stands Trùng Hoa Temple, completed in 2000.\n\nEach temple is laid out as a series of halls one behind another, so the interiors feel deep and dim as you walk in.\n\n**A tip:** the seal-opening ceremony takes place before dawn on the 15th day of the first lunar month and draws huge crowds. To enjoy the architecture in peace, visit on an ordinary day.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tr%E1%BA%A7n_Temple_in_Nam_%C4%90%E1%BB%8Bnh",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%81n_Tr%E1%BA%A7n_(Nam_%C4%90%E1%BB%8Bnh)"
+  ],
+  "images": [
+    {
+      "file": "_images/den-tran-nam-dinh-1.jpg",
+      "altVi": "Cổng tam quan Đền Trần Nam Định",
+      "altEn": "The main gate of the Trần Temple",
+      "credit": "Hoangvantoanajc",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tam_quan_Den_Tran.jpg"
+    },
+    {
+      "file": "_images/den-tran-nam-dinh-2.jpg",
+      "altVi": "Cổng đền Cố Trạch",
+      "altEn": "The gate of Cố Trạch Temple",
+      "credit": "Thái Nhi at vi.wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Congdencotrach.jpg"
+    },
+    {
+      "file": "_images/den-tran-nam-dinh-3.jpg",
+      "altVi": "Đền Trùng Hoa trong quần thể Đền Trần",
+      "altEn": "Trùng Hoa Temple within the complex",
+      "credit": "Casablanca1911",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:DenTran1.jpg"
+    }
+  ]
+}

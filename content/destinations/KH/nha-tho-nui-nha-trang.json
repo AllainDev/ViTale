@@ -1,0 +1,37 @@
+{
+  "provinceCode": "KH",
+  "slug": "nha-tho-nui-nha-trang",
+  "placeType": "spot",
+  "nameVi": "Nhà thờ Núi Nha Trang",
+  "nameEn": "Nha Trang Cathedral",
+  "latitude": 12.2469,
+  "longitude": 109.1878,
+  "radiusMeters": 150,
+  "checkinPointNote": "Cổng nhà thờ trên đường Thái Nguyên",
+  "summaryVi": "Nhà thờ chính tòa bằng đá trên một ngọn đồi nhỏ ở trung tâm Nha Trang, hoàn thành năm 1933.",
+  "summaryEn": "A stone cathedral on a small hill in central Nha Trang, completed in the early 1930s.",
+  "storyVi": "Từ ngã sáu nhìn lên, tháp chuông bằng đá xám vươn cao trên một quả đồi nhỏ, nổi bật giữa trời xanh. Theo con đường dốc quanh co, bạn đi lên trước mặt nhà thờ, nơi tiếng chuông vang xuống cả khu phố.\n\nNhà thờ có tên chính thức là Nhà thờ chính tòa Kitô Vua, nhưng người dân quen gọi là Nhà thờ Núi vì được xây trên một mỏm núi nhỏ, hay Nhà thờ Đá vì được xây bằng đá. Công trình do linh mục người Pháp Louis Vallet khởi xướng, khởi công ngày 3 tháng 9 năm 1928 trên núi Bông. Khoảng 500 trái mìn đã được dùng để tạo mặt bằng trên đỉnh núi.\n\nNhà thờ được cung hiến và khánh thành ngày 14 tháng 5 năm 1933. Tháp chuông khánh thành năm 1935, đỉnh thánh giá cao 38 mét tính từ mặt đường. Năm 1960, nơi đây trở thành nhà thờ chính tòa của Giáo phận Nha Trang. Linh mục Vallet qua đời năm 1945 và được an táng dưới chân núi, bên con đường lên nhà thờ.\n\nBên trong, hãy chú ý những ô cửa kính màu mô tả các vị thánh và cảnh đời Chúa Giêsu. Công trình mang phong cách nhà thờ phương Tây, với những khối kiến trúc nhỏ dần từ thấp vươn lên cao.\n\n**Mẹo nhỏ:** đây là nơi thờ tự đang hoạt động, nên mặc trang phục kín đáo và giữ yên lặng khi có thánh lễ.",
+  "storyEn": "From the roundabout below, a grey stone bell tower rises above a small hill against the blue sky. Follow the winding road up and you arrive at the front of the church, where the bells ring out over the whole neighbourhood.\n\nOfficially the Cathedral of Christ the King, it is known locally as the Mountain Church, because it stands on a small rise, or the Stone Church, because of what it is built from. The French priest Louis Vallet began the project, and building started in 1928. The cathedral was consecrated on 14 May 1933, and the bell tower was completed in 1935.\n\nIt became the cathedral of the new Diocese of Nha Trang in 1960. Father Vallet, who devoted his life to the parish, died in 1945 and is buried at the foot of the hill beside the road up to the church.\n\nInside, take time with the stained glass windows, which show saints, including Joan of Arc and John Vianney, and scenes from the life of Jesus. The building rises in stepped blocks towards the tower in a Gothic Revival style.\n\n**A tip:** this is a working church, so dress modestly and keep quiet during Mass.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Christ_the_King_Cathedral,_Nha_Trang",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_th%E1%BB%9D_N%C3%BAi_Nha_Trang"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-tho-nui-nha-trang-1.jpg",
+      "altVi": "Quảng trường Ave Maria dưới chân Nhà thờ Núi",
+      "altEn": "Ave Maria Square at the foot of Nha Trang Cathedral",
+      "credit": "Vinhtantran",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ave_Maria_Square,_Nha_Trang.jpg"
+    },
+    {
+      "file": "_images/nha-tho-nui-nha-trang-2.jpg",
+      "altVi": "Bên trong Nhà thờ Núi Nha Trang",
+      "altEn": "Inside Nha Trang Cathedral",
+      "credit": "Vinhtantran",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nha_Trang_Cathedral,_Inside_Front.JPG"
+    }
+  ]
+}

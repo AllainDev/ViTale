@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HP",
+  "slug": "nha-hat-lon-hai-phong",
+  "placeType": "spot",
+  "nameVi": "Nhà hát Lớn Hải Phòng",
+  "nameEn": "Hải Phòng Opera House",
+  "latitude": 20.8574,
+  "longitude": 106.6818,
+  "radiusMeters": 400,
+  "checkinPointNote": "Quảng trường Nhà hát Lớn, trước mặt tiền nhà hát",
+  "summaryVi": "Nhà hát do người Pháp xây dựng ở trung tâm Hải Phòng, phỏng theo nguyên mẫu nhà hát Paris.",
+  "summaryEn": "A French colonial opera house in the heart of Hải Phòng, modelled on the Palais Garnier in Paris.",
+  "storyVi": "Giữa quảng trường rộng, nhà hát màu vàng nhạt đứng uy nghi với những hàng cột Corinth và cánh cửa trang trí hình chiếc đàn lyra. Chiều tối, người dân Hải Phòng ra quảng trường tản bộ, trẻ con chạy nhảy quanh những bồn hoa.\n\nThời Pháp thuộc, chỉ ba thành phố ở Việt Nam được xây nhà hát lớn: Hà Nội, Hải Phòng và Sài Gòn. Nhà hát Hải Phòng được dựng trên nền chợ cũ của làng An Biên, đúng nơi giao nhau giữa khu phố người Âu, người Hoa và người Việt. Các tài liệu ghi khác nhau về năm xây dựng, nhưng nhà hát được hoàn thành vào những năm đầu thế kỷ 20, theo thiết kế của kiến trúc sư người Pháp phỏng theo nhà hát Paris, với nhiều vật liệu chở từ Pháp sang.\n\nBên trong có sân khấu và hai tầng ghế khán giả. Trần nhà hình vòm, vẽ những lẵng hoa và tên các nhà soạn nhạc, kịch tác gia châu Âu như Mozart, Beethoven, Molière. Phía trên sân khấu có tượng thần âm nhạc.\n\nNhà hát cũng là một địa danh lịch sử. Ngày 20 tháng 11 năm 1946, khi quân Pháp tấn công Hải Phòng, một nhóm chiến sĩ do trung đội trưởng Đặng Kim Nở chỉ huy đã chiến đấu tại đây suốt một ngày đêm trước khi hy sinh.\n\n**Mẹo nhỏ:** quảng trường đẹp nhất vào buổi tối khi nhà hát lên đèn. Muốn vào bên trong, hãy xem lịch biểu diễn trước.",
+  "storyEn": "On a broad square, the pale yellow opera house stands proudly with its Corinthian columns and doors decorated with lyres. In the evening, local families stroll around the square while children run between the flower beds.\n\nUnder French rule, only three Vietnamese cities were given grand theatres: Hanoi, Hải Phòng and Saigon. Hải Phòng's was built on the site of an old village market, where the European, Chinese and Vietnamese quarters met. Sources give different dates for its construction, but it was completed in the first years of the twentieth century. The French architect deliberately copied the design of the Palais Garnier in Paris, and many materials were shipped from France.\n\nInside are a stage and two tiers of seats. The domed ceiling is painted with baskets of flowers and the names of European composers and playwrights such as Mozart, Beethoven and Molière.\n\nThe building also has a place in history. On 20 November 1946, as French forces attacked Hải Phòng, a small group of Vietnamese fighters led by platoon commander Đặng Kim Nở held out here for a day and a night before they were killed.\n\n**A tip:** the square is at its best in the evening when the building is lit. To see inside, check the performance schedule.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Haiphong_Opera_House",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_h%C3%A1t_L%E1%BB%9Bn_H%E1%BA%A3i_Ph%C3%B2ng"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-hat-lon-hai-phong-1.jpg",
+      "altVi": "Mặt tiền Nhà hát Lớn Hải Phòng thời Pháp thuộc",
+      "altEn": "The façade of the Hải Phòng Opera House in the colonial era",
+      "credit": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre_(Fa%C3%A7ade).jpg"
+    },
+    {
+      "file": "_images/nha-hat-lon-hai-phong-2.jpg",
+      "altVi": "Nhà hát Lớn Hải Phòng trên bưu ảnh xưa",
+      "altEn": "The Hải Phòng Opera House on an old postcard",
+      "credit": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Th%C3%A9%C3%A2tre.jpg"
+    },
+    {
+      "file": "_images/nha-hat-lon-hai-phong-3.jpg",
+      "altVi": "Nhà hát Lớn Hải Phòng nhìn từ cầu Đồ Sơn xưa",
+      "altEn": "The opera house seen from the old Đồ Sơn bridge",
+      "credit": "Unknown authorUnknown author",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tonkin_-_Ha%C3%AFphong_-_Pont_de_Doson_et_Th%C3%A9%C3%A2tre.jpg"
+    }
+  ]
+}

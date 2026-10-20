@@ -1,0 +1,44 @@
+{
+  "provinceCode": "LD",
+  "slug": "thac-datanla",
+  "placeType": "complex",
+  "nameVi": "Thác Datanla",
+  "nameEn": "Datanla Waterfall",
+  "latitude": 11.9014,
+  "longitude": 108.4454,
+  "radiusMeters": 400,
+  "checkinPointNote": "Cổng khu du lịch thác Datanla",
+  "summaryVi": "Ngọn thác giữa rừng thông cách trung tâm Đà Lạt khoảng 10 km, xuống thác bằng máng trượt.",
+  "summaryEn": "A forest waterfall about ten kilometres from central Đà Lạt, reached by an alpine coaster through the pines.",
+  "storyVi": "Chiếc xe trượt lao xuống dốc, lượn qua những rặng thông, gió lạnh tạt vào mặt. Chỉ hai phút sau, bạn đã đứng dưới chân thác, nghe nước đổ qua những thềm đá phủ rêu.\n\nThác Datanla nằm trong khu du lịch cùng tên, cách thác Prenn khoảng 8 km và trung tâm Đà Lạt khoảng 10 km. Tên thác theo tiếng K'Ho ghép từ Đạ Tam Nnha, nghĩa là dưới lá có nước. Thác đổ từ ghềnh cao 20 mét, nước chảy qua nhiều thềm đá nên không ồn ào. Phần nước trong phía dưới gọi là Suối Tiên, còn phía trên có một vực sâu gọi là Vực Tử Thần.\n\nThác gắn với nhiều truyền thuyết. Có chuyện kể rằng các nàng tiên thường xuống đây tắm vì dòng nước trong vắt, được che phủ bởi nhiều tầng lá. Chuyện khác kể rằng, khi người Chăm kéo lên đánh người Lạt, người Lạt sắp thua vì thiếu nước thì tình cờ tìm thấy dòng thác ẩn dưới lá, nhờ đó mà giữ được buôn làng.\n\nHệ thống máng trượt dài khoảng 1.000 mét uốn lượn quanh sườn núi, mỗi xe chở hai người, có tay phanh để tự điều chỉnh tốc độ. Trước kia muốn xuống thác phải đi bộ 10 đến 15 phút trên con dốc thẳng đứng.\n\n**Mẹo nhỏ:** giữ khoảng cách với xe phía trước khi đi máng trượt. Mùa mưa đá ở chân thác rất trơn.",
+  "storyEn": "The little sled shoots downhill, curving between the pine trees as cold air rushes past. Two minutes later you are standing at the bottom, listening to water slide over mossy rock shelves.\n\nDatanla Waterfall lies in a park of the same name, about ten kilometres from the centre of Đà Lạt. Its name comes from the K'Ho words Đạ Tam Nnha, meaning water under the leaves. The falls drop from a ledge 20 metres high, but flow gently over a series of rock steps. The clear pool below is called the Fairy Stream.\n\nSeveral legends are told here. In one, fairies came down to bathe in the clear water hidden under layers of leaves. In another, when the Cham attacked the highland Lạt people, the Lạt were about to lose for lack of water until they discovered this waterfall concealed beneath the foliage, and so saved their villages.\n\nThe alpine coaster, about a kilometre long, winds around the hillside. Each car holds two people and has a hand brake to control the speed. Before it was built, the only way down was a steep walk of ten to fifteen minutes.\n\n**A tip:** keep your distance from the car in front on the coaster. In the rainy season, the rocks at the bottom are slippery.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1c_Datanla"
+  ],
+  "images": [
+    {
+      "file": "_images/thac-datanla-1.jpg",
+      "altVi": "Thác Datanla",
+      "altEn": "Datanla Waterfall",
+      "credit": "thalling55",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Th%C3%A1c_Datanla.jpg"
+    },
+    {
+      "file": "_images/thac-datanla-2.jpg",
+      "altVi": "Dòng thác Datanla đổ qua thềm đá",
+      "altEn": "Datanla Waterfall over its rock steps",
+      "credit": "Du Tran",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_1.jpg"
+    },
+    {
+      "file": "_images/thac-datanla-3.jpg",
+      "altVi": "Dòng thác Datanla giữa rừng",
+      "altEn": "Datanla Waterfall in the forest",
+      "credit": "thalling55",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Datanla_Waterfall_2.jpg"
+    }
+  ]
+}

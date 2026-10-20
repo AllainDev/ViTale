@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NB",
+  "slug": "tam-coc-bich-dong",
+  "placeType": "vast",
+  "nameVi": "Tam Cốc – Bích Động",
+  "nameEn": "Tam Cốc – Bích Động",
+  "latitude": 20.2185,
+  "longitude": 105.9147,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Bến thuyền Văn Lâm, đầu tuyến sông Ngô Đồng",
+  "summaryVi": "Thuyền nan qua ba hang đá trên sông Ngô Đồng, giữa đồng lúa và núi đá vôi của vịnh Hạ Long trên cạn.",
+  "summaryEn": "A rowing-boat trip along the Ngô Đồng River through three limestone caves, past rice fields and karst peaks.",
+  "storyVi": "Người chèo thuyền ngồi ở đuôi, dùng chân đạp mái chèo đều đặn, con thuyền nan trôi chậm trên sông Ngô Đồng. Hai bên là ruộng lúa, trước mặt là những ngọn núi đá vôi dựng đứng. Bỗng vách núi tối dần, thuyền chui vào lòng hang.\n\nTam Cốc nghĩa là ba hang: hang Cả, hang Hai và hang Ba, đều do dòng sông xuyên qua núi đá vôi tạo thành. Cả vùng còn được gọi là “vịnh Hạ Long trên cạn”, và gắn với hành cung Vũ Lâm của nhà Trần. Bích Động, cách đó không xa, là cụm chùa nằm trên sườn núi, được người xưa gọi là “Nam thiên đệ nhị động”.\n\nTam Cốc – Bích Động nằm trong Quần thể danh thắng Tràng An, di tích quốc gia đặc biệt và Di sản thế giới được UNESCO công nhận. Ngoài tuyến thuyền chính, bạn có thể đạp xe qua các làng, ghé chùa Bích Động, động Tiên hay leo lên hang Múa để nhìn xuống cánh đồng.\n\nMỗi mùa trong năm cho một khung cảnh khác: lúa xanh mơn mởn, rồi vàng óng khi chín, rồi những ruộng nước phản chiếu núi non.\n\n**Mẹo nhỏ:** cánh đồng lúa chín đẹp nhất vào khoảng cuối tháng 5, đầu tháng 6. Đi thuyền sớm buổi sáng để tránh nắng gắt và đông khách, nhớ mang mũ và kem chống nắng.",
+  "storyEn": "Your rower sits at the stern and pushes the oars with their feet, and the little boat glides along the Ngô Đồng River. Rice fields stretch out on both sides, limestone cliffs rise ahead, and then the rock closes overhead as you slip into a cave.\n\nTam Cốc means three caves: Hang Cả, Hang Hai and Hang Ba, all carved through the karst by the river. The landscape is often called Hạ Long Bay on land. Nearby Bích Động is a group of temples built into a mountainside, reached by stone steps.\n\nThe area is part of the Tràng An Scenic Landscape Complex, a UNESCO World Heritage site. Besides the main boat route, you can cycle between villages, visit the Bích Động temples, or climb the steps at Hang Múa for a view over the valley.\n\nEach season changes the scene: bright green young rice, then gold at harvest, then flooded fields that mirror the peaks.\n\n**A tip:** the rice usually turns golden around late May and early June. Take the boat early in the morning to avoid the heat and the crowds, and bring a hat and sunscreen, there is no shade on the water.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Tam_C%E1%BB%91c_%E2%80%93_B%C3%ADch_%C4%90%E1%BB%99ng",
+    "https://vi.wikipedia.org/wiki/Tam_C%E1%BB%91c_%E2%80%93_B%C3%ADch_%C4%90%E1%BB%99ng"
+  ],
+  "images": [
+    {
+      "file": "_images/tam-coc-bich-dong-1.jpg",
+      "altVi": "Bến thuyền Tam Cốc",
+      "altEn": "The boat landing at Tam Cốc",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ben_thuyen_Tam_Coc_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/tam-coc-bich-dong-2.jpg",
+      "altVi": "Sông Ngô Đồng giữa núi đá vôi ở Tam Cốc",
+      "altEn": "The Ngô Đồng River between limestone peaks",
+      "credit": "Andre Hospers",
+      "license": "CC BY 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Tam_Coc_Ninh_Binh_(58068).jpg"
+    },
+    {
+      "file": "_images/tam-coc-bich-dong-3.jpg",
+      "altVi": "Thuyền đi vào một hang đá ở Tam Cốc",
+      "altEn": "A boat entering one of the caves",
+      "credit": "Francisco Anzola",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Into_a_cave_(7172226131).jpg"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HN",
+  "slug": "chua-huong",
+  "placeType": "vast",
+  "nameVi": "Chùa Hương",
+  "nameEn": "Perfume Pagoda (Hương Sơn)",
+  "latitude": 20.62,
+  "longitude": 105.75,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Bến đò Đục, nơi xuống thuyền đi theo suối Yến",
+  "summaryVi": "Quần thể chùa, đền và hang động giữa núi đá vôi Hương Sơn, nơi hành hương lớn nhất miền Bắc mỗi mùa xuân.",
+  "summaryEn": "A complex of temples, shrines and caves among limestone hills, home to northern Vietnam's biggest spring pilgrimage.",
+  "storyVi": "Con thuyền nhỏ rời bến, người chèo khua mái chèo đều đều trên suối Yến, hai bên là núi đá vôi và những ruộng lúa ngập nước. Đó là đoạn mở đầu quen thuộc của chuyến đi chùa Hương.\n\nChùa Hương, hay Hương Sơn, không phải một ngôi chùa mà là cả một quần thể gồm hàng chục chùa thờ Phật, đền thờ thần và đình làng. Trung tâm là chùa Trong nằm trong động Hương Tích. Tương truyền vào thời vua Lê Thánh Tông, ba vị hòa thượng đã tìm ra động Hương Tích và dựng thảo am Thiên Trù. Năm 1467, nhà vua đi tuần qua đây và đặt tên Thiên Trù cho ngôi chùa ngoài.\n\nTừ năm 1686, hòa thượng Trần Đạo Viên Quang tiếp tục xây dựng. Năm 1947 chùa Thiên Trù bị quân Pháp đốt phá, sau đó còn bị bom, và chỉ được phục dựng lại từ năm 1989. Năm 2017 Hương Sơn được xếp hạng Di tích quốc gia đặc biệt.\n\nTừ chùa Thiên Trù, đường tiếp tục lên núi tới động Hương Tích, nơi những nhũ đá được người dân đặt tên theo hình dáng.\n\n**Mẹo nhỏ:** lễ hội chính kéo dài từ tháng Giêng đến tháng Ba âm lịch, rất đông. Muốn yên tĩnh hơn, hãy đi vào ngày thường ngoài mùa lễ, mang giày đế bám vì bậc đá trơn.",
+  "storyEn": "A small boat pushes off from the landing and the rower settles into a steady rhythm along the Yến stream, past limestone peaks and flooded rice fields. This is how most visits to the Perfume Pagoda begin.\n\nDespite the name, it is not one temple but a whole complex of Buddhist pagodas, shrines and village halls scattered through the Hương Sơn hills. Its heart is the Inner Temple, set inside Hương Tích cave. The first temple is thought to have stood at Thiên Trù during the reign of Lê Thánh Tông in the fifteenth century, and a stele dates new stone steps and a shrine to 1686.\n\nEach spring the area hosts a festival that draws pilgrims from across Vietnam, coming to pray for luck and health in the new year.\n\nFrom Thiên Trù the path carries on up the mountain to the cave, where the rock formations have been given names by generations of visitors.\n\n**A tip:** the festival runs roughly from the first to the third lunar month and gets very crowded. For a quieter trip, come on a weekday outside the season, and wear shoes with a good grip, the stone steps can be slippery.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/H%C6%B0%C6%A1ng_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_H%C6%B0%C6%A1ng"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-huong-1.jpg",
+      "altVi": "Chùa Thiên Trù giữa núi Hương Sơn",
+      "altEn": "Thiên Trù Pagoda among the Hương Sơn hills",
+      "credit": "Jack French from San Francisco, USA",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Thi%C3%AAn_Tr%C3%B9_Pagoda.jpg"
+    },
+    {
+      "file": "_images/chua-huong-2.jpg",
+      "altVi": "Thuyền đưa khách vào bến chùa Hương",
+      "altEn": "Boats arriving at the Perfume Pagoda",
+      "credit": "Richard Mortel from Riyadh, Saudi Arabia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Boats_arriving_at_the_Perfume_Pagoda_site,_northern_Vietnam_(1)_(24646009038).jpg"
+    },
+    {
+      "file": "_images/chua-huong-3.jpg",
+      "altVi": "Chùa Thiên Trù trong quần thể chùa Hương",
+      "altEn": "Thiên Trù pagoda in the Perfume Pagoda complex",
+      "credit": "Richard Mortel from Riyadh, Saudi Arabia",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Heavenly_Kitchen_Pagoda,_northern_Vietnam_(8)_(38486423582).jpg"
+    }
+  ]
+}

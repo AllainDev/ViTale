@@ -1,0 +1,45 @@
+{
+  "provinceCode": "HCM",
+  "slug": "pho-di-bo-nguyen-hue",
+  "placeType": "spot",
+  "nameVi": "Phố đi bộ Nguyễn Huệ",
+  "nameEn": "Nguyễn Huệ Walking Street",
+  "latitude": 10.7741,
+  "longitude": 106.7036,
+  "radiusMeters": 150,
+  "checkinPointNote": "Giữa phố đi bộ, trước tượng đài Chủ tịch Hồ Chí Minh",
+  "summaryVi": "Quảng trường đi bộ đầu tiên của Việt Nam, từ trụ sở UBND Thành phố tới bờ sông Sài Gòn.",
+  "summaryEn": "Vietnam's first pedestrian square, running from City Hall to the Saigon River.",
+  "storyVi": "Khi trời tối, đèn trên những tòa nhà hai bên bật sáng, đài phun nước nhảy theo nhạc, và cả con phố đầy người dạo chơi. Trẻ con chạy nhảy, nhóm bạn trẻ ngồi trò chuyện, nghệ sĩ đường phố biểu diễn giữa quảng trường.\n\nĐường Nguyễn Huệ chạy từ trụ sở Ủy ban nhân dân Thành phố tới bến Bạch Đằng bên sông Sài Gòn. Xưa kia, nơi đây là một con kênh tên Kinh Lớn, nối sông Sài Gòn với thành Bát Quái do Nguyễn Ánh xây năm 1790. Người dân còn gọi là kinh Chợ Vải vì có nhiều người buôn bán vải. Kênh bị ô nhiễm nên được lấp dần, đến năm 1887 thì lấp toàn bộ và thành đại lộ Charner. Năm 1955, đại lộ được đổi tên thành Nguyễn Huệ.\n\nNăm 2015, giữa con đường được cải tạo thành quảng trường đi bộ rộng 27 mét, dài khoảng 670 mét, lát đá granite, có đài phun nước và hệ thống chiếu sáng nghệ thuật. Đây là quảng trường đi bộ đầu tiên của Việt Nam.\n\nĐầu phố là tượng đài Chủ tịch Hồ Chí Minh trước tòa nhà UBND Thành phố, cuối phố là bờ sông. Dịp Tết Nguyên đán, nơi đây thường có đường hoa xuân.\n\n**Mẹo nhỏ:** đến sau 7 giờ tối, khi trời mát và đèn đã lên. Cuối tuần rất đông, hãy giữ kỹ đồ đạc.",
+  "storyEn": "As night falls, the buildings on either side light up, the fountains dance to music and the whole street fills with people. Children run around, friends sit and chat, and street performers draw small crowds.\n\nNguyễn Huệ runs from City Hall down to the Bạch Đằng waterfront on the Saigon River. It began as a canal, the Grand Canal, linking the river to the citadel built by Nguyễn Ánh in 1790, and the central market once stood on its bank. Because it became polluted, the French filled it in stages, completing the work in 1887 to create Boulevard Charner. It was renamed Nguyễn Huệ in 1955.\n\nIn 2015, the centre of the street was turned into a pedestrian square 27 metres wide and about 670 metres long, paved with granite, with fountains and decorative lighting. It was the first pedestrian square in Vietnam.\n\nAt one end stands a statue of Hồ Chí Minh before City Hall; at the other is the river. Around Lunar New Year, the street is often filled with flower displays.\n\n**A tip:** come after 7 pm, when it is cooler and the lights are on. It is very busy at weekends, so keep an eye on your belongings.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Nguy%E1%BB%85n_Hu%E1%BB%87_Boulevard",
+    "https://vi.wikipedia.org/wiki/%C4%90%C6%B0%E1%BB%9Dng_Nguy%E1%BB%85n_Hu%E1%BB%87,_Th%C3%A0nh_ph%E1%BB%91_H%E1%BB%93_Ch%C3%AD_Minh"
+  ],
+  "images": [
+    {
+      "file": "_images/pho-di-bo-nguyen-hue-1.jpg",
+      "altVi": "Toàn cảnh phố đi bộ Nguyễn Huệ",
+      "altEn": "A panorama of Nguyễn Huệ Walking Street",
+      "credit": "minhphuc_99kdd",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Panorama_Nguyen_Hue_Pedestrian_Street,_District_1,_Ho_Chi_Minh_City_(37065052993).jpg"
+    },
+    {
+      "file": "_images/pho-di-bo-nguyen-hue-2.jpg",
+      "altVi": "Phố đi bộ Nguyễn Huệ buổi sáng",
+      "altEn": "Nguyễn Huệ Walking Street in the morning",
+      "credit": "Terrazzo",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nguyen_Hue_Pedestrian_Boulevard_(36350144023).jpg"
+    },
+    {
+      "file": "_images/pho-di-bo-nguyen-hue-3.jpg",
+      "altVi": "Tòa nhà UBND Thành phố ở đầu phố Nguyễn Huệ",
+      "altEn": "City Hall at the head of Nguyễn Huệ",
+      "credit": "Radek Kucharski from Warsaw, Poland",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Saigon_Town_Hall_-_Flickr_-_radkuch.13.jpg"
+    }
+  ]
+}

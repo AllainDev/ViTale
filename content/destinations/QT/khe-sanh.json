@@ -1,0 +1,45 @@
+{
+  "provinceCode": "QT",
+  "slug": "khe-sanh",
+  "placeType": "complex",
+  "nameVi": "Di tích Khe Sanh",
+  "nameEn": "Khe Sanh Combat Base",
+  "latitude": 16.6539,
+  "longitude": 106.7242,
+  "radiusMeters": 400,
+  "checkinPointNote": "Khu di tích căn cứ Khe Sanh",
+  "summaryVi": "Căn cứ quân sự trên đường 9 ở tây bắc Quảng Trị, nơi diễn ra trận chiến ác liệt năm 1968.",
+  "summaryEn": "The site of one of the fiercest battles of the Vietnam War in 1968, on Route 9 in western Quảng Trị.",
+  "storyVi": "Trên vùng đồi núi phía tây Quảng Trị, gần biên giới Lào, Khe Sanh nay yên bình đến mức khó hình dung nơi đây từng là một trong những chiến trường khốc liệt nhất.\n\nKhe Sanh nằm ở vùng tây bắc tỉnh Quảng Trị, trên đường 9. Năm 1968, nơi đây diễn ra chiến dịch Đường 9 – Khe Sanh, một trong những trận đánh ác liệt và được bàn luận nhiều nhất của Chiến tranh Việt Nam. Căn cứ do Thủy quân lục chiến Mỹ cùng một tiểu đoàn Biệt động quân Việt Nam Cộng hòa phòng giữ.\n\nTài liệu Hoa Kỳ thường ghi nhận trận đánh kéo dài 77 ngày, từ tháng 1 đến tháng 4 năm 1968. Phía Quân đội Nhân dân Việt Nam coi đó là giai đoạn đầu; giai đoạn hai kéo dài tới tháng 7, khi lính Mỹ cuối cùng rút khỏi Khe Sanh. Tổng cộng chiến dịch kéo dài 170 ngày. Đây là lần đầu tiên quân đội Mỹ phải bỏ một căn cứ quân sự trọng yếu trước sức ép của đối phương.\n\nNgày nay nơi đây là khu di tích lịch sử, gợi nhắc về những tháng ngày khói lửa năm 1968.\n\n**Mẹo nhỏ:** nên kết hợp Khe Sanh với Thành cổ Quảng Trị, Địa đạo Vịnh Mốc và Cầu Hiền Lương trong một tuyến tham quan về chiến tranh. Mang mũ và nước uống.",
+  "storyEn": "In the quiet hills of western Quảng Trị, close to the Lao border, it is hard to imagine that this was once one of the most fiercely contested places of the war.\n\nThe Khe Sanh Combat Base sits in north-western Quảng Trị province on Route 9. From January 1968 it was defended by a regiment of United States Marines and a battalion of South Vietnamese Rangers, surrounded by two to three divisions of the North Vietnamese army. American sources usually describe a siege of 77 days, ending in April when relief forces arrived. Vietnamese accounts treat this as the first phase of a longer campaign that lasted into July, when the last American troops withdrew and the base was abandoned.\n\nThe battle was one of the most debated of the war, followed closely in Washington, where President Johnson studied a model of the base in the White House Situation Room.\n\nToday the former base is a historical site.\n\n**A tip:** combine Khe Sanh with the Quảng Trị Citadel, the Vịnh Mốc tunnels and the Hiền Lương Bridge for a day on the history of the war. Bring a hat and water.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Siege_of_Khe_Sanh",
+    "https://vi.wikipedia.org/wiki/Chi%E1%BA%BFn_d%E1%BB%8Bch_%C4%90%C6%B0%E1%BB%9Dng_9_%E2%80%93_Khe_Sanh"
+  ],
+  "images": [
+    {
+      "file": "_images/khe-sanh-1.jpg",
+      "altVi": "Căn cứ Khe Sanh năm 1968",
+      "altEn": "Khe Sanh Combat Base in 1968",
+      "credit": "Department of Defense. Department of the Navy. U.S. Marine Corps. 9/18/1947",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:160_-_Combat_Bases_-_1968_-_March_5,_1968_-_DPLA_-_ba20fa8431cc3159cc121859b48d3c64.jpg"
+    },
+    {
+      "file": "_images/khe-sanh-2.jpg",
+      "altVi": "Trực thăng tại Khe Sanh tháng 3 năm 1968",
+      "altEn": "Helicopters at Khe Sanh in March 1968",
+      "credit": "Department of Defense. Department of the Navy. U.S. Marine Corps. 9/18/1947",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:218_-_Helicopters_CH-46_-_March_29,_1968_-_DPLA_-_fdeec6fdbdb9293886ccc8bf9718d43b.jpg"
+    },
+    {
+      "file": "_images/khe-sanh-3.jpg",
+      "altVi": "Tổng thống Johnson xem mô hình khu vực Khe Sanh năm 1968",
+      "altEn": "President Johnson studying a model of the Khe Sanh area in 1968",
+      "credit": "Yoichi Okamoto",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L_B_Johnson_Model_Khe_Sanh.jpeg"
+    }
+  ]
+}

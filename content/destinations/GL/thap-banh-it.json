@@ -1,0 +1,44 @@
+{
+  "provinceCode": "GL",
+  "slug": "thap-banh-it",
+  "placeType": "complex",
+  "nameVi": "Tháp Bánh Ít",
+  "nameEn": "Bánh Ít Cham Towers",
+  "latitude": 13.8684,
+  "longitude": 109.1352,
+  "radiusMeters": 400,
+  "checkinPointNote": "Tháp cổng, chân đường dẫn lên đồi tháp",
+  "summaryVi": "Cụm tháp Chăm Pa cuối thế kỷ 11 trên một quả đồi cao 75 mét gần Quy Nhơn, còn gọi là tháp Bạc.",
+  "summaryEn": "A group of eleventh-century Cham towers crowning a hill near Quy Nhơn, also known as the Silver Towers.",
+  "storyVi": "Từ chân đồi nhìn lên, những ngọn tháp gạch đỏ sẫm nối nhau trên các tầng đất, nổi bật giữa trời xanh. Leo theo con dốc, bạn đi qua tháp cổng, qua những phế tích đổ nát, rồi tới ngôi tháp chính trên đỉnh.\n\nTháp Bánh Ít, còn gọi là tháp Bạc, tiếng J'rai gọi là Yang Mtian, là cụm tháp cổ Chăm Pa trên một ngọn đồi ở thôn Đại Lộc, xã Tuy Phước Bắc, gần Quy Nhơn. Tháp được xây vào khoảng cuối thế kỷ 11, đầu thế kỷ 12, mang phong cách chuyển tiếp từ phong cách Mỹ Sơn sang phong cách Bình Định.\n\nHiện cụm còn bốn công trình: tháp cổng, tháp đông nam, tháp chính và ngôi tháp mái cong hình yên ngựa ở phía nam. Từng ngôi tháp không lớn, nhưng cả quần thể nằm trên quả đồi tự nhiên cao 75 mét, các lớp kiến trúc chồng lên nhau tạo nên vẻ đồ sộ, hùng vĩ.\n\nHãy ngắm kỹ tháp chính với các cột ốp, cửa giả hình mũi lao và cảnh ca múa trên mặt vòm. Ở tháp mái yên ngựa, những hình người, thú, chim dưới chân tháp như đang dang tay nâng cả tòa tháp lên, còn mái cong như đôi cánh đang xòe bay.\n\n**Mẹo nhỏ:** đường lên tháp có đoạn dốc, nên đi giày thoải mái. Đến vào cuối buổi chiều để gạch tháp ửng màu dưới nắng và ngắm cánh đồng xung quanh từ trên đồi.",
+  "storyEn": "From the foot of the hill, dark red brick towers rise one above another against the sky. Climb the slope past the gate tower and crumbling ruins, and you reach the main sanctuary at the top.\n\nThe Bánh Ít towers, also called the Silver Towers, are a group of Cham temples on a hilltop near Quy Nhơn. They were built around the end of the eleventh or start of the twelfth century, in a style that marks the transition from the earlier Mỹ Sơn style to the later Bình Định style.\n\nFour buildings survive: a gate tower, a south-eastern tower, the main sanctuary and a striking temple with a saddle-shaped roof. None of them is especially large, but set in layers on a natural hill 75 metres high, the complex feels grand.\n\nLook closely at the main tower's pilasters, spear-shaped false doors and dancing figures carved over the arches. On the saddle-roofed temple, little figures of people, animals and birds at the base seem to lift the whole building with outstretched arms, while the curved roof spreads like wings.\n\n**A tip:** the path is steep in places, so wear comfortable shoes. Come in the late afternoon, when the brick glows warm and you can look out over the fields from the top.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Th%C3%A1p_B%C3%A1nh_%C3%8Dt"
+  ],
+  "images": [
+    {
+      "file": "_images/thap-banh-it-1.jpg",
+      "altVi": "Cụm tháp Bánh Ít trên đồi",
+      "altEn": "The Bánh Ít towers on their hill",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_001.jpg"
+    },
+    {
+      "file": "_images/thap-banh-it-2.jpg",
+      "altVi": "Tháp chính của cụm tháp Bánh Ít",
+      "altEn": "The main tower at Bánh Ít",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_056.jpg"
+    },
+    {
+      "file": "_images/thap-banh-it-3.jpg",
+      "altVi": "Chi tiết kiến trúc gạch ở tháp Bánh Ít",
+      "altEn": "Brickwork details at Bánh Ít",
+      "credit": "Ms Sarah Welch",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:0040323_Thap_Banh_It_complex,_Nhon_Hoa,_Binh_Dinh_Vietnam_118.jpg"
+    }
+  ]
+}

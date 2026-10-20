@@ -1,0 +1,36 @@
+{
+  "provinceCode": "DT",
+  "slug": "nha-co-huynh-thuy-le",
+  "placeType": "town",
+  "nameVi": "Nhà cổ Huỳnh Thủy Lê",
+  "nameEn": "Huỳnh Thủy Lê Ancient House",
+  "latitude": 10.298,
+  "longitude": 105.7658,
+  "radiusMeters": 1500,
+  "checkinPointNote": "Số 255A Nguyễn Huệ, bên sông Sa Đéc",
+  "summaryVi": "Ngôi nhà cổ năm 1895 ở Sa Đéc, gắn với mối tình của nhà văn Marguerite Duras trong tiểu thuyết Người tình.",
+  "summaryEn": "An 1895 merchant's house in Sa Đéc, linked to the love story behind Marguerite Duras's novel The Lover.",
+  "storyVi": "Mặt tiền mang dáng một biệt thự Pháp với những vòm cửa và phù điêu hoa lá. Bước vào trong, bạn lại thấy bao lam sơn son thếp vàng, bàn thờ Quan Công và những cột gỗ quý của một ngôi nhà Hoa – Việt xưa.\n\nNgôi nhà do ông Huỳnh Cẩm Thuận, một thương gia người Hoa giàu có ở Sa Đéc, xây dựng năm 1895 ven sông Sa Đéc. Ban đầu đây là nhà gỗ ba gian kiểu Nam Bộ, mái hình thuyền lợp ngói âm dương. Năm 1917, chủ nhân cho xây tường gạch bao lấy khung gỗ bên trong, nên ngôi nhà pha trộn ba phong cách Pháp, Việt, Hoa. Gạch men hoa văn lát nền được nhập từ Pháp.\n\nNgôi nhà nổi tiếng vì gắn với mối tình giữa Huỳnh Thủy Lê, con trai út của chủ nhà, và cô gái Pháp Marguerite Duras. Về sau, bà kể lại câu chuyện trong tiểu thuyết Người tình, xuất bản năm 1984, đoạt giải Goncourt và được dựng thành phim. Ngôi nhà được dùng làm bối cảnh chính trong phim.\n\nHãy để ý khung cửa gỗ có thể kéo qua lại ở cửa chính, còn gọi là khung cửa ngủ trưa: kéo lại thì gió vẫn lùa vào, còn hàng xóm biết chủ nhà đang nghỉ. Nhà cổ được công nhận di tích cấp quốc gia năm 2009.\n\n**Mẹo nhỏ:** kết hợp với một vòng làng hoa Sa Đéc gần đó, nhất là vào dịp cận Tết.",
+  "storyEn": "From the street it looks like a French villa, with arched doorways and plaster flowers. Step inside and you find gilded carved screens, an altar to the Chinese god Guan Yu and columns of precious timber in a traditional Sino-Vietnamese house.\n\nThe house was built in 1895 by Huỳnh Cẩm Thuận, a wealthy Chinese merchant, beside the Sa Đéc river. It began as a three-bay wooden house in the southern style. In 1917 the owner wrapped the timber frame in brick walls, so it now blends French, Vietnamese and Chinese styles. The patterned floor tiles were imported from France.\n\nThe house is famous for its link to the romance between Huỳnh Thủy Lê, the owner's youngest son, and the young Frenchwoman Marguerite Duras. She later told the story in her novel The Lover, published in 1984, which won the Prix Goncourt and was made into a film, with the house as a main location.\n\nLook for the sliding wooden grille at the main door, known as the siesta door: pulled across at midday, it let in light and air while telling neighbours that the family was resting. The house became a national heritage site in 2009.\n\n**A tip:** combine your visit with the flower villages of Sa Đéc nearby, especially in the weeks before Lunar New Year.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_c%E1%BB%95_Hu%E1%BB%B3nh_Th%E1%BB%A7y_L%C3%AA"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-co-huynh-thuy-le-1.jpg",
+      "altVi": "Lối vào Nhà cổ Huỳnh Thủy Lê",
+      "altEn": "The entrance to the Huỳnh Thủy Lê house",
+      "credit": "Jean-Pierre Dalbéra from Paris, France",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_maison_de_Huynh_Thuy_Le_(Sa_Dec,_Vietnam)_(6662998627).jpg"
+    },
+    {
+      "file": "_images/nha-co-huynh-thuy-le-2.jpg",
+      "altVi": "Nhà cổ Huỳnh Thủy Lê ở Sa Đéc",
+      "altEn": "The Huỳnh Thủy Lê house in Sa Đéc",
+      "credit": "Jean-Pierre Dalbéra from Paris, France",
+      "license": "CC BY 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:La_maison_de_Huynh_Thuy_Le_(Sa_Dec,_Vietnam)_(6662996139).jpg"
+    }
+  ]
+}

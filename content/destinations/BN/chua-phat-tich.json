@@ -1,0 +1,37 @@
+{
+  "provinceCode": "BN",
+  "slug": "chua-phat-tich",
+  "placeType": "complex",
+  "nameVi": "Chùa Phật Tích",
+  "nameEn": "Phật Tích Pagoda",
+  "latitude": 21.1067,
+  "longitude": 106.0125,
+  "radiusMeters": 400,
+  "checkinPointNote": "Sân chùa trước gian thờ tượng Phật A Di Đà",
+  "summaryVi": "Ngôi chùa thời Lý trên sườn núi Phật Tích, nơi lưu giữ pho tượng Phật đá thời Lý lớn nhất Việt Nam.",
+  "summaryEn": "An eleventh-century pagoda on the slopes of Phật Tích hill, home to the largest Lý-era stone Buddha in Vietnam.",
+  "storyVi": "Leo lên sườn nam núi Phật Tích, còn gọi là núi Lạn Kha hay non Tiên, bạn sẽ gặp những con thú đá xếp thành hàng dài và một gian thờ nhỏ, nơi pho tượng Phật A Di Đà bằng đá ngồi trầm mặc.\n\nTheo tài liệu cổ, chùa được khởi dựng năm 1057 dưới thời vua Lý Thánh Tông, với nhiều tòa ngang dãy dọc, và Nguyên phi Ỷ Lan có đóng góp lớn trong buổi đầu xây chùa. Năm 1066, nhà vua cho xây một ngọn tháp cao. Khi tháp đổ, bên trong lộ ra pho tượng A Di Đà bằng đá xanh nguyên khối, ngoài dát vàng. Để ghi nhớ sự xuất hiện kỳ diệu ấy, xóm Hỏa Kê bên chùa đổi tên thành thôn Phật Tích, nghĩa là dấu tích của Phật.\n\nĐến đời Trần, vua Trần Nhân Tông cho xây ở đây một thư viện lớn. Trải qua chiến tranh, chùa bị tàn phá; năm 1959 ba gian chùa nhỏ được dựng lại để đặt pho tượng đá quý giá. Ngày nay đây là di tích quốc gia đặc biệt, và pho tượng được xem là tượng Phật đá thời Lý lớn nhất Việt Nam.\n\nNhiều hiện vật đá chạm rồng, chim thần từ chùa đang được trưng bày ở các bảo tàng tại Hà Nội.\n\n**Mẹo nhỏ:** đi vào sáng sớm để leo dốc lúc mát trời. Nhìn kỹ các bệ đá chạm rồng ở chân tượng, đó là nét đặc trưng của điêu khắc thời Lý.",
+  "storyEn": "Climb the southern slope of Phật Tích hill and you reach a row of stone animals and a small hall where a stone Amitābha Buddha sits in quiet meditation.\n\nThe pagoda was founded in 1057 by Emperor Lý Thánh Tông, who later built a tall tower here. When the tower eventually collapsed, a Buddha carved from a single block of blue stone and covered in gold was found inside. The neighbouring hamlet took the name Phật Tích, meaning traces of the Buddha, to mark the discovery.\n\nUnder the Trần dynasty, Emperor Trần Nhân Tông added a large library to the temple grounds. War later destroyed most of the buildings, and in 1959 a small hall was rebuilt to shelter the statue, which is considered the largest stone Buddha of the Lý period in Vietnam.\n\nSome of the finest carvings from the site, such as dragon-covered column bases and figures of celestial musicians, are now displayed in museums in Hanoi, so you may recognise them later on your trip.\n\n**A tip:** go early in the morning, while it is still cool for the climb. Look closely at the dragons carved into the statue's base, they are typical of Lý dynasty sculpture.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ph%E1%BA%ADt_T%C3%ADch_Temple",
+    "https://vi.wikipedia.org/wiki/Ch%C3%B9a_Ph%E1%BA%ADt_T%C3%ADch"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-phat-tich-1.jpg",
+      "altVi": "Tượng sư tử đá thời Lý từ chùa Phật Tích, trưng bày ở bảo tàng",
+      "altEn": "A Lý-era stone lion from Phật Tích, now in a museum",
+      "credit": "Daderot",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Lion_(part_of_a_pedestal),_Phat_Tich_pagoda,_Bac_Ninh_province,_1057_AD,_stone_-_Vietnam_National_Museum_of_Fine_Arts_-_Hanoi,_Vietnam_-_DSC04761.JPG"
+    },
+    {
+      "file": "_images/chua-phat-tich-2.jpg",
+      "altVi": "Chân cột đá chạm rồng từ chùa Phật Tích",
+      "altEn": "A stone column base carved with dragons from Phật Tích",
+      "credit": "Marie-Lan Nguyen",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Column_base_with_dragons_Phat_Tich_NMVH_EDAV.jpg"
+    }
+  ]
+}
