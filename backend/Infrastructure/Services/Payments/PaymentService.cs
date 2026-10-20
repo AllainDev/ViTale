@@ -87,23 +87,41 @@ public sealed class PaymentService(
         }
     }
 
-    /// <summary>Huỷ gói Premium của đơn nếu còn Active (chargeback; Manager thu hồi khi hoàn tiền).</summary>
-    private async Task CancelSubscriptionAsync(Guid? subscriptionId, DateTime now, CancellationToken ct)
+    /// <summary>
+    /// Huỷ gói Premium của đơn nếu còn Active (chargeback; Manager thu hồi khi hoàn tiền) ⇒ true nếu đã huỷ.
+    /// FINDINGS V4-015: các gói cộng dồn phía sau dời sớm lại phần chưa dùng của gói bị huỷ — không thì hạn Premium không giảm.
+    /// </summary>
+    private async Task<bool> CancelSubscriptionAsync(Guid? subscriptionId, DateTime now, CancellationToken ct)
     {
-        if (subscriptionId is not { } id) return;
+        if (subscriptionId is not { } id) return false;
         var sub = await db.PremiumSubscriptions.FirstOrDefaultAsync(s => s.Id == id, ct);
-        if (sub is not { Status: SubscriptionStatus.Active }) return;
+        if (sub is not { Status: SubscriptionStatus.Active } || sub.ExpiresAt <= now) return false;
         sub.Cancel(now);
+        var removed = sub.ExpiresAt - (sub.StartedAt > now ? sub.StartedAt : now);
+        var later = await db.PremiumSubscriptions
+            .Where(s => s.TravelerId == sub.TravelerId && s.Id != sub.Id && s.Status == SubscriptionStatus.Active && s.StartedAt >= sub.ExpiresAt)
+            .ToListAsync(ct);
+        foreach (var s in later) s.ShiftEarlier(removed);
         await db.SaveChangesAsync(ct);
+        return true;
     }
 
     /// <summary>
     /// V4-20: Manager đã hoàn tiền ngoài hệ thống (PayPal / chuyển khoản lại) ⇒ đơn <c>paid</c> ⇒ <c>refunded</c>
-    /// (ghi chú nối vào ghi chú cũ); tuỳ chọn thu hồi gói của đơn. false = đơn không còn ở <c>paid</c>.
+    /// (ghi chú nối vào ghi chú cũ); tuỳ chọn thu hồi gói của đơn. Đơn đã <c>refunded</c> (webhook PayPal REFUNDED không
+    /// tự thu hồi — FINDINGS V4-015) ⇒ chỉ thu hồi. false = không còn gì để làm.
     /// </summary>
     public async Task<bool> MarkRefundedAsync(PaymentOrder order, string note, bool revokePremium, CancellationToken ct)
     {
         var now = DateTime.UtcNow;
+        if (order.Status == PaymentOrder.Statuses.Refunded)
+        {
+            if (!revokePremium || !await CancelSubscriptionAsync(order.SubscriptionId, now, ct)) return false;
+            await db.Database.ExecuteSqlInterpolatedAsync($"""
+                UPDATE payment_orders SET manager_note = LEFT(CONCAT_WS(' | ', manager_note, {note}), 500) WHERE id = {order.Id}
+                """, ct);
+            return true;
+        }
         var updated = await db.Database.ExecuteSqlInterpolatedAsync($"""
             UPDATE payment_orders SET status = 'refunded', refunded_at = {now}, manager_note = LEFT(CONCAT_WS(' | ', manager_note, {note}), 500)
             WHERE id = {order.Id} AND status = 'paid'

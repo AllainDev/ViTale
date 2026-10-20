@@ -14,7 +14,7 @@ const api = adminPaymentsApi as jest.Mocked<typeof adminPaymentsApi>;
 const order: AdminPaymentOrder = {
   code: 'VTLABCDEFGH', provider: 'paypal', status: 'paid', currency: 'USD', amountMinor: 499, paidAmountMinor: 499,
   email: 'khach@example.com', createdAt: '2026-10-01T00:00:00Z', paidAt: '2026-10-01T00:05:00Z', refundedAt: null,
-  premiumUntil: '2026-10-31T00:05:00Z', managerNote: null,
+  premiumUntil: '2026-10-31T00:05:00Z', managerNote: null, premiumActive: true,
 };
 const event: AdminPaymentEvent = {
   id: 'e1', provider: 'sepay', providerEventId: '123456', eventType: 'transfer_in', outcome: 'unmatched',
@@ -51,6 +51,24 @@ it('hoàn tiền quá 14 ngày: ô thu hồi mặc định tắt', async () => {
   render(<PaymentActionDialog action={{ kind: 'refund', order }} onClose={jest.fn()} onDone={jest.fn()} />);
   await screen.findByText(/Đã quá 14 ngày/);
   expect(screen.getByRole('checkbox', { name: /Thu hồi Premium/ })).not.toBeChecked();
+});
+
+it('đơn đã hoàn qua PayPal (FINDINGS V4-015): chỉ thu hồi, ô thu hồi bật và khoá kể cả quá 14 ngày', async () => {
+  api.refundQuote.mockResolvedValue({ daysUsed: 15, amountMinor: 249, currency: 'USD', within14Days: false });
+  api.refunded.mockResolvedValue(undefined);
+  const onDone = jest.fn();
+  render(<PaymentActionDialog action={{ kind: 'refund', order: { ...order, status: 'refunded' } }} onClose={jest.fn()} onDone={onDone} />);
+
+  expect(screen.getByRole('heading', { name: 'Thu hồi Premium' })).toBeInTheDocument();
+  await screen.findByText(/Đã quá 14 ngày/);
+  const box = screen.getByRole('checkbox', { name: /Thu hồi Premium/ });
+  expect(box).toBeChecked();
+  expect(box).toBeDisabled();
+  fireEvent.change(note(), { target: { value: 'PayPal đã hoàn' } });
+  fireEvent.click(confirm());
+
+  await waitFor(() => expect(api.refunded).toHaveBeenCalledWith('VTLABCDEFGH', 'PayPal đã hoàn', true));
+  expect(onDone).toHaveBeenCalledWith('Đã thu hồi Premium của đơn VTLABCDEFGH.');
 });
 
 it('gán theo email: chỉ gửi email (không gửi code), cần nhập đích', async () => {

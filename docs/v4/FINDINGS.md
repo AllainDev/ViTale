@@ -143,4 +143,13 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: khách chưa đăng nhập ⇒ `reason = LOGIN_REQUIRED` được trả **trước** khi kiểm danh sách email thử ⇒ `GET /payments/offer` trả `enabled: true` ⇒ trang Premium hiện "Đăng nhập để mua", nút "Nâng cấp" ở màn hết lượt (`GuestLockOverlay`) dẫn sang trang Premium thay vì Liên hệ. Khách đăng nhập xong (không thuộc danh sách) lại thấy "Sắp ra mắt" ⇒ lộ tính năng chưa bán và gây khó hiểu — trái G1 ("chỉ chủ dự án thấy nút mua trong lúc thử").
 - **Vì sao không sửa ngay**: — (nhỏ, sửa luôn trước khi bật sandbox)
 - **Đề xuất**: đang thử ⇒ khách chưa đăng nhập cũng nhận `DISABLED`.
-- **Trạng thái**: ✅ đã xử lý (20/10, commit `fix(payments): …`): thêm 1 điều kiện trong `CheckEligibilityAsync` + kiểm trong `PaymentCoreTests.TestEmails_OnlyListedCanBuy`. Khi bỏ `PAYMENTS_TEST_EMAILS` (mở bán) hành vi như cũ.
+- **Trạng thái**: ✅ đã xử lý (20/10, commit `691ec12`): thêm 1 điều kiện trong `CheckEligibilityAsync` + kiểm trong `PaymentCoreTests.TestEmails_OnlyListedCanBuy`. Khi bỏ `PAYMENTS_TEST_EMAILS` (mở bán) hành vi như cũ.
+
+### V4-015 — Hoàn tiền PayPal: không thu hồi được Premium; thu hồi gói giữa chuỗi cộng dồn không làm giảm hạn
+- **Phát hiện khi làm**: chủ dự án thử sandbox (20/10): mua 3 đơn (hạn tới 18/01/2027), hoàn đơn 2 ở PayPal ⇒ hạn giữ nguyên
+- **File / dòng**: `backend/Infrastructure/Services/Payments/PaymentService.cs` (`CancelSubscriptionAsync`, `MarkRefundedAsync`), `backend/WebApi/Controllers/Admin/AdminPaymentsController.cs` (`Refunded`, `Orders`), `frontend/src/app/admin/payments/page.tsx`, `frontend/src/components/admin/payments/PaymentActionDialog.tsx`
+- **Mức độ**: 🔴
+- **Mô tả**: (1) webhook `PAYMENT.CAPTURE.REFUNDED` chuyển đơn sang `refunded` và theo plan **không** tự thu hồi (Manager quyết, mục 7 P7) — nhưng nút "Đã hoàn tiền / Thu hồi Premium" chỉ có cho đơn `paid` và API trả 409 cho đơn `refunded` ⇒ đơn hoàn qua PayPal **không bao giờ** thu hồi được. (2) Mỗi đơn là 1 gói nối đuôi gói trước; huỷ gói ở giữa không dời các gói sau ⇒ gói cuối vẫn Active tới hạn cũ (Premium tính theo `ExpiresAt > now`) ⇒ thu hồi không có tác dụng — cả với chargeback `REVERSED`.
+- **Vì sao không sửa ngay**: — (sửa luôn trước khi mở bán)
+- **Đề xuất**: cho thu hồi đơn `refunded` còn gói; huỷ gói ⇒ dời sớm các gói phía sau đúng phần chưa dùng.
+- **Trạng thái**: ✅ đã xử lý (20/10): `CancelSubscriptionAsync` dời các gói Active bắt đầu sau gói bị huỷ (`ShiftEarlier`); `MarkRefundedAsync` nhận đơn `refunded` khi `revokePremium` + gói còn hiệu lực; danh sách đơn trả `premiumActive` ⇒ nút "Thu hồi Premium" ở đơn đã hoàn. Test `AdminPaymentsTests.RevokeAfterPayPalRefund_MiddleOfStack_PullsLaterPremiumBack` + 2 test jest.

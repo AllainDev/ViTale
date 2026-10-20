@@ -185,6 +185,43 @@ public class AdminPaymentsTests
     }
 
     [Fact]
+    public async Task RevokeAfterPayPalRefund_MiddleOfStack_PullsLaterPremiumBack()
+    {
+        using var host = Host();
+        var (m, _) = await StaffTestAuth.CreateClientAsync(_factory, host, StaffRole.Manager);
+        var (t, a) = await MemberAsync();
+        var codes = new List<PaymentOrder>();
+        for (var i = 0; i < 3; i++)
+        {
+            var o = await InScope(host, (s, _) => s.CreateOrderAsync(t, a.Id, "paypal", "vi", DateTime.UtcNow, default));
+            (await InScope(host, (s, _) => s.MarkPaidAndGrantAsync(o.Id, o.AmountMinor, $"itest-{Guid.NewGuid():N}", null, default))).Should().BeTrue();
+            codes.Add(await Db(db => db.PaymentOrders.AsNoTracking().SingleAsync(x => x.Id == o.Id)));
+        }
+        var subs = await Db(db => db.PremiumSubscriptions.AsNoTracking().Where(s => s.TravelerId == t.Id).OrderBy(s => s.StartedAt).ToListAsync());
+        // Webhook PAYMENT.CAPTURE.REFUNDED: đơn 2 ⇒ refunded, gói vẫn Active.
+        (await InScope(host, (s, _) => s.TrySetStatusAsync(codes[1].Id, PaymentOrder.Statuses.Refunded, [PaymentOrder.Statuses.Paid], default, DateTime.UtcNow)))
+            .Should().BeTrue();
+        var listed = await Json(await m.GetAsync($"{Base}/orders?q={codes[1].Code}"));
+        listed.GetProperty("items")[0].GetProperty("premiumActive").GetBoolean().Should().BeTrue();
+
+        (await m.PostAsJsonAsync($"{Base}/orders/{codes[1].Code}/refunded", new { note = "PayPal đã hoàn", revokePremium = false }))
+            .StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await m.PostAsJsonAsync($"{Base}/orders/{codes[1].Code}/refunded", new { note = "PayPal đã hoàn", revokePremium = true }))
+            .StatusCode.Should().Be(HttpStatusCode.OK);
+
+        var after = await Db(db => db.PremiumSubscriptions.AsNoTracking().Where(s => s.TravelerId == t.Id).ToDictionaryAsync(s => s.Id));
+        after[subs[0].Id].ExpiresAt.Should().Be(subs[0].ExpiresAt);
+        after[subs[1].Id].Status.Should().Be(SubscriptionStatus.Cancelled);
+        after[subs[2].Id].Status.Should().Be(SubscriptionStatus.Active);
+        after[subs[2].Id].StartedAt.Should().Be(subs[0].ExpiresAt);
+        after[subs[2].Id].ExpiresAt.Should().Be(subs[1].ExpiresAt);
+        (await InScope(host, (s, _) => s.OnlinePremiumUntilAsync(t.Id, default))).Should().Be(subs[1].ExpiresAt);
+        (await Json(await m.GetAsync($"{Base}/orders?q={codes[1].Code}"))).GetProperty("items")[0].GetProperty("premiumActive").GetBoolean().Should().BeFalse();
+        (await m.PostAsJsonAsync($"{Base}/orders/{codes[1].Code}/refunded", new { note = "lần 2", revokePremium = true }))
+            .StatusCode.Should().Be(HttpStatusCode.Conflict);
+    }
+
+    [Fact]
     public async Task RefundQuote_UnusedDays_RoundedDown_Within14()
     {
         using var host = Host();

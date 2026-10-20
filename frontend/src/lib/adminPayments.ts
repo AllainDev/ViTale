@@ -4,6 +4,8 @@ import { adminFetch } from './adminApi';
 export interface AdminPaymentOrder {
   code: string; provider: 'paypal' | 'sepay'; status: string; currency: string; amountMinor: number; paidAmountMinor: number | null;
   email: string; createdAt: string; paidAt: string | null; refundedAt: string | null; premiumUntil: string | null; managerNote: string | null;
+  /** Gói Premium của đơn còn hiệu lực — đơn đã hoàn (webhook PayPal) vẫn thu hồi được (FINDINGS V4-015). */
+  premiumActive: boolean;
 }
 export interface AdminPaymentEvent {
   id: string; provider: 'paypal' | 'sepay'; providerEventId: string; eventType: string; outcome: string;

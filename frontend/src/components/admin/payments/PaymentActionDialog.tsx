@@ -38,12 +38,14 @@ export default function PaymentActionDialog({ action, onClose, onDone }: {
   useEffect(() => { firstField.current?.focus(); }, []);
 
   const refundCode = action.kind === 'refund' ? action.order.code : null;
+  // FINDINGS V4-015: đơn đã hoàn (webhook PayPal) ⇒ hộp thoại chỉ để thu hồi Premium.
+  const revokeOnly = action.kind === 'refund' && action.order.status === 'refunded';
   useEffect(() => {
     if (!refundCode) return;
     adminPaymentsApi.refundQuote(refundCode)
-      .then((q) => { setQuote(q); setRevoke(q.within14Days); })
+      .then((q) => { setQuote(q); setRevoke(revokeOnly || q.within14Days); })
       .catch((e) => setError(adminErrorText(e)));
-  }, [refundCode]);
+  }, [refundCode, revokeOnly]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && !busy) onClose(); };
@@ -68,7 +70,8 @@ export default function PaymentActionDialog({ action, onClose, onDone }: {
           break;
         case 'refund':
           await adminPaymentsApi.refunded(action.order.code, trimmed, revoke);
-          onDone(`Đã đánh dấu hoàn tiền đơn ${action.order.code}${revoke ? ' và thu hồi Premium' : ''}.`);
+          onDone(revokeOnly ? `Đã thu hồi Premium của đơn ${action.order.code}.`
+            : `Đã đánh dấu hoàn tiền đơn ${action.order.code}${revoke ? ' và thu hồi Premium' : ''}.`);
           break;
         case 'assign': {
           const t = target.trim();
@@ -98,7 +101,7 @@ export default function PaymentActionDialog({ action, onClose, onDone }: {
       <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-2xl bg-white p-5 shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h2 id="payment-action-title" className="text-lg font-semibold text-muc">{TITLE[action.kind]}</h2>
+            <h2 id="payment-action-title" className="text-lg font-semibold text-muc">{revokeOnly ? 'Thu hồi Premium' : TITLE[action.kind]}</h2>
             <p className="mt-0.5 text-xs text-chu-phu">{subject}</p>
           </div>
           <button type="button" onClick={onClose} aria-label="Đóng" className="rounded p-1 text-chu-phu hover:bg-stone-100"><X size={18} /></button>
@@ -113,10 +116,14 @@ export default function PaymentActionDialog({ action, onClose, onDone }: {
               </>
             ) : <p className="text-chu-phu">Đang tính số hoàn đề xuất…</p>}
             <label className="flex items-center gap-2">
-              <input type="checkbox" checked={revoke} disabled={!quote} onChange={(e) => setRevoke(e.target.checked)} />
+              <input type="checkbox" checked={revoke} disabled={!quote || revokeOnly} onChange={(e) => setRevoke(e.target.checked)} />
               Thu hồi Premium của đơn này
             </label>
-            <p className="text-xs text-chu-phu">Hoàn ở PayPal (Refund) hoặc chuyển khoản lại từ tài khoản MB trước, rồi mới bấm xác nhận.</p>
+            <p className="text-xs text-chu-phu">
+              {revokeOnly
+                ? 'Đơn đã được hoàn ở PayPal. Xác nhận để thu hồi Premium của đơn; các đơn mua sau đơn này lùi hạn lại tương ứng.'
+                : 'Hoàn ở PayPal (Refund) hoặc chuyển khoản lại từ tài khoản MB trước, rồi mới bấm xác nhận.'}
+            </p>
           </div>
         )}
 

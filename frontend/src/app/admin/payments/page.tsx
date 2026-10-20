@@ -138,6 +138,7 @@ function PageInner() {
                   <td className="px-3 py-2 whitespace-nowrap">
                     {GRANTABLE.includes(o.status) && <button type="button" className={actionBtn} onClick={() => setAction({ kind: 'grant', order: o })}>Kích hoạt tay</button>}
                     {o.status === 'paid' && <button type="button" className={actionBtn} onClick={() => setAction({ kind: 'refund', order: o })}>Đã hoàn tiền</button>}
+                    {o.status === 'refunded' && o.premiumActive && <button type="button" className={actionBtn} onClick={() => setAction({ kind: 'refund', order: o })}>Thu hồi Premium</button>}
                   </td>
                 </tr>
               ))}

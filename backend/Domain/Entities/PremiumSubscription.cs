@@ -101,6 +101,13 @@ public class PremiumSubscription
         CancelledAt = utcNow;
     }
 
+    /// <summary>FINDINGS V4-015: gói cộng dồn phía sau một gói bị thu hồi ⇒ dời sớm lại đúng phần bị thu hồi.</summary>
+    public void ShiftEarlier(TimeSpan by)
+    {
+        StartedAt -= by;
+        ExpiresAt -= by;
+    }
+
     /// <summary>Background-job driven expiry. Active → Expired.</summary>
     public void Expire(DateTime utcNow)
     {

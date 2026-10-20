@@ -2,6 +2,7 @@ using System.Text.Json;
 using Application.Interfaces.Services;
 using Domain.Constants;
 using Domain.Entities;
+using Domain.Enums;
 using Domain.Exceptions;
 using Infrastructure.Persistence;
 using Infrastructure.Services.Payments;
@@ -85,6 +86,7 @@ public class AdminPaymentsController(ApplicationDbContext db, PaymentService pay
             query = query.Where(x => x.o.Code == code || x.Email.ToLower().Contains(needle));
         }
 
+        var now = DateTime.UtcNow;
         var result = await query.OrderByDescending(x => x.o.CreatedAt).ThenBy(x => x.o.Code)
             .Select(x => new
             {
@@ -92,6 +94,7 @@ public class AdminPaymentsController(ApplicationDbContext db, PaymentService pay
                 paidAmountMinor = x.o.PaidAmountMinor, email = x.Email, createdAt = x.o.CreatedAt, paidAt = x.o.PaidAt,
                 refundedAt = x.o.RefundedAt, managerNote = x.o.ManagerNote,
                 premiumUntil = db.PremiumSubscriptions.Where(s => s.Id == x.o.SubscriptionId).Select(s => (DateTime?)s.ExpiresAt).FirstOrDefault(),
+                premiumActive = db.PremiumSubscriptions.Any(s => s.Id == x.o.SubscriptionId && s.Status == SubscriptionStatus.Active && s.ExpiresAt > now),
             })
             .ToPagedAsync(PageRequest.From(page, pageSize), ct);
         return Ok(result);
@@ -208,7 +211,7 @@ public class AdminPaymentsController(ApplicationDbContext db, PaymentService pay
     {
         var note = RequireNote(body.Note);
         var order = await OrderAsync(code, ct);
-        if (order.Status != PaymentOrder.Statuses.Paid || !await payments.MarkRefundedAsync(order, note, body.RevokePremium, ct))
+        if (!await payments.MarkRefundedAsync(order, note, body.RevokePremium, ct))
             throw InvalidState();
         await audit.LogAsync(StaffAuditActions.PaymentMarkRefunded, "payment", order.Code,
             Clip($"Đã hoàn tiền{(body.RevokePremium ? ", thu hồi Premium" : "")}: {note}", 200), ct: ct);
