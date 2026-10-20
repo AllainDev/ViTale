@@ -158,3 +158,17 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Vì sao không sửa ngay**: — (sửa luôn trước khi mở bán)
 - **Đề xuất**: cho thu hồi đơn `refunded` còn gói; huỷ gói ⇒ dời sớm các gói phía sau đúng phần chưa dùng.
 - **Trạng thái**: ✅ đã xử lý (20/10): `CancelSubscriptionAsync` dời các gói Active bắt đầu sau gói bị huỷ (`ShiftEarlier`); `MarkRefundedAsync` nhận đơn `refunded` khi `revokePremium` + gói còn hiệu lực; danh sách đơn trả `premiumActive` ⇒ nút "Thu hồi Premium" ở đơn đã hoàn. Test `AdminPaymentsTests.RevokeAfterPayPalRefund_MiddleOfStack_PullsLaterPremiumBack` + 2 test jest.
+
+### V4-016 — Rà soát luồng thanh toán (20/10): 5 kẽ hở ca biên
+- **Phát hiện khi làm**: chủ dự án yêu cầu "kiểm tra thật chắc toàn bộ luồng thanh toán, edge case, trường hợp lỗi" (20/10)
+- **File / dòng**: `backend/Infrastructure/Services/Payments/PaymentService.cs`, `backend/WebApi/Controllers/Admin/AdminPaymentsController.cs` (`RefundQuote`), `frontend/src/components/premium/PremiumPayPalReturn.tsx`, `frontend/src/components/admin/auditLabels.ts`
+- **Mức độ**: 🟡
+- **Mô tả**:
+  1. Khách bấm huỷ ở PayPal (đơn `cancelled`) rồi quay lại duyệt / webhook `CHECKOUT.ORDER.APPROVED` ⇒ server vẫn **capture (trừ tiền)** nhưng không cấp Premium (`cancelled` là trạng thái cuối, mục 4.3) và không báo ai.
+  2. Capture `COMPLETED` nhưng sai số tiền / `custom_id` ⇒ chỉ ghi log, Manager không biết khách đã bị trừ tiền.
+  3. SePay: trường `code` do SePay tự tách sai (vd dính mã tham chiếu) ⇒ "chưa khớp" dù nội dung chuyển khoản có đúng mã đơn.
+  4. Chuyển thừa: thư Manager chỉ ghi số tiền, không nói cần hoàn phần thừa. Số hoàn đề xuất tính trên giá đơn, sai với đơn chuyển thiếu được kích hoạt tay.
+  5. FE quay về từ PayPal: lỗi mạng / 5xx khi capture ⇒ báo "chưa thành công" + nút Thử lại ⇒ khách dễ mua lần 2 trong khi PayPal có thể đã trừ tiền.
+  - Nhật ký thao tác thiếu nhãn tiếng Việt cho `payment.*`.
+- **Trạng thái**: ✅ đã xử lý (20/10): (1) chỉ capture đơn `pending`/`expired`; webhook capture xong mà đơn đã huỷ/lỗi ⇒ thư Manager. (2) thư Manager "PayPal đã thu tiền nhưng không khớp đơn". (3) thử thêm mọi mã `VTL…` trong nội dung. (4) thư ghi "Chuyển thừa X đ — cần hoàn phần thừa"; số hoàn = min(đã trả, giá) theo ngày chưa dùng. (5) lỗi mạng / 5xx ⇒ hỏi lại trạng thái như `pending` (2 phút). Test: `PayPalPaymentTests.Capture_AfterCustomerCancelled_NotCharged`, `SepayPaymentTests.Webhook_SepayCodeWrong_CodeInContentWins`, `PaymentEmailTests.Overpaid_ManagerNoticeSaysRefundTheExtra`, `AdminPaymentsTests.RefundQuote_…` (thêm ca chuyển thiếu), jest `PremiumPayPalReturn`.
+  - Còn để Manager xử lý tay (đã có thư báo): chuyển thiếu rồi chuyển bù số nhỏ (không cộng dồn 2 lần chuyển); 2 đơn khác nhau của cùng người trả cùng giây (ponytail trong `MarkPaidOnceAsync`).

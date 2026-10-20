@@ -106,6 +106,20 @@ public class PaymentEmailTests
     }
 
     [Fact]
+    public async Task Overpaid_ManagerNoticeSaysRefundTheExtra()
+    {
+        var (host, mail) = NewHost();
+        using var _h = host;
+        var (c, _) = await ChatTestAuth.RegisteredClientAsync(host);
+        var code = (await SepayPaymentTests.NewQrOrder(c)).GetProperty("code").GetString()!;
+
+        await SepayPaymentTests.PostWebhook(host.CreateClient(), SepayPaymentTests.Tx(SepayPaymentTests.NewId(), code, 150000));
+
+        mail.Sent.Where(m => m.Subject == $"[ViTale] Đơn {code} đã thanh toán").Should().ContainSingle()
+            .Subject.Body.Should().Contain("Chuyển thừa 50.000 đ");
+    }
+
+    [Fact]
     public async Task SmtpThrows_OrderStillPaid_Webhook200()
     {
         var (host, _) = NewHost(failSmtp: true);

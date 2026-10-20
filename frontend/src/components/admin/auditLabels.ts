@@ -46,6 +46,9 @@ export const AUDIT_ACTION_LABEL: Record<string, string> = {
   'request.status': 'Đổi trạng thái phiếu',
   'request.assigned': 'Giao phiếu',
   'request.note': 'Ghi chú phiếu',
+  'payment.manual_grant': 'Kích hoạt Premium tay',
+  'payment.mark_refunded': 'Đánh dấu đã hoàn tiền',
+  'payment.resolve_event': 'Xử lý giao dịch chưa khớp',
 };
 
 export const AUDIT_GROUPS: { value: string; label: string }[] = [
@@ -57,6 +60,7 @@ export const AUDIT_GROUPS: { value: string; label: string }[] = [
   { value: 'model.', label: 'Model' },
   { value: 'token', label: 'Mã QR' },
   { value: 'request.', label: 'Phiếu' },
+  { value: 'payment.', label: 'Thanh toán' },
 ];
 
 export const auditLabel = (action: string) => AUDIT_ACTION_LABEL[action] ?? action;

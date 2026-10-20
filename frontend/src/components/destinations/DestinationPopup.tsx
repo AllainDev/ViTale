@@ -46,7 +46,8 @@ export function DestinationPopup({ provinceName, detail, initialId, loading, err
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    el.focus();
+    // preventScroll: iPhone Safari cuộn cả trang khi focus phần tử trong lớp phủ cố định (trang hộ chiếu nhảy lên đầu).
+    el.focus({ preventScroll: true });
     if (reducedMotion || typeof el.animate !== 'function') return;
     el.animate(
       [{ opacity: 0, transform: 'translateY(24px) scale(.92)' }, { opacity: 1, transform: 'translateY(0) scale(1)' }],

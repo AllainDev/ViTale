@@ -214,9 +214,10 @@ public sealed class PaymentService(
             var amount = Money(o.PaidAmountMinor ?? o.AmountMinor, o.Currency);
             var paidAt = o.PaidAt ?? DateTime.UtcNow;
             await email.SendPaymentReceiptAsync(to, o.Language, o.Code, amount, Gateway(o.Provider, o.Language == "vi"), paidAt, premiumUntil, ct);
-            await email.SendPaymentManagerNotifyAsync($"Đơn {o.Code} đã thanh toán",
-                [$"Cổng: {Gateway(o.Provider, vi: true)}", $"Số tiền: {amount}", $"Email khách: {to}",
-                 $"Premium đến: {SmtpEmailService.VnTime(premiumUntil)}"], AdminPath(o.Code), ct);
+            List<string> lines = [$"Cổng: {Gateway(o.Provider, vi: true)}", $"Số tiền: {amount}", $"Email khách: {to}",
+                 $"Premium đến: {SmtpEmailService.VnTime(premiumUntil)}"];
+            if (o.PaidAmountMinor > o.AmountMinor) lines.Add($"Chuyển thừa {Money(o.PaidAmountMinor.Value - o.AmountMinor, o.Currency)} — cần hoàn phần thừa");
+            await email.SendPaymentManagerNotifyAsync($"Đơn {o.Code} đã thanh toán", lines, AdminPath(o.Code), ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
@@ -247,17 +248,26 @@ public sealed class PaymentService(
     private static bool IsValidCapture(PaymentOrder order, string? status, string? currency, string? value, string? customId) =>
         status == "COMPLETED" && currency == "USD" && value == Usd(order.AmountMinor) && customId == order.Id.ToString();
 
+    private async Task CaptureMismatchAsync(PaymentOrder order, CancellationToken ct)
+    {
+        logger.LogWarning("PayPal capture for order {OrderId} completed but amount/custom_id mismatch — not granted", order.Id);
+        await NotifyManagerAsync($"PayPal đã thu tiền nhưng không khớp đơn {order.Code}",
+            ["Cổng: PayPal", "Số tiền / mã đơn ở PayPal khác đơn — chưa cấp Premium", "Kiểm ở PayPal rồi kích hoạt tay hoặc hoàn tiền"], order.Code, ct);
+    }
+
     /// <summary>Mục 7.3: capture (gọi lặp an toàn) ⇒ trạng thái đơn sau khi xử lý.</summary>
     public async Task<string> PayPalCaptureAsync(PaymentOrder order, CancellationToken ct)
     {
-        if (order.Status == PaymentOrder.Statuses.Paid || order.ProviderOrderId is null) return order.Status;
+        // Đơn đã huỷ / lỗi (khách huỷ ở PayPal rồi quay lại duyệt) ⇒ KHÔNG thu tiền — khách tạo đơn mới (mục 4.3: cancelled là cuối).
+        if (order.Status is not (PaymentOrder.Statuses.Pending or PaymentOrder.Statuses.Expired) || order.ProviderOrderId is null)
+            return order.Status;
         var view = await paypal.CaptureAsync(order.ProviderOrderId, order.Id, ct);
         if (IsValidCapture(order, view.CaptureStatus, view.Currency, view.Value, view.CustomId) && view.CaptureId is not null)
             await MarkPaidAndGrantAsync(order.Id, order.AmountMinor, view.CaptureId, null, ct);
         else if (view.CaptureStatus is "DECLINED" or "FAILED")
             await TrySetStatusAsync(order.Id, PaymentOrder.Statuses.Failed, [PaymentOrder.Statuses.Pending], ct);
         else if (view.CaptureStatus == "COMPLETED")
-            logger.LogWarning("PayPal capture for order {OrderId} completed but amount/custom_id mismatch — not granted", order.Id);
+            await CaptureMismatchAsync(order, ct);
         // PENDING / order chưa duyệt (PAYER_ACTION_REQUIRED, CREATED) ⇒ giữ nguyên, chờ webhook.
         return await db.PaymentOrders.AsNoTracking().Where(o => o.Id == order.Id).Select(o => o.Status).SingleAsync(ct);
     }
@@ -339,8 +349,15 @@ public sealed class PaymentService(
                 var customId = Str(resource, "custom_id") ?? found.Id.ToString(); // [SANDBOX] thiếu custom_id ⇒ đã khớp qua id liên quan
                 if (IsValidCapture(found, Str(resource, "status"), Str(amount, "currency_code"), Str(amount, "value"), customId)
                     && Str(resource, "id") is { } captureId)
-                    await MarkPaidAndGrantAsync(found.Id, found.AmountMinor, captureId, null, ct);
-                else logger.LogWarning("PayPal CAPTURE.COMPLETED for order {OrderId} mismatched — not granted", found.Id);
+                {
+                    if (!await MarkPaidAndGrantAsync(found.Id, found.AmountMinor, captureId, null, ct)
+                        && await db.PaymentOrders.AsNoTracking().Where(o => o.Id == found.Id).Select(o => o.Status).SingleAsync(ct)
+                            is PaymentOrder.Statuses.Cancelled or PaymentOrder.Statuses.Failed)
+                        await NotifyManagerAsync($"PayPal đã thu tiền cho đơn đã huỷ {found.Code}",
+                            ["Cổng: PayPal", $"Số tiền: {Money(found.AmountMinor, found.Currency)}", "Chưa cấp Premium — kích hoạt tay hoặc hoàn tiền"],
+                            found.Code, ct);
+                }
+                else await CaptureMismatchAsync(found, ct);
                 break;
             case "PAYMENT.CAPTURE.DENIED":
                 await TrySetStatusAsync(found.Id, PaymentOrder.Statuses.Failed, [PaymentOrder.Statuses.Pending], ct);
@@ -412,10 +429,12 @@ public sealed class PaymentService(
     {
         if (type != "in" || Str(tx, "accountNumber") != options.VietQrAccountNo) return (PaymentEvent.Outcomes.Ignored, null);
 
-        var code = Str(tx, "code")?.Trim().ToUpperInvariant();
-        if (string.IsNullOrEmpty(code)) code = CodeInContent.Match((Str(tx, "content") ?? "").ToUpperInvariant()) is { Success: true } m ? m.Value : null;
-        var order = code is null ? null : await db.PaymentOrders.AsNoTracking()
-            .FirstOrDefaultAsync(o => o.Code == code && o.Provider == PaymentOrder.Providers.Sepay, ct);
+        // Trường `code` SePay tự tách (có thể lệch) + mọi mã VTL… trong nội dung chuyển khoản.
+        var codes = CodeInContent.Matches((Str(tx, "content") ?? "").ToUpperInvariant()).Select(m => m.Value).ToList();
+        if (Str(tx, "code")?.Trim().ToUpperInvariant() is { Length: > 0 } sepayCode) codes.Insert(0, sepayCode);
+        var order = codes.Count == 0 ? null : (await db.PaymentOrders.AsNoTracking()
+                .Where(o => codes.Contains(o.Code) && o.Provider == PaymentOrder.Providers.Sepay).ToListAsync(ct))
+            .OrderBy(o => codes.IndexOf(o.Code)).FirstOrDefault();
         // Thư "chưa khớp" không ghi số tiền / nội dung CK (khách tự nhập) — Manager xem ở trang Thanh toán.
         if (order is null)
         {

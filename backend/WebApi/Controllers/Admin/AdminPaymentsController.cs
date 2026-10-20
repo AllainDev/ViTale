@@ -201,7 +201,9 @@ public class AdminPaymentsController(ApplicationDbContext db, PaymentService pay
         var order = await OrderAsync(code, ct);
         if (order.PaidAt is not { } paidAt) throw InvalidState();
         var (daysUsed, amountMinor, within14Days) =
-            PaymentService.RefundQuote(order.AmountMinor, order.Currency, paidAt, DateTime.UtcNow, payments.Options.Days);
+            // Tính trên số đã trả (thiếu ⇒ ít hơn giá); phần chuyển thừa hoàn riêng, đủ, không chia theo ngày.
+            PaymentService.RefundQuote(Math.Min(order.PaidAmountMinor ?? order.AmountMinor, order.AmountMinor), order.Currency, paidAt,
+                DateTime.UtcNow, payments.Options.Days);
         return Ok(new { daysUsed, amountMinor, currency = order.Currency, within14Days });
     }
 

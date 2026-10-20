@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PremiumPayPalReturn from '../PremiumPayPalReturn';
+import { ApiError } from '../../../lib/api';
 
 const mockCapture = jest.fn();
 const mockGetOrder = jest.fn();
@@ -42,6 +43,17 @@ describe('PremiumPayPalReturn (V4-18, mục 7.5)', () => {
     const calls = mockGetOrder.mock.calls.length;
     await advance(30_000);
     expect(mockGetOrder).toHaveBeenCalledTimes(calls);
+  });
+
+  it('capture lỗi server / mất mạng ⇒ không báo thất bại, hỏi lại tới khi paid (tránh mua 2 lần)', async () => {
+    mockCapture.mockRejectedValue(new ApiError(502, 'down'));
+    mockGetOrder.mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValue(state('paid'));
+    const onPaid = jest.fn();
+    render(<PremiumPayPalReturn code={CODE} lang="vi" onPaid={onPaid} onRetry={jest.fn()} />);
+    await advance(0);
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+    await advance(6_000);
+    expect(onPaid).toHaveBeenCalledWith(state('paid'));
   });
 
   it('failed ⇒ thông báo + "Thử lại"', async () => {

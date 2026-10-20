@@ -47,6 +47,7 @@ export default function PassportView() {
   const [justStamped, setJustStamped] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
   const trigger = useRef<HTMLElement | null>(null);
+  const scrollAtOpen = useRef(0);
   // Thành viên: MỌI điểm check-in (kể cả chưa có ảnh). Check-in xong tạo nguồn mới ⇒ bản đồ + dấu tải lại.
   const [source, setSource] = useState(checkpointSource);
 
@@ -96,6 +97,7 @@ export default function PassportView() {
 
   const open = async (code: string) => {
     trigger.current = document.activeElement as HTMLElement | null;
+    scrollAtOpen.current = window.scrollY;
     setPopup({ code, detail: null, loading: true, error: false });
     try {
       const detail = await (isAuthenticated ? source.province(code, lang) : destinationsApi.province(code, lang));
@@ -105,7 +107,13 @@ export default function PassportView() {
     }
   };
 
-  const close = () => { setPopup(null); trigger.current?.focus(); };
+  // Đóng popup ⇒ trả focus + giữ nguyên chỗ đang xem (trước đây iPhone nhảy về đầu trang mỗi lần thoát 1 địa điểm).
+  const close = () => {
+    const y = scrollAtOpen.current;
+    setPopup(null);
+    trigger.current?.focus({ preventScroll: true });
+    requestAnimationFrame(() => { if (Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y); });
+  };
 
   // Popup mở ⇒ khoá cuộn trang phía sau (lăn chuột trong popup chỉ cuộn danh sách).
   useEffect(() => {

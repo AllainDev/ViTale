@@ -249,6 +249,23 @@ public class PayPalPaymentTests
     }
 
     [Fact]
+    public async Task Capture_AfterCustomerCancelled_NotCharged()
+    {
+        var (host, pp) = NewHost();
+        using var _h = host;
+        var (c, travelerId) = await ChatTestAuth.RegisteredClientAsync(host);
+        var code = await CreateOrderAsync(c);
+        // Khách bấm huỷ ở PayPal (đơn cancelled) rồi quay lại duyệt ⇒ không gọi capture (không trừ tiền).
+        (await Json(await c.PostAsync($"/api/v1/payments/paypal/orders/{code}/cancel", null))).GetProperty("status").GetString().Should().Be("cancelled");
+
+        var res = await Json(await c.PostAsync($"/api/v1/payments/paypal/orders/{code}/capture", null));
+
+        res.GetProperty("status").GetString().Should().Be("cancelled");
+        pp.Captures.Should().Be(0);
+        (await _factory.WithDbAsync(db => db.PremiumSubscriptions.CountAsync(s => s.TravelerId == travelerId))).Should().Be(0);
+    }
+
+    [Fact]
     public async Task Orders_OtherPersons_404_PendingExpired_Cancel_Seen()
     {
         var (host, _) = NewHost();

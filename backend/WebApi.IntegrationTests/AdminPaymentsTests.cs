@@ -245,6 +245,10 @@ public class AdminPaymentsTests
         q3.GetProperty("daysUsed").GetInt32().Should().Be(15);
         q3.GetProperty("within14Days").GetBoolean().Should().BeFalse();
         q3.GetProperty("amountMinor").GetInt32().Should().Be(50000);
+
+        // Kích hoạt tay đơn chuyển thiếu (60.000 đ) ⇒ hoàn theo số đã trả, không theo giá.
+        await Db(db => db.Database.ExecuteSqlInterpolatedAsync($"UPDATE payment_orders SET paid_amount_minor = 60000 WHERE id = {vnd.Id}"));
+        (await Json(await m.GetAsync($"{Base}/orders/{vnd.Code}/refund-quote"))).GetProperty("amountMinor").GetInt32().Should().Be(30000);
     }
 
     [Fact]

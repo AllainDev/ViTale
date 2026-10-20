@@ -56,6 +56,11 @@ export function isSpeechPlaying(): boolean {
   return current?.state === 'playing';
 }
 
+/** Đang tải hoặc đang đọc một câu trả lời (Safari chặn tiếng ⇒ coi như xong). */
+export function isSpeechBusy(): boolean {
+  return current !== null && !live?.blocked;
+}
+
 // ── Đọc trực tiếp theo câu (cắt câu: lib/speechChunks.ts) ───────────────────
 
 interface Chunk { start: number; end: number; url: Promise<string | null> }

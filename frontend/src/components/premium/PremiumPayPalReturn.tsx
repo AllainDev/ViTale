@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { tr } from '../../lib/i18n';
+import { ApiError } from '../../lib/api';
 import { capturePayPal, getOrder, paymentErrorMessage, type OrderState } from '../../lib/payments';
 
 const POLL_MS = 3000;
@@ -12,6 +13,7 @@ type Phase = { kind: 'confirming' } | { kind: 'slow' } | { kind: 'failed'; messa
 /**
  * V4-18 (mục 7.5): quay về từ PayPal `?return=CODE` ⇒ capture (gọi lặp an toàn) ⇒ `paid` ⇒ onPaid.
  * `pending` ⇒ hỏi lại 3 giây/lần tối đa 2 phút ⇒ "PayPal đang xử lý". `failed`/`cancelled`/`expired` ⇒ báo + "Thử lại".
+ * Mất mạng / lỗi server (PayPal có thể đã trừ tiền) ⇒ hỏi lại như `pending`, không mời mua lại ngay (tránh trả 2 lần).
  */
 export default function PremiumPayPalReturn({ code, lang, onPaid, onRetry }: {
   code: string;
@@ -26,15 +28,21 @@ export default function PremiumPayPalReturn({ code, lang, onPaid, onRetry }: {
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
     const started = Date.now();
+    const again = () => {
+      if (Date.now() - started >= MAX_WAIT_MS) setPhase({ kind: 'slow' });
+      else timer = setTimeout(() => void getOrder(code).then(handle, fail), POLL_MS);
+    };
     const handle = (s: OrderState) => {
       if (stopped) return;
       if (s.status === 'paid') onPaid(s);
-      else if (s.status === 'pending') {
-        if (Date.now() - started >= MAX_WAIT_MS) setPhase({ kind: 'slow' });
-        else timer = setTimeout(() => void getOrder(code).then(handle, fail), POLL_MS);
-      } else setPhase({ kind: 'failed', message: t.failed });
+      else if (s.status === 'pending') again();
+      else setPhase({ kind: 'failed', message: t.failed });
     };
-    const fail = (err: unknown) => { if (!stopped) setPhase({ kind: 'failed', message: paymentErrorMessage(err, lang) }); };
+    const fail = (err: unknown) => {
+      if (stopped) return;
+      if (!(err instanceof ApiError) || err.status >= 500) again();
+      else setPhase({ kind: 'failed', message: paymentErrorMessage(err, lang) });
+    };
     void capturePayPal(code).then(handle, fail);
     return () => { stopped = true; if (timer) clearTimeout(timer); };
   }, [code, lang, onPaid, t.failed]);

@@ -201,4 +201,21 @@ public class SepayPaymentTests
         await PostWebhook(w, Tx(NewId(), code2, 100000));
         (await OrderAsync(code2)).Status.Should().Be("paid");
     }
+
+    [Fact]
+    public async Task Webhook_SepayCodeWrong_CodeInContentWins()
+    {
+        using var host = Host();
+        var (c, travelerId) = await ChatTestAuth.RegisteredClientAsync(host);
+        var w = host.CreateClient();
+        var code = (await NewQrOrder(c)).GetProperty("code").GetString()!;
+
+        // SePay tách nhầm mã (dính mã tham chiếu ngân hàng) nhưng nội dung có đúng mã đơn.
+        var id = NewId();
+        await PostWebhook(w, Tx(id, code + "FT123", 100000, content: $"{code} FT123 chuyen tien"));
+
+        (await OutcomeAsync(id)).Should().Be("processed");
+        (await OrderAsync(code)).Status.Should().Be("paid");
+        (await SubsAsync(travelerId)).Should().Be(1);
+    }
 }

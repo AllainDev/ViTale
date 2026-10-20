@@ -14,6 +14,7 @@ import { usePaymentCelebration } from "./premium/usePaymentCelebration";
 import { useRouter, useSearchParams } from 'next/navigation';
 import { hasPendingClaim, parseClaimInput } from "../lib/pendingClaim";
 import { claimToken, goToAssistant } from "./dolls/PendingClaimRunner";
+import type { OwnedDoll } from "../lib/api";
 import PassportView from './PassportView';
 import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
@@ -71,6 +72,8 @@ export default function Canvas({
   const [showQRScanner, setShowQRScanner] = useState(false);
   const isProcessingQR = useRef(false);
   const [claimNotice, setClaimNotice] = useState(false);
+  // Quét QR trong app mở khoá xong ⇒ hiệu ứng mở khoá (như trang /scan) rồi mới vào Trợ lý.
+  const [unlocked, setUnlocked] = useState<{ doll: OwnedDoll; alreadyOwned: boolean } | null>(null);
   const { setLanguage: setChatLanguage, refreshQuota } = useChat();
   // V4-18: đơn đã trả mà chưa chiếu hiệu ứng (khách đóng tab khi đang trả) — màn Premium tự lo phần của nó.
   const { order: unseenOrder, dismiss: dismissUnseen } = usePaymentCelebration(!!user?.isRegistered && activeScreen !== 'premium');
@@ -253,6 +256,16 @@ export default function Canvas({
           />
         )}
 
+        {unlocked && (
+          <UnlockCelebration
+            variant={unlocked.alreadyOwned ? "qr-owned" : "qr"}
+            language={currentLanguage === 'vi' ? 'vi' : 'en'}
+            imageUrl={unlocked.doll.coverImageUrl}
+            name={currentLanguage === "vi" ? (unlocked.doll.nameVi ?? unlocked.doll.nameEn) : unlocked.doll.nameEn}
+            onContinue={() => goToAssistant(unlocked.doll.productId)}
+          />
+        )}
+
         {showQRScanner && (
           <QRScanner 
             onScanSuccess={async (code) => {
@@ -268,9 +281,7 @@ export default function Canvas({
                 triggerToast(t.toasts.verifyingDoll);
                 const outcome = await claimToken(token);
                 if (outcome.kind === "ok") {
-                  const dollName = currentLanguage === "vi" ? (outcome.doll.nameVi ?? outcome.doll.nameEn) : outcome.doll.nameEn;
-                  triggerToast(outcome.alreadyOwned ? t.scan.alreadyOwned : format(t.toasts.dollCollected, { name: dollName }));
-                  goToAssistant(outcome.doll.productId);
+                  setUnlocked({ doll: outcome.doll, alreadyOwned: outcome.alreadyOwned });
                 } else if (outcome.kind === "login") {
                   setActiveScreen("auth");
                 } else {
