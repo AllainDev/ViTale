@@ -76,25 +76,31 @@ export default function PremiumQrPanel({ order, lang, onPaid }: {
 
   return (
     <section className="space-y-4" aria-labelledby="qr-title">
-      <h2 id="qr-title" className="font-serif text-xl text-muc">{t.qr.title}</h2>
-      {/* eslint-disable-next-line @next/next/no-img-element -- ảnh QR từ vietqr.app, kích thước cố định */}
-      <img src={order.qrImageUrl} width={240} height={240} alt={format(t.qr.alt, { amount, bank: order.bankName })}
-        className="mx-auto h-60 w-60 max-w-full rounded-xl bg-white object-contain" />
-      <dl>
-        <div className={row}><dt className="text-chu-phu">{t.qr.bank}</dt><dd className="text-muc">{order.bankName}</dd></div>
-        <div className={row}>
-          <dt className="text-chu-phu">{t.qr.accountNo}</dt>
-          <dd className="flex items-center gap-2 font-mono text-muc">{order.accountNo}{copyBtn('acc', order.accountNo, t.qr.accountNo)}</dd>
+      <h2 id="qr-title" className="font-serif text-2xl font-black text-muc">{t.qr.title}</h2>
+      <div className="grid items-start gap-6 md:grid-cols-[auto_1fr]">
+        <div className="mx-auto rounded-2xl border border-hong-phan/40 bg-white p-3 shadow-sm">
+          {/* eslint-disable-next-line @next/next/no-img-element -- ảnh QR từ vietqr.app, kích thước cố định */}
+          <img src={order.qrImageUrl} width={240} height={240} alt={format(t.qr.alt, { amount, bank: order.bankName })}
+            className="h-60 w-60 max-w-full object-contain" />
         </div>
-        {order.accountName && <div className={row}><dt className="text-chu-phu">{t.qr.accountName}</dt><dd className="text-muc">{order.accountName}</dd></div>}
-        <div className={row}><dt className="text-chu-phu">{t.qr.amount}</dt><dd className="font-semibold text-muc">{amount}</dd></div>
-        <div className={row}>
-          <dt className="text-chu-phu">{t.qr.content}</dt>
-          <dd className="flex items-center gap-2 font-mono text-lg font-bold tracking-wider text-hong-sen">{order.content}{copyBtn('content', order.content, t.qr.content)}</dd>
+        <div className="space-y-3">
+          <dl>
+            <div className={row}><dt className="text-chu-phu">{t.qr.bank}</dt><dd className="text-muc">{order.bankName}</dd></div>
+            <div className={row}>
+              <dt className="text-chu-phu">{t.qr.accountNo}</dt>
+              <dd className="flex items-center gap-2 text-muc"><span className="font-mono">{order.accountNo}</span>{copyBtn('acc', order.accountNo, t.qr.accountNo)}</dd>
+            </div>
+            {order.accountName && <div className={row}><dt className="text-chu-phu">{t.qr.accountName}</dt><dd className="text-muc">{order.accountName}</dd></div>}
+            <div className={row}><dt className="text-chu-phu">{t.qr.amount}</dt><dd className="font-semibold text-muc">{amount}</dd></div>
+            <div className={row}>
+              <dt className="text-chu-phu">{t.qr.content}</dt>
+              <dd className="flex items-center gap-2"><span className="font-mono text-lg font-bold tracking-wider text-hong-sen">{order.content}</span>{copyBtn('content', order.content, t.qr.content)}</dd>
+            </div>
+          </dl>
+          <p className="text-sm font-semibold text-do-son">{t.qr.keepContent}</p>
+          {order.accountName && <p className="text-xs text-chu-phu">{format(t.qr.recipient, { name: order.accountName })}</p>}
         </div>
-      </dl>
-      <p className="text-sm font-semibold text-do-son">{t.qr.keepContent}</p>
-      {order.accountName && <p className="text-xs text-chu-phu">{format(t.qr.recipient, { name: order.accountName })}</p>}
+      </div>
 
       {!paid && (expired ? (
         <div className="space-y-3">

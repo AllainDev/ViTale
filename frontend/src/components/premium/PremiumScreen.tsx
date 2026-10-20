@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { Check } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { request } from '../../lib/api';
@@ -15,12 +16,14 @@ import { pathFor } from '../../lib/routes';
 import type { ActiveScreen } from '../../types';
 import { navigateTo } from '../dolls/PendingClaimRunner';
 import UnlockCelebration from '../dolls/UnlockCelebration';
-import { GlassCard } from '../ui/GlassCard';
+import BrocadeBand from '../ui/BrocadeBand';
 import PremiumPayPalReturn from './PremiumPayPalReturn';
 import PremiumQrPanel from './PremiumQrPanel';
 
 type Lang = 'en' | 'vi';
 const btnPrimary = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-hong-sen px-6 text-sm font-semibold text-white transition-colors hover:bg-hong-sen/90 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-vang-non';
+const card = 'overflow-hidden rounded-2xl border border-hong-phan/40 bg-white shadow-sm';
+const badge = 'inline-block rounded-full font-sans border border-hong-phan bg-hong-nhat px-3 py-1 text-[10px] font-bold uppercase tracking-widest text-hong-sen';
 const btnLine = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-nau-go/30 px-5 text-sm font-medium text-muc transition-colors hover:bg-kem disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hong-sen';
 
 /** Ảnh Nàng Tấm — búp bê duy nhất đang bán, "bản online" khi mua Premium (D6). */
@@ -162,7 +165,6 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
     }
     return (
       <div className="space-y-5">
-        <p className="text-muc">{format(t.benefit, { limit: offer.premiumDailyLimit, days: offer.days })}</p>
         {offer.premiumUntil && (
           <p className="rounded-xl bg-kem px-4 py-3 text-sm text-muc">
             {format(t.activeUntil, { date: formatPremiumDate(offer.premiumUntil, lang), days: offer.days })}
@@ -186,16 +188,83 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
     );
   };
 
+  const statusLine = notice && <p role="status" className="rounded-xl bg-kem px-4 py-3 text-sm text-muc">{notice}</p>;
+  const errorLine = error && <p role="alert" className="text-sm text-do-son">{error}</p>;
+
+  if (view.kind === 'loading' || view.kind === 'choose') {
+    // Chủ búp bê không cần mua ⇒ ẩn giá, quyền lợi và các bước mua.
+    const selling = offer?.enabled === true && offer.reason !== 'OWNS_DOLL';
+    const perks = selling ? [format(t.benefit, { limit: offer.premiumDailyLimit, days: offer.days }), t.perkStack, t.perkRefund, t.perkPay] : [];
+    return (
+      <div className="screen-enter mx-auto w-full max-w-5xl space-y-6 px-4 py-6 md:px-8 md:py-12">
+        <article className={`${card} grid grid-cols-1 md:grid-cols-12`}>
+          <div className="relative aspect-square bg-giay-do-dam md:col-span-5 md:aspect-auto md:min-h-[480px]">
+            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh trong public/, site xuất tĩnh */}
+            <img src={NANG_TAM_IMAGE} alt="Nàng Tấm" className="absolute inset-0 h-full w-full object-cover" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0" aria-hidden="true">
+              <BrocadeBand palette="kinh" cell={2} className="h-[10px] w-full opacity-90" />
+            </div>
+          </div>
+          <div className="space-y-6 p-6 md:col-span-7 md:p-10">
+            <header className="space-y-3">
+              <span className={badge}>{t.title}</span>
+              <h1 className="font-serif text-3xl font-black leading-tight text-muc md:text-4xl">{t.lead}</h1>
+              <p className="leading-relaxed text-chu-phu">{t.intro}</p>
+            </header>
+            {selling && (
+              <>
+                <div>
+                  <p className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="font-serif text-4xl font-black text-hong-sen">{formatVnd(offer.priceVnd, lang)}</span>
+                    <span className="text-chu-phu">{format(t.priceUnit, { days: offer.days })}</span>
+                  </p>
+                  <p className="mt-1 text-sm text-chu-phu">{format(t.priceAlt, { price: offer.priceUsd })}</p>
+                </div>
+                <ul className="space-y-2.5">
+                  {perks.map((p) => (
+                    <li key={p} className="flex items-start gap-3 text-muc">
+                      <Check className="mt-0.5 h-5 w-5 shrink-0 text-hong-sen" aria-hidden />
+                      <span>{p}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+            {statusLine}
+            <div className="border-t border-nau-go/10 pt-6">
+              {view.kind === 'loading' ? <div className="h-32 animate-pulse rounded-xl bg-giay-do-dam" /> : chooseContent()}
+            </div>
+            {errorLine}
+          </div>
+        </article>
+        {selling && (
+          <>
+            <section aria-labelledby="premium-steps" className={`${card} p-6 md:p-8`}>
+              <h2 id="premium-steps" className="font-serif text-xl font-black text-muc">{t.stepsTitle}</h2>
+              <ol className="mt-5 grid gap-4 sm:grid-cols-3">
+                {[t.step1, t.step2, t.step3].map((s, i) => (
+                  <li key={s} className="flex items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-hong-nhat font-serif font-bold text-hong-sen" aria-hidden>{i + 1}</span>
+                    <span className="pt-1 text-sm text-muc">{s}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+            <p className="text-center text-sm text-chu-phu">
+              {t.dollNote}{' '}
+              <Link href={pathFor(lang, 'collections')} className="font-medium text-hong-sen underline-offset-2 hover:underline">{t.dollLink}</Link>
+            </p>
+          </>
+        )}
+      </div>
+    );
+  }
+
   return (
-    <div className="screen-enter mx-auto w-full max-w-xl p-4 md:p-10">
-      <GlassCard strong className="space-y-5 p-5 md:p-8">
-        <header>
-          <h1 className="font-heading text-3xl text-muc">{t.title}</h1>
-          <p className="mt-1 text-sm text-chu-phu">{t.lead}</p>
-        </header>
-        {notice && <p role="status" className="rounded-xl bg-kem px-4 py-3 text-sm text-muc">{notice}</p>}
-        {view.kind === 'loading' && <div className="h-32 animate-pulse rounded-xl bg-giay-do-dam" />}
-        {view.kind === 'choose' && chooseContent()}
+    <div className="screen-enter mx-auto w-full px-4 py-6 md:px-8 md:py-12">
+      <div className={`${card} mx-auto space-y-5 p-5 md:p-8 ${view.kind === 'qr' ? 'max-w-3xl' : 'max-w-xl'}`}>
+        <h1 className={badge}>{t.title}</h1>
+        {statusLine}
         {view.kind === 'return' && <PremiumPayPalReturn code={view.code} lang={lang} onPaid={onPaid} onRetry={backToChoose} />}
         {view.kind === 'qr' && (
           <>
@@ -214,8 +283,8 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
             <button type="button" onClick={chat} className={btnPrimary}>{t.chatNow}</button>
           </div>
         ))}
-        {error && <p role="alert" className="text-sm text-do-son">{error}</p>}
-      </GlassCard>
+        {errorLine}
+      </div>
     </div>
   );
 }
