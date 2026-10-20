@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NA",
+  "slug": "bai-bien-cua-lo",
+  "placeType": "town",
+  "nameVi": "Biển Cửa Lò",
+  "nameEn": "Cửa Lò Beach",
+  "latitude": 18.7965,
+  "longitude": 105.7277,
+  "radiusMeters": 2500,
+  "checkinPointNote": "Bãi biển trung tâm Cửa Lò",
+  "summaryVi": "Bãi biển nổi tiếng của Nghệ An, cách sân bay Vinh 12 km, nhìn ra đảo Song Ngư.",
+  "summaryEn": "Nghệ An's best-known beach, 12 km from Vinh airport, looking out to the twin islands of Song Ngư.",
+  "storyVi": "Sáng sớm, những chiếc thúng tròn nằm rải rác trên bãi cát, mặt biển phẳng lặng, xa xa là hai hòn đảo nhỏ nhô lên giữa làn sương. Khi nắng lên, cả bãi biển trở nên rộn ràng.\n\nCửa Lò là phường ven biển ở phía đông nam tỉnh Nghệ An, cách sân bay Vinh 12 km và cách Hà Nội khoảng 290 km. Nơi đây nổi tiếng với bãi biển, khu nghỉ mát và cảng biển sầm uất. Cửa Lò nằm giữa hai con sông: sông Cấm ở phía bắc và sông Lam ở phía nam. Phía bắc có những ngọn núi nhô ra sát biển, còn phía nam là rừng bần ven sông Lam hiền hòa.\n\nTừ một làng chài nghèo, vào những năm 1980 Cửa Lò dần trở thành khu nghỉ mát biển hàng đầu. Ngoài khơi hơn 4 km là đảo Song Ngư, gồm hai hòn đảo nhỏ, hòn cao nhất cao 133 m so với mực nước biển.\n\nLàng Vạn Lộc hằng năm tổ chức lễ hội để tôn vinh nghề cá và mừng những mẻ cá bội thu. Quảng trường Bình Minh nằm ngay bên bờ biển.\n\n**Mẹo nhỏ:** dậy sớm ngắm bình minh trên biển, khi bãi cát còn vắng người.",
+  "storyEn": "Early in the morning, round basket boats lie scattered on the sand, the sea is calm, and two small islands rise through the haze offshore. Once the sun is up, the whole beach comes alive.\n\nCửa Lò is a seaside ward in the southeast of Nghệ An province, 12 km from Vinh airport and about 290 km south of Hà Nội. It is known for its beach, resorts and busy seaport. It sits between two rivers, the Cấm to the north and the Lam to the south. Hills reach right down to the sea on the northern side, while the south has mangrove-like forests along the gentle Lam river.\n\nIn the 1980s Cửa Lò grew from a poor fishing village into a leading seaside resort. More than 4 km offshore lies Song Ngư, two small islands, the taller rising 133 metres above the sea.\n\nVạn Lộc village holds a festival every year to honour fishing and celebrate a good catch. Bình Minh Square sits right on the seafront.\n\n**A tip:** get up early for the sunrise over the sea, while the beach is still quiet.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/C%E1%BB%ADa_L%C3%B2",
+    "https://vi.wikipedia.org/wiki/C%E1%BB%ADa_L%C3%B2"
+  ],
+  "images": [
+    {
+      "file": "_images/bai-bien-cua-lo-1.jpg",
+      "altVi": "Bãi biển trung tâm Cửa Lò",
+      "altEn": "The central beach at Cửa Lò",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%A3i_bi%E1%BB%83n_C%E1%BB%ADa_L%C3%B2..jpg"
+    },
+    {
+      "file": "_images/bai-bien-cua-lo-2.jpg",
+      "altVi": "Đảo nhỏ ngoài khơi Cửa Lò",
+      "altEn": "A small island off Cửa Lò",
+      "credit": "Linhcandng (thảo luận)",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:H%C3%B2n_Ng%C6%B0,_C%E1%BB%ADa_L%C3%B2,_Ngh%E1%BB%87_An.jpeg"
+    },
+    {
+      "file": "_images/bai-bien-cua-lo-3.jpg",
+      "altVi": "Quảng trường Bình Minh bên biển Cửa Lò",
+      "altEn": "Bình Minh Square by the sea at Cửa Lò",
+      "credit": "Linhcandng (thảo luận)",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Qu%E1%BA%A3ng_tr%C6%B0%E1%BB%9Dng_B%C3%ACnh_Minh,_C%E1%BB%ADa_L%C3%B2,_Ngh%E1%BB%87_An.jpeg"
+    }
+  ]
+}

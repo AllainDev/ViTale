@@ -1,0 +1,37 @@
+{
+  "provinceCode": "CM",
+  "slug": "quan-am-phat-dai",
+  "placeType": "complex",
+  "nameVi": "Quan Âm Phật Đài",
+  "nameEn": "Quan Âm Phật Đài",
+  "latitude": 9.2597,
+  "longitude": 105.7408,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Sân tượng Quan Âm, phường Hiệp Thành",
+  "summaryVi": "Ngôi chùa ven biển Bạc Liêu với tượng Quán Thế Âm cao 11 m nhìn ra Biển Đông, còn gọi là Mẹ Nam Hải.",
+  "summaryEn": "A seaside temple near Bạc Liêu with an 11-metre statue of Guanyin facing the East Sea, known as Mẹ Nam Hải.",
+  "storyVi": "Giữa khoảng sân rộng lộng gió, pho tượng Quán Thế Âm trắng muốt đứng hướng mặt ra biển. Người hành hương thắp nhang, ngước nhìn tượng rồi lặng lẽ khấn nguyện.\n\nQuan Âm Phật Đài, còn gọi là Mẹ Nam Hải, là ngôi chùa thuộc hệ phái Phật giáo Bắc tông ở phường Hiệp Thành, tỉnh Cà Mau, cách trung tâm Bạc Liêu khoảng 8 km. Ban đầu chùa chỉ là một căn nhà đơn sơ bằng cây lá trên khu đất ven biển nhiều ao đầm, cây mắm, cây đước.\n\nNăm 1973, Hòa thượng Thích Trí Đức chủ trì việc dựng tượng Quán Thế Âm lộ thiên cao 11 m, không kể bệ, hoàn thành đầu năm 1975. Khi mới dựng, tượng đặt sát mé biển, nước triều lên có lúc ngập cả chân đế. Qua nhiều năm đất bồi, nay tượng đã cách biển gần 1 km. Từ năm 2004, chùa được mở rộng với cổng tam quan, điện Thiên Thủ thờ Thiên thủ Quán Âm và điện Địa Tạng.\n\nHằng năm, lễ hội Quán Âm Nam Hải diễn ra trong ba ngày 22, 23 và 24 tháng 3 âm lịch, là một trong những lễ hội đặc trưng của Bạc Liêu. Chùa còn tổ chức ba ngày vía Quán Thế Âm vào 19 tháng 2, 19 tháng 6 và 19 tháng 9 âm lịch.\n\n**Mẹo nhỏ:** dịp lễ hội rất đông, nên đi sớm. Ăn mặc kín đáo khi vào chùa.",
+  "storyEn": "In a wide, breezy courtyard, a white statue of Guanyin stands facing the sea. Pilgrims light incense, look up at the statue and pray in silence.\n\nQuan Âm Phật Đài, also called Mẹ Nam Hải, is a Mahayana Buddhist temple in Hiệp Thành ward, Cà Mau province, about 8 km from central Bạc Liêu. It began as a simple thatched house on a coastal plot of ponds and mangroves.\n\nIn 1973 the monk Thích Trí Đức led the building of an open-air statue of Guanyin, 11 metres tall without its base, finished in early 1975. At first it stood right at the water's edge, and high tides sometimes flooded its pedestal. Over the years the land has built up, and the statue now stands almost a kilometre from the sea. Since 2004 the temple has added a triple gate and halls for the Thousand-Armed Guanyin and for Ksitigarbha.\n\nEvery year the Quán Âm Nam Hải festival runs for three days, on the 22nd to 24th of the third lunar month, and is one of Bạc Liêu's signature festivals.\n\n**A tip:** festival days are very crowded, so arrive early, and dress modestly inside the temple.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/Hi%E1%BB%87p_Th%C3%A0nh",
+    "https://vi.wikipedia.org/wiki/Quan_%C3%82m_Ph%E1%BA%ADt_%C4%90%C3%A0i_(B%E1%BA%A1c_Li%C3%AAu)"
+  ],
+  "images": [
+    {
+      "file": "_images/quan-am-phat-dai-1.jpg",
+      "altVi": "Chùa Quan Âm Phật Đài ở Bạc Liêu",
+      "altEn": "Quan Âm Phật Đài temple near Bạc Liêu",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quan_%C3%82m_Ph%E1%BA%ADt_%C4%90%C3%A0i.jpg"
+    },
+    {
+      "file": "_images/quan-am-phat-dai-2.jpg",
+      "altVi": "Tượng Quán Thế Âm ở Quan Âm Phật Đài",
+      "altEn": "The Guanyin statue at Quan Âm Phật Đài",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:T%C6%B0%E1%BB%A3ng_Quan_%C3%82m.jpg"
+    }
+  ]
+}

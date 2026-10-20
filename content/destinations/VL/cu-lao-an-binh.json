@@ -1,0 +1,37 @@
+{
+  "provinceCode": "VL",
+  "slug": "cu-lao-an-binh",
+  "placeType": "vast",
+  "nameVi": "Cù lao An Bình",
+  "nameEn": "An Bình Island",
+  "latitude": 10.2938,
+  "longitude": 105.9821,
+  "radiusMeters": 4000,
+  "checkinPointNote": "Bến phà An Bình phía cù lao",
+  "summaryVi": "Cù lao giữa sông Tiền và sông Cổ Chiên, nổi tiếng với miệt vườn trái cây và kênh rạch Vĩnh Long.",
+  "summaryEn": "A river island between the Tiền and Cổ Chiên rivers, known for its orchards and canals.",
+  "storyVi": "Bên kia sông là thành phố, bên này là những mái nhà ven bờ thấp thoáng sau những hàng cây, những con rạch nhỏ len vào giữa vườn cây trái. Chỉ một chuyến phà ngắn là bạn đã sang tới một nhịp sống chậm hơn hẳn.\n\nCù lao An Bình nằm giữa sông Tiền và sông Cổ Chiên, thuộc tỉnh Vĩnh Long, rộng hơn 60 km². Toàn bộ cù lao thuộc xã An Bình. Đầu thế kỷ 20, cù lao còn được gọi là cù lao Bích Trân hay bãi Tiên Châu. Theo dòng chảy tự nhiên, sông Cổ Chiên mở rộng ra hàng trăm mét, và An Bình dần tách khỏi khu trung tâm Vĩnh Long như ngày nay.\n\nNơi đây nổi tiếng với văn hóa miệt vườn sông nước miền Tây, hệ thống kênh rạch chằng chịt và những vườn cây ăn trái được phù sa sông Tiền bồi đắp hằng năm. Trên cù lao có chùa cổ Tiên Châu, hình thành khoảng những năm 1740 – 1750, được xem là ngôi chùa lâu đời nhất Vĩnh Long. Nhà cổ Cai Cường, xây năm 1885, là sự pha trộn giữa kiến trúc Việt và Pháp.\n\nDu khách có thể chèo xuồng trong kênh rạch, câu cá và tham gia các trò chơi dân gian tại các khu du lịch sinh thái trên cù lao.\n\n**Mẹo nhỏ:** đi phà An Bình từ trung tâm Vĩnh Long sang cù lao, rồi dạo các con đường làng giữa vườn cây.",
+  "storyEn": "Across the river stands the city; on this side, riverside roofs peek out behind the trees and small canals slip between the orchards. One short ferry ride takes you into a much slower rhythm of life.\n\nAn Bình Island sits between the Tiền and Cổ Chiên rivers in Vĩnh Long province and covers more than 60 square kilometres. In the early twentieth century it was also known as Bích Trân island or Tiên Châu bank. As the Cổ Chiên river widened over time, An Bình gradually separated from central Vĩnh Long.\n\nThe island is known for the orchard culture of the Mekong Delta, a dense web of canals and fruit gardens fed by silt from the Tiền river. It is home to Tiên Châu pagoda, built around 1750 and considered the oldest temple in Vĩnh Long, and to the Cai Cường house of 1885, a blend of Vietnamese and French architecture.\n\nAt the island's eco-tourism areas, visitors can row through canals, go fishing and join folk games.\n\n**A tip:** take the An Bình ferry from central Vĩnh Long, then wander the village lanes between the orchards.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/An_B%C3%ACnh_Island",
+    "https://vi.wikipedia.org/wiki/C%C3%B9_lao_An_B%C3%ACnh"
+  ],
+  "images": [
+    {
+      "file": "_images/cu-lao-an-binh-1.jpg",
+      "altVi": "Nhà ven sông trên cù lao An Bình",
+      "altEn": "Riverside houses on An Bình Island",
+      "credit": "trungydang",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:An_B%C3%ACnh,_tp._V%C4%A9nh_Long,_V%C4%A9nh_Long,_Vietnam_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/cu-lao-an-binh-2.jpg",
+      "altVi": "Thành phố Vĩnh Long nhìn từ cù lao An Bình",
+      "altEn": "Vĩnh Long city seen from An Bình Island",
+      "credit": "trungydang",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Vinh_long_City,_An_Binh,_Long_ho,_Vinh_long,_vietnam_-_panoramio.jpg"
+    }
+  ]
+}

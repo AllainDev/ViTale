@@ -1,0 +1,36 @@
+{
+  "provinceCode": "QN",
+  "slug": "dao-quan-lan",
+  "placeType": "vast",
+  "nameVi": "Đảo Quan Lạn",
+  "nameEn": "Quan Lạn Island",
+  "latitude": 20.9028,
+  "longitude": 107.518,
+  "radiusMeters": 4000,
+  "checkinPointNote": "Đình Quan Lạn trên đảo",
+  "summaryVi": "Hòn đảo trên vịnh Bái Tử Long với bãi tắm hoang sơ, đình cổ và dấu tích thương cảng Vân Đồn.",
+  "summaryEn": "An island in Bái Tử Long Bay with quiet beaches, an old communal house and links to the ancient Vân Đồn port.",
+  "storyVi": "Những bãi cát trắng trải dài, nước biển trong veo, phía xa là những hòn đảo nhỏ nhấp nhô trên mặt vịnh. Trên đảo, xe tuk tuk là phương tiện chính để đi từ bãi biển này sang bãi biển khác.\n\nĐảo Quan Lạn, tên trước đây là đảo Cảnh Cước, nằm ở rìa ngoài vịnh Bái Tử Long, thuộc đặc khu Vân Đồn, Quảng Ninh. Đảo chạy gần như song song với đất liền, tạo thành một vụng biển kín gió, nước sâu, nhờ vậy từ xưa nơi đây đã là tuyến đường biển quan trọng của thương cảng cổ Vân Đồn. Toàn đảo có khoảng 7.000 người.\n\nTrên đảo có đình Quan Lạn thờ vua Lý Anh Tông, người quyết định lập thương cảng Vân Đồn. Năm 1288, quân dân nhà Trần dưới sự chỉ huy của Trần Khánh Dư và ba anh em họ Phạm đã kịch chiến suốt 10 ngày và tiêu diệt đoàn thuyền của Trương Văn Hổ tại vùng biển này; nay vẫn còn đền thờ ba anh em họ Phạm và nghè thờ Trần Khánh Dư. Năm 1990, cụm di tích đình, chùa, miếu, nghè Quan Lạn được xếp hạng di tích cấp quốc gia.\n\nĐảo nổi tiếng với các bãi biển Sơn Hào, Quan Lạn và Minh Châu. Hằng năm vào ngày 18 tháng 6 âm lịch, lễ hội chèo bơi thu hút đông đảo người dân và du khách.\n\n**Mẹo nhỏ:** thời điểm đẹp nhất để ra đảo là từ tháng 4 đến tháng 6 hoặc từ tháng 9 đến tháng 10.",
+  "storyEn": "Long white beaches, clear water and small islands scattered across the bay. On the island, tuk tuks are the main way to get from one beach to the next.\n\nQuan Lạn Island, once called Cảnh Cước, lies on the outer edge of Bái Tử Long Bay in Vân Đồn, Quảng Ninh. It runs almost parallel to the mainland, sheltering a deep, calm stretch of water that made it an important sea route for the ancient trading port of Vân Đồn. About 7,000 people live on the island.\n\nThe Quan Lạn communal house honours King Lý Anh Tông, who founded the Vân Đồn port. In 1288, Trần forces led by Trần Khánh Dư and three Phạm brothers fought for ten days and destroyed the Yuan fleet of Zhang Wenhu in these waters, and temples to the brothers and to Trần Khánh Dư still stand. In 1990 the island's communal house, pagoda and shrines were listed as a national heritage site.\n\nThe island is known for its beaches, including Sơn Hào, Quan Lạn and Minh Châu. Every year on the 18th day of the sixth lunar month, a boat-rowing festival draws crowds from all around.\n\n**A tip:** the best times to visit are April to June and September to October.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A3o_C%E1%BA%A3nh_C%C6%B0%E1%BB%9Bc"
+  ],
+  "images": [
+    {
+      "file": "_images/dao-quan-lan-1.jpg",
+      "altVi": "Bãi biển Sơn Hào ở xã Quan Lạn",
+      "altEn": "Sơn Hào beach in Quan Lạn",
+      "credit": "Phó Nháy",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:S%C6%A1n_H%C3%A0o_Beach,_Cao_L%C3%B4n_Island,_V%C3%A2n_%C4%90%E1%BB%93n,_Qu%E1%BA%A3ng_Ninh,_Vi%E1%BB%87t_Nam.jpg"
+    },
+    {
+      "file": "_images/dao-quan-lan-2.jpg",
+      "altVi": "Đình Quan Lạn",
+      "altEn": "The Quan Lạn communal house",
+      "credit": "Phó Nháy",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quan_L%E1%BA%A1n_communal_house.JPG"
+    }
+  ]
+}

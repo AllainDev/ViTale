@@ -1,0 +1,37 @@
+{
+  "provinceCode": "DB",
+  "slug": "canh-dong-muong-thanh",
+  "placeType": "vast",
+  "nameVi": "Cánh đồng Mường Thanh",
+  "nameEn": "Mường Thanh Valley",
+  "latitude": 21.366,
+  "longitude": 103.0087,
+  "radiusMeters": 5000,
+  "checkinPointNote": "Cánh đồng Mường Thanh ven Điện Biên Phủ",
+  "summaryVi": "Thung lũng dài khoảng 20 km bao quanh Điện Biên Phủ, xứ Mường Then trong truyền thuyết của người Thái.",
+  "summaryEn": "A valley about 20 km long around Điện Biên Phủ, the legendary Mường Then of the Thái people.",
+  "storyVi": "Giữa bốn bề núi cao, những thửa ruộng xanh trải ra phẳng lặng, xa xa là những dãy đồi chập chùng. Đứng giữa cánh đồng, khó hình dung nơi đây từng là chiến trường Điện Biên Phủ.\n\nĐồng bằng Mường Thanh, còn gọi là Mường Then, theo tiếng Thái nghĩa là xứ Trời, là một thung lũng nhỏ hẹp được bồi đắp bởi phù sa sông Nậm Rốm khi chảy qua một đứt gãy sâu, nằm trên địa bàn tỉnh Điện Biên. Thung lũng dài khoảng 20 – 25 km, rộng 5 – 6 km, có hình như một trái tim và được bao quanh bởi núi cao. Phường Điện Biên Phủ nằm ngay trong lòng thung lũng.\n\nNăm 1954, đây là phân khu trung tâm của tập đoàn cứ điểm Điện Biên Phủ, nơi đặt sở chỉ huy của tướng De Castries. Đây là trận đánh quyết định, quân Pháp thất bại trước quân đội Việt Minh do Đại tướng Võ Nguyên Giáp chỉ huy.\n\nVới người Thái, Mường Then là vùng đất huyền thoại. Theo truyền thuyết, đây là nơi Khun Bó Dôm sinh ra Khun Lo, người sáng lập vương quốc Luang Phrabang của người Lào.\n\n**Mẹo nhỏ:** kết hợp ngắm cánh đồng với các điểm di tích chiến trường Điện Biên Phủ ngay trong thành phố.",
+  "storyEn": "Surrounded by high mountains, green fields stretch out flat and calm, with rolling hills beyond. Standing among them, it is hard to imagine this was once the battlefield of Điện Biên Phủ.\n\nThe Mường Thanh valley, also called Mường Then, meaning land of heaven in the Thái language, is a narrow basin built up by silt from the Nậm Rốm river in Điện Biên province. It runs about 20 to 25 km and is 5 to 6 km wide, a heart-shaped valley ringed by mountains. The city of Điện Biên Phủ lies at its centre.\n\nIn 1954 the valley held the central sector of the French fortified camp at Điện Biên Phủ and the headquarters of General de Castries. It was a decisive battle in which French forces were defeated by Việt Minh troops under General Võ Nguyên Giáp.\n\nFor the Thái people, Mường Then is a legendary land. Tradition says it is where Khun Borom fathered Khun Lo, the founder of the Lao kingdom of Luang Prabang.\n\n**A tip:** pair a look at the fields with a visit to the Điện Biên Phủ battlefield sites in the city.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/M%C6%B0%E1%BB%9Dng_Thanh_Valley",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%93ng_b%E1%BA%B1ng_M%C6%B0%E1%BB%9Dng_Thanh"
+  ],
+  "images": [
+    {
+      "file": "_images/canh-dong-muong-thanh-1.jpg",
+      "altVi": "Cánh đồng lúa ở Điện Biên",
+      "altEn": "Rice fields in Điện Biên",
+      "credit": "Ioe2015",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A1nh_%C4%91%E1%BB%93ng_%E1%BB%9F_%C4%90i%E1%BB%87n_Bi%C3%AAn.jpg"
+    },
+    {
+      "file": "_images/canh-dong-muong-thanh-2.jpg",
+      "altVi": "Ruộng lúa giữa thung lũng Điện Biên",
+      "altEn": "Paddy fields in the Điện Biên valley",
+      "credit": "Christophe95",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paddy_fields_in_the_Dien_Bien_District.jpg"
+    }
+  ]
+}

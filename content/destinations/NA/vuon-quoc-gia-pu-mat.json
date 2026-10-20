@@ -1,0 +1,45 @@
+{
+  "provinceCode": "NA",
+  "slug": "vuon-quoc-gia-pu-mat",
+  "placeType": "vast",
+  "nameVi": "Vườn quốc gia Pù Mát",
+  "nameEn": "Pù Mát National Park",
+  "latitude": 18.9833,
+  "longitude": 104.6667,
+  "radiusMeters": 5000,
+  "checkinPointNote": "Rừng Pù Mát bên sông Giăng",
+  "summaryVi": "Khu rừng đặc dụng rộng gần 95.000 ha ở miền tây Nghệ An, vùng lõi khu dự trữ sinh quyển UNESCO.",
+  "summaryEn": "A protected forest of nearly 95,000 hectares in western Nghệ An, core of a UNESCO biosphere reserve.",
+  "storyVi": "Dòng sông Giăng chảy hiền hòa giữa hai bờ núi rừng xanh thẫm, sương mỏng còn vương trên những đỉnh đồi. Đây là cửa ngõ dẫn vào một trong những khu rừng giàu có nhất Việt Nam.\n\nVườn quốc gia Pù Mát nằm ở phía tây tỉnh Nghệ An, trải rộng trên các vùng Tương Dương, Con Cuông và Anh Sơn với tổng diện tích 94.804 ha. Theo tiếng Thái, Pù Mát nghĩa là những con dốc cao. Khu bảo tồn được nâng hạng thành vườn quốc gia năm 2001 và là vùng lõi của Khu dự trữ sinh quyển miền tây Nghệ An được UNESCO công nhận năm 2007. Rừng có độ cao từ 200 m đến 1.814 m ở đỉnh Pù Mát.\n\nĐây là một trong những nơi quan trọng nhất cho bảo tồn thú ở Việt Nam. Các khảo sát đã ghi nhận các loài đặc hữu Đông Dương như sao la, mang Trường Sơn, thỏ vằn Trường Sơn, vượn đen má trắng và voọc chà vá chân nâu, cùng 259 loài chim. Riêng quần thể vượn đen má trắng ở đây được ghi nhận khoảng 455 cá thể.\n\nSống xen trong rừng là người Kinh, Thái, Mông và Thổ, trong những nếp nhà sàn gỗ, trồng lúa nước và dệt vải truyền thống.\n\n**Mẹo nhỏ:** đây là rừng đặc dụng, hãy đi cùng hướng dẫn viên của vườn và không mang theo hay mua bán lâm sản.",
+  "storyEn": "The Giăng river flows gently between dark green forested banks, with thin mist still clinging to the hilltops. This is the gateway to one of Vietnam's richest forests.\n\nPù Mát National Park lies in western Nghệ An, spreading across Tương Dương, Con Cuông and Anh Sơn and covering 94,804 hectares. In the Thái language, Pù Mát means high slope. The reserve became a national park in 2001 and is the core of the Western Nghệ An Biosphere Reserve recognised by UNESCO in 2007. The forest rises from 200 metres to 1,814 metres at Pù Mát peak.\n\nIt is one of the most important places for mammal conservation in Vietnam. Surveys have confirmed species found only in Indochina, such as the saola, Truong Son muntjac, Annamite striped rabbit, northern white-cheeked gibbon and red-shanked douc, along with 259 bird species. A population of about 455 northern white-cheeked gibbons has been recorded here.\n\nKinh, Thái, Hmong and Thổ people live within the forest in wooden stilt houses, growing rice and weaving cloth.\n\n**A tip:** this is a protected forest, so go with a park guide and never take or buy forest products.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/P%C3%B9_M%C3%A1t_National_Park",
+    "https://vi.wikipedia.org/wiki/V%C6%B0%E1%BB%9Dn_qu%E1%BB%91c_gia_P%C3%B9_M%C3%A1t"
+  ],
+  "images": [
+    {
+      "file": "_images/vuon-quoc-gia-pu-mat-1.jpg",
+      "altVi": "Vườn quốc gia Pù Mát và sông Giăng",
+      "altEn": "Pù Mát National Park and the Giăng river",
+      "credit": "KoheiU",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Pu_Mat_National_Park_and_Giang_river,Con_Cuong,Nghe_An,Vietnam.jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-pu-mat-2.jpg",
+      "altVi": "Sông Giăng trong Vườn quốc gia Pù Mát",
+      "altEn": "The Giăng river inside Pù Mát National Park",
+      "credit": "KoheiU",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Giang_River_in_Pu_Mat_National_Park.jpg"
+    },
+    {
+      "file": "_images/vuon-quoc-gia-pu-mat-3.jpg",
+      "altVi": "Cổng Vườn quốc gia Pù Mát ở Con Cuông",
+      "altEn": "The entrance of Pù Mát National Park in Con Cuông",
+      "credit": "KoheiU",
+      "license": "CC0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:PU_MAT_NATIONAL_PARK_Con_Cuong,_Nghe_An,_Vietnam.jpg"
+    }
+  ]
+}

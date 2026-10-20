@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DNI",
+  "slug": "nui-ba-ra",
+  "placeType": "vast",
+  "nameVi": "Núi Bà Rá",
+  "nameEn": "Bà Rá Mountain",
+  "latitude": 11.8169,
+  "longitude": 107.0009,
+  "radiusMeters": 2000,
+  "checkinPointNote": "Chân núi Bà Rá, ga cáp treo",
+  "summaryVi": "Ngọn núi cao thứ ba Nam Bộ ở Phước Long, khối đá granit phủ rừng với truyền thuyết chị em núi Bà Đen.",
+  "summaryEn": "The third-highest mountain in southern Vietnam, a forested granite peak at Phước Long tied in legend to Bà Đen.",
+  "storyVi": "Cabin cáp treo chầm chậm leo qua tán rừng xanh. Lên cao, cả vùng Phước Long trải ra bên dưới, mặt hồ Thác Mơ loang loáng phía xa.\n\nNúi Bà Rá nằm ở phường Phước Long, Đồng Nai, cách Thành phố Hồ Chí Minh khoảng 160 km về phía tây bắc, và là ngọn núi cao thứ ba ở Nam Bộ. Tên Bà Rá bắt nguồn từ tiếng Xtiêng Bnom Brah, nghĩa là ngọn núi thần. Người Khmer gọi núi là Phnom Choeung Preah, nghĩa là núi chân Phật.\n\nTheo truyền thuyết, ông tiên Yang trấn giữ vùng này có hai em gái. Bà Lơm thích tu hành nên ở núi Bà Đen ở Tây Ninh, còn bà Jiêng thích nơi thanh vắng nên ở núi Bà Rá. Người Xtiêng Bu Dêh lại kể một câu chuyện khác về hai chị em tranh nhau, khiến người em phải mang gùi đất đi đến tận Tây Ninh dựng núi Bà Đen.\n\nNúi là một khối đá granit khổng lồ có tuổi khoảng 104 triệu năm. Khu hệ thực vật trên núi có 982 loài, trong đó có những loài quý như gõ đỏ, cẩm lai; khu hệ động vật có 260 loài, như cu li chậm lùn, khỉ đuôi dài và sóc đen.\n\n**Mẹo nhỏ:** đi cáp treo lên đỉnh để ngắm toàn cảnh Phước Long và hồ Thác Mơ.",
+  "storyEn": "A cable car cabin climbs slowly over the green canopy. As you rise, all of Phước Long spreads out below, with the waters of Thác Mơ lake shining in the distance.\n\nBà Rá Mountain stands in Phước Long, Đồng Nai, about 160 km northwest of Hồ Chí Minh City, and is the third-highest mountain in southern Vietnam. The name comes from the Xtiêng words Bnom Brah, meaning sacred mountain. The Khmer call it Phnom Choeung Preah, the mountain of the Buddha's foot.\n\nLegend tells of a spirit named Yang who guarded this land with his two sisters. Lơm loved religious life and settled on Bà Đen mountain in Tây Ninh, while Jiêng preferred solitude and lived on Bà Rá. The Xtiêng Bu Dêh tell a different story of two quarrelling sisters, in which the younger carried a basket of earth all the way to Tây Ninh to build Bà Đen.\n\nThe mountain is a vast block of granite around 104 million years old. Its forests hold 982 plant species, including rare rosewoods, and 260 animal species such as the pygmy slow loris, long-tailed macaque and black giant squirrel.\n\n**A tip:** ride the cable car to the top for views over Phước Long and Thác Mơ lake.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/B%C3%A0_R%C3%A1_mountain",
+    "https://vi.wikipedia.org/wiki/N%C3%BAi_B%C3%A0_R%C3%A1"
+  ],
+  "images": [
+    {
+      "file": "_images/nui-ba-ra-1.jpg",
+      "altVi": "Cáp treo lên núi Bà Rá",
+      "altEn": "The cable car up Bà Rá Mountain",
+      "credit": "Lam Tr Th",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%C3%A1p_Treo_B%C3%A0_R%C3%A1_-_panoramio_(1).jpg"
+    },
+    {
+      "file": "_images/nui-ba-ra-2.jpg",
+      "altVi": "Phước Long nhìn từ núi Bà Rá",
+      "altEn": "Phước Long seen from Bà Rá Mountain",
+      "credit": "[Tycho] talk , http://shansov.net",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:B%C3%ACnh_Ph%C6%B0%E1%BB%9Bc_landscape.jpg"
+    },
+    {
+      "file": "_images/nui-ba-ra-3.jpg",
+      "altVi": "Cổng khu du lịch cáp treo Bà Rá",
+      "altEn": "The gate of the Bà Rá cable car area",
+      "credit": "Baonghi",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Khu_du_l%E1%BB%8Bch_C%C3%A1p_treo_B%C3%A0_R%C3%A1.jpg"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "provinceCode": "CM",
+  "slug": "hon-da-bac",
+  "placeType": "complex",
+  "nameVi": "Hòn Đá Bạc",
+  "nameEn": "Hòn Đá Bạc",
+  "latitude": 9.1792,
+  "longitude": 104.8003,
+  "radiusMeters": 800,
+  "checkinPointNote": "Đầu cầu ra Hòn Đá Bạc",
+  "summaryVi": "Cụm đảo đá granit ven biển Cà Mau, có lăng Ông Nam Hải và di tích kế hoạch phản gián CM12.",
+  "summaryEn": "A cluster of granite islets off Cà Mau's coast, with a whale temple and a national historic site.",
+  "storyVi": "Một cây cầu bê tông dài vươn ra biển, nối đất liền với những khối đá granit chồng lên nhau như ai đó xếp đặt. Sóng vỗ nhẹ vào chân đá, trên đỉnh hòn là rừng cây xanh.\n\nHòn Đá Bạc thuộc xã Đá Bạc, tỉnh Cà Mau, là một cụm hòn lớn nhỏ nằm liền nhau, rộng khoảng 6,43 ha, gồm hòn Ông Ngộ, hòn Đá Lẻ và hòn Đá Bạc. Hòn cao nhất chỉ khoảng 50 m so với mực nước biển. Đá ở đây có niên đại khoảng 180 triệu năm, với vô số tảng đá hoa cương xếp chồng hình thù độc đáo và những mảng rừng nguyên sinh.\n\nTrong lăng Ông Nam Hải có thờ bộ xương cá Ông dài khoảng 13 m. Theo tài liệu, năm 1995 cá Ông đã đưa một chiếc ghe bị chìm dạt vào bờ rồi chết vài ngày sau; năm 1996 người dân đưa bộ xương về đây thờ. Lễ Nghinh Ông được tổ chức ngày 23 tháng 5 âm lịch hằng năm.\n\nNăm 2009, di tích Hòn Đá Bạc – Trung tâm chỉ huy kế hoạch phản gián CM12 được công nhận là di tích lịch sử quốc gia. Du khách đến đây còn thích câu mực, câu tôm và thưởng thức hải sản.\n\n**Mẹo nhỏ:** nên đến vào buổi chiều để ngắm hoàng hôn trên biển Tây.",
+  "storyEn": "A long concrete bridge stretches out to sea, linking the shore to granite boulders piled up as if by hand. Waves lap at their base, and green forest crowns the top.\n\nHòn Đá Bạc, in Đá Bạc commune, Cà Mau province, is a cluster of islets covering about 6.43 hectares, including Hòn Ông Ngộ, Hòn Đá Lẻ and Hòn Đá Bạc itself. The highest stands only about 50 metres above the sea. The rock is around 180 million years old, with countless granite boulders in striking shapes and patches of untouched forest.\n\nThe Nam Hải temple houses the skeleton of a whale about 13 metres long. According to records, in 1995 the whale pushed a sinking boat to shore and died a few days later; in 1996 villagers brought its bones here to worship. The whale festival is held on the 23rd day of the fifth lunar month.\n\nIn 2009 the site, once the command centre of the CM12 counter-intelligence operation, was listed as a national historic monument. Visitors also come to fish for squid and shrimp and enjoy fresh seafood.\n\n**A tip:** come in the late afternoon to watch the sunset over the western sea.",
+  "sources": [
+    "https://vi.wikipedia.org/wiki/H%C3%B2n_%C4%90%C3%A1_B%E1%BA%A1c"
+  ],
+  "images": [
+    {
+      "file": "_images/hon-da-bac-1.jpg",
+      "altVi": "Cầu bê tông nối đất liền với Hòn Đá Bạc",
+      "altEn": "The concrete bridge to Hòn Đá Bạc",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:C%E1%BA%A7u_b%C3%AA_t%C3%B4ng_%E1%BB%9F_H%C3%B2n_%C4%90%C3%A1_B%E1%BA%A1c.jpg"
+    },
+    {
+      "file": "_images/hon-da-bac-2.jpg",
+      "altVi": "Những khối đá granit ở Hòn Đá Bạc",
+      "altEn": "Granite boulders at Hòn Đá Bạc",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:M%E1%BB%99t_c%E1%BA%A3nh_%E1%BB%9F_H%C3%B2n_%C4%90%C3%A1_B%E1%BA%A1c.jpg"
+    },
+    {
+      "file": "_images/hon-da-bac-3.jpg",
+      "altVi": "Lăng Ông Nam Hải ở Hòn Đá Bạc",
+      "altEn": "The Nam Hải whale temple at Hòn Đá Bạc",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_%C3%94ng_Nam_H%E1%BA%A3i.jpg"
+    }
+  ]
+}

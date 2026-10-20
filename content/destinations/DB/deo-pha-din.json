@@ -1,0 +1,45 @@
+{
+  "provinceCode": "DB",
+  "slug": "deo-pha-din",
+  "placeType": "vast",
+  "nameVi": "Đèo Pha Đin",
+  "nameEn": "Pha Đin Pass",
+  "latitude": 21.5607,
+  "longitude": 103.5157,
+  "radiusMeters": 3000,
+  "checkinPointNote": "Đỉnh đèo Pha Đin trên quốc lộ 6",
+  "summaryVi": "Một trong tứ đại đỉnh đèo miền Bắc, dài 32 km trên quốc lộ 6, nơi đất trời gặp nhau.",
+  "summaryEn": "One of northern Vietnam's four great mountain passes, a 32-km climb on Highway 6 where earth meets sky.",
+  "storyVi": "Con đường uốn lượn men theo sườn núi, một bên là vách đá, một bên là vực sâu. Lên gần đỉnh, bản làng dưới chân đèo khuất dần, chỉ còn trời xanh và núi rừng nối tiếp nhau.\n\nĐèo Pha Đin nằm trên quốc lộ 6, ở giáp ranh giữa xã Phổng Lái, tỉnh Sơn La và xã Quài Tở, tỉnh Điện Biên. Đèo dài khoảng 32 km, từ km 360 đến km 392, điểm cao nhất ở độ cao 1.648 m so với mực nước biển. Tên Pha Đin bắt nguồn từ tiếng Thái: Pha là trời, Đin là đất, nghĩa là nơi đất trời gặp nhau. Du khách thường xếp Pha Đin vào tứ đại đỉnh đèo miền Bắc, cùng Ô Quy Hồ, Khau Phạ và Mã Pí Lèng.\n\nNgười dân địa phương còn kể chuyện hai bên Lai Châu cũ và Sơn La từng phân định ranh giới bằng một cuộc đua ngựa vượt dốc Pha Đin. Ngựa Lai Châu phi nhanh hơn nên phần đèo thuộc về Lai Châu dài hơn một chút.\n\nTrong chiến dịch Điện Biên Phủ năm 1954, con đường qua Pha Đin là tuyến tiếp vận huyết mạch, nơi hơn 8.000 thanh niên xung phong bám trụ giữ đường dưới bom đạn. Đứng trên dốc đèo phía Điện Biên, bạn sẽ thấy thung lũng Mường Quài xanh ngút ngàn.\n\n**Mẹo nhỏ:** đèo dốc, nhiều khúc cua gấp và dễ sạt lở mùa mưa. Hãy đi chậm, đi ban ngày và kiểm tra thời tiết trước.",
+  "storyEn": "The road coils along the mountainside, a rock wall on one side and a deep drop on the other. Near the top the villages below disappear, leaving only blue sky and forested peaks.\n\nPha Đin Pass lies on Highway 6 on the border between Sơn La and Điện Biên provinces. It stretches about 32 km, from kilometre 360 to 392, and reaches 1,648 metres above sea level. The name comes from the Thái language: pha means sky and đin means earth, a place where earth and sky meet. Travellers count it among the four great passes of northern Vietnam, alongside Ô Quy Hồ, Khau Phạ and Mã Pí Lèng.\n\nA local tale says the old Lai Châu and Sơn La once settled their border with a horse race up the pass. The Lai Châu horse was a little faster, so Lai Châu got slightly more of the road.\n\nDuring the 1954 Điện Biên Phủ campaign, the road over Pha Đin was a vital supply line, kept open under bombing by more than 8,000 young volunteers. From the Điện Biên side you look down over the green Mường Quài valley.\n\n**A tip:** the pass is steep, full of hairpin bends and prone to landslides in the rainy season. Drive slowly, travel by day and check the weather first.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_Pha_%C4%90in_-_panoramio.jpg",
+    "https://vi.wikipedia.org/wiki/%C4%90%C3%A8o_Pha_%C4%90in"
+  ],
+  "images": [
+    {
+      "file": "_images/deo-pha-din-1.jpg",
+      "altVi": "Đường đèo Pha Đin uốn quanh sườn núi",
+      "altEn": "The Pha Đin road winding along the mountain",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_Pha_%C4%90in_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/deo-pha-din-2.jpg",
+      "altVi": "Núi rừng nhìn từ đèo Pha Đin",
+      "altEn": "Mountains seen from Pha Đin Pass",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_Pha_%C4%90in_-_panoramio_(1).jpg"
+    },
+    {
+      "file": "_images/deo-pha-din-3.jpg",
+      "altVi": "Quang cảnh đèo Pha Đin",
+      "altEn": "A view of Pha Đin Pass",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%C3%A8o_Pha_%C4%90in_-_panoramio_(2).jpg"
+    }
+  ]
+}

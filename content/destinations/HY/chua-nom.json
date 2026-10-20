@@ -1,0 +1,39 @@
+{
+  "provinceCode": "HY",
+  "slug": "chua-nom",
+  "placeType": "complex",
+  "nameVi": "Chùa Nôm",
+  "nameEn": "Nôm Pagoda",
+  "latitude": 20.9814,
+  "longitude": 106.1064,
+  "radiusMeters": 2000,
+  "checkinPointNote": "Cổng tam quan chùa Nôm",
+  "summaryVi": "Ngôi chùa cổ ở làng Nôm, Hưng Yên, lưu giữ hơn trăm pho tượng đất nung và cầu đá chín nhịp.",
+  "summaryEn": "An old pagoda in Nôm village, Hưng Yên, home to around a hundred clay statues and a nine-span stone bridge.",
+  "storyVi": "Qua cổng tam quan, sân chùa mở ra với hồ nước tĩnh lặng, những cây cổ thụ xanh mát và hai bên là gác chuông, gác trống đứng đối xứng. Tiếng chuông chùa vẫn được thỉnh mỗi ngày.\n\nChùa Nôm, tên chữ là Linh Thông cổ tự, thuộc quần thể di tích làng Nôm ở xã Đại Đồng, tỉnh Hưng Yên. Không ai biết chính xác chùa được dựng từ năm nào. Theo bia đá trong chùa, năm Canh Thân 1680, đời Chính Hòa nhà Hậu Lê, chùa được xây dựng lại. Thời Cảnh Thịnh, chùa có thêm gác chuông và hai dãy hành lang, rồi tiếp tục được tu sửa dưới triều Nguyễn. Tương truyền, một nhà sư thấy ánh sáng từ phương nam, lần theo đến một khu rừng thông và lập chùa tại đây, nên chùa mang tên Linh Thông.\n\nĐiều đặc biệt nhất là hệ thống khoảng một trăm pho tượng cổ bằng đất nung, phủ sơn son thếp vàng, được cho là số lượng tượng thờ bằng đất lớn bậc nhất Việt Nam. Dù trải qua nhiều mùa lũ, tượng vẫn giữ được màu sơn.\n\nTrong khuôn viên rộng khoảng 15 ha còn có vườn tháp xây bằng đá ong và cây cầu đá chín nhịp đầu rồng bắc qua sông Nguyệt Đức, có tuổi khoảng 200 năm.\n\n**Mẹo nhỏ:** ăn mặc kín đáo, giữ yên lặng trong chùa và dành thời gian dạo quanh làng Nôm cổ.",
+  "storyEn": "Through the triple gate, the courtyard opens onto a still pond and shady old trees, with a bell tower and a drum tower standing in symmetry. The temple bell is still rung every day.\n\nNôm Pagoda, formally Linh Thông cổ tự, is part of the heritage complex of Nôm village in Đại Đồng, Hưng Yên province. No one knows exactly when it was founded. A stone stele records that it was rebuilt in 1680 under the Later Lê dynasty. A bell tower and two corridors were added in the late eighteenth century, and the Nguyễn dynasty restored it again. Legend says a monk followed a light from the south to a pine forest and founded the temple there, hence the name Linh Thông.\n\nIts treasure is a collection of around a hundred ancient fired-clay statues, lacquered red and gilded, said to be one of the largest groups of clay worship statues in Vietnam. Despite many floods, they have kept their colour.\n\nThe 15-hectare grounds also hold laterite stone towers and a nine-span stone bridge with dragon heads over the Nguyệt Đức river, about 200 years old.\n\n**A tip:** dress modestly, keep quiet inside, and take time to wander the old Nôm village.",
+  "sources": [
+    "https://www.vietnamplus.vn/chua-nom-hung-yen-bau-vat-co-xua-cua-vung-dat-pho-hien-post737669.vnp",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BA%A1i_%C4%90%E1%BB%93ng,_H%C6%B0ng_Y%C3%AAn",
+    "https://en.wikipedia.org/wiki/Ch%E1%BB%AF_N%C3%B4m",
+    "https://vi.wikipedia.org/wiki/Ch%E1%BB%AF_N%C3%B4m"
+  ],
+  "images": [
+    {
+      "file": "_images/chua-nom-1.jpg",
+      "altVi": "Sân và hồ nước ở chùa Nôm",
+      "altEn": "The courtyard and pond at Nôm Pagoda",
+      "credit": "duongngth (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/serene-view-of-nom-pagoda-courtyard-in-vietnam-37667014/"
+    },
+    {
+      "file": "_images/chua-nom-2.jpg",
+      "altVi": "Sân chùa với lư hương đá ở chùa Nôm",
+      "altEn": "The courtyard and incense burner at Nôm Pagoda",
+      "credit": "duongngth (Pexels)",
+      "license": "Pexels License",
+      "sourceUrl": "https://www.pexels.com/photo/traditional-vietnamese-temple-courtyard-in-hung-yen-37667012/"
+    }
+  ]
+}

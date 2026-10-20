@@ -1,0 +1,45 @@
+{
+  "provinceCode": "CB",
+  "slug": "dong-nguom-ngao",
+  "placeType": "complex",
+  "nameVi": "Động Ngườm Ngao",
+  "nameEn": "Ngườm Ngao Cave",
+  "latitude": 22.8453,
+  "longitude": 106.7062,
+  "radiusMeters": 500,
+  "checkinPointNote": "Cửa động Ngườm Ngao ở bản Gun",
+  "summaryVi": "Hang động đá vôi dài 2.144 m gần thác Bản Giốc, tên tiếng Tày nghĩa là động Hổ.",
+  "summaryEn": "A 2,144-metre limestone cave near Bản Giốc Waterfall whose Tày name means Tiger Cave.",
+  "storyVi": "Bước vào trong động, hơi mát phả ra, ánh đèn vàng hắt lên những cột nhũ đá rủ xuống từ trần cao. Đâu đó vang lên tiếng suối nhỏ róc rách chảy trong lòng núi.\n\nĐộng Ngườm Ngao nằm ở bản Gun, xã Đàm Thủy, tỉnh Cao Bằng, trong lòng một quả núi cách thác Bản Giốc khoảng 3 – 5 km. Theo tiếng Tày, ngườm là động, ngao là hổ. Tương truyền xưa kia trong động có nhiều hổ dữ, hay vào bản bắt gia súc, cho tới khi dân làng đặt bẫy bắt hết hổ thì mọi người mới được sống yên lành.\n\nĐộng được phát hiện năm 1921 và đưa vào khai thác du lịch từ năm 1996. Theo khảo sát của Hiệp hội Hang động Hoàng gia Anh năm 1995, động dài 2.144 m, có ba cửa chính là Ngườm Ngao, Ngườm Lồm và Bản Thuôn. Nhiệt độ bên trong ổn định từ 18 đến 25 độ C. Năm 1998, động được xếp hạng di tích cấp quốc gia.\n\nĐộng chia làm ba khu: khu Tứ trụ thiên đình với những cột thạch nhũ nối liền; khu trung tâm với cây san hô đá, thuyền rồng và ruộng bậc thang bằng đá; và khu kho báu với thạch anh ánh vàng, ánh bạc.\n\n**Mẹo nhỏ:** kết hợp với thác Bản Giốc trong cùng một ngày. Nền động ẩm, nên mang giày đế chống trơn.",
+  "storyEn": "Step inside and cool air drifts out; golden lights pick out stalactites hanging from the high ceiling. Somewhere a small stream murmurs through the heart of the mountain.\n\nNgườm Ngao Cave is in Bản Gun village, Đàm Thủy, Cao Bằng province, inside a hill about 3 to 5 km from Bản Giốc Waterfall. In the Tày language ngườm means cave and ngao means tiger. Legend says tigers once lived here and raided the villages for livestock, until the villagers trapped them all and life became peaceful again.\n\nThe cave was discovered in 1921 and opened to visitors in 1996. A 1995 British survey found it is 2,144 metres long with three main entrances. The temperature inside stays between 18 and 25°C. In 1998 it was listed as a national heritage site.\n\nThe cave has three sections: the Four Heavenly Pillars, with linked columns of stalactites; a central area with stone coral, a dragon boat and terraced rice fields in rock; and the treasure area, glittering with gold and silver quartz.\n\n**A tip:** combine it with Bản Giốc Waterfall in a single day. The floor is damp, so wear shoes with good grip.",
+  "sources": [
+    "https://en.wikipedia.org/wiki/Ng%C6%B0%E1%BB%9Dm_Ngao_Cave",
+    "https://vi.wikipedia.org/wiki/%C4%90%E1%BB%99ng_Ngao"
+  ],
+  "images": [
+    {
+      "file": "_images/dong-nguom-ngao-1.jpg",
+      "altVi": "Nhũ đá trong động Ngườm Ngao",
+      "altEn": "Stalactites inside Ngườm Ngao Cave",
+      "credit": "Bùi Thụy Đào Nguyên",
+      "license": "CC BY-SA 4.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:%C4%90%E1%BB%99ng_Ng%C6%B0%E1%BB%9Dm_Ngao.jpg"
+    },
+    {
+      "file": "_images/dong-nguom-ngao-2.jpg",
+      "altVi": "Lối đi trong động Ngườm Ngao",
+      "altEn": "A path inside Ngườm Ngao Cave",
+      "credit": "Adam Jones from Kelowna, BC, Canada",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nguom_Ngao_Cave_-_Cao_Bang_Province_-_Vietnam_-_01_(48119822398).jpg"
+    },
+    {
+      "file": "_images/dong-nguom-ngao-3.jpg",
+      "altVi": "Cảnh quanh động Ngườm Ngao",
+      "altEn": "The countryside around Ngườm Ngao Cave",
+      "credit": "Adam Jones from Kelowna, BC, Canada",
+      "license": "CC BY-SA 2.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Scenery_around_Nguom_Ngao_Cave_-_Cao_Bang_Province_-_Vietnam_-_03_(48119876592).jpg"
+    }
+  ]
+}

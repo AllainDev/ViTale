@@ -1,0 +1,37 @@
+{
+  "provinceCode": "SL",
+  "slug": "nha-tu-son-la",
+  "placeType": "spot",
+  "nameVi": "Nhà tù Sơn La",
+  "nameEn": "Sơn La Prison",
+  "latitude": 21.3307,
+  "longitude": 103.9083,
+  "radiusMeters": 200,
+  "checkinPointNote": "Cổng di tích Nhà tù Sơn La, đồi Khau Cả",
+  "summaryVi": "Nhà tù do Pháp xây năm 1908 trên đồi Khau Cả giữa lòng Sơn La, nay là di tích lịch sử.",
+  "summaryEn": "A prison built by the French in 1908 on Khau Cả hill in the heart of Sơn La, now a historic site.",
+  "storyVi": "Những bức tường đá loang lổ, vài mảng mái đổ nát giữa sân cỏ, góc sân là gốc đào già. Không gian lặng lẽ khiến người ta tự nhiên bước chậm lại.\n\nGiữa lòng thành phố Sơn La có ngọn đồi Khau Cả soi bóng bên dòng suối Nậm La. Trên đồi là Nhà tù Sơn La, do thực dân Pháp xây năm 1908 với diện tích ban đầu 500 m² để giam cầm những người làm cách mạng Việt Nam. Qua ba lần xây dựng và mở rộng, nhà tù có tổng diện tích 2.170 m².\n\nNhà tù được xây kiên cố: tường bằng đá lẫn gạch, mái lợp tôn, giường nằm cũng xây bằng đá và gắn cùm chân dọc theo sàn. Mùa hè gió Lào nóng như thiêu, mùa đông sương muối rét thấu xương, bệnh tật lây lan rất nhanh trong tù nhân. Dù vậy, nơi đây đã trở thành một trường học cách mạng, gắn với tên tuổi đồng chí Tô Hiệu, bí thư chi bộ nhà tù. Cây đào Tô Hiệu đến nay vẫn ra hoa mỗi độ xuân về.\n\nNhà tù hai lần bị bom tàn phá. Sau ngày hòa bình, Bảo tàng tỉnh Sơn La phục chế lại tường rào, hai tháp canh, nhà bếp, trại giam lớn, hầm ngầm và xà lim ngầm.\n\n**Mẹo nhỏ:** đây là di tích lịch sử, hãy ăn mặc lịch sự và giữ trật tự khi tham quan.",
+  "storyEn": "Weathered stone walls, broken roofs around a grassy yard and an old peach tree in one corner. The quiet makes visitors slow their steps without thinking.\n\nIn the middle of Sơn La city, Khau Cả hill rises beside the Nậm La stream. On it stands Sơn La Prison, built by the French in 1908 on an area of 500 square metres to hold Vietnamese revolutionaries. After three rounds of expansion it covered 2,170 square metres.\n\nThe prison was solidly built, with walls of stone and brick, tin roofs, and stone sleeping platforms fitted with leg shackles. Searing summer winds and frosty winters made disease spread fast among the prisoners. Yet it became a school of revolution, closely linked to Tô Hiệu, the leader of the prisoners' party cell. The peach tree named after him still blossoms every spring.\n\nThe prison was badly damaged by bombing twice. After peace returned, the Sơn La provincial museum restored the outer walls, two watchtowers, the kitchen, the main cell block and the underground cells.\n\n**A tip:** this is a historic site, so dress respectfully and keep your voice down.",
+  "sources": [
+    "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_t%C3%B9_S%C6%A1n_La_-_panoramio.jpg",
+    "https://vi.wikipedia.org/wiki/Nh%C3%A0_t%C3%B9_S%C6%A1n_La"
+  ],
+  "images": [
+    {
+      "file": "_images/nha-tu-son-la-1.jpg",
+      "altVi": "Di tích Nhà tù Sơn La",
+      "altEn": "The Sơn La Prison historic site",
+      "credit": "ChieuTimViet",
+      "license": "CC BY 3.0",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nh%C3%A0_t%C3%B9_S%C6%A1n_La_-_panoramio.jpg"
+    },
+    {
+      "file": "_images/nha-tu-son-la-2.jpg",
+      "altVi": "Nhà tù Sơn La",
+      "altEn": "Sơn La Prison",
+      "credit": "Thái Nhi at vi.wikipedia",
+      "license": "Public domain",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nhatusonla.jpg"
+    }
+  ]
+}
