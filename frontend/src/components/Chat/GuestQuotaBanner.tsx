@@ -1,7 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useChat } from '../../context/ChatContext';
+import { pathFor } from '../../lib/routes';
 import { getTranslation } from '../../lib/i18n';
 import { useLanguage } from '../../context/LanguageContext';
 import { Sparkles } from 'lucide-react';
@@ -30,6 +32,12 @@ export function GuestQuotaBanner() {
       <Sparkles className="h-4 w-4 text-hong-sen" aria-hidden="true" />
       <span>{msg}</span>
       <QuotaIndicator status={toQuotaStatus(quota)} />
+      {/* Tài khoản thường: chỉ đường tới Premium ngay từ đầu, không đợi hết lượt (20/10, mở bán). */}
+      {quota.mode === 'member_trial' && (
+        <Link href={pathFor(currentLanguage, 'premium')} className="font-bold text-hong-sen underline underline-offset-2 hover:text-muc">
+          {t.guest?.upgrade}
+        </Link>
+      )}
       <button
         type="button"
         onClick={() => setHidden(true)}

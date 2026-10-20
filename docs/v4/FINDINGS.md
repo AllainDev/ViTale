@@ -23,7 +23,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: webhook PayPal sandbox và SePay Test mode chỉ gửi tới URL công khai ⇒ muốn thử trọn luồng phải chạy trên production. Đề xuất biến `PAYMENTS_TEST_EMAILS` (G1) để chỉ chủ dự án thấy nút mua trong lúc thử.
 - **Vì sao không sửa ngay**: cần chủ dự án duyệt G1.
 - **Đề xuất**: duyệt G1; nếu không, chọn cách khác (vd 1 Cloud Run service thử riêng).
-- **Trạng thái**: 👀 đã báo
+- **Trạng thái**: ✅ đã xử lý (20/10): dùng G1 (`PAYMENTS_TEST_EMAILS`) để thử sandbox + live trên production; gỡ biến khi mở bán (rev `vitale-api-00028-75f`).
 
 ### V4-002 — Xoá `nangtam.glb` và `new-bg-texture.svg` cũ sau 30 ngày
 - **Phát hiện khi làm**: lập kế hoạch V4-12
@@ -31,7 +31,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mức độ**: 🟢
 - **Mô tả**: V4-12 giữ 2 file cũ để người đang có trang cũ trong bộ nhớ đệm không lỗi.
 - **Đề xuất**: ≥ 30 ngày sau khi V4-12 lên production, 1 commit nhỏ xoá 2 file.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ⏳ chờ ngày: V4-12 lên production 17/10 ⇒ xoá từ **16/11/2026** (lệnh «xoá file cũ V4-002»).
 
 ### V4-003 — `/auth/link-account` không tồn tại; trang `auth/facebook/callback` là code chết
 - **Phát hiện khi làm**: TASK-V4-02
@@ -58,7 +58,11 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: `npx playwright test e2e/chat-guest.spec.ts --workers=1`: chromium, firefox, Mobile Chrome PASS; webkit + Mobile Safari fail ở `locator.click` ("element is visible, enabled and stable" rồi timeout) — kể cả test chip demo cũ. Chạy lại test chip trên code HEAD (trước V4-05) cũng fail y hệt ⇒ có từ trước. Nghi do khung 3D (WebGL) chạy liên tục làm WebKit không xác nhận được cú click. Chạy song song 5 trình duyệt còn bị `page.goto` timeout (dev server biên dịch chậm).
 - **Vì sao không sửa ngay**: ngoài phạm vi; không phải lỗi của luồng câu chờ.
 - **Đề xuất**: thử `click({ force: true })` / tắt animation 3D khi `navigator.webdriver`; chạy E2E với `--workers=1` hoặc tăng timeout `goto`. Thử tay trên iPhone Safari thật (mục 6 của V4-05) vẫn bắt buộc.
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý (20/10) — 3 nguyên nhân:
+  1. WebKit headless trên Windows dựng 3D bằng GL phần mềm ⇒ `requestAnimationFrame` rất chậm ⇒ bước chờ "stable" của `click` không xong (trang trống thì click bình thường). Spec dùng `force` **chỉ với WebKit** (nút đã được kiểm hiện/bật ngay trước).
+  2. **Lỗi thật trên Safari (iPhone/Mac):** Safari chỉ cho phát tiếng trên phần tử audio đã `play()` trong một cú chạm; giọng đọc tạo `new Audio()` mỗi câu sau khi stream/TTS về ⇒ bị chặn hết ⇒ không có giọng, chữ hiện ngay. Sửa `lib/tts.ts`: dùng chung 1 phần tử, mở khoá bằng đoạn im lặng ở cú chạm/phím đầu tiên. Test `tts.test.ts` + e2e WebKit (chữ chạy theo giọng) PASS.
+  3. Gõ ngay khi trang vừa tải (trước khi quota khách về) ⇒ ô nhập bị dựng lại, Enter rơi vào ô trống. Test đợi chip demo hiện (như test 1) rồi mới gõ.
+  - `chat-guest.spec.ts` × 5 trình duyệt (chromium, firefox, webkit, Mobile Chrome, Mobile Safari): 15/15 PASS. Vẫn nên thử tay 1 lần trên iPhone thật (giọng đọc).
 
 ### V4-006 — Cột `travelers."IsAnonymous"` không theo quy ước snake_case
 - **Phát hiện khi làm**: TASK-V4-06
@@ -67,7 +71,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: `information_schema.columns` của `travelers`: `id, anonymous_id, linked_account_id, preferences, "IsAnonymous", created_at, active_doll_id`. Plan (V4-02 bước 1c, V4-06 bước 5) viết `is_anonymous` ⇒ SQL thô lỗi `42703`. V4-06 dùng `t."IsAnonymous"`; V4-02 dùng EF `ExecuteUpdate` nên không bị.
 - **Vì sao không sửa ngay**: đổi tên cột cần migration (đụng production).
 - **Đề xuất**: gộp vào 1 task có migration sau này (`HasColumnName("is_anonymous")` + `RenameColumn`), sửa mọi SQL thô cùng lúc; hoặc giữ nguyên và sửa plan.
-- **Trạng thái**: 🆕
+- **Trạng thái**: 🗑️ bỏ qua (20/10): chỉ là tên cột, không lỗi chức năng. Đổi tên trên production làm mọi bản Cloud Run cũ (đường lùi khi sự cố) hỏng ngay vì còn đọc `"IsAnonymous"`, và có vài giây bản cũ lỗi trong lúc chuyển bản. Giữ nguyên; L-015 đã bắt buộc đối chiếu tên cột thật trước khi viết SQL thô.
 
 ### V4-007 — Model Nàng Tấm trên production có thể tải từ R2, không phải `/models/...`
 - **Phát hiện khi làm**: TASK-V4-12
@@ -76,7 +80,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: agent không đọc được biến build thật. Nếu `NEXT_PUBLIC_DEFAULT_MODEL_URL` (hoặc model của búp bê trong DB) trỏ R2 thì đổi dự phòng `/models/nangtam.v2.glb` không có tác dụng trên production.
 - **Vì sao không sửa ngay**: cần thao tác ở admin / Cloudflare (chủ dự án).
 - **Đề xuất**: mở vitale.com.vn → F12 → Network → lọc `glb`. Nếu URL là R2: admin → Model 3D → upload `frontend/public/models/nangtam.v2.glb` → gắn búp bê Nàng Tấm → đổi `NEXT_PUBLIC_DEFAULT_MODEL_URL` sang URL R2 mới (tên file mới, vì cache 30 ngày) → deploy lại FE.
-- **Trạng thái**: 👀 đã báo
+- **Trạng thái**: ✅ đã kiểm (20/10): bundle JS đang chạy trên vitale.com.vn (build `fae7152`) chỉ chứa `/models/nangtam.v2.glb` ⇒ model mặc định (khách, tài khoản chưa có búp bê) đúng bản mới. Model của búp bê đã quét QR lấy từ Model 3D trong admin — đổi ở đó nếu muốn bản mới cho chủ búp bê.
 
 ### V4-008 — Có giới hạn số thư "Quên mật khẩu" theo địa chỉ nhận không?
 - **Phát hiện khi làm**: TASK-V4-13
@@ -85,7 +89,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: V4-13 chỉ đếm đăng ký / gửi lại xác minh / xác nhận phiếu. `forgot-password` gửi tới tài khoản đã có (không chứa chữ người nhập), giới hạn IP 5 lần/10 phút — đổi IP vẫn gửi được nhiều thư đặt lại mật khẩu tới 1 địa chỉ.
 - **Vì sao không sửa ngay**: plan ghi rõ "không đếm"; cần chủ dự án quyết.
 - **Đề xuất**: nếu muốn, thêm `throttle.TryAcquireAsync(account.Email)` trước `GeneratePasswordResetToken()` (1 dòng, cùng cách `ResendVerification`).
-- **Trạng thái**: 🆕
+- **Trạng thái**: ✅ đã xử lý (20/10): `ForgotPassword` đếm chung `EmailRecipientThrottle` (3 thư/địa chỉ/24 giờ); hết lượt ⇒ trả như đã gửi, giữ token cũ. Test `EmailThrottleTests.ForgotPassword_FourTimes_SendsThree_BlockedKeepsToken`.
 
 ### V4-009 — PayPal: các chỗ [SANDBOX] chưa kiểm thật
 - **Phát hiện khi làm**: TASK-V4-15
@@ -113,7 +117,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
 - **Mô tả**: khách tiếng Anh chọn loại phiếu "Account help" trên trang Liên hệ, nhưng thư xác nhận phiếu gọi là "Account support". Các chữ của V4-21 (điều khoản, thư biên nhận, câu trợ giúp màn QR) đã theo đúng chữ trên form ("Account help").
 - **Vì sao không sửa ngay**: thư xác nhận phiếu ngoài phạm vi task.
 - **Đề xuất**: đổi nhãn tiếng Anh trong `SmtpEmailService` thành "Account help" (1 dòng) hoặc ngược lại đổi form — chọn 1 tên.
-- **Trạng thái**: ✅ đã xử lý ở `37c8df7` (16/10): thư dùng "Account help". Còn khác chữ (chưa đổi — chủ dự án chọn tên): `ProductQuestion` — form "Ask about a doll" / "Hỏi về sản phẩm", trang Hồ sơ "Doll question" / "Hỏi về búp bê", thư "Product question" / "Hỏi về sản phẩm"; `Order` — form "Order a doll" / "Đặt mua búp bê", Hồ sơ "Order" / "Đặt mua", thư "Order" / "Đặt hàng".
+- **Trạng thái**: ✅ đã xử lý ở `37c8df7` (16/10): thư dùng "Account help". Còn khác chữ (chưa đổi — chủ dự án chọn tên): `ProductQuestion` — form "Ask about a doll" / "Hỏi về sản phẩm", trang Hồ sơ "Doll question" / "Hỏi về búp bê", thư "Product question" / "Hỏi về sản phẩm"; `Order` — form "Order a doll" / "Đặt mua búp bê", Hồ sơ "Order" / "Đặt mua", thư "Order" / "Đặt hàng". ✅ 20/10: lấy chữ trên form làm chuẩn cho Hồ sơ, thư và trang admin: "Order a doll" / "Đặt mua búp bê", "Ask about a doll" / "Hỏi về sản phẩm".
 
 ### V4-012 — 7 test Playwright (chromium) fail từ trước V4: 2 test lỗi thời, 5 cần backend thật
 - **Phát hiện khi làm**: TASK-V4-28
@@ -126,6 +130,7 @@ Riêng thanh toán: mỗi chỗ **[SANDBOX]** trong `10-THANH-TOAN-PREMIUM.md` s
   - ✅ `chat-lock:13` viết lại theo giao diện khách hiện tại (ô nhập có khoá "Vui lòng đăng nhập…", nút gửi ⇒ `/vi/login?returnTo=`); test 2 thêm kiểm số câu từ API (V4-004).
   - ✅ `anonymous:14` không phải lỗi app: trang sau đăng xuất luôn lấy lại quota (ChatContext) mà mock cũ luôn trả "đã đăng nhập" + mode `owner` (không tồn tại). Mock giờ giống máy chủ thật (sau `/auth/logout` trả trạng thái khách); test kiểm cache quota chỉ được rỗng hoặc là quota KHÁCH — quota của tài khoản cũ không còn.
   - Cả bộ chromium (không backend): 55 PASS / 5 FAIL (đúng 5 test cần backend). Chạy 5 test đó với backend local (Development, DB dev đã áp 6 migration): `showcase` ×2, `passport-book:57`, `passport-book:77` PASS; còn 3 FAIL: `chat-stability:5` (selector `text=3D GUIDE` không bấm được), `destinations-map:37` (không có tooltip "1"), `passport-book:29` (`0/34` thay `1/34`). Chạy 3 test này trên frontend **trước V4** (`34e50b3`) với cùng backend ⇒ fail y hệt ⇒ **có từ trước V4**; test cũ không còn khớp giao diện / luồng dữ liệu trang (chưa điều tra sâu — đợt sau).
+  - ✅ 20/10 xử lý nốt: `passport-book:29` thiếu mock `/gamification/all-checkpoints` (hộ chiếu đăng nhập lấy mọi điểm check-in từ đây) + popup tỉnh giờ liệt kê điểm dạng nút; `destinations-map:37` giữa tỉnh HN có ghim/nhãn đè lên ⇒ đổi `hover` sang `focus` (cùng `onEnter`); `chat-stability.spec.ts` là smoke test tự ghi "không commit" (cần backend + tài khoản dev thật) ⇒ xoá. Chạy không backend: `destinations-map` + `passport-book` + `header` 12/12 PASS.
 
 ### V4-013 — Đăng xuất không xoá mã phiên chat đang mở; "Đăng xuất mọi thiết bị" không xoá dữ liệu cục bộ
 - **Phát hiện khi làm**: kiểm log production sau deploy V4 (17/10)

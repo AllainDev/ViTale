@@ -18,6 +18,15 @@ async function mock(page: Page, loggedIn: boolean) {
       { checkpointId: 'd2', checkpointName: 'B', unlockedAt: '2026-10-03T03:00:00Z', hasDollBonus: false }],
     ownedDolls: [], memberSince: '2026-09-01T00:00:00Z', firstChatAt: null } }));
   await page.route('**/api/v1/destinations/provinces?**', (r) => r.fulfill({ status: 200, json: PROVINCES }));
+  // Đăng nhập: hộ chiếu lấy MỌI điểm check-in từ all-checkpoints (FINDINGS V4-012 — mock cũ thiếu nên báo "không tải được").
+  await page.route('**/api/v1/gamification/all-checkpoints', (r) => r.fulfill({ status: 200, json: {
+    count: 4,
+    checkpoints: PROVINCES.flatMap((p) => p.pins.map((pin) => ({
+      id: pin.id, name: pin.name, nameVi: null, region: 'North', latitude: pin.latitude, longitude: pin.longitude,
+      storyAssetUrl: null, isVisited: pin.id === 'd1' || pin.id === 'd2', hasDollBonus: false, regionDollOwned: false,
+      provinceCode: p.provinceCode, radiusMeters: 100,
+    }))),
+  } }));
   await page.route('**/api/v1/destinations/provinces/HN?**', (r) => r.fulfill({ status: 200, json: {
     provinceCode: 'HN', name: 'Hà Nội', destinations: [{ id: 'd1', name: 'Temple of Literature', placeType: 'complex', latitude: 21.03, longitude: 105.84,
       radiusMeters: 400, summary: 'First university.', story: 'Quiet.', images: [] }] } }));
@@ -45,7 +54,8 @@ test.describe('Passport book (V3-13)', () => {
 
     await page.locator('[data-cell="HN"] button').click();
     await expect(page.getByRole('dialog')).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'Temple of Literature' })).toBeVisible();
+    // Popup tỉnh giờ liệt kê các điểm (nút), không mở thẳng điểm đầu tiên (FINDINGS V4-012).
+    await expect(page.getByRole('dialog').getByRole('button', { name: /Temple of Literature/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
 

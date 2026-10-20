@@ -41,7 +41,8 @@ test.describe('Destinations map (V3-12, chỉ để ngắm)', () => {
 
     const hn = page.locator('[data-province="HN"]');
     await expect(hn).toHaveAttribute('data-active', 'true');
-    await hn.hover({ force: true });
+    // FINDINGS V4-012: giữa tỉnh HN có ghim/nhãn điểm đến đè lên ⇒ hover chuột vào tâm không tới path; dùng focus (cùng onEnter).
+    await hn.focus();
     await expect(page.getByRole('tooltip')).toContainText('1');
     await hn.click({ force: true });
     await expect(page.getByRole('dialog')).toHaveCount(0);

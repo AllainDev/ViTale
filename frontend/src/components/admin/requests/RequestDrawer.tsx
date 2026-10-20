@@ -136,7 +136,7 @@ export default function RequestDrawer({ id, currentStaffId, onClose, onChanged }
 
           {detail.type === 'Order' && (
             <div className="rounded-xl border border-amber-200/60 bg-amber-50/40 p-3">
-              <p className="text-xs font-semibold text-chu-phu">Đặt hàng</p>
+              <p className="text-xs font-semibold text-chu-phu">Đặt mua búp bê</p>
               <p>Búp bê: <strong>{detail.productName ?? '—'}</strong></p>
               {detail.quantity != null && <p>Số lượng: {detail.quantity}</p>}
               {detail.deliveryPlace && <p>Nơi nhận: {detail.deliveryPlace}</p>}

@@ -99,6 +99,24 @@ describe('feedSpeech', () => {
     delete mockStatic['[SMILE]'];
   });
 
+  // FINDINGS V4-005: Safari chỉ cho phát trên phần tử đã play() trong cú chạm ⇒ chạm đầu tiên mở khoá, giọng đọc dùng lại đúng phần tử đó.
+  it('cú chạm đầu tiên mở khoá audio; câu đọc sau đó phát trên CHÍNH phần tử đã mở khoá', async () => {
+    const played: { el: HTMLMediaElement; src: string }[] = [];
+    const spy = jest.spyOn(HTMLMediaElement.prototype, 'play').mockImplementation(function (this: HTMLMediaElement) {
+      played.push({ el: this, src: this.getAttribute('src') ?? '' });
+      return Promise.resolve();
+    });
+    jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    window.dispatchEvent(new Event('pointerdown'));
+    feedSpeech('u1', 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi.', true);
+    await flush(); await flush();
+
+    expect(played[0].src).toMatch(/^data:audio\/wav/);
+    expect(played[1]).toEqual({ el: played[0].el, src: 'blob:x' });
+    spy.mockRestore();
+  });
+
   it('429 TTS_BUDGET_EXHAUSTED ⇒ câu trả lời đó báo hết lượt giọng đọc', async () => {
     global.fetch = jest.fn(async () => ({
       ok: false,

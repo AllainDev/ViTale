@@ -96,8 +96,8 @@ public class SmtpEmailService : IEmailService
     // ── V13: phiếu yêu cầu ─────────────────────────────────────────────
     private static readonly Dictionary<string, (string En, string Vi)> RequestTypeNames = new()
     {
-        ["Order"] = ("Order", "Đặt hàng"),
-        ["ProductQuestion"] = ("Product question", "Hỏi về sản phẩm"),
+        ["Order"] = ("Order a doll", "Đặt mua búp bê"), // FINDINGS V4-011: cùng chữ với form Liên hệ
+        ["ProductQuestion"] = ("Ask about a doll", "Hỏi về sản phẩm"),
         ["AccountSupport"] = ("Account help", "Hỗ trợ tài khoản"), // FINDINGS V4-011: cùng chữ với form Liên hệ
         ["Other"] = ("Other", "Khác"),
     };

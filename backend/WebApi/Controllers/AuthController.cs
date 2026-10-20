@@ -444,6 +444,14 @@ public class AuthController : BaseController
             return Ok(new ForgotPasswordResponse(true, successMessage));
         }
 
+        // FINDINGS V4-008: đếm theo địa chỉ nhận như thư xác minh — hết lượt ⇒ trả như đã gửi, giữ token cũ (link đã gửi vẫn dùng được).
+        var throttle = HttpContext.RequestServices.GetRequiredService<Infrastructure.Services.EmailRecipientThrottle>();
+        if (!await throttle.TryAcquireAsync(account.Email, ct))
+        {
+            _logger.LogWarning("Password reset email throttled");
+            return Ok(new ForgotPasswordResponse(true, successMessage));
+        }
+
         // 3. Generate reset token
         var resetToken = account.GeneratePasswordResetToken();
         await _accounts.UpdateAsync(account, ct);

@@ -123,6 +123,30 @@ public class EmailThrottleTests
     }
 
     [Fact]
+    public async Task ForgotPassword_FourTimes_SendsThree_BlockedKeepsToken()
+    {
+        var (host, email) = NewHost();
+        var to = NewEmail();
+        await _factory.WithDbAsync(async db =>
+        {
+            var a = PassportAccount.CreateWithEmailPassword(to, "x", "Reset");
+            a.MarkEmailVerified();
+            db.PassportAccounts.Add(a);
+            return await db.SaveChangesAsync();
+        });
+        var client = host.CreateClient();
+        for (var i = 0; i < 3; i++)
+            (await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email = to })).StatusCode.Should().Be(HttpStatusCode.OK);
+        var tokenBefore = await _factory.WithDbAsync(db => db.PassportAccounts.Where(a => a.Email == to).Select(a => a.PasswordResetToken).SingleAsync());
+
+        (await client.PostAsJsonAsync("/api/v1/auth/forgot-password", new { email = to })).StatusCode.Should().Be(HttpStatusCode.OK);
+
+        CountTo(email, to).Should().Be(3, "FINDINGS V4-008: thư đặt lại mật khẩu cũng đếm theo địa chỉ nhận");
+        (await _factory.WithDbAsync(db => db.PassportAccounts.Where(a => a.Email == to).Select(a => a.PasswordResetToken).SingleAsync()))
+            .Should().Be(tokenBefore);
+    }
+
+    [Fact]
     public async Task CaseAndWhitespace_CountTogether()
     {
         using var scope = _factory.Services.CreateScope();

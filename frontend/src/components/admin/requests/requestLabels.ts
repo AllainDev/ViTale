@@ -1,7 +1,7 @@
 /** V14: nhãn tiếng Việt + tone cho chip trạng thái phiếu. Admin chỉ tiếng Việt (D12). */
 
 export const REQUEST_TYPE_LABEL: Record<string, string> = {
-  Order: 'Đặt hàng',
+  Order: 'Đặt mua búp bê',
   ProductQuestion: 'Hỏi về sản phẩm',
   AccountSupport: 'Hỗ trợ tài khoản',
   Other: 'Khác',

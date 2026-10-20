@@ -13,6 +13,33 @@ export type SpeechState = 'idle' | 'loading' | 'playing';
 
 let audio: HTMLAudioElement | null = null;
 let current: { id: string; state: SpeechState } | null = null;
+
+/**
+ * FINDINGS V4-005: Safari (iPhone/Mac) chỉ cho phát tiếng trên phần tử audio ĐÃ TỪNG play() trong một cú chạm.
+ * Giọng đọc phát sau khi stream/TTS về (ngoài cú chạm) ⇒ mỗi câu một `new Audio()` bị chặn hết.
+ * ⇒ Dùng chung 1 phần tử, "mở khoá" bằng 1 đoạn im lặng ở cú chạm / phím đầu tiên trên trang.
+ */
+const SILENT = 'data:audio/wav;base64,UklGRnQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YVAAAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
+let shared: HTMLAudioElement | null = null;
+function player(): HTMLAudioElement {
+  return (shared ??= new Audio());
+}
+
+let unlocked = false;
+export function unlockAudio(): void {
+  if (unlocked) return;
+  unlocked = true;
+  const a = player();
+  if (!a.paused) return; // đang phát thật ⇒ trình duyệt đã cho phép
+  a.src = SILENT;
+  // Promise.resolve: play() của jsdom (test) trả undefined. Bị chặn ⇒ thử lại ở cú chạm sau.
+  Promise.resolve(a.play()).then(() => { if (a.getAttribute('src') === SILENT) a.pause(); }, () => { unlocked = false; });
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', unlockAudio, true);
+  window.addEventListener('keydown', unlockAudio, true);
+}
 const listeners = new Set<() => void>();
 
 function setCurrent(next: typeof current) {
@@ -180,7 +207,8 @@ export function stopSpeech(): void {
 
 function playUntilEnd(l: Live, chunk: Chunk, url: string): Promise<void> {
   return new Promise((resolve, reject) => {
-    const a = new Audio(url);
+    const a = player();
+    a.src = url;
     audio = a;
     l.playing = { start: chunk.start, end: chunk.end, audio: a };
     a.onended = () => resolve();
@@ -201,7 +229,10 @@ export async function playSpeechUrl(id: string, url: string): Promise<boolean> {
   stopSpeech();
   setCurrent({ id, state: 'loading' });
   try {
-    const a = new Audio(url);
+    const a = player();
+    a.onpause = null; // handler của lần đọc câu trả lời trước
+    a.onplaying = null;
+    a.src = url;
     audio = a;
     a.onended = () => { if (audio === a) stopSpeech(); };
     await a.play();

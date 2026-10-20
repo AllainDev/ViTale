@@ -78,12 +78,14 @@ export function SiteHeader({
   }, [overlay]);
   const transparent = overlay && overStage;
 
-  // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Búp bê · Hộ chiếu số · Liên hệ.
+  // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Búp bê · Hộ chiếu số · Premium · Liên hệ.
+  // Premium (20/10, mở bán): luôn có trong menu — không phải chờ hết lượt chat mới thấy chỗ nâng cấp.
   const items: NavItem[] = [
     { id: 'assistant', label: s.nav.guide, locked: false },
     { id: 'home', label: s.nav.home, locked: false },
     { id: 'collections', label: s.nav.dolls, locked: false },
     { id: 'passport', label: s.nav.passport, locked: !registered },
+    { id: 'premium', label: s.nav.premium, locked: false },
     { id: 'contact', label: s.nav.contact, locked: false },
   ];
 
