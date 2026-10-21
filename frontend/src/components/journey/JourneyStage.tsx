@@ -264,7 +264,9 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
 
   return (
     <section ref={root} aria-label={j.railLabel} className="jn-stage relative">
-      <div ref={pin} className="relative h-[100svh] min-h-[560px] w-full overflow-hidden bg-giay-vang">
+      {/* lvh: cuộn trên điện thoại thanh địa chỉ thu lại ⇒ màn cao thêm; sân khấu 100svh bị ScrollTrigger ghim cứng px
+          nên hở một dải ở đáy. Chữ/thanh neo đáy cộng (100lvh − 100svh) để lúc thanh địa chỉ còn hiện vẫn nhìn thấy. */}
+      <div ref={pin} className="relative h-[100lvh] min-h-[560px] w-full overflow-hidden bg-giay-vang">
         <Landscape ref={svg} scene={0} className="absolute inset-0 h-full w-full" />
         <div className="jn-grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
@@ -292,7 +294,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
             {j.heroLead}
           </p>
         </div>
-        <div data-hero className="absolute inset-x-0 bottom-6 z-10 text-muc/80" aria-hidden="true">
+        <div data-hero className="absolute inset-x-0 bottom-[calc(100lvh-100svh+1.5rem)] z-10 text-muc/80" aria-hidden="true">
           <div data-hero-item className="flex flex-col items-center gap-2">
           <span className="jn-meta">{j.scroll}</span>
           <span className="jn-scroll-line" />
@@ -368,7 +370,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         </p>
 
         {/* Thanh tiến trình (điện thoại) */}
-        <div className="absolute inset-x-0 bottom-0 z-20 h-[2px] bg-muc/10 lg:hidden" aria-hidden="true">
+        <div className="absolute inset-x-0 bottom-[calc(100lvh-100svh)] z-20 h-[2px] bg-muc/10 lg:hidden" aria-hidden="true">
           <div ref={bar} className="h-full origin-left scale-x-0 bg-dat-nung" />
         </div>
       </div>

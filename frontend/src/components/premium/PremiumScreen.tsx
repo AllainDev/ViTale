@@ -91,6 +91,13 @@ export default function PremiumScreen({ setActiveScreen }: { setActiveScreen: (s
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Bấm Back từ trang PayPal: trình duyệt khôi phục trang từ bfcache với nút vẫn khoá "Đang xử lý…" ⇒ mở khoá lại.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => { if (e.persisted) setBusy(null); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
   const buy = async (kind: 'paypal' | 'qr') => {
     if (!consent || busy) return;
     setBusy(kind);

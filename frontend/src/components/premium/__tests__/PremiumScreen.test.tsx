@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import PremiumScreen from '../PremiumScreen';
 import { ApiError } from '../../../lib/api';
@@ -89,6 +89,11 @@ describe('PremiumScreen (V4-18)', () => {
     fireEvent.click(paypal);
     await waitFor(() => expect(assign).toHaveBeenCalledWith('https://www.sandbox.paypal.com/checkoutnow?token=X'));
     expect(mockPay.createPayPalOrder).toHaveBeenCalledWith(true, 'vi');
+
+    // Back từ PayPal (trang khôi phục từ bfcache) ⇒ nút không kẹt "Đang xử lý…".
+    expect(screen.getByRole('button', { name: 'Đang xử lý…' })).toBeDisabled();
+    act(() => { window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true })); });
+    expect(screen.getByRole('button', { name: 'PayPal · 4.99 USD' })).toBeEnabled();
   });
 
   it('PayPal lỗi ⇒ câu thân thiện, không lộ chuỗi server', async () => {
