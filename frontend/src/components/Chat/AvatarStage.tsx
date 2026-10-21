@@ -54,6 +54,8 @@ interface AvatarStageProps {
    * Default false → dots ẩn.
    */
   accessoryHintsActive?: boolean;
+  /** true ⇒ ngừng vẽ 3D (giữ khung cuối) — khi màn hết lượt che lên. */
+  paused?: boolean;
 }
 
 /**
@@ -77,6 +79,7 @@ export function AvatarStage({
   position = 'inline',
   onAccessoryTap,
   accessoryHintsActive = false,
+  paused = false,
 }: AvatarStageProps) {
   const { language } = useChat();
   const tc = tr(language).chat;
@@ -237,6 +240,7 @@ export function AvatarStage({
         lipsSyncEngine={null}
         animationTag={animTag}
         onAvatarLoaded={handleLoaded}
+        isPaused={paused}
         gesture={gesture}
         /* V12/V3-15: đang tải model của búp bê vừa chọn ⇒ AvatarRenderer hiện nét vẽ + % tải thật */
         loadingLabel={active ? format(tr(language).dollSwitcher.loading, { name: activeName }) : undefined}

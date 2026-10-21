@@ -13,11 +13,12 @@ import { QuotaExhaustedModal } from './QuotaExhaustedModal';
 export const LOCK_DELAY_MS = 2500;
 
 /**
- * Hết lượt hỏi (thường hoặc Premium): mở QuotaExhaustedModal (Dương) — mở khoá bằng QR búp bê, nâng cấp, xin lời chào, hoặc để sau.
+ * Hết lượt hỏi (thường hoặc Premium): mở QuotaExhaustedModal (Dương) — mở khoá bằng QR búp bê, nâng cấp, hoặc để sau.
  * Câu hỏi cuối (vd câu 3/3) vẫn được trả lời trọn: modal chỉ hiện khi chữ đã stream xong VÀ giọng đọc đã dứt.
+ * `onOpenChange`: CompanionPanel tạm dừng vẽ 3D khi modal mở (canvas vẽ liên tục dưới lớp phủ làm Chrome Android nháy đen).
  */
-export function GuestLockOverlay() {
-  const { quota, requestGreeting, isStreaming } = useChat();
+export function GuestLockOverlay({ onOpenChange }: { onOpenChange?: (open: boolean) => void } = {}) {
+  const { quota, isStreaming } = useChat();
   const { language } = useLanguage();
   const speaking = useSyncExternalStore(subscribeSpeech, isSpeechBusy, () => false);
   const [dismissedAt, setDismissedAt] = useState<string | null>(null);
@@ -31,7 +32,9 @@ export function GuestLockOverlay() {
     return () => clearTimeout(t);
   }, [lockKey]);
 
-  if (quota === null || lockKey === null || readyFor !== lockKey || dismissedAt === lockKey) return null;
+  const open = quota !== null && lockKey !== null && readyFor === lockKey && dismissedAt !== lockKey;
+  useEffect(() => { onOpenChange?.(open); }, [open, onOpenChange]);
+  if (!open) return null;
 
   const close = () => setDismissedAt(lockKey);
   return (
@@ -40,7 +43,6 @@ export function GuestLockOverlay() {
       onClose={close}
       // V4-18: bán Premium online đã bật ⇒ màn Premium; chưa bật / lỗi ⇒ trang Liên hệ như cũ.
       onUpgrade={async () => window.location.assign(pathFor(language, (await getOfferCached())?.enabled ? 'premium' : 'contact'))}
-      onAskGreeting={async () => { await requestGreeting(); close(); }}
     />
   );
 }

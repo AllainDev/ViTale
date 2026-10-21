@@ -102,14 +102,14 @@ export default function UnlockGuide({ t, language, compact = false }: { t: Trans
           ))}
         </ul>
       ) : (
-        <div className={`mx-auto mt-6 rounded-xl bg-kem ${compact ? 'max-w-xs' : 'max-w-md'}`}>
+        <div className={`mx-auto rounded-xl bg-kem ${compact ? 'mt-1 max-w-[200px]' : 'mt-6 max-w-md'}`}>
           <svg ref={svgRef} viewBox="0 0 320 240" role="img" aria-label={g.aria} className="h-auto w-full text-muc">
             {SCENES.map((Scene, i) => <Scene key={i} />)}
           </svg>
         </div>
       )}
 
-      <ol className="mt-5 grid grid-cols-2 gap-2 md:grid-cols-4">
+      <ol className={`grid grid-cols-2 ${compact ? 'mt-3 gap-1' : 'mt-5 gap-2 md:grid-cols-4'}`}>
         {g.steps.map((s, i) => (
           <li key={i}>
             <button type="button" onClick={() => jump(i)} aria-current={active === i ? 'step' : undefined}
@@ -120,10 +120,11 @@ export default function UnlockGuide({ t, language, compact = false }: { t: Trans
           </li>
         ))}
       </ol>
-      <p className="mt-3 text-sm text-chu-phu">{g.qrNote}</p>
+      {/* compact (màn hết lượt): bỏ dòng ghi chú, nút quét rộng hết khung ⇒ vừa một màn hình điện thoại */}
+      {!compact && <p className="mt-3 text-sm text-chu-phu">{g.qrNote}</p>}
 
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <a href={scanHref} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-vang-non px-6 text-sm font-semibold text-muc transition-colors hover:bg-vang-lua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hong-sen">
+      <div className={`flex flex-wrap items-center gap-3 ${compact ? 'mt-3' : 'mt-5'}`}>
+        <a href={scanHref} className={`${compact ? 'flex w-full justify-center' : 'inline-flex'} min-h-11 items-center gap-2 rounded-full bg-vang-non px-6 text-sm font-semibold text-muc transition-colors hover:bg-vang-lua focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-hong-sen`}>
           <ScanLine className="h-4 w-4" strokeWidth={1.75} aria-hidden /> {g.scanNow}
         </a>
         {paused && !reduced && (

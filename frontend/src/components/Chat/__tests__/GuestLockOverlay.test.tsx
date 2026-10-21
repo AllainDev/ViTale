@@ -21,26 +21,30 @@ beforeEach(() => { jest.useFakeTimers(); mockBusy = false; });
 afterEach(() => jest.useRealTimers());
 
 it('câu 3/3: không che khi chữ còn chạy / giọng còn đọc; chỉ hiện sau khi đọc xong + chờ thêm', () => {
-  mockChat = { quota: locked, isStreaming: true, requestGreeting: jest.fn() };
-  const { rerender } = render(<GuestLockOverlay />);
+  mockChat = { quota: locked, isStreaming: true };
+  const onOpenChange = jest.fn();
+  const { rerender } = render(<GuestLockOverlay onOpenChange={onOpenChange} />);
   act(() => { jest.advanceTimersByTime(LOCK_DELAY_MS * 2); });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
   mockBusy = true;
   mockChat = { ...mockChat, isStreaming: false };
-  rerender(<GuestLockOverlay />);
+  rerender(<GuestLockOverlay onOpenChange={onOpenChange} />);
   act(() => { jest.advanceTimersByTime(LOCK_DELAY_MS * 2); });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 
   setBusy(false);
   act(() => { jest.advanceTimersByTime(LOCK_DELAY_MS - 100); });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  expect(onOpenChange).toHaveBeenLastCalledWith(false);
   act(() => { jest.advanceTimersByTime(200); });
   expect(screen.getByRole('dialog')).toBeInTheDocument();
+  // Modal mở ⇒ báo CompanionPanel tạm dừng vẽ 3D.
+  expect(onOpenChange).toHaveBeenLastCalledWith(true);
 });
 
 it('khách chưa đăng nhập (guest_demo) không mở modal', () => {
-  mockChat = { quota: { ...locked, mode: 'guest_demo' }, isStreaming: false, requestGreeting: jest.fn() };
+  mockChat = { quota: { ...locked, mode: 'guest_demo' }, isStreaming: false };
   render(<GuestLockOverlay />);
   act(() => { jest.advanceTimersByTime(LOCK_DELAY_MS * 2); });
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

@@ -15,7 +15,6 @@ import {
 import { API_BASE_URL } from '@/lib/apiBase';
 import { clearPendingChat, getPendingChat, savePendingChat, subscribePendingChat } from '@/lib/pendingChat';
 import { reportClientError } from '@/lib/clientLog';
-import { getQuotaGreeting } from '@/lib/api/quota';
 import { track } from '@/lib/analytics';
 import { feedSpeech } from '@/lib/tts';
 
@@ -41,8 +40,6 @@ interface ChatContextValue {
   /** V3-08: quota theo tài khoản (giờ VN). null = chưa load. */
   quota: ChatQuota | null;
   refreshQuota: () => Promise<void>;
-  /** Hết lượt: xin lời chào upsell (không tốn lượt, không lưu server) — hiện như bong bóng trợ lý. */
-  requestGreeting: () => Promise<void>;
   messages: ChatMessage[];
   /** True từ khi gọi sendMessage cho tới khi stream kết thúc (success/error). */
   isStreaming: boolean;
@@ -83,7 +80,6 @@ const ChatContext = createContext<ChatContextValue>({
   requestGps: async () => null,
   quota: null,
   refreshQuota: async () => {},
-  requestGreeting: async () => {},
   messages: [],
   isStreaming: false,
   isReasoning: false,
@@ -534,15 +530,6 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     return received;
   }, [language, gps, requestGps, sessionId, isStreaming, animateAssistantText, quota?.mode, consumeSseStream, showChatError]);
 
-  const requestGreeting = useCallback(async () => {
-    try {
-      const { message } = await getQuotaGreeting();
-      setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: 'assistant' as const, content: message, timestamp: Date.now() }]);
-    } catch (err) {
-      console.warn('[ChatContext] greeting error:', err);
-    }
-  }, []);
-
   /** V4-05: bấm "Hỏi Nàng Tấm" (có thao tác ⇒ trình duyệt cho phát giọng). Gửi lỗi ⇒ giữ lại câu chờ. */
   const askPendingQuestion = useCallback(async () => {
     const text = getPendingChat();
@@ -703,7 +690,7 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
       pendingQuestion, askPendingQuestion, dismissPendingQuestion,
       sessions, refreshSessions, loadSession, removeSessionById, startNewChat, setDollProductId,
       askAboutAccessory, dismissAccessoryHint, accessoryHintDismissed,
-      quota, refreshQuota, requestGreeting,
+      quota, refreshQuota,
     }}>
       {children}
     </ChatContext.Provider>

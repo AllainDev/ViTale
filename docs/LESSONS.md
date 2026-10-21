@@ -167,3 +167,10 @@
 - **Chuyện gì xảy ra**: `npx playwright test --project=chromium --workers=2` ⇒ 9 fail; chạy lại tuần tự 2 test hết fail (V4-010: `next dev` nguội trả 500 / chậm khi nhiều worker cùng mở trang). Mất ~6 phút.
 - **Nguyên nhân gốc**: không đọc lại FINDINGS đang mở về chính công cụ mình sắp chạy.
 - **Cách phòng tránh (BẮT BUỘC làm)**: từ 16/10 `playwright.config.ts` tự dùng 1 worker khi tự dựng dev server và `e2e/global-setup.ts` mở trước các trang chính — **không** truyền `--workers` > 1 trừ khi có `PLAYWRIGHT_BASE_URL` trỏ server đã build. Kết quả e2e lạ ⇒ đọc FINDINGS liên quan trước khi kết luận lỗi code.
+
+### L-022 — Lệnh Bash đọc stdin (`cat > /dev/null`) treo tới hết 120 s timeout
+- **Ngày / task**: 2026-10-21 / ad-hoc sửa màn hết lượt (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: mở đầu lệnh bằng `cat > /dev/null;` trước `python - <<'EOF'` ⇒ `cat` chờ stdin mãi, lệnh bị đẩy ra nền sau 120 s, script không chạy (may là chưa ghi file). Cùng phiên: script chụp ảnh tạm dùng `getByRole('dialog')` không có `name` ⇒ bắt nhầm ngăn kéo lịch sử (cũng là dialog) nên chụp khi màn khoá chưa hiện.
+- **Nguyên nhân gốc**: gõ lệnh thừa không có đầu vào; locator quá rộng.
+- **Cách phòng tránh (BẮT BUỘC làm)**: không gọi `cat`/`read`/lệnh đọc stdin mà không có file hoặc heredoc đi kèm. Sửa chuỗi trong file ⇒ dùng Edit (L-006/L-014). Locator Playwright cho dialog luôn kèm `{ name: <tiêu đề> }`.

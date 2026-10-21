@@ -34,6 +34,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
   const { sendMessage, isSpeaking, quota, isStreaming, askAboutAccessory, accessoryHintDismissed, pendingQuestion } = useChat();
   const captureRef = useRef<HTMLDivElement>(null);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
+  const [lockOpen, setLockOpen] = useState(false);
 
   // V-32.9b: after 30s no user activity → suggest the new tap-on-accessory feature
   // by lighting hint dots on each hot-zone. Hook catches pointer/keyboard events
@@ -76,6 +77,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
         onAccessoryTap={handleAccessoryTap}
         accessoryHintsActive={showAccessoryHints}
         position="fullscreen"
+        paused={lockOpen}
       />
 
       {/* Overlays */}
@@ -97,7 +99,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       {/* Chat history drawer (Gemini/GPT style) */}
       <GuestQuotaBanner />
 
-      <GuestLockOverlay />
+      <GuestLockOverlay onOpenChange={setLockOpen} />
 
       <ChatHistoryDrawer
         isOpen={isHistoryOpen}

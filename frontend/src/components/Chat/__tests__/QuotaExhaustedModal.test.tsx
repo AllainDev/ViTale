@@ -22,75 +22,60 @@ const mockStatus: QuotaStatus = {
   isAnonymous: false,
 };
 
+const renderModal = (status: QuotaStatus, onClose = () => {}, onUpgrade = () => {}) =>
+  render(<QuotaExhaustedModal status={status} onClose={onClose} onUpgrade={onUpgrade} />);
+
 describe('QuotaExhaustedModal', () => {
   it('calls onUpgrade when upgrade button clicked', () => {
     const onUpgrade = jest.fn();
-    render(
-      <QuotaExhaustedModal
-        status={mockStatus}
-        onClose={() => {}}
-        onUpgrade={onUpgrade}
-        onAskGreeting={async () => {}}
-      />
-    );
-    // vi.ts template: "Nâng cấp Premium"
+    renderModal(mockStatus, () => {}, onUpgrade);
     fireEvent.click(screen.getByText('Nâng cấp Premium'));
     expect(onUpgrade).toHaveBeenCalled();
   });
 
   it('calls onClose when later button clicked', () => {
     const onClose = jest.fn();
-    render(
-      <QuotaExhaustedModal
-        status={mockStatus}
-        onClose={onClose}
-        onUpgrade={() => {}}
-        onAskGreeting={async () => {}}
-      />
-    );
-    // vi.ts template: "Để sau"
+    renderModal(mockStatus, onClose);
     fireEvent.click(screen.getByText('Để sau'));
     expect(onClose).toHaveBeenCalled();
   });
-  it('hides upgrade for Premium users (they already have the higher limit)', () => {
-    render(
-      <QuotaExhaustedModal
-        status={{ ...mockStatus, isPremium: true }}
-        onClose={() => {}}
-        onUpgrade={() => {}}
-        onAskGreeting={async () => {}}
-      />
-    );
-    expect(screen.queryByText('Nâng cấp Premium')).toBeNull();
+
+  it('không còn nút "Xin lời chào"', () => {
+    renderModal(mockStatus);
+    expect(screen.queryByText(/lời chào/i)).toBeNull();
   });
-  it('V3-15: tài khoản thường hết lượt ⇒ mời quét QR + hướng dẫn mở khoá; Premium ⇒ hẹn lượt mới, không hướng dẫn', () => {
-    const { unmount } = render(
-      <QuotaExhaustedModal status={mockStatus} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
-    );
-    expect(screen.getByRole('heading', { name: 'Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp' })).toBeInTheDocument();
+
+  it('tài khoản thường hết lượt ⇒ hình động mở khoá + nút nâng cấp, không nhãn "Đã mở khoá"', () => {
+    renderModal(mockStatus);
+    expect(screen.getByRole('heading', { name: 'Bạn đã hết lượt trò chuyện' })).toBeInTheDocument();
     expect(screen.getByTestId('unlock-guide')).toBeInTheDocument();
-    unmount();
-    render(
-      <QuotaExhaustedModal status={{ ...mockStatus, isPremium: true }} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
-    );
-    expect(screen.getByRole('heading', { name: 'Hết lượt hỏi hôm nay' })).toBeInTheDocument();
+    expect(screen.queryByText('Đã mở khoá Premium')).toBeNull();
+  });
+
+  it('Premium / chủ búp bê hết lượt ⇒ màn riêng: "Đã mở khoá Premium", không hình động, không nút mua', () => {
+    const onClose = jest.fn();
+    renderModal({ ...mockStatus, limit: 30, isPremium: true }, onClose);
+    expect(screen.getByRole('heading', { name: 'Tạm nghỉ một chút nhé' })).toBeInTheDocument();
+    expect(screen.getByText('Đã mở khoá Premium')).toBeInTheDocument();
+    expect(screen.getByText(/Bạn đã dùng hết 30 câu/)).toBeInTheDocument();
     expect(screen.queryByTestId('unlock-guide')).toBeNull();
+    expect(screen.queryByText('Nâng cấp Premium')).toBeNull();
+    fireEvent.click(screen.getByText('Hẹn gặp lại'));
+    expect(onClose).toHaveBeenCalled();
   });
 
   it('V4-004: số câu búp bê mở lấy từ API (premiumLimit); chưa có ⇒ câu chung, không hứa con số', () => {
-    const { unmount } = render(
-      <QuotaExhaustedModal status={{ ...mockStatus, premiumLimit: 30 }} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />
-    );
-    expect(screen.getByText(/Mỗi búp bê ViTale mở 30 câu mỗi ngày/)).toBeInTheDocument();
+    const { unmount } = renderModal({ ...mockStatus, premiumLimit: 30 });
+    expect(screen.getByText(/Mở khoá 30 câu mỗi ngày/)).toBeInTheDocument();
     unmount();
-    render(<QuotaExhaustedModal status={mockStatus} onClose={() => {}} onUpgrade={() => {}} onAskGreeting={async () => {}} />);
-    expect(screen.getByText(/Bạn đã dùng hết 10 câu hỏi hôm nay/)).toBeInTheDocument();
-    expect(screen.queryByText(/premiumLimit|búp bê ViTale mở/)).toBeNull();
+    renderModal(mockStatus);
+    expect(screen.getByText(/Quét mã QR trên thẻ câu chuyện để trò chuyện tiếp/)).toBeInTheDocument();
+    expect(screen.queryByText(/premiumLimit|Mở khoá \d+ câu/)).toBeNull();
   });
 
   it('Escape ⇒ đóng', () => {
     const onClose = jest.fn();
-    render(<QuotaExhaustedModal status={mockStatus} onClose={onClose} onUpgrade={() => {}} onAskGreeting={async () => {}} />);
+    renderModal(mockStatus, onClose);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(onClose).toHaveBeenCalled();
   });

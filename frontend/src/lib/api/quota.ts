@@ -13,10 +13,6 @@ export type QuotaStatus = {
   premiumLimit?: number;
 };
 
-export type GreetingResponse = {
-  message: string;
-  sessionId: string | null;
-};
 
 
 
@@ -28,21 +24,6 @@ export async function getQuotaStatus(): Promise<QuotaStatus> {
   return res.json();
 }
 
-/**
- * Plan 3 / Task 1: ephemeral upsell greeting when quota exhausted.
- * Backend does NOT persist this conversation; UI should display it as a
- * transient assistant bubble (see ChatContext.requestGreeting).
- */
-export async function getQuotaGreeting(): Promise<GreetingResponse> {
-  const res = await fetch(`${API_BASE_URL}/quota/greeting`, {
-    method: 'POST',
-    credentials: 'include',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ language: 'vi' }),
-  });
-  if (!res.ok) throw new Error(`Failed to fetch greeting: ${res.status}`);
-  return res.json();
-}
 /** Chuyển quota của ChatContext (/chat/quota) sang QuotaStatus cho QuotaIndicator / QuotaExhaustedModal. */
 export function toQuotaStatus(q: {
   mode: string; limit: number | null; remaining: number | null; resetAt: string | null; used?: number; isPremium?: boolean; premiumLimit?: number;

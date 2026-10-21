@@ -139,8 +139,8 @@ export default function Canvas({
 
   return (
     <div 
-      /* Trợ lý: cao đúng 100svh (header + khung chat) — min-h-screen (=100lvh trên điện thoại) dư một khoảng trống cuộn xuống được. */
-      className={`w-full ${activeScreen === "assistant" ? "min-h-svh" : "min-h-screen"} flex flex-col relative`}
+      /* Trợ lý: cao đúng 100dvh (header + khung chat) — min-h-screen (=100lvh trên điện thoại) dư một khoảng trống cuộn xuống được. */
+      className={`w-full ${activeScreen === "assistant" ? "min-h-dvh" : "min-h-screen"} flex flex-col relative`}
     >
       
       {/* Dynamic Toast Feedback Notification — V23: glass-strong, góc dưới phải/giữa */}
@@ -208,8 +208,8 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng hết lượt/ngày (CHAT_MEMBER_DAILY_LIMIT, mặc định 3) rồi mới gặp lớp khoá mời quét QR. */}
           {activeScreen === "assistant" && (
-            <div className="relative w-full h-[calc(100svh-57px-env(safe-area-inset-top))] lg:h-[calc(100svh-65px-env(safe-area-inset-top))] min-h-[480px] overflow-hidden screen-enter">
-              {/* Vừa khít phần nhìn thấy dưới header (svh: không tính thanh địa chỉ điện thoại ⇒ ô nhập luôn trong màn hình). */}
+            <div className="relative w-full h-[calc(100dvh-57px-env(safe-area-inset-top))] lg:h-[calc(100dvh-65px-env(safe-area-inset-top))] min-h-[480px] overflow-hidden screen-enter">
+              {/* Vừa khít phần nhìn thấy dưới header. dvh co giãn theo thanh địa chỉ điện thoại: svh cố định ⇒ thanh địa chỉ thu lại thì dư một khoảng dưới ô nhập. */}
 
               <CompanionPanel />
 
