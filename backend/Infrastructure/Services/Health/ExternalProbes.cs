@@ -118,7 +118,8 @@ public sealed class CloudRunProbe(IHttpClientFactory httpFactory, HealthExternal
         var r5 = Rate("5xx");
         var status = HealthStatus.Worst(
             HealthStatus.Classify(r5, 1, 5), HealthStatus.Classify(p95, 800, 2000), HealthStatus.Classify(mem, 75, 90),
-            s.MaxInstances is { } max && instances >= max ? HealthStatus.Crit : HealthStatus.Ok);
+            // Trần 1 máy (F2) ⇒ máy đang chạy luôn "chạm trần"; quá tải khi đó hiện ở p95 / 5xx.
+            s.MaxInstances is > 1 and var max && instances >= max ? HealthStatus.Crit : HealthStatus.Ok);
         return new HealthItem(Key, title, status,
             $"{total:N0} request/giờ, 5xx {r5}%, p95 {Math.Round(p95)} ms, {instances} instance, RAM {Math.Round(mem)}%",
             new Dictionary<string, double>
@@ -130,7 +131,10 @@ public sealed class CloudRunProbe(IHttpClientFactory httpFactory, HealthExternal
     }
 }
 
-/// <summary>Hạn mức free Cloud Run tháng này: request, vCPU-giây, GiB-giây (từ thời gian instance tính tiền).</summary>
+/// <summary>
+/// Hạn mức free Cloud Run tháng này: request, vCPU-giây, GiB-giây (từ thời gian instance tính tiền).
+/// Màu theo mức dự kiến cuối tháng (đang dùng ÷ phần tháng đã qua): vàng ≥ 80%, đỏ ≥ 100% (sẽ phải trả tiền).
+/// </summary>
 public sealed class CloudRunQuotaProbe(IHttpClientFactory httpFactory, HealthExternalSettings s) : IHealthProbe
 {
     public string Key => "cloudrun_quota";
@@ -144,11 +148,13 @@ public sealed class CloudRunQuotaProbe(IHttpClientFactory httpFactory, HealthExt
         var monthStart = new DateTime(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
         var requests = (await mon.QueryAsync("request_count", monthStart, now, "ALIGN_SUM", "REDUCE_SUM", null, ct)).Sum(x => x.Value);
         var billable = (await mon.QueryAsync("container/billable_instance_time", monthStart, now, "ALIGN_SUM", "REDUCE_SUM", null, ct)).Sum(x => x.Value);
-        return Build(requests, billable, s);
+        // Sàn 1 ngày: đầu tháng vài request không bị nhân ×700.
+        var monthFraction = Math.Max((now - monthStart).TotalDays, 1) / DateTime.DaysInMonth(now.Year, now.Month);
+        return Build(requests, billable, s, monthFraction);
     }
 
     /// <summary>Tính % free tier — tách riêng để test. ponytail: vCPU/RAM mỗi instance lấy từ biến môi trường, không đọc cấu hình service.</summary>
-    public static HealthItem Build(double requests, double billableSeconds, HealthExternalSettings s)
+    public static HealthItem Build(double requests, double billableSeconds, HealthExternalSettings s, double monthFraction)
     {
         var vcpu = billableSeconds * s.VcpuPerInstance;
         var gib = billableSeconds * s.MemoryGibPerInstance;
@@ -156,18 +162,21 @@ public sealed class CloudRunQuotaProbe(IHttpClientFactory httpFactory, HealthExt
         var pCpu = HealthLimits.Pct(vcpu, HealthLimits.CloudRunFreeVcpuSeconds);
         var pMem = HealthLimits.Pct(gib, HealthLimits.CloudRunFreeGibSeconds);
         var worst = Math.Max(pReq, Math.Max(pCpu, pMem));
-        return new HealthItem("cloudrun_quota", "Hạn mức free Cloud Run (tháng này)", HealthStatus.Classify(worst, 70, 90),
-            $"Request {pReq}%, vCPU-giây {pCpu}%, GiB-giây {pMem}% của free tier",
+        var projected = Math.Round(worst / monthFraction, 1);
+        string Line(string name, double used, double limit) =>
+            $"{name}: {used:N0} / {limit:N0} (dự kiến cuối tháng {used / monthFraction:N0})";
+        return new HealthItem("cloudrun_quota", "Hạn mức free Cloud Run (tháng này)", HealthStatus.Classify(projected, 80, 100),
+            $"Request {pReq}%, vCPU-giây {pCpu}%, GiB-giây {pMem}% của free tier — dự kiến cuối tháng {projected}%",
             new Dictionary<string, double>
             {
                 ["requests"] = requests, ["vcpuSeconds"] = Math.Round(vcpu), ["gibSeconds"] = Math.Round(gib),
-                ["requestsPct"] = pReq, ["vcpuPct"] = pCpu, ["gibPct"] = pMem,
+                ["requestsPct"] = pReq, ["vcpuPct"] = pCpu, ["gibPct"] = pMem, ["projectedPct"] = projected,
             }, Primary: worst,
             Lines:
             [
-                $"Request: {requests:N0} / {HealthLimits.CloudRunFreeRequests:N0}",
-                $"vCPU-giây: {vcpu:N0} / {HealthLimits.CloudRunFreeVcpuSeconds:N0}",
-                $"GiB-giây: {gib:N0} / {HealthLimits.CloudRunFreeGibSeconds:N0}",
+                Line("Request", requests, HealthLimits.CloudRunFreeRequests),
+                Line("vCPU-giây", vcpu, HealthLimits.CloudRunFreeVcpuSeconds),
+                Line("GiB-giây", gib, HealthLimits.CloudRunFreeGibSeconds),
             ]);
     }
 }

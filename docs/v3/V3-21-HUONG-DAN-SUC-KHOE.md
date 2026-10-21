@@ -8,7 +8,7 @@ Trang `/admin/system/health` (chỉ Admin) đọc số đo lưu trong DB. Không
 | `HEALTH_SNAPSHOT_SECRET` | có (cho job tự động) | chuỗi ngẫu nhiên ≥ 32 ký tự, ví dụ tạo bằng `openssl rand -hex 32`. Trùng với GitHub Secret ở mục 3. |
 | `HEALTH_CLOUD_RUN_VCPU` | không (mặc định 1) | số vCPU mỗi instance — để tính % free tier |
 | `HEALTH_CLOUD_RUN_MEMORY_GIB` | không (mặc định 0.5) | RAM mỗi instance (GiB) |
-| `HEALTH_CLOUD_RUN_MAX_INSTANCES` | không | bằng `--max-instances` của service ⇒ đỏ khi chạm trần |
+| `HEALTH_CLOUD_RUN_MAX_INSTANCES` | không | bằng `--max-instances` của service ⇒ đỏ khi chạm trần (bỏ qua khi = 1: máy đang chạy luôn chạm trần). Hạn mức free tô màu theo mức dự kiến cuối tháng: vàng ≥ 80%, đỏ ≥ 100% |
 | `CF_ANALYTICS_TOKEN`, `CF_ACCOUNT_ID`, `CF_ZONE_ID` | không | mục Proxy Cloudflare (xem mục 4) |
 | `HEALTH_ALERT_EMAIL` | không | nhận mail cảnh báo; mặc định = `REQUESTS_NOTIFY_EMAIL` |
 | `HEALTH_NEON_LIMIT_BYTES`, `HEALTH_EMAIL_DAILY_LIMIT` | không | đổi khi nâng gói Neon / dùng Google Workspace (2000 thư) |

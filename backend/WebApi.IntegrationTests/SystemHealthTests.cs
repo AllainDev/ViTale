@@ -34,22 +34,26 @@ public class HealthProbeUnitTests
     [InlineData(10, 5, "ok")]    // ×2
     public void SecuritySpike(double last, double avg, string expected) => SecurityProbe.Spike(last, avg).Should().Be(expected);
 
-    private static HealthExternalSettings Settings(string? service = "vitale-api") =>
-        new(service, "proj", 1, 0.5, 3, null, null, null, "https://example.test");
+    private static HealthExternalSettings Settings(string? service = "vitale-api", double maxInstances = 3) =>
+        new(service, "proj", 1, 0.5, maxInstances, null, null, null, "https://example.test");
 
     [Fact]
-    public void CloudRunQuota_ComputesFreeTierPercent()
+    public void CloudRunQuota_ComputesFreeTierPercent_ClassifiesByMonthEndProjection()
     {
-        // 1,5 triệu request = 75%; 100.000 s × 1 vCPU = 55,6%; × 0,5 GiB = 13,9% ⇒ vàng.
-        var item = CloudRunQuotaProbe.Build(1_500_000, 100_000, Settings());
+        // Cuối tháng: 1,5 triệu request = 75%; 100.000 s × 1 vCPU = 55,6%; × 0,5 GiB = 13,9% ⇒ dự kiến 75% ⇒ xanh.
+        var item = CloudRunQuotaProbe.Build(1_500_000, 100_000, Settings(), 1);
         item.Metrics["requestsPct"].Should().Be(75);
         item.Metrics["vcpuPct"].Should().Be(55.6);
         item.Metrics["gibPct"].Should().Be(13.9);
-        item.Status.Should().Be("warn");
-        CloudRunQuotaProbe.Build(1_900_000, 0, Settings()).Status.Should().Be("crit");
+        item.Status.Should().Be("ok");
+        // Nửa tháng đã dùng 45% ⇒ dự kiến 90% ⇒ vàng; 60% ⇒ dự kiến 120% (sẽ trả tiền) ⇒ đỏ.
+        CloudRunQuotaProbe.Build(900_000, 0, Settings(), 0.5).Metrics["projectedPct"].Should().Be(90);
+        CloudRunQuotaProbe.Build(900_000, 0, Settings(), 0.5).Status.Should().Be("warn");
+        CloudRunQuotaProbe.Build(1_200_000, 0, Settings(), 0.5).Status.Should().Be("crit");
     }
 
-    private sealed class FakeHttp : HttpMessageHandler, IHttpClientFactory
+    /// <param name="healthy">true ⇒ không 5xx, 1 instance (như production lúc rảnh).</param>
+    private sealed class FakeHttp(bool healthy = false) : HttpMessageHandler, IHttpClientFactory
     {
         public List<string> Urls { get; } = [];
         public List<string> Bodies { get; } = [];
@@ -63,9 +67,10 @@ public class HealthProbeUnitTests
             string body =
                 url.Contains("/graphql") ? """{"data":{"viewer":{"accounts":[{"workersInvocationsAdaptive":[{"sum":{"requests":30000,"errors":12}},{"sum":{"requests":20000,"errors":3}}]}]}}}""" :
                 url.Contains("/token") ? """{"access_token":"t"}""" :
+                url.Contains("request_count") && healthy ? """{"timeSeries":[{"metric":{"labels":{"response_code_class":"2xx"}},"points":[{"value":{"int64Value":"42"}}]}]}""" :
                 url.Contains("request_count") ? """{"timeSeries":[{"metric":{"labels":{"response_code_class":"2xx"}},"points":[{"value":{"int64Value":"900"}}]},{"metric":{"labels":{"response_code_class":"5xx"}},"points":[{"value":{"int64Value":"100"}}]}]}""" :
                 url.Contains("request_latencies") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":450.0}}]}]}""" :
-                url.Contains("instance_count") ? """{"timeSeries":[{"points":[{"value":{"int64Value":"3"}}]}]}""" :
+                url.Contains("instance_count") ? $$$"""{"timeSeries":[{"points":[{"value":{"int64Value":"{{{(healthy ? 1 : 3)}}}"}}]}]}""" :
                 url.Contains("utilizations") ? """{"timeSeries":[{"points":[{"value":{"doubleValue":0.5}}]}]}""" :
                 "{}";
             if (url.Contains("/token")) req.Headers.GetValues("Metadata-Flavor").Should().Contain("Google");
@@ -104,6 +109,16 @@ public class HealthProbeUnitTests
         item.Metrics["memPct"].Should().Be(50);
         item.Status.Should().Be("crit"); // 5xx 10% > 5% và instance = max 3
         http.Urls.Should().Contain(u => u.Contains("monitoring.googleapis.com/v3/projects/proj/timeSeries") && u.Contains("service_name=\"vitale-api\""));
+    }
+
+    [Fact]
+    public async Task CloudRunProbe_MaxInstancesOne_RunningInstanceIsNotCrit()
+    {
+        // Production chốt max-instances=1 (F2): 1 máy đang chạy là bình thường, không phải "chạm trần".
+        var item = await new CloudRunProbe(new FakeHttp(healthy: true), Settings(maxInstances: 1)).ProbeAsync(CancellationToken.None);
+
+        item.Metrics["instances"].Should().Be(1);
+        item.Status.Should().Be("ok");
     }
 
     [Fact]
