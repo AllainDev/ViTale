@@ -10,13 +10,13 @@ namespace WebApi.IntegrationTests;
 
 /// <summary>
 /// V4-04 (F11): lượt = số câu hỏi gửi thành công trong 24 giờ, không quy đổi token.
-/// Mặc định sản phẩm (không ghim env): tài khoản thường 3 câu (chủ dự án chốt 15/10), Premium / chủ búp bê 30.
+/// Mặc định sản phẩm (không ghim env): tài khoản thường 3 câu (chủ dự án chốt 15/10), Premium / chủ búp bê 50.
 /// </summary>
 [Collection("api")]
 public class ChatQuotaPerQuestionTests
 {
     private const int MemberLimit = 3;
-    private const int PremiumLimit = 30;
+    private const int PremiumLimit = 50;
     private const int LongAnswerTokens = 15000; // > CHAT_TOKENS_PER_QUESTION (5000) ⇒ trước đây trừ 3 lượt
     private readonly ViTaleApiFactory _factory;
     public ChatQuotaPerQuestionTests(ViTaleApiFactory factory) => _factory = factory;

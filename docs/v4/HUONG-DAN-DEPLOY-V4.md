@@ -26,7 +26,7 @@ Tôi đã đọc cấu hình Cloud Run `vitale-api`. Chỉ đọc tên biến, k
 | Mục | Hiện trạng | Cần làm? |
 |---|---|---|
 | `max-instances` | 1 | Không |
-| `CHAT_MEMBER_DAILY_LIMIT` / `CHAT_PREMIUM_DAILY_LIMIT` | chưa đặt ⇒ code mới mặc định **3** / **30** câu mỗi ngày | Không |
+| `CHAT_MEMBER_DAILY_LIMIT` / `CHAT_PREMIUM_DAILY_LIMIT` | chưa đặt ⇒ code mới mặc định **3** / **50** câu mỗi ngày | Không |
 | `TTS_*`, `EMAIL_PER_RECIPIENT_DAILY` | chưa đặt ⇒ mặc định 20.000 / 300.000 ký tự, 3 thư | Không |
 | IP khách (rate limit) | code tự lấy từ `X-Forwarded-For` của Cloud Run | Không |
 | **`HEALTH_SNAPSHOT_SECRET`** | **CHƯA ĐẶT** ⇒ việc đo sức khoẻ luôn bị từ chối. Từ V4, việc **dọn dữ liệu** (log lỗi, khách rác, chat / GPS quá 12 tháng) chỉ chạy kèm lần đo này | **Bắt buộc** — bước 1.3 → 1.5 |
