@@ -174,3 +174,17 @@
 - **Chuyện gì xảy ra**: mở đầu lệnh bằng `cat > /dev/null;` trước `python - <<'EOF'` ⇒ `cat` chờ stdin mãi, lệnh bị đẩy ra nền sau 120 s, script không chạy (may là chưa ghi file). Cùng phiên: script chụp ảnh tạm dùng `getByRole('dialog')` không có `name` ⇒ bắt nhầm ngăn kéo lịch sử (cũng là dialog) nên chụp khi màn khoá chưa hiện.
 - **Nguyên nhân gốc**: gõ lệnh thừa không có đầu vào; locator quá rộng.
 - **Cách phòng tránh (BẮT BUỘC làm)**: không gọi `cat`/`read`/lệnh đọc stdin mà không có file hoặc heredoc đi kèm. Sửa chuỗi trong file ⇒ dùng Edit (L-006/L-014). Locator Playwright cho dialog luôn kèm `{ name: <tiêu đề> }`.
+
+### L-023 — Để dữ liệu làm việc trong thư mục scratchpad/temp ⇒ bị dọn, mất kết quả nhiều giờ
+- **Ngày / task**: 2026-10-25 / ad-hoc dữ liệu quán ăn (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: giờ mở cửa 89 quán (`hours_done.json`), toạ độ, 11 quán mới đã soát nằm trong `%TEMP%/claude/.../scratchpad/` — sau vài ngày các file rời bị dọn, phải lấy lại từ đầu.
+- **Nguyên nhân gốc**: scratchpad là thư mục tạm của phiên, không bền.
+- **Cách phòng tránh (BẮT BUỘC làm)**: dữ liệu cần giữ quá 1 phiên (kết quả agent, data thô cho migration) để trong repo ở thư mục đã gitignore: `mm-out/`. Scratchpad chỉ cho file dùng-một-lần.
+
+### L-024 — Cho MiniMax executor ghi kết quả vào `.claude/` ⇒ Write/Edit bị chặn, chạy hết lượt mà không ghi được gì
+- **Ngày / task**: 2026-10-25 / ad-hoc dữ liệu quán ăn (Claude Code + MiniMax)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: 4/5 lô MiniMax hết 150 lượt, 0 quán ghi ra file; lô còn lại phải lách bằng curl/`bash -c`. Log còn cho thấy executor thử `bash -c`, `node -e`, tự viết ~40 script Python dù allowlist chỉ có `curl` + 1 script.
+- **Nguyên nhân gốc**: Claude Code chặn ghi vào thư mục `.claude/` (thư mục cấu hình); spec lại bảo ghi `.claude/mm-out/`.
+- **Cách phòng tránh (BẮT BUỘC làm)**: spec MiniMax ghi kết quả vào `mm-out/` ở gốc repo; spec bắt ghi file SAU MỖI mục (không dồn cuối); chạy thử 1 lô ngắn (`--max-turns 20`) kiểm file có được ghi trước khi chạy song song nhiều lô. Đừng coi allowlist `--allow` là ranh giới bảo mật chắc chắn.

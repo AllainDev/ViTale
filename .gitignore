@@ -95,3 +95,8 @@ scripts/api_smoke_test.ps1
 /v327_data.html
 .superpowers/sdd/workspace/
 .playwright-mcp/
+
+# MiniMax executor: spec + dữ liệu tạm
+.claude/mm-out/
+/mm-out/
+.claude/mm-task*.md

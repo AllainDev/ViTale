@@ -31,7 +31,7 @@ public static class PlaceLinks
             .Where(c => c.Category == "food")
             .Select(c => (Parts: c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries), Aliases: SplitAliases(c.Aliases)))
             .Where(x => x.Parts.Length == 2 && x.Parts[0].Length > 0
-                        && x.Parts.Concat(x.Aliases).Any(name => Mentions(folded, name)))
+                        && (x.Aliases.Prepend(x.Parts[0]).Any(name => Mentions(folded, name)) || MentionsAddress(folded, x.Parts[1])))
             .Select(x => x.Parts)
             .Select(p => $"[{p[0]}]({Url($"{p[0]}, {p[1]}, Hà Nội")})")
             .Distinct()
@@ -53,6 +53,11 @@ public static class PlaceLinks
     /// <summary>Có cụm `phrase` đứng riêng (không dính chữ/số hai bên: "1 Chân Cầm" không khớp "21 Chân Cầm").</summary>
     internal static bool Mentions(string folded, string phrase) =>
         Regex.IsMatch(folded, $@"(?<![\p{{L}}\d]){Regex.Escape(Fold(phrase))}(?![\p{{L}}\d])");
+
+    /// <summary>Như <see cref="Mentions"/> nhưng địa chỉ đứng sau "ngõ/ngách" là địa chỉ khác:
+    /// "67 Tô Ngọc Vân" không khớp trong "19 ngõ 67 Tô Ngọc Vân".</summary>
+    private static bool MentionsAddress(string folded, string address) =>
+        Regex.IsMatch(folded, $@"(?<![\p{{L}}\d])(?<!(?:ngo|ngach|hem)\s){Regex.Escape(Fold(address))}(?![\p{{L}}\d])");
 
     /// <summary>Bỏ dấu + chữ thường: "Phở Thìn" ≈ "pho thin".</summary>
     internal static string Fold(string s)

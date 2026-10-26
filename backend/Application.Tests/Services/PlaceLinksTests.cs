@@ -30,6 +30,16 @@ public class PlaceLinksTests
     }
 
     [Fact]
+    public void Append_AddressInsideAlley_IsDifferentPlace()
+    {
+        var chunks = new[] { Food("Cugini – 67 Tô Ngọc Vân"), Food("Thu Garden Cafe – 19 ngõ 67 Tô Ngọc Vân") };
+
+        var result = PlaceLinks.Append("Ghé **Thu Garden Cafe** — 19 ngõ 67 Tô Ngọc Vân nhé.", chunks, "vi");
+
+        result.Should().Contain("[Thu Garden Cafe](").And.NotContain("[Cugini](", "\"ngõ 67 Tô Ngọc Vân\" không phải số 67 Tô Ngọc Vân");
+    }
+
+    [Fact]
     public void Append_MatchesAlias()
     {
         var chunks = new[] { new HanoiKnowledgeChunk("Bánh mì Lãn Ông – 2 Lãn Ông", "Q", "A", null, "food", "Bảo Quyên, Bánh mì Lãn Ông") };

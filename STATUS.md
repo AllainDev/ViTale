@@ -4,6 +4,16 @@
 
 ## Recent completions
 
+### Bổ sung quán ăn bằng MiniMax — đợt 1 ✅ đã vào DB (migration MoreFoodAndHours); đợt 2 chờ MiniMax có lại hạn mức
+- **Date**: 2026-10-25/26
+- **Migration `20261026010000_MoreFoodAndHours`**: +9 quán (Phở gà Tiến, Phở Hồ Lợi, chay Hồi, chay Kasaya, Chay Delek, Bún riêu Cửa Bắc, Cugini, Thu Garden Cafe, Dieu House) có toạ độ + giờ; giờ mở cửa 71 quán cũ (Google Maps 25/10); tắt 4 quán (Maison de Tet Décor đóng hẳn, Xôi Bàn Thờ tạm đóng, Cosa Nostra, Cộng Cà Phê 17 Triệu Việt Vương). DB dev: 94 quán đang hoạt động, 79 có giờ, 93 có toạ độ
+- **Soát 2 bước**: (1) `mm-out/tools/verify_places.py` tải lại bài báo, kiểm đoạn trích nguyên văn + tên + địa chỉ (12/15 đạt); (2) Google Maps (`maps_routine.js`): Luli Coffee Artspace và La Bodega báo "còn mở" nhưng Maps ghi đóng vĩnh viễn ⇒ loại; Bít tết Chiến Béo không có trên Maps ⇒ loại
+- **PlaceLinks**: địa chỉ sau "ngõ/ngách" là địa chỉ khác ("67 Tô Ngọc Vân" không khớp trong "19 ngõ 67 Tô Ngọc Vân" — trước đó gắn nhầm link Cugini)
+- **Live**: chay gần Quán Thánh (Kasaya ~650 m, đang mở đến 21:00), phở gà (Phở gà Tiến đứng đầu), garden cafe West Lake (EN, Thu Garden), GPS Quán Thánh (Ốc Dì Tú ~100 m)
+- **Test**: verify.ps1 — build OK, dotnet 758/758, jest 577/577; tsc 2 lỗi giả từ `.next` cũ (L-019)
+- **Đợt 2 (chưa chạy, chờ MiniMax)**: lô `west`, `south`, `dishes1a`, `dishes1b`, `dishes2a`, `dishes2b` — `node "C:/Users/Duong/.claude/minimax/mm.mjs" exec --task-file .claude/mm-task-food-<lô>.md --max-turns 250 --allow "Bash(curl *),Bash(py -X utf8 mm-out/tools/html2text.py *)"`; chạy 1–2 lô/lần. Có sẵn 4 quán thô ở `mm-out/food_dishes1a.json`, 1 ở `food_south.json` (chưa soát). Sau đó: verify_places.py ⇒ maps_build.py + Playwright (collector `mm-out/tools/collector.py`) ⇒ build_final.py ⇒ migration mới
+- **Lưu ý**: LESSONS L-023, L-024; executor MiniMax từng chạy lệnh ngoài allowlist và để lại `mmout_tmp_probe.txt`, `mmwork_helper.py` ở gốc repo (chưa xoá, chờ bạn xem)
+
 ### Sửa lẫn Anh–Việt (chatbot + TTS) + stream bị dồn cục + merge origin/main — ✅ (đã test live laptop + điện thoại)
 - **Date**: 2026-10-17
 - **Feedback**: tiếng Anh tiếng Việt lẫn lộn. Nguyên nhân: (1) đoán ngôn ngữ sai — gõ không dấu "ke chuyen ho guom di" bị coi là tiếng Anh ⇒ bot trả tiếng Việt KHÔNG dấu, sai từ; "Where can I try bún chả?" coi là tiếng Việt ⇒ trả lời Anh nhưng nhãn "📍 Bản đồ"; (2) TTS đọc theo ngôn ngữ TRANG, không theo câu trả lời
