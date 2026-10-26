@@ -4,6 +4,14 @@
 
 ## Recent completions
 
+### Quán ăn đợt 2 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch2)
+- **Date**: 2026-10-26
+- **+17 quán**: mì gà tần bà Liên, bún cá Văn / Sâm Cây Si / Hạnh Béo, phở cuốn Chinh Thắng (Michelin Selected), Chè Lộc Tài, Ốc anh Hói, Sadhu (buffet chay), Hẻm Quán (miền Tây), Quán nhậu Tự Do, Maison Sen Buffet, ngan cháy tỏi Thủy Lương, Tohoku (Nhật), 4 quán nướng Hàn khu Mỹ Đình (JoSeon Ok, Yooksiri, Taebaeksan, Ottugi). Đổi "Bún riêu Cửa Bắc" ⇒ "Bún riêu Mai Thư" (tên thật, alias giữ tên cũ). DB dev: 111 quán đang hoạt động, 95 có giờ, 110 có toạ độ
+- **Soát thêm tên trên Maps** (`mm-out/tools/build_final.py`): tìm ra 1 kết quả thì Maps nhảy thẳng vào trang quán ⇒ phải so tên — 24A Nguyễn Thái Học nay là "Lẩu Yumi" (bún hải sản đã không còn). Loại thêm: Ốc bà câm (đóng hẳn), Chè Mười Sáu (Maps ở địa chỉ khác), bún mọc bà Nga (khác quận), Cà phê Chờ / Nầm nướng Tin béo (không có trên Maps), bún ngan Dũng Huyền (nguồn quá mỏng)
+- **Hiệu suất MiniMax**: lô đồ ngọt/đồ uống tốn ~200 lượt ra 1 quán (báo hiếm ghi số nhà) ⇒ đề xuất bỏ lô `dishes2b`; còn lô `south` chưa chạy
+- **Live**: bún cá, Korean BBQ My Dinh (EN), chè phố cổ (Lộc Tài + khoảng cách + giờ), "bún riêu Cửa Bắc" ⇒ trả lời tên mới, không bịa giờ
+- **Test**: verify.ps1 — build OK, dotnet 758/758, jest 577/577 (tsc 2 lỗi giả `.next`, L-019; lần đầu 332 fail vì Docker tắt, L-020)
+
 ### Bổ sung quán ăn bằng MiniMax — đợt 1 ✅ đã vào DB (migration MoreFoodAndHours); đợt 2 chờ MiniMax có lại hạn mức
 - **Date**: 2026-10-25/26
 - **Migration `20261026010000_MoreFoodAndHours`**: +9 quán (Phở gà Tiến, Phở Hồ Lợi, chay Hồi, chay Kasaya, Chay Delek, Bún riêu Cửa Bắc, Cugini, Thu Garden Cafe, Dieu House) có toạ độ + giờ; giờ mở cửa 71 quán cũ (Google Maps 25/10); tắt 4 quán (Maison de Tet Décor đóng hẳn, Xôi Bàn Thờ tạm đóng, Cosa Nostra, Cộng Cà Phê 17 Triệu Việt Vương). DB dev: 94 quán đang hoạt động, 79 có giờ, 93 có toạ độ
