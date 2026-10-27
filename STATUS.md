@@ -4,6 +4,14 @@
 
 ## Recent completions
 
+### Quán ăn đợt 4 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch4); ⚠ chưa test live
+- **Date**: 2026-10-28
+- **+16 quán**: Michelin — Mammom (Bib Gourmand 2026), ZAO + Phở gà Huyền Hương (Selected mới 2026), Phở 10 Lý Quốc Sư (Bib Gourmand 3 năm), Bếp Prime, Ngon Garden, Cồ Đàm (chay), A Bản Mountain Dew (Tây Bắc); chay La Vegarie, Vị Lai; Senté (hoa sen); bánh trôi tàu Phạm Bằng, bánh cuốn ông Tới, phở Mạnh Cường; ăn đêm Phở Thật, cháo cá Đoan Xồm. DB dev: 136 quán đang hoạt động, 118 có giờ, 135 có toạ độ
+- **Loại**: Màu Gastro, bánh mì xúc xích đỏ (không có trên Maps); Chả cá Thăng Long 6B Đường Thành (Maps chỉ có 17A Chả Cá), Phở Thìn 61 Đinh Tiên Hoàng (Maps: văn phòng công ty), Xôi cô Mây (Maps 51 Hàng Bài), phở 48 Hàng Đồng (nay là Phở Cồ Chiêu Việt); nhà hàng chay "Nàng Tấm" 79A Trần Hưng Đạo — trùng tên nhân vật chatbot, dễ kéo nhầm khi hỏi "Nàng Tấm là ai". Cháo cá Đoan Xồm: báo 213, Maps 209 ⇒ chỉ ghi tên phố
+- **MiniMax**: hàng đợi 4 luồng chạy michelin (11 quán thô), regional (13), night (+3), south (không thêm); cafe/oldquarter/center chạy vài phút thì 429, groups bỏ qua. 4 quán trùng giữa michelin và regional
+- **⚠ Chatbot dùng chung Token Plan MiniMax với executor**: khi các lô làm hết hạn mức, `/chat/stream` trả 503 `AI_SERVICE_UNAVAILABLE` (Token Plan usage limit reached) ⇒ chưa test live đợt 4. Nếu production dùng cùng key thì chatbot thật cũng dừng — cân nhắc tách key / giữ phần hạn mức cho chatbot
+- **Test**: verify.ps1 — build OK, dotnet 758/758, jest 577/577 (tsc 2 lỗi giả `.next`, L-019)
+
 ### Quán ăn đợt 3 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch3)
 - **Date**: 2026-10-27
 - **+9 quán**: Phở gà Hà (Michelin Bib Gourmand 2026), Phở gà Hạnh (65B Lãn Ông), Phở Biên, Phở & Lẩu bò Tuấn Râu, Bún riêu anh Tôm, Bún ốc nguội Tây Sơn, Nộm Thúy Béo, Mono Coffee, Hoa quả dầm 3 chị em (Thái Phiên). DB dev: 120 quán đang hoạt động, 104 có giờ, 119 có toạ độ
