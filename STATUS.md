@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Quán ăn đợt 3 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch3)
+- **Date**: 2026-10-27
+- **+9 quán**: Phở gà Hà (Michelin Bib Gourmand 2026), Phở gà Hạnh (65B Lãn Ông), Phở Biên, Phở & Lẩu bò Tuấn Râu, Bún riêu anh Tôm, Bún ốc nguội Tây Sơn, Nộm Thúy Béo, Mono Coffee, Hoa quả dầm 3 chị em (Thái Phiên). DB dev: 120 quán đang hoạt động, 104 có giờ, 119 có toạ độ
+- **Loại**: phở gà Quốc Vượng (Maps: đóng vĩnh viễn), Thiểu Số Trà & Cà Phê (tạm đóng), bánh cuốn nóng Kim Liên (không có trên Maps, nguồn chỉ 01/2025). Duyệt tay: Nộm Thúy Béo (báo số 3, Maps số 7 ⇒ chỉ ghi tên phố), Bún riêu anh Tôm (Maps 23 Trần Xuân Soạn sát ngõ 25), 3 quán lô `night` có tên ở tiêu đề mục còn địa chỉ ở câu kế
+- **MiniMax**: 8 lô mới/tiếp (`south`, `michelin`, `center`, `regional`, `cafe`, `night`, `oldquarter`, `groups`) bị ngắt 2 lần khi phiên Claude tắt; chỉ `night` (8) và `south` (4) kịp ghi quán. Spec đã sửa: ghi file sau MỖI quán + đọc trang đã tải ở `mm-out/web/<lô>_*` trước khi tìm mới. Chạy tiếp: `bash mm-out/tools/run_queue.sh 4 michelin south regional night cafe oldquarter center groups` (hàng đợi 4 luồng, gặp 429 thì dừng mở lô)
+- **Live**: phở gà, cold snail noodles (EN), ăn đêm phố cổ (Phở gà Hà), xoài/cóc dầm — đúng quán + link Maps. Sửa câu EN bún ốc (bot hiểu "small and large snails" thành cỡ bát)
+- **Test**: verify.ps1 — build OK, dotnet 758/758, jest 577/577 (tsc 2 lỗi giả `.next`, L-019)
+- **Lưu ý**: executor MiniMax ghi nhầm 1 file vào `D/Project/Vitale/mm-out/` ở gốc repo (đường dẫn tương đối) ⇒ đã chuyển vào `mm-out/stray/`
+
 ### Quán ăn đợt 2 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch2)
 - **Date**: 2026-10-26
 - **+17 quán**: mì gà tần bà Liên, bún cá Văn / Sâm Cây Si / Hạnh Béo, phở cuốn Chinh Thắng (Michelin Selected), Chè Lộc Tài, Ốc anh Hói, Sadhu (buffet chay), Hẻm Quán (miền Tây), Quán nhậu Tự Do, Maison Sen Buffet, ngan cháy tỏi Thủy Lương, Tohoku (Nhật), 4 quán nướng Hàn khu Mỹ Đình (JoSeon Ok, Yooksiri, Taebaeksan, Ottugi). Đổi "Bún riêu Cửa Bắc" ⇒ "Bún riêu Mai Thư" (tên thật, alias giữ tên cũ). DB dev: 111 quán đang hoạt động, 95 có giờ, 110 có toạ độ
