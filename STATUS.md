@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Prompt: "Nàng Tấm" là búp bê ViTale, không phải cô Tấm trong truyện + cốt truyện Tấm Cám — ✅
+- **Date**: 2026-10-29
+- **Lỗi**: hỏi "Nàng Tấm là ai?" ⇒ bot bịa thành nhân vật truyện ("Tấm Cảm Lề", "chồng Lý Bí"); "kể chuyện Tấm Cám" ⇒ bịa cả truyện (đi săn, hai người chồng…). KB không có bài nào về Tấm Cám
+- **Sửa** (`ChatPromptBuilder` VI + EN): mục "BẠN LÀ AI / WHO YOU ARE" — tên là nhân vật búp bê ViTale (model 3D), không phải nhân vật cổ tích; hỏi danh tính thì giới thiệu ngắn, không kể truyện. Thêm Tấm Cám vào danh sách "truyện nên kể được" với cốt chuẩn (cá bống, hài, vua, vàng anh → xoan đào → khung cửi → quả thị). Câu dùng "cô Tấm" nên không bị thay khi đổi tên búp bê
+- **Test**: `ChatPromptBuilderTests` +2 (VI/EN); verify.ps1 — dotnet 760/760, jest 577/577 (tsc 2 lỗi giả `.next`)
+- **Live**: "Nàng Tấm là ai?", "bạn là ai vậy", "Who is Nàng Tấm?" ⇒ đều giới thiệu là búp bê hướng dẫn viên ViTale. **Còn mở**: kể Tấm Cám đã đúng khung nhưng model vẫn thêm thắt ("quần thủy tinh", "trống vàng") ⇒ cần bài KB truyện Tấm Cám đầy đủ có nguồn
+- **Hàng đợi MiniMax** `mm-out/tools/run_queue.mjs`: đọc % hạn mức từ `/v1/api/openplatform/coding_plan/remains` mỗi phút; mặc định dừng (kill hết lô) khi khung 5h còn ≤ 10%; `--budget-weekly N` để giới hạn thêm theo tuần
+- **Đợt 5 cần sửa kèm**: bài A Bản (VI) chưa giải thích mèn mén ⇒ bot bịa "món lá dại" (mèn mén là bột ngô đồ)
+
 ### Quán ăn đợt 4 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch4); ⚠ chưa test live
 - **Date**: 2026-10-28
 - **+16 quán**: Michelin — Mammom (Bib Gourmand 2026), ZAO + Phở gà Huyền Hương (Selected mới 2026), Phở 10 Lý Quốc Sư (Bib Gourmand 3 năm), Bếp Prime, Ngon Garden, Cồ Đàm (chay), A Bản Mountain Dew (Tây Bắc); chay La Vegarie, Vị Lai; Senté (hoa sen); bánh trôi tàu Phạm Bằng, bánh cuốn ông Tới, phở Mạnh Cường; ăn đêm Phở Thật, cháo cá Đoan Xồm. DB dev: 136 quán đang hoạt động, 118 có giờ, 135 có toạ độ

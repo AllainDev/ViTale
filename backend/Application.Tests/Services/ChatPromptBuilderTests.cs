@@ -55,6 +55,19 @@ public class ChatPromptBuilderTests
         prompt.Should().Contain("giữ vai Cô Thắm", "câu PROMPT INJECTION cũng theo tên búp bê");
     }
 
+    [Theory]
+    [InlineData("vi", "Nàng Tấm là tên của bạn — nhân vật búp bê ViTale", "cô Tấm trong truyện Tấm Cám")]
+    [InlineData("en", "Nàng Tấm is your name — the ViTale doll character", "Tấm in the Tấm Cám story")]
+    public async Task BuildSystemPrompt_SaysPersonaIsTheDoll_NotTheFolkTaleCharacter(string lang, string identity, string notFolkTale)
+    {
+        var sut = MakeSut();
+
+        var prompt = await sut.BuildSystemPromptAsync(new ChatPromptContext("Nàng Tấm là ai?", lang, null, null, null), CancellationToken.None);
+
+        prompt.Should().Contain(identity, "hỏi 'Nàng Tấm là ai' từng bị bịa thành truyện Tấm Cám");
+        prompt.Should().Contain(notFolkTale);
+    }
+
     [Fact]
     public async Task BuildSystemPrompt_PersonaName_StripsNewlinesAndIsCapped()
     {
