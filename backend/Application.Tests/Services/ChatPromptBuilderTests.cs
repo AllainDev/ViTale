@@ -264,4 +264,30 @@ public class ChatPromptBuilderTests
         result.SystemPrompt.Should().Contain("[Phở Thìn – 13 Lò Đúc] — ~50 m (1 phút đi bộ) — hôm nay đã đóng cửa")
             .And.Contain("12:00 giờ Hà Nội");
     }
+
+    [Fact]
+    public async Task Build_NearbyWithAskedTime_UsesTimeInQuestion_NotNow()
+    {
+        // Lỗi live 29/10: hỏi "11 giờ đêm" lúc 11h trưa ⇒ ghi "đang mở đến 13:30", bỏ sót phở đêm.
+        var kb = new FakeKbService
+        {
+            Places =
+            {
+                new("Phở Mạnh Cường – 23 Hàng Muối", "Q", "Phở bò.", null, "food", null, 21.0346, 105.8545, "Mo-Su 05:30-13:30,17:00-21:30"),
+                new("Phở đêm 54 Hàng Chiếu – 54 Hàng Chiếu", "Q", "Phở đêm.", null, "food", null, 21.0370, 105.8508, "Mo-Su 22:00-04:00"),
+            }
+        };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var result = await sut.BuildAsync(new ChatPromptContext("11 giờ đêm ăn phở ở phố cổ", "vi", null, null, null)
+            { LocalNow = new DateTime(2026, 10, 14, 11, 0, 0) }, CancellationToken.None);
+
+        var p = result.SystemPrompt;
+        p.Should().Contain("[Phở đêm 54 Hàng Chiếu – 54 Hàng Chiếu]").And.Contain("mở vào giờ đó, đóng lúc 04:00")
+            .And.Contain("[Phở Mạnh Cường – 23 Hàng Muối]").And.Contain("giờ đó đã đóng cửa")
+            .And.Contain("Khách hỏi cho lúc 23:00 giờ Hà Nội")
+            .And.NotContain("11:00", "giờ hiện tại làm model ghép nhầm thành '23h39'");
+        p.IndexOf("[Phở đêm 54 Hàng Chiếu").Should().BeLessThan(p.IndexOf("[Phở Mạnh Cường"), "quán mở vào giờ đó xếp trước");
+        p.Should().NotContain("đang mở");
+    }
 }

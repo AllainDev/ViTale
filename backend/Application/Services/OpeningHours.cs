@@ -16,29 +16,36 @@ public static partial class OpeningHours
     /// <summary>Giờ Việt Nam (UTC+7, không đổi giờ mùa hè).</summary>
     public static DateTime VietnamNow() => DateTime.UtcNow.AddHours(7);
 
-    /// <summary>Đang mở hay đóng lúc <paramref name="local"/> (giờ Hà Nội) + câu mô tả ngắn; null nếu không biết giờ.</summary>
-    public static Status? At(string? spec, DateTime local, string language)
+    /// <summary>
+    /// Đang mở hay đóng lúc <paramref name="local"/> (giờ Hà Nội) + câu mô tả ngắn; null nếu không biết giờ.
+    /// <paramref name="asked"/>: <paramref name="local"/> là giờ khách hỏi tới (không phải bây giờ) ⇒ nói "vào giờ đó".
+    /// </summary>
+    public static Status? At(string? spec, DateTime local, string language, bool asked = false)
     {
         var week = Parse(spec);
         if (week is null) return null;
         var en = language == "en";
         var day = ((int)local.DayOfWeek + 6) % 7; // Mo = 0
         var t = local.Hour * 60 + local.Minute;
+        string OpenText(int e) => asked
+            ? (en ? $"open at that time, closes {Clock(e)}" : $"mở vào giờ đó, đóng lúc {Clock(e)}")
+            : (en ? $"open now, closes {Clock(e)}" : $"đang mở, đóng lúc {Clock(e)}");
 
         foreach (var (s, e) in week[day])
             if (s <= t && t < e)
-                return new(true, e - s >= 1440 && s == 0
-                    ? (en ? "open 24 hours" : "mở cả ngày")
-                    : (en ? $"open now, closes {Clock(e)}" : $"đang mở, đóng lúc {Clock(e)}"));
+                return new(true, e - s >= 1440 && s == 0 ? (en ? "open 24 hours" : "mở cả ngày") : OpenText(e));
         foreach (var (_, e) in week[(day + 6) % 7]) // ca qua nửa đêm của hôm qua
             if (e > 1440 && t < e - 1440)
-                return new(true, en ? $"open now, closes {Clock(e)}" : $"đang mở, đóng lúc {Clock(e)}");
+                return new(true, OpenText(e));
 
         var next = week[day].Where(i => i.Start > t).Select(i => i.Start).DefaultIfEmpty(-1).Min();
-        if (next >= 0) return new(false, en ? $"closed now, opens {Clock(next)}" : $"đang đóng, mở lại lúc {Clock(next)}");
+        if (next >= 0)
+            return new(false, asked
+                ? (en ? $"closed at that time, opens {Clock(next)}" : $"giờ đó đang đóng, mở lúc {Clock(next)}")
+                : (en ? $"closed now, opens {Clock(next)}" : $"đang đóng, mở lại lúc {Clock(next)}"));
         return new(false, week[day].Count == 0
-            ? (en ? "closed today" : "hôm nay nghỉ")
-            : (en ? "closed for today" : "hôm nay đã đóng cửa"));
+            ? (asked ? (en ? "closed that day" : "hôm đó nghỉ") : (en ? "closed today" : "hôm nay nghỉ"))
+            : (asked ? (en ? "closed by then" : "giờ đó đã đóng cửa") : (en ? "closed for today" : "hôm nay đã đóng cửa")));
     }
 
     private static string Clock(int minutes) => $"{minutes / 60 % 24:00}:{minutes % 60:00}";

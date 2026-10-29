@@ -99,17 +99,19 @@ public static partial class NearbyPlaces
     }
 
     /// <summary>
-    /// <paramref name="localNow"/>: giờ Hà Nội lúc hỏi. Quán đang đóng xếp sau quán đang mở / không rõ giờ
-    /// (không loại hẳn: khách có thể hỏi trước cho tối nay) — prompt ghi trạng thái để model nói rõ.
+    /// <paramref name="localNow"/>: giờ Hà Nội lúc hỏi, hoặc giờ khách hỏi tới khi <paramref name="askedTime"/>
+    /// ("11 giờ đêm ăn gì"). Quán đóng vào giờ đó xếp sau quán mở / không rõ giờ (không loại hẳn: khách có thể
+    /// hỏi trước cho tối nay) — prompt ghi trạng thái để model nói rõ.
     /// </summary>
-    public static Result Pick(string message, Origin origin, IReadOnlyList<HanoiKnowledgeChunk> places, DateTime localNow, string language = "vi")
+    public static Result Pick(string message, Origin origin, IReadOnlyList<HanoiKnowledgeChunk> places, DateTime localNow,
+        string language = "vi", bool askedTime = false)
     {
         var lower = message.ToLowerInvariant();
         var wanted = Dishes.Where(d => d.IsMatch(lower)).ToList();
         var all = places
             .Where(p => p.Latitude.HasValue && p.Longitude.HasValue)
             .Select(p => new Nearby(p, Meters(origin.Lat, origin.Lon, p.Latitude!.Value, p.Longitude!.Value),
-                OpeningHours.At(p.OpeningHours, localNow, language)))
+                OpeningHours.At(p.OpeningHours, localNow, language, askedTime)))
             .OrderBy(n => n.Hours is { Open: false }) // OrderBy ổn định ⇒ trong mỗi nhóm vẫn gần trước xa sau
             .ThenBy(n => n.Meters)
             .ToList();
