@@ -4,6 +4,11 @@
 
 ## Recent completions
 
+### MiniMax thu thập quán — đã cạn nguồn báo có số nhà (2026-10-29) ⏸
+- **Kết quả 2 lượt chiều 29/10** (`intl` báo du lịch nước ngoài mới + `michelin`, `regional`, `cafe` chạy tiếp; dừng ở ngưỡng khung 5h còn 20%): dùng ~80% khung 5h, **0 quán mới**. Executor `intl` tự ghi nhận các bài có địa chỉ (danh sách Michelin 2026, Vietnamnet / Tuổi Trẻ / Dân trí, Lonely Planet 12/2025) "phần lớn trùng existing"; 208 lệnh, không ghi được quán nào
+- **Xu hướng**: đợt 1–2 (35 quán) → đợt 3 (9) → đợt 4 (16) → đợt 5 (17) → đợt 6 (3) → 0. KB food dev: 156 quán
+- **Đề xuất**: ngừng tìm bằng máy tìm kiếm + curl; nếu cần thêm thì dùng Google Places API (`scripts/check_places.py` đã có, cần `GOOGLE_MAPS_API_KEY`) để soát/bổ sung theo khu vực, hoặc nhận danh sách quán từ chủ dự án rồi cho MiniMax tìm nguồn cho từng quán
+
 ### Chatbot tính mở / đóng theo giờ khách hỏi ("11 giờ đêm ăn phở") — ✅
 - **Date**: 2026-10-29
 - **Lỗi**: `BuildNearbySectionAsync` luôn tính trạng thái theo giờ hiện tại ⇒ hỏi "11 giờ đêm" lúc 11h trưa thì ghi "Phở Mạnh Cường đang mở đến 13:30", bỏ sót phở đêm 54 Hàng Chiếu
