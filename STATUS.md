@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Quán ăn đợt 5 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch5)
+- **Date**: 2026-10-29
+- **+17 quán**: cà phê 24/24 (Xofa, Aroi, NYNA, Three O'Clock), view Hồ Gươm / cà phê trứng (Café Phố Cổ 11 Hàng Gai, L’étage, Cà Bóp), Ban Công Cafe, sân vườn / yên tĩnh (Tranquil Cao Bá Quát, Philo Garden, Tín Cà phê, Hai Tâm Hồn), Waha (cổ trang), Cultra Taproom, cháo niêu 63 Lò Đúc, Phở Sướng, Phở Ông Vui. DB dev: 153 quán đang hoạt động, 135 có giờ, 152 có toạ độ
+- **Loại**: Mayfair Lounge, Chè Mười Sáu (Maps khác địa chỉ — lần 2), Cà phê Nắng (không có trên Maps), Puku (tên/địa chỉ xa nhau trong bài), phở bò Lý Quốc Sư 40 Đinh Liệt (bài nguồn là tin tranh cãi), Gác + Trà và Cà phê thủ công (nguồn chỉ tả trang trí Trung thu)
+- **Sửa kèm**: A Bản (VI) "mèn mén" ⇒ "mèn mén (bột ngô đồ)"; live: bot giải thích đúng
+- **MiniMax**: `run_queue.mjs` dừng đúng ngưỡng (khung 5h còn 9% ≤ 10%) lúc 01:56, đã kill 4 lô; cafe (16 thô) + center (13) xong; oldquarter/groups/michelin/regional bị dừng giữa chừng không thêm quán; south/night chưa chạy lại
+- **Live**: cà phê 24/24 Hoàn Kiếm (Xofa/Aroi/NYNA), egg coffee view Hoan Kiem (EN: L’étage, Café Phố Cổ + Cà phê Đinh), món Tây Bắc (mèn mén = bột ngô đồ)
+- **Test**: verify.ps1 — build OK, dotnet 760/760, jest 577/577 (tsc 2 lỗi giả `.next`)
+
 ### Prompt: "Nàng Tấm" là búp bê ViTale, không phải cô Tấm trong truyện + cốt truyện Tấm Cám — ✅
 - **Date**: 2026-10-29
 - **Lỗi**: hỏi "Nàng Tấm là ai?" ⇒ bot bịa thành nhân vật truyện ("Tấm Cảm Lề", "chồng Lý Bí"); "kể chuyện Tấm Cám" ⇒ bịa cả truyện (đi săn, hai người chồng…). KB không có bài nào về Tấm Cám
