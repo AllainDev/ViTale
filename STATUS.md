@@ -4,6 +4,14 @@
 
 ## Recent completions
 
+### Quán ăn đợt 6 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch6)
+- **Date**: 2026-10-29
+- **+3 quán phố cổ**: bún chả 74 Hàng Quạt, mì vằn thắn Phương Béo (9 Hàng Chiếu), phở đêm 54 Hàng Chiếu (22h–4h). DB dev: 156 quán đang hoạt động, 138 có giờ, 155 có toạ độ
+- **Loại**: chim quay 80 Hàng Buồm (không có trên Maps), mì vằn thắn Bình Tây (nguồn là tin xử phạt vệ sinh), bún ngan Dũng Huyền + phở xào Thanh Béo (nguồn chỉ 1 dòng liệt kê), xôi bà Thảo / phở bà Tựu / bún riêu bà Điếc (đoạn trích không khớp)
+- **MiniMax**: hàng đợi 09:35–10:12 tiêu ~89% khung 5h chỉ ra 10 quán thô (oldquarter 8, night +2; groups/south 0) — hiệu suất thấp, các lô khu vực đã cạn nguồn có số nhà. Executor `night` ghi 20 file `night_r5/r6_*.xml` ra gốc repo ⇒ đã chuyển `mm-out/stray/root_1029/`
+- **⚠ Lỗi phát hiện khi test live (chưa sửa)**: "11 giờ đêm ăn phở ở phố cổ" ⇒ bot tính "đang mở" theo giờ HIỆN TẠI (11h trưa) chứ không theo giờ khách hỏi ⇒ ghi "Phở Mạnh Cường đang mở đến 13:30", bỏ sót phở đêm 54 Hàng Chiếu. Dữ liệu giờ đúng; cần sửa phần tính trạng thái mở cửa theo giờ trong câu hỏi
+- **Test**: verify.ps1 — build OK, dotnet 760/760, jest 577/577 (lần đầu 332 fail vì Docker tắt, L-020)
+
 ### Quán ăn đợt 5 (MiniMax tìm, Claude soát) — ✅ đã vào DB (migration MoreFoodBatch5)
 - **Date**: 2026-10-29
 - **+17 quán**: cà phê 24/24 (Xofa, Aroi, NYNA, Three O'Clock), view Hồ Gươm / cà phê trứng (Café Phố Cổ 11 Hàng Gai, L’étage, Cà Bóp), Ban Công Cafe, sân vườn / yên tĩnh (Tranquil Cao Bá Quát, Philo Garden, Tín Cà phê, Hai Tâm Hồn), Waha (cổ trang), Cultra Taproom, cháo niêu 63 Lò Đúc, Phở Sướng, Phở Ông Vui. DB dev: 153 quán đang hoạt động, 135 có giờ, 152 có toạ độ
