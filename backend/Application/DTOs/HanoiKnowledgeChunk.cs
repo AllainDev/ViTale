@@ -13,5 +13,13 @@ public record HanoiKnowledgeChunk(
     string? Aliases = null,
     double? Latitude = null,
     double? Longitude = null,
-    string? OpeningHours = null
-);
+    string? OpeningHours = null,
+    string? Dishes = null
+)
+{
+    /// <summary>Ghi công dữ liệu quán từ danh bạ OSM (ODbL) — PlaceLinks in kèm link bản đồ.</summary>
+    public const string OsmSource = "© OpenStreetMap contributors";
+
+    /// <summary>Quán trong danh bạ OSM (không phải bài KB đã soát).</summary>
+    public bool IsDirectory => Source == OsmSource;
+}

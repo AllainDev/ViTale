@@ -78,4 +78,15 @@ public class PlaceLinksTests
 
         result.Should().Contain("📍 Map: [Phở Thìn](");
     }
+
+    [Fact]
+    public void Append_DirectoryPlace_AddsOsmAttribution()
+    {
+        var osm = new HanoiKnowledgeChunk("Nem lụi Huế – 10 Hàng Bông", "Nem lụi Huế", "Quán ăn.", HanoiKnowledgeChunk.OsmSource, "food");
+
+        PlaceLinks.Append("Thử **Nem lụi Huế** nhé.", new[] { osm }, "vi")
+            .Should().Contain("[Nem lụi Huế](").And.EndWith(" · © OpenStreetMap contributors");
+        PlaceLinks.Append("Thử **Phở Thìn**.", new[] { Food("Phở Thìn – 13 Lò Đúc") }, "vi")
+            .Should().NotContain("OpenStreetMap");
+    }
 }

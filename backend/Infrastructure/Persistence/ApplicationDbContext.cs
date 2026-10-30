@@ -38,6 +38,7 @@ public class ApplicationDbContext : DbContext
     public DbSet<UserStamp> UserStamps => Set<UserStamp>();
     public DbSet<UserBadge> UserBadges => Set<UserBadge>();
     public DbSet<HanoiKnowledge> HanoiKnowledges => Set<HanoiKnowledge>();
+    public DbSet<FoodPlace> FoodPlaces => Set<FoodPlace>();
     public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();
     public DbSet<AppErrorLog> AppErrorLogs => Set<AppErrorLog>();
     public DbSet<StaffSession> StaffSessions => Set<StaffSession>();
@@ -1034,6 +1035,7 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Latitude).HasColumnName("latitude");
             e.Property(x => x.Longitude).HasColumnName("longitude");
             e.Property(x => x.OpeningHours).HasColumnName("opening_hours");
+            e.Property(x => x.Dishes).HasColumnName("dishes");
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 
@@ -1041,6 +1043,27 @@ public class ApplicationDbContext : DbContext
                 .HasFilter("is_active = true");
             e.HasIndex(x => x.Category).HasDatabaseName("idx_hanoi_knowledge_category")
                 .HasFilter("is_active = true");
+        });
+
+        // ── FoodPlace (danh bạ quán OSM) ────────────────────────
+        modelBuilder.Entity<FoodPlace>(e =>
+        {
+            e.ToTable("food_places");
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).HasColumnName("id");
+            e.Property(x => x.Name).HasColumnName("name").IsRequired();
+            e.Property(x => x.Address).HasColumnName("address").IsRequired();
+            e.Property(x => x.Latitude).HasColumnName("latitude");
+            e.Property(x => x.Longitude).HasColumnName("longitude");
+            e.Property(x => x.Kind).HasColumnName("kind").IsRequired();
+            e.Property(x => x.Dishes).HasColumnName("dishes");
+            e.Property(x => x.OpeningHours).HasColumnName("opening_hours");
+            e.Property(x => x.Source).HasColumnName("source").IsRequired();
+            e.Property(x => x.SourceRef).HasColumnName("source_ref").IsRequired();
+            e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
+            e.Property(x => x.CreatedAt).HasColumnName("created_at");
+
+            e.HasIndex(x => x.SourceRef).IsUnique().HasDatabaseName("ux_food_places_source_ref");
         });
 
         // ── RefreshToken ────────────────────────────────────────

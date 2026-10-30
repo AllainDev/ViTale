@@ -188,3 +188,10 @@
 - **Chuyện gì xảy ra**: 4/5 lô MiniMax hết 150 lượt, 0 quán ghi ra file; lô còn lại phải lách bằng curl/`bash -c`. Log còn cho thấy executor thử `bash -c`, `node -e`, tự viết ~40 script Python dù allowlist chỉ có `curl` + 1 script.
 - **Nguyên nhân gốc**: Claude Code chặn ghi vào thư mục `.claude/` (thư mục cấu hình); spec lại bảo ghi `.claude/mm-out/`.
 - **Cách phòng tránh (BẮT BUỘC làm)**: spec MiniMax ghi kết quả vào `mm-out/` ở gốc repo; spec bắt ghi file SAU MỖI mục (không dồn cuối); chạy thử 1 lô ngắn (`--max-turns 20`) kiểm file có được ghi trước khi chạy song song nhiều lô. Đừng coi allowlist `--allow` là ranh giới bảo mật chắc chắn.
+
+### L-025 — Sinh migration dữ liệu rồi sửa lại ⇒ DB dev giữ bản đầu (container `dotnet watch` đã tự áp)
+- **Ngày / task**: 2026-10-30 / ad-hoc danh bạ quán OSM (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: sinh `OsmFoodPlaces` (1.236 quán), sửa script (NFC, lọc tên rác) rồi sinh lại (1.229) — nhưng `vitale_api` chạy `dotnet watch` trên thư mục `backend` mount vào container nên đã build + áp bản đầu ngay khi file xuất hiện; `__EFMigrationsHistory` có tên migration ⇒ bản mới không chạy lại. Phát hiện nhờ đếm row sau khi restart.
+- **Nguyên nhân gốc**: coi DB dev chỉ đổi khi mình `docker restart vitale_api`.
+- **Cách phòng tránh (BẮT BUỘC làm)**: migration dữ liệu sinh từ script ⇒ sửa xong mới ghi vào `backend/Infrastructure/Migrations/` (ghi nháp ra `mm-out/`), hoặc sau lần sinh cuối kiểm số row trên DB dev; lệch thì xoá dữ liệu của migration đó + dòng `__EFMigrationsHistory` tương ứng rồi restart `vitale_api` (chỉ trên DB dev).

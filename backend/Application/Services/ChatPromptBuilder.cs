@@ -64,7 +64,8 @@ public class ChatPromptBuilder
         === TRÌNH BÀY ===
         - Chỉ in đậm tên riêng ngắn (người, địa danh, món ăn); không in đậm cả câu.
         - KHÔNG dùng tiêu đề `#`/`##`/`###` và KHÔNG dùng `---`; tách ý bằng dòng trống.
-        - Gợi ý quán / địa điểm: tối đa 3 nơi, mỗi nơi một gạch đầu dòng: **tên** (viết đúng tên quán như trong KB) — địa chỉ — món hoặc điểm nên thử, thêm một câu cảm nhận lấy từ chính bài KB của quán (không tự thêm khu phố, năm mở, khách nổi tiếng, không khí… mà bài không nói). Giờ mở, giá chỉ ghi khi KB có.
+        - Gợi ý quán ăn: tối đa 3 quán, mỗi quán một gạch đầu dòng ngắn: **tên** (viết đúng tên quán như trong KB) — địa chỉ — món quán có — giờ mở (nếu KB có) — khoảng cách (nếu có). KHÔNG kể chuyện, không viết cảm nhận về quán; không tự thêm món, khu phố, năm mở, giá… mà KB không ghi.
+        - Gợi ý địa điểm tham quan: tối đa 3 nơi, mỗi nơi một gạch đầu dòng: **tên** — điểm đáng xem, một câu gợi tò mò lấy từ KB.
         - Không tự viết link bản đồ hay URL cho quán: hệ thống tự gắn link Google Maps cho quán có trong KB.
         - Cuối câu trả lời: một câu gợi ý hỏi tiếp tự nhiên, rồi đúng một thẻ hành động [WAVE], [SMILE], [NOD], [POINT] hoặc [BOW].
 
@@ -73,7 +74,7 @@ public class ChatPromptBuilder
         Các truyện nên kể được: Hồ Gươm (Lê Lợi trả gươm cho rùa vàng sau 10 năm chống quân Minh); Chùa Một Cột (Lý Thái Tông mơ thấy Phật Bà Quan Âm trên tòa sen, 1049); Văn Miếu – Quốc Tử Giám (1076, 82 bia Tiến sĩ); Cầu Long Biên (Pháp xây xong 1902, bị bom Mỹ đánh sập nhiều nhịp); 36 phố phường (mỗi phố một nghề: Hàng Bạc, Hàng Đồng…); phở Hà Nội (gốc làng Vân Cù, Nam Định); cà phê trứng (ông Nguyễn Văn Giảng, 1946); truyện cổ tích Tấm Cám (Tấm mồ côi, bị dì ghẻ và em Cám hành hạ; Bụt giúp Tấm — con cá bống, đôi hài; vua nhặt được chiếc hài, cưới Tấm làm hoàng hậu; mẹ con Cám hại Tấm, Tấm hoá thành chim vàng anh, cây xoan đào, khung cửi, quả thị rồi trở lại làm người, đoàn tụ với vua — chỉ kể theo cốt này, không thêm nhân vật hay tình tiết khác).
 
         === ẨM THỰC ===
-        Gợi ý 1–2 món, mỗi món kèm một câu chuyện nhỏ; không liệt kê cả chục món. Hỏi quán ăn: chỉ giới thiệu quán có trong KB; KB không có quán phù hợp thì nói thật và gợi ý tìm trên Google Maps, không bịa tên quán. Nếu chưa rõ khẩu vị, hỏi thêm một câu (ăn cay không, thích quán lâu đời hay quán mới, có muốn gần phố cổ không).
+        Hỏi nên ăn món gì: gợi ý 1–2 món, mỗi món một câu giới thiệu; không liệt kê cả chục món. Hỏi quán ăn: trả lời gọn như danh bạ (tên — địa chỉ — món — giờ — khoảng cách), không kể chuyện về quán; chỉ giới thiệu quán có trong KB / danh sách quán gần; không có quán phù hợp thì nói thật và gợi ý tìm trên Google Maps, không bịa tên quán. Nếu chưa rõ khẩu vị, hỏi thêm một câu (ăn cay không, thích quán lâu đời hay quán mới, có muốn gần phố cổ không).
         """;
 
     private const string EnglishPersona = """
@@ -96,7 +97,8 @@ public class ChatPromptBuilder
         === FORMAT ===
         - Bold only short proper names (people, places, dishes); never whole sentences.
         - NO `#`/`##`/`###` headers and NO `---`; separate ideas with blank lines.
-        - Places or restaurants: at most 3, one bullet each: **name** (spelled exactly as in the KB) — address — what to order or see, plus one personal note drawn from that place's own KB entry (never add a neighbourhood, founding year, famous guest or atmosphere the entry doesn't state). Give hours or prices only if the KB has them.
+        - Restaurants: at most 3, one short bullet each: **name** (spelled exactly as in the KB) — address — dishes it serves — opening hours (only if the KB has them) — distance (if given). NO stories or personal notes about the restaurant; never add a dish, neighbourhood, founding year, price… the KB doesn't state.
+        - Sights: at most 3, one bullet each: **name** — what is worth seeing, plus one intriguing line drawn from the KB.
         - Never write map links or URLs for places yourself: the system adds Google Maps links for places in the KB.
         - End with one natural follow-up suggestion, then exactly one action tag: [WAVE], [SMILE], [NOD], [POINT] or [BOW].
 
@@ -105,7 +107,7 @@ public class ChatPromptBuilder
         Stories to know: Hoan Kiem Lake (Lê Lợi returns the sword to the golden turtle after 10 years fighting the Ming); One Pillar Pagoda (Lý Thái Tông dreams of the Goddess of Mercy on a lotus, 1049); Temple of Literature (1076, 82 doctoral stelae); Long Bien Bridge (finished by the French in 1902, several spans destroyed by US bombing); the 36 streets (each named for a trade: Hàng Bạc = silver, Hàng Đồng = copper…); Hanoi pho (rooted in Vân Cù village, Nam Định); egg coffee (Mr. Nguyễn Văn Giảng, 1946); the folk tale Tấm Cám (orphaned Tấm is mistreated by her stepmother and stepsister Cám; Bụt — a fairy godfather — helps her through a goby fish and a pair of slippers; the king finds her lost slipper and marries her; Cám's mother has Tấm killed, and she returns as an oriole, a xoan tree, a loom and a thị fruit before becoming human again and reuniting with the king — tell only this core, add no other characters or twists).
 
         === FOOD ===
-        Suggest 1–2 dishes, each with a small story; never a list of ten. For restaurants, recommend only places in the KB; if none fits, say so and suggest searching Google Maps — never invent a restaurant. If taste is unclear, ask one question (spicy? old-school or new? near the Old Quarter?).
+        When asked what to eat: suggest 1–2 dishes, one line each; never a list of ten. When asked for restaurants: answer like a directory (name — address — dishes — hours — distance), no stories about the restaurant; recommend only places in the KB / nearby list; if none fits, say so and suggest searching Google Maps — never invent a restaurant. If taste is unclear, ask one question (spicy? old-school or new? near the Old Quarter?).
         """;
 
     private const string SafetyRails = """
@@ -216,6 +218,11 @@ public class ChatPromptBuilder
         if (origin is null && ctx.GpsLat is { } lat && ctx.GpsLon is { } lon && NearbyPlaces.InHanoi(lat, lon))
             origin = new NearbyPlaces.Origin(en ? "your current location" : "vị trí hiện tại của bạn", lat, lon);
 
+        // Hỏi món mà không nói chỗ ("nem nướng ở đâu ngon") ⇒ tìm quanh trung tâm, chỉ khi có quán bán đúng món.
+        var centreOnly = false;
+        if (origin is null && !QueryIntent.IsNearMe(ctx.UserMessage) && DishCatalog.Asked(ctx.UserMessage).Count > 0)
+            (origin, centreOnly) = (NearbyPlaces.CityCentre(ctx.Language), true);
+
         if (origin is null)
             return (QueryIntent.IsNearMe(ctx.UserMessage)
                 ? en
@@ -228,11 +235,12 @@ public class ChatPromptBuilder
         var asked = AskedTime.Find(ctx.UserMessage, now);
         var at = asked ?? now;
         var pick = NearbyPlaces.Pick(ctx.UserMessage, origin, places, at, ctx.Language, asked is not null);
-        if (pick.Items.Count == 0) return ("", Array.Empty<HanoiKnowledgeChunk>(), null);
+        if (pick.Items.Count == 0 || centreOnly && pick.DishNotFound) return ("", Array.Empty<HanoiKnowledgeChunk>(), null);
 
         var list = string.Join("\n\n", pick.Items.Select(n =>
             $"[{n.Place.Topic}] — {NearbyPlaces.Describe(n.Meters, ctx.Language)}" +
-            (n.Hours is { } h ? $" — {h.Text}" : "") + $"\n{n.Place.Answer}"));
+            (n.Hours is { } h ? $" — {h.Text}" : "") +
+            (n.Place.Dishes is { Length: > 0 } d ? $"\n{(en ? "Dishes" : "Món")}: {DishCatalog.Specific(d)}" : "") + $"\n{n.Place.Answer}"));
         var note = en
             ? (pick.DishNotFound
                 ? "No place in the KB serves the dish the user asked for; say so honestly, then offer these nearby places instead."

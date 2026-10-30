@@ -27,17 +27,19 @@ public static class PlaceLinks
             ? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}"
             : string.Create(inv, $"https://www.google.com/maps/dir/?api=1&origin={origin.Lat},{origin.Lon}&destination={Uri.EscapeDataString(query)}");
         var folded = Fold(answer);
-        var links = chunks
+        var linked = chunks
             .Where(c => c.Category == "food")
-            .Select(c => (Parts: c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries), Aliases: SplitAliases(c.Aliases)))
+            .Select(c => (Parts: c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries), Aliases: SplitAliases(c.Aliases), c.IsDirectory))
             .Where(x => x.Parts.Length == 2 && x.Parts[0].Length > 0
                         && (x.Aliases.Prepend(x.Parts[0]).Any(name => Mentions(folded, name)) || MentionsAddress(folded, x.Parts[1])))
-            .Select(x => x.Parts)
-            .Select(p => $"[{p[0]}]({Url($"{p[0]}, {p[1]}, Hà Nội")})")
-            .Distinct()
+            .Select(x => (Link: $"[{x.Parts[0]}]({Url($"{x.Parts[0]}, {x.Parts[1]}, Hà Nội")})", x.IsDirectory))
+            .DistinctBy(x => x.Link)
             .Take(MaxLinks)
             .ToList();
-        if (links.Count == 0) return answer;
+        if (linked.Count == 0) return answer;
+        var links = linked.Select(x => x.Link).ToList();
+        // ODbL: quán lấy từ danh bạ OSM ⇒ ghi công nguồn ngay cạnh.
+        if (linked.Any(x => x.IsDirectory)) links.Add(HanoiKnowledgeChunk.OsmSource);
 
         var label = (language == "en", origin is null) switch
         {

@@ -4,6 +4,13 @@
 
 ## Recent completions
 
+### Danh bạ quán OSM (1.229 quán) + cột món + tách các loại nem — ✅
+- **Date**: 2026-10-30
+- **Bảng mới `food_places`** (migration `AddFoodPlacesAndDishes` + `OsmFoodPlaces`): 1.229 quán ăn / cà phê / bar Hà Nội từ OpenStreetMap (Overpass 30/10, chỉ quán có tên + số nhà + phố; bỏ 56 quán trùng bài KB, 9 tên rác, 131 số nhà lạ). Chỉ dữ liệu: tên, địa chỉ, toạ độ, loại, món, giờ (333 quán). Không vào FTS — chỉ dùng cho gợi ý quán gần. Link bản đồ quán OSM ghi "© OpenStreetMap contributors" (ODbL). Script: `mm-out/tools/osm_import.py` (dữ liệu `mm-out/osm_hn_food_center.json`)
+- **Cột `dishes`** (hanoi_knowledge + food_places): nhãn món theo từ vựng `Application/Services/DishCatalog.cs` (60 nhãn, có nhãn khái quát). OSM: gắn từ tên quán + tag cuisine (1.070/1.229 có món). 156 bài KB: MiniMax trích từ bài, Claude soát — script bỏ nhãn không có chữ trong bài (84 nhãn, chủ yếu "hải sản" gắn bừa), sửa tay The East (migration `CuratedDishes`, script `mm-out/tools/gen_migration_curated_dishes.py`)
+- **Sửa lỗi "nem nướng"**: chọn quán theo cột món thay vì chữ trong bài; hỏi món cụ thể thì bỏ nhãn khái quát ("nem nướng" ⇒ không tìm "nem"/"nướng") ⇒ không còn ra quán bún chả có nem rán
+- **Khác**: quán bài KB xếp như gần hơn 300 m so với quán OSM; tên quán OSM không làm mốc vị trí (tên phố vẫn dùng); hỏi món mà không nói chỗ ⇒ tìm quanh Hồ Gươm, chỉ khi có quán bán đúng món; câu hỏi / tên quán dạng dấu tách rời (NFD) vẫn nhận; prompt ẩm thực: quán trả lời kiểu danh bạ (tên — địa chỉ — món — giờ — khoảng cách), không kể chuyện quán
+
 ### MiniMax thu thập quán — đã cạn nguồn báo có số nhà (2026-10-29) ⏸
 - **Kết quả 2 lượt chiều 29/10** (`intl` báo du lịch nước ngoài mới + `michelin`, `regional`, `cafe` chạy tiếp; dừng ở ngưỡng khung 5h còn 20%): dùng ~80% khung 5h, **0 quán mới**. Executor `intl` tự ghi nhận các bài có địa chỉ (danh sách Michelin 2026, Vietnamnet / Tuổi Trẻ / Dân trí, Lonely Planet 12/2025) "phần lớn trùng existing"; 208 lệnh, không ghi được quán nào
 - **Xu hướng**: đợt 1–2 (35 quán) → đợt 3 (9) → đợt 4 (16) → đợt 5 (17) → đợt 6 (3) → 0. KB food dev: 156 quán

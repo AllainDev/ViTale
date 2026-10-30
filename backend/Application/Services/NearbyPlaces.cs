@@ -23,6 +23,13 @@ public static partial class NearbyPlaces
     public const int MaxResults = 3;
     /// <summary>Không nhắc món: chỉ lấy quán trong bán kính này (đi bộ / xe ôm ngắn), không có thì lấy gần nhất.</summary>
     private const double NearRadiusM = 2000;
+    /// <summary>Quán có bài KB (đã soát nguồn, có giờ) xếp như gần hơn chừng này so với quán danh bạ OSM —
+    /// cách nhau dưới ~4 phút đi bộ thì giới thiệu quán KB trước.</summary>
+    private const double KbPlaceBonusM = 300;
+
+    /// <summary>Hỏi món mà không nói đang ở đâu ("nem nướng ở đâu ngon") ⇒ tìm quanh trung tâm phố cổ.</summary>
+    public static Origin CityCentre(string language) =>
+        new(language == "en" ? "Hoan Kiem Lake (city centre)" : "Hồ Gươm (trung tâm)", 21.0287, 105.8521);
 
     /// <summary>Địa danh (tên đã bỏ dấu, nhiều cách gọi) — toạ độ lấy từ Google Maps 10/2026.</summary>
     private static readonly (string[] Names, string Label, double Lat, double Lon)[] Landmarks =
@@ -80,19 +87,20 @@ public static partial class NearbyPlaces
             .Concat(PlaceAnchors(places))
             .OrderByDescending(c => c.Name.Length); // "ho tay" trước "tay"
         foreach (var c in candidates)
-            if (Regex.IsMatch(folded, $@"(?<![\p{{L}}\d]){Cue}{Regex.Escape(c.Name)}(?![\p{{L}}\d])"))
+            if (folded.Contains(c.Name) && Regex.IsMatch(folded,$@"(?<![\p{{L}}\d]){Cue}{Regex.Escape(c.Name)}(?![\p{{L}}\d])"))
                 return new Origin(c.Label, c.Lat, c.Lon);
         return null;
     }
 
-    /// <summary>Tên quán và tên phố (bỏ số nhà / ngõ) của các quán có toạ độ.</summary>
+    /// <summary>Tên quán và tên phố (bỏ số nhà / ngõ) của các quán có toạ độ. Tên quán danh bạ OSM không làm mốc:
+    /// tên chung chung ("Phở", "Cafe") hay chuỗi nhiều chi nhánh ("Highlands Coffee") sẽ bắt nhầm.</summary>
     private static IEnumerable<(string Name, string Label, double Lat, double Lon)> PlaceAnchors(IReadOnlyList<HanoiKnowledgeChunk> places)
     {
         foreach (var p in places)
         {
             var parts = p.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries);
             if (parts.Length != 2 || p.Latitude is not { } lat || p.Longitude is not { } lon) continue;
-            yield return (PlaceLinks.Fold(parts[0]), parts[0], lat, lon);
+            if (!p.IsDirectory) yield return (PlaceLinks.Fold(parts[0]), parts[0], lat, lon);
             var street = AlleyPrefix().Replace(HouseNumber().Replace(parts[1], ""), "");
             if (street.Length >= 4) yield return (PlaceLinks.Fold(street), street, lat, lon);
         }
@@ -106,20 +114,17 @@ public static partial class NearbyPlaces
     public static Result Pick(string message, Origin origin, IReadOnlyList<HanoiKnowledgeChunk> places, DateTime localNow,
         string language = "vi", bool askedTime = false)
     {
-        var lower = message.ToLowerInvariant();
-        var wanted = Dishes.Where(d => d.IsMatch(lower)).ToList();
+        var wanted = DishCatalog.Asked(message);
         var all = places
             .Where(p => p.Latitude.HasValue && p.Longitude.HasValue)
             .Select(p => new Nearby(p, Meters(origin.Lat, origin.Lon, p.Latitude!.Value, p.Longitude!.Value),
                 OpeningHours.At(p.OpeningHours, localNow, language, askedTime)))
             .OrderBy(n => n.Hours is { Open: false }) // OrderBy ổn định ⇒ trong mỗi nhóm vẫn gần trước xa sau
-            .ThenBy(n => n.Meters)
+            .ThenBy(n => n.Place.IsDirectory ? n.Meters : n.Meters - KbPlaceBonusM)
             .ToList();
         if (wanted.Count > 0)
         {
-            // Bài quán nêu món chính ở câu hỏi / câu trả lời ⇒ dò trên đó.
-            var serving = all.Where(n => wanted.Any(d =>
-                d.IsMatch($"{n.Place.Topic}\n{n.Place.Question}\n{n.Place.Answer}".ToLowerInvariant()))).ToList();
+            var serving = all.Where(n => DishCatalog.Serves(n.Place, wanted)).ToList();
             if (serving.Count > 0) return new Result(serving.Take(MaxResults).ToList(), false);
         }
         var near = all.Where(n => n.Meters <= NearRadiusM).ToList();
@@ -147,36 +152,6 @@ public static partial class NearbyPlaces
         if (meters > 1500) return dist;
         return language == "en" ? $"{dist} ({walk} min walk)" : $"{dist} ({walk} phút đi bộ)";
     }
-
-    /// <summary>Món khách có thể hỏi. Chạy trên chữ thường CÒN dấu: "phở" ≠ "phố" (bỏ dấu thì trùng).</summary>
-    private static readonly Regex[] Dishes =
-    {
-        new(@"phở|\bpho\b(?!\s+(hue|co|street))"),
-        new(@"bún chả|\bbun cha\b"),
-        new(@"bún riêu|\bbun rieu\b|crab noodle"),
-        new(@"bún bò|\bbun bo\b"),
-        new(@"bún thang|\bbun thang\b"),
-        new(@"bún đậu|\bbun dau\b"),
-        new(@"\bốc\b|\bsnails?\b|\boc\b"), // \b: "quốc" không phải ốc
-        new(@"bánh mì|bánh mỳ|\bbanh mi\b|sandwich"),
-        new(@"bánh cuốn|\bbanh cuon\b|rice roll"),
-        new(@"lươn|\beel\b"),
-        new(@"chả cá|\bcha ca\b|turmeric fish"),
-        new(@"xôi|\bxoi\b|sticky rice"),
-        new(@"lẩu|\blau\b|hot ?pot"),
-        new(@"cháo|\bchao\b|congee|porridge"),
-        new(@"\bnem\b|spring roll"),
-        new(@"cà phê|\bcafe\b|café|coffee|\bca phe\b"),
-        new(@"\bkem\b|ice cream"),
-        new(@"\bchè\b|\bche\b|sweet soup|dessert"),
-        new(@"\bbia\b|\bbeer\b"),
-        new(@"\bchay\b|vegetarian|vegan"),
-        new(@"bánh tôm|\bbanh tom\b|shrimp cake"),
-        new(@"bánh đa|\bbanh da\b"),
-        new(@"bánh gối|bánh giò|bánh đúc|\bbanh (goi|gio|duc)\b|quà chiều|afternoon snack"),
-        new(@"pizza"),
-        new(@"michelin"),
-    };
 
     [GeneratedRegex(@"^\d+[A-Za-z]?(?:-\d+)?\s+")]
     private static partial Regex HouseNumber();

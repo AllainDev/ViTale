@@ -290,4 +290,33 @@ public class ChatPromptBuilderTests
         p.IndexOf("[Phở đêm 54 Hàng Chiếu").Should().BeLessThan(p.IndexOf("[Phở Mạnh Cường"), "quán mở vào giờ đó xếp trước");
         p.Should().NotContain("đang mở");
     }
+
+    [Fact]
+    public async Task Build_DishWithoutLocation_SearchesAroundCityCentre_OnlyWhenSomePlaceServesIt()
+    {
+        var osm = new HanoiKnowledgeChunk("Nem lụi Huế – 10 Hàng Bông", "Nem lụi Huế", "Quán ăn.", HanoiKnowledgeChunk.OsmSource,
+            "food", null, 21.0300, 105.8480, Dishes: "nem nướng; nem; nướng");
+        var bunCha = new HanoiKnowledgeChunk("Bún chả Hương Liên – 24 Lê Văn Hưu", "Q", "Bún chả, nem cua bể.", null, "food",
+            null, 21.0179, 105.8537, Dishes: "bún chả; bún; nem cua bể; nem rán; nem");
+        var sut = new ChatPromptBuilder(new FakeKbService { Places = { bunCha, osm } }, NullLogger<ChatPromptBuilder>.Instance);
+        var at = new DateTime(2026, 10, 14, 12, 0, 0);
+
+        var found = (await sut.BuildAsync(new ChatPromptContext("quán nem nướng ở đâu ngon?", "vi", null, null, null) { LocalNow = at },
+            CancellationToken.None)).SystemPrompt;
+        found.Should().Contain("=== QUÁN GẦN Hồ Gươm (trung tâm) ===").And.Contain("[Nem lụi Huế – 10 Hàng Bông]")
+            .And.Contain("Món: nem nướng\n").And.NotContain("[Bún chả Hương Liên");
+
+        var none = (await sut.BuildAsync(new ChatPromptContext("bánh xèo ở đâu ngon?", "vi", null, null, null) { LocalNow = at },
+            CancellationToken.None)).SystemPrompt;
+        none.Should().NotContain("=== QUÁN GẦN", "không quán nào bán ⇒ không đưa quán bất kỳ quanh Hồ Gươm");
+    }
+
+    [Theory]
+    [InlineData("vi", "KHÔNG kể chuyện, không viết cảm nhận về quán")]
+    [InlineData("en", "NO stories or personal notes about the restaurant")]
+    public async Task BuildSystemPrompt_RestaurantsAreDirectoryStyle_NoStories(string lang, string rule)
+    {
+        var prompt = await MakeSut().BuildSystemPromptAsync(new ChatPromptContext("Ăn gì?", lang, null, null, null), CancellationToken.None);
+        prompt.Should().Contain(rule).And.NotContain("câu chuyện nhỏ").And.NotContain("small story");
+    }
 }

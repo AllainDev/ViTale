@@ -25,6 +25,8 @@ public class HanoiKnowledge
     public double? Longitude { get; private set; }
     /// <summary>Giờ mở cửa dạng "Mo-Su 06:00-10:00; Mo off" (xem Application.Services.OpeningHours).</summary>
     public string? OpeningHours { get; private set; }
+    /// <summary>Nhãn món quán bán, phân cách "; " (Application.Services.DishCatalog) — có thì chọn quán theo món dựa vào đây thay vì chữ trong bài.</summary>
+    public string? Dishes { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     protected HanoiKnowledge() { }

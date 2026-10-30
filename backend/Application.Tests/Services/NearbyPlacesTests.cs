@@ -147,4 +147,41 @@ public class NearbyPlacesTests
     {
         OpeningHours.At(spec, Noon, "vi").Should().BeNull();
     }
+
+    private static HanoiKnowledgeChunk Directory(string topic, double lat, double lon, string dishes) =>
+        new(topic, topic.Split(" – ")[0], "Quán ăn.", HanoiKnowledgeChunk.OsmSource, "food", null, lat, lon, Dishes: dishes);
+
+    [Fact]
+    public void Pick_NemNuong_SkipsBunChaWithFriedSpringRolls()
+    {
+        var origin = new NearbyPlaces.Origin("Lò Đúc", 21.0185, 105.8556);
+        var places = Places.Append(Directory("Nem lụi Huế – 10 Phố X", 21.0300, 105.8500, "nem nướng; nem; nướng")).ToList();
+
+        var result = NearbyPlaces.Pick("quán nem nướng gần Lò Đúc", origin, places, Noon);
+
+        result.DishNotFound.Should().BeFalse();
+        result.Items.Select(n => n.Place.Topic).Should().Equal("Nem lụi Huế – 10 Phố X");
+    }
+
+    [Fact]
+    public void Pick_KbPlaceBeforeSlightlyCloserDirectoryPlace()
+    {
+        var origin = new NearbyPlaces.Origin("Lò Đúc", 21.0185, 105.8556);
+        // Quán danh bạ cách ~100 m, Phở Thìn (bài KB) ở ngay origin + 0 m ⇒ dời Phở Thìn ra xa ~250 m cho công bằng.
+        var kb = Place("Phở Thìn – 13 Lò Đúc", "Phở bò.", 21.0185 + 0.00225, 105.8556); // ~250 m
+        var dir = Directory("Phở Gà – 5 Lò Đúc", 21.0185 + 0.0009, 105.8556, "phở; phở gà");  // ~100 m
+
+        var result = NearbyPlaces.Pick("ăn phở", origin, new[] { dir, kb }, Noon);
+
+        result.Items.Select(n => n.Place.Topic).Should().Equal("Phở Thìn – 13 Lò Đúc", "Phở Gà – 5 Lò Đúc");
+    }
+
+    [Fact]
+    public void FindMentionedPlace_IgnoresDirectoryNames_ButUsesTheirStreets()
+    {
+        var places = new[] { Directory("Phở – 12 Kim Mã", 21.0320, 105.8200, "phở") };
+
+        NearbyPlaces.FindMentionedPlace("ăn gì ở phở", places).Should().BeNull("tên quán danh bạ chung chung không làm mốc");
+        NearbyPlaces.FindMentionedPlace("ăn gì gần Kim Mã", places)!.Label.Should().Be("Kim Mã");
+    }
 }

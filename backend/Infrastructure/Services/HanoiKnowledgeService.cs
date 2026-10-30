@@ -109,13 +109,39 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
     public async Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(
         string language, CancellationToken ct = default)
     {
-        // ponytail: tải cả ~100 quán mỗi câu hỏi có ý định ăn uống; nghìn quán thì lọc khoảng cách bằng PostGIS.
+        // ponytail: tải cả ~1.600 quán (bài KB + danh bạ OSM) mỗi câu hỏi ăn uống — vài ms; chục nghìn quán thì lọc khoảng cách bằng PostGIS.
         var rows = await _db.HanoiKnowledges
             .Where(h => h.IsActive && h.Category == "food" && h.Language == language
                         && h.Latitude != null && h.Longitude != null)
             .AsNoTracking()
             .ToListAsync(ct);
-        return MapRows(rows);
+        // Danh bạ đã bỏ trùng với bài KB lúc nhập (mm-out/tools/osm_import.py).
+        var directory = await _db.FoodPlaces
+            .Where(p => p.IsActive)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        return MapRows(rows).Concat(directory.Select(p => ToChunk(p, language))).ToList();
+    }
+
+    /// <summary>Quán danh bạ ⇒ chunk ngắn: loại quán + món, không có bài.</summary>
+    private static HanoiKnowledgeChunk ToChunk(FoodPlace p, string language)
+    {
+        var en = language == "en";
+        var kind = p.Kind switch
+        {
+            "cafe" => en ? "Café" : "Quán cà phê",
+            "fast_food" => en ? "Fast food / street food" : "Quán ăn nhanh / ăn vặt",
+            "bar" => en ? "Bar" : "Quán bar",
+            "pub" => en ? "Pub / beer place" : "Quán bia / pub",
+            "ice_cream" => en ? "Ice cream shop" : "Quán kem",
+            "food_court" => en ? "Food court" : "Khu ẩm thực",
+            _ => en ? "Restaurant" : "Quán ăn / nhà hàng",
+        };
+        var answer = en
+            ? $"{kind} listed on OpenStreetMap; no review in the KB, so name only the dishes listed."
+            : $"{kind} trong danh bạ OpenStreetMap; KB không có bài giới thiệu nên chỉ nói các món được liệt kê.";
+        return new HanoiKnowledgeChunk($"{p.Name} – {p.Address}", p.Name, answer, HanoiKnowledgeChunk.OsmSource, "food",
+            Latitude: p.Latitude, Longitude: p.Longitude, OpeningHours: p.OpeningHours, Dishes: p.Dishes);
     }
 
     public async Task<IReadOnlyList<HanoiKnowledgeChunk>> SearchAsync(
@@ -201,5 +227,5 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         rows.Select(ToChunk).ToList();
 
     private static HanoiKnowledgeChunk ToChunk(HanoiKnowledge r) =>
-        new(r.Topic, r.Question, r.Answer, r.Source, r.Category, r.Aliases, r.Latitude, r.Longitude, r.OpeningHours);
+        new(r.Topic, r.Question, r.Answer, r.Source, r.Category, r.Aliases, r.Latitude, r.Longitude, r.OpeningHours, r.Dishes);
 }

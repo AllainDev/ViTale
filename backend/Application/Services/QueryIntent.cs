@@ -17,7 +17,7 @@ public static partial class QueryIntent
     [GeneratedRegex(@"\b(kể|chuyện|truyền thuyết|lịch sử|sự tích|legend|story|history|tale)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Story();
 
-    [GeneratedRegex(@"\b(an|uong|quan|nha hang|do an|mon|ca phe|cafe|coffee|kem|che|bia|pho|bun|banh|xoi|lau|oc|chao|nhau|eat|eats|eating|food|restaurant|restaurants|drink|dinner|lunch|breakfast|brunch|snack|beer|ice cream|dessert)\b")]
+    [GeneratedRegex(@"\b(an|uong|quan|nha hang|do an|mon|ca phe|cafe|coffee|kem|che|bia|pho|bun|banh|xoi|lau|oc|chao|nhau|nem|mi|mien|com|tra sua|nuong|vit|hai san|pizza|burger|sushi|bbq|eat|eats|eating|food|restaurant|restaurants|drink|dinner|lunch|breakfast|brunch|snack|beer|ice cream|dessert)\b")]
     private static partial Regex Food();
 
     [GeneratedRegex(@"\b(gan day|quanh day|xung quanh day|gan toi|gan minh|gan cho (toi|minh)|cho (toi|minh) dang o|near me|nearby|around here|close by|near here|closest|nearest)\b")]
