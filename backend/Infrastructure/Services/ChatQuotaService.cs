@@ -16,7 +16,7 @@ namespace Infrastructure.Services;
 /// Token chỉ để thống kê (<c>chat_quota_usage.tokens_used</c>) và ngân sách toàn hệ thống (<c>chat_daily_usage</c>);
 /// <c>CHAT_TOKENS_PER_QUESTION</c> = mức giữ chỗ token khi chưa biết số thật, không quyết định số lượt.
 /// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
-/// Env: CHAT_MEMBER_DAILY_LIMIT (3) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
+/// Env: CHAT_MEMBER_DAILY_LIMIT (= Premium) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
 /// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (400000).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
@@ -56,8 +56,9 @@ public class ChatQuotaService : IChatQuotaService
         _dolls = dolls;
         _db = db;
         _logger = logger;
-        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 3;
         _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 50;
+        // Tài khoản đã đăng nhập mặc định ngang Premium; đặt env để hạ lại.
+        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? _premiumLimit;
         _tokensPerQuestion = Math.Max(1, config.GetValue<int?>("CHAT_TOKENS_PER_QUESTION") ?? 5000);
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
         _accountsPerIp = config.GetValue<int?>("CHAT_FREE_ACCOUNTS_PER_IP") ?? 3;
@@ -140,7 +141,7 @@ public class ChatQuotaService : IChatQuotaService
         {
             var (_, _, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, now);
             throw new AppException("CHAT_DAILY_LIMIT_REACHED", 403,
-                premium
+                premium || _memberLimit >= _premiumLimit
                     ? $"Bạn đã dùng hết {limit} lượt trong 24 giờ. Hẹn bạn lát nữa nhé."
                     : $"Bạn đã dùng hết {limit} lượt miễn phí trong 24 giờ. Nâng cấp Premium hoặc quét QR búp bê để có {_premiumLimit} lượt.",
                 new Dictionary<string, object?> { ["limit"] = limit, ["resetAt"] = resetAt, ["isPremium"] = premium });

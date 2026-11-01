@@ -156,7 +156,7 @@
 
 ### L-020 — Chạy `verify.ps1` khi Docker Desktop chưa chạy ⇒ 327 test backend "fail" giả
 - **Ngày / task**: 2026-10-16 / sửa FINDINGS sau V4-28 (Claude Code)
-- **Số lần**: 3 (lần 3: 2026-10-21, sửa nút tải ảnh admin — Docker tắt giữa phiên (máy ngủ/khởi động lại), không kiểm lại trước verify; lần 2: 2026-10-20, thêm nội dung điểm đến — phiên dài chỉ sửa JSON, quên kiểm Docker trước verify, 332 fail giả)
+- **Số lần**: 4 (lần 4: 2026-11-01, member chat = Premium — không đọc LESSONS trước khi verify; lần 3: 2026-10-21, sửa nút tải ảnh admin — Docker tắt giữa phiên (máy ngủ/khởi động lại), không kiểm lại trước verify; lần 2: 2026-10-20, thêm nội dung điểm đến — phiên dài chỉ sửa JSON, quên kiểm Docker trước verify, 332 fail giả)
 - **Chuyện gì xảy ra**: máy khởi động lại qua đêm, Docker Desktop chưa mở; `verify.ps1` báo `test: 372 passed, 327 failed` + "HOI QUY" — mọi test tích hợp (Testcontainers) không dựng được Postgres. Mất 1 lượt verify (~10 phút).
 - **Nguyên nhân gốc**: không kiểm Docker trước khi chạy verify; coi môi trường như hôm trước.
 - **Cách phòng tránh (BẮT BUỘC làm)**: đầu phiên và trước verify: `docker info --format '{{.ServerVersion}}'` phải in phiên bản. Lỗi `dockerDesktopLinuxEngine` ⇒ mở `C:\Program Files\Docker\Docker\Docker Desktop.exe`, chờ `docker info` chạy được rồi mới verify. Verify báo hàng trăm test backend fail cùng lúc ⇒ kiểm Docker trước khi đọc code.
@@ -174,3 +174,10 @@
 - **Chuyện gì xảy ra**: mở đầu lệnh bằng `cat > /dev/null;` trước `python - <<'EOF'` ⇒ `cat` chờ stdin mãi, lệnh bị đẩy ra nền sau 120 s, script không chạy (may là chưa ghi file). Cùng phiên: script chụp ảnh tạm dùng `getByRole('dialog')` không có `name` ⇒ bắt nhầm ngăn kéo lịch sử (cũng là dialog) nên chụp khi màn khoá chưa hiện.
 - **Nguyên nhân gốc**: gõ lệnh thừa không có đầu vào; locator quá rộng.
 - **Cách phòng tránh (BẮT BUỘC làm)**: không gọi `cat`/`read`/lệnh đọc stdin mà không có file hoặc heredoc đi kèm. Sửa chuỗi trong file ⇒ dùng Edit (L-006/L-014). Locator Playwright cho dialog luôn kèm `{ name: <tiêu đề> }`.
+
+### L-023 — Test tích hợp ghi nhiều token vào ngân sách hệ thống ⇒ các test chat sau "fail" 503
+- **Ngày / task**: 2026-11-01 / ad-hoc tài khoản đăng nhập chat ngang Premium (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: nâng hạn mức member 3 → 50 ⇒ `LongAnswers_EachCostOneQuestion_ThenLimitReached` ghi 50 × 15.000 token vào hàng tổng `chat_daily_usage` (DB Testcontainers dùng chung cả collection `api`). Nới `CHAT_GLOBAL_DAILY_TOKENS` bằng `WithWebHostBuilder` chỉ cứu test đó; 10 test chat sau nhận `CHAT_BUDGET_EXHAUSTED` 503.
+- **Nguyên nhân gốc**: override cấu hình ≠ cô lập dữ liệu; trạng thái toàn hệ thống trong DB chung vẫn còn.
+- **Cách phòng tránh (BẮT BUỘC làm)**: test nào đẩy bộ đếm toàn hệ thống (token chat, ký tự TTS…) gần/qua ngưỡng mặc định ⇒ ghi lại giá trị trước test và trả lại trong `finally` (xem `ChatQuotaPerQuestionTests`, `TtsBudgetTests`).
