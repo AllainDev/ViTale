@@ -3,19 +3,21 @@ using Domain.Entities;
 using Domain.Enums;
 using Domain.Exceptions;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.EntityFrameworkCore;
+using Infrastructure.Services;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace WebApi.IntegrationTests;
 
 /// <summary>
 /// V4-04 (F11): lượt = số câu hỏi gửi thành công trong 24 giờ, không quy đổi token.
-/// Mặc định sản phẩm (không ghim env): tài khoản thường 3 câu (chủ dự án chốt 15/10), Premium / chủ búp bê 50.
+/// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập ngang Premium (chủ dự án chốt 01/11, trước 3), Premium / chủ búp bê 50.
 /// </summary>
 [Collection("api")]
 public class ChatQuotaPerQuestionTests
 {
-    private const int MemberLimit = 3;
+    private const int MemberLimit = PremiumLimit; // 01/11: tài khoản đăng nhập ngang Premium
     private const int PremiumLimit = 50;
     private const int LongAnswerTokens = 15000; // > CHAT_TOKENS_PER_QUESTION (5000) ⇒ trước đây trừ 3 lượt
     private readonly ViTaleApiFactory _factory;
@@ -33,19 +35,19 @@ public class ChatQuotaPerQuestionTests
         return traveler;
     });
 
-    private async Task<T> WithQuotaAsync<T>(Func<IChatQuotaService, Task<T>> action)
+    private async Task<T> WithQuotaAsync<T>(Func<IChatQuotaService, Task<T>> action, IServiceProvider? services = null)
     {
-        using var scope = _factory.Services.CreateScope();
+        using var scope = (services ?? _factory.Services).CreateScope();
         return await action(scope.ServiceProvider.GetRequiredService<IChatQuotaService>());
     }
 
     /// <summary>Một câu hỏi thành công với câu trả lời dài.</summary>
-    private Task AskAsync(Traveler t) => WithQuotaAsync(async q =>
+    private Task AskAsync(Traveler t, IServiceProvider? services = null) => WithQuotaAsync(async q =>
     {
         var ticket = await q.BeginAsync(t, null, default);
         await q.RecordTokensAsync(ticket, LongAnswerTokens, default);
         return 0;
-    });
+    }, services);
 
     private Task<Application.DTOs.Chat.ChatQuotaDto> StatusAsync(Traveler t) => WithQuotaAsync(q => q.GetStatusAsync(t, null, default));
 
@@ -53,11 +55,24 @@ public class ChatQuotaPerQuestionTests
     public async Task LongAnswers_EachCostOneQuestion_ThenLimitReached()
     {
         var t = await MemberAsync();
+        // MemberLimit câu × 15.000 token vượt ngân sách hệ thống mặc định (400.000) ⇒ nới riêng cho test này.
+        // DB dùng chung cả collection ⇒ trả lại tổng token hệ thống sau test, kẻo các test sau gặp CHAT_BUDGET_EXHAUSTED.
+        using var host = _factory.WithWebHostBuilder(b => b.UseSetting("CHAT_GLOBAL_DAILY_TOKENS", "1000000000"));
+        var day = ChatQuotaService.VnToday(DateTime.UtcNow).Day;
+        var globalBefore = await _factory.WithDbAsync(db => db.ChatDailyUsages
+            .Where(r => r.TravelerId == ChatDailyUsage.GlobalTravelerId && r.Day == day).Select(r => r.Tokens).FirstOrDefaultAsync());
+        try
+        {
+            for (var i = 0; i < MemberLimit; i++) await AskAsync(t, host.Services);
 
-        for (var i = 0; i < MemberLimit; i++) await AskAsync(t);
-
-        var act = () => AskAsync(t);
-        (await act.Should().ThrowAsync<AppException>()).Which.Code.Should().Be("CHAT_DAILY_LIMIT_REACHED");
+            var act = () => AskAsync(t, host.Services);
+            (await act.Should().ThrowAsync<AppException>()).Which.Code.Should().Be("CHAT_DAILY_LIMIT_REACHED");
+        }
+        finally
+        {
+            await _factory.WithDbAsync(db => db.Database.ExecuteSqlInterpolatedAsync(
+                $"UPDATE chat_daily_usage SET tokens = {globalBefore} WHERE traveler_id = {ChatDailyUsage.GlobalTravelerId} AND day = {day}"));
+        }
     }
 
     [Fact]
