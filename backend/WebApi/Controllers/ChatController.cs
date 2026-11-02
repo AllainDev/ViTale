@@ -585,7 +585,7 @@ public class ChatController : BaseController
         if (request.Text is null || request.Text.Length > SpeechText.MaxChars * 4)
             throw new ValidationException("Text is empty or too long");
 
-        var text = SpeechText.ForSpeech(request.Text, request.Language);
+        var text = SpeechText.ForSpeech(request.Text);
         // Câu chỉ có nguồn / link / thẻ action (FE gửi theo từng câu) ⇒ không có gì để đọc, không phải lỗi.
         if (text.Length == 0) return NoContent();
 

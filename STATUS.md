@@ -4,6 +4,12 @@
 
 ## Recent completions
 
+### Giọng đọc quay về đúng TTS production (vitale.com.vn): MiniMax speech-2.6-turbo, văn bản như cũ — ✅
+- **Date**: 2026-11-03
+- **Lý do**: chủ dự án muốn dùng y như TTS đang chạy trên vitale.com.vn; 2.8 vẫn ngọng lẻ tẻ (test 03/11: "Bạn thử" ⇒ Whisper nghe "Bảng Thứ"). Hướng chữa ngọng đang xét riêng: VieNeu clone (`mm-out/clone/page_kg`, `page_v26`) hoặc Azure HoaiMy
+- **Đổi**: `MiniMaxTtsService` về như production (mặc định `speech-2.6-turbo`, `language_boost` tiếng Anh = `English`); `docker-compose.yml`, `.env.example`. `SpeechText.cs` về như production — BỎ đổi số / giờ / đơn vị thành chữ và tham số `language`; chỉ thêm bỏ dòng ảnh `🍽` (production chưa có ảnh món). Azure TTS chỉ bật khi có `AZURE_SPEECH_KEY` (production không có)
+- **Verify**: build OK, 827 test backend, tsc 0, 584 jest. Live `/chat/tts` dev: VI + EN trả audio, đọc như production (kể cả lỗi cũ: "550 m" ⇒ "550 mở", "9h–21h" ⇒ "921"; EN "1070 / 2.4 km" đúng)
+
 ### Tra menu quán OSM — đợt 3 + 4 (migration `MenuDishes3`, `MenuDishes4`): món + giờ mở cửa + tắt quán đóng hẳn — ✅ (chưa commit)
 - **Date**: 2026-10-31
 - **Lấy kèm giờ**: `MENU4_RULES.md` mục 6b — MiniMax chép nguyên văn câu giờ / câu đóng cửa từ trang đã tải (không tải thêm). `verify_menu.py` `parse_hours`: chỉ nhận giờ cả tuần ("hàng ngày", T2–CN, hoặc không ghi ngày), 24/24, qua nửa đêm ≤ 5h; có ngày nghỉ / nghỉ trưa / mơ hồ ⇒ bỏ. Chỉ điền quán chưa có giờ (`opening_hours IS NULL`). Selftest: `py -X utf8 mm-out/tools/verify_menu.py --selftest`

@@ -16,7 +16,7 @@ public class MiniMaxTtsService : ITextToSpeechService
 {
     private readonly HttpClient _http;
     private readonly ILogger<MiniMaxTtsService> _logger;
-    private readonly string _model = Environment.GetEnvironmentVariable("MINIMAX_TTS_MODEL") ?? "speech-2.8-turbo";
+    private readonly string _model = Environment.GetEnvironmentVariable("MINIMAX_TTS_MODEL") ?? "speech-2.6-turbo";
     private readonly string _voice = Environment.GetEnvironmentVariable("MINIMAX_TTS_VOICE") ?? "Vietnamese_kindhearted_girl";
 
     public MiniMaxTtsService(IHttpClientFactory factory, ILogger<MiniMaxTtsService> logger)
@@ -39,9 +39,8 @@ public class MiniMaxTtsService : ITextToSpeechService
                 model = _model,
                 text,
                 stream = false,
-                // Câu tiếng Anh dùng "auto": chủ dự án nghe so sánh 31/10 thấy giọng Việt + "English" lơ lớ ("am nóng tấm").
-                // Lỗi cũ "auto" đọc năm "1934" bằng tiếng Việt chỉ có ở speech-2.6; 2.8 đọc đúng (đã thử bằng Whisper).
-                language_boost = language == "vi" ? "Vietnamese" : "auto",
+                // "auto" với giọng tiếng Việt đọc "1934" thành "một nghìn chín trăm…" cả trong câu tiếng Anh.
+                language_boost = language switch { "en" => "English", "vi" => "Vietnamese", _ => "auto" },
                 output_format = "hex",
                 voice_setting = new { voice_id = _voice, speed = 1.0, vol = 1.0, pitch = 0 },
                 audio_setting = new { sample_rate = 24000, bitrate = 64000, format = "mp3", channel = 1 },

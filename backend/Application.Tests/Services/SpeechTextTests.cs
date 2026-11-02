@@ -61,17 +61,6 @@ public class SpeechTextTests
     }
 
     [Fact]
-    public void ForSpeech_SpellsOutUnitsAndClockTimes()
-    {
-        // MiniMax đọc "m" thành "em", "22:00" thành "hai mươi hai không không", "9h–21h" dính thành một số (Whisper đo 31/10).
-        var md = "**Bún chả 74** — ~550 m, 7 phút đi bộ — mở 9h–21h, đóng lúc 22:00. Cách 2,4 km; mở lại 15:30, từ 6h30. Có 5 món, 3 mét.";
-
-        SpeechText.ForSpeech(md).Should().Be(
-            "Bún chả 74 — khoảng 550 mét, 7 phút đi bộ — mở 9 giờ đến 21 giờ, đóng lúc 22 giờ. Cách 2,4 ki lô mét; mở lại 15 giờ 30, từ 6 giờ 30. Có 5 món, 3 mét.");
-        SpeechText.ForSpeech("About ~450 m, closes at 22:00.", "en").Should().Be("About about 450 meters, closes at 22:00.");
-    }
-
-    [Fact]
     public void ForSpeech_DropsDishImageLine()
     {
         var md = "Ăn **phở** nhé!\n\n🍽 [![phở](/dishes/pho.webp \"Phở — Ảnh: Andy Li, CC0, Wikimedia Commons\")](https://commons.wikimedia.org/wiki/File:X.jpg)";
