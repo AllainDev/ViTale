@@ -73,8 +73,10 @@ public static partial class NearbyPlaces
         (new[] { "dong kinh nghia thuc", "quang truong dong kinh nghia thuc" }, "quảng trường Đông Kinh Nghĩa Thục", 21.0320, 105.8515),
     };
 
-    /// <summary>Từ chỉ chỗ đứng trước tên địa điểm ("gần", "ở", "near"…) — tránh hiểu "chả cá" (món) thành phố Chả Cá.</summary>
-    private const string Cue = @"(?:gan|o|tai|quanh|khu|canh|doi dien|near|around|at|in|by|next to|close to)\s+(?:pho\s+|duong\s+|khu\s+|cho\s+|the\s+)?";
+    /// <summary>Từ chỉ chỗ đứng trước tên địa điểm ("gần", "ở", "near"…) — tránh hiểu "chả cá" (món) thành phố Chả Cá.
+    /// Cho phép số nhà / ngõ chen giữa ("gần 35 Nguyễn Chí Thanh", "ở số 13A phố Lò Đúc", "near 24/2 Le Van Huu").</summary>
+    private const string Cue = @"(?:gan|o|tai|quanh|khu|canh|doi dien|near|around|at|in|by|next to|close to)\s+"
+        + @"(?:(?:so|ngo|ngach|no\.?)\s+)?(?:(?<no>\d+)[a-z]?(?:[/-]\d+[a-z]?)*\s+)?(?:pho\s+|duong\s+|khu\s+|cho\s+|the\s+)?";
 
     public static bool InHanoi(double lat, double lon) => lat is > 20.5 and < 21.4 && lon is > 105.3 and < 106.1;
 
@@ -82,27 +84,41 @@ public static partial class NearbyPlaces
     public static Origin? FindMentionedPlace(string message, IReadOnlyList<HanoiKnowledgeChunk> places)
     {
         var folded = PlaceLinks.Fold(message);
-        var candidates = Landmarks
-            .SelectMany(l => l.Names.Select(n => (Name: n, l.Label, l.Lat, l.Lon)))
+        var groups = Landmarks
+            .SelectMany(l => l.Names.Select(n => (Name: n, l.Label, l.Lat, l.Lon, Street: false, No: (int?)null)))
             .Concat(PlaceAnchors(places))
-            .OrderByDescending(c => c.Name.Length); // "ho tay" trước "tay"
-        foreach (var c in candidates)
-            if (folded.Contains(c.Name) && Regex.IsMatch(folded,$@"(?<![\p{{L}}\d]){Cue}{Regex.Escape(c.Name)}(?![\p{{L}}\d])"))
-                return new Origin(c.Label, c.Lat, c.Lon);
+            .GroupBy(c => c.Name) // địa danh đứng trước trong nhóm ⇒ thắng phố trùng tên
+            .OrderByDescending(g => g.Key.Length); // "ho tay" trước "tay"
+        foreach (var g in groups)
+        {
+            if (!folded.Contains(g.Key)) continue;
+            var m = Regex.Match(folded, $@"(?<![\p{{L}}\d]){Cue}{Regex.Escape(g.Key)}(?![\p{{L}}\d])");
+            if (!m.Success) continue;
+            var first = g.First();
+            if (!first.Street) return new Origin(first.Label, first.Lat, first.Lon);
+            // Phố dài vài km: có số nhà ⇒ lấy quán có số gần nhất; không ⇒ giữa các quán trên phố.
+            if (m.Groups["no"].Success && int.TryParse(m.Groups["no"].Value, out var no)
+                && g.Where(c => c.No.HasValue).MinBy(c => Math.Abs(c.No!.Value - no)) is { No: not null } near)
+                return new Origin(first.Label, near.Lat, near.Lon);
+            return new Origin(first.Label, g.Average(c => c.Lat), g.Average(c => c.Lon));
+        }
         return null;
     }
 
     /// <summary>Tên quán và tên phố (bỏ số nhà / ngõ) của các quán có toạ độ. Tên quán danh bạ OSM không làm mốc:
     /// tên chung chung ("Phở", "Cafe") hay chuỗi nhiều chi nhánh ("Highlands Coffee") sẽ bắt nhầm.</summary>
-    private static IEnumerable<(string Name, string Label, double Lat, double Lon)> PlaceAnchors(IReadOnlyList<HanoiKnowledgeChunk> places)
+    private static IEnumerable<(string Name, string Label, double Lat, double Lon, bool Street, int? No)> PlaceAnchors(
+        IReadOnlyList<HanoiKnowledgeChunk> places)
     {
         foreach (var p in places)
         {
             var parts = p.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries);
             if (parts.Length != 2 || p.Latitude is not { } lat || p.Longitude is not { } lon) continue;
-            if (!p.IsDirectory) yield return (PlaceLinks.Fold(parts[0]), parts[0], lat, lon);
+            if (!p.IsDirectory) yield return (PlaceLinks.Fold(parts[0]), parts[0], lat, lon, false, null);
             var street = AlleyPrefix().Replace(HouseNumber().Replace(parts[1], ""), "");
-            if (street.Length >= 4) yield return (PlaceLinks.Fold(street), street, lat, lon);
+            var no = StreetNumber().Match(parts[1]);
+            if (street.Length >= 4)
+                yield return (PlaceLinks.Fold(street), street, lat, lon, true, no.Success ? int.Parse(no.Groups[1].Value) : null);
         }
     }
 
@@ -158,4 +174,8 @@ public static partial class NearbyPlaces
 
     [GeneratedRegex(@"^(?:ngõ|ngách)\s+(?:\d+[A-Za-z]?\s+)?")]
     private static partial Regex AlleyPrefix();
+
+    /// <summary>Vị trí trên phố chính: "13A Lò Đúc" ⇒ 13; "19 ngõ 67 Tô Ngọc Vân" ⇒ 67 (đầu ngõ).</summary>
+    [GeneratedRegex(@"^(?:\d+\S*\s+)?(?:(?:ngõ|ngách)\s+)?(\d+)")]
+    private static partial Regex StreetNumber();
 }

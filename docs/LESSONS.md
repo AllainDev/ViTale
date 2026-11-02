@@ -195,3 +195,10 @@
 - **Chuyện gì xảy ra**: sinh `OsmFoodPlaces` (1.236 quán), sửa script (NFC, lọc tên rác) rồi sinh lại (1.229) — nhưng `vitale_api` chạy `dotnet watch` trên thư mục `backend` mount vào container nên đã build + áp bản đầu ngay khi file xuất hiện; `__EFMigrationsHistory` có tên migration ⇒ bản mới không chạy lại. Phát hiện nhờ đếm row sau khi restart.
 - **Nguyên nhân gốc**: coi DB dev chỉ đổi khi mình `docker restart vitale_api`.
 - **Cách phòng tránh (BẮT BUỘC làm)**: migration dữ liệu sinh từ script ⇒ sửa xong mới ghi vào `backend/Infrastructure/Migrations/` (ghi nháp ra `mm-out/`), hoặc sau lần sinh cuối kiểm số row trên DB dev; lệch thì xoá dữ liệu của migration đó + dòng `__EFMigrationsHistory` tương ứng rồi restart `vitale_api` (chỉ trên DB dev).
+
+### L-026 — Script soát dùng glob hẹp hơn tên file executor ghi ⇒ 15 quán đã tra không bao giờ được soát
+- **Ngày / task**: 2026-10-30 / ad-hoc tra menu quán OSM (Claude Code + MiniMax)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: lô 4 được chia lại thành 6 phần ghi `mm-out/menu_4_p1..p6.json`, nhưng `verify_menu.py` chỉ đọc `menu_[0-9].json` ⇒ migration `MenuDishes` chỉ có 8 quán từ 11 kết quả; 15 kết quả của các phần (6 quán đạt) bị bỏ im lặng. Phát hiện ở phiên sau khi đếm ref.
+- **Nguyên nhân gốc**: đổi cách chia lô / tên file đầu ra mà không sửa script đọc; script không in danh sách file đã đọc.
+- **Cách phòng tránh (BẮT BUỘC làm)**: script gom kết quả đọc theo glob rộng (`menu_*.json` trừ file đầu vào) và in số dòng đã đọc; trước khi sinh migration so tổng số ref trong mọi file đầu ra với con số script báo `tổng`.

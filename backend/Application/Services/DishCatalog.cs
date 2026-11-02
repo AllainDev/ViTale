@@ -38,7 +38,7 @@ public static class DishCatalog
         D("bún ốc", @"bún ốc|\bbun oc\b|snail noodle", "bún", "ốc"),
         D("bún ngan", @"bún ngan|\bbun ngan\b", "bún", "ngan"),
         D("bún mọc", @"bún mọc|\bbun moc\b", "bún"),
-        D("miến", @"miến|\bmien\b|glass noodle"),
+        D("miến", @"miến(?!g)|\bmien\b|glass noodle"), // (?!g): "chả miếng" không phải miến
         D("mì", @"(?<!bánh\s)\bm[ìỳ]\b|\bramen\b|udon|wonton|\bmi (van than|xao|quang)\b"),
         D("bánh mì", @"bánh m[ìỳ]|\bbanh mi\b|sandwich|baguette"),
         D("bánh cuốn", @"bánh cuốn|\bbanh cuon\b|rice roll"),
@@ -53,7 +53,7 @@ public static class DishCatalog
         D("nem chua", @"nem chua|fermented pork", "nem"),
         D("nem cuốn", @"nem cuốn|gỏi cuốn|\b(nem|goi) cuon\b|fresh spring rolls?|summer rolls?", "nem"),
         D("chả cá", @"chả cá|\bcha ca\b|turmeric fish"),
-        D("lươn", @"lươn|\beel\b"),
+        D("lươn", @"lươn(?!g)|\beel\b"), // (?!g): phố "Lương Văn Can" không phải lươn
         D("xôi", @"xôi|\bxoi\b|sticky rice"),
         D("lẩu", @"lẩu|\blau\b|hot ?pot"),
         D("cháo", @"cháo|\bchao\b|congee|porridge"),

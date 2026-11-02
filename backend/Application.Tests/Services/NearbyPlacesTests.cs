@@ -22,6 +22,10 @@ public class NearbyPlacesTests
     [InlineData("Mình đang ở phố Lò Đúc, ăn gì ngon?", "Lò Đúc")]
     [InlineData("quan an gan pho thin", "Phở Thìn")]
     [InlineData("near Nguyen Huu Huan street, where to eat?", "Nguyễn Hữu Huân")]
+    [InlineData("Bún bò gần 39 Nguyễn Hữu Huân có quán nào không?", "Nguyễn Hữu Huân")]
+    [InlineData("mình ở số 13A phố Lò Đúc", "Lò Đúc")]
+    [InlineData("quán gần ngõ 24 Lê Văn Hưu", "Lê Văn Hưu")]
+    [InlineData("anything good near 24/2 Le Van Huu?", "Lê Văn Hưu")]
     public void FindMentionedPlace_NeedsLocationCue(string message, string label)
     {
         NearbyPlaces.FindMentionedPlace(message, Places)!.Label.Should().Be(label);
@@ -183,5 +187,22 @@ public class NearbyPlacesTests
 
         NearbyPlaces.FindMentionedPlace("ăn gì ở phở", places).Should().BeNull("tên quán danh bạ chung chung không làm mốc");
         NearbyPlaces.FindMentionedPlace("ăn gì gần Kim Mã", places)!.Label.Should().Be("Kim Mã");
+    }
+
+    [Fact]
+    public void FindMentionedPlace_HouseNumber_UsesPlaceWithNearestNumberOnLongStreet()
+    {
+        // Phố dài: số 2 và số 300 cách nhau ~2 km — "gần 290" phải tính từ đầu phố bên số 300.
+        var places = new[]
+        {
+            Directory("Phở – 2 Nguyễn Chí Thanh", 21.0300, 105.8100, "phở"),
+            Directory("Bún – 19 ngõ 120 Nguyễn Chí Thanh", 21.0200, 105.8100, "bún"),
+            Directory("Cơm – 300 Nguyễn Chí Thanh", 21.0100, 105.8100, "cơm"),
+        };
+
+        NearbyPlaces.FindMentionedPlace("quán gần 290 Nguyễn Chí Thanh", places)!.Lat.Should().Be(21.0100);
+        NearbyPlaces.FindMentionedPlace("ở số 5 Nguyễn Chí Thanh", places)!.Lat.Should().Be(21.0300);
+        NearbyPlaces.FindMentionedPlace("gần ngõ 118 Nguyễn Chí Thanh", places)!.Lat.Should().Be(21.0200, "\"19 ngõ 120\" nằm ở đầu ngõ 120");
+        NearbyPlaces.FindMentionedPlace("ăn gì gần Nguyễn Chí Thanh", places)!.Lat.Should().BeApproximately(21.0200, 1e-9, "không số nhà ⇒ giữa phố");
     }
 }

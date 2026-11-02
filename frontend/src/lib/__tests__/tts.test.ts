@@ -45,6 +45,14 @@ describe('feedSpeech', () => {
     expect(bodies).toEqual([a.trim(), b]);
   });
 
+  it('không đọc dòng 📍 bản đồ và 🍽 ảnh món server gắn cuối', () => {
+    const a = 'Bún chả Hương Liên ở 24 Lê Văn Hưu, gần hồ, mở cửa tới 20 giờ.';
+    const full = a + '\n📍 Bản đồ: [Bún chả Hương Liên](https://maps.example)\n🍽 ![bún chả](/dishes/bun-cha.webp "bún chả — Ảnh: X, CC BY-SA 4.0")';
+    feedSpeech('p1', a + '\n📍 Bản', false);
+    feedSpeech('p1', full, true);
+    expect(bodies).toEqual([a]);
+  });
+
   it('đọc theo ngôn ngữ câu trả lời (hỏi tiếng Anh trên trang tiếng Việt ⇒ giọng tiếng Anh)', () => {
     feedSpeech('l1', 'Try Bún chả Hương Liên at 24 Lê Văn Hưu, near the lake.', true, 'en');
     const init = (global.fetch as jest.Mock).mock.calls[0][1] as RequestInit;

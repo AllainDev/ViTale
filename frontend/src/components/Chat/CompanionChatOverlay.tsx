@@ -7,6 +7,7 @@ import { useTypewriter } from '@/hooks/useTypewriter';
 import { isVoiceBudgetExhausted, revealLimit, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
+import { DishGallery, splitDishImages } from './DishImages';
 
 interface CompanionChatOverlayProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -73,12 +74,20 @@ function AssistantContent({ id, content, animate }: { id: string; content: strin
   // Đang đọc to câu trả lời này ⇒ chữ chỉ hiện tới chỗ giọng đã đọc (null = không ghìm).
   const limit = useSyncExternalStore(subscribeSpeech, () => revealLimit(id), () => null);
   const capped = limit == null ? content : content.slice(0, limit);
-  const typed = useTypewriter(capped, animate || limit != null).replace(ACTION_TAGS, '');
+  const raw = useTypewriter(capped, animate || limit != null);
+  // Dòng ảnh món (🍽) hiện thành hàng ảnh khi đã gõ xong — đang gõ thì ẩn, không lộ markdown thô.
+  const { text, images } = splitDishImages(raw.replace(ACTION_TAGS, ''), raw.length < capped.length);
+  const typed = text;
   // Đang chờ giọng câu đầu ⇒ ba chấm trong bubble (không để bubble trống rồi chữ bật ra).
   if (!typed.trim()) return <ThinkingDots />;
   // Chữ đậm đang gõ dở ("**Hà N") ⇒ đóng tạm để không hiện dấu ** rồi bật thành chữ đậm.
   const shown = preprocessTables((typed.match(/\*\*/g)?.length ?? 0) % 2 ? typed + '**' : typed);
-  return looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />;
+  return (
+    <>
+      {looksLikeTable(shown) ? <TableOrSplitContent content={shown} /> : <MarkdownContent content={shown} />}
+      <DishGallery images={images} />
+    </>
+  );
 }
 
 /** V4-07: câu trả lời gặp hết trần giọng đọc ⇒ 1 dòng nhỏ (chữ vẫn hiện đủ). */

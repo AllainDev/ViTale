@@ -19,6 +19,22 @@ public class PlaceLinksTests
     }
 
     [Fact]
+    public void Append_DropsMapLineWrittenByModel()
+    {
+        // Model chép dòng 📍 của câu trả lời trước trong lịch sử ⇒ trước đây ra 2 dòng chỉ đường.
+        var chunks = new[] { Food("Phở Thìn – 13 Lò Đúc") };
+        var answer = "Bạn thử **Phở Thìn** nhé!\n\n📍 Chỉ đường: Phở Thìn · © OpenStreetMap contributors";
+
+        var result = PlaceLinks.Append(answer, chunks, "vi");
+
+        result.Split("📍").Should().HaveCount(2, "chỉ còn dòng server gắn");
+        result.Should().StartWith("Bạn thử **Phở Thìn** nhé!\n\n📍 Bản đồ: [Phở Thìn](");
+        PlaceLinks.Append(answer, Array.Empty<HanoiKnowledgeChunk>(), "vi").Should().Be("Bạn thử **Phở Thìn** nhé!",
+            "không có quán để gắn link thì dòng model tự viết cũng bỏ (link model viết không đáng tin)");
+        PlaceLinks.StripLine(answer).Should().Be("Bạn thử **Phở Thìn** nhé!");
+    }
+
+    [Fact]
     public void Append_MatchesByAddress_WhenModelRenamesPlace()
     {
         var chunks = new[] { Food("Phở Bát Đàn – 49 Bát Đàn"), Food("Miến lươn Chân Cầm – 1 Chân Cầm") };

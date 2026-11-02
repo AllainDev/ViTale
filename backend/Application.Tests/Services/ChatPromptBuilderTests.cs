@@ -214,7 +214,9 @@ public class ChatPromptBuilderTests
 
         var result = await sut.BuildAsync(new ChatPromptContext("ăn gì gần đây?", "vi", 21.0186, 105.8556, null), CancellationToken.None);
 
-        result.SystemPrompt.Should().Contain("=== QUÁN GẦN vị trí hiện tại của bạn ===").And.Contain("[Phở Thìn – 13 Lò Đúc] — ~50 m (1 phút đi bộ)");
+        result.SystemPrompt.Should().Contain("=== QUÁN GẦN vị trí hiện tại của bạn ===").And.Contain("\n1. [Phở Thìn – 13 Lò Đúc] — ~50 m (1 phút đi bộ)")
+            .And.Contain("giữ đúng thứ tự số 1, 2, 3", "chỉ ghi \"theo thứ tự\" thì model vẫn đảo")
+            .And.Contain("không tự nhận xét vị ngon, nước dùng", "model hay bịa \"nước dùng ngọt thanh\"");
         result.KbChunks.Should().ContainSingle(c => c.Topic == "Phở Thìn – 13 Lò Đúc");
         result.Temperature.Should().Be(0.5);
     }
@@ -304,7 +306,8 @@ public class ChatPromptBuilderTests
         var found = (await sut.BuildAsync(new ChatPromptContext("quán nem nướng ở đâu ngon?", "vi", null, null, null) { LocalNow = at },
             CancellationToken.None)).SystemPrompt;
         found.Should().Contain("=== QUÁN GẦN Hồ Gươm (trung tâm) ===").And.Contain("[Nem lụi Huế – 10 Hàng Bông]")
-            .And.Contain("Món: nem nướng\n").And.NotContain("[Bún chả Hương Liên");
+            .And.Contain("Món: nem nướng\n").And.NotContain("[Bún chả Hương Liên")
+            .And.Contain("Khách không nói đang ở đâu", "khoảng cách tính từ Hồ Gươm, model không được nói \"gần bạn\"");
 
         var none = (await sut.BuildAsync(new ChatPromptContext("bánh xèo ở đâu ngon?", "vi", null, null, null) { LocalNow = at },
             CancellationToken.None)).SystemPrompt;

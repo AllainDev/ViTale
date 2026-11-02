@@ -56,6 +56,14 @@ public class DishCatalogTests
         DishCatalog.Asked(message).Where(d => d.Key is not "kem").Should().BeEmpty();
     }
 
+    [Theory]
+    [InlineData("bún chả miếng ở đâu", "miến")]
+    [InlineData("quán ở phố Lương Văn Can", "lươn")]
+    public void Asked_LongerWordIsNotDish(string message, string key)
+    {
+        DishCatalog.Asked(message).Select(d => d.Key).Should().NotContain(key);
+    }
+
     [Fact]
     public void Asked_HandlesDecomposedDiacritics()
     {

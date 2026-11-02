@@ -4,6 +4,55 @@
 
 ## Recent completions
 
+### Tra menu quán OSM — đợt 3 + 4 (migration `MenuDishes3`, `MenuDishes4`): món + giờ mở cửa + tắt quán đóng hẳn — ✅ (chưa commit)
+- **Date**: 2026-10-31
+- **Lấy kèm giờ**: `MENU4_RULES.md` mục 6b — MiniMax chép nguyên văn câu giờ / câu đóng cửa từ trang đã tải (không tải thêm). `verify_menu.py` `parse_hours`: chỉ nhận giờ cả tuần ("hàng ngày", T2–CN, hoặc không ghi ngày), 24/24, qua nửa đêm ≤ 5h; có ngày nghỉ / nghỉ trưa / mơ hồ ⇒ bỏ. Chỉ điền quán chưa có giờ (`opening_hours IS NULL`). Selftest: `py -X utf8 mm-out/tools/verify_menu.py --selftest`
+- **Quán đóng hẳn**: huy hiệu đầu trang Foody "lượt xem / Đã đóng cửa" (khác ô giờ "Đang / Chưa mở cửa" bên dưới — cùng trang có thể ghi cả hai) ⇒ `is_active = false`. Câu "Đã đóng cửa" đứng riêng không tính
+- **Đợt này**: 41 quán mới tra (4 lô đầy + lô thử), dừng vì khung 5h còn 20% (tuần 31% ⇒ 24%). +20 quán có món, +18 quán có giờ (sửa tay "tròn": trang ghi 2 ca 10–14h, 17–22h, MiniMax chép 1 ca), tắt 4 quán (Green Mango, Quan An Ngon 34 Phan Đình Phùng, OiShi Ngon, Thị Mẹt Mai Anh Tuấn). DB dev khớp
+- **Sửa `run_queue.mjs`**: trước dừng nhầm vì báo cáo của executor có chữ "(không 429)" — giờ chỉ xét chữ 429 / usage limit khi executor thoát lỗi; dừng chính vẫn theo `/coding_plan/remains`
+- **Đợt 4 (`MenuDishes4`, cùng ngày 22:00)**: +40 quán tra (menur08–13), dừng vì khung 5h còn 18% (tuần 24% ⇒ 16%). +24 quán có món, +20 quán có giờ (thêm tay An Biên "Mo-Sa 09:30-21:00; Su 09:30-15:00" — script bỏ vì CN khác giờ; nhưng quán đã có giờ OSM nên DB giữ giờ OSM). DB dev khớp
+- **Còn lại**: 36 lô (menur14–49, ~360 quán), hạn mức tuần reset ~03/11. Chạy tiếp: `node mm-out/tools/run_queue.mjs --par 4 --floor-5h 20 --budget-weekly N $(node mm-out/tools/gen_menu_lots.mjs | tail -1)` ⇒ soát ⇒ `MenuDishes5`
+- **Verify**: build OK, 828 test backend, tsc 0, 584 jest
+
+### Giọng đọc bớt ngọng: MiniMax speech-2.8-turbo + đọc số / giờ / đơn vị thành chữ — ✅ (chưa commit)
+- **Date**: 2026-10-31
+- **Đo**: 8 câu trả lời thật trong DB ⇒ MiniMax đọc ⇒ Whisper large-v3 (GPU) nghe lại ⇒ so từng từ (script scratchpad `probe.py`; mốc so sánh = giọng Google). Lỗi nghe sai: 2.6-turbo (đang chạy) 8,4% — "nem"→"nêm" ×9, "Việt"→"vịt", "đàn"→"đàng", "tiện"→"tỉnh"; 2.6-hd như turbo; **2.8-turbo 5,8%, cộng chuẩn hoá 3,4%** (Google 3,5%). MiniMax chỉ có 1 giọng tiếng Việt (`Vietnamese_kindhearted_girl`)
+- **Đổi model** (chủ dự án nghe so sánh 7 mẫu cũ / mới rồi chọn giọng mới; mẫu ở `mm-out/tts-compare/`): mặc định `speech-2.8-turbo` (`MiniMaxTtsService`, `docker-compose.yml`, `.env.example`; 2.8-hd không hơn mà đắt hơn). **Production**: nếu `.env.prod` có `MINIMAX_TTS_MODEL=speech-2.6-turbo` thì phải sửa tay
+- **Tiếng Anh vẫn 1 giọng** (`Vietnamese_kindhearted_girl`, chủ dự án muốn giữ 1 giọng): `language_boost` câu tiếng Anh `English` ⇒ `auto` — trước đọc lơ lớ ("I'm Nàng Tấm" ⇒ "am nóng tấm"). Chủ dự án nghe so sánh 6 cấu hình (giọng Việt turbo / hd / auto, 3 giọng Anh; mẫu `mm-out/tts-one-voice/`) rồi chọn. Lỗi cũ "auto đọc năm bằng tiếng Việt" (c7dc95c) chỉ có ở 2.6 — 2.8 + auto đọc "1070 / 2016 / 1965" đúng tiếng Anh (Whisper, 2 lượt)
+- **`SpeechText.ForSpeech(text, language)`**: "~550 m" ⇒ "khoảng 550 mét" (trước đọc "em"), "2,4 km" ⇒ "ki lô mét", "22:00" ⇒ "22 giờ" (trước "hai mươi hai không không"), "15:30" / "6h30" ⇒ "15 giờ 30", "9h–21h" ⇒ "9 giờ đến 21 giờ"; tiếng Anh chỉ đổi "~", m, km
+- **Còn sót**: 2.8 thỉnh thoảng vẫn "nem"→"nêm", "Yên Phụ"→"in phủ". Muốn hết hẳn ⇒ Azure HoaiMy (code `AzureTtsService` đã có, cần `AZURE_SPEECH_KEY`; free 500k ký tự/tháng < trần `TTS_GLOBAL_DAILY_CHARS` 300k/ngày)
+- **MP3 demo làm sẵn** (`frontend/public/audio/tts/`, 35 file) vẫn là giọng 2.6 — chạy lại `frontend/scripts/gen-static-tts.ts` sau khi production đổi model
+- **Verify**: build OK, 828 test backend, tsc 0, 584 jest
+
+### Khoảng cách theo đúng số nhà + model giữ thứ tự quán, không tự nhận xét — ✅ (chưa commit, đã test live)
+- **Date**: 2026-10-31
+- **Số nhà**: `NearbyPlaces.FindMentionedPlace` — phố có nhiều quán: khách nói số nhà ⇒ lấy toạ độ quán có số gần nhất (địa chỉ trong ngõ tính theo số ngõ: "19 ngõ 67 X" ⇒ 67); không nói số ⇒ điểm giữa các quán trên phố. Trước đó lấy quán bất kỳ trên phố (Nguyễn Chí Thanh có quán từ số 28 tới 118, dài ~1,5 km). Địa danh trùng tên phố vẫn thắng
+- **Prompt quán gần**: danh sách đánh số 1, 2, 3 + dặn giữ đúng thứ tự (trước model đảo: quán 400 m nói sau quán 900 m); dặn không tự nhận xét vị ngon / nước dùng / chất lượng (trước bịa "nước dùng ngọt thanh")
+- **Verify**: build OK, 827 test backend, tsc 0, 584 jest. Live (cuộc trò chuyện mới) "Có quán phở nào gần 35 Nguyễn Chí Thanh" ⇒ Tuấn Râu ~500 m → Bún bò công chúa 800 m → Canteen 900 m, đúng thứ tự server, không nhận xét thêm. Trong cuộc trò chuyện cũ (lịch sử có câu trả lời đảo thứ tự) model vẫn đổi chỗ quán 2 và 3 — prompt không chặn được 100%
+
+### Ảnh theo món trong chatbot + quán OSM không số nhà + món từ menu — ✅ (chưa commit, đã test live)
+- **Date**: 2026-10-30
+- **Ảnh món** (`Application/Services/DishImages.cs` + `DishImages.Data.cs`, FE `Chat/DishImages.tsx`): câu hỏi ăn uống ⇒ gắn dòng `🍽` tối đa 3 ảnh món (Wikimedia Commons, 39 ảnh `frontend/public/dishes/`, chú thích tác giả + giấy phép, bấm mở trang Commons). Món khách hỏi trước, rồi món câu trả lời nhắc; bỏ nhãn khái quát; tên quán trong dòng 📍 không tính. Ảnh hiện sau khi giọng đọc xong. Chọn ảnh: `mm-out/tools/dish_images.py`
+- **Giọng đọc không đọc dòng 📍 / 🍽**: FE `speakablePart()` (`lib/speechChunks.ts`) bỏ phần từ dòng 📍/🍽 trở đi TRƯỚC khi cắt đoạn (cắt trước thì nửa sau dòng mất ký hiệu); server `SpeechText` cũng bỏ dòng 🍽
+- **Sửa mẫu món**: `miến(?!g)` ("chả miếng" không còn ra ảnh miến), `lươn(?!g)` (phố Lương Văn Can). DB dev không có quán gắn nhầm
+- **Migration `OsmFoodPlacesNoNumber`**: +1.474 quán OSM có tên + toạ độ nhưng không số nhà (địa chỉ = tên phố / "gần <phố>") ⇒ `food_places` 2.703 quán. **`MenuDishes`**: món của 8 quán OSM tra từ menu trên web (MiniMax tìm, `mm-out/tools/verify_menu.py` soát). Đã kiểm DB dev khớp file (L-025)
+- **Verify**: build OK, 821 test backend, tsc 0, 584 jest. Live: "Bún chả miếng to ở đâu ngon?" ⇒ ảnh bún chả + nem rán, không còn miến
+
+### Tra menu quán OSM bằng MiniMax — đợt 2 (migration `MenuDishes2`, 20 quán) — 🟡 đang chạy dần theo hạn mức
+- **Date**: 2026-10-30
+- **Cách chạy**: `node mm-out/tools/gen_menu_lots.mjs` chia quán chưa tra (`mm-out/menu_targets.json`, 511 quán) thành lô 10 quán + spec `.claude/mm-task-food-menurNN.md` (quy tắc `mm-out/MENU4_RULES.md`, tìm qua jina); `node mm-out/tools/run_queue.mjs --par 4 --floor-5h 20 --budget-weekly 30 <lô…>` (dòng cuối của gen_menu_lots là danh sách lô còn việc). Chạy lại an toàn: bỏ quán đã có trong `mm-out/menu_*.json`
+- **Soát**: `py -X utf8 mm-out/tools/verify_menu.py <MigrationId>` ⇒ nháp `mm-out/draft/`; đọc mọi `menu_*.json` (trước chỉ đọc `menu_[0-9].json` ⇒ 15 quán `menu_4_p*` bị sót, L-026); bỏ quán đã có trong migration `*_MenuDishes*` cũ; tên quán so sau khi bỏ dấu câu ("Tung's"). Soát tay trước khi chép vào backend (L-025)
+- **Đợt này**: 31 quán mới tra trong 33 phút (dừng vì khung 5h còn 19%, tốn ~8 điểm tuần). Tổng 57 quán đã tra ⇒ 29 đạt ⇒ 20 quán mới vào `MenuDishes2` (bỏ tay Tung's Kitchen — nguồn blog; bỏ "chả cá" của quán bánh đa cua). DB dev khớp 20/20
+- **Còn lại**: 454 quán (47 lô). Mỗi quán ≈ 2,6% khung 5h, ~4 quán / điểm tuần ⇒ cần ~115 điểm tuần (≈ 2,5 tuần hạn mức). Hạn mức tuần reset ~03/11. Mỗi đợt xong ⇒ soát ⇒ migration mới `MenuDishes3`, … (không sửa migration đã áp)
+- **Live**: "Quán bún bò Huế ở phố Nguyễn Chí Thanh" ⇒ Món Huế (35) + Nét Huế (33), đúng món + ảnh
+
+### Nhận vị trí có số nhà ("gần 35 Nguyễn Chí Thanh") + dòng 📍 bị lặp — ✅ (chưa commit, đã test live)
+- **Date**: 2026-10-31
+- **Vị trí**: `NearbyPlaces.Cue` cho phép số nhà / ngõ chen giữa từ chỉ chỗ và tên phố ("gần 35 …", "ở số 13A phố …", "gần ngõ 24 …", "near 24/2 …"). Trước đó câu có số nhà bị coi như không nói chỗ ⇒ tìm quanh Hồ Gươm (3A Quang Trung) mà model vẫn nói "gần khu vực của bạn"
+- **Prompt**: khi tìm quanh Hồ Gươm vì khách không nói chỗ ⇒ dặn model nói rõ khoảng cách tính từ Hồ Gươm, không nói "gần bạn"
+- **Dòng 📍 lặp**: lịch sử gửi model giữ dòng 📍 server gắn ⇒ model chép lại, server gắn thêm ⇒ 2 dòng. `PlaceLinks.Append` bỏ mọi dòng 📍 model viết trước khi gắn; lịch sử bỏ cả dòng 📍 (`PlaceLinks.StripLine`). DB dev: 77 câu trả lời có 📍, model chưa từng dùng 📍 cho việc khác ⇒ lọc an toàn
+- **Verify**: build OK, 826 test backend, tsc 0, 584 jest. Live: "Bún bò Huế gần 35 Nguyễn Chí Thanh" ⇒ Món Huế 50 m + Nét Huế 150 m; hỏi tiếp trong cùng cuộc trò chuyện ⇒ 1 dòng 📍
+
 ### Danh bạ quán OSM (1.229 quán) + cột món + tách các loại nem — ✅
 - **Date**: 2026-10-30
 - **Bảng mới `food_places`** (migration `AddFoodPlacesAndDishes` + `OsmFoodPlaces`): 1.229 quán ăn / cà phê / bar Hà Nội từ OpenStreetMap (Overpass 30/10, chỉ quán có tên + số nhà + phố; bỏ 56 quán trùng bài KB, 9 tên rác, 131 số nhà lạ). Chỉ dữ liệu: tên, địa chỉ, toạ độ, loại, món, giờ (333 quán). Không vào FTS — chỉ dùng cho gợi ý quán gần. Link bản đồ quán OSM ghi "© OpenStreetMap contributors" (ODbL). Script: `mm-out/tools/osm_import.py` (dữ liệu `mm-out/osm_hn_food_center.json`)

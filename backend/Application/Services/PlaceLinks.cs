@@ -13,7 +13,7 @@ namespace Application.Services;
 /// Chỉ gắn link khi câu trả lời nhắc tên quán HOẶC địa chỉ (so không dấu, không hoa thường, nguyên cụm từ) —
 /// model hay viết tên khác đi ("Phở Gia Truyền" thay vì "Phở Bát Đàn") nên khớp thêm cột aliases và địa chỉ.</para>
 /// </summary>
-public static class PlaceLinks
+public static partial class PlaceLinks
 {
     public const string Marker = "📍";
     private const int MaxLinks = 3;
@@ -22,6 +22,7 @@ public static class PlaceLinks
     public static string Append(string answer, IEnumerable<HanoiKnowledgeChunk> chunks, string language,
         NearbyPlaces.Origin? origin = null)
     {
+        answer = StripLine(answer); // dòng 📍 chỉ do server gắn; model hay chép lại từ lịch sử
         var inv = CultureInfo.InvariantCulture;
         string Url(string query) => origin is null
             ? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}"
@@ -48,6 +49,12 @@ public static class PlaceLinks
         };
         return $"{answer.TrimEnd()}\n\n{Marker} {label}: {string.Join(" · ", links)}";
     }
+
+    /// <summary>Bỏ dòng 📍 (link bản đồ) — khỏi câu trả lời model trước khi server gắn, và khỏi tin cũ trước khi đưa lại làm lịch sử.</summary>
+    public static string StripLine(string content) => MapLine().Replace(content, "").TrimEnd();
+
+    [GeneratedRegex(@"\n*📍[^\n]*")]
+    private static partial Regex MapLine();
 
     private static IEnumerable<string> SplitAliases(string? aliases) =>
         (aliases ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);

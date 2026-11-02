@@ -3,6 +3,15 @@
  * để tên đoạn trong bảng MP3 tĩnh khớp đúng đoạn trình duyệt gửi, bất kể chữ về nhanh hay chậm.
  */
 
+/**
+ * Phần để đọc to: bỏ các dòng server gắn cuối câu trả lời — "📍 Bản đồ: …" (link quán) và "🍽 …" (ảnh món, tác giả, giấy phép).
+ * Phải bỏ TRƯỚC khi cắt đoạn: cắt ở "Ảnh: " thì nửa sau dòng mất ký hiệu, server không còn nhận ra để lọc.
+ */
+export function speakablePart(text: string): string {
+  const i = text.search(/\n\s*(?:📍|🍽)/u);
+  return i < 0 ? text : text.slice(0, i);
+}
+
 /** Đoạn ngắn hơn mức này thì gom với câu sau (tránh gọi TTS cho "1." hay "Ừ."). */
 export const MIN_CHUNK = 40;
 /** Ranh giới câu: dấu kết câu + khoảng trắng, hoặc xuống dòng. */

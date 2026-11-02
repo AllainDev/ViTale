@@ -126,7 +126,7 @@ public class ChatController : BaseController
             messages.Add(msg.Role switch
             {
                 MessageRole.User => new ChatMessage("user", ChatPromptBuilder.WrapUserMessage(msg.Content)),
-                MessageRole.Assistant => new ChatMessage("assistant", msg.Content),
+                MessageRole.Assistant => new ChatMessage("assistant", PlaceLinks.StripLine(DishImages.StripLine(msg.Content))),
                 _ => new ChatMessage("system", msg.Content)
             });
         }
@@ -264,7 +264,7 @@ public class ChatController : BaseController
         finalContent = StripHtmlTags(finalContent);
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (syncCorrected, _) = await _postProcessor.CorrectAsync(finalContent, ct);
-        finalContent = PlaceLinks.Append(syncCorrected, kbChunks, language, origin);
+        finalContent = DishImages.Append(PlaceLinks.Append(syncCorrected, kbChunks, language, origin), request.Message, language);
         var tags = ActionTagRegex.Matches(finalContent)
             .Select(m => m.Groups[1].Value).Distinct().ToArray();
 
@@ -525,8 +525,8 @@ public class ChatController : BaseController
         var finalContent = StripHtmlTags(contentBuffer.ToString());
         // Làm sạch định dạng trên toàn văn bản (sau strip HTML, trước parse action tags).
         var (streamCorrected, streamChanged) = await _postProcessor.CorrectAsync(finalContent, ct);
-        // Link Google Maps cho quán được nhắc tới — gửi qua corrected_content như các bản sửa khác.
-        var withLinks = PlaceLinks.Append(streamCorrected, kbChunks, language, origin);
+        // Link Google Maps cho quán được nhắc tới + ảnh món — gửi qua corrected_content như các bản sửa khác.
+        var withLinks = DishImages.Append(PlaceLinks.Append(streamCorrected, kbChunks, language, origin), request.Message, language);
         streamChanged |= !ReferenceEquals(withLinks, streamCorrected);
         streamCorrected = withLinks;
         var tags = ActionTagRegex.Matches(streamCorrected)
@@ -585,7 +585,7 @@ public class ChatController : BaseController
         if (request.Text is null || request.Text.Length > SpeechText.MaxChars * 4)
             throw new ValidationException("Text is empty or too long");
 
-        var text = SpeechText.ForSpeech(request.Text);
+        var text = SpeechText.ForSpeech(request.Text, request.Language);
         // Câu chỉ có nguồn / link / thẻ action (FE gửi theo từng câu) ⇒ không có gì để đọc, không phải lỗi.
         if (text.Length == 0) return NoContent();
 

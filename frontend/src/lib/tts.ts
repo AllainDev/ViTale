@@ -1,6 +1,6 @@
 import { API_BASE_URL } from '@/lib/apiBase';
 import { STATIC_SPEECH } from '@/content/staticSpeech';
-import { sentenceCut } from './speechChunks';
+import { sentenceCut, speakablePart } from './speechChunks';
 
 export { sentenceCut };
 
@@ -169,6 +169,7 @@ export function revealLimit(id: string): number | null {
 export function feedSpeech(id: string, text: string, done: boolean, language = 'vi'): void {
   // Không ở màn chat, hoặc câu trả lời này đã bị dừng đọc (rời màn rồi quay lại) ⇒ không đọc (lại từ đầu).
   if (!enabled || id === silenced) return;
+  text = speakablePart(text);
   if (!live || live.id !== id) {
     stopSpeech();
     live = { id, offset: 0, queue: [], pumping: false, urls: [], revealed: 0, playing: null, done: false, blocked: false };

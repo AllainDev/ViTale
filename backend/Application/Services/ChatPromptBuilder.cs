@@ -237,17 +237,26 @@ public class ChatPromptBuilder
         var pick = NearbyPlaces.Pick(ctx.UserMessage, origin, places, at, ctx.Language, asked is not null);
         if (pick.Items.Count == 0 || centreOnly && pick.DishNotFound) return ("", Array.Empty<HanoiKnowledgeChunk>(), null);
 
-        var list = string.Join("\n\n", pick.Items.Select(n =>
-            $"[{n.Place.Topic}] — {NearbyPlaces.Describe(n.Meters, ctx.Language)}" +
+        // Đánh số: chỉ ghi "theo thứ tự" thì model vẫn hay đảo (quán 400 m nói sau quán 900 m).
+        var list = string.Join("\n\n", pick.Items.Select((n, i) =>
+            $"{i + 1}. [{n.Place.Topic}] — {NearbyPlaces.Describe(n.Meters, ctx.Language)}" +
             (n.Hours is { } h ? $" — {h.Text}" : "") +
             (n.Place.Dishes is { Length: > 0 } d ? $"\n{(en ? "Dishes" : "Món")}: {DishCatalog.Specific(d)}" : "") + $"\n{n.Place.Answer}"));
         var note = en
             ? (pick.DishNotFound
                 ? "No place in the KB serves the dish the user asked for; say so honestly, then offer these nearby places instead."
-                : "Recommend these first, in this order, and tell the user the distance of each (straight-line, approximate).")
+                : "Recommend these first, keeping the numbered order 1, 2, 3 (already sorted best first), and tell the user the distance of each (straight-line, approximate).")
             : (pick.DishNotFound
                 ? "KB không có quán bán đúng món khách hỏi; nói thật điều đó rồi mới gợi ý các quán gần dưới đây."
-                : "Ưu tiên gợi ý các quán này theo đúng thứ tự, nói rõ khoảng cách từng quán (đường chim bay, ước lượng).");
+                : "Ưu tiên gợi ý các quán này, giữ đúng thứ tự số 1, 2, 3 (đã xếp quán nên đi trước), nói rõ khoảng cách từng quán (đường chim bay, ước lượng).");
+        // Model hay tự thêm "nước dùng ngọt thanh" dù đã dặn trả lời kiểu danh bạ.
+        note += en
+            ? " Only state what is written below; no comments of your own on taste, broth, freshness or quality."
+            : " Chỉ nói điều có ghi dưới đây; không tự nhận xét vị ngon, nước dùng, độ tươi hay chất lượng quán.";
+        if (centreOnly)
+            note += en
+                ? " The user did not say where they are: distances are from Hoan Kiem Lake — say so, never \"near you\"."
+                : " Khách không nói đang ở đâu: khoảng cách tính từ Hồ Gươm — nói rõ vậy, đừng nói \"gần bạn\" / \"gần khu vực của bạn\".";
         // Chỉ nhắc giờ khi có quán biết giờ — không có dữ liệu mà vẫn nhắc thì model tự bịa "đang đóng".
         if (pick.Items.Any(n => n.Hours is not null))
             note += asked is { } a
