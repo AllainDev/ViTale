@@ -73,6 +73,13 @@ services:
       # openai/gpt-oss-20b (OpenAI OSS, multilingual, output tiếng Việt sạch).
       # Override bằng GROQ_MODEL=openai/gpt-oss-120b nếu muốn model lớn hơn.
       GROQ_MODEL: ${GROQ_MODEL:-openai/gpt-oss-20b}
+      # Bất kỳ API tương thích OpenAI (vd Gemini) dùng chung slot Groq qua GROQ_BASE_URL.
+      GROQ_BASE_URL: ${GROQ_BASE_URL:-https://api.groq.com/openai/v1}
+      # Gemini 2.5: "none" tắt suy nghĩ (token suy nghĩ ăn vào max_tokens làm câu trả lời bị cụt).
+      GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT:-}
+      # Có AZURE_SPEECH_KEY ⇒ TTS dùng Azure thay MiniMax.
+      AZURE_SPEECH_KEY: ${AZURE_SPEECH_KEY:-}
+      AZURE_SPEECH_REGION: ${AZURE_SPEECH_REGION:-}
       MINIMAX_API_KEY: ${MINIMAX_API_KEY:-}
       MINIMAX_BASE_URL: ${MINIMAX_BASE_URL:-https://api.minimax.io/v1}
       MINIMAX_MODEL: MiniMax-M3.1-Flash-Preview
@@ -84,7 +91,7 @@ services:
       CHAT_FREE_ACCOUNTS_PER_IP: ${CHAT_FREE_ACCOUNTS_PER_IP:-3}
       CHAT_MAX_INPUT_CHARS: ${CHAT_MAX_INPUT_CHARS:-500}
       CHAT_GLOBAL_DAILY_TOKENS: ${CHAT_GLOBAL_DAILY_TOKENS:-400000}
-      MINIMAX_TTS_MODEL: ${MINIMAX_TTS_MODEL:-speech-2.6-turbo}
+      MINIMAX_TTS_MODEL: ${MINIMAX_TTS_MODEL:-speech-2.8-turbo}
       MINIMAX_TTS_VOICE: ${MINIMAX_TTS_VOICE:-Vietnamese_kindhearted_girl}
       OAUTH_APPLE_CLIENT_ID: ${OAUTH_APPLE_CLIENT_ID}
       OAUTH_GOOGLE_CLIENT_ID: ${OAUTH_GOOGLE_CLIENT_ID}

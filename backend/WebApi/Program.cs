@@ -150,7 +150,11 @@ try
     builder.Services.AddScoped<ChatTextPostProcessor>();
 
     // ── External Services (Scoped) ──────────────────────────────────────────
-    builder.Services.AddScoped<ITextToSpeechService, MiniMaxTtsService>();
+    // Có AZURE_SPEECH_KEY ⇒ Azure (giọng vi-VN-HoaiMyNeural); không thì MiniMax.
+    if (!string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("AZURE_SPEECH_KEY")))
+        builder.Services.AddScoped<ITextToSpeechService, AzureTtsService>();
+    else
+        builder.Services.AddScoped<ITextToSpeechService, MiniMaxTtsService>();
     builder.Services.AddScoped<Application.Interfaces.Services.IAuthenticationService, JwtAuthService>();
     builder.Services.AddScoped<IEmailService, SmtpEmailService>();
     builder.Services.AddScoped<IEmailValidationService, EmailValidationService>();

@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using Application.Interfaces.Services;
 using Microsoft.Extensions.Logging;
@@ -21,6 +22,12 @@ public class GroqChatProvider : IChatProvider
     private readonly ILogger<GroqChatProvider> _logger;
     private readonly string _name;
     private readonly string _model;
+    // Gemini 2.5 (qua slot Groq) mặc định "suy nghĩ" và token suy nghĩ ăn vào max_tokens ⇒ câu trả lời bị cụt.
+    // GROQ_REASONING_EFFORT=none tắt suy nghĩ; không đặt thì không gửi trường này.
+    private readonly string? _reasoningEffort =
+        Environment.GetEnvironmentVariable("GROQ_REASONING_EFFORT") is { Length: > 0 } e ? e : null;
+    private static readonly JsonSerializerOptions BodyJson =
+        new() { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull };
 
     public string Name => _name;
     public int Priority { get; }
@@ -56,6 +63,7 @@ public class GroqChatProvider : IChatProvider
                 messages,
                 temperature = req.Temperature,
                 max_tokens = req.MaxTokens,
+                reasoning_effort = _reasoningEffort,
                 tools = OpenAiToolWire.Tools(req.Tools),
                 tool_choice = "auto"
             };
@@ -67,11 +75,12 @@ public class GroqChatProvider : IChatProvider
                 model = _model,
                 messages,
                 temperature = req.Temperature,
-                max_tokens = req.MaxTokens
+                max_tokens = req.MaxTokens,
+                reasoning_effort = _reasoningEffort
             };
         }
 
-        var json = JsonSerializer.Serialize(body);
+        var json = JsonSerializer.Serialize(body, BodyJson);
         _logger.LogDebug("[{Name}] request body length: {Len}", _name, json.Length);
         var response = await _http.PostAsync("chat/completions",
             new StringContent(json, Encoding.UTF8, "application/json"), ct);
@@ -113,9 +122,10 @@ public class GroqChatProvider : IChatProvider
             messages,
             temperature = req.Temperature,
             max_tokens = req.MaxTokens,
+            reasoning_effort = _reasoningEffort,
             stream = true
         };
-        var json = JsonSerializer.Serialize(body);
+        var json = JsonSerializer.Serialize(body, BodyJson);
 
         HttpResponseMessage response;
         string? postError = null;
