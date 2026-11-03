@@ -55,7 +55,7 @@ public class ChatQuotaPerQuestionTests
     public async Task LongAnswers_EachCostOneQuestion_ThenLimitReached()
     {
         var t = await MemberAsync();
-        // MemberLimit câu × 15.000 token vượt ngân sách hệ thống mặc định (400.000) ⇒ nới riêng cho test này.
+        // MemberLimit câu × 15.000 token sát ngân sách hệ thống mặc định (800.000) ⇒ nới riêng cho test này.
         // DB dùng chung cả collection ⇒ trả lại tổng token hệ thống sau test, kẻo các test sau gặp CHAT_BUDGET_EXHAUSTED.
         using var host = _factory.WithWebHostBuilder(b => b.UseSetting("CHAT_GLOBAL_DAILY_TOKENS", "1000000000"));
         var day = ChatQuotaService.VnToday(DateTime.UtcNow).Day;
