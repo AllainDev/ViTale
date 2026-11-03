@@ -4,6 +4,19 @@
 
 ## Recent completions
 
+### Test 40 câu chatbot + sửa lỗi tìm được (KB kể chuyện, nhận nhầm "phố cổ" là phở, ảnh trà, link 📍, địa chỉ OSM) — ✅ (chưa commit)
+- **Date**: 2026-11-03
+- **Test**: `mm-out/chattest/` (gitignore) — `cases.json` 40 câu, `run.py` chạy + kiểm tự động, MiniMax chấm (`grades_summary.md`), Claude soát lại. Lần 1: 40/40 HTTP 200
+- **Sửa**:
+  - `HanoiKnowledgeService.Tokenize`: bỏ cụm "sự tích / truyền thuyết / huyền thoại / câu chuyện" khỏi tính điểm — trước đây "sự tích Hồ Gươm" ra Chùa Một Cột, Đền Bạch Mã (Hồ Gươm hạng 5, bị cắt top 3) ⇒ model bịa "Đền Ngọc Sơn thờ Lê Lợi"
+  - `QueryIntent.IsFood`: câu có dấu so trên chữ gốc ("phố cổ", "tham quan", "xin chào", "bao lâu", "bia tiến sĩ" không còn là hỏi ăn) ⇒ hết gắn quán phở / ảnh cà phê vào câu hỏi đường đi
+  - `DishCatalog` "trà": không khớp "kiểm tra", "tra cứu"
+  - `PlaceLinks`: tên quán nằm trong tên dài hơn đã nhắc ("Bún chả Hương Liên" trong "Cửa Hàng Bún Chả Hương Liên – 38 Hàng Buồm") ⇒ không gắn link quán kia, trừ khi nhắc đúng địa chỉ
+  - Prompt (vi + en): món không có quán ⇒ câu đầu nói thật; hỏi tiếp giờ / địa chỉ chỉ dùng đúng quán đó
+  - Migration `20261103000000_OsmAddressCleanup`: 3 địa chỉ OSM dạng "…, Hà Nội, Vietnam" / "VN 10000"
+- **Verify**: `verify.ps1` build OK, 842 test backend, tsc 0, 584 jest. Chạy lại live: G1 kể đúng theo KB, C2 nói thật "chưa có bánh căn", H4 link 📍 đúng 38 Hàng Buồm, I2 hết ảnh phở, G2 đúng "Di sản tư liệu thế giới". K2 / L1 / L2 chưa chạy lại live (tài khoản dev hết 50 câu / 24 h); L1 / L2 có unit test `QueryIntent_IsFood_DiacriticsAware`
+- **Còn lại (không sửa bằng code)**: model `MiniMax-M3.1-Flash-Preview` (dev) sai chính tả tiếng Việt lẻ tẻ; hỏi đi lại (chùa Hương, Nội Bài) KB không có ⇒ model tự bịa tuyến — cần bài KB giao thông
+
 ### Giọng đọc quay về đúng TTS production (vitale.com.vn): MiniMax speech-2.6-turbo, văn bản như cũ — ✅
 - **Date**: 2026-11-03
 - **Lý do**: chủ dự án muốn dùng y như TTS đang chạy trên vitale.com.vn; 2.8 vẫn ngọng lẻ tẻ (test 03/11: "Bạn thử" ⇒ Whisper nghe "Bảng Thứ"). Hướng chữa ngọng đang xét riêng: VieNeu clone (`mm-out/clone/page_kg`, `page_v26`) hoặc Azure HoaiMy

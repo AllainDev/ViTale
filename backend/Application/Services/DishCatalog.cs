@@ -66,7 +66,7 @@ public static class DishCatalog
         D("chay", @"\bchay\b|vegetarian|vegan"),
         D("cà phê", @"cà phê|\bcafe\b|café|coffee|\bca phe\b"),
         D("cà phê trứng", @"cà phê trứng|\bca phe trung\b|egg coffee", "cà phê"),
-        D("trà", @"\btrà\b|\btra\b|\btea\b"),
+        D("trà", @"\btrà\b|(?<!(kiểm|thanh|tìm)\s)\btra\b(?!\s+(cứu|soát|hỏi|lại))|\btea\b"), // "kiểm tra", "tra cứu" không phải trà
         D("trà sữa", @"trà sữa|\btra sua\b|bubble tea|milk tea", "trà"),
         D("nước ép", @"nước ép|sinh tố|\bnuoc ep\b|\bsinh to\b|juice|smoothie"),
         D("kem", @"\bkem\b|ice cream|gelato"),

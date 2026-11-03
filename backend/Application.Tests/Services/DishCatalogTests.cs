@@ -59,6 +59,8 @@ public class DishCatalogTests
     [Theory]
     [InlineData("bún chả miếng ở đâu", "miến")]
     [InlineData("quán ở phố Lương Văn Can", "lươn")]
+    [InlineData("bạn nên kiểm tra giờ trên Google Maps", "trà")]
+    [InlineData("tra cứu giờ mở cửa", "trà")]
     public void Asked_LongerWordIsNotDish(string message, string key)
     {
         DishCatalog.Asked(message).Select(d => d.Key).Should().NotContain(key);

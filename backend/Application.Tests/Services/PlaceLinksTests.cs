@@ -19,6 +19,18 @@ public class PlaceLinksTests
     }
 
     [Fact]
+    public void Append_NameInsideLongerMentionedName_LinksTheLongerOnly()
+    {
+        var chunks = new[] { Food("Bún chả Hương Liên – 24 Lê Văn Hưu"), Food("Cửa Hàng Bún Chả Hương Liên – 38 Hàng Buồm") };
+
+        var result = PlaceLinks.Append("- **Cửa Hàng Bún Chả Hương Liên – 38 Hàng Buồm** — bún chả", chunks, "vi");
+
+        result.Should().Contain("[Cửa Hàng Bún Chả Hương Liên]").And.NotContain("Văn%20H%C6%B0u");
+        PlaceLinks.Append("**Cửa Hàng Bún Chả Hương Liên** và **Bún chả Hương Liên** (24 Lê Văn Hưu)", chunks, "vi")
+            .Should().Contain("[Bún chả Hương Liên]", "nhắc đúng địa chỉ thì vẫn gắn");
+    }
+
+    [Fact]
     public void Append_DropsMapLineWrittenByModel()
     {
         // Model chép dòng 📍 của câu trả lời trước trong lịch sử ⇒ trước đây ra 2 dòng chỉ đường.

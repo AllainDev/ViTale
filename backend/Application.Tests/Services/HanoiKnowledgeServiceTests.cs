@@ -300,6 +300,32 @@ public class HanoiKnowledgeServiceTests
     }
 
     [Fact]
+    public async Task SearchAsync_StoryWords_DoNotPullOtherLegends()
+    {
+        // "sự tích" hiếm ⇒ idf cao; bài mẫu "Kể sự tích Chùa Một Cột" từng đứng trên Hồ Gươm, đẩy Hồ Gươm khỏi top 3.
+        var category = UniqueCategory("idf_story");
+        await using var db = CreateDbContext();
+        await SeedIdfCorpusAsync(db, category);
+        await SeedAsync(db,
+            HanoiKnowledge.Create(category, "One Pillar Pagoda", "Kể sự tích Chùa Một Cột", "Vua Lý Thái Tông mộng thấy Quan Âm.", "vi", "Chùa Một Cột, sự tích"),
+            HanoiKnowledge.Create(category, "Bach Ma Temple", "Kể sự tích đền Bạch Mã", "Ngựa trắng chỉ đường đắp thành.", "vi", "Đền Bạch Mã, sự tích"));
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync("Kể cho mình nghe sự tích Hồ Gươm", "vi", category: category);
+
+        try
+        {
+            results.Should().NotBeEmpty();
+            results[0].Topic.Should().Be("Hoan Kiem Lake");
+            results.Select(r => r.Topic).Should().NotContain(new[] { "One Pillar Pagoda", "Bach Ma Temple" });
+        }
+        finally
+        {
+            await CleanupAsync(db, category);
+        }
+    }
+
+    [Fact]
     public async Task SearchAsync_OnlyCommonWordsMatched_ReturnsEmpty()
     {
         // V-041: câu ngoài phạm vi chỉ trùng từ phổ biến ("giá") ⇒ không trả chunk rác.

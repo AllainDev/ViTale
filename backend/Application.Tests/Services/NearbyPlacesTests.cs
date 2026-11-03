@@ -111,6 +111,22 @@ public class NearbyPlacesTests
         QueryIntent.IsNearMe(message).Should().Be(nearMe);
     }
 
+    // Bỏ dấu thì "phố cổ" = "pho co", "tham quan" có "quan", "chào" = "chao" ⇒ câu có dấu phải so trên chữ gốc.
+    [Theory]
+    [InlineData("Từ sân bay Nội Bài vào phố cổ đi thế nào?", false)]
+    [InlineData("Đi phố cổ buổi tối nên đi những đâu?", false)]
+    [InlineData("Tham quan Văn Miếu mất bao lâu?", false)]
+    [InlineData("Xin chào, bạn là ai?", false)]
+    [InlineData("Văn Miếu có bao nhiêu bia tiến sĩ?", false)]
+    [InlineData("Phố cổ có quán phở nào?", true)]
+    [InlineData("phở near Temple of Literature?", true)]
+    [InlineData("an pho o dau gan ho guom", true)]
+    [InlineData("bun dau mam tom pho co quan nao ngon", true)]
+    [InlineData("di pho co buoi toi nen di dau", false)]
+    [InlineData("tham quan van mieu mat bao lau", false)]
+    public void QueryIntent_IsFood_DiacriticsAware(string message, bool food) =>
+        QueryIntent.IsFood(message).Should().Be(food);
+
     [Fact]
     public void Pick_ClosedPlacesGoLast_WithStatus()
     {

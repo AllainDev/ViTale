@@ -28,11 +28,20 @@ public static partial class PlaceLinks
             ? $"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(query)}"
             : string.Create(inv, $"https://www.google.com/maps/dir/?api=1&origin={origin.Lat},{origin.Lon}&destination={Uri.EscapeDataString(query)}");
         var folded = Fold(answer);
-        var linked = chunks
+        var candidates = chunks
             .Where(c => c.Category == "food")
             .Select(c => (Parts: c.Topic.Split(" – ", 2, StringSplitOptions.TrimEntries), Aliases: SplitAliases(c.Aliases), c.IsDirectory))
-            .Where(x => x.Parts.Length == 2 && x.Parts[0].Length > 0
-                        && (x.Aliases.Prepend(x.Parts[0]).Any(name => Mentions(folded, name)) || MentionsAddress(folded, x.Parts[1])))
+            .Where(x => x.Parts.Length == 2 && x.Parts[0].Length > 0)
+            .Select(x => (x.Parts, x.IsDirectory,
+                Names: x.Aliases.Prepend(x.Parts[0]).Where(name => Mentions(folded, name)).ToList(),
+                ByAddress: MentionsAddress(folded, x.Parts[1])))
+            .Where(x => x.Names.Count > 0 || x.ByAddress)
+            .ToList();
+        // "Bún chả Hương Liên – 24 Lê Văn Hưu" khớp cả trong "Cửa Hàng Bún Chả Hương Liên – 38 Hàng Buồm" ⇒ tên chỉ khớp
+        // vì nằm trong tên dài hơn của quán khác thì bỏ, trừ khi câu trả lời nhắc đúng địa chỉ của nó.
+        var linked = candidates
+            .Where(x => x.ByAddress || x.Names.Any(name => !candidates.Any(o => o.Parts != x.Parts
+                && Fold(o.Parts[0]).Length > Fold(name).Length && Fold(o.Parts[0]).Contains(Fold(name)) && o.Names.Count > 0)))
             .Select(x => (Link: $"[{x.Parts[0]}]({Url($"{x.Parts[0]}, {x.Parts[1]}, Hà Nội")})", x.IsDirectory))
             .DistinctBy(x => x.Link)
             .Take(MaxLinks)

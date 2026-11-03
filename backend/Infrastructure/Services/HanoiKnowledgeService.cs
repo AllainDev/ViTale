@@ -2,6 +2,8 @@ using Application.DTOs;
 using Application.Interfaces.Services;
 using Application.Services;
 using Domain.Entities;
+using System.Text;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Infrastructure.Persistence;
 
@@ -76,6 +78,12 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
         "kể", "chuyện", "nghe", "ngắn", "gọn", "thôi", "liệt", "kê", "giới", "thiệu", "hãy", "giúp",
         "xin", "hỏi", "nói", "tóm", "tắt", "nhất", "cho", "biết", "khi", "hôm", "nay",
     };
+
+    /// <summary>Cụm chỉ ý "kể chuyện", không mang chủ đề. Hiếm trong corpus ⇒ idf cao, lại nằm sẵn trong câu hỏi mẫu
+    /// "Kể sự tích Chùa Một Cột" ⇒ "sự tích Hồ Gươm" từng ra Chùa Một Cột, Đền Bạch Mã, còn Hồ Gươm hạng 5 (bị cắt top 3).
+    /// Ý kể chuyện đã được cộng điểm riêng qua <see cref="QueryIntent.IsStory"/>.</summary>
+    private static readonly Regex ViStoryPhrases = new(@"sự\s+tích|truyền\s+thuyết|huyền\s+thoại|câu\s+chuyện",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
 
     private static readonly HashSet<string> EnStopWords = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -217,6 +225,7 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
     {
         var separators = new[] { ' ', '\t', '\n', '\r', ',', '.', '?', '!', ';', ':', '"', '\'', '(', ')', '—', '–', '-' };
         var isEn = language.Equals("en", StringComparison.OrdinalIgnoreCase);
+        if (!isEn) query = ViStoryPhrases.Replace(query.Normalize(NormalizationForm.FormC), " ");
         return query.Split(separators, StringSplitOptions.RemoveEmptyEntries)
             .Where(t => t.Any(char.IsLetterOrDigit))
             .Where(t => isEn ? !EnStopWords.Contains(t) : !ViStopWords.Contains(t) && !ViFillerWords.Contains(t))
