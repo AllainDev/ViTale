@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 
-// V3-08: khách (chưa đăng nhập) ở Trợ lý 3D thấy 3 chip câu hỏi demo, bấm chip không gọi API,
+// V3-08: khách (chưa đăng nhập) ở Trợ lý 3D thấy 4 chip câu hỏi demo, bấm chip không gọi API,
 // gõ câu hỏi và Enter ⇒ sang /login?returnTo=… (không gọi API).
 // FINDINGS V4-005: WebKit (Windows, headless) dựng 3D bằng GL phần mềm ⇒ requestAnimationFrame rất chậm ⇒ bước chờ "stable"
 // của click không xong. Chỉ WebKit bỏ qua bước chờ đó (nút đã được kiểm hiện/bật ngay trước); trình duyệt khác giữ nguyên.
@@ -16,7 +16,7 @@ async function mockGuest(page: Page) {
 test.describe('Chat khách (V3-08)', () => {
   test.beforeEach(async ({ page }) => { await mockGuest(page); });
 
-  test('3 chip demo hiện, bấm không gọi /chat/*', async ({ page, browserName }) => {
+  test('4 chip demo hiện (đầu là "Nàng Tấm làm được gì?"), bấm không gọi /chat/*', async ({ page, browserName }) => {
     let stream = 0; let message = 0;
     page.on('request', (r) => {
       const u = r.url();
@@ -29,14 +29,15 @@ test.describe('Chat khách (V3-08)', () => {
     await expect.poll(async () => stream === 0 && message === 0 && await page.evaluate(() => true)).toBe(true);
     await expect(page.getByRole('group', { name: /câu hỏi gợi ý/i })).toBeVisible();
     const chips = page.getByRole('group', { name: /câu hỏi gợi ý/i }).getByRole('button');
-    await expect(chips).toHaveCount(3);
+    await expect(chips).toHaveCount(4);
+    await expect(chips.first()).toHaveAccessibleName('Nàng Tấm làm được gì?');
     // V3-024: chip gợi ý của lời chào không hiện cho khách (trước đây chồng lên 3 chip demo).
     await expect(page.getByText(/Phở nào ngon/i)).toHaveCount(0);
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/guest-chips.png` });
 
     await chips.first().click(clickOpts(browserName));
     // Bóng bóng khách xuất hiện + trả lời soạn sẵn hiện dần (trong khi đợi, không có request tới chat/stream|message).
-    await expect(page.locator('[data-testid="chat-message-list"], main').filter({ hasText: /Búp bê ViTale được làm như thế nào/i }).first()).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('[data-testid="chat-message-list"], main').filter({ hasText: /Kể chuyện lịch sử/i }).first()).toBeVisible({ timeout: 8000 });
     expect(stream).toBe(0);
     expect(message).toBe(0);
   });

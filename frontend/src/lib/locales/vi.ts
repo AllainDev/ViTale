@@ -693,7 +693,7 @@ export const vi = {
     // V4-05: câu gõ khi chưa đăng nhập — 1 chạm để hỏi.
     pending: { title: "Câu hỏi của bạn", ask: "Hỏi Nàng Tấm", dismiss: "Bỏ" },
     minutesAgo: "{n} phút trước",
-    welcome: "Xin chào! Mình là Nàng Tấm — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!",
+    welcome: "Xin chào! Mình là Nàng Tấm, hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!",
     suggestion1: "Phở nào ngon ở Hà Nội?",
     suggestion2: "Lên lịch 1 ngày ở phố cổ",
     suggestion3: "Kể chuyện Hồ Gươm đi!",
@@ -727,6 +727,9 @@ export const vi = {
     share: "Chia sẻ",
     inputPlaceholder: "Hỏi Nàng Tấm về Hà Nội…",
     send: "Gửi",
+    muteVoice: "Tắt giọng Nàng Tấm",
+    unmuteVoice: "Bật giọng Nàng Tấm",
+    qrStickerAlt: "Nàng Tấm cầm mã QR: quét để mở vitale.com.vn trên điện thoại",
     inputPlaceholderLocked: "Vui lòng đăng nhập để trò chuyện với Nàng Tấm",
     demoTitle: "Câu hỏi gợi ý",
     loginToChat: "Đăng nhập để trò chuyện",

@@ -1,6 +1,7 @@
 import { render, screen, fireEvent } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { CompanionTopBar } from '../CompanionTopBar';
+import { isVoiceMuted } from '../../../lib/tts';
 
 const useThemeMock = jest.fn(() => ({ theme: 'light', toggleTheme: jest.fn() }));
 
@@ -39,5 +40,17 @@ describe('CompanionTopBar', () => {
     render(<CompanionTopBar onHistoryClick={jest.fn()} />);
     const slider = screen.getByTestId('theme-toggle').querySelector('span');
     expect(slider?.getAttribute('style')).toContain('translateX(24px)');
+  });
+
+  it('nút loa bật / tắt giọng Nàng Tấm', () => {
+    render(<CompanionTopBar onHistoryClick={jest.fn()} />);
+    const btn = screen.getByTestId('voice-toggle');
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(btn);
+    expect(isVoiceMuted()).toBe(true);
+    expect(btn).toHaveAttribute('aria-pressed', 'true');
+    fireEvent.click(btn);
+    expect(isVoiceMuted()).toBe(false);
+    expect(btn).toHaveAttribute('aria-pressed', 'false');
   });
 });

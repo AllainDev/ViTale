@@ -8,7 +8,8 @@ import { DEMO_ANSWERS, DEMO_CHATS } from '../../content/demoChat';
 import { getTranslation } from '../../lib/i18n';
 import { track } from '../../lib/analytics';
 
-const DEMO_USED_KEY = 'vitale:guestDemoUsed';
+// v2: thêm chip "Nàng Tấm làm được gì?" ở đầu ⇒ chỉ số đổi, khoá cũ trỏ sai chip.
+const DEMO_USED_KEY = 'vitale:guestDemoUsed2';
 
 const chip = 'flex min-h-9 shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs text-muc ' +
   'shadow-[0_4px_12px_-6px_rgba(184,58,114,0.4)] touch-manipulation disabled:opacity-50 disabled:cursor-not-allowed';

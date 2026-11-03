@@ -11,11 +11,13 @@ jest.mock('../../../context/LanguageContext', () => ({
 const chat = (quota: object | null) => ({ language: 'vi', sendMessage: jest.fn(), isStreaming: false, quota });
 
 describe('GuestDemo — hàng chip trên ô nhập', () => {
-  it('khách: không còn hộp "Sign in", chỉ 3 chip demo (bỏ chip nón/áo)', () => {
+  it('khách: không còn hộp "Sign in", 4 chip demo, chip đầu "Nàng Tấm làm được gì?" (bỏ chip nón/áo)', () => {
     useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: null, remaining: null, resetAt: null, locked: false }));
     render(<GuestDemo />);
     expect(screen.queryByRole('button', { name: 'Đăng nhập' })).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button').length).toBe(3);
+    const buttons = screen.getAllByRole('button');
+    expect(buttons.length).toBe(4);
+    expect(buttons[0]).toHaveAccessibleName('Nàng Tấm làm được gì?');
     expect(screen.queryByTestId('accessory-chip-aoTuThan')).not.toBeInTheDocument();
   });
 

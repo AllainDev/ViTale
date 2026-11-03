@@ -4,7 +4,22 @@
 
 ## Recent completions
 
-### Test 40 câu chatbot + sửa lỗi tìm được (KB kể chuyện, nhận nhầm "phố cổ" là phở, ảnh trà, link 📍, địa chỉ OSM) — ✅ (chưa commit)
+### Trợ lý trên điện thoại: hết "tụt" màn hình sau khi đóng bàn phím; chip "Nàng Tấm làm được gì?"; nút loa bật / tắt giọng — ✅
+- **Date**: 2026-11-04
+- **Điện thoại**:
+  - `CompanionInput`: ô nhập 16 px trên điện thoại (`text-base sm:text-sm`); dưới 16 px thì iPhone tự phóng to trang khi chạm và không thu lại. `focus({ preventScroll: true })`
+  - `CompanionPanel`: đóng bàn phím (focusout / visualViewport resize, chờ 300 ms) ⇒ trang lệch về `scrollTo(0, 0)` (iPhone, WebView Zalo / Facebook để nguyên chỗ lệch); bỏ qua khi màn thấp cần cuộn thật (xoay ngang)
+  - `html.chat-screen { overscroll-behavior: none }`: vuốt trên nhân vật không kéo-để-tải-lại / nảy cả trang
+- **Chip đầu "Nàng Tấm làm được gì?"** (khách: `GuestDemo`, thành viên: `CompanionChatOverlay`): trả lời soạn sẵn (`ABOUT_TAM_ANSWER` trong `content/demoChat.ts`), không gọi AI, không tốn lượt; kể chuyện lịch sử, gợi ý gần bạn, quán ăn, chấm vàng nón / áo, song ngữ, nút loa. Giọng: 15 MP3 `public/audio/tts/demo-about-*` (MiniMax speech-2.6-turbo qua API local, như production) + `staticSpeech.ts`. Khoá sessionStorage đổi `vitale:guestDemoUsed2` (chỉ số chip lệch 1)
+- **Nút loa** (`CompanionTopBar`): bật / tắt giọng Nàng Tấm, nhớ ở localStorage `vitale.voiceMuted`; tắt ⇒ không gọi TTS, chữ vẫn gõ dần; đang nói có vòng sóng. 40 px. Lời chào bỏ gạch dài
+- **Verify**: `verify.ps1` build OK, 842 test backend, tsc 0, 606 jest. Playwright chromium + Mobile Chrome: 115 / 118 pass; 3 fail chỉ Mobile Chrome ở header / admin / hộ chiếu (file không đổi, lỗi sẵn của test: vd nút đổi ngôn ngữ nằm trong menu ở 375 px). Browser 375 px: ô nhập 16 px, chip mới phát đủ MP3 không gọi `/chat/tts`. **Chưa thử bàn phím trên máy thật** (giả lập không có bàn phím ảo)
+
+### Sticker Nàng Tấm cầm QR vitale.com.vn ở góc trên trái trang trợ lý (chỉ máy tính) — ✅
+- **Date**: 2026-11-04
+- **Đổi**: `frontend/public/stickers/tam-qr.webp` (600×600, 48 KB; cắt tròn theo viền trắng từ `2.png`, mép mềm 2 px, QR đọc ra `vitale.com.vn`); `CompanionPanel.tsx` gắn `<img>` `hidden xl:block` góc trên trái (dưới nút menu), rê chuột phóng 1,5×
+- **Verify**: browser 1600 / 1280 px hiện, không đè cột chat (sticker phải 200 px, ô nhập trái 346 px ở 1280); 375 px ẩn (`display: none`, lazy ⇒ không tải ảnh); tsc 0, jest Chat 151/151
+
+### Test 40 câu chatbot + sửa lỗi tìm được (KB kể chuyện, nhận nhầm "phố cổ" là phở, ảnh trà, link 📍, địa chỉ OSM) — ✅ (commit 2b88ff7)
 - **Date**: 2026-11-03
 - **Test**: `mm-out/chattest/` (gitignore) — `cases.json` 40 câu, `run.py` chạy + kiểm tự động, MiniMax chấm (`grades_summary.md`), Claude soát lại. Lần 1: 40/40 HTTP 200
 - **Sửa**:

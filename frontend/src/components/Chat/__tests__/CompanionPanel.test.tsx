@@ -118,4 +118,30 @@ describe('CompanionPanel', () => {
     // After click, drawer should slide in (translate-x-0)
     expect(screen.getByRole('dialog', { name: /lịch sử/i })).toHaveClass('translate-x-0');
   });
+
+  it('điện thoại: đóng bàn phím (rời ô nhập) ⇒ trang lệch được đưa về đầu; còn gõ thì không', () => {
+    jest.useFakeTimers();
+    const scrollTo = jest.fn();
+    const origScrollTo = window.scrollTo;
+    window.scrollTo = scrollTo as unknown as typeof window.scrollTo;
+    Object.defineProperty(window, 'scrollY', { configurable: true, value: 180 });
+    try {
+      const { unmount } = render(<CompanionPanel />);
+      expect(document.documentElement).toHaveClass('chat-screen');
+      const input = screen.getByPlaceholderText(/Hỏi Nàng Tấm/i);
+      input.focus();
+      fireEvent.focusOut(screen.getByTestId('hamburger-button')); // focusout khác, ô nhập vẫn đang gõ
+      jest.advanceTimersByTime(300);
+      expect(scrollTo).not.toHaveBeenCalled();
+      input.blur();
+      jest.advanceTimersByTime(300);
+      expect(scrollTo).toHaveBeenCalledWith(0, 0);
+      unmount();
+      expect(document.documentElement).not.toHaveClass('chat-screen');
+    } finally {
+      window.scrollTo = origScrollTo;
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      jest.useRealTimers();
+    }
+  });
 });

@@ -19,8 +19,8 @@ export function GlassChatPanel() {
   }, [messages, isStreaming]);
 
   const welcomeMsg = language === 'vi'
-    ? 'Xin chào! Mình là Nàng Tấm — hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!'
-    : "Hi! I'm Nàng Tấm — your Hanoi local friend. Ask me anything about the city!";
+    ? 'Xin chào! Mình là Nàng Tấm, hướng dẫn viên Hà Nội của bạn. Hỏi mình bất cứ điều gì về thủ đô nhé!'
+    : "Hi! I'm Nàng Tấm, your Hanoi local friend. Ask me anything about the city!";
 
   const suggestions = language === 'vi'
     ? ['Phở nào ngon ở Hà Nội?', 'Lên lịch 1 ngày ở phố cổ', 'Hồ Gươm có gì hay?', 'Cách đi từ sân bay về trung tâm?']

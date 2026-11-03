@@ -1,4 +1,4 @@
-import { feedSpeech, isVoiceBudgetExhausted, revealLimit, sentenceCut, setSpeechEnabled, stopSpeech } from '../tts';
+import { feedSpeech, isVoiceBudgetExhausted, isVoiceMuted, playSpeechUrl, revealLimit, sentenceCut, setSpeechEnabled, setVoiceMuted, stopSpeech } from '../tts';
 import { speechChunks } from '../speechChunks';
 import { DEMO_ANSWERS } from '../../content/demoChat';
 
@@ -77,6 +77,24 @@ describe('feedSpeech', () => {
     feedSpeech('m3', a + 'Sáng sớm người ta đi bộ quanh hồ.', true);
     expect(bodies).toEqual([a.trim()]);
     expect(revealLimit('m3')).toBeNull();
+  });
+
+  it('tắt giọng ⇒ dừng câu đang đọc, không gọi TTS, chữ không bị ghìm; nhớ lựa chọn; bật lại ⇒ câu sau đọc', async () => {
+    const a = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. ';
+    feedSpeech('mu1', a, false);
+    expect(revealLimit('mu1')).toBe(0);
+    setVoiceMuted(true);
+    expect(isVoiceMuted()).toBe(true);
+    expect(window.localStorage.getItem('vitale.voiceMuted')).toBe('1');
+    expect(revealLimit('mu1')).toBeNull();
+    feedSpeech('mu2', a, true);
+    expect(revealLimit('mu2')).toBeNull();
+    await expect(playSpeechUrl('greeting', '/audio/x.mp3')).resolves.toBe(true);
+    expect(bodies).toEqual([a.trim()]);
+    setVoiceMuted(false);
+    expect(window.localStorage.getItem('vitale.voiceMuted')).toBe('0');
+    feedSpeech('mu3', a, true);
+    expect(bodies).toEqual([a.trim(), a.trim()]);
   });
 
   // V4-07: đoạn gửi đi không phụ thuộc tốc độ chữ đến ⇒ khớp bảng MP3 tĩnh do script sinh bằng speechChunks.

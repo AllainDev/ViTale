@@ -23,7 +23,7 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
     if (initialValue) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- điền sẵn ô nhập khi prop initialValue đổi (gợi ý được chọn)
       setText(initialValue);
-      inputRef.current?.focus();
+      inputRef.current?.focus({ preventScroll: true });
     }
   }, [initialValue]);
 
@@ -85,10 +85,11 @@ export function CompanionInput({ onSend, initialValue = '' }: CompanionInputProp
           placeholder={placeholder}
           disabled={isStreaming}
           aria-label={inputLabel}
+          // Điện thoại 16 px: chữ < 16 px ⇒ iPhone tự phóng to trang khi chạm ô nhập và không thu lại sau khi đóng bàn phím.
           className="flex-1 min-w-0 px-3 py-2.5 bg-transparent
                      text-muc dark:text-kem
                      placeholder:text-chu-phu/70 dark:placeholder:text-kem/40
-                     focus:outline-none disabled:opacity-50 text-sm"
+                     focus:outline-none disabled:opacity-50 text-base sm:text-sm"
         />
         <button
           onClick={handleSend}

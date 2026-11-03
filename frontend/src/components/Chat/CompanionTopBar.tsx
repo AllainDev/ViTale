@@ -1,6 +1,8 @@
 'use client';
-import { Menu, Sun, Moon } from 'lucide-react';
+import { useSyncExternalStore } from 'react';
+import { Menu, Sun, Moon, Volume2, VolumeX } from 'lucide-react';
 import { useTheme } from '@/context/ThemeContext';
+import { isSpeechPlaying, isVoiceMuted, setVoiceMuted, subscribeSpeech } from '@/lib/tts';
 import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
 import { DollSwitcher } from './DollSwitcher';
@@ -16,6 +18,8 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
   const { language } = useChat();
   const tc = tr(language).chat;
   const isDark = theme === 'dark';
+  const muted = useSyncExternalStore(subscribeSpeech, isVoiceMuted, () => false);
+  const speaking = useSyncExternalStore(subscribeSpeech, isSpeechPlaying, () => false);
 
   const roundBtn =
     'w-10 h-10 rounded-full flex items-center justify-center ' +
@@ -42,6 +46,32 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
         <DollSwitcher onScanMore={() => navigateTo(`${pathFor(language, 'assistant')}?scan=1`)} />
       </div>
 
+      <div className="flex items-center gap-2">
+      {/* Bật / tắt giọng Nàng Tấm: tắt thì chỉ còn chữ (không gọi TTS). 40 px như nút menu (đủ lớn để chạm trên điện thoại);
+          đang nói ⇒ vòng sóng nhẹ (biết bấm đây để tắt); đã tắt ⇒ nền hồng + loa gạch. Tailwind 4: hover chỉ áp trên máy có chuột (điện thoại
+          chạm xong không bị "dính" màu hover). */}
+      <button
+        onClick={() => setVoiceMuted(!muted)}
+        aria-label={muted ? tc.unmuteVoice : tc.muteVoice}
+        aria-pressed={muted}
+        title={muted ? tc.unmuteVoice : tc.muteVoice}
+        data-testid="voice-toggle"
+        className={
+          'relative w-10 h-10 rounded-full flex items-center justify-center border shadow-sm backdrop-blur ' +
+          'transition-all active:scale-90 touch-manipulation select-none ' +
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50 ' +
+          (muted
+            ? 'bg-hong-sen/10 dark:bg-hong-sen/20 border-hong-sen/60 text-hong-sen dark:text-hong-phan'
+            : 'bg-white/80 dark:bg-white/10 border-hong-phan/70 dark:border-white/15 text-muc dark:text-kem ' +
+              'hover:text-hong-sen hover:border-hong-sen/60 dark:hover:text-hong-phan')
+        }
+      >
+        {speaking && !muted && (
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-hong-sen/50 animate-ping motion-reduce:hidden" />
+        )}
+        {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
+      </button>
+
       {/* Công tắc sáng/tối */}
       <button
         onClick={toggleTheme}
@@ -64,6 +94,7 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
           {isDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
         </span>
       </button>
+      </div>
     </div>
   );
 }

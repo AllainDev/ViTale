@@ -39,6 +39,18 @@ describe('CompanionChatOverlay', () => {
     expect(screen.getByText(/Phở nào ngon/i)).toBeInTheDocument();
   });
 
+  it('thành viên: chip đầu "Nàng Tấm làm được gì?" trả lời soạn sẵn (không gửi AI)', () => {
+    const sendMessage = jest.fn();
+    const onSuggestionClick = jest.fn();
+    useChatMock.mockReturnValue({ messages: [], isStreaming: false, language: 'vi', quota: { mode: 'member_trial' }, sendMessage } as never);
+    render(<CompanionChatOverlay onSuggestionClick={onSuggestionClick} />);
+    const chip = screen.getByTestId('about-tam-chip');
+    expect(chip).toHaveTextContent('Nàng Tấm làm được gì?');
+    act(() => { chip.click(); });
+    expect(sendMessage).toHaveBeenCalledWith('Nàng Tấm làm được gì?', expect.stringContaining('Kể chuyện lịch sử'));
+    expect(onSuggestionClick).not.toHaveBeenCalled();
+  });
+
   it('V3-024: khách (guest_demo) chỉ thấy lời chào, chip gợi ý nhường chỗ cho chip demo', () => {
     useChatMock.mockReturnValue({
       messages: [],

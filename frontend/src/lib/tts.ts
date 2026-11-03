@@ -168,7 +168,7 @@ export function revealLimit(id: string): number | null {
 /** `language` = ngôn ngữ CÂU TRẢ LỜI (server gửi qua SSE meta, có thể khác ngôn ngữ trang) ⇒ đọc đúng giọng. */
 export function feedSpeech(id: string, text: string, done: boolean, language = 'vi'): void {
   // Không ở màn chat, hoặc câu trả lời này đã bị dừng đọc (rời màn rồi quay lại) ⇒ không đọc (lại từ đầu).
-  if (!enabled || id === silenced) return;
+  if (!enabled || muted || id === silenced) return;
   text = speakablePart(text);
   if (!live || live.id !== id) {
     stopSpeech();
@@ -188,6 +188,26 @@ export function feedSpeech(id: string, text: string, done: boolean, language = '
   }
   if (done) l.done = true;
   if (l.queue.length > 0) void pump(l);
+  else notify();
+}
+
+/**
+ * Khách tắt giọng (nút loa ở thanh trên màn chat) ⇒ không đọc, không gọi TTS; chữ vẫn gõ dần như thường.
+ * Tắt giữa chừng ⇒ dừng câu đang đọc, chữ chạy nốt. Nhớ qua localStorage (lỗi / chế độ riêng tư ⇒ mặc định bật).
+ */
+const MUTE_KEY = 'vitale.voiceMuted';
+let muted = (() => {
+  try { return typeof window !== 'undefined' && window.localStorage.getItem(MUTE_KEY) === '1'; } catch { return false; }
+})();
+
+export function isVoiceMuted(): boolean {
+  return muted;
+}
+
+export function setVoiceMuted(on: boolean): void {
+  muted = on;
+  try { window.localStorage.setItem(MUTE_KEY, on ? '1' : '0'); } catch { /* private mode */ }
+  if (on) stopSpeech();
   else notify();
 }
 
@@ -232,6 +252,7 @@ function playUntilEnd(l: Live, chunk: Chunk, url: string): Promise<void> {
  * tương tác với trang — caller thử lại sau cú click/phím đầu tiên.
  */
 export async function playSpeechUrl(id: string, url: string): Promise<boolean> {
+  if (muted) return true; // đã tắt giọng ⇒ coi như phát xong, caller không thử lại
   stopSpeech();
   setCurrent({ id, state: 'loading' });
   try {

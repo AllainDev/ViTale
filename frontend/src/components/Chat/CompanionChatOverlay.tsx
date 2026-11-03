@@ -8,6 +8,8 @@ import { isVoiceBudgetExhausted, revealLimit, setSpeechEnabled, stopSpeech, subs
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 import { DishGallery, splitDishImages } from './DishImages';
+import { Sparkles } from 'lucide-react';
+import { ABOUT_TAM_ANSWER, ABOUT_TAM_CHAT } from '../../content/demoChat';
 
 interface CompanionChatOverlayProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -108,7 +110,7 @@ function ThinkingDots() {
 }
 
 export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlayProps) {
-  const { messages, isStreaming, language, quota } = useChat();
+  const { messages, isStreaming, language, quota, sendMessage } = useChat();
   // V3-024: khách (hoặc chưa biết quota) đã có 3 chip demo của GuestDemo ở đáy khung — chỉ thành viên mới thấy chip gợi ý,
   // tránh 2 hàng chip chồng nhau (bấm gợi ý khi là khách còn bị 401).
   const showSuggestions = !!quota && quota.mode !== 'guest_demo';
@@ -193,6 +195,22 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
           {/* Gợi ý câu hỏi */}
           {/* Điện thoại: 1 hàng vuốt ngang (7 chip xếp dọc che hết nhân vật); sm+: xuống dòng. */}
           {showSuggestions && <div className="-mx-3 mt-1 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
+            {/* Chip đầu: Nàng Tấm làm được gì (trả lời soạn sẵn, không tốn lượt hỏi) */}
+            <button
+              onClick={() => { void sendMessage(ABOUT_TAM_CHAT[language === 'en' ? 'en' : 'vi'], ABOUT_TAM_ANSWER[language === 'en' ? 'en' : 'vi']); }}
+              data-testid="about-tam-chip"
+              className="mai-bubble-in shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium rounded-full
+                         bg-white/95 dark:bg-white/10 backdrop-blur
+                         border border-hong-sen/50 dark:border-hong-phan/40
+                         text-muc dark:text-kem
+                         hover:bg-hong-nhat hover:-translate-y-0.5 hover:shadow-md
+                         dark:hover:bg-hong-sen/20
+                         transition-all duration-200 touch-manipulation
+                         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-hong-sen" aria-hidden="true" />
+              {ABOUT_TAM_CHAT[language === 'en' ? 'en' : 'vi']}
+            </button>
             {suggestions.map((s, i) => (
               <button
                 key={i}

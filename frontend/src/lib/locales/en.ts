@@ -690,7 +690,7 @@ export const en: Messages = {
     // V4-05: question typed before signing in — one tap to ask.
     pending: { title: "Your question", ask: "Ask Nàng Tấm", dismiss: "Dismiss" },
     minutesAgo: "{n} min ago",
-    welcome: "Hi! I'm Nàng Tấm — your local guide to Hanoi. Ask me anything about the city!",
+    welcome: "Hi! I'm Nàng Tấm, your local guide to Hanoi. Ask me anything about the city!",
     suggestion1: "Where's the best phở in Hanoi?",
     suggestion2: "Plan a day in the Old Quarter",
     suggestion3: "Tell me the legend of Hoàn Kiếm Lake!",
@@ -724,6 +724,9 @@ export const en: Messages = {
     share: "Share",
     inputPlaceholder: "Ask Nàng Tấm about Hanoi…",
     send: "Send",
+    muteVoice: "Mute Nàng Tấm",
+    unmuteVoice: "Unmute Nàng Tấm",
+    qrStickerAlt: "Nàng Tấm holding a QR code: scan to open vitale.com.vn on your phone",
     inputPlaceholderLocked: "Please log in to chat with Nàng Tấm",
     loginToChat: "Sign in to chat",
     signIn: "Sign in",
