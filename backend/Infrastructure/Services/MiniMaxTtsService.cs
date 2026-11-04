@@ -18,6 +18,13 @@ public class MiniMaxTtsService : ITextToSpeechService
     private readonly ILogger<MiniMaxTtsService> _logger;
     private readonly string _model = Environment.GetEnvironmentVariable("MINIMAX_TTS_MODEL") ?? "speech-2.6-turbo";
     private readonly string _voice = Environment.GetEnvironmentVariable("MINIMAX_TTS_VOICE") ?? "Vietnamese_kindhearted_girl";
+    /// <summary>Tốc độ đọc (MiniMax nhận 0.5–2). Chủ dự án 05/11: 1.1 — nhanh hơn một chút. MP3 tĩnh sinh cùng tốc độ.</summary>
+    private readonly double _speed = Speed(Environment.GetEnvironmentVariable("MINIMAX_TTS_SPEED"));
+
+    internal static double Speed(string? raw) =>
+        double.TryParse(raw, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v)
+            ? Math.Clamp(v, 0.5, 2.0)
+            : 1.1;
 
     public MiniMaxTtsService(IHttpClientFactory factory, ILogger<MiniMaxTtsService> logger)
     {
@@ -42,7 +49,7 @@ public class MiniMaxTtsService : ITextToSpeechService
                 // "auto" với giọng tiếng Việt đọc "1934" thành "một nghìn chín trăm…" cả trong câu tiếng Anh.
                 language_boost = language switch { "en" => "English", "vi" => "Vietnamese", _ => "auto" },
                 output_format = "hex",
-                voice_setting = new { voice_id = _voice, speed = 1.0, vol = 1.0, pitch = 0 },
+                voice_setting = new { voice_id = _voice, speed = _speed, vol = 1.0, pitch = 0 },
                 audio_setting = new { sample_rate = 24000, bitrate = 64000, format = "mp3", channel = 1 },
             }),
         };

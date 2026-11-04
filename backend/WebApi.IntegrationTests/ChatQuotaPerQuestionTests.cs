@@ -15,13 +15,22 @@ namespace WebApi.IntegrationTests;
 /// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập ngang Premium (chủ dự án chốt 01/11, trước 3), Premium / chủ búp bê 50.
 /// </summary>
 [Collection("api")]
-public class ChatQuotaPerQuestionTests
+public class ChatQuotaPerQuestionTests : IDisposable
 {
     private const int MemberLimit = PremiumLimit; // 01/11: tài khoản đăng nhập ngang Premium
     private const int PremiumLimit = 50;
     private const int LongAnswerTokens = 15000; // > CHAT_TOKENS_PER_QUESTION (5000) ⇒ trước đây trừ 3 lượt
+    /// <summary>05/11: mặc định tạm không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ các test hạn mức bật lại hạn mức.</summary>
+    private const string Unlimited = "CHAT_UNLIMITED_MEMBERS";
     private readonly ViTaleApiFactory _factory;
-    public ChatQuotaPerQuestionTests(ViTaleApiFactory factory) => _factory = factory;
+    private readonly Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> _limited;
+    public ChatQuotaPerQuestionTests(ViTaleApiFactory factory)
+    {
+        _factory = factory;
+        _limited = factory.WithWebHostBuilder(b => b.UseSetting(Unlimited, "false"));
+    }
+
+    public void Dispose() => _limited.Dispose();
 
     private Task<Traveler> MemberAsync() => _factory.WithDbAsync(async db =>
     {
@@ -37,7 +46,7 @@ public class ChatQuotaPerQuestionTests
 
     private async Task<T> WithQuotaAsync<T>(Func<IChatQuotaService, Task<T>> action, IServiceProvider? services = null)
     {
-        using var scope = (services ?? _factory.Services).CreateScope();
+        using var scope = (services ?? _limited.Services).CreateScope();
         return await action(scope.ServiceProvider.GetRequiredService<IChatQuotaService>());
     }
 
@@ -57,7 +66,7 @@ public class ChatQuotaPerQuestionTests
         var t = await MemberAsync();
         // MemberLimit câu × 15.000 token sát ngân sách hệ thống mặc định (800.000) ⇒ nới riêng cho test này.
         // DB dùng chung cả collection ⇒ trả lại tổng token hệ thống sau test, kẻo các test sau gặp CHAT_BUDGET_EXHAUSTED.
-        using var host = _factory.WithWebHostBuilder(b => b.UseSetting("CHAT_GLOBAL_DAILY_TOKENS", "1000000000"));
+        using var host = _factory.WithWebHostBuilder(b => b.UseSetting(Unlimited, "false").UseSetting("CHAT_GLOBAL_DAILY_TOKENS", "1000000000"));
         var day = ChatQuotaService.VnToday(DateTime.UtcNow).Day;
         var globalBefore = await _factory.WithDbAsync(db => db.ChatDailyUsages
             .Where(r => r.TravelerId == ChatDailyUsage.GlobalTravelerId && r.Day == day).Select(r => r.Tokens).FirstOrDefaultAsync());

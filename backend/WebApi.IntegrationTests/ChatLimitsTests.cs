@@ -59,6 +59,8 @@ public class ChatLimitsTests
             // Ghim hạn mức để các test cơ chế không phụ thuộc mặc định sản phẩm (khách 3 / thường 10 / Premium 30).
             b.UseSetting("CHAT_MEMBER_DAILY_LIMIT", "5");
             b.UseSetting("CHAT_PREMIUM_DAILY_LIMIT", "50");
+            // Mặc định sản phẩm tạm thời là không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ các test hạn mức bật lại giới hạn.
+            b.UseSetting("CHAT_UNLIMITED_MEMBERS", "false");
             foreach (var (k, v) in settings) b.UseSetting(k, v);
             b.ConfigureTestServices(s =>
             {
@@ -292,6 +294,26 @@ public class ChatLimitsTests
             if (i == 3) (await Code(res)).Should().Be("CHAT_IP_LIMIT_REACHED");
         }
         statuses.Should().Equal(HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
+    public async Task UnlimitedMembers_NoQuestionLimit_NoIpLimit_QuotaHasNoNumbers()
+    {
+        // Tạm thời (05/11): đã đăng nhập thì hỏi không giới hạn; nhiều tài khoản chung wifi (buổi demo) không bị 429.
+        using var host = Host(new FakeProvider(), ("CHAT_UNLIMITED_MEMBERS", "true"), ("CHAT_MEMBER_DAILY_LIMIT", "2"));
+        var ip = $"10.{Random.Shared.Next(255)}.{Random.Shared.Next(255)}.{Random.Shared.Next(1, 255)}";
+        for (var a = 0; a < 4; a++)
+        {
+            var (client, _) = await ChatTestAuth.RegisteredClientAsync(host);
+            client.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, ip);
+            for (var i = 0; i < 3; i++)
+                (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK, $"tài khoản {a + 1}, câu {i + 1}");
+            if (a > 0) continue;
+            var quota = await Json(await client.GetAsync("/api/v1/chat/quota"));
+            quota.GetProperty("mode").GetString().Should().Be("member_trial");
+            quota.GetProperty("limit").ValueKind.Should().Be(JsonValueKind.Null, "FE không hiện \"còn N lượt\", không khoá");
+            quota.GetProperty("remaining").ValueKind.Should().Be(JsonValueKind.Null);
+        }
     }
 
     [Fact]

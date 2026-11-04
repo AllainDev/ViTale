@@ -1,7 +1,9 @@
 /**
  * Dòng ảnh món do server gắn cuối câu trả lời (backend DishImages.cs):
  *   🍽 [![phở](/dishes/pho.webp "Phở — Ảnh: Andy Li, CC0, Wikimedia Commons")](https://commons.wikimedia.org/wiki/File:…)
- * Tách khỏi phần chữ để hiện thành hàng ảnh nhỏ có ghi công tác giả, thay vì ảnh markdown to.
+ * Tách khỏi phần chữ để hiện thành hàng ảnh nhỏ, thay vì ảnh markdown to.
+ * Không in dòng "Ảnh: tác giả, giấy phép" dưới ảnh (chủ dự án: rối mắt). Ghi công vẫn đủ theo CC BY / BY-SA:
+ * bấm ảnh mở trang Wikimedia Commons của ảnh (tác giả + giấy phép), rê chuột hiện tooltip.
  */
 export interface DishImage {
   name: string;
@@ -25,22 +27,16 @@ export function DishGallery({ images }: { images: DishImage[] }) {
   if (images.length === 0) return null;
   return (
     <div className="mt-2 flex flex-wrap gap-2">
-      {images.map((img) => {
-        const credit = img.caption.split(' — ').slice(1).join(' — ');
-        return (
-          <figure key={img.src} className="w-32">
-            <a href={img.page} target="_blank" rel="noopener noreferrer" title={img.caption}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh 320×240 webp đã nén sẵn */}
-              <img src={img.src} alt={img.name} width={128} height={96} loading="lazy"
-                   className="h-24 w-32 rounded-lg object-cover ring-1 ring-hong-phan/50 dark:ring-white/15" />
-            </a>
-            <figcaption className="mt-0.5 text-[11px] leading-tight">
-              <span className="font-semibold capitalize">{img.name}</span>
-              {credit && <span className="block text-chu-phu dark:text-kem/60 truncate" title={credit}>{credit}</span>}
-            </figcaption>
-          </figure>
-        );
-      })}
+      {images.map((img) => (
+        <figure key={img.src} className="w-32">
+          <a href={img.page} target="_blank" rel="noopener noreferrer" title={img.caption}>
+            {/* eslint-disable-next-line @next/next/no-img-element -- ảnh tĩnh 320×240 webp đã nén sẵn */}
+            <img src={img.src} alt={img.name} width={128} height={96} loading="lazy"
+                 className="h-24 w-32 rounded-lg object-cover ring-1 ring-hong-phan/50 dark:ring-white/15" />
+          </a>
+          <figcaption className="mt-0.5 text-[11px] leading-tight font-semibold capitalize">{img.name}</figcaption>
+        </figure>
+      ))}
     </div>
   );
 }

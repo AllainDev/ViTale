@@ -6,7 +6,7 @@ export { sentenceCut };
 
 /**
  * Giọng Nàng Tấm. Câu trả lời được đọc MỘT lần: chữ stream về tới đâu, câu nào đã trọn thì gửi TTS câu đó
- * (tải song song), phát lần lượt. Chữ trên màn hình ghìm theo giọng (revealLimit) ⇒ chữ và giọng đi cùng nhau.
+ * (tải song song), phát lần lượt. Chữ KHÔNG chờ giọng (chủ dự án 05/11): chữ gõ ra như thường, giọng đọc theo sau.
  * Không có nút nghe lại (mỗi lần đọc là một lần gọi TTS trả phí).
  */
 export type SpeechState = 'idle' | 'loading' | 'playing';
@@ -63,18 +63,14 @@ export function isSpeechBusy(): boolean {
 
 // ── Đọc trực tiếp theo câu (cắt câu: lib/speechChunks.ts) ───────────────────
 
-interface Chunk { start: number; end: number; url: Promise<string | null> }
 interface Live {
   id: string;
   offset: number;
-  queue: Chunk[];
+  /** URL audio của từng câu (đang tải song song), phát theo thứ tự. */
+  queue: Promise<string | null>[];
   pumping: boolean;
   urls: string[];
-  /** Chữ được hiện tới đâu: hết câu đã đọc xong (câu đang đọc thì hiện dần theo thời gian phát). */
-  revealed: number;
-  playing: { start: number; end: number; audio: HTMLAudioElement } | null;
-  done: boolean;
-  /** Trình duyệt chặn autoplay ⇒ không ghìm chữ nữa. */
+  /** Trình duyệt chặn autoplay ⇒ thôi đọc câu trả lời này. */
   blocked: boolean;
 }
 let live: Live | null = null;
@@ -121,21 +117,18 @@ async function pump(l: Live) {
   l.pumping = true;
   while (live === l && l.queue.length > 0) {
     if (!current || current.id !== l.id) setCurrent({ id: l.id, state: 'loading' });
-    const chunk = l.queue.shift()!;
-    const url = await chunk.url;
+    const url = await l.queue.shift()!;
     if (live !== l) break;
-    if (!url) { l.revealed = chunk.end; notify(); continue; } // câu lỗi TTS ⇒ hiện chữ, đọc tiếp câu sau
+    if (!url) continue; // câu lỗi TTS ⇒ đọc tiếp câu sau
     l.urls.push(url);
     try {
-      await playUntilEnd(l, chunk, url);
+      await playUntilEnd(l, url);
     } catch {
-      // trình duyệt chặn autoplay ⇒ thôi đọc câu trả lời này, chữ hiện bình thường
+      // trình duyệt chặn autoplay ⇒ thôi đọc câu trả lời này
       l.blocked = true;
       notify();
       break;
     }
-    l.revealed = chunk.end;
-    l.playing = null;
   }
   l.pumping = false;
   if (live === l && l.queue.length === 0 && current?.id === l.id) {
@@ -145,21 +138,6 @@ async function pump(l: Live) {
 }
 
 function notify() { listeners.forEach((fn) => fn()); }
-
-/**
- * Chữ của câu trả lời `id` được hiện tới ký tự nào để đi cùng giọng đọc; null = không ghìm (hiện hết).
- * Câu đang đọc: hiện dần theo tỉ lệ thời gian đã phát.
- */
-export function revealLimit(id: string): number | null {
-  const l = live;
-  if (!l || l.id !== id || l.blocked) return null;
-  if (l.done && !l.playing && l.queue.length === 0 && !l.pumping) return null;
-  const p = l.playing;
-  if (!p) return l.revealed;
-  const d = p.audio.duration;
-  const frac = Number.isFinite(d) && d > 0 ? Math.min(1, p.audio.currentTime / d) : 0;
-  return Math.round(p.start + (p.end - p.start) * frac);
-}
 
 /**
  * Gọi mỗi khi nội dung câu trả lời `id` thay đổi; `done` = đã stream xong.
@@ -172,7 +150,7 @@ export function feedSpeech(id: string, text: string, done: boolean, language = '
   text = speakablePart(text);
   if (!live || live.id !== id) {
     stopSpeech();
-    live = { id, offset: 0, queue: [], pumping: false, urls: [], revealed: 0, playing: null, done: false, blocked: false };
+    live = { id, offset: 0, queue: [], pumping: false, urls: [], blocked: false };
   }
   const l = live;
   // Bản sửa của server có thể làm ngắn chữ ⇒ không lùi offset, chỉ đọc phần mới.
@@ -180,15 +158,11 @@ export function feedSpeech(id: string, text: string, done: boolean, language = '
     const rest = text.slice(l.offset);
     const cut = sentenceCut(rest, done);
     if (cut === 0) break;
-    const start = l.offset;
     l.offset += cut;
     const chunk = rest.slice(0, cut).trim();
-    if (chunk) l.queue.push({ start, end: l.offset, url: fetchTts(id, chunk, language) });
-    else l.revealed = Math.max(l.revealed, l.offset);
+    if (chunk) l.queue.push(fetchTts(id, chunk, language));
   }
-  if (done) l.done = true;
   if (l.queue.length > 0) void pump(l);
-  else notify();
 }
 
 /**
@@ -231,18 +205,14 @@ export function stopSpeech(): void {
   else notify();
 }
 
-function playUntilEnd(l: Live, chunk: Chunk, url: string): Promise<void> {
+function playUntilEnd(l: Live, url: string): Promise<void> {
   return new Promise((resolve, reject) => {
     const a = player();
     a.src = url;
     audio = a;
-    l.playing = { start: chunk.start, end: chunk.end, audio: a };
     a.onended = () => resolve();
     a.onerror = () => resolve();
     a.onpause = () => resolve(); // stopSpeech() ⇒ pause ⇒ vòng phát thoát ra
-    // Báo mỗi khung hình (không dùng timeupdate ~4 lần/giây ⇒ chữ nhảy từng cục) ⇒ chữ chạy đều theo giọng.
-    const tick = () => { if (audio !== a || a.paused || a.ended) return; notify(); requestAnimationFrame(tick); };
-    a.onplaying = () => requestAnimationFrame(tick);
     a.play().then(() => { if (audio === a) setCurrent({ id: l.id, state: 'playing' }); }, reject);
   });
 }
@@ -258,7 +228,6 @@ export async function playSpeechUrl(id: string, url: string): Promise<boolean> {
   try {
     const a = player();
     a.onpause = null; // handler của lần đọc câu trả lời trước
-    a.onplaying = null;
     a.src = url;
     audio = a;
     a.onended = () => { if (audio === a) stopSpeech(); };

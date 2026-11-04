@@ -34,12 +34,14 @@ describe('splitDishImages', () => {
 });
 
 describe('DishGallery', () => {
-  it('renders thumbnails linking to Commons with attribution', () => {
+  it('renders thumbnails linking to Commons; credit only in the link tooltip, not printed under the image', () => {
     render(<DishGallery images={splitDishImages(ANSWER).images} />);
     const img = screen.getByAltText('phở');
     expect(img).toHaveAttribute('src', '/dishes/pho.webp');
     expect(img.closest('a')).toHaveAttribute('href', 'https://commons.wikimedia.org/wiki/File:Pho.jpg');
-    expect(screen.getByText('Ảnh: Andy Li, CC0, Wikimedia Commons')).toBeInTheDocument();
+    expect(img.closest('a')).toHaveAttribute('title', 'Phở — Ảnh: Andy Li, CC0, Wikimedia Commons');
+    expect(screen.queryByText(/Ảnh: Andy Li/)).not.toBeInTheDocument();
+    expect(screen.getByText('phở')).toBeInTheDocument();
     expect(screen.getByAltText('bún chả')).toBeInTheDocument();
   });
 

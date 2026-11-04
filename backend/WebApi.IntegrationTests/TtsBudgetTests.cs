@@ -95,10 +95,25 @@ public class TtsBudgetTests
     }
 
     [Fact]
+    public async Task UnlimitedMembers_IgnorePerUserCap_StillCountChars()
+    {
+        // Tạm thời không giới hạn lượt ⇒ giọng đọc không tắt giữa chừng vì trần ký tự theo người.
+        var tts = new FakeTts();
+        using var host = Host(tts, ("TTS_DAILY_CHARS_PER_USER", "100"), ("CHAT_UNLIMITED_MEMBERS", "true"));
+        var (client, id) = await ChatTestAuth.RegisteredClientAsync(host);
+        var text = Text('a', 60);
+
+        (await Speak(client, text)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Speak(client, text)).StatusCode.Should().Be(HttpStatusCode.OK);
+        tts.Calls.Should().Be(2);
+        (await TtsCharsAsync(host, id)).Should().Be(120);
+    }
+
+    [Fact]
     public async Task PerUserCap_Exceeded_Returns429_ScopeUser()
     {
         var tts = new FakeTts();
-        using var host = Host(tts, ("TTS_DAILY_CHARS_PER_USER", "100"));
+        using var host = Host(tts, ("TTS_DAILY_CHARS_PER_USER", "100"), ("CHAT_UNLIMITED_MEMBERS", "false"));
         var (client, id) = await ChatTestAuth.RegisteredClientAsync(host);
         var text = Text('a', 60);
 
@@ -141,7 +156,7 @@ public class TtsBudgetTests
     public async Task ConcurrentRequests_NeverExceedCap()
     {
         var tts = new FakeTts();
-        using var host = Host(tts, ("TTS_DAILY_CHARS_PER_USER", "100"));
+        using var host = Host(tts, ("TTS_DAILY_CHARS_PER_USER", "100"), ("CHAT_UNLIMITED_MEMBERS", "false"));
         var (client, id) = await ChatTestAuth.RegisteredClientAsync(host);
         var text = Text('c', 20);
 

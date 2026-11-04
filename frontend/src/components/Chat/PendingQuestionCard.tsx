@@ -9,7 +9,7 @@ const btn = 'min-h-11 rounded-full px-4 text-xs font-semibold touch-manipulation
 
 /**
  * V4-05 (F12): câu khách gõ trước khi đăng nhập — hiện thẻ trên ô nhập, KHÔNG tự gửi.
- * Bấm "Hỏi Nàng Tấm" là thao tác của người dùng ⇒ trình duyệt cho phát giọng đọc, chữ chạy theo giọng.
+ * Bấm "Hỏi Nàng Tấm" là thao tác của người dùng ⇒ trình duyệt cho phát giọng đọc.
  */
 export function PendingQuestionCard() {
   const { pendingQuestion, quota, language, isStreaming, askPendingQuestion, dismissPendingQuestion } = useChat();

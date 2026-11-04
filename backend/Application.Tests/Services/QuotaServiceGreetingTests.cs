@@ -73,6 +73,17 @@ public class QuotaServiceGreetingTests
         await provider.DidNotReceive().CompleteAsync(Arg.Any<ChatCompletionRequest>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Unlimited_NoNumbers_ReturnsFallback_WithoutCallingProvider()
+    {
+        // CHAT_UNLIMITED_MEMBERS: Limit/Remaining null ⇒ không phải "hết lượt", không đốt token.
+        var (svc, provider, id) = Build(Registered(), new ChatQuotaDto("member_trial", null, null, null, null, false));
+
+        await svc.GenerateGreetingAsync(id, "vi", CancellationToken.None);
+
+        await provider.DidNotReceive().CompleteAsync(Arg.Any<ChatCompletionRequest>(), Arg.Any<CancellationToken>());
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("   \n  ")]

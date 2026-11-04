@@ -17,7 +17,8 @@ namespace Infrastructure.Services;
 /// <c>CHAT_TOKENS_PER_QUESTION</c> = mức giữ chỗ token khi chưa biết số thật, không quyết định số lượt.
 /// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
 /// Env: CHAT_MEMBER_DAILY_LIMIT (= Premium) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
-/// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (800000).
+/// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (800000) ·
+/// CHAT_UNLIMITED_MEMBERS (true — TẠM THỜI 11/2026: đã đăng nhập thì không giới hạn số câu; đặt false để bật lại hạn mức).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
 {
@@ -40,6 +41,7 @@ public class ChatQuotaService : IChatQuotaService
     private readonly TimeSpan _window;
     private readonly int _accountsPerIp;
     private readonly int _globalTokens;
+    private readonly bool _unlimited;
 
     public ChatQuotaService(
         IChatQuotaUsageRepository quota,
@@ -63,6 +65,9 @@ public class ChatQuotaService : IChatQuotaService
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
         _accountsPerIp = config.GetValue<int?>("CHAT_FREE_ACCOUNTS_PER_IP") ?? 3;
         _globalTokens = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 800000;
+        // Chủ dự án (05/11): tạm cho khách đã đăng nhập hỏi không giới hạn. Vẫn giữ: xác minh email, ngân sách token toàn hệ thống,
+        // rate limit theo phút (Program.cs). Lượt vẫn được đếm (thống kê) nhưng không chặn.
+        _unlimited = config.GetValue<bool?>("CHAT_UNLIMITED_MEMBERS") ?? true;
     }
 
     /// <summary>Windows: "SE Asia Standard Time"; Linux: "Asia/Ho_Chi_Minh"; thiếu cả hai ⇒ UTC+7 cố định.</summary>
@@ -98,6 +103,8 @@ public class ChatQuotaService : IChatQuotaService
     {
         if (traveler is not { IsRegistered: true }) return new ChatQuotaDto(GuestDemo, null, null, null);
         var premium = await IsPremiumAsync(traveler.Id, ct);
+        // Không giới hạn ⇒ Limit/Remaining null: FE không hiện "còn N lượt", không bao giờ khoá.
+        if (_unlimited) return new ChatQuotaDto(premium ? Premium : MemberTrial, null, null, null, null, premium);
         var limit = premium ? _premiumLimit : _memberLimit;
         var (remaining, used, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, DateTime.UtcNow);
         return new ChatQuotaDto(premium ? Premium : MemberTrial, limit, remaining, resetAt, used, premium);
@@ -127,7 +134,8 @@ public class ChatQuotaService : IChatQuotaService
             if (!verified)
                 throw new AppException("CHAT_EMAIL_UNVERIFIED", 403, "Xác minh email để trò chuyện với Nàng Tấm.");
 
-            if (ipHash is not null && !await _quota.TryTouchIpAsync(ipHash, traveler.Id, _accountsPerIp, now, _window, ct))
+            // Không giới hạn lượt ⇒ farm tài khoản không được thêm gì; chặn theo IP chỉ làm khó cả nhóm khách chung wifi.
+            if (!_unlimited && ipHash is not null && !await _quota.TryTouchIpAsync(ipHash, traveler.Id, _accountsPerIp, now, _window, ct))
             {
                 _logger.LogWarning("CHAT_IP_LIMIT_REACHED traveler={Traveler}", traveler.Id);
                 throw new AppException("CHAT_IP_LIMIT_REACHED", 429,
@@ -136,7 +144,7 @@ public class ChatQuotaService : IChatQuotaService
             }
         }
 
-        var limit = premium ? _premiumLimit : _memberLimit;
+        var limit = _unlimited ? int.MaxValue : premium ? _premiumLimit : _memberLimit;
         if (await _quota.TryReserveAsync(traveler.Id, _tokensPerQuestion, limit, now, _window, ct) is null)
         {
             var (_, _, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, now);

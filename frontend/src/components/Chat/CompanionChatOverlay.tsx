@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useChat } from '@/context/ChatContext';
 import { useTypewriter } from '@/hooks/useTypewriter';
-import { isVoiceBudgetExhausted, revealLimit, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
+import { isVoiceBudgetExhausted, setSpeechEnabled, stopSpeech, subscribeSpeech } from '@/lib/tts';
 import { preprocessTables } from './markdownTable';
 import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer';
 import { DishGallery, splitDishImages } from './DishImages';
@@ -71,16 +71,16 @@ function TableOrSplitContent({ content }: { content: string }) {
 /** Câu trả lời của Mai: gõ dần nếu sinh ra cho câu hỏi vừa gửi, lịch sử thì hiện ngay. */
 // Thẻ action ([POINT]...) chỉ để điều khiển avatar — không hiển thị. Nhánh sau bỏ thẻ đang gõ dở ở cuối ("[PO").
 const ACTION_TAGS = /\s*\[(WAVE|SMILE|NOD|POINT|BOW|DANCE)\]|\s*\[[A-Z]{0,5}$/g;
+// Dòng "Nguồn: …" / "Source: …" (bài chấm vàng nón / áo, model đôi khi tự ghi) — dữ liệu cào, không cần hiện nguồn.
+const SOURCE_LINES = /\n*^[ \t]*(?:Nguồn|Sources?)\s*:[^\n]*$/gimu;
 
-function AssistantContent({ id, content, animate }: { id: string; content: string; animate: boolean }) {
-  // Đang đọc to câu trả lời này ⇒ chữ chỉ hiện tới chỗ giọng đã đọc (null = không ghìm).
-  const limit = useSyncExternalStore(subscribeSpeech, () => revealLimit(id), () => null);
-  const capped = limit == null ? content : content.slice(0, limit);
-  const raw = useTypewriter(capped, animate || limit != null);
+function AssistantContent({ content, animate }: { content: string; animate: boolean }) {
+  // Chữ không chờ giọng đọc (chủ dự án 05/11): gõ ra như thường, giọng đọc song song.
+  const raw = useTypewriter(content, animate);
   // Dòng ảnh món (🍽) hiện thành hàng ảnh khi đã gõ xong — đang gõ thì ẩn, không lộ markdown thô.
-  const { text, images } = splitDishImages(raw.replace(ACTION_TAGS, ''), raw.length < capped.length);
+  const { text, images } = splitDishImages(raw.replace(ACTION_TAGS, '').replace(SOURCE_LINES, ''), raw.length < content.length);
   const typed = text;
-  // Đang chờ giọng câu đầu ⇒ ba chấm trong bubble (không để bubble trống rồi chữ bật ra).
+  // Chưa có chữ (đang chờ stream) ⇒ ba chấm trong bubble (không để bubble trống rồi chữ bật ra).
   if (!typed.trim()) return <ThinkingDots />;
   // Chữ đậm đang gõ dở ("**Hà N") ⇒ đóng tạm để không hiện dấu ** rồi bật thành chữ đậm.
   const shown = preprocessTables((typed.match(/\*\*/g)?.length ?? 0) % 2 ? typed + '**' : typed);
@@ -245,7 +245,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             ) : (
               <>
                 {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
-                <AssistantContent id={m.id} content={m.content} animate={isStreaming && i === messages.length - 1} />
+                <AssistantContent content={m.content} animate={isStreaming && i === messages.length - 1} />
                 <VoiceLimitNote id={m.id} text={tc.voiceLimit} />
               </>
             )}

@@ -124,6 +124,18 @@ describe('CompanionChatOverlay', () => {
     expect(bubble.textContent).not.toMatch(/POINT|WAVE/);
   });
 
+  it('ẩn dòng "Nguồn: …" / "Source: …" (dữ liệu cào, không hiện nguồn)', () => {
+    useChatMock.mockReturnValue({
+      messages: [{ id: '3', role: 'assistant', content: 'Áo tứ thân có bốn thân vải.\n\nNguồn: vi.wikipedia.org/wiki/Áo_tứ_thân.\n[SMILE]' }] as never,
+      isStreaming: false,
+      language: 'vi',
+    });
+    render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
+    const bubble = screen.getByTestId('bubble-assistant');
+    expect(bubble).toHaveTextContent('Áo tứ thân có bốn thân vải.');
+    expect(bubble.textContent).not.toMatch(/Nguồn|wikipedia/);
+  });
+
   it('shows history answers in full immediately', () => {
     useChatMock.mockReturnValue({ messages: [{ id: '2', role: 'assistant', content: 'Câu trả lời cũ' }] as never, isStreaming: false, language: 'vi' });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);

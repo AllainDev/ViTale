@@ -97,6 +97,15 @@ public class ChatProviderChain : IChatProvider
                     }
 
                     if (!hasMore) yield break;
+                    // Chunk đầu đã là lỗi (vd MiniMax "HTTP 429: Token Plan usage limit reached") ⇒ chưa gửi gì cho khách,
+                    // còn provider sau thì thử tiếp; provider cuối thì để vòng ngoài báo "All providers failed".
+                    if (first && enumerator.Current.Kind == ChatStreamKind.Error && provider != _providers[^1])
+                    {
+                        _logger.LogWarning("Provider {Name} stream error before any content: {Err}. Trying next.",
+                            provider.Name, enumerator.Current.Delta);
+                        errors.Add(new InvalidOperationException(enumerator.Current.Delta ?? "stream error"));
+                        break;
+                    }
                     first = false;
                     yield return enumerator.Current;
                 }
@@ -125,10 +134,11 @@ public class ChatProviderChain : IChatProvider
     }
 
     /// <summary>
-    /// Only true network-level transient errors should trigger fallback.
-    /// HTTP 4xx errors (auth, bad request) are NOT retryable.
+    /// Lỗi mạng / timeout, HTTP 429 (rate limit, hết Token Plan MiniMax — code 2056) và 5xx ⇒ thử provider sau.
+    /// 4xx còn lại (auth, bad request) KHÔNG retry.
     /// </summary>
-    private static bool IsRetryable(Exception ex)
+    internal static bool IsRetryable(Exception ex)
         => ex is TaskCanceledException
-        || (ex is HttpRequestException hre && hre.StatusCode is null); // null = network-level, not HTTP error
+        || (ex is HttpRequestException hre && (hre.StatusCode is null // null = network-level, not HTTP error
+            || (int)hre.StatusCode == 429 || (int)hre.StatusCode >= 500));
 }

@@ -57,7 +57,11 @@ public class ChatController : BaseController
         IConfiguration config)
     {
         _dailyUsage = dailyUsage;
-        _ttsUserCap = config.GetValue<int?>("TTS_DAILY_CHARS_PER_USER") ?? 20000;
+        // Tạm không giới hạn lượt (CHAT_UNLIMITED_MEMBERS, ChatQuotaService) ⇒ bỏ cả trần ký tự giọng đọc theo người
+        // (không thì hỏi nhiều sẽ mất giọng giữa chừng); trần toàn hệ thống vẫn giữ.
+        _ttsUserCap = (config.GetValue<bool?>("CHAT_UNLIMITED_MEMBERS") ?? true)
+            ? int.MaxValue
+            : config.GetValue<int?>("TTS_DAILY_CHARS_PER_USER") ?? 20000;
         _ttsGlobalCap = config.GetValue<int?>("TTS_GLOBAL_DAILY_CHARS") ?? 300000;
         _errorLog = errorLog;
         _sessions = sessions;

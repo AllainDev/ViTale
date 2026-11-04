@@ -1,4 +1,4 @@
-import { feedSpeech, isVoiceBudgetExhausted, isVoiceMuted, playSpeechUrl, revealLimit, sentenceCut, setSpeechEnabled, setVoiceMuted, stopSpeech } from '../tts';
+import { feedSpeech, isSpeechBusy, isVoiceBudgetExhausted, isVoiceMuted, playSpeechUrl, sentenceCut, setSpeechEnabled, setVoiceMuted, stopSpeech } from '../tts';
 import { speechChunks } from '../speechChunks';
 import { DEMO_ANSWERS } from '../../content/demoChat';
 
@@ -59,12 +59,11 @@ describe('feedSpeech', () => {
     expect(JSON.parse(String(init.body)).language).toBe('en');
   });
 
-  it('chữ chờ giọng: chưa đọc câu nào ⇒ ghìm ở 0; câu trả lời khác hoặc đã dừng ⇒ không ghìm', () => {
+  it('đang đọc ⇒ bận; dừng ⇒ hết bận', () => {
     feedSpeech('m2', 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. Sáng sớm', false);
-    expect(revealLimit('m2')).toBe(0);
-    expect(revealLimit('khac')).toBeNull();
+    expect(isSpeechBusy()).toBe(true);
     stopSpeech();
-    expect(revealLimit('m2')).toBeNull();
+    expect(isSpeechBusy()).toBe(false);
   });
 
   it('rời màn chat ⇒ không đọc; câu đã bị dừng thì không đọc lại từ đầu', () => {
@@ -76,19 +75,19 @@ describe('feedSpeech', () => {
     setSpeechEnabled(true);
     feedSpeech('m3', a + 'Sáng sớm người ta đi bộ quanh hồ.', true);
     expect(bodies).toEqual([a.trim()]);
-    expect(revealLimit('m3')).toBeNull();
+    expect(isSpeechBusy()).toBe(false);
   });
 
-  it('tắt giọng ⇒ dừng câu đang đọc, không gọi TTS, chữ không bị ghìm; nhớ lựa chọn; bật lại ⇒ câu sau đọc', async () => {
+  it('tắt giọng ⇒ dừng câu đang đọc, không gọi TTS; nhớ lựa chọn; bật lại ⇒ câu sau đọc', async () => {
     const a = 'Hồ Gươm nằm giữa lòng Hà Nội, gắn với vua Lê Lợi. ';
     feedSpeech('mu1', a, false);
-    expect(revealLimit('mu1')).toBe(0);
+    expect(isSpeechBusy()).toBe(true);
     setVoiceMuted(true);
     expect(isVoiceMuted()).toBe(true);
     expect(window.localStorage.getItem('vitale.voiceMuted')).toBe('1');
-    expect(revealLimit('mu1')).toBeNull();
+    expect(isSpeechBusy()).toBe(false);
     feedSpeech('mu2', a, true);
-    expect(revealLimit('mu2')).toBeNull();
+    expect(isSpeechBusy()).toBe(false);
     await expect(playSpeechUrl('greeting', '/audio/x.mp3')).resolves.toBe(true);
     expect(bodies).toEqual([a.trim()]);
     setVoiceMuted(false);

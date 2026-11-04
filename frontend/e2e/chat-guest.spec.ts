@@ -56,9 +56,10 @@ test.describe('Chat khách (V3-08)', () => {
   });
 });
 
-// V4-05 (F12): sau đăng nhập KHÔNG tự gửi; thẻ "Hỏi Nàng Tấm" 1 chạm ⇒ có giọng đọc, chữ chạy theo giọng.
+// V4-05 (F12): sau đăng nhập KHÔNG tự gửi; thẻ "Hỏi Nàng Tấm" 1 chạm ⇒ có giọng đọc.
+// 05/11: chữ không chờ giọng ⇒ hiện hết sau vài giây dù giọng còn đang đọc.
 // API được giả lập (không gọi AI / TTS thật); mật khẩu dev chỉ để điền form.
-test('câu chờ sau đăng nhập ⇒ thẻ Hỏi Nàng Tấm ⇒ có giọng, chữ chưa hiện hết sau 1 giây', async ({ page, browserName }) => {
+test('câu chờ sau đăng nhập ⇒ thẻ Hỏi Nàng Tấm ⇒ có giọng, chữ hiện hết không chờ giọng', async ({ page, browserName }) => {
   const QUESTION = 'Kể chuyện Hồ Gươm';
   const LAST = 'Câu cuối cùng của câu chuyện dài này.';
   const ANSWER = 'Ngày xưa có một vị vua tên Lê Lợi. ' + 'Ngài nhận thanh gươm thần từ Long Vương để đánh giặc. '.repeat(6) + LAST;
@@ -100,7 +101,7 @@ test('câu chờ sau đăng nhập ⇒ thẻ Hỏi Nàng Tấm ⇒ có giọng, 
   await page.getByRole('button', { name: 'Hỏi Nàng Tấm' }).click(clickOpts(browserName));
   await expect.poll(() => tts, { timeout: 5000 }).toBeGreaterThan(0);
   expect(stream).toBe(1);
-  await page.waitForTimeout(1000);
-  await expect(page.getByText(LAST)).toHaveCount(0);
+  // ~370 ký tự: typewriter xả trong ~2 giây; giọng đọc từng câu mất lâu hơn nhiều.
+  await expect(page.getByText(LAST)).toBeVisible({ timeout: 6000 });
   expect(await page.evaluate(() => localStorage.getItem('vitale:pendingChat'))).toBeNull();
 });

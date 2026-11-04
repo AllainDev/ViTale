@@ -314,6 +314,27 @@ public class ChatPromptBuilderTests
         none.Should().NotContain("=== QUÁN GẦN", "không quán nào bán ⇒ không đưa quán bất kỳ quanh Hồ Gươm");
     }
 
+    [Fact]
+    public async Task Build_Food_HidesMichelinSource_UnlessAsked()
+    {
+        // Lỗi live 04/11: "Phở Gia Truyền — 49 Bát Đàn — … — Michelin Bib Gourmand from 2023 to 2026" (dữ liệu cào, không cần nói nguồn).
+        var pho = new HanoiKnowledgeChunk("Phở Bát Đàn – 49 Bát Đàn", "Q",
+            "Quán phở bò nổi tiếng nhất phố cổ, được Michelin xếp hạng Bib Gourmand từ 2023 đến 2026. Có tái, tái nạm, chín.",
+            "https://guide.michelin.com/vn/en/ha-noi/x", "food", null, 21.0335, 105.8466, Dishes: "phở bò; phở; michelin");
+        var sut = new ChatPromptBuilder(new FakeKbService { Places = { pho } }, NullLogger<ChatPromptBuilder>.Instance);
+        var at = new DateTime(2026, 10, 14, 12, 0, 0);
+
+        var plain = (await sut.BuildAsync(new ChatPromptContext("phở bò ở đâu ngon?", "vi", null, null, null) { LocalNow = at },
+            CancellationToken.None)).SystemPrompt;
+        plain.Should().Contain("[Phở Bát Đàn – 49 Bát Đàn]").And.Contain("Quán phở bò nổi tiếng nhất phố cổ. Có tái, tái nạm, chín.")
+            .And.Contain("Món: phở bò\n").And.NotContain("Bib Gourmand").And.NotContain("guide.michelin.com")
+            .And.Contain("Không ghi nguồn thông tin");
+
+        var asked = (await sut.BuildAsync(new ChatPromptContext("quán phở Michelin ở đâu?", "vi", null, null, null) { LocalNow = at },
+            CancellationToken.None)).SystemPrompt;
+        asked.Should().Contain("được Michelin xếp hạng Bib Gourmand", "khách hỏi đúng quán Michelin ⇒ giữ");
+    }
+
     [Theory]
     [InlineData("vi", "KHÔNG kể chuyện, không viết cảm nhận về quán")]
     [InlineData("en", "NO stories or personal notes about the restaurant")]

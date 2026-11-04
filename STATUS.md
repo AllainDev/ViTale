@@ -4,6 +4,38 @@
 
 ## Recent completions
 
+### Đăng nhập = hỏi không giới hạn (tạm thời) + chữ không chờ giọng + giọng 1.1 + MiniMax hết quota thì sang Groq — 🟡 (đã commit + push; còn MP3 tĩnh 1.1 chờ quota MiniMax)
+- **Date**: 2026-11-05
+- **Không giới hạn** (env `CHAT_UNLIMITED_MEMBERS`, mặc định `true`; đặt `false` để bật lại hạn mức):
+  - `ChatQuotaService`: đã đăng nhập ⇒ quota trả `limit/remaining = null` (FE tự ẩn "còn N lượt", không bao giờ khoá); bỏ chặn số tài khoản / IP; lượt vẫn được đếm để thống kê
+  - Vẫn giữ: xác minh email, ngân sách token hệ thống 800k/ngày, rate limit theo phút
+  - `ChatController`: bỏ trần ký tự giọng đọc theo người (trần toàn hệ thống 300k/ngày giữ nguyên)
+  - `Program.cs`: rate limit `/chat/tts` đếm theo tài khoản thay vì IP (khách chung wifi lúc demo)
+  - `QuotaService`: không gọi LLM chào "hết lượt" khi không giới hạn
+  - `docker-compose.yml`, `.env.example`: thêm biến
+- **Chữ không chờ giọng**: bỏ `revealLimit` + vòng `requestAnimationFrame` trong `lib/tts.ts`; `CompanionChatOverlay` gõ chữ như thường, giọng đọc song song
+- **Giọng 1.1**: `MiniMaxTtsService` đọc `MINIMAX_TTS_SPEED` (mặc định 1.1, kẹp 0.5–2). 50 MP3 tĩnh (demo + chấm vàng) cần sinh lại cùng tên file
+- **Phát hiện khi test**: MiniMax hết Token Plan (code 2056, HTTP 429) ⇒ `ChatProviderChain` coi 429 là lỗi không retry ⇒ chat 503 dù có Groq. Sửa: 429 / 5xx ⇒ thử provider sau; stream mà chunk đầu đã là lỗi ⇒ thử provider sau. Live dev: `groq-1 succeeded after 1 fallbacks`. Giọng đọc không có dự phòng ⇒ im tới khi MiniMax hồi quota
+- **Test**:
+  - Thêm: `ChatLimitsTests.UnlimitedMembers_*`, `TtsBudgetTests.UnlimitedMembers_*`, `QuotaServiceGreetingTests.Unlimited_*`, `ChatProviderChainTests` (429/5xx, 4xx, stream)
+  - Test hạn mức cũ chạy với `CHAT_UNLIMITED_MEMBERS=false`, assertion giữ nguyên
+  - Sửa e2e `chat-guest` ("chữ hiện hết không chờ giọng")
+- **Verify**:
+  - Backend: 371/371 integration
+  - Frontend: tsc 0, jest 607
+  - e2e `chat-guest`: 6/6 (chromium + Mobile Chrome)
+  - Trình duyệt dev: đăng nhập ⇒ chat trả lời (qua Groq), không có dòng lượt
+
+### Chatbot không nói nguồn dữ liệu (Michelin, "Nguồn: …") và ẩn dòng ghi công dưới ảnh món — ✅ (đã commit + push)
+- **Date**: 2026-11-05
+- **Lỗi**: dữ liệu quán cào từ Michelin Guide ghi "được Michelin xếp hạng Bib Gourmand từ 2023 đến 2026" ⇒ model trả "Phở Gia Truyền — 49 Bát Đàn — … — Michelin Bib Gourmand from 2023 to 2026"; ảnh món in "Photo: Andy Li, CC0, Wi…"
+- **Đổi**:
+  - `Application/Services/SourceMentions.cs` (mới): bỏ vế câu nhắc Michelin / Bib Gourmand và nhãn món "michelin" trước khi đưa cho model; khách hỏi đúng "quán Michelin" thì giữ nguyên
+  - `ChatPromptBuilder`: dùng `SourceMentions` cho danh sách quán gần + bài KB; bỏ dòng `(Nguồn: url)` khỏi bài KB; luật mới (vi + en) "không ghi nguồn thông tin… trừ khi khách hỏi"
+  - `DishImages.tsx`: chỉ còn tên món dưới ảnh; ghi công CC BY / BY-SA vẫn đủ qua link ảnh tới trang Wikimedia Commons + tooltip
+  - `CompanionChatOverlay`: ẩn dòng "Nguồn: …" / "Source: …" (bài chấm vàng nón / áo có dòng này)
+- **Verify**: `verify.ps1` build OK, 852 test backend, tsc 0, 607 jest. Live dev: "beef pho near Hoan Kiem Lake" / "Ăn phở bò ở đâu ngon?" không còn Michelin; "Quán Michelin nào ở phố cổ?" vẫn ra quán Michelin
+
 ### Trợ lý trên điện thoại: hết "tụt" màn hình sau khi đóng bàn phím; chip "Nàng Tấm làm được gì?"; nút loa bật / tắt giọng — ✅
 - **Date**: 2026-11-04
 - **Điện thoại**:

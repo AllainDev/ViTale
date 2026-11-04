@@ -65,7 +65,8 @@ public class QuotaService : IQuotaService
         // Không tốn lượt, không lưu lịch sử. Chống đốt token: chỉ gọi LLM khi tài khoản đã đăng nhập
         // VÀ đã hết lượt; còn lại trả câu cố định. (Giới hạn số lần bấm ở QuotaController.)
         var status = await GetStatusAsync(travelerId, ct);
-        if (_provider is null || status.IsAnonymous || status.Remaining > 0)
+        // Limit 0 = không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ không bao giờ "hết lượt".
+        if (_provider is null || status.IsAnonymous || status.Limit == 0 || status.Remaining > 0)
             return new GreetingResponse(GreetingFallbackVi, null);
 
         var request = new ChatCompletionRequest(
