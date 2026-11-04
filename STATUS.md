@@ -4,7 +4,7 @@
 
 ## Recent completions
 
-### Đăng nhập = hỏi không giới hạn (tạm thời) + chữ không chờ giọng + giọng 1.1 + MiniMax hết quota thì sang Groq — 🟡 (đã commit + push; còn MP3 tĩnh 1.1 chờ quota MiniMax)
+### Đăng nhập = hỏi không giới hạn (tạm thời) + chữ không chờ giọng + giọng 1.1 + MiniMax hết quota thì sang Groq — ✅ (đã commit + push)
 - **Date**: 2026-11-05
 - **Không giới hạn** (env `CHAT_UNLIMITED_MEMBERS`, mặc định `true`; đặt `false` để bật lại hạn mức):
   - `ChatQuotaService`: đã đăng nhập ⇒ quota trả `limit/remaining = null` (FE tự ẩn "còn N lượt", không bao giờ khoá); bỏ chặn số tài khoản / IP; lượt vẫn được đếm để thống kê
@@ -14,7 +14,7 @@
   - `QuotaService`: không gọi LLM chào "hết lượt" khi không giới hạn
   - `docker-compose.yml`, `.env.example`: thêm biến
 - **Chữ không chờ giọng**: bỏ `revealLimit` + vòng `requestAnimationFrame` trong `lib/tts.ts`; `CompanionChatOverlay` gõ chữ như thường, giọng đọc song song
-- **Giọng 1.1**: `MiniMaxTtsService` đọc `MINIMAX_TTS_SPEED` (mặc định 1.1, kẹp 0.5–2). 50 MP3 tĩnh (demo + chấm vàng) cần sinh lại cùng tên file
+- **Giọng 1.1**: `MiniMaxTtsService` đọc `MINIMAX_TTS_SPEED` (mặc định 1.1, kẹp 0.5–2). 50 MP3 tĩnh (demo + chấm vàng) sinh lại cùng tên file, language auto như cũ: tổng 437s ⇒ 394s (0.90). verify: 862 backend, tsc 0, 607 jest
 - **Phát hiện khi test**: MiniMax hết Token Plan (code 2056, HTTP 429) ⇒ `ChatProviderChain` coi 429 là lỗi không retry ⇒ chat 503 dù có Groq. Sửa: 429 / 5xx ⇒ thử provider sau; stream mà chunk đầu đã là lỗi ⇒ thử provider sau. Live dev: `groq-1 succeeded after 1 fallbacks`. Giọng đọc không có dự phòng ⇒ im tới khi MiniMax hồi quota
 - **Test**:
   - Thêm: `ChatLimitsTests.UnlimitedMembers_*`, `TtsBudgetTests.UnlimitedMembers_*`, `QuotaServiceGreetingTests.Unlimited_*`, `ChatProviderChainTests` (429/5xx, 4xx, stream)
