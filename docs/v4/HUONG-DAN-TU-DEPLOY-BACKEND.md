@@ -43,6 +43,7 @@ echo "project=$PROJECT_NUMBER runtime=$RUNTIME_SA"
 ```bash
 gcloud services enable iamcredentials.googleapis.com sts.googleapis.com
 gcloud iam service-accounts create github-deploy --display-name="GitHub Actions deploy vitale-api"
+sleep 10   # tài khoản mới cần vài giây mới gán quyền được
 gcloud projects add-iam-policy-binding $PROJECT_ID --member="serviceAccount:$SA" --role=roles/run.sourceDeveloper --condition=None
 gcloud projects add-iam-policy-binding $PROJECT_ID --member="serviceAccount:$SA" --role=roles/serviceusage.serviceUsageConsumer --condition=None
 gcloud iam service-accounts add-iam-policy-binding $RUNTIME_SA --member="serviceAccount:$SA" --role=roles/iam.serviceAccountUser
