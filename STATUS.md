@@ -4,6 +4,17 @@
 
 ## Recent completions
 
+### Backend tự deploy khi push `main` (GitHub Actions: test ⇒ Cloud Run) — 🟡 (chưa commit; chờ chủ dự án cài Workload Identity + 2 biến repo)
+- **Date**: 2026-11-05
+- **Hiện trạng trước**: frontend đã tự deploy (Cloudflare Worker `vitale` build khi push; `vitale.com.vn/version.json` = `7b210cd`), backend deploy tay bằng `gcloud` từ máy khác ⇒ production backend chưa có đợt 05/11
+- **`.github/workflows/deploy-backend.yml`**:
+  - Chạy khi push `main` có đổi `backend/**`, hoặc bấm tay
+  - Job `test`: `dotnet test backend.slnx -c Release` (Testcontainers ⇒ Postgres thật trên runner)
+  - Job `deploy` (cần `test` PASS + biến repo `GCP_WIF_PROVIDER`, `GCP_DEPLOY_SA`): Workload Identity Federation, `gcloud run deploy --source backend` kèm `RUN_MIGRATIONS_ON_STARTUP=true` + label `commit=<sha7>`; xong gỡ cờ; kiểm `/health` qua `vitale.com.vn`
+  - `concurrency` ⇒ 2 lần push sát nhau không deploy chồng
+- **Hướng dẫn cài 1 lần (Cloud Shell, không bí mật)**: `docs/v4/HUONG-DAN-TU-DEPLOY-BACKEND.md` — quyền theo tài liệu Google cho deploy từ mã nguồn (`run.sourceDeveloper`, `serviceusage.serviceUsageConsumer`, `iam.serviceAccountUser` trên service account chạy dịch vụ); chỉ repo `AllainDev/ViTale` nhánh `main` được đổi token
+- **Verify**: chạy giả lập CI trong container Linux `dotnet/sdk:10.0` từ `git archive HEAD` (không file gitignore), `-c Release`, Testcontainers qua Docker host: 862/862 PASS (lần đầu thiếu `frontend/public/dishes` vì chỉ chép `backend/` ⇒ chép thêm thì `DishImagesTests` 8/8). YAML parse OK. Chưa chạy trên GitHub thật
+
 ### Đăng nhập = hỏi không giới hạn (tạm thời) + chữ không chờ giọng + giọng 1.1 + MiniMax hết quota thì sang Groq — ✅ (đã commit + push)
 - **Date**: 2026-11-05
 - **Không giới hạn** (env `CHAT_UNLIMITED_MEMBERS`, mặc định `true`; đặt `false` để bật lại hạn mức):

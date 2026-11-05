@@ -1,0 +1,72 @@
+# Tu deploy backend len Cloud Run `vitale-api` moi lan push `main` co doi `backend/**`.
+# Test truoc (backend.slnx, Postgres that qua Testcontainers), PASS moi deploy. Frontend do Cloudflare tu build, khong o day.
+# Dang nhap Google Cloud bang Workload Identity Federation: GitHub khong giu key / mat khau nao.
+# Can 2 bien repo (Settings > Secrets and variables > Actions > tab Variables): GCP_WIF_PROVIDER, GCP_DEPLOY_SA.
+# Chua dat 2 bien => chi chay test, bo qua deploy. Cai dat 1 lan: docs/v4/HUONG-DAN-TU-DEPLOY-BACKEND.md
+name: deploy-backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/deploy-backend.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+# 2 lan push sat nhau: lan sau cho lan truoc deploy xong (khong 2 ban migrate cung luc).
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+env:
+  SERVICE: vitale-api
+  REGION: asia-southeast1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: dotnet test
+        working-directory: backend
+        run: dotnet test backend.slnx -c Release -tl:off
+
+  deploy:
+    needs: test
+    if: vars.GCP_WIF_PROVIDER != '' && vars.GCP_DEPLOY_SA != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      id-token: write   # xin token OIDC de doi lay quyen Google Cloud (Workload Identity Federation)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+      - uses: google-github-actions/setup-gcloud@v2
+
+      # Giong buoc 2.4 HUONG-DAN-DEPLOY-V4: ban moi tu ap migration khi khoi dong (khong co migration moi => khong lam gi).
+      # Migration loi => ban moi khong len, ban cu van phuc vu 100% khach. backend/.gcloudignore loai bin/obj/test/bi mat dev.
+      # Label commit = ma commit dang chay (Cloud Run > Revisions).
+      - name: gcloud run deploy
+        run: |
+          gcloud run deploy "$SERVICE" --source backend --region "$REGION" --quiet \
+            --update-env-vars RUN_MIGRATIONS_ON_STARTUP=true \
+            --update-labels "commit=${GITHUB_SHA::7}"
+
+      # Tat tu migrate (ban moi chi KIEM TRA schema, khong chay DDL moi lan khoi dong lanh).
+      - name: tat RUN_MIGRATIONS_ON_STARTUP
+        run: gcloud run services update "$SERVICE" --region "$REGION" --quiet --remove-env-vars RUN_MIGRATIONS_ON_STARTUP
+
+      - name: kiem /health qua vitale.com.vn
+        run: curl -fsS --retry 6 --retry-delay 10 --retry-all-errors --max-time 30 https://vitale.com.vn/api/v1/health

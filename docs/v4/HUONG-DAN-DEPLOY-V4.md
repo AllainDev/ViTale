@@ -1,5 +1,7 @@
 # Hướng dẫn chủ dự án: đưa đợt V4 lên production — từng bước
 
+> 05/11/2026: backend nay tự deploy khi push `main` (GitHub Actions) — xem `HUONG-DAN-TU-DEPLOY-BACKEND.md`. Các lệnh `gcloud run deploy` tay ở dưới chỉ còn để tham khảo / dự phòng.
+
 Bản 17/10/2026. Code V4 đã xong và đã kiểm:
 - backend 699 test, frontend 562 test, Playwright 55 test giao diện: tất cả PASS;
 - 3 test e2e cũ fail, nhưng đã fail từ trước V4 (xem FINDINGS V4-012);
