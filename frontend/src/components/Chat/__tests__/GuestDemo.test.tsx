@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import { GuestDemo } from '../GuestDemo';
 
@@ -19,6 +19,15 @@ describe('GuestDemo — hàng chip trên ô nhập', () => {
     expect(buttons.length).toBe(4);
     expect(buttons[0]).toHaveAccessibleName('Nàng Tấm làm được gì?');
     expect(screen.queryByTestId('accessory-chip-aoTuThan')).not.toBeInTheDocument();
+  });
+
+  it('khách: hỏi 3 câu soạn sẵn xong thì chip còn lại bị khoá', () => {
+    sessionStorage.clear();
+    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: null, remaining: null, resetAt: null, locked: false }));
+    render(<GuestDemo />);
+    const buttons = screen.getAllByRole('button');
+    buttons.slice(0, 3).forEach((b) => fireEvent.click(b));
+    expect(buttons[3]).toBeDisabled();
   });
 
   it('thành viên: không có hàng chip nào', () => {

@@ -12,12 +12,12 @@ namespace WebApi.IntegrationTests;
 
 /// <summary>
 /// V4-04 (F11): lượt = số câu hỏi gửi thành công trong 24 giờ, không quy đổi token.
-/// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập ngang Premium (chủ dự án chốt 01/11, trước 3), Premium / chủ búp bê 50.
+/// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập 5 (chủ dự án chốt 10/11), Premium / chủ búp bê 50.
 /// </summary>
 [Collection("api")]
 public class ChatQuotaPerQuestionTests : IDisposable
 {
-    private const int MemberLimit = PremiumLimit; // 01/11: tài khoản đăng nhập ngang Premium
+    private const int MemberLimit = 5; // 10/11: tài khoản thường 5 câu/ngày
     private const int PremiumLimit = 50;
     private const int LongAnswerTokens = 15000; // > CHAT_TOKENS_PER_QUESTION (5000) ⇒ trước đây trừ 3 lượt
     /// <summary>05/11: mặc định tạm không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ các test hạn mức bật lại hạn mức.</summary>

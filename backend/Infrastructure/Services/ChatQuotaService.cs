@@ -16,7 +16,7 @@ namespace Infrastructure.Services;
 /// Token chỉ để thống kê (<c>chat_quota_usage.tokens_used</c>) và ngân sách toàn hệ thống (<c>chat_daily_usage</c>);
 /// <c>CHAT_TOKENS_PER_QUESTION</c> = mức giữ chỗ token khi chưa biết số thật, không quyết định số lượt.
 /// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
-/// Env: CHAT_MEMBER_DAILY_LIMIT (= Premium) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
+/// Env: CHAT_MEMBER_DAILY_LIMIT (5) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
 /// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (800000) ·
 /// CHAT_UNLIMITED_MEMBERS (false; true = đã đăng nhập thì không giới hạn số câu / IP / ký tự giọng — đã dùng tạm 05–10/11/2026).
 /// </summary>
@@ -59,8 +59,8 @@ public class ChatQuotaService : IChatQuotaService
         _db = db;
         _logger = logger;
         _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 50;
-        // Tài khoản đã đăng nhập mặc định ngang Premium; đặt env để hạ lại.
-        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? _premiumLimit;
+        // Chủ dự án 10/11: tài khoản thường 5 câu/ngày (01/11–10/11 ngang Premium).
+        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 5;
         _tokensPerQuestion = Math.Max(1, config.GetValue<int?>("CHAT_TOKENS_PER_QUESTION") ?? 5000);
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
         _accountsPerIp = config.GetValue<int?>("CHAT_FREE_ACCOUNTS_PER_IP") ?? 3;

@@ -206,7 +206,7 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* SCREEN 4: 3D ASSISTANT CHAT SCREEN (Màn hình 3)            */}
           {/* ========================================================= */}
-          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng hết lượt/ngày (CHAT_MEMBER_DAILY_LIMIT, mặc định = Premium 50) rồi mới gặp lớp khoá mời quét QR. */}
+          {/* V3-08 (E1): Trợ lý mở cho mọi người — khách thấy 3 chip demo + ô nhập khoá; quota/guest đã xử lý bằng GuestDemo + GuestQuotaBanner + GuestLockOverlay. V3-15: bỏ cổng "chưa có búp bê" (icon Bot) — tài khoản thường dùng hết lượt/ngày (CHAT_MEMBER_DAILY_LIMIT, mặc định 5) rồi mới gặp lớp khoá mời quét QR. */}
           {activeScreen === "assistant" && (
             <div className="relative w-full h-[calc(100dvh-57px-env(safe-area-inset-top))] lg:h-[calc(100dvh-65px-env(safe-area-inset-top))] min-h-[480px] overflow-hidden screen-enter">
               {/* Vừa khít phần nhìn thấy dưới header. dvh co giãn theo thanh địa chỉ điện thoại: svh cố định ⇒ thanh địa chỉ thu lại thì dư một khoảng dưới ô nhập. */}
