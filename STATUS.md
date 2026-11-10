@@ -4,6 +4,11 @@
 
 ## Recent completions
 
+### Bật lại hạn mức chat như bình thường — ✅
+- **Date**: 2026-11-10
+- `CHAT_UNLIMITED_MEMBERS` mặc định `false` (code, `docker-compose.yml`, `.env.example`) ⇒ lại áp `CHAT_MEMBER_DAILY_LIMIT` (50) / `CHAT_FREE_ACCOUNTS_PER_IP` (3) / `TTS_DAILY_CHARS_PER_USER` (20k). Cờ vẫn còn, đặt `true` để mở lại.
+- Giữ: rate limit `/chat/tts` theo tài khoản (không phải hạn mức lượt).
+
 ### Đăng nhập = hỏi không giới hạn (tạm thời) + chữ không chờ giọng + giọng 1.1 + MiniMax hết quota thì sang Groq — ✅ (đã commit + push)
 - **Date**: 2026-11-05
 - **Không giới hạn** (env `CHAT_UNLIMITED_MEMBERS`, mặc định `true`; đặt `false` để bật lại hạn mức):

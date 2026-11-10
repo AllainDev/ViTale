@@ -18,7 +18,7 @@ namespace Infrastructure.Services;
 /// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
 /// Env: CHAT_MEMBER_DAILY_LIMIT (= Premium) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
 /// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (800000) ·
-/// CHAT_UNLIMITED_MEMBERS (true — TẠM THỜI 11/2026: đã đăng nhập thì không giới hạn số câu; đặt false để bật lại hạn mức).
+/// CHAT_UNLIMITED_MEMBERS (false; true = đã đăng nhập thì không giới hạn số câu / IP / ký tự giọng — đã dùng tạm 05–10/11/2026).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
 {
@@ -67,7 +67,7 @@ public class ChatQuotaService : IChatQuotaService
         _globalTokens = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 800000;
         // Chủ dự án (05/11): tạm cho khách đã đăng nhập hỏi không giới hạn. Vẫn giữ: xác minh email, ngân sách token toàn hệ thống,
         // rate limit theo phút (Program.cs). Lượt vẫn được đếm (thống kê) nhưng không chặn.
-        _unlimited = config.GetValue<bool?>("CHAT_UNLIMITED_MEMBERS") ?? true;
+        _unlimited = config.GetValue<bool?>("CHAT_UNLIMITED_MEMBERS") ?? false;
     }
 
     /// <summary>Windows: "SE Asia Standard Time"; Linux: "Asia/Ho_Chi_Minh"; thiếu cả hai ⇒ UTC+7 cố định.</summary>
