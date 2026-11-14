@@ -4,6 +4,15 @@
 
 ## Recent completions
 
+### Trang admin Traffic: lượt xem, thiết bị, quốc gia, chat theo giờ/ngày VN — ✅
+- **Date**: 2026-11-15
+- **Thu thập**: `page_view` gửi từ `PageViewTracker` (root layout) qua `POST /api/v1/events`, mã khách ẩn danh `visitor_id` (không IP / User-Agent thô / query / hash; bỏ qua admin). Server ghi `chat_ask` / `chat_limit`. Migration `TrafficAnalytics` thêm `visitor_id` + backfill `chat_ask` (session_id `backfill`) từ `chat_messages` role User
+- **Lưu trữ**: thống kê giữ vĩnh viễn (không xoá theo tuổi); xoá tài khoản chỉ gỡ liên kết traveler. Insights bỏ `page_view`
+- **API**: `GET /api/v1/admin/traffic` (Admin + Manager), giờ VN UTC+7
+- **UI**: `/admin/traffic` (menu "Traffic"): biểu đồ đường, cột chồng, xếp hạng kiểu Cloudflare; 24 giờ / 7 ngày / 30 ngày
+- **Privacy**: `/privacy` thêm câu về mã ẩn danh + thống kê giữ lâu dài (vi + en)
+- **Production**: chưa push; migration (có backfill) chạy lúc deploy backend. Sau deploy mở vài trang rồi `/admin/traffic`, kiểm cột quốc gia có giá trị
+
 ### Hạn mức chat: khách hỏi thật 10 câu/IP, tài khoản thường 50, Premium 100; ngân sách AI ×5 — ✅
 - **Date**: 2026-11-14
 - **Backend**: `ChatQuotaService` khôi phục nhánh khách (bị gỡ ở `ef08dc6`): `CHAT_GUEST_DAILY_LIMIT` (10) câu / 24 h theo IP (`guest_chat_usages`, upsert nguyên tử sẵn có), hoàn lượt khi AI lỗi, hết ⇒ 403 `GUEST_LIMIT_REACHED`; `/chat/quota` trả limit/remaining cho khách. Mặc định `CHAT_MEMBER_DAILY_LIMIT` 50, `CHAT_PREMIUM_DAILY_LIMIT` 100, `CHAT_GLOBAL_DAILY_TOKENS` 4.000.000 (trước 800.000; cả health probe + báo cáo). Khách mới chưa có cookie: giữ lượt theo IP trước, rồi mới tạo traveler ẩn danh (V4-06 chỉ tạo khi cần)
