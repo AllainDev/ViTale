@@ -60,7 +60,7 @@ export function timeAxes(bucket: TrafficBucket, unit: string) {
     <XAxis key="x" dataKey="at" tickFormatter={v => formatAt(String(v), bucket)} tick={AXIS_TICK} tickLine={false}
       axisLine={false} minTickGap={24} />,
     <YAxis key="y" allowDecimals={false} tickFormatter={v => compact.format(Number(v))} tick={AXIS_TICK} tickLine={false}
-      axisLine={false} width={40} />,
+      axisLine={false} width="auto" />,
     <Tooltip key="t" content={p => <TimeTooltip {...p} bucket={bucket} unit={unit} />} cursor={{ stroke: '#D6D3D1' }} />,
   ];
 }
@@ -71,7 +71,7 @@ export default function AreaTimeChart({ title, series, unit, bucket }: TimeChart
   return (
     <TimeChartCard title={title} series={series}>
       <ResponsiveContainer width="100%" height="100%">
-        <ComposedChart data={toChartRows(series)} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+        <ComposedChart data={toChartRows(series)} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           {timeAxes(bucket, unit)}
           {series.keys.map((k, i) => single
             ? <Area key={k} type="monotone" dataKey={k} name={keyLabel(k)} stroke={colorOf(i)} strokeWidth={2}

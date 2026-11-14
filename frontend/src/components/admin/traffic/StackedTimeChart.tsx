@@ -9,7 +9,7 @@ export default function StackedTimeChart({ title, series, unit, bucket }: TimeCh
   return (
     <TimeChartCard title={title} series={series}>
       <ResponsiveContainer width="100%" height="100%">
-        <BarChart data={toChartRows(series)} margin={{ top: 6, right: 8, left: -8, bottom: 0 }}>
+        <BarChart data={toChartRows(series)} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
           {timeAxes(bucket, unit)}
           <BarStack radius={[3, 3, 0, 0]}>
             {series.keys.map((k, i) => (
