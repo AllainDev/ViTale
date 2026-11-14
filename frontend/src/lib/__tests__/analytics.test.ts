@@ -1,4 +1,4 @@
-import { track, trackOnce } from '../analytics';
+import { track, trackOnce, visitorId, normalizePath, trackPageView } from '../analytics';
 
 describe('analytics', () => {
   let beacon: jest.Mock;
@@ -29,5 +29,34 @@ describe('analytics', () => {
   it('trackOnce sends only once per tab session', () => {
     trackOnce('login'); trackOnce('login');
     expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
+  it('normalizePath strips lang, trailing slash, admin; caps 40', () => {
+    expect(normalizePath('/vi/discover')).toBe('/discover');
+    expect(normalizePath('/en')).toBe('/');
+    expect(normalizePath('/vi')).toBe('/');
+    expect(normalizePath('/scan')).toBe('/scan');
+    expect(normalizePath('/admin/traffic')).toBeNull();
+    expect(normalizePath('/vi/dolls/')).toBe('/dolls');
+    expect(normalizePath('/' + 'a'.repeat(59))).toHaveLength(40);
+  });
+
+  it('trackPageView never sends hash', async () => {
+    location.hash = '#t=SECRET';
+    trackPageView('/scan');
+    const b = await sent(0);
+    expect(JSON.stringify(b)).toContain('"path":"/scan"');
+    expect(JSON.stringify(b)).not.toContain('SECRET');
+    expect(b.name).toBe('page_view');
+    location.hash = '';
+  });
+
+  it('visitorId is stable; storage failure gives null and still sends', async () => {
+    expect(visitorId()).toBe(visitorId());
+    const spy = jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('x'); });
+    expect(visitorId()).toBeNull();
+    trackPageView('/vi');
+    spy.mockRestore();
+    expect((await sent(0)).visitorId).toBeNull();
   });
 });

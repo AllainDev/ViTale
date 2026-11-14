@@ -6,6 +6,7 @@ import { LanguageProvider } from '../context/LanguageContext';
 import { ChatProvider } from '../context/ChatContext';
 import { ThemeProvider } from '../context/ThemeContext';
 import ClientErrorReporter from '../components/site/ClientErrorReporter';
+import PageViewTracker from '../components/site/PageViewTracker';
 import PendingClaimRunner from '../components/dolls/PendingClaimRunner';
 
 // Redesign R01 — font theo docs/redesign/DESIGN-BRIEF.md mục 4.
@@ -77,6 +78,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       {/* Style của body nằm ở globals.css (ngoài @layer): style inline bị trình duyệt chuẩn hoá lại ("margin: 0px") trước khi hydrate ⇒ React báo lệch. */}
       <body>
         <ClientErrorReporter />
+        <PageViewTracker />
         <LanguageProvider>
           <AuthProvider>
             <PendingClaimRunner />
