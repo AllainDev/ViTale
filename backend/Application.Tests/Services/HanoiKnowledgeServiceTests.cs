@@ -346,6 +346,107 @@ public class HanoiKnowledgeServiceTests
         }
     }
 
+    // Hôm nay giờ VN; mốc lệch ±2 ngày để test không chập chờn quanh nửa đêm.
+    private static DateOnly VnToday => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
+
+    private static HanoiKnowledge Event(string category, string topic, string question, string keywords,
+        DateOnly startsOn, DateOnly endsOn, string language = "vi")
+    {
+        var e = HanoiKnowledge.Create(category, topic, question, $"{topic}. Thời gian: {startsOn:dd/MM} - {endsOn:dd/MM/yyyy}.", language, keywords);
+        e.SetSchedule(startsOn, endsOn);
+        return e;
+    }
+
+    [Fact]
+    public async Task SearchAsync_EndedEvent_IsExcluded()
+    {
+        var category = UniqueCategory("event_ended");
+        await using var db = CreateDbContext();
+        await SeedAsync(db,
+            Event(category, "Old exhibition", "Triển lãm tranh lụa", "triển lãm, tranh lụa", VnToday.AddDays(-30), VnToday.AddDays(-2)),
+            Event(category, "Current exhibition", "Triển lãm tranh lụa", "triển lãm, tranh lụa", VnToday.AddDays(-30), VnToday.AddDays(2)));
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync("triển lãm tranh lụa", "vi", category: category);
+
+        try
+        {
+            results.Select(r => r.Topic).Should().Equal("Current exhibition");
+            results[0].EndsOn.Should().Be(VnToday.AddDays(2));
+        }
+        finally
+        {
+            await CleanupAsync(db, category);
+        }
+    }
+
+    [Theory]
+    [InlineData("Văn Miếu Quốc Tử Giám có gì?", "Temple of Literature")]
+    [InlineData("Triển lãm ở Văn Miếu Quốc Tử Giám", "Imperial Academy exhibition")]
+    public async Task SearchAsync_EventRankedBelowPlace_UnlessAskingForEvents(string query, string expectedFirst)
+    {
+        // Bài sự kiện nhắc tên di tích không được chiếm chỗ bài về di tích khi khách không hỏi sự kiện.
+        // Giảm điểm theo category 'event' thật ⇒ tìm không lọc category; topic có tiền tố riêng để dọn.
+        var prefix = $"test_{Guid.NewGuid():N}_";
+        await using var db = CreateDbContext();
+        // Bài sự kiện nhắc tên nhiều hơn ⇒ ts_rank (tiebreak) nghiêng về nó; chỉ hệ số giảm điểm mới đẩy nó xuống.
+        var exhibition = HanoiKnowledge.Create("event", prefix + "Imperial Academy exhibition", "Triển lãm ở Văn Miếu – Quốc Tử Giám",
+            "Triển lãm Quốc Tử Giám Thăng Long tại Văn Miếu – Quốc Tử Giám, kỷ niệm 950 năm Văn Miếu – Quốc Tử Giám.",
+            "vi", "Văn Miếu, Quốc Tử Giám, triển lãm");
+        exhibition.SetSchedule(VnToday.AddDays(-5), VnToday.AddDays(30));
+        db.HanoiKnowledges.AddRange(
+            HanoiKnowledge.Create(UniqueCategory("history"), prefix + "Temple of Literature", "Văn Miếu – Quốc Tử Giám có gì?",
+                "Trường đại học đầu tiên của Việt Nam.", "vi", "Văn Miếu, Quốc Tử Giám"),
+            exhibition);
+        await db.SaveChangesAsync();
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.SearchAsync(query, "vi");
+
+        try
+        {
+            var mine = results.Where(r => r.Topic.StartsWith(prefix)).Select(r => r.Topic[prefix.Length..]).ToList();
+            mine.Should().HaveCount(2);
+            mine[0].Should().Be(expectedFirst);
+        }
+        finally
+        {
+            db.HanoiKnowledges.RemoveRange(await db.HanoiKnowledges.Where(k => k.Topic.StartsWith(prefix)).ToListAsync());
+            await db.SaveChangesAsync();
+        }
+    }
+
+    [Fact]
+    public async Task GetEventsAsync_ReturnsEventsOverlappingWindow_SoonestAndShortestFirst()
+    {
+        var prefix = $"test_{Guid.NewGuid():N}_";
+        var today = VnToday;
+        await using var db = CreateDbContext();
+        db.HanoiKnowledges.AddRange(
+            Event("event", prefix + "ended", "Q", "k", today.AddDays(-40), today.AddDays(-1)),
+            Event("event", prefix + "runs all year", "Q", "k", today.AddDays(-100), today.AddDays(200)),
+            Event("event", prefix + "starts in 3 days", "Q", "k", today.AddDays(3), today.AddDays(5)),
+            Event("event", prefix + "today only", "Q", "k", today, today),
+            Event("event", prefix + "after window", "Q", "k", today.AddDays(20), today.AddDays(25)),
+            Event("event", prefix + "english", "Q", "k", today, today, language: "en"));
+        await db.SaveChangesAsync();
+        var sut = new HanoiKnowledgeService(db);
+
+        var results = await sut.GetEventsAsync("vi", today, today.AddDays(14), max: 10);
+
+        try
+        {
+            results.Select(r => r.Topic).Where(t => t.StartsWith(prefix)).Select(t => t[prefix.Length..])
+                .Should().Equal("today only", "runs all year", "starts in 3 days");
+        }
+        finally
+        {
+            var rows = await db.HanoiKnowledges.Where(k => k.Topic.StartsWith(prefix)).ToListAsync();
+            db.HanoiKnowledges.RemoveRange(rows);
+            await db.SaveChangesAsync();
+        }
+    }
+
     private static async Task CleanupAsync(ApplicationDbContext db, string category)
     {
         // Best-effort cleanup; tests share a database so each fixture isolates

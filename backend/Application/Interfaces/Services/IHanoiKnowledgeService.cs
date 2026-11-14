@@ -30,4 +30,13 @@ public interface IHanoiKnowledgeService
     Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(
         string language,
         CancellationToken ct = default);
+
+    /// <summary>Sự kiện (category event) có ngày diễn ra giao với [<paramref name="from"/>, <paramref name="to"/>],
+    /// sắp theo ngày bắt đầu gần nhất rồi sự kiện ngắn ngày trước — để trả lời "dạo này Hà Nội có gì".</summary>
+    Task<IReadOnlyList<HanoiKnowledgeChunk>> GetEventsAsync(
+        string language,
+        DateOnly from,
+        DateOnly to,
+        int max,
+        CancellationToken ct = default);
 }

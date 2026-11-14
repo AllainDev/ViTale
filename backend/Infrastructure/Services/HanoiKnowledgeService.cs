@@ -181,7 +181,7 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
                 SELECT id, category, search_vector,
                        to_tsvector('simple', f_unaccent_immutable(coalesce(question, '') || ' ' || coalesce(keywords, ''))) AS head
                 FROM hanoi_knowledge
-                WHERE is_active = true AND language = {0}
+                WHERE is_active = true AND language = {0} AND (ends_on IS NULL OR ends_on >= {8})
             ),
             n AS (SELECT count(*)::float8 AS n FROM corpus),
             terms AS (
@@ -204,16 +204,21 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
             )
             SELECT h.* FROM hanoi_knowledge h JOIN scored s ON s.id = h.id
             WHERE s.score >= {4} OR (SELECT n FROM n) < {5}
-            ORDER BY s.score + CASE WHEN {6} AND h.category IN ('history', 'culture') THEN 3 ELSE 0 END DESC,
+            ORDER BY s.score * CASE WHEN h.category = 'event' AND NOT {9} THEN 0.5 ELSE 1 END
+                     + CASE WHEN {6} AND h.category IN ('history', 'culture') THEN 3 ELSE 0 END
+                     + CASE WHEN {9} AND h.category = 'event' THEN 3 ELSE 0 END DESC,
                      s.tiebreak DESC
             LIMIT {7}
             """;
 
         // V-32.29: category null ⇒ DBNull để `{1}::text IS NULL` bỏ qua filter.
+        // Sự kiện đã kết thúc (ends_on < hôm nay giờ VN) không vào corpus. Câu không hỏi sự kiện thì bài event bị
+        // giảm nửa điểm khi xếp — triển lãm "ở Văn Miếu" không chiếm chỗ bài lịch sử Văn Miếu.
         var rows = await _db.HanoiKnowledges
             .FromSqlRaw(sql, language, category ?? (object)DBNull.Value,
                 terms.ToArray(), weights.ToArray(), MinScore, MinCorpusForThreshold,
-                QueryIntent.IsStory(query), topK) // kể chuyện ⇒ ưu tiên history/culture hơn quán cùng tên phố
+                QueryIntent.IsStory(query), topK, // kể chuyện ⇒ ưu tiên history/culture hơn quán cùng tên phố
+                VietnamToday(), QueryIntent.IsEvent(query))
             .AsNoTracking()
             .ToListAsync(ct);
 
@@ -232,9 +237,32 @@ public class HanoiKnowledgeService : IHanoiKnowledgeService
             .ToList();
     }
 
+    public async Task<IReadOnlyList<HanoiKnowledgeChunk>> GetEventsAsync(
+        string language, DateOnly from, DateOnly to, int max, CancellationToken ct = default)
+    {
+        if (max <= 0) return Array.Empty<HanoiKnowledgeChunk>();
+        var rows = await _db.HanoiKnowledges
+            .Where(h => h.IsActive && h.Category == "event" && h.Language == language
+                        && h.StartsOn != null && h.EndsOn != null && h.StartsOn <= to && h.EndsOn >= from)
+            .AsNoTracking()
+            .ToListAsync(ct);
+        // Vài chục row ⇒ sắp trong bộ nhớ: sắp diễn ra / vừa bắt đầu trước, rồi sự kiện ngắn ngày (đặc biệt hơn
+        // vở diễn chạy cả năm).
+        return rows
+            .OrderBy(r => r.StartsOn!.Value > from ? r.StartsOn.Value : from)
+            .ThenBy(r => r.EndsOn!.Value.DayNumber - r.StartsOn!.Value.DayNumber)
+            .ThenBy(r => r.Topic, StringComparer.Ordinal)
+            .Take(max)
+            .Select(ToChunk)
+            .ToList();
+    }
+
+    internal static DateOnly VietnamToday() => DateOnly.FromDateTime(OpeningHours.VietnamNow());
+
     private static IReadOnlyList<HanoiKnowledgeChunk> MapRows(List<HanoiKnowledge> rows) =>
         rows.Select(ToChunk).ToList();
 
     private static HanoiKnowledgeChunk ToChunk(HanoiKnowledge r) =>
-        new(r.Topic, r.Question, r.Answer, r.Source, r.Category, r.Aliases, r.Latitude, r.Longitude, r.OpeningHours, r.Dishes);
+        new(r.Topic, r.Question, r.Answer, r.Source, r.Category, r.Aliases, r.Latitude, r.Longitude, r.OpeningHours, r.Dishes,
+            r.StartsOn, r.EndsOn);
 }

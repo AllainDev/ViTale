@@ -4,6 +4,17 @@
 
 ## Recent completions
 
+### KB sự kiện: 71 sự kiện Hà Nội dịp Ngày Văn hóa Việt Nam 24/11 (cmap.vn), tự ẩn khi hết hạn — ✅ (chưa commit)
+- **Date**: 2026-11-14
+- **Cào** (`mm-out/cmap/`, gitignore): `scrape.mjs` lấy danh sách + toạ độ + loại hình từ `__NUXT_DATA__` của `cmap.vn/ban-do-van-hoa?tinh=ha-noi` (681 sự kiện cả nước, lọc Hà Nội = 71) và mô tả đầy đủ từ `/su-kien/<slug>` (`div.rich-text`, cache `html/`). 1 trang chi tiết 404 (lễ khai mạc), 5 sự kiện không toạ độ. Bỏ cờ `charge` của cmap vì sai ("Miễn phí vé tham quan Bảo tàng Hồ Chí Minh" ghi có phí)
+- **Schema**: `hanoi_knowledge.starts_on` / `ends_on` (date, migration `AddKbEventDates`); `HanoiKnowledge.SetSchedule`
+- **Dữ liệu**: migration `HanoiCultureDayEvents` (sinh bởi `mm-out/cmap/gen-migration.mjs`) — category `event`, 71 × vi + en; vi = tóm tắt nguyên văn của ban tổ chức + thời gian + địa điểm (+ link chính thức), en = Claude dịch, giữ tên riêng có dấu + địa chỉ tiếng Việt. Down xoá theo `source LIKE 'https://cmap.vn/%'`
+- **Tìm kiếm** (`HanoiKnowledgeService`): bỏ bài có `ends_on` < hôm nay (giờ VN); câu không hỏi sự kiện ⇒ bài event ×0,5 điểm khi xếp (triển lãm "ở Văn Miếu" không chiếm chỗ bài lịch sử), hỏi sự kiện ⇒ +3. `GetEventsAsync(from, to, max)`: sắp diễn ra / vừa bắt đầu trước, ngắn ngày trước
+- **Prompt** (`ChatPromptBuilder`): `QueryIntent.IsEvent` (sự kiện, triển lãm, múa rối, xiếc, chèo, 24/11, what's on…) ⇒ mục "SỰ KIỆN ĐANG / SẮP DIỄN RA" (14 ngày tới, tối đa 8); câu có ngày "24/11" ⇒ chỉ sự kiện ngày đó. Mỗi bài event kèm dòng "Trạng thái: đang diễn ra, đến … / sắp diễn ra, bắt đầu …" do server tính (model tự so ngày thì nói "đang diễn ra" cho sự kiện tuần sau)
+- **Test**: `HanoiKnowledgeServiceTests` (+3: hết hạn, xếp hạng event — đã thử tắt hệ số thì FAIL, GetEventsAsync), `ChatPromptBuilderTests` (+4 + 9 ca ngày), `QueryIntentEventTests` (18)
+- **Verify**: `verify.ps1` build OK, backend 898/898, tsc 0, jest 608. DB dev: 71 vi + 71 en. Chat thật (dev, `mm-out/cmap/chat-check.mjs`): "Dịp 24/11 có sự kiện gì?" ⇒ 5 sự kiện ngày 24/11 đúng "sắp diễn ra"; "triển lãm phố cổ" ⇒ 5 triển lãm đúng ngày; tiếng Anh ⇒ 3 sự kiện; "Kể chuyện Văn Miếu" và "ăn phở" không lẫn sự kiện
+- **Còn lại**: production chưa có (chưa push / deploy BE; migration chạy khi deploy). Hỏi "phố cổ" model vẫn kèm triển lãm ở La Thành (không lọc theo khu vực). Sự kiện mới trên cmap ⇒ chạy lại `scrape.mjs --refresh` + dịch phần mới + migration mới
+
 ### Hạn mức chat: khách 3 câu soạn sẵn, tài khoản thường 5, Premium 50 — ✅
 - **Date**: 2026-11-10
 - `CHAT_MEMBER_DAILY_LIMIT` mặc định 5 (trước = Premium 50); Premium / chủ búp bê giữ 50.

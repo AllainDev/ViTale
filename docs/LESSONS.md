@@ -209,3 +209,10 @@
 - **Chuyện gì xảy ra**: nâng hạn mức member 3 → 50 ⇒ `LongAnswers_EachCostOneQuestion_ThenLimitReached` ghi 50 × 15.000 token vào hàng tổng `chat_daily_usage` (DB Testcontainers dùng chung cả collection `api`). Nới `CHAT_GLOBAL_DAILY_TOKENS` bằng `WithWebHostBuilder` chỉ cứu test đó; 10 test chat sau nhận `CHAT_BUDGET_EXHAUSTED` 503.
 - **Nguyên nhân gốc**: override cấu hình ≠ cô lập dữ liệu; trạng thái toàn hệ thống trong DB chung vẫn còn.
 - **Cách phòng tránh (BẮT BUỘC làm)**: test nào đẩy bộ đếm toàn hệ thống (token chat, ký tự TTS…) gần/qua ngưỡng mặc định ⇒ ghi lại giá trị trước test và trả lại trong `finally` (xem `ChatQuotaPerQuestionTests`, `TtsBudgetTests`).
+
+### L-028 — Test xếp hạng pass nhờ tiebreak, không nhờ tính năng đang test
+- **Ngày / task**: 2026-11-14 / ad-hoc nạp sự kiện cmap.vn vào KB (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: test "bài event bị giảm điểm khi khách không hỏi sự kiện" pass ngay lần đầu. Thử đặt hệ số giảm điểm về 1 thì test vẫn pass: bài event được seed dưới category ngẫu nhiên `test_…` nên điều kiện `category = 'event'` không bao giờ đúng; thứ tự đúng chỉ nhờ `ts_rank` tiebreak.
+- **Nguyên nhân gốc**: helper test cô lập dữ liệu bằng category ngẫu nhiên, trong khi tính năng lại phụ thuộc chính giá trị category.
+- **Cách phòng tránh (BẮT BUỘC làm)**: test xếp hạng / lọc mới viết ⇒ tạm tắt đúng nhánh code đang test (vd đổi hệ số về 1) và xác nhận test FAIL, rồi bật lại. Tính năng phụ thuộc category ⇒ seed đúng category thật, cô lập bằng tiền tố topic và dọn theo tiền tố.

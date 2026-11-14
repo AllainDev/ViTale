@@ -81,6 +81,9 @@ public class ChatPromptInjectionTests
 
         public Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(string language, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Array.Empty<HanoiKnowledgeChunk>());
+
+        public Task<IReadOnlyList<HanoiKnowledgeChunk>> GetEventsAsync(string language, DateOnly from, DateOnly to, int max, CancellationToken ct = default)
+            => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Array.Empty<HanoiKnowledgeChunk>());
     }
 
     private static int CountTag(string s, string tag)

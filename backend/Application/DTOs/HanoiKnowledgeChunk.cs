@@ -14,7 +14,9 @@ public record HanoiKnowledgeChunk(
     double? Latitude = null,
     double? Longitude = null,
     string? OpeningHours = null,
-    string? Dishes = null
+    string? Dishes = null,
+    DateOnly? StartsOn = null,
+    DateOnly? EndsOn = null
 )
 {
     /// <summary>Ghi công dữ liệu quán từ danh bạ OSM (ODbL) — PlaceLinks in kèm link bản đồ.</summary>

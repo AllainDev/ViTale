@@ -21,6 +21,14 @@ public static partial class QueryIntent
     /// <summary>"Gần đây", "near me"… — cần vị trí của khách.</summary>
     public static bool IsNearMe(string? message) => !string.IsNullOrEmpty(message) && NearMe().IsMatch(PlaceLinks.Fold(message));
 
+    /// <summary>Hỏi sự kiện / chương trình / chỗ đi chơi ⇒ ưu tiên bài category event + liệt kê sự kiện đang / sắp diễn ra.
+    /// So trên chữ đã bỏ dấu: các cụm dưới đây không lẫn với câu thường khi mất dấu.</summary>
+    public static bool IsEvent(string? message) => !string.IsNullOrEmpty(message) && Event().IsMatch(PlaceLinks.Fold(message));
+
+    [GeneratedRegex(@"\b(su kien|le hoi|trien lam|trung bay|bieu dien|mua roi|roi nuoc|xiec|hoa nhac|ca nhac|dem nhac|vo dien|vo kich|xem kich|san khau|cheo|cai luong|lien hoan phim|chieu phim|ngay van hoa|24/11|xem gi|choi gi|di dau choi|" +
+                    @"events?|festivals?|exhibitions?|shows?|concerts?|performances?|what'?s on|things to do|puppet\w*|circus|theat(re|er)|culture day)\b")]
+    private static partial Regex Event();
+
     [GeneratedRegex(@"\b(kể|chuyện|truyền thuyết|lịch sử|sự tích|legend|story|history|tale)\b", RegexOptions.IgnoreCase)]
     private static partial Regex Story();
 

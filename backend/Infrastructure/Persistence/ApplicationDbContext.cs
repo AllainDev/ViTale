@@ -1036,6 +1036,8 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Longitude).HasColumnName("longitude");
             e.Property(x => x.OpeningHours).HasColumnName("opening_hours");
             e.Property(x => x.Dishes).HasColumnName("dishes");
+            e.Property(x => x.StartsOn).HasColumnName("starts_on");
+            e.Property(x => x.EndsOn).HasColumnName("ends_on");
             e.Property(x => x.IsActive).HasColumnName("is_active").HasDefaultValue(true);
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
 

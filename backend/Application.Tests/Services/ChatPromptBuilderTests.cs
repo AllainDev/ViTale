@@ -21,6 +21,14 @@ public class ChatPromptBuilderTests
         public List<HanoiKnowledgeChunk> Places { get; set; } = new();
         public Task<IReadOnlyList<HanoiKnowledgeChunk>> GetPlacesAsync(string language, CancellationToken ct = default)
             => Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Places);
+
+        public List<HanoiKnowledgeChunk> Events { get; set; } = new();
+        public (DateOnly From, DateOnly To)? EventsWindow { get; private set; }
+        public Task<IReadOnlyList<HanoiKnowledgeChunk>> GetEventsAsync(string language, DateOnly from, DateOnly to, int max, CancellationToken ct = default)
+        {
+            EventsWindow = (from, to);
+            return Task.FromResult<IReadOnlyList<HanoiKnowledgeChunk>>(Events.Take(max).ToList());
+        }
     }
 
     private ChatPromptBuilder MakeSut(List<HanoiKnowledgeChunk>? chunks = null)
@@ -342,5 +350,92 @@ public class ChatPromptBuilderTests
     {
         var prompt = await MakeSut().BuildSystemPromptAsync(new ChatPromptContext("Ăn gì?", lang, null, null, null), CancellationToken.None);
         prompt.Should().Contain(rule).And.NotContain("câu chuyện nhỏ").And.NotContain("small story");
+    }
+
+    private static HanoiKnowledgeChunk EventChunk(string topic, DateOnly start, DateOnly end) =>
+        new(topic, topic, $"{topic}. Thời gian: {start:dd/MM/yyyy} - {end:dd/MM/yyyy}.", null, "event", StartsOn: start, EndsOn: end);
+
+    private static readonly DateTime Noon14Nov = new(2026, 11, 14, 12, 0, 0);
+
+    [Theory]
+    [InlineData("Mấy hôm tới Hà Nội có sự kiện gì?", "vi", "SỰ KIỆN ĐANG / SẮP DIỄN RA", "hôm nay 14/11/2026")]
+    [InlineData("What's on in Hanoi this week?", "en", "EVENTS ON NOW", "today is 14/11/2026")]
+    public async Task BuildSystemPrompt_EventQuestion_ListsUpcomingEvents(string question, string lang, string header, string today)
+    {
+        var kb = new FakeKbService { Events = { EventChunk("Lễ hội Thiết kế Sáng tạo", new(2026, 11, 13), new(2026, 11, 28)) } };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var prompt = await sut.BuildSystemPromptAsync(
+            new ChatPromptContext(question, lang, null, null, null) { LocalNow = Noon14Nov }, CancellationToken.None);
+
+        prompt.Should().Contain(header).And.Contain(today).And.Contain("Lễ hội Thiết kế Sáng tạo");
+        prompt.Should().Contain(lang == "en" ? "Status: on now, until 28/11/2026" : "Trạng thái: đang diễn ra, đến 28/11/2026");
+        kb.EventsWindow.Should().Be((new DateOnly(2026, 11, 14), new DateOnly(2026, 11, 14).AddDays(14)));
+        prompt.Should().NotContain("Không có thông tin liên quan trong KB").And.NotContain("No relevant info in KB");
+    }
+
+    [Fact]
+    public async Task BuildSystemPrompt_EventQuestionWithDate_ListsEventsOnThatDay()
+    {
+        var kb = new FakeKbService { Events = { EventChunk("Miễn phí vé Bảo tàng Hồ Chí Minh", new(2026, 11, 24), new(2026, 11, 24)) } };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var prompt = await sut.BuildSystemPromptAsync(
+            new ChatPromptContext("Dịp 24/11 Hà Nội có sự kiện gì?", "vi", null, null, null) { LocalNow = Noon14Nov }, CancellationToken.None);
+
+        kb.EventsWindow.Should().Be((new DateOnly(2026, 11, 24), new DateOnly(2026, 11, 24)));
+        prompt.Should().Contain("SỰ KIỆN CÓ DIỄN RA NGÀY 24/11/2026")
+            .And.Contain("Trạng thái: sắp diễn ra, bắt đầu 24/11/2026 (chưa diễn ra)");
+    }
+
+    [Theory]
+    [InlineData("Dịp 24/11 có gì?", "2026-11-24")]
+    [InlineData("ngày 2/1 có lễ hội không", "2027-01-02")] // đã qua trong năm ⇒ năm sau
+    [InlineData("sự kiện 24/11/2026", "2026-11-24")]
+    [InlineData("hôm nay 14/11", "2026-11-14")]
+    [InlineData("sự kiện 10/11/2026", null)] // đã qua hẳn
+    [InlineData("31/2 có gì", null)]
+    [InlineData("tỉ số 3/0", null)]
+    [InlineData("sự kiện 24/11/0000", null)]
+    [InlineData("có sự kiện gì", null)]
+    public void AskedEventDate_Parses(string message, string? expected) =>
+        ChatPromptBuilder.AskedEventDate(message, new DateOnly(2026, 11, 14))
+            .Should().Be(expected is null ? null : DateOnly.Parse(expected));
+
+    [Fact]
+    public async Task BuildSystemPrompt_NonEventQuestion_NoEventList()
+    {
+        var kb = new FakeKbService { Events = { EventChunk("Lễ hội Thiết kế Sáng tạo", new(2026, 11, 13), new(2026, 11, 28)) } };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var prompt = await sut.BuildSystemPromptAsync(new ChatPromptContext("Kể chuyện Hồ Gươm", "vi", null, null, null), CancellationToken.None);
+
+        prompt.Should().NotContain("SỰ KIỆN ĐANG").And.NotContain("Lễ hội Thiết kế Sáng tạo");
+        kb.EventsWindow.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task BuildSystemPrompt_EventChunkInKb_TellsModelToday_AndSkipsDuplicateInList()
+    {
+        var chunk = EventChunk("Vở diễn Làng tôi", new(2026, 11, 20), new(2026, 11, 22));
+        var kb = new FakeKbService { Chunks = { chunk }, Events = { chunk, EventChunk("Xiếc Lời của Tre", new(2026, 11, 1), new(2026, 12, 31)) } };
+        var sut = new ChatPromptBuilder(kb, NullLogger<ChatPromptBuilder>.Instance);
+
+        var prompt = await sut.BuildSystemPromptAsync(
+            new ChatPromptContext("Vở diễn Làng tôi chiếu khi nào?", "vi", null, null, null) { LocalNow = Noon14Nov }, CancellationToken.None);
+
+        prompt.Should().Contain("Hôm nay là 14/11/2026");
+        prompt.Should().Contain("Trạng thái: sắp diễn ra, bắt đầu 20/11/2026 (chưa diễn ra)", "vở 20–22/11 hỏi lúc 14/11");
+        prompt.Should().Contain("Trạng thái: đang diễn ra, đến 31/12/2026");
+        CountOf(prompt, "[Chủ đề: Vở diễn Làng tôi]").Should().Be(1);
+        CountOf(prompt, "[Vở diễn Làng tôi]").Should().Be(0, "bài đã có trong KB thì không lặp lại trong danh sách sự kiện");
+        prompt.Should().Contain("[Xiếc Lời của Tre]");
+    }
+
+    private static int CountOf(string s, string part)
+    {
+        var n = 0;
+        for (var i = s.IndexOf(part, StringComparison.Ordinal); i >= 0; i = s.IndexOf(part, i + 1, StringComparison.Ordinal)) n++;
+        return n;
     }
 }

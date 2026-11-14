@@ -27,6 +27,9 @@ public class HanoiKnowledge
     public string? OpeningHours { get; private set; }
     /// <summary>Nhãn món quán bán, phân cách "; " (Application.Services.DishCatalog) — có thì chọn quán theo món dựa vào đây thay vì chữ trong bài.</summary>
     public string? Dishes { get; private set; }
+    /// <summary>Ngày diễn ra (category event, giờ Việt Nam). Qua <see cref="EndsOn"/> thì tìm kiếm bỏ qua bài.</summary>
+    public DateOnly? StartsOn { get; private set; }
+    public DateOnly? EndsOn { get; private set; }
     public DateTime CreatedAt { get; private set; }
 
     protected HanoiKnowledge() { }
@@ -58,4 +61,12 @@ public class HanoiKnowledge
     }
 
     public void Deactivate() => IsActive = false;
+
+    public void SetSchedule(DateOnly startsOn, DateOnly endsOn)
+    {
+        if (endsOn < startsOn)
+            throw new ArgumentException("EndsOn must not be before StartsOn", nameof(endsOn));
+        StartsOn = startsOn;
+        EndsOn = endsOn;
+    }
 }
