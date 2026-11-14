@@ -216,3 +216,10 @@
 - **Chuyện gì xảy ra**: test "bài event bị giảm điểm khi khách không hỏi sự kiện" pass ngay lần đầu. Thử đặt hệ số giảm điểm về 1 thì test vẫn pass: bài event được seed dưới category ngẫu nhiên `test_…` nên điều kiện `category = 'event'` không bao giờ đúng; thứ tự đúng chỉ nhờ `ts_rank` tiebreak.
 - **Nguyên nhân gốc**: helper test cô lập dữ liệu bằng category ngẫu nhiên, trong khi tính năng lại phụ thuộc chính giá trị category.
 - **Cách phòng tránh (BẮT BUỘC làm)**: test xếp hạng / lọc mới viết ⇒ tạm tắt đúng nhánh code đang test (vd đổi hệ số về 1) và xác nhận test FAIL, rồi bật lại. Tính năng phụ thuộc category ⇒ seed đúng category thật, cô lập bằng tiền tố topic và dọn theo tiền tố.
+
+### L-029 — Test seed thời gian bằng `DateTime.Parse("...Z")` ⇒ lệch 7 giờ, test ranh giới ngày VN pass giả
+- **Ngày / task**: 2026-11-15 / Traffic dashboard Task 6 (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `TrafficReportTests.VnDayBoundary` seed `2025-04-01T17:30Z` qua `DateTime.SpecifyKind(DateTime.Parse(iso), Utc)`. Thử đổi bucket sang `AT TIME ZONE 'UTC'` thì test vẫn pass: `Parse` chuỗi có `Z` trả giờ **máy** (UTC+7, Kind Local) ⇒ sự kiện thật ở `00:30Z` ngày 02, giờ UTC hay giờ VN đều rơi vào ngày 02.
+- **Nguyên nhân gốc**: `DateTime.Parse` mặc định đổi sang giờ local; `SpecifyKind` chỉ đổi nhãn, không đổi giá trị.
+- **Cách phòng tránh (BẮT BUỘC làm)**: parse ISO UTC trong test bằng `DateTime.Parse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)` (hoặc `new DateTime(..., DateTimeKind.Utc)`); test quy tắc múi giờ ⇒ thử đột biến (đổi múi giờ trong SQL) xem test có đỏ không.

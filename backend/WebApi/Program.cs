@@ -115,6 +115,7 @@ try
     builder.Services.AddScoped<IGuestChatUsageRepository, GuestChatUsageRepository>();
     builder.Services.AddScoped<IChatDailyUsageRepository, ChatDailyUsageRepository>();
     builder.Services.AddScoped<Infrastructure.Services.EmailRecipientThrottle>(); // V4-13
+    builder.Services.AddScoped<Infrastructure.Services.TrafficReportService>(); // Traffic dashboard
     // V4-14: thanh toán Premium — cấu hình đọc 1 lần, lõi cấp Premium.
     builder.Services.AddSingleton(sp => Infrastructure.Services.Payments.PaymentOptions.From(
         sp.GetRequiredService<IConfiguration>(), sp.GetRequiredService<ILoggerFactory>().CreateLogger("Payments")));
