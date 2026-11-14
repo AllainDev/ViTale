@@ -4,7 +4,8 @@ namespace Domain.Entities;
 
 /// <summary>
 /// V3-19: sự kiện hành vi ẩn danh cho phễu / khách / check-in bị từ chối. Không lưu IP, không PII:
-/// chỉ tên trong danh sách cho phép + vài khoá props ngắn. Dọn sau 90 ngày (MaintenanceCleanupService).
+/// chỉ tên trong danh sách cho phép + vài khoá props ngắn. Giữ lâu dài, không dọn theo tuổi (chủ dự án 14/11);
+/// khi xoá vĩnh viễn tài khoản thì traveler_id được gỡ về NULL (AccountDataEraser).
 /// </summary>
 public class AnalyticsEvent
 {

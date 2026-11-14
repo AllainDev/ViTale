@@ -18,6 +18,10 @@ public class ReportsController : StaffControllerBase
 {
     private const int MaxRangeDays = 366;
 
+    /// <summary>Insights chỉ đọc sự kiện phễu; page_view / chat_ask / chat_limit không tính.</summary>
+    private static readonly string[] FunnelNames =
+        ["guide_open", "demo_question", "login", "unlock", "chat_message", "destination_open", "checkin_attempt"];
+
     private readonly ApplicationDbContext _db;
     public ReportsController(ApplicationDbContext db) { _db = db; }
 
@@ -160,7 +164,7 @@ public class ReportsController : StaffControllerBase
         }).OrderBy(b => b.Rate).ThenBy(b => b.CreatedAt).ToList();
 
         // ── Sự kiện (phễu, khách, check-in bị từ chối) ──
-        var events = await _db.AnalyticsEvents.Where(e => e.CreatedAt >= fUtc && e.CreatedAt < tUtc)
+        var events = await _db.AnalyticsEvents.Where(e => FunnelNames.Contains(e.Name) && e.CreatedAt >= fUtc && e.CreatedAt < tUtc)
             .Select(e => new { e.Name, e.SessionId, e.Lang, e.Country, e.Props }).ToListAsync(ct);
         var parsed = events.Select(e => new
         {

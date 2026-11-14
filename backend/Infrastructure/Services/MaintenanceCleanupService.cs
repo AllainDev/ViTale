@@ -8,8 +8,9 @@ namespace Infrastructure.Services;
 
 /// <summary>
 /// Dọn dữ liệu cũ: app_error_logs &gt; 30 ngày, refresh_tokens hết hạn &gt; 7 ngày, staff_sessions hết hạn &gt; 30 ngày,
-/// claim_failures &gt; 1 ngày, analytics_events &gt; 90 ngày, traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>),
+/// claim_failures &gt; 1 ngày, traveler ẩn danh rỗng &gt; 30 ngày (<see cref="DeleteEmptyAnonymousTravelersSql"/>),
 /// V4-27 (Q9): tin nhắn chat &gt; 12 tháng, toạ độ GPS check-in &gt; 12 tháng.
+/// analytics_events KHÔNG bị dọn theo tuổi: giữ lâu dài (chủ dự án 14/11).
 /// V4-10: chạy qua HealthSnapshotService (workflow 12 giờ), khi lần dọn trước &gt; 24 giờ — không còn là hosted service
 /// (trước đây chạy lại sau MỖI lần Cloud Run khởi động lạnh).
 /// </summary>
@@ -21,7 +22,7 @@ public sealed class MaintenanceCleanupService
     /// <summary>
     /// V4-06: traveler ẩn danh, chưa liên kết tài khoản, tạo &gt; 30 ngày, KHÔNG có dữ liệu ở bảng nào tham chiếu nó.
     /// Danh sách bảng viết cố định (kiểm kê 15/10, Bước 0 V4-06) — thêm bảng mới chứa id traveler thì PHẢI thêm 1 dòng ở đây.
-    /// Không tính (chủ dự án duyệt 15/10): analytics_events (thống kê, tự xoá sau 90 ngày) và
+    /// Không tính (chủ dự án duyệt 15/10): analytics_events (thống kê giữ lâu dài, không chặn xoá traveler) và
     /// app_error_logs.actor (chữ "traveler:&lt;id&gt;" trong nhật ký, tự xoá sau 30 ngày).
     /// </summary>
     internal const string DeleteEmptyAnonymousTravelersSql = """
@@ -74,10 +75,6 @@ public sealed class MaintenanceCleanupService
         var claimFails = await db.ClaimFailures
             .Where(c => c.CreatedAt < now.AddDays(-1))
             .ExecuteDeleteAsync(ct);
-        // V3-19: sự kiện thống kê > 90 ngày
-        var events = await db.AnalyticsEvents
-            .Where(e => e.CreatedAt < now.AddDays(-90))
-            .ExecuteDeleteAsync(ct);
         var travelers = await db.Database.ExecuteSqlRawAsync(DeleteEmptyAnonymousTravelersSql, ct);
         // V4-13: nhật ký đếm thư (cửa sổ 24 giờ) — giữ 2 ngày.
         var emailLogs = await db.EmailSendLogs
@@ -98,7 +95,7 @@ public sealed class MaintenanceCleanupService
             """, ct);
 
         _logger.LogInformation(
-            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Events} analytics events, {Travelers} empty anonymous travelers, {EmailLogs} email send logs, {ChatMessages} chat messages, {ChatSessions} chat sessions removed; {CheckinGps} check-in GPS cleared",
-            logs, tokens, sessions, claimFails, events, travelers, emailLogs, chatMessages, chatSessions, checkinGps);
+            "Maintenance cleanup: {Logs} error logs, {Tokens} refresh tokens, {Sessions} staff sessions, {ClaimFails} claim failures, {Travelers} empty anonymous travelers, {EmailLogs} email send logs, {ChatMessages} chat messages, {ChatSessions} chat sessions removed; {CheckinGps} check-in GPS cleared",
+            logs, tokens, sessions, claimFails, travelers, emailLogs, chatMessages, chatSessions, checkinGps);
     }
 }

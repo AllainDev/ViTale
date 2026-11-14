@@ -139,6 +139,44 @@ public class AccountErasureTests
     }
 
     [Fact]
+    public async Task Anonymize_UnlinksAnalyticsEvents_KeepsRows()
+    {
+        var me = await SeedAsync();
+        var evId = await _factory.WithDbAsync(async db =>
+        {
+            var ev = AnalyticsEvent.CreateServer("chat_ask", me.Travelers[0], new Dictionary<string, string?>(), DateTime.UtcNow);
+            db.AnalyticsEvents.Add(ev);
+            await db.SaveChangesAsync();
+            return ev.Id;
+        });
+        var (admin, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Admin);
+
+        (await admin.DeleteAsync($"/api/v1/admin/users/{me.AccountId}")).IsSuccessStatusCode.Should().BeTrue();
+        var res = await admin.PostAsJsonAsync($"/api/v1/admin/users/{me.AccountId}/anonymize", new { confirm = "XOA VINH VIEN" });
+        res.StatusCode.Should().Be(HttpStatusCode.OK, await res.Content.ReadAsStringAsync());
+
+        var row = await _factory.WithDbAsync(db => db.AnalyticsEvents.AsNoTracking().SingleAsync(e => e.Id == evId));
+        row.TravelerId.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Cleanup_KeepsAnalyticsEventsOlderThan90Days()
+    {
+        var evId = await _factory.WithDbAsync(async db =>
+        {
+            var ev = AnalyticsEvent.CreateServer("chat_ask", null, new Dictionary<string, string?>(), DateTime.UtcNow.AddDays(-200));
+            db.AnalyticsEvents.Add(ev);
+            await db.SaveChangesAsync();
+            return ev.Id;
+        });
+
+        await new MaintenanceCleanupService(_factory.Services.GetRequiredService<IServiceScopeFactory>(),
+            NullLogger<MaintenanceCleanupService>.Instance).RunOnceAsync(default);
+
+        (await _factory.WithDbAsync(db => db.AnalyticsEvents.CountAsync(e => e.Id == evId))).Should().Be(1);
+    }
+
+    [Fact]
     public async Task Cleanup_DeletesChatAndClearsGpsOlderThan12Months()
     {
         var ids = await _factory.WithDbAsync(async db =>

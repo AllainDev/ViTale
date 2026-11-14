@@ -7,11 +7,11 @@ namespace Infrastructure.Services;
 /// <summary>Số dòng đã xoá / ẩn khi xoá vĩnh viễn 1 tài khoản (ghi vào audit, không có email).</summary>
 public sealed record AccountErasureCounts(
     int ChatMessages, int ChatSessions, int Checkins, int UserStamps, int LegacyStamps,
-    int Badges, int XpTransactions, int Profiles, int IpLinks, int Requests)
+    int Badges, int XpTransactions, int Profiles, int IpLinks, int Requests, int AnalyticsUnlinked)
 {
     public override string ToString() =>
         $"chat {ChatSessions} sessions / {ChatMessages} messages, checkins {Checkins}, stamps {UserStamps}+{LegacyStamps}, " +
-        $"badges {Badges}, xp {XpTransactions}, profiles {Profiles}, ip links {IpLinks}, requests anonymized {Requests}";
+        $"badges {Badges}, xp {XpTransactions}, profiles {Profiles}, ip links {IpLinks}, requests anonymized {Requests}, analytics unlinked {AnalyticsUnlinked}";
 }
 
 /// <summary>
@@ -19,7 +19,8 @@ public sealed record AccountErasureCounts(
 /// cùng 1 transaction với <see cref="PassportAccount.Anonymize"/>. Bảng duyệt ở Bước 0 V4-27 (docs/v4/PROGRESS.md).
 /// GIỮ: payment_orders / payment_events / premium_subscriptions (chứng từ tiền), doll_tokens / doll_token_events,
 /// traveler_vouchers, chat_daily_usage / chat_quota_usage (bộ đếm), staff_audit_logs, dòng travelers (FK Restrict từ payment_orders);
-/// analytics_events, app_error_logs, refresh_tokens tự xoá theo hạn ở MaintenanceCleanupService.
+/// analytics_events GIỮ lâu dài (chủ dự án 14/11) nhưng gỡ liên kết traveler_id ⇒ NULL;
+/// app_error_logs, refresh_tokens tự xoá theo hạn ở MaintenanceCleanupService.
 /// </summary>
 public sealed class AccountDataEraser(ApplicationDbContext db)
 {
@@ -54,7 +55,8 @@ public sealed class AccountDataEraser(ApplicationDbContext db)
                     UPDATE customer_requests SET name = {RemovedName}, email = {anonEmail}, phone = NULL, account_email = NULL
                     WHERE traveler_id IN (SELECT id FROM travelers WHERE linked_account_id = {id})
                        OR lower(email) = {oldEmail} OR lower(account_email) = {oldEmail}
-                    """));
+                    """),
+                AnalyticsUnlinked: await Sql($"UPDATE analytics_events SET traveler_id = NULL WHERE traveler_id IN (SELECT id FROM travelers WHERE linked_account_id = {id})"));
 
             await db.SaveChangesAsync(ct); // acc đã Anonymize
             await tx.CommitAsync(ct);

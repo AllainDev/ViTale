@@ -85,6 +85,26 @@ public class ReportsAndSystemTests
         Assert.True(j2.GetProperty("chat").GetProperty("byDay").EnumerateArray().Sum(d => d.GetProperty("premium").GetInt32()) >= 1);
     }
 
+    [Fact]
+    public async Task Insights_AudienceIgnoresPageViewEvents()
+    {
+        // Khoảng ngày riêng trong quá khứ (2021-03-05 giờ VN = 2021-03-04 17:00Z .. 03-05 17:00Z) để cô lập khỏi test khác.
+        var at = new DateTime(2021, 3, 5, 3, 0, 0, DateTimeKind.Utc);
+        var pv = $"it-pv-{Guid.NewGuid():N}";
+        var go = $"it-go-{Guid.NewGuid():N}";
+        await _factory.WithDbAsync(async db =>
+        {
+            db.AnalyticsEvents.Add(AnalyticsEvent.TryCreate("page_view", pv, null, "vi", "VN", null, at)!);
+            db.AnalyticsEvents.Add(AnalyticsEvent.TryCreate("guide_open", go, null, "vi", "VN", null, at)!);
+            await db.SaveChangesAsync();
+            return 0;
+        });
+
+        var (c, _) = await StaffTestAuth.CreateClientAsync(_factory, StaffRole.Manager);
+        var j = await Json(await c.GetAsync("/api/v1/admin/reports/insights?from=2021-03-05&to=2021-03-05"));
+        Assert.Equal(1, j.GetProperty("audience").GetProperty("sessions").GetInt32());
+    }
+
     [Theory]
     [InlineData("from=2026-02-10&to=2026-02-01")]
     [InlineData("from=2024-01-01&to=2026-01-01")]
