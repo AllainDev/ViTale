@@ -59,9 +59,21 @@ describe('CompanionInput', () => {
     expect(label).toHaveClass('sr-only');
   });
 
-  const guest = { mode: 'guest_demo', limit: null, remaining: null, resetAt: null, locked: false };
+  const guest = { mode: 'guest_demo', limit: 10, remaining: 0, resetAt: null, locked: true };
 
-  it('khách: ô nhập mời đăng nhập; Enter lưu câu hỏi để gửi sau khi đăng nhập, không gọi AI', () => {
+  it('khách còn lượt: gửi câu hỏi thật như thành viên', () => {
+    const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
+    useChatMock.mockReturnValue({ isStreaming: false, language: 'vi', quota: { ...guest, remaining: 4, locked: false } });
+    const onSend = jest.fn();
+    render(<CompanionInput onSend={onSend} />);
+    const input = screen.getByPlaceholderText('Hỏi Nàng Tấm về Hà Nội…');
+    fireEvent.change(input, { target: { value: 'Phở ở đâu ngon?' } });
+    fireEvent.keyDown(input, { key: 'Enter', code: 'Enter' });
+    expect(onSend).toHaveBeenCalledWith('Phở ở đâu ngon?');
+    expect(savePendingChat).not.toHaveBeenCalled();
+  });
+
+  it('khách hết lượt: ô nhập mời đăng nhập; Enter lưu câu hỏi để gửi sau khi đăng nhập, không gọi AI', () => {
     const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
     useChatMock.mockReturnValue({ isStreaming: false, language: 'vi', quota: guest });
     jest.spyOn(console, 'error').mockImplementation(() => {}); // jsdom: "Not implemented: navigation"
@@ -74,7 +86,7 @@ describe('CompanionInput', () => {
     expect(savePendingChat).toHaveBeenCalledWith('Phở ở đâu ngon?');
   });
 
-  it('khách: nút gửi bấm được cả khi chưa gõ gì (sang đăng nhập)', () => {
+  it('khách hết lượt: nút gửi bấm được cả khi chưa gõ gì (sang đăng nhập)', () => {
     const useChatMock = jest.requireMock<{ useChat: jest.Mock }>('../../../context/ChatContext').useChat;
     useChatMock.mockReturnValue({ isStreaming: false, language: 'vi', quota: guest });
     render(<CompanionInput onSend={jest.fn()} />);

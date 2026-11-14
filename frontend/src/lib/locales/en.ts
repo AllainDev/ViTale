@@ -728,6 +728,8 @@ export const en: Messages = {
     unmuteVoice: "Unmute Nàng Tấm",
     qrStickerAlt: "Nàng Tấm holding a QR code: scan to open vitale.com.vn on your phone",
     inputPlaceholderLocked: "Please log in to chat with Nàng Tấm",
+    guestRemaining: "{n}/{total} free questions left today. Sign in to ask more.",
+    guestLimitReached: "You've used all {total} free questions. Sign in to keep chatting with Nàng Tấm!",
     loginToChat: "Sign in to chat",
     signIn: "Sign in",
     demoTitle: "Suggested questions",
@@ -910,6 +912,7 @@ export const en: Messages = {
   quota: {
     errors: {
       CHAT_DAILY_LIMIT_REACHED: "You've used all your questions for today.",
+      GUEST_LIMIT_REACHED: "You've used all your free questions. Sign in to keep chatting with Nàng Tấm!",
       CHAT_EMAIL_UNVERIFIED: "Please verify your email to chat with Nang Tam.",
       CHAT_IP_LIMIT_REACHED: "Too many free accounts have chatted from this network today. Upgrade to Premium or scan your doll's QR to continue.",
       CHAT_BUDGET_EXHAUSTED: "Nang Tam is taking a short break. Please come back later.",

@@ -186,7 +186,7 @@ public class PayPalPaymentTests
         offer.GetProperty("priceUsd").GetString().Should().Be("4.99");
         offer.GetProperty("priceVnd").GetInt32().Should().Be(100000);
         offer.GetProperty("days").GetInt32().Should().Be(30);
-        offer.GetProperty("premiumDailyLimit").GetInt32().Should().Be(50);
+        offer.GetProperty("premiumDailyLimit").GetInt32().Should().Be(100);
         offer.GetProperty("premiumUntil").ValueKind.Should().Be(JsonValueKind.Null);
 
         var noConsent = await verified.PostAsJsonAsync("/api/v1/payments/paypal/orders", new { consent = false, language = "en" });

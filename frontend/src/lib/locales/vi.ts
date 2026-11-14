@@ -731,6 +731,8 @@ export const vi = {
     unmuteVoice: "Bật giọng Nàng Tấm",
     qrStickerAlt: "Nàng Tấm cầm mã QR: quét để mở vitale.com.vn trên điện thoại",
     inputPlaceholderLocked: "Vui lòng đăng nhập để trò chuyện với Nàng Tấm",
+    guestRemaining: "Còn {n}/{total} câu hỏi miễn phí hôm nay. Đăng nhập để hỏi nhiều hơn.",
+    guestLimitReached: "Bạn đã dùng hết {total} câu hỏi miễn phí. Đăng nhập để trò chuyện tiếp với Nàng Tấm nhé!",
     demoTitle: "Câu hỏi gợi ý",
     loginToChat: "Đăng nhập để trò chuyện",
     signIn: "Đăng nhập",
@@ -913,6 +915,7 @@ export const vi = {
   quota: {
     errors: {
       CHAT_DAILY_LIMIT_REACHED: "Bạn đã dùng hết lượt hỏi hôm nay.",
+      GUEST_LIMIT_REACHED: "Bạn đã dùng hết câu hỏi miễn phí. Đăng nhập để trò chuyện tiếp với Nàng Tấm nhé!",
       CHAT_EMAIL_UNVERIFIED: "Vui lòng xác minh email để trò chuyện với Nàng Tấm.",
       CHAT_IP_LIMIT_REACHED: "Mạng này đã có quá nhiều tài khoản miễn phí trò chuyện hôm nay. Nâng cấp Premium hoặc quét QR búp bê để tiếp tục.",
       CHAT_BUDGET_EXHAUSTED: "Nàng Tấm đang nghỉ một chút. Bạn quay lại sau nhé.",

@@ -4,6 +4,14 @@
 
 ## Recent completions
 
+### Hạn mức chat: khách hỏi thật 10 câu/IP, tài khoản thường 50, Premium 100; ngân sách AI ×5 — ✅
+- **Date**: 2026-11-14
+- **Backend**: `ChatQuotaService` khôi phục nhánh khách (bị gỡ ở `ef08dc6`): `CHAT_GUEST_DAILY_LIMIT` (10) câu / 24 h theo IP (`guest_chat_usages`, upsert nguyên tử sẵn có), hoàn lượt khi AI lỗi, hết ⇒ 403 `GUEST_LIMIT_REACHED`; `/chat/quota` trả limit/remaining cho khách. Mặc định `CHAT_MEMBER_DAILY_LIMIT` 50, `CHAT_PREMIUM_DAILY_LIMIT` 100, `CHAT_GLOBAL_DAILY_TOKENS` 4.000.000 (trước 800.000; cả health probe + báo cáo). Khách mới chưa có cookie: giữ lượt theo IP trước, rồi mới tạo traveler ẩn danh (V4-06 chỉ tạo khi cần)
+- **Frontend**: thanh "Còn n/10 câu… Đăng nhập" trên chip demo; hết lượt ⇒ ô nhập khoá, Enter lưu câu hỏi + sang đăng nhập. Chip demo soạn sẵn giữ nguyên (không tốn lượt). Chạm nón/áo vẫn miễn phí
+- **Giữ nguyên**: rate limit theo phút, tài khoản miễn phí phải xác minh email, tối đa 3 tài khoản miễn phí / IP
+- **Test**: `Guest_TenQuestionsPerIp_EleventhIs403_GUEST_LIMIT_REACHED` (thay test khách 401), hằng số `ChatQuotaPerQuestionTests` 50/100, PayPal offer 100; jest +2 (khách còn lượt gửi được, thanh đếm). `verify.ps1` PASS: backend 898, jest 610
+- **Production**: Cloud Run có biến `CHAT_*` riêng thì biến đó đè mặc định mới — kiểm tra trên Cloud Run console
+
 ### KB sự kiện: 71 sự kiện Hà Nội dịp Ngày Văn hóa Việt Nam 24/11 (cmap.vn), tự ẩn khi hết hạn — ✅ (chưa commit)
 - **Date**: 2026-11-14
 - **Cào** (`mm-out/cmap/`, gitignore): `scrape.mjs` lấy danh sách + toạ độ + loại hình từ `__NUXT_DATA__` của `cmap.vn/ban-do-van-hoa?tinh=ha-noi` (681 sự kiện cả nước, lọc Hà Nội = 71) và mô tả đầy đủ từ `/su-kien/<slug>` (`div.rich-text`, cache `html/`). 1 trang chi tiết 404 (lễ khai mạc), 5 sự kiện không toạ độ. Bỏ cờ `charge` của cmap vì sai ("Miễn phí vé tham quan Bảo tàng Hồ Chí Minh" ghi có phí)

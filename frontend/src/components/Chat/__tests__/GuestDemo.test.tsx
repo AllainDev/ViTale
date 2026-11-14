@@ -30,6 +30,16 @@ describe('GuestDemo — hàng chip trên ô nhập', () => {
     expect(buttons[3]).toBeDisabled();
   });
 
+  it('khách có hạn mức hỏi thật: thanh đếm "Còn 7/10" + nút Đăng nhập; hết lượt thì đổi lời mời', () => {
+    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: 10, remaining: 7, resetAt: null, locked: false }));
+    const { rerender } = render(<GuestDemo />);
+    expect(screen.getByTestId('guest-quota-bar')).toHaveTextContent('Còn 7/10 câu hỏi miễn phí hôm nay');
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeInTheDocument();
+    useChatMock.mockReturnValue(chat({ mode: 'guest_demo', limit: 10, remaining: 0, resetAt: null, locked: true }));
+    rerender(<GuestDemo />);
+    expect(screen.getByTestId('guest-quota-bar')).toHaveTextContent('Bạn đã dùng hết 10 câu hỏi miễn phí');
+  });
+
   it('thành viên: không có hàng chip nào', () => {
     useChatMock.mockReturnValue(chat({ mode: 'member_trial', limit: 5, remaining: 5, resetAt: null, locked: false }));
     const { container } = render(<GuestDemo />);

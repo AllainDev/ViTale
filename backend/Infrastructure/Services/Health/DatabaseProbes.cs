@@ -52,7 +52,7 @@ public sealed class MiniMaxProbe(ApplicationDbContext db, IConfiguration config)
         var today = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(7));
         var tokens = await db.ChatDailyUsages.Where(u => u.TravelerId == ChatDailyUsage.GlobalTravelerId && u.Day == today)
             .Select(u => (int?)u.Tokens).FirstOrDefaultAsync(ct) ?? 0;
-        var budget = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 800000;
+        var budget = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 4000000;
         var since = DateTime.UtcNow.AddHours(-24);
         var errors = await db.AppErrorLogs.CountAsync(l => l.CreatedAt >= since
             && (l.ErrorCode == "CHAT_PROVIDER_ERROR" || l.ErrorCode == "AI_SERVICE_UNAVAILABLE"), ct);

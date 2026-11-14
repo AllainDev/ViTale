@@ -100,14 +100,15 @@ public class ChatController : BaseController
     {
         if (string.IsNullOrWhiteSpace(request.Message))
             throw new ValidationException("Message cannot be empty");
-        var traveler = TryGetTraveler()
-            ?? throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
+        var existing = TryGetTraveler();
         var max = HttpContext.RequestServices.GetRequiredService<IConfiguration>().GetValue<int?>("CHAT_MAX_INPUT_CHARS") ?? 500;
         if (request.Message.Length > max)
             throw new AppException("CHAT_MESSAGE_TOO_LONG", 400, $"Câu hỏi tối đa {max} ký tự.",
                 new Dictionary<string, object> { ["max"] = max });
 
-        var ticket = await _quota.BeginAsync(traveler, ClientIpHash(), ct);
+        var ticket = await _quota.BeginAsync(existing, ClientIpHash(), ct);
+        // Khách mới (chưa có cookie) đã giữ được lượt theo IP ⇒ lúc này mới tạo traveler ẩn danh để lưu phiên chat.
+        var traveler = existing ?? CurrentTraveler;
 
         if (ChatPromptBuilder.IsInjectionSuspect(request.Message))
         {

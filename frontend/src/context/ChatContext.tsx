@@ -101,7 +101,7 @@ const ChatContext = createContext<ChatContextValue>({
   accessoryHintDismissed: false,
 });
 
-/** V3-08 + freemium: khách chưa đăng nhập không hỏi AI thật (guest_demo, chỉ chip demo). premium = gói Premium hoặc đã quét QR búp bê. */
+/** V3-08 + freemium: khách chưa đăng nhập hỏi AI thật vài câu/ngày theo IP (guest_demo). premium = gói Premium hoặc đã quét QR búp bê. */
 export interface ChatQuota {
   mode: 'guest_demo' | 'member_trial' | 'premium';
   limit: number | null;
@@ -111,7 +111,7 @@ export interface ChatQuota {
   isPremium?: boolean;
   /** Số câu/ngày khi có búp bê / Premium (CHAT_PREMIUM_DAILY_LIMIT) — màn hết lượt hiện số này (FINDINGS V4-004). */
   premiumLimit?: number;
-  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED. */
+  /** true khi hết lượt (remaining = 0) hoặc backend trả 403 CHAT_DAILY_LIMIT_REACHED / GUEST_LIMIT_REACHED. */
   locked: boolean;
 }
 
@@ -453,6 +453,10 @@ export function ChatProvider({ children }: { children: React.ReactNode }) {
     if (code === 'CHAT_LOGIN_REQUIRED') {
       // Đăng nhập xong câu hỏi này hiện thành thẻ "Hỏi Nàng Tấm" (V4-05).
       if (pendingText) { savePendingChat(pendingText); setPendingQuestion(pendingText); }
+    } else if (code === 'GUEST_LIMIT_REACHED') {
+      if (pendingText) { savePendingChat(pendingText); setPendingQuestion(pendingText); }
+      setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
+      void refreshQuota();
     } else if (code === 'CHAT_DAILY_LIMIT_REACHED') {
       setQuota((prev) => prev ? { ...prev, locked: true, remaining: 0 } : prev);
       void refreshQuota();

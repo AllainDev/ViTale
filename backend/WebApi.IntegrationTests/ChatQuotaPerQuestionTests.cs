@@ -12,13 +12,13 @@ namespace WebApi.IntegrationTests;
 
 /// <summary>
 /// V4-04 (F11): lượt = số câu hỏi gửi thành công trong 24 giờ, không quy đổi token.
-/// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập 5 (chủ dự án chốt 10/11), Premium / chủ búp bê 50.
+/// Mặc định sản phẩm (không ghim env): tài khoản đã đăng nhập 50, Premium / chủ búp bê 100 (chủ dự án chốt 14/11).
 /// </summary>
 [Collection("api")]
 public class ChatQuotaPerQuestionTests : IDisposable
 {
-    private const int MemberLimit = 5; // 10/11: tài khoản thường 5 câu/ngày
-    private const int PremiumLimit = 50;
+    private const int MemberLimit = 50; // 14/11: tài khoản thường 50 câu/ngày
+    private const int PremiumLimit = 100;
     private const int LongAnswerTokens = 15000; // > CHAT_TOKENS_PER_QUESTION (5000) ⇒ trước đây trừ 3 lượt
     /// <summary>05/11: mặc định tạm không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ các test hạn mức bật lại hạn mức.</summary>
     private const string Unlimited = "CHAT_UNLIMITED_MEMBERS";
@@ -64,7 +64,7 @@ public class ChatQuotaPerQuestionTests : IDisposable
     public async Task LongAnswers_EachCostOneQuestion_ThenLimitReached()
     {
         var t = await MemberAsync();
-        // MemberLimit câu × 15.000 token sát ngân sách hệ thống mặc định (800.000) ⇒ nới riêng cho test này.
+        // MemberLimit câu × 15.000 token gần ngân sách hệ thống mặc định (4.000.000) ⇒ nới riêng cho test này.
         // DB dùng chung cả collection ⇒ trả lại tổng token hệ thống sau test, kẻo các test sau gặp CHAT_BUDGET_EXHAUSTED.
         using var host = _factory.WithWebHostBuilder(b => b.UseSetting(Unlimited, "false").UseSetting("CHAT_GLOBAL_DAILY_TOKENS", "1000000000"));
         var day = ChatQuotaService.VnToday(DateTime.UtcNow).Day;

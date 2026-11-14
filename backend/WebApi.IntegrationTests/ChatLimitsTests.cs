@@ -56,7 +56,7 @@ public class ChatLimitsTests
         _factory.WithWebHostBuilder(b =>
         {
             b.UseSetting("CHAT_TOKENS_PER_QUESTION", "100");
-            // Ghim hạn mức để các test cơ chế không phụ thuộc mặc định sản phẩm (khách 3 / thường 10 / Premium 30).
+            // Ghim hạn mức để các test cơ chế không phụ thuộc mặc định sản phẩm (khách 10 / thường 50 / Premium 100).
             b.UseSetting("CHAT_MEMBER_DAILY_LIMIT", "5");
             b.UseSetting("CHAT_PREMIUM_DAILY_LIMIT", "50");
             // Ghim CHAT_UNLIMITED_MEMBERS=false (giống mặc định) để test hạn mức không phụ thuộc env máy chạy.
@@ -80,27 +80,32 @@ public class ChatLimitsTests
         (await Json(await c.GetAsync("/api/v1/chat/quota"))).GetProperty("remaining").GetInt32();
 
     [Fact]
-    public async Task Guest_EvenWithIp_Return401_CHAT_LOGIN_REQUIRED_AndQuotaIsNull()
+    public async Task Guest_TenQuestionsPerIp_EleventhIs403_GUEST_LIMIT_REACHED()
     {
-        // Khách chưa đăng nhập không hỏi AI thật (chỉ chip demo soạn sẵn) — có IP cũng phải đăng nhập.
+        // Không ghim CHAT_GUEST_DAILY_LIMIT ⇒ kiểm luôn mặc định sản phẩm (chủ dự án 14/11: khách 10 câu).
         using var host = Host(new FakeProvider());
         HttpClient Guest()
         {
+            // Mỗi client không giữ cookie ⇒ khách mới tinh — lượt vẫn phải tính theo IP.
             var c = host.CreateClient();
             c.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, "203.0.113.77");
             return c;
         }
 
-        var quota = await Json(await Guest().GetAsync("/api/v1/chat/quota"));
-        quota.GetProperty("mode").GetString().Should().Be("guest_demo");
-        quota.GetProperty("limit").ValueKind.Should().Be(JsonValueKind.Null);
+        var before = await Json(await Guest().GetAsync("/api/v1/chat/quota"));
+        before.GetProperty("mode").GetString().Should().Be("guest_demo");
+        before.GetProperty("limit").GetInt32().Should().Be(10);
+        before.GetProperty("remaining").GetInt32().Should().Be(10);
 
-        foreach (var path in new[] { "/api/v1/chat/message", "/api/v1/chat/stream" })
-        {
-            var res = await Guest().PostAsJsonAsync(path, new { message = "hi" });
-            res.StatusCode.Should().Be(HttpStatusCode.Unauthorized, path);
-            (await Code(res)).Should().Be("CHAT_LOGIN_REQUIRED");
-        }
+        for (var i = 0; i < 10; i++)
+            (await Ask(Guest())).StatusCode.Should().Be(HttpStatusCode.OK, $"câu {i + 1}");
+        (await Remaining(Guest())).Should().Be(0);
+
+        var eleventh = await Guest().PostAsJsonAsync("/api/v1/chat/stream", new { message = "hi" });
+        eleventh.StatusCode.Should().Be(HttpStatusCode.Forbidden);
+        var body = await Json(eleventh);
+        body.GetProperty("errorCode").GetString().Should().Be("GUEST_LIMIT_REACHED");
+        body.GetProperty("details").GetProperty("limit").GetInt32().Should().Be(10);
     }
 
     [Fact]

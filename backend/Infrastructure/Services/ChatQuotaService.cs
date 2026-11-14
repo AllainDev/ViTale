@@ -15,9 +15,9 @@ namespace Infrastructure.Services;
 /// Lượt (V4-04, F11): mỗi câu hỏi gửi thành công trừ ĐÚNG 1 lượt, dài ngắn như nhau; câu lỗi được hoàn.
 /// Token chỉ để thống kê (<c>chat_quota_usage.tokens_used</c>) và ngân sách toàn hệ thống (<c>chat_daily_usage</c>);
 /// <c>CHAT_TOKENS_PER_QUESTION</c> = mức giữ chỗ token khi chưa biết số thật, không quyết định số lượt.
-/// Khách chưa đăng nhập không gọi AI (chỉ chip demo soạn sẵn) ⇒ CHAT_LOGIN_REQUIRED.
-/// Env: CHAT_MEMBER_DAILY_LIMIT (5) · CHAT_PREMIUM_DAILY_LIMIT (50) · CHAT_TOKENS_PER_QUESTION (5000) ·
-/// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (800000) ·
+/// Khách chưa đăng nhập: CHAT_GUEST_DAILY_LIMIT câu / cửa sổ, đếm theo IP (bảng guest_chat_usages); không có IP ⇒ CHAT_LOGIN_REQUIRED.
+/// Env: CHAT_GUEST_DAILY_LIMIT (10) · CHAT_MEMBER_DAILY_LIMIT (50) · CHAT_PREMIUM_DAILY_LIMIT (100) · CHAT_TOKENS_PER_QUESTION (5000) ·
+/// CHAT_QUOTA_WINDOW_HOURS (24) · CHAT_FREE_ACCOUNTS_PER_IP (3) · CHAT_GLOBAL_DAILY_TOKENS (4000000) ·
 /// CHAT_UNLIMITED_MEMBERS (false; true = đã đăng nhập thì không giới hạn số câu / IP / ký tự giọng — đã dùng tạm 05–10/11/2026).
 /// </summary>
 public class ChatQuotaService : IChatQuotaService
@@ -29,11 +29,13 @@ public class ChatQuotaService : IChatQuotaService
     private static readonly TimeZoneInfo VnZone = FindVnZone();
 
     private readonly IChatQuotaUsageRepository _quota;
+    private readonly IGuestChatUsageRepository _guest;
     private readonly IChatDailyUsageRepository _global;
     private readonly IPremiumSubscriptionRepository _subs;
     private readonly IDollOwnershipService _dolls;
     private readonly ApplicationDbContext _db;
     private readonly ILogger<ChatQuotaService> _logger;
+    private readonly int _guestLimit;
     private readonly int _memberLimit;
     private readonly int _premiumLimit;
     public int PremiumDailyLimit => _premiumLimit;
@@ -45,6 +47,7 @@ public class ChatQuotaService : IChatQuotaService
 
     public ChatQuotaService(
         IChatQuotaUsageRepository quota,
+        IGuestChatUsageRepository guest,
         IChatDailyUsageRepository global,
         IPremiumSubscriptionRepository subs,
         IDollOwnershipService dolls,
@@ -53,18 +56,20 @@ public class ChatQuotaService : IChatQuotaService
         ILogger<ChatQuotaService> logger)
     {
         _quota = quota;
+        _guest = guest;
         _global = global;
         _subs = subs;
         _dolls = dolls;
         _db = db;
         _logger = logger;
-        _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 50;
-        // Chủ dự án 10/11: tài khoản thường 5 câu/ngày (01/11–10/11 ngang Premium).
-        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 5;
+        // Chủ dự án 14/11: khách 10 câu (theo IP) · tài khoản thường 50 · Premium 100; ngân sách hệ thống ×5.
+        _guestLimit = config.GetValue<int?>("CHAT_GUEST_DAILY_LIMIT") ?? 10;
+        _premiumLimit = config.GetValue<int?>("CHAT_PREMIUM_DAILY_LIMIT") ?? 100;
+        _memberLimit = config.GetValue<int?>("CHAT_MEMBER_DAILY_LIMIT") ?? 50;
         _tokensPerQuestion = Math.Max(1, config.GetValue<int?>("CHAT_TOKENS_PER_QUESTION") ?? 5000);
         _window = TimeSpan.FromHours(config.GetValue<int?>("CHAT_QUOTA_WINDOW_HOURS") ?? 24);
         _accountsPerIp = config.GetValue<int?>("CHAT_FREE_ACCOUNTS_PER_IP") ?? 3;
-        _globalTokens = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 800000;
+        _globalTokens = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 4000000;
         // Chủ dự án (05/11): tạm cho khách đã đăng nhập hỏi không giới hạn. Vẫn giữ: xác minh email, ngân sách token toàn hệ thống,
         // rate limit theo phút (Program.cs). Lượt vẫn được đếm (thống kê) nhưng không chặn.
         _unlimited = config.GetValue<bool?>("CHAT_UNLIMITED_MEMBERS") ?? false;
@@ -101,7 +106,13 @@ public class ChatQuotaService : IChatQuotaService
 
     public async Task<ChatQuotaDto> GetStatusAsync(Traveler? traveler, string? ipHash, CancellationToken ct)
     {
-        if (traveler is not { IsRegistered: true }) return new ChatQuotaDto(GuestDemo, null, null, null);
+        if (traveler is not { IsRegistered: true })
+        {
+            var usage = ipHash is null ? null : await _guest.GetAsync(ipHash, DateTime.UtcNow, _window, ct);
+            var guestUsed = Math.Min(_guestLimit, usage?.Count ?? 0);
+            return new ChatQuotaDto(GuestDemo, _guestLimit, _guestLimit - guestUsed,
+                usage is { } u ? u.FirstAt + _window : null, guestUsed);
+        }
         var premium = await IsPremiumAsync(traveler.Id, ct);
         // Không giới hạn ⇒ Limit/Remaining null: FE không hiện "còn N lượt", không bao giờ khoá.
         if (_unlimited) return new ChatQuotaDto(premium ? Premium : MemberTrial, null, null, null, null, premium);
@@ -112,7 +123,8 @@ public class ChatQuotaService : IChatQuotaService
 
     public async Task<ChatTicket> BeginAsync(Traveler? traveler, string? ipHash, CancellationToken ct)
     {
-        if (traveler is not { IsRegistered: true })
+        // Khách không có IP thì không đếm được lượt ⇒ buộc đăng nhập.
+        if (traveler is not { IsRegistered: true } && ipHash is null)
             throw new AppException("CHAT_LOGIN_REQUIRED", 401, "Đăng nhập để trò chuyện với Nàng Tấm.");
 
         var now = DateTime.UtcNow;
@@ -123,6 +135,19 @@ public class ChatQuotaService : IChatQuotaService
             _logger.LogWarning("CHAT_BUDGET_EXHAUSTED: globalTokens={Global}/{GlobalMax}", globalUsed, _globalTokens);
             throw new AppException("CHAT_BUDGET_EXHAUSTED", 503, "Nàng Tấm đang nghỉ một chút. Bạn quay lại sau nhé.",
                 new Dictionary<string, object> { ["resetAt"] = globalResetAt });
+        }
+
+        if (traveler is not { IsRegistered: true })
+        {
+            if (await _guest.TryIncrementAsync(ipHash!, _guestLimit, now, _window, ct) is null)
+            {
+                var usage = await _guest.GetAsync(ipHash!, now, _window, ct);
+                throw new AppException("GUEST_LIMIT_REACHED", 403,
+                    $"Bạn đã dùng hết {_guestLimit} câu hỏi miễn phí. Đăng nhập để có {_memberLimit} câu mỗi ngày.",
+                    new Dictionary<string, object?> { ["limit"] = _guestLimit, ["memberLimit"] = _memberLimit,
+                        ["resetAt"] = usage is { } u ? u.FirstAt + _window : null });
+            }
+            return new ChatTicket(traveler?.Id ?? Guid.Empty, day, _tokensPerQuestion) { GuestIpHash = ipHash };
         }
 
         var premium = await IsPremiumAsync(traveler.Id, ct);
@@ -164,7 +189,7 @@ public class ChatQuotaService : IChatQuotaService
         ticket.Settled = true;
         // Lượt đã trừ lúc giữ chỗ (1 câu); ở đây chỉ chỉnh tokens_used về số thật cho thống kê
         // (0 = provider không báo ⇒ giữ mức ước lượng, như dòng ngân sách bên dưới).
-        if (tokens > 0 && tokens != ticket.ReservedTokens) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
+        if (tokens > 0 && tokens != ticket.ReservedTokens && ticket.GuestIpHash is null) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, tokens > 0 ? tokens : ticket.ReservedTokens, ct);
     }
 
@@ -172,7 +197,8 @@ public class ChatQuotaService : IChatQuotaService
     {
         if (ticket.Settled) return;
         ticket.Settled = true;
-        await _quota.AdjustAsync(ticket.TravelerId, -ticket.ReservedTokens, -1, ct);
+        if (ticket.GuestIpHash is { } ipHash) await _guest.RefundAsync(ipHash, ct);
+        else await _quota.AdjustAsync(ticket.TravelerId, -ticket.ReservedTokens, -1, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, spentTokens, ct);
     }
 }

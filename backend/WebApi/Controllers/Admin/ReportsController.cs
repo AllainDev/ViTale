@@ -235,7 +235,7 @@ public class ReportsController : StaffControllerBase
         var global = Domain.Entities.ChatDailyUsage.GlobalTravelerId;
         var tokensByDay = await _db.ChatDailyUsages.Where(u => u.TravelerId == global && u.Day >= f && u.Day <= t)
             .ToDictionaryAsync(u => u.Day, u => u.Tokens, ct);
-        var budget = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 800000;
+        var budget = config.GetValue<int?>("CHAT_GLOBAL_DAILY_TOKENS") ?? 4000000;
         var chatByDay = new List<object>();
         for (var d = f; d <= t; d = d.AddDays(1))
         {
