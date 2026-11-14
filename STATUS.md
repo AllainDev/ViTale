@@ -12,6 +12,7 @@
 - **UI**: `/admin/traffic` (menu "Traffic"): biểu đồ đường, cột chồng, xếp hạng kiểu Cloudflare; 24 giờ / 7 ngày / 30 ngày
 - **Privacy**: `/privacy` thêm câu về mã ẩn danh + thống kê giữ lâu dài (vi + en)
 - **Production**: chưa push; migration (có backfill) chạy lúc deploy backend. Sau deploy mở vài trang rồi `/admin/traffic`, kiểm cột quốc gia có giá trị
+- **Còn lại**: (1) chưa soát giao diện `/admin/traffic` bằng trình duyệt (24 giờ / 7 ngày / 30 ngày, tooltip, đăng nhập Admin) — không có mật khẩu Admin dev, Manager bị buộc đổi mật khẩu; (2) DB dev: tài khoản `manager` đã bật TOTP bằng `STAFF_SECRET_KEY` tạm — cần đặt lại `totp_secret_enc` / `totp_enabled_at` / `totp_last_step` = NULL
 
 ### Hạn mức chat: khách hỏi thật 10 câu/IP, tài khoản thường 50, Premium 100; ngân sách AI ×5 — ✅
 - **Date**: 2026-11-14
