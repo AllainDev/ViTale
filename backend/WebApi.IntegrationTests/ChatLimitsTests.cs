@@ -11,6 +11,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace WebApi.IntegrationTests;
@@ -333,6 +334,60 @@ public class ChatLimitsTests
         res.StatusCode.Should().Be(HttpStatusCode.ServiceUnavailable);
         (await Code(res)).Should().Be("CHAT_BUDGET_EXHAUSTED");
         (await Remaining(client)).Should().Be(before);
+    }
+
+    private static async Task<List<AnalyticsEvent>> ServerEvents(WebApplicationFactory<Program> host, DateTime since)
+    {
+        using var scope = host.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<Infrastructure.Persistence.ApplicationDbContext>();
+        return await db.AnalyticsEvents.AsNoTracking()
+            .Where(e => (e.Name == "chat_ask" || e.Name == "chat_limit") && e.CreatedAt >= since).ToListAsync();
+    }
+
+    [Fact]
+    public async Task ServerEvents_AskAndGuestLimit()
+    {
+        var since = DateTime.UtcNow;
+        using var host = Host(new FakeProvider(), ("CHAT_GUEST_DAILY_LIMIT", "2"));
+        var client = host.CreateClient(); // cùng client ⇒ giữ cookie khách
+        client.DefaultRequestHeaders.Add(TestIpStartupFilter.Header, "203.0.113.91");
+        for (var i = 0; i < 2; i++) (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+        var ev = await ServerEvents(host, since);
+        var asks = ev.Where(e => e.Name == "chat_ask").ToList();
+        asks.Should().HaveCount(2);
+        asks.Should().OnlyContain(e => e.TravelerId != null && e.ReadProps()["tier"] == "guest");
+        asks.Select(e => e.TravelerId).Distinct().Should().HaveCount(1);
+        var limits = ev.Where(e => e.Name == "chat_limit").ToList();
+        limits.Should().HaveCount(1);
+        limits[0].ReadProps().Should().Contain("code", "GUEST_LIMIT_REACHED").And.Contain("tier", "guest");
+    }
+
+    [Fact]
+    public async Task ServerEvents_ProviderError_NoAsk()
+    {
+        var since = DateTime.UtcNow;
+        using var host = Host(new FakeProvider { Fail = true });
+        var (client, travelerId) = await ChatTestAuth.RegisteredClientAsync(host);
+        (await Ask(client)).IsSuccessStatusCode.Should().BeFalse();
+
+        (await ServerEvents(host, since)).Should().NotContain(e => e.Name == "chat_ask" && e.TravelerId == travelerId);
+    }
+
+    [Fact]
+    public async Task ServerEvents_MemberLimit()
+    {
+        var since = DateTime.UtcNow;
+        using var host = Host(new FakeProvider(), ("CHAT_MEMBER_DAILY_LIMIT", "1"));
+        var (client, travelerId) = await ChatTestAuth.RegisteredClientAsync(host);
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.OK);
+        (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
+
+        var mine = (await ServerEvents(host, since)).Where(e => e.TravelerId == travelerId).ToList();
+        mine.Should().ContainSingle(e => e.Name == "chat_ask").Which.ReadProps().Should().Contain("tier", "member");
+        mine.Should().ContainSingle(e => e.Name == "chat_limit").Which.ReadProps()
+            .Should().Contain("code", "CHAT_DAILY_LIMIT_REACHED").And.Contain("tier", "member");
     }
 
     private static async Task<string> SeedDollTokenAsync(WebApplicationFactory<Program> host)

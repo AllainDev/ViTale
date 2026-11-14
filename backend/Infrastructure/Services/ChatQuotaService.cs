@@ -133,6 +133,7 @@ public class ChatQuotaService : IChatQuotaService
         if (globalUsed >= _globalTokens)
         {
             _logger.LogWarning("CHAT_BUDGET_EXHAUSTED: globalTokens={Global}/{GlobalMax}", globalUsed, _globalTokens);
+            await RecordEventAsync("chat_limit", traveler?.Id, traveler is { IsRegistered: true } ? "member" : "guest", "CHAT_BUDGET_EXHAUSTED", ct);
             throw new AppException("CHAT_BUDGET_EXHAUSTED", 503, "Nàng Tấm đang nghỉ một chút. Bạn quay lại sau nhé.",
                 new Dictionary<string, object> { ["resetAt"] = globalResetAt });
         }
@@ -142,12 +143,13 @@ public class ChatQuotaService : IChatQuotaService
             if (await _guest.TryIncrementAsync(ipHash!, _guestLimit, now, _window, ct) is null)
             {
                 var usage = await _guest.GetAsync(ipHash!, now, _window, ct);
+                await RecordEventAsync("chat_limit", traveler?.Id, "guest", "GUEST_LIMIT_REACHED", ct);
                 throw new AppException("GUEST_LIMIT_REACHED", 403,
                     $"Bạn đã dùng hết {_guestLimit} câu hỏi miễn phí. Đăng nhập để có {_memberLimit} câu mỗi ngày.",
                     new Dictionary<string, object?> { ["limit"] = _guestLimit, ["memberLimit"] = _memberLimit,
                         ["resetAt"] = usage is { } u ? u.FirstAt + _window : null });
             }
-            return new ChatTicket(traveler?.Id ?? Guid.Empty, day, _tokensPerQuestion) { GuestIpHash = ipHash };
+            return new ChatTicket(traveler?.Id ?? Guid.Empty, day, _tokensPerQuestion) { GuestIpHash = ipHash, Tier = "guest" };
         }
 
         var premium = await IsPremiumAsync(traveler.Id, ct);
@@ -163,6 +165,7 @@ public class ChatQuotaService : IChatQuotaService
             if (!_unlimited && ipHash is not null && !await _quota.TryTouchIpAsync(ipHash, traveler.Id, _accountsPerIp, now, _window, ct))
             {
                 _logger.LogWarning("CHAT_IP_LIMIT_REACHED traveler={Traveler}", traveler.Id);
+                await RecordEventAsync("chat_limit", traveler.Id, "member", "CHAT_IP_LIMIT_REACHED", ct);
                 throw new AppException("CHAT_IP_LIMIT_REACHED", 429,
                     "Mạng này đã có nhiều tài khoản miễn phí trò chuyện hôm nay. Nâng cấp Premium hoặc quét QR búp bê để tiếp tục.",
                     new Dictionary<string, object> { ["maxAccounts"] = _accountsPerIp });
@@ -173,6 +176,7 @@ public class ChatQuotaService : IChatQuotaService
         if (await _quota.TryReserveAsync(traveler.Id, _tokensPerQuestion, limit, now, _window, ct) is null)
         {
             var (_, _, resetAt) = Compute(await _quota.GetAsync(traveler.Id, ct), limit, now);
+            await RecordEventAsync("chat_limit", traveler.Id, premium ? "premium" : "member", "CHAT_DAILY_LIMIT_REACHED", ct);
             throw new AppException("CHAT_DAILY_LIMIT_REACHED", 403,
                 premium || _memberLimit >= _premiumLimit
                     ? $"Bạn đã dùng hết {limit} lượt trong 24 giờ. Hẹn bạn lát nữa nhé."
@@ -180,7 +184,7 @@ public class ChatQuotaService : IChatQuotaService
                 new Dictionary<string, object?> { ["limit"] = limit, ["resetAt"] = resetAt, ["isPremium"] = premium });
         }
 
-        return new ChatTicket(traveler.Id, day, _tokensPerQuestion);
+        return new ChatTicket(traveler.Id, day, _tokensPerQuestion) { Tier = premium ? "premium" : "member" };
     }
 
     public async Task RecordTokensAsync(ChatTicket ticket, int tokens, CancellationToken ct)
@@ -191,6 +195,22 @@ public class ChatQuotaService : IChatQuotaService
         // (0 = provider không báo ⇒ giữ mức ước lượng, như dòng ngân sách bên dưới).
         if (tokens > 0 && tokens != ticket.ReservedTokens && ticket.GuestIpHash is null) await _quota.AdjustAsync(ticket.TravelerId, tokens - ticket.ReservedTokens, 0, ct);
         await _global.AddGlobalTokensAsync(ticket.Day, tokens > 0 ? tokens : ticket.ReservedTokens, ct);
+        await RecordEventAsync("chat_ask", ticket.TravelerId == Guid.Empty ? null : ticket.TravelerId, ticket.Tier, null, ct);
+    }
+
+    /// <summary>Thống kê không bao giờ được làm hỏng chat ⇒ nuốt mọi lỗi, chỉ cảnh báo.</summary>
+    private async Task RecordEventAsync(string name, Guid? travelerId, string tier, string? code, CancellationToken ct)
+    {
+        try
+        {
+            _db.AnalyticsEvents.Add(AnalyticsEvent.CreateServer(name, travelerId,
+                new Dictionary<string, string?> { ["tier"] = tier, ["code"] = code }, DateTime.UtcNow));
+            await _db.SaveChangesAsync(ct);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Không ghi được sự kiện {Event}", name);
+        }
     }
 
     public async Task RefundAsync(ChatTicket ticket, int spentTokens, CancellationToken ct)

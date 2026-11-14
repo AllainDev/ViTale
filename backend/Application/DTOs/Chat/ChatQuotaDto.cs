@@ -10,12 +10,15 @@ public record ChatQuotaDto(string Mode, int? Limit, int? Remaining, DateTime? Re
 /// <summary>Một lượt chat đã giữ chỗ — dùng để chốt token thật hoặc hoàn lượt sau khi gọi AI.</summary>
 public sealed class ChatTicket(Guid travelerId, DateOnly day, int reservedTokens)
 {
-    public Guid TravelerId { get; } = travelerId;
+    /// <summary>Khách mới chưa có traveler lúc giữ chỗ ⇒ Guid.Empty, controller gán sau.</summary>
+    public Guid TravelerId { get; set; } = travelerId;
     /// <summary>Ngày giờ VN — cho ngân sách toàn hệ thống.</summary>
     public DateOnly Day { get; } = day;
     public int ReservedTokens { get; } = reservedTokens;
     /// <summary>Khách chưa đăng nhập: lượt tính theo IP này (null ⇒ tài khoản).</summary>
     public string? GuestIpHash { get; init; }
+    /// <summary>guest | member | premium — cho sự kiện thống kê.</summary>
+    public string Tier { get; init; } = "member";
     /// <summary>Đã chốt (thành công) hoặc đã hoàn — lần gọi sau bị bỏ qua.</summary>
     public bool Settled { get; set; }
 }

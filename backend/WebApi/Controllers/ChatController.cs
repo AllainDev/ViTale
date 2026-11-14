@@ -109,6 +109,7 @@ public class ChatController : BaseController
         var ticket = await _quota.BeginAsync(existing, ClientIpHash(), ct);
         // Khách mới (chưa có cookie) đã giữ được lượt theo IP ⇒ lúc này mới tạo traveler ẩn danh để lưu phiên chat.
         var traveler = existing ?? CurrentTraveler;
+        if (ticket.TravelerId == Guid.Empty) ticket.TravelerId = traveler.Id;
 
         if (ChatPromptBuilder.IsInjectionSuspect(request.Message))
         {
