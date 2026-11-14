@@ -201,14 +201,18 @@ public class ChatQuotaService : IChatQuotaService
     /// <summary>Thống kê không bao giờ được làm hỏng chat ⇒ nuốt mọi lỗi, chỉ cảnh báo.</summary>
     private async Task RecordEventAsync(string name, Guid? travelerId, string tier, string? code, CancellationToken ct)
     {
+        AnalyticsEvent? ev = null;
         try
         {
-            _db.AnalyticsEvents.Add(AnalyticsEvent.CreateServer(name, travelerId,
-                new Dictionary<string, string?> { ["tier"] = tier, ["code"] = code }, DateTime.UtcNow));
+            ev = AnalyticsEvent.CreateServer(name, travelerId,
+                new Dictionary<string, string?> { ["tier"] = tier, ["code"] = code }, DateTime.UtcNow);
+            _db.AnalyticsEvents.Add(ev);
             await _db.SaveChangesAsync(ct);
         }
         catch (Exception ex)
         {
+            // Không để thực thể lỗi nằm lại trong DbContext của request — lần SaveChanges sau (lưu tin nhắn) sẽ lại ném.
+            if (ev is not null) _db.Entry(ev).State = EntityState.Detached;
             _logger.LogWarning(ex, "Không ghi được sự kiện {Event}", name);
         }
     }

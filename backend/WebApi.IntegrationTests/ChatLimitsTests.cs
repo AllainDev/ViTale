@@ -355,11 +355,14 @@ public class ChatLimitsTests
         (await Ask(client)).StatusCode.Should().Be(HttpStatusCode.Forbidden);
 
         var ev = await ServerEvents(host, since);
-        var asks = ev.Where(e => e.Name == "chat_ask").ToList();
+        var guestId = ev.Where(e => e.Name == "chat_ask" && e.ReadProps().GetValueOrDefault("tier") == "guest")
+            .Select(e => e.TravelerId).FirstOrDefault();
+        guestId.Should().NotBeNull();
+        var mine = ev.Where(e => e.TravelerId == guestId).ToList();
+        var asks = mine.Where(e => e.Name == "chat_ask").ToList();
         asks.Should().HaveCount(2);
-        asks.Should().OnlyContain(e => e.TravelerId != null && e.ReadProps()["tier"] == "guest");
-        asks.Select(e => e.TravelerId).Distinct().Should().HaveCount(1);
-        var limits = ev.Where(e => e.Name == "chat_limit").ToList();
+        asks.Should().OnlyContain(e => e.ReadProps()["tier"] == "guest");
+        var limits = mine.Where(e => e.Name == "chat_limit").ToList();
         limits.Should().HaveCount(1);
         limits[0].ReadProps().Should().Contain("code", "GUEST_LIMIT_REACHED").And.Contain("tier", "guest");
     }
