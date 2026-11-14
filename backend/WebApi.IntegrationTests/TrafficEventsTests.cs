@@ -29,8 +29,8 @@ public class TrafficEventsTests
             IPhoneUa, "VN"));
         Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
 
-        var e = await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Single(x => x.SessionId == sid)));
-        Assert.Equal(vid, e.VisitorId);
+        var e = await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Single(x => x.VisitorId == vid)));
+        Assert.Equal("pv", e.SessionId);
         Assert.Equal("VN", e.Country);
         var p = JsonSerializer.Deserialize<Dictionary<string, string>>(e.Props)!;
         Assert.Equal("/discover", p["path"]);
@@ -38,6 +38,43 @@ public class TrafficEventsTests
         Assert.Equal("mobile", p["device"]);
         Assert.Equal("ios", p["os"]);
         Assert.Equal("safari", p["browser"]);
+    }
+
+    [Fact]
+    public async Task LoggedInPageView_StoresNoTravelerAndNoSessionId()
+    {
+        var (member, travelerId) = await ChatTestAuth.RegisteredClientAsync(_factory);
+        var vid = "v-" + Guid.NewGuid().ToString("N");
+        var res = await member.SendAsync(Post(
+            $"{{\"name\":\"page_view\",\"sessionId\":\"tab-secret\",\"visitorId\":\"{vid}\",\"props\":{{\"path\":\"/x\"}}}}", IPhoneUa));
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        var e = await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Single(x => x.VisitorId == vid)));
+        Assert.Null(e.TravelerId);
+        Assert.Equal("pv", e.SessionId);
+        Assert.NotEqual(travelerId, e.TravelerId);
+    }
+
+    [Fact]
+    public async Task NonPageViewEvent_StoresNoVisitorId()
+    {
+        var (member, travelerId) = await ChatTestAuth.RegisteredClientAsync(_factory);
+        var sid = "s-" + Guid.NewGuid().ToString("N");
+        var res = await member.SendAsync(Post($"{{\"name\":\"login\",\"sessionId\":\"{sid}\",\"visitorId\":\"v-leak\"}}", IPhoneUa));
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        var e = await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Single(x => x.SessionId == sid)));
+        Assert.Null(e.VisitorId);
+        Assert.Equal(travelerId, e.TravelerId);
+    }
+
+    [Fact]
+    public async Task CrawlerPageView_Returns204AndStoresNothing()
+    {
+        var vid = "v-" + Guid.NewGuid().ToString("N");
+        var res = await _factory.CreateClient().SendAsync(Post(
+            $"{{\"name\":\"page_view\",\"sessionId\":\"s\",\"visitorId\":\"{vid}\",\"props\":{{\"path\":\"/\"}}}}",
+            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/124.0.0.0 Safari/537.36"));
+        Assert.Equal(HttpStatusCode.NoContent, res.StatusCode);
+        Assert.False(await _factory.WithDbAsync(db => Task.FromResult(db.AnalyticsEvents.Any(x => x.VisitorId == vid))));
     }
 
     [Theory]

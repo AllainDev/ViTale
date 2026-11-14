@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import '@testing-library/jest-dom';
 import type { ReactElement } from 'react';
 import { cloneElement } from 'react';
@@ -102,4 +102,22 @@ it('lỗi API ⇒ hiện thông báo lỗi', async () => {
   api.get.mockRejectedValue(new Error('boom'));
   render(<TrafficDashboard />);
   expect(await screen.findByRole('alert')).toBeInTheDocument();
+});
+
+it('chọn một trang ⇒ danh sách lọc vẫn giữ các trang khác từ dữ liệu chưa lọc', async () => {
+  api.get.mockImplementation(async (q) => {
+    const d = fixture();
+    if (q.path) d.rankings.pages = d.rankings.pages.filter(r => r.key === q.path);
+    return d;
+  });
+  render(<TrafficDashboard />);
+  await screen.findByText('Người dùng duy nhất', { selector: 'p' });
+  const select = screen.getByLabelText('Lọc trang');
+  expect(within(select).getAllByRole('option').length).toBe(3);
+  fireEvent.change(select, { target: { value: '/discover' } });
+  await waitFor(() => expect(api.get).toHaveBeenLastCalledWith(expect.objectContaining({ path: '/discover' })));
+  await act(async () => {});
+  expect(api.get).toHaveBeenLastCalledWith(expect.objectContaining({ path: '/discover' }));
+  const opts = within(screen.getByLabelText('Lọc trang')).getAllByRole('option').map(o => (o as HTMLOptionElement).value);
+  expect(opts).toEqual(expect.arrayContaining(['', '/', '/discover']));
 });

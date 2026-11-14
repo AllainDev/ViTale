@@ -37,10 +37,10 @@ public static class UserAgentParser
         if (Has(ua, "Zalo")) return "zalo";
         if (Has(ua, "FBAN") || Has(ua, "FBAV")) return "facebook";
         if (Has(ua, "Instagram")) return "instagram";
-        if (Has(ua, "Edg/")) return "edge";
+        if (Has(ua, "Edg/") || Has(ua, "EdgA/") || Has(ua, "EdgiOS/")) return "edge";
         if (Has(ua, "SamsungBrowser")) return "samsung";
-        if (Has(ua, "Firefox/")) return "firefox";
-        if (Has(ua, "Chrome/")) return "chrome";
+        if (Has(ua, "Firefox/") || Has(ua, "FxiOS/")) return "firefox";
+        if (Has(ua, "Chrome/") || Has(ua, "CriOS/")) return "chrome";
         if (Has(ua, "Safari/")) return "safari";
         return "other";
     }

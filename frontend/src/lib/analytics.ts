@@ -51,7 +51,7 @@ export function track(name: AnalyticsName, props: Record<string, string> = {}): 
   if (typeof window === 'undefined') return;
   try {
     const lang = location.pathname.startsWith('/vi') ? 'vi' : 'en';
-    const body = JSON.stringify({ name, sessionId: sessionId(), visitorId: visitorId(), lang, props });
+    const body = JSON.stringify({ name, sessionId: sessionId(), visitorId: name === 'page_view' ? visitorId() : null, lang, props });
     const url = `${API_BASE_URL}/events`;
     // text/plain: beacon khác domain không cần preflight.
     const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });

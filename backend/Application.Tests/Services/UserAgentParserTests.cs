@@ -19,6 +19,10 @@ public class UserAgentParserTests
         yield return new object?[] { "Mozilla/5.0 (Linux; Android 13; SM-X710) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36", "tablet", "android", "chrome" };
         yield return new object?[] { "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/24.0 Chrome/117.0.0.0 Mobile Safari/537.36", "mobile", "android", "samsung" };
         yield return new object?[] { "Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0", "desktop", "linux", "firefox" };
+        yield return new object?[] { "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/124.0.6367.88 Mobile/15E148 Safari/604.1", "mobile", "ios", "chrome" };
+        yield return new object?[] { "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) FxiOS/125.0 Mobile/15E148 Safari/605.1.15", "mobile", "ios", "firefox" };
+        yield return new object?[] { "Mozilla/5.0 (Linux; Android 14; SM-S918B) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Mobile Safari/537.36 EdgA/124.0", "mobile", "android", "edge" };
+        yield return new object?[] { "Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 EdgiOS/124 Mobile/15E148 Safari/605.1.15", "mobile", "ios", "edge" };
         yield return new object?[] { "", "desktop", "other", "other" };
         yield return new object?[] { null, "desktop", "other", "other" };
     }

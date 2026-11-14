@@ -26,6 +26,13 @@ describe('analytics', () => {
     expect(b.sessionId).toBe(a.sessionId);
   });
 
+  it('sends visitorId only with page_view (not linkable to account events)', async () => {
+    track('login');
+    trackPageView('/vi/discover');
+    expect((await sent(0)).visitorId ?? null).toBeNull();
+    expect(typeof (await sent(1)).visitorId).toBe('string');
+  });
+
   it('trackOnce sends only once per tab session', () => {
     trackOnce('login'); trackOnce('login');
     expect(beacon).toHaveBeenCalledTimes(1);

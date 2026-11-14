@@ -19,6 +19,14 @@ describe('PageViewTracker', () => {
     expect(beacon).toHaveBeenCalledTimes(2);
   });
 
+  it('counts landing on / once (redirect to /vi does not double count)', () => {
+    mockPath = '/';
+    const { rerender } = render(<PageViewTracker />);
+    mockPath = '/vi';
+    rerender(<PageViewTracker />);
+    expect(beacon).toHaveBeenCalledTimes(1);
+  });
+
   it('skips admin', () => {
     mockPath = '/admin/dashboard';
     render(<PageViewTracker />);

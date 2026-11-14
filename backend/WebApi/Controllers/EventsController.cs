@@ -17,6 +17,8 @@ namespace WebApi.Controllers;
 public class EventsController : ControllerBase
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+    private static readonly System.Text.RegularExpressions.Regex BotUa =
+        new("bot|crawl|spider|headless|lighthouse", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
     private readonly ApplicationDbContext _db;
 
     public EventsController(ApplicationDbContext db) => _db = db;
@@ -45,8 +47,13 @@ public class EventsController : ControllerBase
         var tid = User.FindFirst("tid")?.Value ?? User.FindFirst("http://schemas.microsoft.com/identity/claims/tenantid")?.Value;
         var country = Request.Headers["CF-IPCountry"].FirstOrDefault() ?? Request.Headers["X-Country"].FirstOrDefault();
 
-        var ev = AnalyticsEvent.TryCreate(body?.Name, body?.SessionId, Guid.TryParse(tid, out var t) ? t : null,
-            body?.Lang, country, props, DateTime.UtcNow, body?.VisitorId)
+        // Riêng tư: lượt xem trang chỉ mang mã khách ẩn danh (không traveler, không mã phiên tab);
+        // sự kiện khác mang traveler/phiên nhưng không mang mã khách ⇒ không ghép được lượt xem với tài khoản.
+        var isPageView = body?.Name == "page_view";
+        if (isPageView && BotUa.IsMatch(ua)) return NoContent();
+        var ev = AnalyticsEvent.TryCreate(body?.Name, isPageView ? "pv" : body?.SessionId,
+            isPageView ? null : Guid.TryParse(tid, out var t) ? t : null,
+            body?.Lang, country, props, DateTime.UtcNow, isPageView ? body?.VisitorId : null)
             ?? throw new AppException("VALIDATION_ERROR", 400, "Unknown event.", new { field = "name" });
         _db.AnalyticsEvents.Add(ev);
         await _db.SaveChangesAsync(ct);

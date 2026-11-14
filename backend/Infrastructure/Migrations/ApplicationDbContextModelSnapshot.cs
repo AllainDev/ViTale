@@ -177,6 +177,10 @@ namespace Infrastructure.Migrations
                     b.HasIndex("CreatedAt", "Name")
                         .HasDatabaseName("idx_analytics_events_created_name");
 
+                    b.HasIndex("VisitorId", "CreatedAt")
+                        .HasDatabaseName("idx_analytics_events_pageview_visitor")
+                        .HasFilter("name = 'page_view'");
+
                     b.HasIndex("Name", "CreatedAt", "VisitorId")
                         .HasDatabaseName("idx_analytics_events_name_created_visitor");
 

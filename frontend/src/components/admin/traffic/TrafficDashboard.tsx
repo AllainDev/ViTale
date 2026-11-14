@@ -49,13 +49,21 @@ export default function TrafficDashboard() {
   const [path, setPath] = useState('');
   const [data, setData] = useState<TrafficResponse | null>(null);
   const [error, setError] = useState('');
+  // Tuỳ chọn lọc lấy từ lần tải gần nhất khi bộ lọc đó đang trống (phản hồi đã lọc chỉ còn đúng giá trị đã chọn).
+  const [countryOpts, setCountryOpts] = useState<string[]>([]);
+  const [pathOpts, setPathOpts] = useState<string[]>([]);
 
   // Tải khi đổi khoảng / bộ lọc, tự tải lại mỗi 60 giây; `alive` chặn kết quả cũ ghi đè kết quả mới.
   useEffect(() => {
     let alive = true;
     const when = range === 'custom' ? { from, to } : { range };
     const load = () => adminTrafficApi.get({ ...when, device, country, path }).then(
-      d => { if (alive) { setData(d); setError(''); } },
+      d => {
+        if (!alive) return;
+        setData(d); setError('');
+        if (!country) setCountryOpts((d.rankings.countries ?? []).map(r => r.key));
+        if (!path) setPathOpts((d.rankings.pages ?? []).map(r => r.key));
+      },
       e => { if (alive) setError(adminErrorText(e)); });
     void load();
     const id = setInterval(() => void load(), REFRESH_MS);
@@ -90,9 +98,9 @@ export default function TrafficDashboard() {
         <div className="ml-auto flex flex-wrap gap-1.5">
           <FilterSelect label="Lọc thiết bị" all="Mọi thiết bị" value={device} options={DEVICES} onChange={setDevice} />
           <FilterSelect label="Lọc quốc gia" all="Mọi quốc gia" value={country}
-            options={(data?.rankings.countries ?? []).map(r => r.key)} onChange={setCountry} />
+            options={countryOpts} onChange={setCountry} />
           <FilterSelect label="Lọc trang" all="Mọi trang" value={path}
-            options={(data?.rankings.pages ?? []).map(r => r.key)} onChange={setPath} />
+            options={pathOpts} onChange={setPath} />
         </div>
       </div>
 
