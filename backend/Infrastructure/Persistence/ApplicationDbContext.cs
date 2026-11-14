@@ -1188,6 +1188,8 @@ public class ApplicationDbContext : DbContext
             e.Property(x => x.Props).HasColumnName("props").HasColumnType("jsonb").HasDefaultValueSql("'{}'::jsonb").IsRequired();
             e.Property(x => x.CreatedAt).HasColumnName("created_at");
             e.HasIndex(x => new { x.CreatedAt, x.Name }).HasDatabaseName("idx_analytics_events_created_name");
+            e.Property(x => x.VisitorId).HasColumnName("visitor_id").HasMaxLength(64);
+            e.HasIndex(x => new { x.Name, x.CreatedAt, x.VisitorId }).HasDatabaseName("idx_analytics_events_name_created_visitor");
         });
 
         // ── V3-21: sức khoẻ hệ thống ──────────────────────────

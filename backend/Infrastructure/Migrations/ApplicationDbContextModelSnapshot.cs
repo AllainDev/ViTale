@@ -167,10 +167,18 @@ namespace Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("traveler_id");
 
+                    b.Property<string>("VisitorId")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("visitor_id");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CreatedAt", "Name")
                         .HasDatabaseName("idx_analytics_events_created_name");
+
+                    b.HasIndex("Name", "CreatedAt", "VisitorId")
+                        .HasDatabaseName("idx_analytics_events_name_created_visitor");
 
                     b.ToTable("analytics_events", (string)null);
                 });
