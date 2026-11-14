@@ -59,7 +59,7 @@ public class ChatLimitsTests
             // Ghim hạn mức để các test cơ chế không phụ thuộc mặc định sản phẩm (khách 3 / thường 10 / Premium 30).
             b.UseSetting("CHAT_MEMBER_DAILY_LIMIT", "5");
             b.UseSetting("CHAT_PREMIUM_DAILY_LIMIT", "50");
-            // Mặc định sản phẩm tạm thời là không giới hạn (CHAT_UNLIMITED_MEMBERS) ⇒ các test hạn mức bật lại giới hạn.
+            // Ghim CHAT_UNLIMITED_MEMBERS=false (giống mặc định) để test hạn mức không phụ thuộc env máy chạy.
             b.UseSetting("CHAT_UNLIMITED_MEMBERS", "false");
             foreach (var (k, v) in settings) b.UseSetting(k, v);
             b.ConfigureTestServices(s =>

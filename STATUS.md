@@ -4,7 +4,17 @@
 
 ## Recent completions
 
-### Backend tự deploy khi push `main` (GitHub Actions: test ⇒ Cloud Run) — 🟡 (chưa commit; chờ chủ dự án cài Workload Identity + 2 biến repo)
+### Hạn mức chat: khách 3 câu soạn sẵn, tài khoản thường 5, Premium 50 — ✅
+- **Date**: 2026-11-10
+- `CHAT_MEMBER_DAILY_LIMIT` mặc định 5 (trước = Premium 50); Premium / chủ búp bê giữ 50.
+- `GuestDemo`: khách bấm tối đa `GUEST_DEMO_LIMIT` = 3 trong 4 chip, sau đó chip khoá (vẫn có thanh mời đăng nhập).
+
+### Bật lại hạn mức chat như bình thường — ✅
+- **Date**: 2026-11-10
+- `CHAT_UNLIMITED_MEMBERS` mặc định `false` (code, `docker-compose.yml`, `.env.example`) ⇒ lại áp `CHAT_MEMBER_DAILY_LIMIT` (50) / `CHAT_FREE_ACCOUNTS_PER_IP` (3) / `TTS_DAILY_CHARS_PER_USER` (20k). Cờ vẫn còn, đặt `true` để mở lại.
+- Giữ: rate limit `/chat/tts` theo tài khoản (không phải hạn mức lượt).
+
+### Backend tự deploy khi push `main` (GitHub Actions: test ⇒ Cloud Run) — 🟡 (đã commit, chưa push; chờ chủ dự án cài Workload Identity + 2 biến repo)
 - **Date**: 2026-11-05
 - **Hiện trạng trước**: frontend đã tự deploy (Cloudflare Worker `vitale` build khi push; `vitale.com.vn/version.json` = `7b210cd`), backend deploy tay bằng `gcloud` từ máy khác ⇒ production backend chưa có đợt 05/11
 - **`.github/workflows/deploy-backend.yml`**:
