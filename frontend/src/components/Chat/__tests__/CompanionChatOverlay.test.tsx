@@ -31,7 +31,7 @@ describe('CompanionChatOverlay', () => {
 
   it('renders welcome message in Vietnamese when empty', () => {
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
+    expect(screen.getByTestId('welcome-bubble')).toHaveTextContent(/Xin chào! Mình là Nàng Tấm/i);
   });
 
   it('renders suggestion chips in empty state', () => {
@@ -59,7 +59,7 @@ describe('CompanionChatOverlay', () => {
       quota: { mode: 'guest_demo' },
     } as never);
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText(/Xin chào! Mình là Nàng Tấm/i)).toBeInTheDocument();
+    expect(screen.getByTestId('welcome-bubble')).toHaveTextContent(/Xin chào! Mình là Nàng Tấm/i);
     expect(screen.queryByText(/Phở nào ngon/i)).not.toBeInTheDocument();
   });
 
@@ -73,7 +73,7 @@ describe('CompanionChatOverlay', () => {
       language: 'vi',
     });
     render(<CompanionChatOverlay onSuggestionClick={jest.fn()} />);
-    expect(screen.getByText('Hello Nàng Tấm')).toBeInTheDocument();
+    expect(screen.getByTestId('bubble-user')).toHaveTextContent('Hello Nàng Tấm');
     expect(screen.getByText('Chào bạn!')).toBeInTheDocument();
   });
 

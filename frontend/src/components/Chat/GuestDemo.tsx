@@ -6,6 +6,7 @@ import { pathFor } from '../../lib/routes';
 import { useChat } from '../../context/ChatContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { DEMO_ANSWERS, DEMO_CHATS } from '../../content/demoChat';
+import { keepName } from './keepName';
 import { getTranslation } from '../../lib/i18n';
 import { track } from '../../lib/analytics';
 
@@ -90,7 +91,7 @@ export function GuestDemo() {
               className={chip + ' bg-white hover:bg-hong-nhat'}
             >
               <Sparkles className="h-3.5 w-3.5 text-hong-sen" aria-hidden="true" />
-              <span className="whitespace-nowrap text-left sm:line-clamp-2 sm:whitespace-normal">{label}</span>
+              <span className="whitespace-nowrap text-left sm:line-clamp-2 sm:whitespace-normal">{keepName(label)}</span>
             </button>
           );
         })}

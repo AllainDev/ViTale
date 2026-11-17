@@ -10,6 +10,7 @@ import { TableRenderer, looksLikeTable, splitAroundTable } from './TableRenderer
 import { DishGallery, splitDishImages } from './DishImages';
 import { Sparkles } from 'lucide-react';
 import { ABOUT_TAM_ANSWER, ABOUT_TAM_CHAT } from '../../content/demoChat';
+import { keepName } from './keepName';
 
 interface CompanionChatOverlayProps {
   onSuggestionClick: (suggestion: string) => void;
@@ -21,9 +22,9 @@ function MarkdownContent({ content }: { content: string }) {
   return (
     <ReactMarkdown
       components={{
-        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{children}</p>,
-        strong: ({ children }) => <strong className="font-bold text-muc dark:text-kem">{children}</strong>,
-        em: ({ children }) => <em className="italic">{children}</em>,
+        p: ({ children }) => <p className="mb-2 last:mb-0 leading-relaxed">{keepName(children)}</p>,
+        strong: ({ children }) => <strong className="font-bold text-muc dark:text-kem">{keepName(children)}</strong>,
+        em: ({ children }) => <em className="italic">{keepName(children)}</em>,
         a: ({ href, children }) => (
           <a href={href} target="_blank" rel="noopener noreferrer"
              className="text-hong-sen dark:text-hong-phan underline underline-offset-2 hover:opacity-80 break-all">
@@ -32,16 +33,16 @@ function MarkdownContent({ content }: { content: string }) {
         ),
         ul: ({ children }) => <ul className="list-disc ml-4 mb-2 space-y-0.5">{children}</ul>,
         ol: ({ children }) => <ol className="list-decimal ml-4 mb-2 space-y-0.5">{children}</ol>,
-        li: ({ children }) => <li>{children}</li>,
+        li: ({ children }) => <li>{keepName(children)}</li>,
         code: ({ children }) => (
           <code className="px-1 py-0.5 rounded bg-giay-do-dam dark:bg-white/10 text-xs font-mono">{children}</code>
         ),
         pre: ({ children }) => (
           <pre className="my-2 p-2 rounded bg-giay-do-dam dark:bg-black/30 text-xs font-mono overflow-x-auto">{children}</pre>
         ),
-        h1: ({ children }) => <h1 className="text-base font-bold mb-2 mt-1">{children}</h1>,
-        h2: ({ children }) => <h2 className="text-sm font-bold mb-1.5 mt-1">{children}</h2>,
-        h3: ({ children }) => <h3 className="text-sm font-semibold mb-1 mt-1">{children}</h3>,
+        h1: ({ children }) => <h1 className="text-base font-bold mb-2 mt-1">{keepName(children)}</h1>,
+        h2: ({ children }) => <h2 className="text-sm font-bold mb-1.5 mt-1">{keepName(children)}</h2>,
+        h3: ({ children }) => <h3 className="text-sm font-semibold mb-1 mt-1">{keepName(children)}</h3>,
         blockquote: ({ children }) => (
           <blockquote className="border-l-2 border-vang-non pl-3 my-2 italic text-chu-phu dark:text-kem/80">
             {children}
@@ -188,9 +189,9 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
           {/* Lời chào */}
           <div data-testid="welcome-bubble" className={assistantBubble + ' max-w-[85%]'}>
             <span className="block font-hand text-lg leading-5 text-hong-sen dark:text-hong-phan mb-0.5">
-              {tc.guideName}
+              <span translate="no">{tc.guideName}</span>
             </span>
-            {welcome}
+            {keepName(welcome)}
           </div>
           {/* Gợi ý câu hỏi */}
           {/* Điện thoại: 1 hàng vuốt ngang (7 chip xếp dọc che hết nhân vật); sm+: xuống dòng. */}
@@ -209,7 +210,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
                          focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50"
             >
               <Sparkles className="h-3.5 w-3.5 text-hong-sen" aria-hidden="true" />
-              {ABOUT_TAM_CHAT[language === 'en' ? 'en' : 'vi']}
+              {keepName(ABOUT_TAM_CHAT[language === 'en' ? 'en' : 'vi'])}
             </button>
             {suggestions.map((s, i) => (
               <button
@@ -225,7 +226,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
                            transition-all duration-200 touch-manipulation
                            focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50"
               >
-                {s}
+                {keepName(s)}
               </button>
             ))}
           </div>}
@@ -241,7 +242,7 @@ export function CompanionChatOverlay({ onSuggestionClick }: CompanionChatOverlay
             className={m.role === 'user' ? userBubble : assistantBubble + ' w-full'}
           >
             {m.role === 'user' ? (
-              m.content
+              keepName(m.content)
             ) : (
               <>
                 {/* Bubble cuối sinh ra lúc đang stream ⇒ câu trả lời mới ⇒ gõ dần. */}
