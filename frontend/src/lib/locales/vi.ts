@@ -731,7 +731,6 @@ export const vi = {
     unmuteVoice: "Bật giọng Nàng Tấm",
     qrStickerAlt: "Nàng Tấm cầm mã QR: quét để mở vitale.com.vn trên điện thoại",
     inputPlaceholderLocked: "Vui lòng đăng nhập để trò chuyện với Nàng Tấm",
-    guestRemaining: "Còn {n}/{total} câu hỏi miễn phí hôm nay. Đăng nhập để hỏi nhiều hơn.",
     guestLimitReached: "Bạn đã dùng hết {total} câu hỏi miễn phí. Đăng nhập để trò chuyện tiếp với Nàng Tấm nhé!",
     demoTitle: "Câu hỏi gợi ý",
     loginToChat: "Đăng nhập để trò chuyện",

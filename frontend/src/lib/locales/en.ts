@@ -728,7 +728,6 @@ export const en: Messages = {
     unmuteVoice: "Unmute Nàng Tấm",
     qrStickerAlt: "Nàng Tấm holding a QR code: scan to open vitale.com.vn on your phone",
     inputPlaceholderLocked: "Please log in to chat with Nàng Tấm",
-    guestRemaining: "{n}/{total} free questions left today. Sign in to ask more.",
     guestLimitReached: "You've used all {total} free questions. Sign in to keep chatting with Nàng Tấm!",
     loginToChat: "Sign in to chat",
     signIn: "Sign in",
