@@ -223,3 +223,10 @@
 - **Chuyện gì xảy ra**: `TrafficReportTests.VnDayBoundary` seed `2025-04-01T17:30Z` qua `DateTime.SpecifyKind(DateTime.Parse(iso), Utc)`. Thử đổi bucket sang `AT TIME ZONE 'UTC'` thì test vẫn pass: `Parse` chuỗi có `Z` trả giờ **máy** (UTC+7, Kind Local) ⇒ sự kiện thật ở `00:30Z` ngày 02, giờ UTC hay giờ VN đều rơi vào ngày 02.
 - **Nguyên nhân gốc**: `DateTime.Parse` mặc định đổi sang giờ local; `SpecifyKind` chỉ đổi nhãn, không đổi giá trị.
 - **Cách phòng tránh (BẮT BUỘC làm)**: parse ISO UTC trong test bằng `DateTime.Parse(iso, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal)` (hoặc `new DateTime(..., DateTimeKind.Utc)`); test quy tắc múi giờ ⇒ thử đột biến (đổi múi giờ trong SQL) xem test có đỏ không.
+
+### L-030 — `gcloud --update-env-vars "^@^KEY=..."` qua cmd.exe ⇒ tạo biến sai tên `@KEY`, báo "đã deploy" sai
+- **Ngày / task**: 2026-11-30 / ad-hoc đổi `MINIMAX_API_KEY` trên Cloud Run (Claude Code)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: gọi `gcloud` từ Python `subprocess(..., shell=True)` trên Windows với `^@^MINIMAX_API_KEY=<key>`. cmd.exe nuốt dấu `^` (ký tự escape) ⇒ Cloud Run có thêm biến `@MINIMAX_API_KEY`, còn `MINIMAX_API_KEY` thật vẫn là key cũ. Lệnh trả 0, `/health` vẫn healthy ⇒ đã báo chủ dự án là xong.
+- **Nguyên nhân gốc**: `gcloud` trên Windows là `gcloud.cmd`, luôn chạy qua cmd.exe; chỉ kiểm exit code + health, không đọc lại giá trị biến.
+- **Cách phòng tránh (BẮT BUỘC làm)**: trên Windows không dùng cú pháp delimiter `^...^` của gcloud (giá trị không có dấu phẩy thì truyền thẳng `KEY=value`). Sau mọi lần đổi env Cloud Run ⇒ `gcloud run services describe ... --format=json` so giá trị với nguồn (không in ra) và liệt kê tên biến để bắt biến lạ; đổi key AI ⇒ gọi thử 1 câu chat.
