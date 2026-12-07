@@ -79,7 +79,6 @@ describe('CompanionPanel', () => {
     expect(screen.getByTestId('animated-background')).toBeInTheDocument();
     expect(screen.getByTestId('avatar-stage')).toBeInTheDocument();
     expect(screen.getByTestId('hamburger-button')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
     expect(screen.getByTestId('welcome-bubble')).toHaveTextContent(/Xin chào! Mình là Nàng Tấm/i);
     expect(screen.getByPlaceholderText(/Hỏi Nàng Tấm về Hà Nội/i)).toBeInTheDocument();
     // Bỏ cột nút mic / chụp / chia sẻ bên phải.

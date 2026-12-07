@@ -93,6 +93,7 @@ function CompanionPanelInner(_props: CompanionPanelProps) {
       ref={captureRef}
       className="relative w-full h-full overflow-hidden"
       data-testid="companion-panel"
+      data-own-dark
     >
       <AnimatedBackground />
 

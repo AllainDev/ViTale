@@ -3,21 +3,11 @@ import '@testing-library/jest-dom';
 import { CompanionTopBar } from '../CompanionTopBar';
 import { isVoiceMuted } from '../../../lib/tts';
 
-const useThemeMock = jest.fn(() => ({ theme: 'light', toggleTheme: jest.fn() }));
-
-jest.mock('../../../context/ThemeContext', () => ({
-  useTheme: () => useThemeMock(),
-}));
-
 describe('CompanionTopBar', () => {
-  beforeEach(() => {
-    useThemeMock.mockReturnValue({ theme: 'light', toggleTheme: jest.fn() });
-  });
-
-  it('renders hamburger and theme toggle', () => {
+  it('renders hamburger; theme toggle now lives in the site header', () => {
     render(<CompanionTopBar onHistoryClick={jest.fn()} />);
     expect(screen.getByTestId('hamburger-button')).toBeInTheDocument();
-    expect(screen.getByTestId('theme-toggle')).toBeInTheDocument();
+    expect(screen.queryByTestId('theme-toggle')).not.toBeInTheDocument();
   });
 
   it('calls onHistoryClick when hamburger pressed', () => {
@@ -25,21 +15,6 @@ describe('CompanionTopBar', () => {
     render(<CompanionTopBar onHistoryClick={onHistoryClick} />);
     fireEvent.click(screen.getByTestId('hamburger-button'));
     expect(onHistoryClick).toHaveBeenCalledTimes(1);
-  });
-
-  it('calls toggleTheme when toggle pressed', () => {
-    const toggleTheme = jest.fn();
-    useThemeMock.mockReturnValue({ theme: 'light', toggleTheme });
-    render(<CompanionTopBar onHistoryClick={jest.fn()} />);
-    fireEvent.click(screen.getByTestId('theme-toggle'));
-    expect(toggleTheme).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows moon icon when theme is dark', () => {
-    useThemeMock.mockReturnValue({ theme: 'dark', toggleTheme: jest.fn() });
-    render(<CompanionTopBar onHistoryClick={jest.fn()} />);
-    const slider = screen.getByTestId('theme-toggle').querySelector('span');
-    expect(slider?.getAttribute('style')).toContain('translateX(24px)');
   });
 
   it('nút loa bật / tắt giọng Nàng Tấm', () => {

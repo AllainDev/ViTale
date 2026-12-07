@@ -202,6 +202,59 @@ export const SCENES: readonly SceneDef[] = [
   },
 ];
 
+/* ─────────── Bản đêm (chế độ tối của site) ─────────── */
+
+/**
+ * Màu dưới ánh trăng: tối đi và ngả lam. `depth` < 1 làm lớp gần tối hơn lớp xa
+ * (đêm thì tiền cảnh đậm nhất, núi xa nhạt dần trong sương trăng). Giữ kênh alpha nếu có.
+ */
+export function nightColor(hex: string, depth = 1): string {
+  if (!/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex)) return hex;
+  const ch = (i: number) => parseInt(hex.slice(i, i + 2), 16);
+  const rgb = [ch(1) * 0.36 + 14, ch(3) * 0.4 + 16, ch(5) * 0.52 + 28].map((v) =>
+    Math.round(Math.min(255, v * depth)).toString(16).padStart(2, '0'),
+  );
+  return `#${rgb.join('')}${hex.slice(7)}`;
+}
+
+/** Trời đêm từng cảnh: đỉnh → chân trời (Hội An giữ ánh đỏ đèn lồng ở chân trời). */
+const NIGHT_SKY: Record<SceneId, readonly [string, string]> = {
+  terraces: ['#0E1326', '#2A3350'],
+  trangan: ['#0F1428', '#283350'],
+  halong: ['#0E1428', '#263452'],
+  hue: ['#11132A', '#30304E'],
+  hoian: ['#120F24', '#4A3048'],
+  coast: ['#0D1428', '#22385A'],
+  mekong: ['#10142A', '#2C3550'],
+  panorama: ['#0F1328', '#2E3452'],
+};
+
+/** Vị trí trăng — đủ thấp để màn rộng (sân khấu bị cắt phần trên) vẫn thấy; tránh chữ tiêu đề; trên vệt trăng mặt nước. */
+const NIGHT_MOON: Record<SceneId, { cx: number; cy: number; r: number }> = {
+  terraces: { cx: 260, cy: 300, r: 46 },
+  trangan: { cx: 1260, cy: 290, r: 40 },
+  halong: { cx: 860, cy: 300, r: 44 },
+  hue: { cx: 1300, cy: 300, r: 44 },
+  hoian: { cx: 1110, cy: 280, r: 38 },
+  coast: { cx: 860, cy: 330, r: 52 },
+  mekong: { cx: 1120, cy: 300, r: 44 },
+  panorama: { cx: 1360, cy: 300, r: 50 },
+};
+
+/** 8 cảnh về đêm: cùng hình, mặt trời thành mặt trăng, trời chàm có sao, sương mỏng hơn. */
+export const NIGHT_SCENES: readonly SceneDef[] = SCENES.map((s) => ({
+  ...s,
+  sky: NIGHT_SKY[s.id],
+  sun: { ...NIGHT_MOON[s.id], fill: '#F1EAD6', opacity: 0.95 },
+  far: { ...s.far, fill: nightColor(s.far.fill, 1) },
+  mid: { ...s.mid, fill: nightColor(s.mid.fill, 0.86) },
+  near: { ...s.near, fill: nightColor(s.near.fill, 0.7) },
+  water: { ...s.water, fill: nightColor(s.water.fill, 0.92) },
+  mist: s.mist * 0.45,
+}));
+
+export const scenesFor = (night: boolean): readonly SceneDef[] => (night ? NIGHT_SCENES : SCENES);
+
 export const SCENE_COUNT = SCENES.length;
 
 /** Các đường bậc ruộng (cảnh 01), tính từ sống đất gần + độ lệch có gợn. */

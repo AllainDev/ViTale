@@ -4,7 +4,7 @@ import { forwardRef, useCallback, useImperativeHandle, useRef, useState } from '
 import { format, type Translations } from '../../lib/i18n';
 import { Landscape } from './Landscape';
 import { PROP_SCENES } from './JourneyProps';
-import { SCENES, SCENE_COUNT, bandPath, ridgePath, type SceneDef } from './journeyScenes';
+import { SCENES, SCENE_COUNT, bandPath, ridgePath, scenesFor, type SceneDef } from './journeyScenes';
 import { EASE_LAND, ScrollTrigger, driftElement, floatElement, gsap, swayElement, useGSAP } from './motion';
 import { usePrefersReducedMotion } from './ui';
 
@@ -29,6 +29,10 @@ export interface JourneyStageHandle {
 
 interface Props {
   t: Translations;
+  /** Bản đêm (chế độ tối) — JourneyLanding gắn lại sân khấu khi đổi chế độ. */
+  night?: boolean;
+  /** Dựng lại do người dùng đổi sáng/tối giữa trang ⇒ giữ vị trí cuộn, không chạy lại hoạt ảnh mở trang. */
+  keepScroll?: boolean;
 }
 
 /** Phím cuộn trang — bị chặn trong lúc hoạt ảnh mở trang đang chạy. */
@@ -36,7 +40,7 @@ const SCROLL_KEYS = new Set([' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 
 
 type SceneKey = keyof Translations['journey']['scenes'];
 
-export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function JourneyStage({ t }, ref) {
+export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function JourneyStage({ t, night = false, keepScroll = false }, ref) {
   const reduced = usePrefersReducedMotion();
   const j = t.journey;
   const root = useRef<HTMLElement>(null);
@@ -68,7 +72,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
       // cảnh ruộng bậc thang trống chữ.
       const prevRestoration = history.scrollRestoration;
       history.scrollRestoration = 'manual';
-      window.scrollTo(0, 0);
+      if (!keepScroll) window.scrollTo(0, 0);
       const s = svg.current;
       const q = <T extends Element = SVGElement>(sel: string) => s.querySelector(sel) as T | null;
       const qa = (sel: string) => Array.from(s.querySelectorAll(sel));
@@ -117,6 +121,8 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
           .from(L.birds, { x: -260, opacity: 0, duration: 2.6, ease: 'sine.out' }, 1.1)
           .from(heroLines, { yPercent: 115, duration: 1.2, stagger: 0.14 }, 1.2)
           .from(heroItems, { y: 20, opacity: 0, duration: 1, stagger: 0.12 }, 1.55);
+        // Đổi sáng/tối giữa chừng: hiện ngay khung cuối, không diễn lại màn mở trang.
+        if (keepScroll) intro.progress(1);
 
         // Khoá cuộn trong lúc mở trang (chỉ khi đang ở đầu trang) — tránh người xem lướt đi
         // giữa chừng làm chữ hero biến mất trước khi kịp hiện. Chặn sự kiện thay vì overflow:hidden
@@ -200,7 +206,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         tl.to(heroBoxes, { autoAlpha: 0, y: -48, duration: TRANS * 0.45, ease: 'power1.in' }, HOLD + TRANS * 0.15);
 
         for (let i = 0; i < SCENE_COUNT - 1; i++) {
-          morphLandscape(tl, L, SCENES[i + 1], i * SEG + HOLD, mobile);
+          morphLandscape(tl, L, scenesFor(night)[i + 1], i * SEG + HOLD, mobile);
 
           const t0 = i * SEG + HOLD;
           // Vật thể: rời cảnh cũ, lên cảnh mới
@@ -255,10 +261,10 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
         history.scrollRestoration = prevRestoration;
       };
     },
-    { scope: root, dependencies: [reduced], revertOnUpdate: true },
+    { scope: root, dependencies: [reduced, keepScroll], revertOnUpdate: true },
   );
 
-  if (reduced) return <JourneyStatic t={t} />;
+  if (reduced) return <JourneyStatic t={t} night={night} />;
 
   const sceneKeys = SCENES.map((s) => s.id as SceneKey);
 
@@ -267,7 +273,7 @@ export const JourneyStage = forwardRef<JourneyStageHandle, Props>(function Journ
       {/* lvh: cuộn trên điện thoại thanh địa chỉ thu lại ⇒ màn cao thêm; sân khấu 100svh bị ScrollTrigger ghim cứng px
           nên hở một dải ở đáy. Chữ/thanh neo đáy cộng (100lvh − 100svh) để lúc thanh địa chỉ còn hiện vẫn nhìn thấy. */}
       <div ref={pin} className="relative h-[100lvh] min-h-[560px] w-full overflow-hidden bg-giay-vang">
-        <Landscape ref={svg} scene={0} className="absolute inset-0 h-full w-full" />
+        <Landscape ref={svg} scene={0} night={night} className="absolute inset-0 h-full w-full" />
         <div className="jn-grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
         {/* Hero — cảnh 01 */}
@@ -407,13 +413,13 @@ function morphLandscape(
 }
 
 /** Bản không chuyển động: 8 cảnh tĩnh, mỗi cảnh một khối, giữ nguyên thứ bậc nội dung. */
-function JourneyStatic({ t }: Props) {
+function JourneyStatic({ t, night = false }: Props) {
   const j = t.journey;
   const keys = SCENES.map((s) => s.id as SceneKey);
   return (
     <section aria-label={j.railLabel} className="bg-giay-vang">
       <div id="jn-scene-0" className="relative h-[92svh] min-h-[560px] overflow-hidden">
-        <Landscape scene={0} className="absolute inset-0 h-full w-full" />
+        <Landscape scene={0} night={night} className="absolute inset-0 h-full w-full" />
         <div className="relative z-10 flex flex-col items-center px-5 pt-[16svh] text-center">
           <p className="jn-meta text-nau-go">{j.eyebrow}</p>
           <h1 lang="vi" className="jn-display mt-3 text-muc">{j.titleScriptVi}</h1>
@@ -427,7 +433,7 @@ function JourneyStatic({ t }: Props) {
         const sc = j.scenes[key];
         return (
           <article key={key} id={`jn-scene-${i}`} className="relative h-[80svh] min-h-[480px] overflow-hidden">
-            <Landscape scene={i} lit className="absolute inset-0 h-full w-full" title={sc.name} />
+            <Landscape scene={i} lit night={night} className="absolute inset-0 h-full w-full" title={sc.name} />
             <div className={`relative z-10 m-5 max-w-[34rem] rounded-md p-5 md:m-[7vw] ${SCENES[i].darkSky ? 'jn-dark bg-muc/45 text-kem' : 'bg-kem/80 text-muc'}`}>
               <p className="jn-meta">{String(i + 1).padStart(2, '0')} — {sc.region}</p>
               <h2 className="jn-h2 mt-2">{sc.title}</h2>

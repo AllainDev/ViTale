@@ -9,6 +9,8 @@ import { usePrefersReducedMotion } from '../journey/ui';
 import { layoutLabels, type Box } from './placeLabelLayout';
 import { useViewBoxZoom } from './useViewBoxZoom';
 
+import { useTheme } from '../../context/ThemeContext';
+
 interface Province { id: string; name: string; nameEn: string; d: string; centroid: [number, number]; bbox: [number, number, number, number] }
 interface MapData {
   viewBox: string;
@@ -24,7 +26,9 @@ const FULL: Box = { x: 0, y: 0, w: 1000, h: 1100 };
 const DRAW_MS = 1200; // mỗi tỉnh; so le 25 ms Bắc → Nam (34 × 25 ≈ 0,85 s) ⇒ xong ≈ 2,05 s
 const LATE_MS = 1900; // đảo + nhãn
 const PINS_MS = 2300; // ghim nảy lên ⇒ tổng < 3 s
-const INK = '#2C2923';
+/** Màu bản đồ: giấy dó (sáng) / đêm chàm (tối). */
+const MAP_DAY = { ink: '#2C2923', border: '#2C2923', land: '#FFF7E3', active: '#F7EBCB', hover: '#F3D9A4', lift: '#B83A72', island: '#715B42', halo: '#FFF7E3', sea: '#5E8C86', pin: '#B86F50' };
+const MAP_NIGHT = { ink: '#EFE9E1', border: '#8C87A8', land: '#26253A', active: '#3A3654', hover: '#544C72', lift: '#F08CB7', island: '#D2C2A6', halo: '#16161F', sea: '#8FB8B2', pin: '#E39C7D' };
 const SEA_LABEL: [number, number] = [880, 540]; // giữa Hoàng Sa và Trường Sa, xa bờ (toạ độ vnMap34.seaLabel nằm sát bờ Quy Nhơn)
 
 interface Pin { id: string; name: string; province: string; x: number; y: number }
@@ -34,6 +38,7 @@ interface Pin { id: string; name: string; province: string; x: number; y: number
  * Chỉ để ngắm — không bấm, không popup (chi tiết điểm + check-in nằm ở bản đồ Hộ chiếu số).
  */
 export default function DestinationMap({ t, language }: { t: Translations['journey']['map']; language: Language }) {
+  const C = useTheme().theme === 'dark' ? MAP_NIGHT : MAP_DAY;
   const reduced = usePrefersReducedMotion();
   const wrap = useRef<HTMLDivElement>(null);
   const { svgRef, box } = useViewBoxZoom(FULL, reduced ? 0 : 450);
@@ -154,9 +159,9 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
                 pathLength={1}
                 data-province={p.id}
                 data-active={active ? 'true' : 'false'}
-                fill={active ? (hover?.id === p.id ? '#F3D9A4' : '#F7EBCB') : '#FFF7E3'}
+                fill={active ? (hover?.id === p.id ? C.hover : C.active) : C.land}
                 fillOpacity={shown ? 1 : 0}
-                stroke={INK}
+                stroke={C.border}
                 strokeOpacity={0.8}
                 strokeWidth={drawDone || !animate ? 0.9 : 0.9 * unit}
                 strokeLinejoin="round"
@@ -182,8 +187,8 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
           <path
             key={`lift-${p.id}`}
             d={p.d}
-            fill="#F3D9A4"
-            stroke="#B83A72"
+            fill={C.hover}
+            stroke={C.lift}
             strokeWidth={1.4}
             vectorEffect="non-scaling-stroke"
             pointerEvents="none"
@@ -202,17 +207,17 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
             const [line1, line2] = (k === 'hoangSa' ? t.hoangsa : t.truongsa).split(' (');
             const fs = 11 * unit;
             return (
-              <g key={k} fill="#715B42">
+              <g key={k} fill={C.island}>
                 {isl.points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={1.6 * unit} />)}
                 <text x={isl.label[0]} y={isl.label[1]} textAnchor="middle" fontSize={fs}
-                  style={{ paintOrder: 'stroke', stroke: '#F5F3EF', strokeWidth: 3 * unit, letterSpacing: '0.02em' }}>
+                  style={{ paintOrder: 'stroke', stroke: C.halo, strokeWidth: 3 * unit, letterSpacing: '0.02em' }}>
                   <tspan x={isl.label[0]}>{line1}</tspan>
                   {line2 && <tspan x={isl.label[0]} dy={fs * 1.2}>({line2}</tspan>}
                 </text>
               </g>
             );
           })}
-          <text x={SEA_LABEL[0]} y={SEA_LABEL[1]} textAnchor="middle" fontSize={16 * unit} fontStyle="italic" fill="#5E8C86">
+          <text x={SEA_LABEL[0]} y={SEA_LABEL[1]} textAnchor="middle" fontSize={16 * unit} fontStyle="italic" fill={C.sea}>
             {t.sea}
           </text>
         </g>
@@ -225,8 +230,8 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
               : {};
             return (
               <g key={p.id} style={popIn}>
-                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill="#B86F50" className={reduced ? undefined : 'jn-dot-pulse'} style={{ animationDelay: `${(i % 8) * 0.3}s` }} pointerEvents="none" />
-                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill="#B86F50" stroke="#FFF7E3" strokeWidth={1.5 * unit} pointerEvents="none" />
+                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill={C.pin} className={reduced ? undefined : 'jn-dot-pulse'} style={{ animationDelay: `${(i % 8) * 0.3}s` }} pointerEvents="none" />
+                <circle cx={p.x} cy={p.y} r={4.5 * unit} fill={C.pin} stroke={C.halo} strokeWidth={1.5 * unit} pointerEvents="none" />
                 <circle
                   cx={p.x} cy={p.y} r={22 * unit} fill="transparent"
                   data-pin={p.id}
@@ -240,8 +245,8 @@ export default function DestinationMap({ t, language }: { t: Translations['journ
         {/* nhãn điểm đến: không đè nhau (đè ⇒ ẩn, hover tỉnh mới thấy) */}
         <g pointerEvents="none">
           {labels.map((l) => (
-            <text key={l.id} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={13 * unit} fill={INK}
-              style={{ paintOrder: 'stroke', stroke: '#FFF7E3', strokeWidth: 3 * unit, fontWeight: 500 }}>
+            <text key={l.id} x={l.x} y={l.y} textAnchor={l.anchor} fontSize={13 * unit} fill={C.ink}
+              style={{ paintOrder: 'stroke', stroke: C.halo, strokeWidth: 3 * unit, fontWeight: 500 }}>
               {pinById.get(l.id)?.name}
             </text>
           ))}

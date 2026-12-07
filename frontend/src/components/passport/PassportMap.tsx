@@ -7,6 +7,8 @@ import mapData from '../../data/vnMap34.json';
 import type { Language, Translations } from '../../lib/i18n';
 import type { ProvinceSummary } from '../../lib/destinationsApi';
 
+import { useTheme } from '../../context/ThemeContext';
+
 interface Province { id: string; name: string; nameEn: string; d: string; centroid: [number, number]; bbox: [number, number, number, number] }
 interface MapData {
   provinces: Province[];
@@ -16,7 +18,9 @@ interface MapData {
 const data = mapData as unknown as MapData;
 // Khung cắt sát Việt Nam + Hoàng Sa, Trường Sa (toạ độ vnMap34) ⇒ bản đồ to hết bề ngang, cao tràn xuống, cuộn trang để xem.
 const VB = { x: 20, y: 18, w: 890, h: 985 };
-const INK = '#2C2923';
+/** Màu bản đồ: giấy dó (sáng) / đêm chàm (tỉnh có điểm check-in ánh vàng đèn lồng). */
+const MAP_DAY = { ink: '#2C2923', inkMuted: '#8A7A66', border: '#2C2923', land: '#FFF7E3', active: '#F1D58A', visited: '#DDB45A', hover: '#E9C46A', island: '#715B42', halo: '#FFF7E3' };
+const MAP_NIGHT = { ink: '#F5EBD8', inkMuted: '#9E98B0', border: '#8C87A8', land: '#26253A', active: '#4A4030', visited: '#7A6232', hover: '#957637', island: '#D2C2A6', halo: '#16161F' };
 const LABEL_PX = 13; // cỡ chữ tên tỉnh trên màn hình, giữ nguyên khi phóng to
 const MAX_SCALE = 6;
 /** Nhãn trên bản đồ: bỏ tiền tố "TP." / hậu tố "City" cho gọn. */
@@ -55,6 +59,7 @@ interface Props {
  * (không phóng cả trang); 1 ngón vẫn cuộn trang khi chưa phóng to.
  */
 export function PassportMap({ provinces, language, t, onOpen }: Props) {
+  const C = useTheme().theme === 'dark' ? MAP_NIGHT : MAP_DAY;
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
   const [scale, setScale] = useState(1);
@@ -111,7 +116,7 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
                   const active = !!s && s.pins.length > 0;
                   const visited = !!s?.pins.some((x) => x.visited);
                   const name = language === 'vi' ? p.name : p.nameEn;
-                  const fill = !active ? '#FFF7E3' : hover === p.id ? '#E9C46A' : visited ? '#DDB45A' : '#F1D58A';
+                  const fill = !active ? C.land : hover === p.id ? C.hover : visited ? C.visited : C.active;
                   return (
                     <path
                       key={p.id}
@@ -119,7 +124,7 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
                       data-province={p.id}
                       data-active={active ? 'true' : 'false'}
                       fill={fill}
-                      stroke={INK}
+                      stroke={C.border}
                       strokeOpacity={0.7}
                       strokeWidth={0.8 * unit}
                       strokeLinejoin="round"
@@ -136,7 +141,7 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
                 })}
 
                 {/* Hoàng Sa, Trường Sa (Việt Nam) */}
-                <g fill="#715B42" pointerEvents="none">
+                <g fill={C.island} pointerEvents="none">
                   {(['hoangSa', 'truongSa'] as const).map((k) => {
                     const isl = data.islands[k];
                     const [line1, line2] = (k === 'hoangSa' ? t.hoangsa : t.truongsa).split(' (');
@@ -147,7 +152,7 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
                       <g key={k}>
                         {isl.points.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={2 * unit} />)}
                         <text x={lx} y={isl.label[1]} textAnchor="middle" fontSize={fs * 0.9}
-                          style={{ paintOrder: 'stroke', stroke: '#F5F3EF', strokeWidth: 3 * unit }}>
+                          style={{ paintOrder: 'stroke', stroke: C.halo, strokeWidth: 3 * unit }}>
                           <tspan x={lx}>{line1}</tspan>
                           {line2 && <tspan x={lx} dy={fs * 1.1}>({line2}</tspan>}
                         </text>
@@ -163,8 +168,8 @@ export function PassportMap({ provinces, language, t, onOpen }: Props) {
                     const active = isActive(p.id);
                     return (
                       <text key={p.id} x={p.centroid[0]} y={p.centroid[1]} textAnchor="middle" dominantBaseline="middle"
-                        fontSize={active ? fs : fs * 0.85} fontWeight={active ? 600 : 400} fill={active ? INK : '#8A7A66'}
-                        style={{ paintOrder: 'stroke', stroke: '#FFF7E3', strokeWidth: 3 * unit }}>
+                        fontSize={active ? fs : fs * 0.85} fontWeight={active ? 600 : 400} fill={active ? C.ink : C.inkMuted}
+                        style={{ paintOrder: 'stroke', stroke: C.halo, strokeWidth: 3 * unit }}>
                         {short(language === 'vi' ? p.name : p.nameEn)}
                       </text>
                     );

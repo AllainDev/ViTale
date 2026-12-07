@@ -6,39 +6,39 @@ type Theme = 'light' | 'dark';
 interface ThemeContextValue {
   theme: Theme;
   toggleTheme: () => void;
+  /** true sau khi người dùng bấm công tắc (khác với lúc đọc lựa chọn cũ khi mở trang). */
+  toggledByUser: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
   theme: 'light',
   toggleTheme: () => {},
+  toggledByUser: false,
 });
 
+/** Khoá này cũng được đọc bởi script <head> trong app/layout.tsx (gắn .dark trước khi vẽ). */
 const STORAGE_KEY = 'vitale_theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>('light');
+  const [toggledByUser, setToggledByUser] = useState(false);
 
-  // Load persisted preference on mount (avoids SSR flash)
+  // Lớp .dark đã được script trong <head> gắn sẵn — chỉ đồng bộ state (đọc sau mount để khớp SSR).
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY) as Theme | null;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc theme từ localStorage — đọc dữ liệu chỉ có ở trình duyệt sau khi mount; đưa vào render sẽ lệch hydration SSR
-    if (saved === 'dark' || saved === 'light') setTheme(saved);
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- đọc lớp .dark do script <head> gắn; đưa vào render sẽ lệch hydration SSR
+    if (document.documentElement.classList.contains('dark')) setTheme('dark');
   }, []);
 
-  // Apply theme class to <html>
-  useEffect(() => {
-    const root = document.documentElement;
-    if (theme === 'dark') root.classList.add('dark');
-    else root.classList.remove('dark');
-    localStorage.setItem(STORAGE_KEY, theme);
-  }, [theme]);
-
   const toggleTheme = useCallback(() => {
-    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+    const next: Theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+    document.documentElement.classList.toggle('dark', next === 'dark');
+    try { localStorage.setItem(STORAGE_KEY, next); } catch { /* chế độ riêng tư */ }
+    setTheme(next);
+    setToggledByUser(true);
   }, []);
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, toggledByUser }}>
       {children}
     </ThemeContext.Provider>
   );

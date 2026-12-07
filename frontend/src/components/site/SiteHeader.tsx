@@ -10,6 +10,7 @@ import type { Translations } from '../../lib/i18n';
 import { Button } from '../ui/Button';
 import { AccountAvatar, AccountMenu, displayName } from './AccountMenu';
 import { LanguageSwitch, type SiteLanguage } from './LanguageSwitch';
+import { ThemeToggle } from './ThemeToggle';
 import { useNavOverflow } from '../../hooks/useNavOverflow';
 
 /**
@@ -198,6 +199,7 @@ export function SiteHeader({
         </div>
 
         <div className="flex items-center justify-end gap-3">
+        <ThemeToggle lightLabel={t.chat.lightMode} darkLabel={t.chat.darkMode} />
         <div className="hidden items-center gap-4 md:flex">
           {langSwitch}
           {registered && user ? (

@@ -271,7 +271,7 @@ export default function AuthScreen({ brandTheme, setActiveScreen, claimNotice, o
           <button
             type="submit"
             disabled={loading || (mode === 'register' && !isPasswordValid(password))}
-            className="w-full text-white font-bold py-3 mt-4 rounded-full transition-all hover:scale-102 active:scale-98 shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
+            className="w-full bg-hong-sen text-white font-bold py-3 mt-4 rounded-full transition-all hover:scale-102 active:scale-98 shadow-md disabled:opacity-50 flex items-center justify-center gap-2"
             style={{ backgroundColor: brandTheme.primaryColor }}
           >
             {loading && <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />}

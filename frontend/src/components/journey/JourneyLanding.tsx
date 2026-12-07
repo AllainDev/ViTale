@@ -6,6 +6,7 @@ import type { Translations } from '../../lib/i18n';
 import { JourneyStage, type JourneyStageHandle } from './JourneyStage';
 import { VietnamInkMap } from './VietnamInkMap';
 import { DestinationCards, JourneyClosing, JourneyStories } from './JourneySections';
+import { useTheme } from '../../context/ThemeContext';
 
 /**
  * Trang chủ ViTale — "VIỆT NAM: hành trình qua thời gian, phong cảnh và văn hoá" (D9, 2026-09-27).
@@ -15,10 +16,13 @@ import { DestinationCards, JourneyClosing, JourneyStories } from './JourneySecti
  */
 export function JourneyLanding({ t, onNavigate }: { t: Translations; onNavigate: (s: ActiveScreen) => void }) {
   const stage = useRef<JourneyStageHandle>(null);
+  // Đổi sáng/tối ⇒ dựng lại sân khấu (timeline GSAP giữ màu của cảnh lúc tạo).
+  const { theme, toggledByUser } = useTheme();
+  const night = theme === 'dark';
 
   return (
     <div className="jn-landing -mt-16 lg:-mt-[72px]">
-      <JourneyStage ref={stage} t={t} />
+      <JourneyStage key={night ? 'night' : 'day'} ref={stage} t={t} night={night} keepScroll={toggledByUser} />
       <VietnamInkMap t={t} />
       <DestinationCards t={t} onOpen={(i) => stage.current?.scrollToScene(i)} />
       <JourneyStories

@@ -1,8 +1,9 @@
 'use client';
 
 import { forwardRef, useId } from 'react';
-import { SCENES, STAGE_H, STAGE_W, bandPath, ridgePath } from './journeyScenes';
-import { Birds, Mist, PropsBehindWater, PropsFront, PropsOnWater } from './JourneyProps';
+import { STAGE_H, STAGE_W, bandPath, ridgePath, scenesFor } from './journeyScenes';
+import { Birds, Mist, NightContext, PropsBehindWater, PropsFront, PropsOnWater } from './JourneyProps';
+import { useTheme } from '../../context/ThemeContext';
 
 /**
  * Sân khấu phong cảnh SVG. Vẽ tĩnh đúng cảnh `scene`; khi hoạt hình, GSAP lấy các lớp
@@ -19,13 +20,17 @@ export interface LandscapeProps {
   fit?: 'slice' | 'meet';
   align?: string;
   title?: string;
+  /** Bản đêm (trăng, sao, đèn thắp). Mặc định theo chế độ sáng/tối của site. */
+  night?: boolean;
 }
 
 export const Landscape = forwardRef<SVGSVGElement, LandscapeProps>(function Landscape(
-  { scene = 0, className = '', lit = false, fit = 'slice', align = 'xMidYMax', title },
+  { scene = 0, className = '', lit = false, fit = 'slice', align = 'xMidYMax', title, night: nightProp },
   ref,
 ) {
-  const s = SCENES[scene];
+  const siteDark = useTheme().theme === 'dark';
+  const night = nightProp ?? siteDark;
+  const s = scenesFor(night)[scene];
   const uid = useId().replace(/:/g, '');
   const sky = `jn-sky-${uid}`;
   const sunGlow = `jn-sun-${uid}`;
@@ -36,7 +41,7 @@ export const Landscape = forwardRef<SVGSVGElement, LandscapeProps>(function Land
       ref={ref}
       viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
       preserveAspectRatio={`${align} ${fit}`}
-      className={`${className} ${lit ? 'jn-lit' : ''}`}
+      className={`${className} ${lit || night ? 'jn-lit' : ''}`}
       role={title ? 'img' : undefined}
       aria-label={title}
       aria-hidden={title ? undefined : true}
@@ -48,8 +53,8 @@ export const Landscape = forwardRef<SVGSVGElement, LandscapeProps>(function Land
           <stop offset="0.72" stopColor={s.sky[1]} data-l="skyBottom" />
         </linearGradient>
         <radialGradient id={sunGlow}>
-          <stop offset="0" stopColor="#FFF3CF" stopOpacity="0.9" />
-          <stop offset="1" stopColor="#FFF3CF" stopOpacity="0" />
+          <stop offset="0" stopColor={night ? '#E9E6F2' : '#FFF3CF'} stopOpacity={night ? 0.5 : 0.9} />
+          <stop offset="1" stopColor={night ? '#E9E6F2' : '#FFF3CF'} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={water} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stopColor="#FFFFFF" stopOpacity="0.28" />
@@ -61,23 +66,28 @@ export const Landscape = forwardRef<SVGSVGElement, LandscapeProps>(function Land
           <stop offset="1" stopColor="#FFB45A" stopOpacity="0" />
         </radialGradient>
         <radialGradient id="jn-mist">
-          <stop offset="0" stopColor="#FFFBEF" stopOpacity="0.85" />
-          <stop offset="1" stopColor="#FFFBEF" stopOpacity="0" />
+          <stop offset="0" stopColor={night ? '#9AA4C4' : '#FFFBEF'} stopOpacity="0.85" />
+          <stop offset="1" stopColor={night ? '#9AA4C4' : '#FFFBEF'} stopOpacity="0" />
         </radialGradient>
         <clipPath id={`jn-reveal-${uid}`}>
           <rect x="-100" y="0" width="1800" height="1000" data-l="revealRect" />
         </clipPath>
       </defs>
 
+      <NightContext.Provider value={night}>
+
       <rect x="-100" y="-50" width="1800" height="1050" fill={`url(#${sky})`} />
+      {night ? <Stars /> : null}
 
       <g data-l="sun">
         <circle cx={s.sun.cx} cy={s.sun.cy} r={s.sun.r * 2.4} fill={`url(#${sunGlow})`} opacity={s.sun.opacity * 0.7} data-l="sunGlow" />
         <circle cx={s.sun.cx} cy={s.sun.cy} r={s.sun.r} fill={s.sun.fill} opacity={s.sun.opacity} data-l="sunDisc" />
-        <circle cx={s.sun.cx} cy={s.sun.cy} r={s.sun.r + 16} fill="none" stroke="#C9A64E" strokeWidth={1} opacity={0.5} data-l="sunRing" />
+        <circle cx={s.sun.cx} cy={s.sun.cy} r={s.sun.r + 16} fill="none" stroke={night ? '#C8C2A8' : '#C9A64E'} strokeWidth={1} opacity={night ? 0.3 : 0.5} data-l="sunRing" />
       </g>
 
-      <Birds />
+      <g style={night ? { display: 'none' } : undefined}>
+        <Birds />
+      </g>
 
       <g clipPath={`url(#jn-reveal-${uid})`} data-l="mountains">
         <path d={ridgePath(s.far.ys)} fill={s.far.fill} data-l="far" />
@@ -98,8 +108,25 @@ export const Landscape = forwardRef<SVGSVGElement, LandscapeProps>(function Land
 
       <PropsFront scene={scene} />
       <Mist scene={scene} front />
+      </NightContext.Provider>
     </svg>
   );
 });
 
 export default Landscape;
+
+/** Sao trên trời đêm (chỉ nửa trên sân khấu), vị trí cố định để SSR và trình duyệt khớp nhau. */
+const STAR_POS: [number, number, number, number][] = Array.from({ length: 80 }, (_, i) => {
+  const rnd = (k: number) => ((Math.sin(i * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
+  return [Math.round(-100 + rnd(1) * 1800), Math.round(rnd(2) * 430), Number((0.8 + rnd(3) * 1.8).toFixed(1)), Number((rnd(4) * 5).toFixed(1))];
+});
+
+function Stars() {
+  return (
+    <g fill="#F6F1E4" aria-hidden="true">
+      {STAR_POS.map(([x, y, r, d], i) => (
+        <circle key={i} cx={x} cy={y} r={r} className="night-star" style={{ animationDelay: `${d}s` }} />
+      ))}
+    </g>
+  );
+}

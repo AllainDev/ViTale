@@ -67,10 +67,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning className={`${fraunces.variable} ${nunito.variable} ${dancingScript.variable}`}>
       <head>
-        {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng). V3-17: trang /vi/* ⇒ <html lang="vi"> trước khi vẽ (root layout tĩnh chỉ ghi được "en"). */}
+        {/* TASK-07: dọn JWT cũ từng lưu ở localStorage (có thể xoá sau 1–2 tháng). V3-17: trang /vi/* ⇒ <html lang="vi"> trước khi vẽ (root layout tĩnh chỉ ghi được "en"). Chế độ tối (ThemeContext) gắn .dark trước khi vẽ ⇒ không nháy nền sáng. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}var p=location.pathname;if(p==='/vi'||p.indexOf('/vi/')===0)document.documentElement.lang='vi'`,
+            __html: `try{localStorage.removeItem('vitale_jwt')}catch(e){}var p=location.pathname;if(p==='/vi'||p.indexOf('/vi/')===0)document.documentElement.lang='vi';try{if(localStorage.getItem('vitale_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`,
           }}
         />
         {/* Favicon/icon: Next tự sinh thẻ từ src/app/favicon.ico, icon.png, apple-icon.png (logo ViTale) */}

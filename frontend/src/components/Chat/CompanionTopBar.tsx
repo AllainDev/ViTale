@@ -1,7 +1,6 @@
 'use client';
 import { useSyncExternalStore } from 'react';
-import { Menu, Sun, Moon, Volume2, VolumeX } from 'lucide-react';
-import { useTheme } from '@/context/ThemeContext';
+import { Menu, Volume2, VolumeX } from 'lucide-react';
 import { isSpeechPlaying, isVoiceMuted, setVoiceMuted, subscribeSpeech } from '@/lib/tts';
 import { tr } from '../../lib/i18n';
 import { useChat } from '@/context/ChatContext';
@@ -14,10 +13,8 @@ interface CompanionTopBarProps {
 }
 
 export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
-  const { theme, toggleTheme } = useTheme();
   const { language } = useChat();
   const tc = tr(language).chat;
-  const isDark = theme === 'dark';
   const muted = useSyncExternalStore(subscribeSpeech, isVoiceMuted, () => false);
   const speaking = useSyncExternalStore(subscribeSpeech, isSpeechPlaying, () => false);
 
@@ -70,29 +67,6 @@ export function CompanionTopBar({ onHistoryClick }: CompanionTopBarProps) {
           <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-full border-2 border-hong-sen/50 animate-ping motion-reduce:hidden" />
         )}
         {muted ? <VolumeX className="w-[18px] h-[18px]" /> : <Volume2 className="w-[18px] h-[18px]" />}
-      </button>
-
-      {/* Công tắc sáng/tối */}
-      <button
-        onClick={toggleTheme}
-        aria-label={isDark ? tc.lightMode : tc.darkMode}
-        aria-pressed={isDark}
-        data-testid="theme-toggle"
-        className="relative w-14 h-8 rounded-full border shadow-sm
-                   bg-vang-nhat border-vang-non/60
-                   dark:bg-[#3A2E28] dark:border-white/15
-                   transition-colors duration-300 touch-manipulation
-                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-hong-sen/50"
-      >
-        <span
-          className="absolute top-[3px] left-[3px] w-6 h-6 rounded-full
-                     bg-white dark:bg-kem shadow
-                     transition-transform duration-300 ease-out
-                     flex items-center justify-center text-hong-sen"
-          style={{ transform: isDark ? 'translateX(24px)' : 'translateX(0)' }}
-        >
-          {isDark ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-        </span>
       </button>
       </div>
     </div>
