@@ -230,3 +230,10 @@
 - **Chuyện gì xảy ra**: gọi `gcloud` từ Python `subprocess(..., shell=True)` trên Windows với `^@^MINIMAX_API_KEY=<key>`. cmd.exe nuốt dấu `^` (ký tự escape) ⇒ Cloud Run có thêm biến `@MINIMAX_API_KEY`, còn `MINIMAX_API_KEY` thật vẫn là key cũ. Lệnh trả 0, `/health` vẫn healthy ⇒ đã báo chủ dự án là xong.
 - **Nguyên nhân gốc**: `gcloud` trên Windows là `gcloud.cmd`, luôn chạy qua cmd.exe; chỉ kiểm exit code + health, không đọc lại giá trị biến.
 - **Cách phòng tránh (BẮT BUỘC làm)**: trên Windows không dùng cú pháp delimiter `^...^` của gcloud (giá trị không có dấu phẩy thì truyền thẳng `KEY=value`). Sau mọi lần đổi env Cloud Run ⇒ `gcloud run services describe ... --format=json` so giá trị với nguồn (không in ra) và liệt kê tên biến để bắt biến lạ; đổi key AI ⇒ gọi thử 1 câu chat.
+
+### L-031 — Bản build Cloudflare (và `next dev`) dùng `globals.css` CŨ do bộ nhớ đệm đĩa Turbopack ⇒ production mất phần chế độ tối
+- **Ngày / task**: 2026-12-08 / ad-hoc chế độ sáng/tối (Claude)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: commit `90a4f90` thêm khối `.dark{…}` vào `globals.css`. Production build đúng commit đó (`version.json`), JS mới, nhưng file CSS là bản biên dịch của `globals.css` trước commit (trùng tên `3t2yd8o8js1xd.css`, 164 739 byte) ⇒ header trắng, chữ tối trên nền đêm. `next dev` trên máy Windows cũng phát CSS thiếu y hệt. Build sạch (`rm -rf .next`) thì đúng.
+- **Nguyên nhân gốc**: Next 16.3 bật mặc định `turbopackFileSystemCacheForBuild` / `ForDev`; Workers Builds khôi phục `.next/cache` giữa các lần build ⇒ Turbopack lấy kết quả CSS cũ, không vô hiệu theo nội dung file.
+- **Cách phòng tránh (BẮT BUỘC làm)**: giữ `experimental.turbopackFileSystemCacheForBuild/ForDev: false` trong `frontend/next.config.ts`. Sau mỗi lần đổi CSS ⇒ mở production, kiểm file CSS có chuỗi vừa thêm (vd `curl -s https://vitale.com.vn/_next/static/chunks/<file>.css | grep -c data-own-dark`); dev thấy CSS lạ ⇒ dừng server, xoá `frontend/.next`, chạy lại.
