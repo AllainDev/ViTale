@@ -22,7 +22,7 @@ import { RevealObserver } from './site/RevealObserver';
 import { JourneyLanding } from './journey/JourneyLanding';
 import { JourneyScreen } from './tours/JourneyScreen';
 import type { SiteLanguage } from './site/LanguageSwitch';
-import { pathFor } from '../lib/routes';
+import { LANG_SCROLL_KEY, pathFor } from '../lib/routes';
 
 import {
   Mail,
@@ -109,8 +109,18 @@ export default function Canvas({
   // Hành trình: giữ tiêu đề riêng từng tour/điểm (metadata của trang).
   useDocumentTitle(activeScreen === 'collections' || activeScreen === 'journey' ? null : tr(currentLanguage === 'vi' ? 'vi' : 'en').siteTitle);
 
-  // Scroll to top whenever the active screen changes
+  // Scroll to top whenever the active screen changes — trừ khi vừa đổi ngôn ngữ: giữ nguyên chỗ đang xem.
   useEffect(() => {
+    let keep: { y: number; t: number } | null = null;
+    try {
+      keep = JSON.parse(sessionStorage.getItem(LANG_SCROLL_KEY) ?? 'null');
+      sessionStorage.removeItem(LANG_SCROLL_KEY);
+    } catch { /* chế độ riêng tư */ }
+    if (keep && Date.now() - keep.t < 5000) {
+      const y = keep.y;
+      requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: y })));
+      return;
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [activeScreen]);
 

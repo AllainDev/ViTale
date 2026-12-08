@@ -966,7 +966,7 @@ export const en: Messages = {
     photoSoon: "Photo coming soon",
     stampTitle: "{place} stamp",
     stampText: "Be within the place's radius and check in to collect its stamp. Collect all 4 stamps of this tour to earn its badge.",
-    stampCta: "Open {place} in your passport",
+    stampCta: "Open in passport",
     askTam: "Ask Tấm",
     askTamText: "Ask Nàng Tấm anything about this place.",
     askTamQuestion: "Tell me more about {place} in {season}.",

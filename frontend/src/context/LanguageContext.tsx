@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { DEFAULT_LANGUAGE, type Language } from '../lib/i18n';
-import { LANG_STORAGE_KEY, langFromPath, swapLang } from '../lib/routes';
+import { LANG_SCROLL_KEY, LANG_STORAGE_KEY, langFromPath, swapLang } from '../lib/routes';
 
 interface LanguageContextType {
   language: Language;
@@ -57,7 +57,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setStored(lang);
     save(lang);
     if (pathLang && lang !== pathLang) {
-      router.push(swapLang(window.location.pathname + window.location.search, lang));
+      try { sessionStorage.setItem(LANG_SCROLL_KEY, JSON.stringify({ y: window.scrollY, t: Date.now() })); } catch { /* chế độ riêng tư */ }
+      router.push(swapLang(window.location.pathname + window.location.search, lang), { scroll: false });
     }
   }, [pathLang, router]);
 

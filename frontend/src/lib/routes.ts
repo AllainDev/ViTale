@@ -9,6 +9,8 @@ export const LANGS: Lang[] = ['en', 'vi'];
 export const DEFAULT_LANG: Lang = 'en';
 /** Khoá localStorage lưu lựa chọn ngôn ngữ (dùng chung với LanguageContext). */
 export const LANG_STORAGE_KEY = 'vitale_language';
+/** Đổi /en ↔ /vi: lưu chỗ đang cuộn để trang mới cuộn lại đúng chỗ (Canvas đọc, hết hạn sau vài giây). */
+export const LANG_SCROLL_KEY = 'vitale_lang_scroll';
 
 export const SCREEN_PATH: Record<ActiveScreen, string> = {
   assistant: '',

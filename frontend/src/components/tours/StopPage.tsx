@@ -7,6 +7,7 @@ import { Images, MessageCircle, Stamp, X } from 'lucide-react';
 import { pathFor, type Lang } from '@/lib/routes';
 import { format, tr } from '@/lib/i18n';
 import { savePendingChat } from '@/lib/pendingChat';
+import { useAuth } from '@/context/AuthContext';
 import { ELEMENT_INFO, journeyPath, pick, type Tour } from '@/lib/journey';
 import { Photo } from './parts';
 import { NguHanh } from './NguHanh';
@@ -36,7 +37,10 @@ export function StopPage({ lang, tour, index }: { lang: Lang; tour: Tour; index:
     savePendingChat(format(t.askTamQuestion, { place: name, season: t.seasons[tour.season].toLowerCase() }));
     router.push(pathFor(lang, 'assistant'));
   };
-  const passportHref = `${pathFor(lang, 'passport')}?province=${encodeURIComponent(stop.province)}&place=${encodeURIComponent(stop.checkpointSlug)}`;
+  const { isAuthenticated } = useAuth();
+  const passportTarget = `${pathFor(lang, 'passport')}?province=${encodeURIComponent(stop.province)}&place=${encodeURIComponent(stop.checkpointSlug)}`;
+  // Chưa đăng nhập ⇒ qua trang đăng nhập trước, xong quay lại đúng điểm trong Hộ chiếu.
+  const passportHref = isAuthenticated ? passportTarget : `${pathFor(lang, 'auth')}?returnTo=${encodeURIComponent(passportTarget)}`;
 
   return (
     <main className="screen-enter w-full">
@@ -100,7 +104,7 @@ export function StopPage({ lang, tour, index }: { lang: Lang; tour: Tour; index:
         <div className={card}>
           <h2 className="flex items-center gap-2 font-heading text-xl text-muc"><Stamp aria-hidden className="h-5 w-5 text-hong-sen" />{format(t.stampTitle, { place: name })}</h2>
           <p className="text-sm text-chu-phu">{t.stampText}</p>
-          <Link href={passportHref} className={`${btnPrimary} mt-auto`}>{format(t.stampCta, { place: name })}</Link>
+          <Link href={passportHref} className={`${btnPrimary} mt-auto`}>{t.stampCta}</Link>
         </div>
         <div className={card}>
           <h2 className="flex items-center gap-2 font-heading text-xl text-muc"><MessageCircle aria-hidden className="h-5 w-5 text-hong-sen" />{t.askTam}</h2>

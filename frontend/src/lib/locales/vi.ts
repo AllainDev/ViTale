@@ -969,7 +969,7 @@ export const vi = {
     photoSoon: "Ảnh sắp có",
     stampTitle: "Tem {place}",
     stampText: "Đến trong bán kính của điểm và check-in để nhận tem. Đủ 4 tem của tour sẽ nhận huy hiệu.",
-    stampCta: "Mở {place} trong Hộ chiếu",
+    stampCta: "Mở trong Hộ chiếu",
     askTam: "Hỏi Tấm",
     askTamText: "Hỏi Nàng Tấm bất cứ điều gì về nơi này.",
     askTamQuestion: "Kể thêm cho mình về {place} vào mùa {season} nhé.",
