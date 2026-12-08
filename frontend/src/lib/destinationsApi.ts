@@ -35,6 +35,8 @@ export interface Destination {
   summary: string | null;
   story: string | null;
   images: DestinationImage[];
+  /** Slug điểm check-in — Hành trình mở thẳng điểm này trong Hộ chiếu. */
+  slug?: string | null;
 }
 
 export interface ProvinceDetail {

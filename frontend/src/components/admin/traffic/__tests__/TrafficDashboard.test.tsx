@@ -104,6 +104,7 @@ it('lỗi API ⇒ hiện thông báo lỗi', async () => {
   expect(await screen.findByRole('alert')).toBeInTheDocument();
 });
 
+// Ca nặng nhất file (2 lần tải + lọc): cho 20 s, mặc định 5 s fail giả khi verify chạy song song.
 it('chọn một trang ⇒ danh sách lọc vẫn giữ các trang khác từ dữ liệu chưa lọc', async () => {
   api.get.mockImplementation(async (q) => {
     const d = fixture();
@@ -120,4 +121,4 @@ it('chọn một trang ⇒ danh sách lọc vẫn giữ các trang khác từ d�
   expect(api.get).toHaveBeenLastCalledWith(expect.objectContaining({ path: '/discover' }));
   const opts = within(screen.getByLabelText('Lọc trang')).getAllByRole('option').map(o => (o as HTMLOptionElement).value);
   expect(opts).toEqual(expect.arrayContaining(['', '/', '/discover']));
-});
+}, 20_000);

@@ -1,0 +1,900 @@
+{
+  "slug": "north-spring",
+  "region": "north",
+  "season": "spring",
+  "published": true,
+  "name": {
+    "en": "Spring festivals of the North",
+    "vi": "Xuân lễ hội Bắc Bộ"
+  },
+  "intro": {
+    "en": "Spring in northern Vietnam is the season of calligraphy, woodblock prints and temple festivals. This tour begins with New Year calligraphy at the Temple of Literature, visits the Đông Hồ printmaking village, takes the boat to the Perfume Pagoda festival and ends among the limestone peaks of Tràng An.",
+    "vi": "Mùa xuân miền Bắc là mùa của chữ, của tranh và của hội. Tour đi từ sân Văn Miếu xin chữ đầu năm, qua làng tranh Đông Hồ, ngồi đò trẩy hội chùa Hương rồi khép lại giữa núi nước Tràng An."
+  },
+  "cover": {
+    "src": "/images/journey/north-spring/van-mieu-khue-van-cac.webp",
+    "caption": {
+      "en": "Khuê Văn Các and the Well of Heavenly Clarity",
+      "vi": "Khuê Văn Các và giếng Thiên Quang"
+    },
+    "credit": null
+  },
+  "dish": "banh-chung",
+  "highlights": [
+    {
+      "sense": "smell",
+      "stop": "van-mieu",
+      "title": {
+        "en": "Ink and red paper for the New Year",
+        "vi": "Mực tàu và giấy đỏ đầu năm"
+      },
+      "text": {
+        "en": "In the first days of the lunar year, calligraphers set up around the Temple of Literature. The smell of freshly ground ink and red paper is the smell of Tết in Hanoi. Ask for a word, watch each stroke, and take it home as a New Year gift.",
+        "vi": "Những ngày đầu năm, các ông đồ ngồi viết chữ quanh Văn Miếu – Quốc Tử Giám. Mùi mực tàu mới mài quyện với giấy đỏ là mùi quen của Tết Hà Nội. Bạn xin một chữ, xem ông đồ viết từng nét, rồi mang chữ về làm quà đầu năm."
+      },
+      "image": {
+        "src": "/images/journey/north-spring/van-mieu-ong-do.webp",
+        "caption": {
+          "en": "A calligrapher writing on red paper",
+          "vi": "Ông đồ viết chữ trên giấy đỏ"
+        },
+        "credit": null
+      },
+      "action": null
+    },
+    {
+      "sense": "touch",
+      "stop": "dong-ho",
+      "title": {
+        "en": "Print a Tết picture with your own hands",
+        "vi": "Tự tay in một bức tranh Tết"
+      },
+      "text": {
+        "en": "Đông Hồ prints are made by hand on điệp paper, with a separate carved woodblock for each colour. Brush colour onto the block, lay the paper, rub it evenly and peel off a print of your own.",
+        "vi": "Tranh Đông Hồ được in thủ công trên giấy điệp, mỗi màu dùng một ván khắc gỗ riêng. Bạn quét màu lên ván, đặt giấy, xoa đều rồi bóc ra bức tranh của chính mình."
+      },
+      "image": {
+        "src": "/images/journey/north-spring/dong-ho-in-tranh-van-khac.webp",
+        "caption": {
+          "en": "Printing from a carved woodblock",
+          "vi": "In tranh từ ván khắc gỗ"
+        },
+        "credit": null
+      },
+      "action": "experience"
+    },
+    {
+      "sense": "hearing",
+      "stop": "chua-huong",
+      "title": {
+        "en": "Oars on the Yến stream",
+        "vi": "Mái chèo trên suối Yến"
+      },
+      "text": {
+        "en": "During the Perfume Pagoda festival, boat follows boat along the Yến stream. Listen to the oars in the water, pilgrims chatting and temple bells echoing from the hills. The boat moves slowly between limestone peaks and young rice, slow enough to take in the whole spring.",
+        "vi": "Mùa hội chùa Hương, đò nối đò trên suối Yến. Tiếng mái chèo khua nước, tiếng người đi hội trò chuyện và tiếng chuông chùa vọng từ núi. Đò đi chậm giữa núi đá và ruộng lúa non, đủ để ngắm trọn một mùa xuân."
+      },
+      "image": {
+        "src": "/images/journey/north-spring/chua-huong-do-suoi-yen.webp",
+        "caption": {
+          "en": "Boats on the Yến stream",
+          "vi": "Đò trên suối Yến"
+        },
+        "credit": null
+      },
+      "action": null
+    },
+    {
+      "sense": "sight",
+      "stop": "trang-an",
+      "title": {
+        "en": "Boats through the heart of the mountains",
+        "vi": "Thuyền đi xuyên lòng núi"
+      },
+      "text": {
+        "en": "At Tràng An, boats slip through water caves that cut through limestone mountains. Inside it is dark and cool, then the light opens onto a valley of green water. The Tràng An Landscape Complex was inscribed as a UNESCO World Heritage site in 2014.",
+        "vi": "Ở Tràng An, thuyền len qua những hang nước xuyên núi đá vôi. Trong hang tối và mát, rồi ánh sáng mở ra một thung nước xanh. Quần thể danh thắng Tràng An được UNESCO công nhận là di sản thế giới năm 2014."
+      },
+      "image": {
+        "src": "/images/journey/north-spring/trang-an-anh-sang-cuoi-hang.webp",
+        "caption": {
+          "en": "A boat leaving a water cave at Tràng An",
+          "vi": "Thuyền ra khỏi hang nước ở Tràng An"
+        },
+        "credit": null
+      },
+      "action": null
+    },
+    {
+      "sense": "taste",
+      "stop": null,
+      "title": {
+        "en": "Bánh chưng for Tết",
+        "vi": "Bánh chưng ngày Tết"
+      },
+      "text": {
+        "en": "Bánh chưng is wrapped in dong leaves with sticky rice, mung beans and pork, then boiled for many hours over a wood fire. Almost every family in the North has a pair for Tết.",
+        "vi": "Bánh chưng gói từ lá dong, gạo nếp, đỗ xanh và thịt lợn, luộc nhiều giờ liền bên bếp lửa. Tết miền Bắc gần như nhà nào cũng có một cặp bánh chưng."
+      },
+      "image": {
+        "src": "/images/journey/north-spring/banh-chung.webp",
+        "caption": {
+          "en": "Bánh chưng wrapped in dong leaves",
+          "vi": "Bánh chưng gói lá dong"
+        },
+        "credit": null
+      },
+      "action": "kitchen"
+    }
+  ],
+  "stops": [
+    {
+      "slug": "van-mieu",
+      "checkpointSlug": "van-mieu-quoc-tu-giam",
+      "province": "HN",
+      "area": {
+        "en": "Hanoi",
+        "vi": "Hà Nội"
+      },
+      "name": {
+        "en": "Temple of Literature",
+        "vi": "Văn Miếu – Quốc Tử Giám"
+      },
+      "teaser": {
+        "en": "Ask for a New Year word beneath Khuê Văn Các.",
+        "vi": "Xin chữ đầu năm dưới Khuê Văn Các."
+      },
+      "tamStory": {
+        "en": "At the start of the year, Hanoians come to the Temple of Literature to ask for a word. Tấm likes the word Tâm, heart: hang it at home and it reminds you of your promise for the year.",
+        "vi": "Đầu năm, người Hà Nội tới Văn Miếu xin một chữ. Tấm thích chữ Tâm: treo trong nhà, nhìn là nhớ điều mình hẹn cho cả năm."
+      },
+      "weather": {
+        "en": "Cool, often with light drizzle and grey skies. A light jacket and comfortable walking shoes are enough.",
+        "vi": "Se lạnh, thường có mưa phùn nhẹ và trời nhiều mây. Một lớp áo khoác mỏng và đôi giày đi bộ là vừa."
+      },
+      "gallery": [
+        {
+          "src": "/images/journey/north-spring/van-mieu-kvc-ben-gieng.webp",
+          "caption": {
+            "en": "Khuê Văn Các",
+            "vi": "Khuê Văn Các"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-dau-nam.webp",
+          "caption": {
+            "en": "Visitors in the first days of the year",
+            "vi": "Người đi Văn Miếu ngày đầu năm"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-ong-do.webp",
+          "caption": {
+            "en": "A calligrapher at work",
+            "vi": "Ông đồ viết chữ"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-bia-tien-si.webp",
+          "caption": {
+            "en": "Doctoral stelae on stone turtles",
+            "vi": "Bia tiến sĩ trên lưng rùa đá"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-san-mua-phun.webp",
+          "caption": {
+            "en": "The courtyard after spring rain",
+            "vi": "Sân Văn Miếu sau mưa xuân"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-gieng-thien-quang.webp",
+          "caption": {
+            "en": "The Well of Heavenly Clarity",
+            "vi": "Giếng Thiên Quang"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/van-mieu-ngay-xua.webp",
+          "caption": {
+            "en": "The Temple of Literature in an old photograph",
+            "vi": "Văn Miếu trong ảnh xưa"
+          },
+          "credit": null
+        }
+      ],
+      "senses": [
+        {
+          "element": "moc",
+          "title": {
+            "en": "Khuê Văn pavilion mirrored in a square pond",
+            "vi": "Gác Khuê Văn soi bóng giếng vuông"
+          },
+          "text": {
+            "en": "Khuê Văn Các stands on four brick pillars, with a round window on each side like rays from the Khuê star. In front lies the square Well of Heavenly Clarity, flanked by 82 doctoral stelae on stone turtles.",
+            "vi": "Khuê Văn Các đứng trên bốn trụ gạch, bốn mặt trổ cửa tròn như tia sao Khuê toả sáng. Trước gác là giếng Thiên Quang vuông vắn; hai bên là 82 tấm bia tiến sĩ đặt trên lưng rùa đá."
+          },
+          "tam": {
+            "en": "Look, the round windows are the Khuê star shining. It's the star of literature.",
+            "vi": "Nhìn kìa, bốn ô cửa tròn trên gác là sao Khuê toả sáng. Sao Khuê là sao của văn chương đấy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/van-mieu-kvc-ben-gieng.webp",
+            "caption": {
+              "en": "Khuê Văn Các and the Well of Heavenly Clarity",
+              "vi": "Khuê Văn Các bên giếng Thiên Quang"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "hoa",
+          "title": {
+            "en": "A slice of bánh chưng for Tết",
+            "vi": "Lát bánh chưng ngày Tết"
+          },
+          "text": {
+            "en": "Bánh chưng simmers all night over a wood fire. Cut it into eight pieces with its own bamboo string: soft sticky rice, mellow mung beans, peppery pork. Pickled shallots cut the richness.",
+            "vi": "Bánh chưng luộc suốt đêm bên bếp lửa. Dùng chính sợi lạt cắt bánh thành tám miếng: nếp dẻo, đỗ bùi, thịt mỡ thấm hạt tiêu. Ăn kèm dưa hành cho đỡ ngấy."
+          },
+          "tam": {
+            "en": "Try a piece of bánh chưng. I like it with pickled shallots.",
+            "vi": "Thử một miếng bánh chưng nhé. Tấm hay ăn kèm dưa hành cho đỡ ngấy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/banh-chung.webp",
+            "caption": {
+              "en": "Bánh chưng wrapped in dong leaves",
+              "vi": "Bánh chưng gói lá dong"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "tho",
+          "title": {
+            "en": "Cool stone under your hand",
+            "vi": "Đá mát dưới bàn tay"
+          },
+          "text": {
+            "en": "Rest your hand on the stone railing around the Well of Heavenly Clarity, cool after the drizzle. The doctoral stelae are now fenced off to protect them, so admire the stone turtles without rubbing their heads.",
+            "vi": "Đặt tay lên lan can đá quanh giếng Thiên Quang, mặt đá mát lạnh sau cơn mưa phùn. Bia tiến sĩ nay đã được rào lại để giữ gìn, nên chỉ ngắm rùa đá thôi, đừng xoa đầu rùa."
+          },
+          "tam": {
+            "en": "You can touch the railing, but leave the turtles in peace.",
+            "vi": "Chạm lan can đá thì được, còn đầu rùa thì để yên nhé."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/van-mieu-gieng-thien-quang.webp",
+            "caption": {
+              "en": "The Well of Heavenly Clarity",
+              "vi": "Giếng Thiên Quang"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "kim",
+          "title": {
+            "en": "Fresh ink and incense smoke",
+            "vi": "Mực tàu mới mài, khói hương trầm"
+          },
+          "text": {
+            "en": "The calligrapher grinds ink on a stone, and its scent mixes with the smell of new paper. From Đại Thành hall, incense smoke drifts into the damp courtyard.",
+            "vi": "Ông đồ mài mực trên nghiên, mùi mực tàu quyện với mùi giấy mới. Từ điện Đại Thành, khói hương trầm bay nhẹ ra sân trong tiết trời ẩm."
+          },
+          "tam": {
+            "en": "Take a breath. The smell of ink is the smell of Tết in Hanoi.",
+            "vi": "Hít một hơi đi. Mùi mực tàu là mùi Tết của người Hà Nội."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/van-mieu-ong-do.webp",
+            "caption": {
+              "en": "A calligrapher at work",
+              "vi": "Ông đồ viết chữ"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "thuy",
+          "title": {
+            "en": "Drizzle on the tiled roofs",
+            "vi": "Mưa phùn trên mái ngói"
+          },
+          "text": {
+            "en": "Spring drizzle patters on the roof tiles and drips from the eaves. Brushes rustle on paper while visitors ask each other which word they will ask for this year.",
+            "vi": "Mưa phùn rơi lắc rắc trên mái ngói rồi nhỏ xuống hiên. Bút lông sột soạt trên giấy, người đi lễ hỏi nhau năm nay xin chữ gì."
+          },
+          "tam": {
+            "en": "Hear the drizzle on the roof? Hanoi's spring rain is very fine.",
+            "vi": "Nghe tiếng mưa phùn trên mái ngói không? Mưa xuân Hà Nội nhỏ lắm."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/van-mieu-mua-phun.webp",
+            "caption": {
+              "en": "Drizzle along the temple corridors",
+              "vi": "Mưa phùn bên hành lang Văn Miếu"
+            },
+            "credit": null
+          }
+        }
+      ],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Văn_Miếu_–_Quốc_Tử_Giám",
+        "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi"
+      ]
+    },
+    {
+      "slug": "dong-ho",
+      "checkpointSlug": "lang-tranh-dong-ho",
+      "province": "BN",
+      "area": {
+        "en": "Bắc Ninh",
+        "vi": "Bắc Ninh"
+      },
+      "name": {
+        "en": "Đông Hồ printmaking village",
+        "vi": "Làng tranh Đông Hồ"
+      },
+      "teaser": {
+        "en": "Print your own Tết picture from a carved woodblock.",
+        "vi": "Tự in một bức tranh Tết từ ván khắc."
+      },
+      "tamStory": {
+        "en": "Each Đông Hồ print passes through several carved blocks, one for each colour, with pigments taken from plants, red gravel and seashells.",
+        "vi": "Mỗi bức tranh Đông Hồ in qua nhiều ván khắc, mỗi ván một màu lấy từ cây cỏ, sỏi son và vỏ điệp."
+      },
+      "weather": {
+        "en": "Humid spring air with mild sun around midday; mornings can be misty.",
+        "vi": "Trời xuân ẩm, trưa có nắng nhẹ; sáng sớm có thể còn sương."
+      },
+      "gallery": [
+        {
+          "src": "/images/journey/north-spring/dong-ho-tranh-phoi.webp",
+          "caption": {
+            "en": "Prints drying in a courtyard",
+            "vi": "Tranh Đông Hồ phơi trong sân"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/dong-ho-van-khac.webp",
+          "caption": {
+            "en": "Carving a woodblock",
+            "vi": "Khắc ván in tranh"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/dong-ho-in-tranh-van-khac.webp",
+          "caption": {
+            "en": "Printing colour by colour from carved blocks",
+            "vi": "In tranh từng màu bằng ván khắc"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/dong-ho-nghe-nhan-in.webp",
+          "caption": {
+            "en": "An artisan of Đông Hồ village",
+            "vi": "Nghệ nhân làng Đông Hồ"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/dong-ho-dam-cuoi-chuot.webp",
+          "caption": {
+            "en": "The Mouse Wedding print",
+            "vi": "Tranh Đám cưới chuột"
+          },
+          "credit": null
+        }
+      ],
+      "senses": [
+        {
+          "element": "moc",
+          "title": {
+            "en": "The colours of Tết prints",
+            "vi": "Sắc màu tranh Tết"
+          },
+          "text": {
+            "en": "Prints dry in every courtyard: Pig Herd, The Mouse Wedding, Prosperity. Every colour comes from nature: black from burnt bamboo leaves, red from red gravel, yellow from pagoda-tree flowers, white from seashells.",
+            "vi": "Sân nhà nào cũng phơi tranh: Lợn đàn, Đám cưới chuột, Vinh hoa. Màu đều lấy từ thiên nhiên: đen than lá tre, đỏ sỏi son, vàng hoa hòe, trắng vỏ điệp."
+          },
+          "tam": {
+            "en": "Count the colours. Every one comes from plants, earth or stone.",
+            "vi": "Đếm thử xem có mấy màu? Màu nào cũng từ cây cỏ, đất đá mà ra đấy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/dong-ho-tranh-phoi.webp",
+            "caption": {
+              "en": "Prints drying in a courtyard",
+              "vi": "Tranh Đông Hồ phơi trong sân"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "hoa",
+          "title": {
+            "en": "Bánh phu thê from Đình Bảng",
+            "vi": "Bánh phu thê Đình Bảng"
+          },
+          "text": {
+            "en": "A soft, translucent dough filled with mung beans and grated coconut, wrapped in a square of banana leaf. It is served at weddings as a wish that the couple stays together.",
+            "vi": "Vỏ bánh dẻo trong, nhân đỗ xanh trộn dừa nạo, gói trong khuôn lá chuối vuông vắn. Bánh thường có trong lễ cưới, như lời chúc vợ chồng gắn bó."
+          },
+          "tam": {
+            "en": "Bánh phu thê is a wedding cake. Have a bite for good luck.",
+            "vi": "Bánh phu thê là bánh của đám cưới. Ăn một miếng lấy may nhé."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/dong-ho-banh-phu-the.webp",
+            "caption": {
+              "en": "Bánh phu thê",
+              "vi": "Bánh phu thê"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "tho",
+          "title": {
+            "en": "Rubbing paper onto the block",
+            "vi": "Xoa giấy lên ván khắc"
+          },
+          "text": {
+            "en": "Brush colour onto the block, lay a sheet of điệp paper on top and rub it evenly with your palm so the colour soaks in. The paper feels slightly rough and shimmers with seashell powder.",
+            "vi": "Quét màu lên ván, đặt tờ giấy điệp lên, dùng lòng bàn tay xoa đều cho màu ăn vào giấy. Mặt giấy điệp ram ráp, lấp lánh vì có bột vỏ sò."
+          },
+          "tam": {
+            "en": "Rub evenly. Wherever your hand is light, the colour fades.",
+            "vi": "Xoa đều tay nhé, chỗ nào nhẹ tay là màu nhạt ngay."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/dong-ho-in-tranh-van-khac.webp",
+            "caption": {
+              "en": "Printing colour by colour from carved blocks",
+              "vi": "In tranh từng màu bằng ván khắc"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "kim",
+          "title": {
+            "en": "Rice paste and fresh-cut wood",
+            "vi": "Hồ nếp và gỗ mới đục"
+          },
+          "text": {
+            "en": "Điệp paper is coated with rice paste mixed with seashell powder, and smells faintly of sticky rice. In the carving room, freshly cut wood mingles with newly mixed colours.",
+            "vi": "Giấy điệp được quét lớp hồ gạo trộn bột vỏ sò, thoảng mùi nếp. Trong xưởng khắc, mùi gỗ mới đục lẫn mùi màu vừa pha."
+          },
+          "tam": {
+            "en": "Smell the wood? The blocks are freshly carved.",
+            "vi": "Ngửi thấy mùi gỗ không? Ván khắc mới đục còn thơm lắm."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/dong-ho-van-khac.webp",
+            "caption": {
+              "en": "Carving a woodblock",
+              "vi": "Khắc ván in tranh"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "thuy",
+          "title": {
+            "en": "Chisels tapping on wood",
+            "vi": "Tiếng đục gõ trên ván gỗ"
+          },
+          "text": {
+            "en": "In the workshop, chisels tap on the wooden blocks and paper rustles under the printers’ hands. Out on the dyke, the wind blows in from the Đuống River.",
+            "vi": "Trong xưởng, tiếng đục gõ lách cách trên ván gỗ, tiếng xoa giấy sột soạt. Ngoài đê, gió từ sông Đuống thổi qua làng."
+          },
+          "tam": {
+            "en": "Hear the chisels? Carving one block takes a lot of work.",
+            "vi": "Nghe tiếng đục gõ lách cách chưa? Khắc một ván tranh tốn nhiều công lắm."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/dong-ho-nghe-nhan-in.webp",
+            "caption": {
+              "en": "An artisan of Đông Hồ village",
+              "vi": "Nghệ nhân làng Đông Hồ"
+            },
+            "credit": null
+          }
+        }
+      ],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Tranh_Đông_Hồ",
+        "https://en.wikipedia.org/wiki/Đông_Hồ_painting"
+      ]
+    },
+    {
+      "slug": "chua-huong",
+      "checkpointSlug": "chua-huong",
+      "province": "HN",
+      "area": {
+        "en": "Hanoi",
+        "vi": "Hà Nội"
+      },
+      "name": {
+        "en": "Perfume Pagoda",
+        "vi": "Chùa Hương"
+      },
+      "teaser": {
+        "en": "Take the boat along the Yến stream to the spring festival.",
+        "vi": "Ngồi đò suối Yến trẩy hội đầu năm."
+      },
+      "tamStory": {
+        "en": "During the Perfume Pagoda festival, boat follows boat along the Yến stream, carrying pilgrims to Hương Tích cave for the first prayers of the year.",
+        "vi": "Mùa hội chùa Hương, đò nối đò trên suối Yến, chở người đi lễ đầu năm vào động Hương Tích."
+      },
+      "weather": {
+        "en": "Light spring drizzle and slippery mountain paths; wear shoes with grip and bring a light raincoat.",
+        "vi": "Mưa xuân lất phất, đường núi có thể trơn; nên đi giày bám và mang áo mưa mỏng."
+      },
+      "gallery": [
+        {
+          "src": "/images/journey/north-spring/chua-huong-suoi-yen.webp",
+          "caption": {
+            "en": "Boats on the Yến stream",
+            "vi": "Đò trên suối Yến"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/chua-huong-ben-yen.webp",
+          "caption": {
+            "en": "Yến wharf on a festival day",
+            "vi": "Bến Yến ngày hội"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/chua-huong-dong-huong-tich.webp",
+          "caption": {
+            "en": "Hương Tích cave",
+            "vi": "Động Hương Tích"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/chua-huong-chua-thien-tru.webp",
+          "caption": {
+            "en": "Thiên Trù pagoda gate",
+            "vi": "Cổng chùa Thiên Trù"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/chua-huong-lua-non.webp",
+          "caption": {
+            "en": "Young rice beside the stream",
+            "vi": "Ruộng lúa non ven suối"
+          },
+          "credit": null
+        }
+      ],
+      "senses": [
+        {
+          "element": "moc",
+          "title": {
+            "en": "Red silk-cotton flowers by the stream",
+            "vi": "Hoa gạo đỏ bên dòng suối"
+          },
+          "text": {
+            "en": "Limestone hills and young rice line the Yến stream. In the third lunar month, silk-cotton trees on the banks burst into red flowers that reflect in the green water.",
+            "vi": "Hai bên suối Yến là núi đá vôi và ruộng lúa non. Tháng Ba, cây gạo bên bờ nở hoa đỏ rực, soi bóng xuống mặt nước xanh."
+          },
+          "tam": {
+            "en": "Look at the silk-cotton tree, its flowers are like sparks on the water.",
+            "vi": "Nhìn cây gạo kìa, hoa đỏ như đốm lửa trên mặt nước."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/chua-huong-do-suoi-yen.webp",
+            "caption": {
+              "en": "Boats on the Yến stream",
+              "vi": "Đò trên suối Yến"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "hoa",
+          "title": {
+            "en": "Sắng greens soup",
+            "vi": "Canh rau sắng"
+          },
+          "text": {
+            "en": "Sắng grows wild on the Hương Sơn hills and is cooked in a light soup with shrimp or minced pork, naturally sweet. Pilgrims often take a bunch home as a gift.",
+            "vi": "Rau sắng mọc trên núi Hương Sơn, nấu canh với tôm hoặc thịt băm, vị ngọt thanh. Khách đi hội thường mua một bó về làm quà."
+          },
+          "tam": {
+            "en": "Sắng soup is so sweet, it hardly needs seasoning.",
+            "vi": "Canh rau sắng ngọt lắm, chẳng cần nêm nhiều đâu."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/chua-huong-canh-rau-sang.webp",
+            "caption": {
+              "en": "Sắng green soup",
+              "vi": "Canh rau sắng"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "tho",
+          "title": {
+            "en": "Cool water, smooth stone",
+            "vi": "Nước mát, đá nhẵn"
+          },
+          "text": {
+            "en": "From the boat, trail your hand in the cool water of the Yến stream. Inside Hương Tích cave, the stone is damp and worn smooth by the hands of countless pilgrims.",
+            "vi": "Ngồi đò, thả tay xuống làn nước suối Yến mát lạnh. Lên tới động Hương Tích, vách đá ẩm và nhẵn vì bao bàn tay người đi lễ đã chạm vào."
+          },
+          "tam": {
+            "en": "Dip your hand in the stream. It is lovely and cool.",
+            "vi": "Chạm nhẹ vào nước suối xem, mát rượi."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/chua-huong-suoi-yen.webp",
+            "caption": {
+              "en": "Boats on the Yến stream",
+              "vi": "Đò trên suối Yến"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "kim",
+          "title": {
+            "en": "Incense in Hương Tích cave",
+            "vi": "Hương trầm trong động Hương Tích"
+          },
+          "text": {
+            "en": "Incense smoke fills Hương Tích cave and mixes with the smell of damp stone. Along the path up, stalls sell Hương Sơn apricots, incense and offering flowers.",
+            "vi": "Khói hương trầm lan khắp động Hương Tích, quyện mùi đá ẩm. Dọc đường lên chùa, hàng quán bán mơ Hương Sơn, hương và hoa lễ."
+          },
+          "tam": {
+            "en": "It is the Perfume Pagoda, so everywhere smells of incense.",
+            "vi": "Chùa Hương mà, đi đâu cũng thơm mùi hương trầm."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/chua-huong-dong-huong-tich.webp",
+            "caption": {
+              "en": "Hương Tích cave",
+              "vi": "Động Hương Tích"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "thuy",
+          "title": {
+            "en": "Oars and greetings on the water",
+            "vi": "Tiếng chèo và lời chào trên suối"
+          },
+          "text": {
+            "en": "Oars dip steadily as boat follows boat along the stream. Whenever two boats pass, pilgrims greet each other with “Nam mô A Di Đà Phật”.",
+            "vi": "Mái chèo khua nước đều đều, đò nối đò trên suối. Mỗi khi hai con đò lướt qua nhau, người đi lễ chào nhau “Nam mô A Di Đà Phật”."
+          },
+          "tam": {
+            "en": "When boats pass, everyone greets each other with “Nam mô A Di Đà Phật”.",
+            "vi": "Gặp đò khác, mọi người chào nhau “Nam mô A Di Đà Phật” đấy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/chua-huong-ben-yen.webp",
+            "caption": {
+              "en": "Yến wharf on a festival day",
+              "vi": "Bến Yến ngày hội"
+            },
+            "credit": null
+          }
+        }
+      ],
+      "sources": [
+        "https://vi.wikipedia.org/wiki/Chùa_Hương",
+        "https://en.wikipedia.org/wiki/Perfume_Pagoda"
+      ]
+    },
+    {
+      "slug": "trang-an",
+      "checkpointSlug": "trang-an",
+      "province": "NB",
+      "area": {
+        "en": "Ninh Bình",
+        "vi": "Ninh Bình"
+      },
+      "name": {
+        "en": "Tràng An",
+        "vi": "Tràng An"
+      },
+      "teaser": {
+        "en": "Boats through caves beneath limestone peaks.",
+        "vi": "Thuyền xuyên hang giữa núi đá vôi."
+      },
+      "tamStory": {
+        "en": "At Tràng An, boats travel right through the mountains. Out of a dark cave, a valley of green water opens before you.",
+        "vi": "Ở Tràng An, thuyền đi xuyên qua lòng núi. Ra khỏi hang tối là một thung nước xanh mở ra trước mắt."
+      },
+      "weather": {
+        "en": "Soft spring sun; early mornings bring mist on the water.",
+        "vi": "Nắng xuân nhẹ, sáng sớm còn sương trên mặt nước."
+      },
+      "gallery": [
+        {
+          "src": "/images/journey/north-spring/trang-an-thuyen.webp",
+          "caption": {
+            "en": "Boats among the Tràng An peaks",
+            "vi": "Thuyền giữa núi đá Tràng An"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/trang-an-loi-vao-hang.webp",
+          "caption": {
+            "en": "Boats entering a water cave",
+            "vi": "Thuyền vào hang nước"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/trang-an-thung-nuoc.webp",
+          "caption": {
+            "en": "A valley of green water",
+            "vi": "Thung nước xanh"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/trang-an-den.webp",
+          "caption": {
+            "en": "A temple by the water",
+            "vi": "Đền bên bờ nước"
+          },
+          "credit": null
+        },
+        {
+          "src": "/images/journey/north-spring/trang-an-song-giua-nui.webp",
+          "caption": {
+            "en": "A river winding between limestone peaks",
+            "vi": "Dòng nước len giữa núi đá"
+          },
+          "credit": null
+        }
+      ],
+      "senses": [
+        {
+          "element": "moc",
+          "title": {
+            "en": "Green valleys between limestone peaks",
+            "vi": "Thung nước xanh giữa núi đá"
+          },
+          "text": {
+            "en": "Forest-covered limestone peaks rise straight out of the water. The boat crosses one valley after another, and every cave opens onto a new stretch of green water.",
+            "vi": "Những khối núi đá vôi phủ cây xanh mọc thẳng từ mặt nước. Thuyền đi qua hết thung này tới thung khác, ra khỏi mỗi hang lại mở ra một vùng nước xanh."
+          },
+          "tam": {
+            "en": "Look how the peaks reflect in the water, like an ink painting.",
+            "vi": "Nhìn núi đá soi bóng xuống nước kìa, như tranh thủy mặc vậy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/trang-an-thung-nuoc.webp",
+            "caption": {
+              "en": "A valley of green water",
+              "vi": "Thung nước xanh"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "hoa",
+          "title": {
+            "en": "Crispy cơm cháy",
+            "vi": "Cơm cháy giòn rụm"
+          },
+          "text": {
+            "en": "Ninh Bình cơm cháy is a slab of rice crust fried until crisp and topped with a goat meat sauce. Mountain goat is the other dish many people come here to try.",
+            "vi": "Cơm cháy Ninh Bình chiên giòn, chan sốt thịt dê. Dê núi Ninh Bình cũng là món nhiều người tìm đến."
+          },
+          "tam": {
+            "en": "The cơm cháy is so crunchy. Pour on plenty of sauce.",
+            "vi": "Cơm cháy giòn rụm, nhớ chan nhiều sốt nhé."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/trang-an-com-chay.webp",
+            "caption": {
+              "en": "Cơm cháy",
+              "vi": "Cơm cháy"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "tho",
+          "title": {
+            "en": "Reaching for the cave ceiling",
+            "vi": "Đưa tay chạm trần hang"
+          },
+          "text": {
+            "en": "Some caves are so low you have to duck, and you can reach up and touch the cool, damp rock. Water drips from the stalactites into your palm.",
+            "vi": "Có những hang trần thấp đến mức phải cúi người, đưa tay là chạm vào vách đá mát và ẩm. Nước nhỏ giọt từ nhũ đá rơi xuống lòng bàn tay."
+          },
+          "tam": {
+            "en": "Duck down, the cave ceiling is right above your head.",
+            "vi": "Cúi thấp xuống nhé, trần hang sát đầu rồi đấy."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/trang-an-loi-vao-hang.webp",
+            "caption": {
+              "en": "Boats entering a water cave",
+              "vi": "Thuyền vào hang nước"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "kim",
+          "title": {
+            "en": "Damp stone and fresh grass",
+            "vi": "Mùi đá ẩm và cỏ non"
+          },
+          "text": {
+            "en": "The boat stops at Nấu Rượu cave, where legend says wine was brewed for the old capital of Hoa Lư. On the water, the air smells of mossy stone and young grass after spring rain.",
+            "vi": "Thuyền ghé hang Nấu Rượu, nơi tương truyền nấu rượu cho kinh đô Hoa Lư xưa. Trên mặt nước, không khí thoảng mùi rêu đá và cỏ non sau mưa xuân."
+          },
+          "tam": {
+            "en": "Breathe in. That mossy smell is pure Tràng An.",
+            "vi": "Hít thử xem, mùi rêu đá ẩm là mùi riêng của Tràng An."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/trang-an-song-giua-nui.webp",
+            "caption": {
+              "en": "A river winding between limestone peaks",
+              "vi": "Dòng nước len giữa núi đá"
+            },
+            "credit": null
+          }
+        },
+        {
+          "element": "thuy",
+          "title": {
+            "en": "Drops falling in the dark",
+            "vi": "Giọt nước rơi trong hang tối"
+          },
+          "text": {
+            "en": "Inside the dark caves you hear only the oars and water dripping from the stalactites. Many rowers here row with their feet.",
+            "vi": "Trong hang tối chỉ nghe tiếng mái chèo khua nước và tiếng giọt nước rơi từ nhũ đá. Nhiều người chèo đò ở đây chèo bằng cả chân."
+          },
+          "tam": {
+            "en": "Shh, in the cave you can hear every drop of water.",
+            "vi": "Suỵt, trong hang nghe rõ cả tiếng giọt nước rơi."
+          },
+          "image": {
+            "src": "/images/journey/north-spring/trang-an-anh-sang-cuoi-hang.webp",
+            "caption": {
+              "en": "Light at the end of a cave",
+              "vi": "Ánh sáng cuối hang"
+            },
+            "credit": null
+          }
+        }
+      ],
+      "sources": [
+        "https://whc.unesco.org/en/list/1438/",
+        "https://vi.wikipedia.org/wiki/Quần_thể_danh_thắng_Tràng_An"
+      ]
+    }
+  ]
+}

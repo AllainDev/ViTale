@@ -55,7 +55,7 @@ public class DestinationService : IDestinationService
             Pick(c.SummaryEn, c.SummaryVi, lang), Pick(c.StoryEn, c.StoryVi, lang),
             Ordered(c).Select(i => new DestinationImageDto(
                 Url(i.R2Key)!, Url(i.ThumbR2Key), i.Width, i.Height,
-                Pick(i.AltEn, i.AltVi, lang), i.Credit, i.License, i.SourceUrl)).ToList()))
+                Pick(i.AltEn, i.AltVi, lang), i.Credit, i.License, i.SourceUrl)).ToList(), c.Slug))
             .ToList();
         return new ProvinceDetail(code, rows[0].RegionEntity!.Name, destinations);
     }

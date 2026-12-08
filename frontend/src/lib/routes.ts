@@ -19,6 +19,7 @@ export const SCREEN_PATH: Record<ActiveScreen, string> = {
   auth: 'login',
   profile: 'account',
   premium: 'premium',
+  journey: 'journey',
 };
 
 export const pathFor = (lang: Lang, screen: ActiveScreen): string =>
@@ -32,6 +33,8 @@ export function langFromPath(pathname: string | null | undefined): Lang | null {
 export function screenFromPath(pathname: string | null | undefined): { lang: Lang; screen: ActiveScreen } {
   const lang = langFromPath(pathname) ?? DEFAULT_LANG;
   const rest = (pathname ?? '').replace(/^\/(en|vi)(?=\/|$)/, '').replace(/^\/+|\/+$/g, '');
+  // Hành trình có trang con /journey/{tour}/{stop} — cùng một màn.
+  if (rest === 'journey' || rest.startsWith('journey/')) return { lang, screen: 'journey' };
   const hit = (Object.keys(SCREEN_PATH) as ActiveScreen[]).find((s) => SCREEN_PATH[s] === rest);
   return { lang, screen: hit ?? 'assistant' };
 }

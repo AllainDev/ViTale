@@ -37,6 +37,12 @@ export default function PassportView() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const reduced = usePrefersReducedMotion();
   const router = useRouter();
+  // Hành trình: /passport?province=HN&place=<slug điểm> ⇒ mở thẳng điểm đó.
+  // Đọc window.location sau khi mount, không dùng useSearchParams: build tĩnh (output: export) đòi bọc <Suspense>, thiếu là build fail.
+  const [deep, setDeep] = useState<{ province: string; place: string | null } | null>(null);
+  const deepProvince = deep?.province ?? null;
+  const deepPlace = deep?.place ?? null;
+  const deepOpened = useRef(false);
   const t = tr(lang).passportBook;
 
   const [provinces, setProvinces] = useState<ProvinceSummary[]>([]);
@@ -106,6 +112,18 @@ export default function PassportView() {
       setPopup((p) => (p?.code === code ? { code, detail: null, loading: false, error: true } : p));
     }
   };
+
+  useEffect(() => {
+    if (!loaded || deepOpened.current) return;
+    deepOpened.current = true;
+    const q = new URLSearchParams(window.location.search);
+    const province = q.get('province')?.toUpperCase();
+    if (!province) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- query chỉ đọc được ở trình duyệt
+    setDeep({ province, place: q.get('place') });
+    void open(province);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ mở một lần khi dữ liệu đã tải
+  }, [loaded]);
 
   // Đóng popup ⇒ trả focus + giữ nguyên chỗ đang xem (trước đây iPhone nhảy về đầu trang mỗi lần thoát 1 địa điểm).
   const close = () => {
@@ -278,9 +296,10 @@ export default function PassportView() {
         <div className="fixed inset-0 z-[70]">
           <div className="absolute inset-0 bg-muc/40" onClick={close} aria-hidden />
           <DestinationPopup
+            key={deepPlace && popup.code === deepProvince ? (popup.detail ? 'ready' : 'loading') : undefined}
             provinceName={names[popup.code] ?? popup.code}
             detail={popup.detail}
-            initialId={null}
+            initialId={deepPlace && popup.code === deepProvince ? popup.detail?.destinations.find((d) => d.slug === deepPlace)?.id ?? null : null}
             loading={popup.loading}
             error={popup.error}
             language={lang}

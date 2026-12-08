@@ -29,8 +29,8 @@ function renderHeader(language: 'en' | 'vi') {
 
 describe('SiteHeader (V3-07)', () => {
   it.each([
-    ['vi', ['Nàng Tấm', 'Khám phá', 'Búp bê', 'Hộ chiếu số', 'Premium', 'Liên hệ'], ['/vi', '/vi/discover', '/vi/dolls', '/vi/passport', '/vi/premium', '/vi/contact']],
-    ['en', ['Nang Tam', 'Discover', 'Dolls', 'Digital Passport', 'Premium', 'Contact'], ['/en', '/en/discover', '/en/dolls', '/en/passport', '/en/premium', '/en/contact']],
+    ['vi', ['Nàng Tấm', 'Khám phá', 'Hành trình', 'Búp bê', 'Hộ chiếu số', 'Premium', 'Liên hệ'], ['/vi', '/vi/discover', '/vi/journey', '/vi/dolls', '/vi/passport', '/vi/premium', '/vi/contact']],
+    ['en', ['Nang Tam', 'Discover', 'Journey', 'Dolls', 'Digital Passport', 'Premium', 'Contact'], ['/en', '/en/discover', '/en/journey', '/en/dolls', '/en/passport', '/en/premium', '/en/contact']],
   ] as const)('menu %s đúng thứ tự + URL', (lang, labels, hrefs) => {
     renderHeader(lang);
     // jsdom không đo được bề rộng ⇒ nav ở trạng thái thu gọn (aria-hidden) ⇒ cần hidden: true.

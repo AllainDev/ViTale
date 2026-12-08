@@ -52,8 +52,9 @@ export function subscribeSpeech(listener: () => void): () => void {
   return () => { listeners.delete(listener); };
 }
 
-export function isSpeechPlaying(): boolean {
-  return current?.state === 'playing';
+/** `id` ⇒ chỉ tính khi đang đọc đúng clip đó (vd hộp thoại Tấm kể). */
+export function isSpeechPlaying(id?: string): boolean {
+  return current?.state === 'playing' && (id === undefined || current.id === id);
 }
 
 /** Đang tải hoặc đang đọc một câu trả lời (Safari chặn tiếng ⇒ coi như xong). */
@@ -220,9 +221,10 @@ function playUntilEnd(l: Live, url: string): Promise<void> {
 /**
  * Phát file audio có sẵn (lời chào). Trả false nếu trình duyệt chặn autoplay vì user chưa
  * tương tác với trang — caller thử lại sau cú click/phím đầu tiên.
+ * `ownMute` = caller tự quản cờ tắt tiếng riêng (Tấm kể ở Hành trình) ⇒ bỏ qua cờ tắt giọng chatbot.
  */
-export async function playSpeechUrl(id: string, url: string): Promise<boolean> {
-  if (muted) return true; // đã tắt giọng ⇒ coi như phát xong, caller không thử lại
+export async function playSpeechUrl(id: string, url: string, ownMute = false): Promise<boolean> {
+  if (muted && !ownMute) return true; // đã tắt giọng ⇒ coi như phát xong, caller không thử lại
   stopSpeech();
   setCurrent({ id, state: 'loading' });
   try {

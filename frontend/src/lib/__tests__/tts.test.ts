@@ -1,4 +1,4 @@
-import { feedSpeech, isSpeechBusy, isVoiceBudgetExhausted, isVoiceMuted, playSpeechUrl, sentenceCut, setSpeechEnabled, setVoiceMuted, stopSpeech } from '../tts';
+import { feedSpeech, isSpeechBusy, isSpeechPlaying, isVoiceBudgetExhausted, isVoiceMuted, playSpeechUrl, sentenceCut, setSpeechEnabled, setVoiceMuted, stopSpeech } from '../tts';
 import { speechChunks } from '../speechChunks';
 import { DEMO_ANSWERS } from '../../content/demoChat';
 
@@ -90,6 +90,14 @@ describe('feedSpeech', () => {
     expect(isSpeechBusy()).toBe(false);
     await expect(playSpeechUrl('greeting', '/audio/x.mp3')).resolves.toBe(true);
     expect(bodies).toEqual([a.trim()]);
+    // Tấm kể (Hành trình) có cờ tắt tiếng riêng ⇒ tắt giọng chatbot không chặn clip của nó.
+    const play = jest.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    await expect(playSpeechUrl('north-spring/van-mieu/intro/vi', '/audio/j.mp3', true)).resolves.toBe(true);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(isSpeechPlaying('north-spring/van-mieu/intro/vi')).toBe(true);
+    expect(isSpeechPlaying('greeting')).toBe(false);
+    play.mockRestore();
+    stopSpeech();
     setVoiceMuted(false);
     expect(window.localStorage.getItem('vitale.voiceMuted')).toBe('0');
     feedSpeech('mu3', a, true);

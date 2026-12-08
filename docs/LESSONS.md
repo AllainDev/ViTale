@@ -128,7 +128,8 @@
 
 ### L-016 — Edit khớp PHẦN ĐẦU một dòng ⇒ chèn nội dung mới vào giữa dòng
 - **Ngày / task**: 2026-10-15 / TASK-V4-06 (Claude Code)
-- **Số lần**: 1
+- **Số lần**: 2 (lần 2: 2026-12-08, `sed '107s/^/<chú thích>/'` dán chú thích vào đầu dòng `it(` ⇒ cả test thành chú thích; chèn dòng mới phải dùng `sed '107i ...'` hoặc thêm `
+`, rồi xem lại `sed -n` trước khi chạy test)
 - **Chuyện gì xảy ra**: thêm L-015 bằng Edit với `old_string` là nửa đầu dòng cuối của L-014 ⇒ nửa sau dòng đó bị đẩy xuống cuối L-015; `diff --stat` hiện `8 +, 1 -` (thêm mục mới mà lại có dòng bị xoá) mới phát hiện, sau khi đã commit.
 - **Nguyên nhân gốc**: chỉ chép đoạn đầu dòng làm `old_string` cho ngắn.
 - **Cách phòng tránh (BẮT BUỘC làm)**: thêm khối mới sau một dòng ⇒ `old_string` phải là TRỌN dòng đó (hoặc neo vào dòng tiêu đề kế tiếp). Trước commit, đọc `--stat`: chỉ thêm nội dung mà có dòng `-` ⇒ xem `git diff` dòng đó trước khi commit.
@@ -237,3 +238,10 @@
 - **Chuyện gì xảy ra**: commit `90a4f90` thêm khối `.dark{…}` vào `globals.css`. Production build đúng commit đó (`version.json`), JS mới, nhưng file CSS là bản biên dịch của `globals.css` trước commit (trùng tên `3t2yd8o8js1xd.css`, 164 739 byte) ⇒ header trắng, chữ tối trên nền đêm. `next dev` trên máy Windows cũng phát CSS thiếu y hệt. Build sạch (`rm -rf .next`) thì đúng.
 - **Nguyên nhân gốc**: Next 16.3 bật mặc định `turbopackFileSystemCacheForBuild` / `ForDev`; Workers Builds khôi phục `.next/cache` giữa các lần build ⇒ Turbopack lấy kết quả CSS cũ, không vô hiệu theo nội dung file.
 - **Cách phòng tránh (BẮT BUỘC làm)**: giữ `experimental.turbopackFileSystemCacheForBuild/ForDev: false` trong `frontend/next.config.ts`. Sau mỗi lần đổi CSS ⇒ mở production, kiểm file CSS có chuỗi vừa thêm (vd `curl -s https://vitale.com.vn/_next/static/chunks/<file>.css | grep -c data-own-dark`); dev thấy CSS lạ ⇒ dừng server, xoá `frontend/.next`, chạy lại.
+
+### L-032 — Script sinh MP3 gọi thẳng `api.vitale.com.vn` + tài khoản seed dev ⇒ 403 `PROXY_REQUIRED` rồi 401, mất 2 lượt của chủ dự án
+- **Ngày / task**: 2026-12-08 / docs/HUONG-DAN-TTS-HANH-TRINH.md (Claude)
+- **Số lần**: 1
+- **Chuyện gì xảy ra**: `gen-journey-tts.ts` chép mặc định `https://api.vitale.com.vn/api/v1` từ `gen-static-tts.ts`; tôi bảo chủ dự án chạy với `dev@vitale.vn`. Production đã bật `REQUIRE_PROXY_SECRET` (V3-04) ⇒ gọi thẳng bị 403; qua proxy thì 401 vì tài khoản seed chỉ có ở DB dev.
+- **Nguyên nhân gốc**: chép URL từ script cũ (viết trước khi khoá cửa sau) mà không thử 1 request; coi tài khoản seed dev như tài khoản production.
+- **Cách phòng tránh (BẮT BUỘC làm)**: script gọi API production đi qua `https://vitale.com.vn/api/v1` (proxy Pages Function). Trước khi đưa lệnh cho chủ dự án ⇒ `curl -s -o /dev/null -w "%{http_code}" <API>/health` = 200. Lệnh cần đăng nhập production ⇒ ghi `<email tài khoản production>`, không ghi `dev@vitale.vn`. (`gen-static-tts.ts` vẫn mặc định `api.vitale.com.vn` ⇒ chạy phải đặt `TTS_GEN_API`.)

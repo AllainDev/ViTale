@@ -79,11 +79,12 @@ export function SiteHeader({
   }, [overlay]);
   const transparent = overlay && overStage;
 
-  // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Búp bê · Hộ chiếu số · Premium · Liên hệ.
+  // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Hành trình · Búp bê · Hộ chiếu số · Premium · Liên hệ.
   // Premium (20/10, mở bán): luôn có trong menu — không phải chờ hết lượt chat mới thấy chỗ nâng cấp.
   const items: NavItem[] = [
     { id: 'assistant', label: s.nav.guide, locked: false },
     { id: 'home', label: s.nav.home, locked: false },
+    { id: 'journey', label: s.nav.journey, locked: false },
     { id: 'collections', label: s.nav.dolls, locked: false },
     { id: 'passport', label: s.nav.passport, locked: !registered },
     { id: 'premium', label: s.nav.premium, locked: false },
@@ -164,13 +165,13 @@ export function SiteHeader({
       }`}
     >
       {/* V3-07: chiều cao cố định 56/64px; lưới auto|1fr|auto — nav giữa co theo chỗ trống, không đẩy 2 bên. */}
-      <div className="site-header-row mx-auto grid h-14 max-w-[1280px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 lg:h-16 lg:px-10">
+      <div className="site-header-row mx-auto grid h-14 max-w-[1440px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-4 px-5 lg:h-16 lg:px-10">
         {logo}
 
         {/* Desktop — luôn dựng để đo; không vừa thì ẩn (invisible) và dùng nút menu. */}
         <div ref={navBoxRef} className="flex min-w-0 justify-center overflow-hidden">
         <nav aria-label={s.mainNav} aria-hidden={collapsed ? true : undefined} className={navVis}>
-          <ul className="m-0 flex list-none items-center gap-6 whitespace-nowrap p-0 xl:gap-9">
+          <ul className="m-0 flex list-none items-center gap-6 whitespace-nowrap p-0 xl:gap-7">
             {items.map((item) => {
               const active = activeScreen === item.id;
               return (

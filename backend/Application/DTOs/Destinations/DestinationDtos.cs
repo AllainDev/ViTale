@@ -13,7 +13,8 @@ public sealed record ProvinceDetail(string ProvinceCode, string Name, IReadOnlyL
 public sealed record DestinationDto(
     Guid Id, string Name, string PlaceType,
     decimal Latitude, decimal Longitude, int RadiusMeters,
-    string? Summary, string? Story, IReadOnlyList<DestinationImageDto> Images);
+    string? Summary, string? Story, IReadOnlyList<DestinationImageDto> Images,
+    string? Slug = null); // Hành trình: liên kết sâu /passport?province=..&place=<slug>
 
 public sealed record DestinationImageDto(
     string Url, string? ThumbUrl, int Width, int Height,

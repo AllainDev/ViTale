@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { absUrl, fetchAtBuild, PUBLIC_SCREENS } from '../lib/seo';
 import { LANGS, pathFor } from '../lib/routes';
+import { journeyPath, TOURS } from '../lib/journey';
 
 export const dynamic = 'force-static';
 
@@ -16,6 +17,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       alternates: { languages: { en: absUrl(pathFor('en', screen)), vi: absUrl(pathFor('vi', screen)) } },
     })),
   );
+
+  // Hành trình: trang tổng quan tour + từng điểm (chỉ tour đã xuất bản).
+  const journeyPaths = TOURS.flatMap((t) => [[t.slug], ...t.stops.map((s) => [t.slug, s.slug])]);
+  for (const [tour, stop] of journeyPaths) {
+    for (const lang of LANGS) {
+      pages.push({
+        url: absUrl(journeyPath(lang, tour, stop)),
+        lastModified: now,
+        changeFrequency: 'monthly',
+        priority: 0.7,
+        alternates: { languages: { en: absUrl(journeyPath('en', tour, stop)), vi: absUrl(journeyPath('vi', tour, stop)) } },
+      });
+    }
+  }
 
   const dolls = (await fetchAtBuild<{ slug: string | null; productType?: string }[]>('/collections')) ?? [];
   for (const d of dolls) {

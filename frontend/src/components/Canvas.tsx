@@ -20,6 +20,7 @@ import { SiteHeader } from './site/SiteHeader';
 import { SiteFooter } from './site/SiteFooter';
 import { RevealObserver } from './site/RevealObserver';
 import { JourneyLanding } from './journey/JourneyLanding';
+import { JourneyScreen } from './tours/JourneyScreen';
 import type { SiteLanguage } from './site/LanguageSwitch';
 import { pathFor } from '../lib/routes';
 
@@ -105,7 +106,8 @@ export default function Canvas({
 
   // Tiêu đề tab theo ngôn ngữ (D10-P09). Trang chi tiết búp bê tự đặt tên nàng — không ghi đè.
   // Màn Búp bê tự đặt tiêu đề (DollsScreen, nhận isActive) ⇒ ở đây chỉ lo các màn còn lại.
-  useDocumentTitle(activeScreen === 'collections' ? null : tr(currentLanguage === 'vi' ? 'vi' : 'en').siteTitle);
+  // Hành trình: giữ tiêu đề riêng từng tour/điểm (metadata của trang).
+  useDocumentTitle(activeScreen === 'collections' || activeScreen === 'journey' ? null : tr(currentLanguage === 'vi' ? 'vi' : 'en').siteTitle);
 
   // Scroll to top whenever the active screen changes
   useEffect(() => {
@@ -180,6 +182,9 @@ export default function Canvas({
           {/* ========================================================= */}
           {/* Trang chủ "Hành trình qua Việt Nam" (D9) — chỉ gắn khi đang ở Home để ScrollTrigger đo đúng */}
           {activeScreen === 'home' && <JourneyLanding t={t} onNavigate={setActiveScreen} />}
+
+          {/* Hành trình bốn mùa: /journey, /journey/{tour}, /journey/{tour}/{stop} */}
+          {activeScreen === 'journey' && <JourneyScreen />}
 
           {/* ========================================================= */}
           {/* SCREEN 2: COLLECTIONS PAGE (Màn hình 2)                    */}
