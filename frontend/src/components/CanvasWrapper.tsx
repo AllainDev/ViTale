@@ -8,7 +8,7 @@ import { ActiveScreen, HeritageNode, HeritageEdge, BrandTheme } from '../types';
 import { INITIAL_NODES, INITIAL_EDGES } from '../data';
 import { useAuth } from '../context/AuthContext';
 import { API_BASE_URL } from '@/lib/apiBase';
-import { pathFor, screenFromPath } from '@/lib/routes';
+import { isHidden, pathFor, screenFromPath } from '@/lib/routes';
 
 const API_BASE = API_BASE_URL;
 
@@ -28,7 +28,12 @@ const DEFAULT_THEME: BrandTheme = {
 export default function CanvasWrapper() {
   const pathname = usePathname();
   const router = useRouter();
-  const { lang, screen: activeScreen } = screenFromPath(pathname);
+  const { lang, screen: urlScreen } = screenFromPath(pathname);
+  // Màn đang tạm ẩn ⇒ hiện Trợ lý và đổi URL về /{lang}.
+  const activeScreen: ActiveScreen = isHidden(urlScreen) ? 'assistant' : urlScreen;
+  React.useEffect(() => {
+    if (isHidden(urlScreen)) router.replace(pathFor(lang, 'assistant'));
+  }, [urlScreen, lang, router]);
   const [nodes, setNodes] = useState<HeritageNode[]>(INITIAL_NODES);
   const [edges, setEdges] = useState<HeritageEdge[]>(INITIAL_EDGES);
   const { refreshProfile } = useAuth();

@@ -1,7 +1,4 @@
 {
-  "enabledPlugins": {
-    "andrej-karpathy-skills@karpathy-skills": true
-  },
   "permissions": {
     "allow": [
       "Bash(dotnet build:*)",
@@ -47,21 +44,6 @@
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/check-env.ps1:*)",
       "Bash(powershell -NoProfile -ExecutionPolicy Bypass -File scripts/app-smoke.ps1:*)"
     ],
-    "ask": [
-      "Bash(git push:*)",
-      "Bash(git reset:*)",
-      "Bash(git checkout --:*)",
-      "Bash(git clean:*)",
-      "Bash(rm:*)",
-      "Bash(npm install:*)",
-      "Bash(dotnet add:*)",
-      "Bash(dotnet tool:*)",
-      "Bash(git restore:*)",
-      "Bash(git stash:*)",
-      "Bash(git checkout .:*)",
-      "Bash(git checkout -- .:*)",
-      "Bash(git switch:*)"
-    ],
     "deny": [
       "Read(./.env)",
       "Read(./.env.prod)",
@@ -74,6 +56,23 @@
       "Bash(git push --force:*)",
       "Bash(git push -f:*)",
       "Bash(git filter-repo:*)"
+    ],
+    "ask": [
+      "Bash(git push:*)",
+      "Bash(git reset:*)",
+      "Bash(git checkout --:*)",
+      "Bash(git clean:*)",
+      "Bash(rm:*)",
+      "Bash(npm install:*)",
+      "Bash(dotnet tool:*)",
+      "Bash(git restore:*)",
+      "Bash(git stash:*)",
+      "Bash(git checkout .:*)",
+      "Bash(git checkout -- .:*)",
+      "Bash(git switch:*)"
     ]
+  },
+  "enabledPlugins": {
+    "andrej-karpathy-skills@karpathy-skills": true
   }
 }

@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 import type { ActiveScreen } from '../types';
 import { API_BASE_URL } from './apiBase';
 import { tr } from './i18n';
-import { pathFor, type Lang } from './routes';
+import { isHidden, pathFor, type Lang } from './routes';
 
 /** V3-17: domain chính (canonical, sitemap, JSON-LD). */
 export const SITE_URL = 'https://vitale.com.vn';
 /** Ảnh chia sẻ 1200×630 ghép từ ảnh thật (nền sen + ảnh sản phẩm Nàng Tấm + logo). */
 export const OG_IMAGE = { url: '/og/vitale-og.jpg', width: 1200, height: 630 };
 /** Màn công khai — có trong sitemap. Đăng nhập / tài khoản ⇒ noindex. */
-export const PUBLIC_SCREENS: ActiveScreen[] = ['assistant', 'home', 'collections', 'passport', 'contact', 'premium', 'journey']; // V4-22: premium khi bán thật
+export const PUBLIC_SCREENS: ActiveScreen[] = (['assistant', 'home', 'collections', 'passport', 'contact', 'premium', 'journey'] as ActiveScreen[]).filter((s) => !isHidden(s)); // V4-22: premium khi bán thật
 
 export const absUrl = (path: string) => `${SITE_URL}${path}`;
 

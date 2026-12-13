@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { absUrl, fetchAtBuild, PUBLIC_SCREENS } from '../lib/seo';
-import { LANGS, pathFor } from '../lib/routes';
+import { isHidden, LANGS, pathFor } from '../lib/routes';
 import { journeyPath, TOURS } from '../lib/journey';
 
 export const dynamic = 'force-static';
@@ -19,7 +19,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   // Hành trình: trang tổng quan tour + từng điểm (chỉ tour đã xuất bản).
-  const journeyPaths = TOURS.flatMap((t) => [[t.slug], ...t.stops.map((s) => [t.slug, s.slug])]);
+  const journeyPaths = isHidden('journey') ? [] : TOURS.flatMap((t) => [[t.slug], ...t.stops.map((s) => [t.slug, s.slug])]);
   for (const [tour, stop] of journeyPaths) {
     for (const lang of LANGS) {
       pages.push({

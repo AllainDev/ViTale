@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { ArrowLeft } from 'lucide-react';
+import { isHidden } from '../../lib/routes';
 import type { Language, Translations } from '../../lib/i18n';
 import { pickLang } from './types';
 import { useDollRoute } from './useDollRoute';
@@ -138,7 +139,7 @@ export default function DollsScreen({ t, language, onNavigate, isActive = true }
           isActive={isActive}
           onBack={closeDoll}
           onAsk={() => goToAsk(detail.slug)}
-          onOpenPassport={onNavigate ? () => onNavigate('passport') : undefined}
+          onOpenPassport={onNavigate && !isHidden('passport') ? () => onNavigate('passport') : undefined}
         />
       </div>
     );

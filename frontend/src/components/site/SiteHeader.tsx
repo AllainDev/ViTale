@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
-import { pathFor } from '../../lib/routes';
+import { isHidden, pathFor } from '../../lib/routes';
 import { Lock, LogOut, Menu, QrCode, User as UserIcon, X } from 'lucide-react';
 import type { ActiveScreen } from '../../types';
 import type { User } from '../../context/AuthContext';
@@ -81,7 +81,7 @@ export function SiteHeader({
 
   // V3-07: Nàng Tấm (Trợ lý 3D, mở cho mọi người — E1) · Khám phá · Hành trình · Búp bê · Hộ chiếu số · Premium · Liên hệ.
   // Premium (20/10, mở bán): luôn có trong menu — không phải chờ hết lượt chat mới thấy chỗ nâng cấp.
-  const items: NavItem[] = [
+  const items = ([
     { id: 'assistant', label: s.nav.guide, locked: false },
     { id: 'home', label: s.nav.home, locked: false },
     { id: 'journey', label: s.nav.journey, locked: false },
@@ -89,7 +89,7 @@ export function SiteHeader({
     { id: 'passport', label: s.nav.passport, locked: !registered },
     { id: 'premium', label: s.nav.premium, locked: false },
     { id: 'contact', label: s.nav.contact, locked: false },
-  ];
+  ] as NavItem[]).filter((item) => !isHidden(item.id));
 
   // Thu gọn theo độ dài chữ thật; null (chưa đo) ⇒ dự phòng CSS `lg`.
   const navBoxRef = useRef<HTMLDivElement>(null);
@@ -143,7 +143,7 @@ export function SiteHeader({
 
   const logo = (
     <Link
-      href={href('home')}
+      href={href(isHidden('home') ? 'assistant' : 'home')}
       onClick={() => setMenuOpen(false)}
       aria-label={s.homeLabel}
       className="flex min-h-11 items-center whitespace-nowrap font-heading text-[22px] font-bold uppercase leading-none tracking-[0.22em] text-muc transition-colors duration-300 hover:text-hong-sen lg:text-[26px]"

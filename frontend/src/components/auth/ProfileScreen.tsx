@@ -12,7 +12,7 @@ import { isPasswordValid } from '../../lib/passwordPolicy';
 import { PasswordChecklist } from './PasswordChecklist';
 import { request, dollsApi, type OnlinePass, type OwnedDoll } from '../../lib/api';
 import { formatPremiumDate } from '../../lib/payments';
-import { pathFor } from '../../lib/routes';
+import { isHidden, pathFor } from '../../lib/routes';
 import { clearLocalAccountData } from '../../lib/localAccountData';
 import { GlassCard } from '../ui/GlassCard';
 import { NeuInput, NeuSelect } from '../ui/NeuInput';
@@ -329,7 +329,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
           )}
         </GlassCard>
 
-        <button type="button" onClick={() => setActiveScreen('passport')}
+        {!isHidden('passport') && <button type="button" onClick={() => setActiveScreen('passport')}
           className="glass-card flex min-h-11 w-full items-center gap-4 rounded-2xl p-5 text-left transition-colors hover:bg-kem focus-visible:outline focus-visible:outline-2 focus-visible:outline-hong-sen md:p-6">
           <BookOpen className="h-6 w-6 shrink-0 text-hong-sen" strokeWidth={1.75} aria-hidden />
           <span className="flex-1">
@@ -337,7 +337,7 @@ export default function ProfileScreen({ setActiveScreen }: ProfileScreenProps) {
             <span className="block text-sm text-chu-phu">{p.passportShortcutDesc}</span>
           </span>
           <ChevronRight className="h-5 w-5 text-chu-phu" strokeWidth={1.75} aria-hidden />
-        </button>
+        </button>}
 
         <GlassCard className={card}>
           <h2 className={h2}><Inbox className="h-5 w-5 text-hong-sen" strokeWidth={1.75} aria-hidden /> {p.myRequests}</h2>

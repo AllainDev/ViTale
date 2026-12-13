@@ -24,6 +24,10 @@ export const SCREEN_PATH: Record<ActiveScreen, string> = {
   journey: 'journey',
 };
 
+/** Tạm ẩn (12/12/2026): Khám phá, Hộ chiếu số, Hành trình — code giữ nguyên; xoá khỏi mảng để bật lại. */
+export const HIDDEN_SCREENS: ActiveScreen[] = ['home', 'passport', 'journey'];
+export const isHidden = (screen: ActiveScreen) => HIDDEN_SCREENS.includes(screen);
+
 export const pathFor = (lang: Lang, screen: ActiveScreen): string =>
   SCREEN_PATH[screen] ? `/${lang}/${SCREEN_PATH[screen]}` : `/${lang}`;
 

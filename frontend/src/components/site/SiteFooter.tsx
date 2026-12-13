@@ -3,6 +3,7 @@
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
 import { Mail, Phone } from 'lucide-react';
+import { isHidden } from '../../lib/routes';
 import type { Translations } from '../../lib/i18n';
 import type { ActiveScreen } from '../../types';
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_TEL, SOCIAL_LINKS } from '../../lib/contactInfo';
@@ -46,7 +47,7 @@ export function SiteFooter({ t, onNavigate }: SiteFooterProps) {
         <nav data-reveal="" style={delay(120)} aria-label={f.linksLabel}>
           <p className={headClass}>{f.linksLabel}</p>
           <ul className="m-0 flex list-none flex-col items-start p-0">
-            <li><button type="button" className={linkClass} onClick={() => onNavigate('home')}>{nav.home}</button></li>
+            {!isHidden('home') && <li><button type="button" className={linkClass} onClick={() => onNavigate('home')}>{nav.home}</button></li>}
             <li><button type="button" className={linkClass} onClick={() => onNavigate('collections')}>{nav.dolls}</button></li>
             <li><button type="button" className={linkClass} onClick={() => onNavigate('premium')}>{nav.premium}</button></li>
             <li><button type="button" className={linkClass} onClick={() => onNavigate('contact')}>{nav.contact}</button></li>
